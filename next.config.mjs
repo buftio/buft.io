@@ -3,6 +3,9 @@ const nextConfig = {
   transpilePackages: ['three'],
   devIndicators: false,
   agentRules: false,
+  async rewrites() {
+    return [{ source: '/play/carving', destination: '/play/carving/index.html' }]
+  },
   // we're never run in production, so lets experience the full power of react
   reactStrictMode: false,
 }
