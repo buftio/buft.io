@@ -1,42 +1,27 @@
 'use client'
 
-import dynamic from 'next/dynamic'
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, X } from 'lucide-react'
+import Link from 'next/link'
+import { ArrowDown, ArrowLeft, ArrowRight } from 'lucide-react'
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   useSyncExternalStore,
 } from 'react'
-import { preload } from 'react-dom'
 import { projects } from '@/lib/projects'
+import { homeTitle } from '@/lib/site'
 import { ProjectMark } from './project-mark'
-import { SceneBoundary } from './scene-boundary'
 import { useSpin } from './use-spin'
+import { useGardenInput } from './use-garden-input'
+import { focusHeading } from './focus-heading'
+import { ContactLinks } from './story-end'
+import { StoryCaption } from './story-caption'
+import { ProjectDialog } from './project-dialog'
+import { enhance, projectPath } from './project-link'
+import { GardenStart } from './three/garden-start'
 
-const Scene = dynamic(() => import('./scene').then((module) => module.Scene), {
-  ssr: false,
-})
-const ProjectVignette = dynamic(() => import('./three/project-vignette'), {
-  ssr: false,
-  loading: () => (
-    <figure className="project-vignette">
-      <div className="mini-world" />
-    </figure>
-  ),
-})
-const GliteStory = dynamic(() => import('./glite/story'))
-const CarpetFactoryStory = dynamic(() => import('./marketdata/story'))
-const YandexStory = dynamic(() => import('./yandex/story'))
-const SperasoftStory = dynamic(() => import('./sperasoft/story'))
-const LumiprobeStory = dynamic(() => import('./lumiprobe/story'))
-const QuantoriStory = dynamic(() => import('./quantori/story'))
-const KonturStory = dynamic(() => import('./kontur/story'))
-const EpamStory = dynamic(() => import('./epam/story'))
-const preloadVignette = () => import('./three/project-vignette')
-const projectPath = (index: number) => `/p/${projects[index].slug}`
-const HOME_TITLE = 'Igor Ostanin · buft.io'
 
 function HomeMark() {
   return (
@@ -68,79 +53,27 @@ const subscribeMotion = (callback: () => void) => {
   return () => media.removeEventListener('change', callback)
 }
 
-function StoryCaption({
-  index,
-  leaving = false,
-  onEnter,
-  onLeft,
-}: {
-  index: number
-  leaving?: boolean
-  onEnter?: () => void
-  onLeft?: () => void
-}) {
-  const project = index >= 0 ? projects[index] : null
-  return (
-    <div
-      className={`story-caption ${leaving ? 'is-leaving' : ''}`}
-      aria-hidden={leaving || undefined}
-      inert={leaving || undefined}
-      onAnimationEnd={(event) => {
-        if (event.target === event.currentTarget) onLeft?.()
-      }}
-    >
-      {project ? (
-        <>
-          <div className="eyebrow">
-            <span className="ember-dot" />
-            {project.field}
-          </div>
-          <span className="project-company">
-            {project.name} <span>{project.period}</span>
-          </span>
-          <h1>{project.title}</h1>
-          <p>{project.summary}</p>
-          <button className="enter-button" onClick={onEnter}>
-            Step inside <ArrowUpRight size={19} />
-          </button>
-        </>
-      ) : (
-        <>
-          <h1>
-            Igor
-            <br /> Ostanin<span className="hot-dot">.</span>
-          </h1>
-          <p>
-            I make things people use.
-            <br /> Sometimes to learn. Sometimes to discover.
-            <br /> Sometimes just to play.
-          </p>
-          <button className="enter-button" onClick={onEnter}>
-            Explore my work <ArrowDown size={18} />
-          </button>
-        </>
-      )}
-    </div>
-  )
-}
-
 export function Home({ initial = null }: { initial?: number | null }) {
   const progress = useRef(-1)
   const pending = useRef<number | null>(null)
   const dialog = useRef<HTMLDialogElement>(null)
   const previousFocus = useRef<HTMLElement | null>(null)
+  const closing = useRef<number | null>(null)
+  const dived = useRef(initial !== null)
+  const [quick, setQuick] = useState(initial !== null)
   const [active, setActive] = useState(-1)
   const [shown, setShown] = useState(active)
   const [leaving, setLeaving] = useState<number | null>(null)
   const [selected, setSelected] = useState<number | null>(initial)
-  const [worldReady, setWorldReady] = useState(initial === null)
+  const selectedRef = useRef(selected)
+  const focusAfterSwitch = useRef(false)
+  const [storyReady, setStoryReady] = useState(false)
+  const onStoryReady = useCallback(() => setStoryReady(true), [])
   const reduced = useSyncExternalStore(
     subscribeMotion,
     () => getMotionQuery().matches,
     () => false,
   )
-  const opened = selected !== null ? projects[selected] : null
-  const showScene = worldReady || selected === null
   if (shown !== active) {
     setShown(active)
     setLeaving(shown)
@@ -164,33 +97,49 @@ export function Home({ initial = null }: { initial?: number | null }) {
       behavior: 'instant',
     })
     setSelected(index)
-    window.history.pushState(null, '', projectPath(index))
+    setQuick(dived.current)
+    dived.current = true
+    window.history.pushState({ dialog: true }, '', projectPath(index))
   }, [])
 
   const switchProject = useCallback((index: number) => {
+    focusAfterSwitch.current = !!document.activeElement?.closest('.story-end')
     window.scrollTo({
       top: (index + 1) * window.innerHeight,
       behavior: 'instant',
     })
     setSelected(index)
-    window.history.pushState(null, '', projectPath(index))
+    window.history.replaceState(
+      { dialog: window.history.state?.dialog },
+      '',
+      projectPath(index),
+    )
     dialog.current?.scrollTo({ top: 0 })
   }, [])
 
   const closeProject = useCallback(() => {
+    const here = selectedRef.current ?? -1
     dialog.current?.close()
     setSelected(null)
-    window.history.replaceState(null, '', '/')
+    if (window.history.state?.dialog) {
+      closing.current = here
+      window.history.back()
+    } else {
+      navigate(here)
+      window.history.replaceState(null, '', '/')
+    }
     previousFocus.current?.focus({ preventScroll: true })
-  }, [])
+  }, [navigate])
+
+  useLayoutEffect(() => {
+    selectedRef.current = selected
+  }, [selected])
 
   useEffect(() => {
-    if (!showScene) return
-    preload('/sitting.glb', { as: 'fetch', crossOrigin: 'anonymous' })
-    preload('/rock.glb', { as: 'fetch', crossOrigin: 'anonymous' })
-    const timer = setTimeout(preloadVignette, 2000)
-    return () => clearTimeout(timer)
-  }, [showScene])
+    if (!focusAfterSwitch.current || !dialog.current) return
+    focusAfterSwitch.current = false
+    return focusHeading(dialog.current)
+  }, [selected])
 
   useEffect(() => {
     const onScroll = () => {
@@ -203,10 +152,26 @@ export function Home({ initial = null }: { initial?: number | null }) {
       pending.current = null
       setActive(nearest)
     }
+    const onResize = () => {
+      if (selectedRef.current !== null)
+        window.scrollTo({
+          top: (selectedRef.current + 1) * window.innerHeight,
+          behavior: 'instant',
+        })
+      onScroll()
+    }
     const cancelPending = () => {
       pending.current = null
     }
     const readPath = () => {
+      if (closing.current !== null) {
+        const here = closing.current
+        closing.current = null
+        navigate(here)
+        const hash = here < 0 ? '' : `#${projects[here].slug}`
+        window.history.replaceState(null, '', `/${hash}`)
+        return
+      }
       const hashed = projects.findIndex(
         (item) => `#${item.slug}` === window.location.hash,
       )
@@ -228,10 +193,11 @@ export function Home({ initial = null }: { initial?: number | null }) {
         behavior: 'instant',
       })
     }
+    window.history.scrollRestoration = 'manual'
     readPath()
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('resize', onScroll)
+    window.addEventListener('resize', onResize)
     window.addEventListener('popstate', readPath)
     window.addEventListener('hashchange', readPath)
     window.addEventListener('wheel', cancelPending, { passive: true })
@@ -239,7 +205,7 @@ export function Home({ initial = null }: { initial?: number | null }) {
     window.addEventListener('keydown', cancelPending)
     return () => {
       window.removeEventListener('scroll', onScroll)
-      window.removeEventListener('resize', onScroll)
+      window.removeEventListener('resize', onResize)
       window.removeEventListener('popstate', readPath)
       window.removeEventListener('hashchange', readPath)
       window.removeEventListener('wheel', cancelPending)
@@ -251,8 +217,8 @@ export function Home({ initial = null }: { initial?: number | null }) {
   useEffect(() => {
     document.title =
       selected === null
-        ? HOME_TITLE
-        : `Igor Ostanin @ ${projects[selected].name}`
+        ? homeTitle
+        : `${projects[selected].name}: ${projects[selected].title} — Igor Ostanin`
     if (selected !== null || window.location.pathname !== '/') return
     const hash = active < 0 ? '' : `#${projects[active].slug}`
     if (window.location.hash !== hash)
@@ -260,6 +226,7 @@ export function Home({ initial = null }: { initial?: number | null }) {
   }, [active, selected])
 
   const spin = useSpin(navigate, selected === null)
+  useGardenInput(navigate, selected === null)
   const isOpen = selected !== null
   useEffect(() => {
     if (!isOpen) return
@@ -291,60 +258,57 @@ export function Home({ initial = null }: { initial?: number | null }) {
     element?.addEventListener('pointercancel', onPointerCancel)
     element?.addEventListener('click', onClick)
     document.body.style.overflow = 'hidden'
+    element?.close()
     element?.showModal()
+    const stopFocus = element ? focusHeading(element) : undefined
     return () => {
+      stopFocus?.()
       element?.removeEventListener('pointerdown', onPointerDown)
       element?.removeEventListener('pointercancel', onPointerCancel)
       element?.removeEventListener('click', onClick)
       element?.close()
       document.body.style.overflow = oldOverflow
       requestAnimationFrame(() => {
-        if (focus?.isConnected) focus.focus({ preventScroll: true })
+        const target = focus?.isConnected
+          ? focus
+          : document.querySelector<HTMLElement>(
+              '.story-caption:not(.is-leaving) .enter-button',
+            )
+        target?.focus({ preventScroll: true })
       })
     }
   }, [isOpen, closeProject])
 
   return (
     <main className={`portfolio ${reduced ? 'reduced-motion' : ''}`}>
-      <div
+      <figure
         className="world"
         {...spin}
         aria-label="A seated samurai surrounded by fire and project flowers"
       >
-        {showScene && (
-          <SceneBoundary>
-            <Scene
-              progress={progress}
-              active={active}
-              selected={selected}
-              reduced={reduced}
-              onOpen={openProject}
-            />
-          </SceneBoundary>
-        )}
-      </div>
+        <GardenStart
+          landing={initial === null}
+          storyReady={storyReady}
+          progress={progress}
+          active={active}
+          selected={selected}
+          reduced={reduced}
+          onOpen={openProject}
+        />
+      </figure>
       <div className="scene-shade" />
-      <header className="site-header">
+      <header className={`site-header ${selected !== null ? 'is-open' : ''}`}>
         <button
           className="brand"
           onClick={() => navigate(-1)}
-          aria-label="buft.io, back to the garden"
+          aria-label="buft.io, home"
         >
           buft<span>.io</span>
           <i />
         </button>
         <span className="header-note">THINGS I HAVE BUILT</span>
-        <nav aria-label="Profile links">
-          <a href="https://github.com/buftio" target="_blank" rel="noreferrer">
-            GitHub <ArrowUpRight size={13} />
-          </a>
-          <a
-            href="https://www.linkedin.com/in/buftio"
-            target="_blank"
-            rel="noreferrer"
-          >
-            LinkedIn <ArrowUpRight size={13} />
-          </a>
+        <nav aria-label="Contact">
+          <ContactLinks />
         </nav>
       </header>
       <div className={`story-layer ${selected !== null ? 'is-hidden' : ''}`}>
@@ -362,6 +326,11 @@ export function Home({ initial = null }: { initial?: number | null }) {
           onEnter={() => (active < 0 ? navigate(0) : openProject(active))}
         />
       </div>
+      <p className="sr-only" aria-live="polite">
+        {selected === null && active >= 0
+          ? `${projects[active].name}: ${projects[active].title}`
+          : ''}
+      </p>
       <footer
         className={`journey-footer ${selected !== null ? 'is-hidden' : ''}`}
       >
@@ -370,8 +339,10 @@ export function Home({ initial = null }: { initial?: number | null }) {
           <span>SCROLL TO EXPLORE</span>
         </div>
         <nav className="project-nav" aria-label="Projects">
-          <button
-            onClick={() => navigate(-1)}
+          <Link
+            href="/"
+            prefetch={false}
+            onClick={(event) => enhance(() => navigate(-1))(event)}
             className={active === -1 ? 'current' : ''}
             aria-label="Home"
             aria-current={active === -1 ? 'step' : undefined}
@@ -379,11 +350,12 @@ export function Home({ initial = null }: { initial?: number | null }) {
             <span className="nav-title">Home</span>
             <HomeMark />
             <i />
-          </button>
+          </Link>
           {projects.map((item, index) => (
-            <button
+            <a
               key={item.id}
-              onClick={() => navigate(index)}
+              href={projectPath(index)}
+              onClick={(event) => enhance(() => navigate(index))(event)}
               className={active === index ? 'current' : ''}
               aria-label={item.name}
               aria-current={active === index ? 'step' : undefined}
@@ -391,7 +363,7 @@ export function Home({ initial = null }: { initial?: number | null }) {
               <span className="nav-title">{item.name}</span>
               <ProjectMark project={item} />
               <i />
-            </button>
+            </a>
           ))}
         </nav>
         <div className="journey-actions">
@@ -417,122 +389,16 @@ export function Home({ initial = null }: { initial?: number | null }) {
           <div key={project.id} />
         ))}
       </div>
-      {opened && (
-        <dialog
-          className={`project-dialog ${opened.id === 'glite' ? 'glite-dialog' : opened.id === 'akts' ? 'market-dialog' : opened.id === 'yandex' ? 'yandex-dialog' : opened.id === 'sperasoft' ? 'spera-dialog' : opened.id === 'lumiprobe' ? 'lumiprobe-dialog' : opened.id === 'quantori' ? 'quantori-dialog' : opened.id === 'kontur' ? 'kontur-dialog' : opened.id === 'epam' ? 'epam-dialog' : ''}`}
+      {selected !== null && (
+        <ProjectDialog
           ref={dialog}
-          onCancel={closeProject}
-          aria-labelledby="project-heading"
-        >
-          <div className="project-window-bar">
-            <span>
-              {opened.id === 'glite'
-                ? 'Glite · 2025'
-                : opened.id === 'lumiprobe'
-                  ? 'Lumiprobe'
-                  : opened.id === 'akts' ||
-                      opened.id === 'yandex' ||
-                      opened.id === 'sperasoft' ||
-                      opened.id === 'quantori' ||
-                      opened.id === 'kontur'
-                    ? `${opened.name} · ${opened.period}`
-                    : `${opened.name.toLowerCase()} / a closer look`}
-            </span>
-            <button onClick={closeProject} aria-label="Close project">
-              <X size={19} />
-            </button>
-          </div>
-          {opened.id === 'glite' ? (
-            <GliteStory reduced={reduced} onReady={() => setWorldReady(true)} />
-          ) : opened.id === 'akts' ? (
-            <CarpetFactoryStory
-              reduced={reduced}
-              onReady={() => setWorldReady(true)}
-            />
-          ) : opened.id === 'yandex' ? (
-            <YandexStory
-              reduced={reduced}
-              onReady={() => setWorldReady(true)}
-            />
-          ) : opened.id === 'sperasoft' ? (
-            <SperasoftStory
-              reduced={reduced}
-              onReady={() => setWorldReady(true)}
-            />
-          ) : opened.id === 'lumiprobe' ? (
-            <LumiprobeStory
-              reduced={reduced}
-              onReady={() => setWorldReady(true)}
-            />
-          ) : opened.id === 'quantori' ? (
-            <QuantoriStory
-              reduced={reduced}
-              onReady={() => setWorldReady(true)}
-            />
-          ) : opened.id === 'kontur' ? (
-            <KonturStory
-              reduced={reduced}
-              onReady={() => setWorldReady(true)}
-            />
-          ) : opened.id === 'epam' ? (
-            <EpamStory reduced={reduced} onReady={() => setWorldReady(true)} />
-          ) : (
-            <article
-              className="project-article"
-              style={{ '--project-color': opened.color } as React.CSSProperties}
-            >
-              <div className="article-meta">
-                <span>{opened.name}</span>
-                <span>{opened.field}</span>
-              </div>
-              <h2 id="project-heading">{opened.title}</h2>
-              <p className="article-intro">{opened.story}</p>
-              <SceneBoundary compact key={opened.id}>
-                <ProjectVignette
-                  project={opened}
-                  reduced={reduced}
-                  onReady={() => setWorldReady(true)}
-                />
-              </SceneBoundary>
-              <div className="article-bottom">
-                <div>
-                  <span className="eyebrow">MY PART</span>
-                  <h3>{opened.role}</h3>
-                  {opened.details.map((detail) => (
-                    <p key={detail}>{detail}</p>
-                  ))}
-                </div>
-                {opened.url && (
-                  <a
-                    className="visit-link"
-                    href={opened.url}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    {opened.id === 'lumiprobe'
-                      ? 'View the code'
-                      : 'Visit website'}{' '}
-                    <ArrowUpRight size={17} />
-                  </a>
-                )}
-              </div>
-            </article>
-          )}
-          <nav className="dialog-nav" aria-label="Projects">
-            {projects.map((item, index) => (
-              <button
-                key={item.id}
-                onClick={() => switchProject(index)}
-                className={selected === index ? 'current' : ''}
-                aria-label={item.name}
-                aria-current={selected === index ? 'page' : undefined}
-              >
-                <ProjectMark project={item} />
-                <span className="dialog-nav-name">{item.name}</span>
-              </button>
-            ))}
-          </nav>
-        </dialog>
+          index={selected}
+          quick={quick}
+          reduced={reduced}
+          onClose={closeProject}
+          onSwitch={switchProject}
+          onReady={onStoryReady}
+        />
       )}
     </main>
   )

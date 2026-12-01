@@ -1,9 +1,9 @@
 .market-dialog {
-  width: min(1120px, 82vw);
+  --focus-ring: #7a404a;
   background: #e9eadc;
   border-color: #78877b;
 }
-.market-dialog .project-window-bar {
+.market-dialog :is(.project-window-bar, .story-end) {
   background: #563139;
   color: #f4e8cc;
   border-color: #855e57;
@@ -214,14 +214,7 @@
   font-size: 13px;
   color: #8e483f;
 }
-.market-story :is(button, input):focus-visible {
-  outline: 2px solid #7a404a;
-  outline-offset: 4px;
-}
 @media (max-width: 1050px) {
-  .market-dialog {
-    width: 88vw;
-  }
   .market-story {
     padding: 28px;
   }

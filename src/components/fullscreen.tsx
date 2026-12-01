@@ -38,11 +38,17 @@ export function FullscreenButton({
   return (
     <button
       type="button"
-      className={className ? `full-toggle ${className}` : 'full-toggle'}
+      className={`full-toggle ${full ? 'is-done' : ''} ${className ?? ''}`}
       onClick={onClick}
-      aria-label={full ? 'Exit full screen' : 'Full screen'}
+      aria-label={full ? undefined : 'Full screen'}
     >
-      {full ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
+      {full ? (
+        <>
+          <Minimize2 size={16} /> Done
+        </>
+      ) : (
+        <Maximize2 size={16} />
+      )}
     </button>
   )
 }
@@ -50,16 +56,25 @@ export function FullscreenButton({
 export function PlayCover({
   full,
   onClick,
+  label = 'Tap to play',
 }: {
   full: boolean
   onClick: () => void
+  label?: string
 }) {
   if (full) return null
   return (
-    <button type="button" className="play-cover" onClick={onClick}>
+    <button
+      type="button"
+      className="play-cover"
+      aria-label={label}
+      onClick={onClick}
+    >
       <span>
-        <Play size={15} />
-        Tap to play
+        <b>
+          <Play size={15} />
+          {label}
+        </b>
       </span>
     </button>
   )

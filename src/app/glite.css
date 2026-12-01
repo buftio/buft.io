@@ -1,9 +1,9 @@
 .glite-dialog {
-  width: min(1050px, 76vw);
+  --focus-ring: #385e49;
   border-color: #77684e;
   background: #e5c994;
 }
-.glite-dialog .project-window-bar {
+.glite-dialog :is(.project-window-bar, .story-end) {
   background: #243f38;
   color: #e7dfc9;
   border-color: #426253;
@@ -212,16 +212,7 @@
   text-underline-offset: 4px;
   font-size: 14px;
 }
-.glite-story button:focus-visible,
-.glite-story a:focus-visible,
-.glite-story input:focus-visible {
-  outline: 2px solid #385e49;
-  outline-offset: 4px;
-}
 @media (max-width: 1050px) {
-  .glite-dialog {
-    width: 82vw;
-  }
   .glite-story {
     padding: 30px;
   }

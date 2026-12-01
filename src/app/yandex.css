@@ -1,10 +1,10 @@
 .yandex-dialog {
-  width: min(1180px, 88vw);
+  --focus-ring: #c39022;
   background: #a18458;
   border-color: #ad976f;
   color-scheme: light;
 }
-.yandex-dialog .project-window-bar {
+.yandex-dialog :is(.project-window-bar, .story-end) {
   background: #303e37;
   color: #f1e6c8;
   border-color: #657264;
@@ -21,10 +21,6 @@
 .hiring-story input,
 .hiring-story select {
   min-height: 40px;
-}
-.hiring-story :is(button, input, select):focus-visible {
-  outline: 3px solid #c39022;
-  outline-offset: 3px;
 }
 .hiring-intro {
   padding: 24px 30px 18px;
