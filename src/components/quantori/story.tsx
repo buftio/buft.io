@@ -30,7 +30,7 @@ const World = dynamic(() => import('./world'), { ssr: false })
 const steps: Record<Phase, [string, ReactNode]> = {
   dock: [
     '01 · Docking',
-    'In 2024, before tools like this were popular, I built a Claude Code–style agent that ran supercomputers for scientists doing docking. Drag three fragments into the pocket and the supercomputer checks each one: green binds there, gold belongs in another pocket, grey doesn’t bind.',
+    'Drag three fragments into the pocket and the docking agent checks each one: green binds here, gold fits another pocket, gray misses.',
   ],
   grail: ['01 · Docking', 'A match.'],
   papers: [
@@ -231,10 +231,11 @@ export default function QuantoriStory({
       <header className="q-intro">
         <h2 id="project-heading">Quantori</h2>
         <p>
-          At Quantori I worked along the path a medicine takes: an agent that
-          ran supercomputers for scientists doing docking, a shared workspace
-          for research labs, software for preclinical studies, and a data
-          platform for AstraZeneca.
+          Staff software engineer. I worked along the path a medicine takes: a
+          Claude Code–style agent (built in 2024, before tools like this were
+          popular) that ran supercomputers for docking, a research workspace
+          taken from prototype to 70+ researchers, preclinical study software,
+          and a data platform for AstraZeneca.
         </p>
       </header>
       {failed ? (

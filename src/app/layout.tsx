@@ -1,8 +1,10 @@
 import type { Metadata } from 'next'
-import { siteUrl } from '@/lib/site'
+import { homeTitle, role, siteUrl } from '@/lib/site'
 import './globals.css'
+import './garden.css'
 import './project.css'
 import './responsive.css'
+import './frame.css'
 import './glite-objects.css'
 import './glite.css'
 import './marketdata-designer.css'
@@ -22,13 +24,12 @@ import './kontur.css'
 import './kontur-responsive.css'
 import './epam.css'
 
-const description =
-  'Explore Igor Ostanin’s work in AI, science, games, and the tools people use.'
+const description = `${role}. Voice AI at Glite, scientific tools at Quantori and EPAM, recruiting software at Yandex, and Halo and FIFA at Sperasoft.`
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: 'Igor Ostanin · buft.io',
+    default: homeTitle,
     template: '%s · buft.io',
   },
   description,
@@ -37,7 +38,7 @@ export const metadata: Metadata = {
     type: 'website',
     siteName: 'buft.io',
     url: '/',
-    title: 'Igor Ostanin · buft.io',
+    title: homeTitle,
     description,
   },
   twitter: { card: 'summary_large_image' },

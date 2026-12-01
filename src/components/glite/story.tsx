@@ -30,13 +30,13 @@ export default function GliteStory({
       <header className="glite-intro">
         <div>
           <h2 id="project-heading">Glite</h2>
-          <span>English practice, with an AI tutor.</span>
+          <span>English practice with an AI tutor.</span>
         </div>
         <p>
-          I led full-stack development at Glite and built the Image Test:
-          describe a picture, see what the AI understood, and talk it through. I
-          built the production voice agent pipeline and speech evaluation behind
-          it.
+          Lead full-stack engineer. I built the Image Test—describe a picture,
+          see what the AI understood, and talk it through—the production voice
+          agent pipeline, and speech evaluation, and scaled acquisition tests to
+          hundreds of thousands of users a month.
         </p>
       </header>
 
@@ -132,9 +132,8 @@ export default function GliteStory({
       <section className="glite-words" aria-label="Dictionary">
         <div className="glite-prose">
           <p>
-            The dictionary connected the learning experience. Look up a word,
-            save it, practise it in the question feed, then use it in a
-            conversation.
+            The dictionary tied the app together: look up a word, save it,
+            practice it in the feed, then use it in conversation.
           </p>
         </div>
         <Dictionary word={word} onWord={setWord} />

@@ -52,7 +52,7 @@ export const LORE: Record<string, { story: string; bio: string }> = {
   'serpent-coast': {
     story:
       'Granny Coil, an old sea serpent, sleeps around her lagoon blowing a snot bubble while kids toboggan down her spine. At the Egg Shrine one serpent egg keeps hatching.',
-    bio: 'A large blood vessel in the fat outside the node, cut at a slant so its wall curls round an empty middle. The small red blobs nearby, the eggs, are tiny vessels full of red blood cells.',
+    bio: 'A large blood vessel in the fat outside the node, cut at a slant so its wall curls around an empty middle. The small red blobs nearby, the eggs, are tiny vessels full of red blood cells.',
   },
   labyrinth: {
     story:
@@ -71,8 +71,8 @@ export const LORE: Record<string, { story: string; bio: string }> = {
   },
   academy: {
     story:
-      'Young Folk learn to tell friend from Blight here. In the yard between lessons, two cadets chase a classmate in a Blight costume until he turns round and scares them off.',
-    bio: 'Germinal centres are where B cells are selected for how well they recognise a target, hence the school. But these pale patches are irregular, not round; they look more like sinuses (lymph channels) full of big cleanup cells.',
+      'Young Folk learn to tell friend from Blight here. In the yard between lessons, two cadets chase a classmate in a Blight costume until he turns around and scares them off.',
+    bio: 'Germinal centers are where B cells are selected for how well they recognize a target, hence the school. But these pale patches are irregular, not round; they look more like sinuses (lymph channels) full of big cleanup cells.',
   },
   'star-moat': {
     story:
@@ -82,7 +82,7 @@ export const LORE: Record<string, { story: string; bio: string }> = {
   'southern-watch': {
     story:
       'The last checkpoint before the Blight. Old Lookout Pim sweeps his spyglass from a striped tower while refugee carts roll west, one with a wobbling cat on top, and grandpa walks back for his cheese.',
-    bio: 'Plain, dense lymphoid tissue. The watch stands here because the nearest tumour, breast cancer that spread to this node, begins about 1.4 mm to the east.',
+    bio: 'Plain, dense lymphoid tissue. The watch stands here because the nearest tumor, breast cancer that spread to this node, begins about 1.4 mm to the east.',
   },
   'ring-road': {
     story:
@@ -107,16 +107,16 @@ export const LORE: Record<string, { story: string; bio: string }> = {
   'cloud-sea': {
     story:
       'Folk farm the clouds above the north tip. Saddled sky whales graze between the puffs, and an airship nets fluff bales and tows them in to be stacked as pillows for a kingdom of sleeping soldiers.',
-    bio: 'Blurry grey specks on the glass, dust or tiny air bubbles trapped under the cover glass. They aren’t tissue at all, so they became sky. The harbour sits on the loose fat at the tissue’s tip.',
+    bio: 'Blurry gray specks on the glass, dust or tiny air bubbles trapped under the cover glass. They aren’t tissue at all, so they became sky. The harbor sits on the loose fat at the tissue’s tip.',
   },
   'sky-serpent': {
     story:
       'Old Floss, a sky dragon, sleeps on the glass with three yurts on her back, pegged down so she won’t drift off. Now and then a kid tickles her nose, she sneezes clouds, and the kid gets flung down her back and walks home.',
-    bio: 'A stray fibre, maybe a hair or a thread, lying on the glass away from the tissue. It is grey because the stain never took. It came from the lab, not the patient.',
+    bio: 'A stray fiber, maybe a hair or a thread, lying on the glass away from the tissue. It is gray because the stain never took. It came from the lab, not the patient.',
   },
   'weavers-quarter': {
     story:
       'The Weavers spin a hot-magenta net on a giant loom and carry it on reels to the fence facing the Blight. Nearby a granny knits on top of a spool-house and an apprentice chases a runaway yarn ball.',
-    bio: 'Reticular fibres are the node’s real internal net, but they are too fine to see with this stain. The pink lanes here are sinuses, channels lymph seeps through, holding big pale cells. A tumour lies about 2 mm east.',
+    bio: 'Reticular fibers are the node’s real internal net, but they are too fine to see with this stain. The pink lanes here are sinuses, channels lymph seeps through, holding big pale cells. A tumor lies about 2 mm east.',
   },
 }

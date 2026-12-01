@@ -219,7 +219,7 @@ export function Clipboard({
   const text = complete
     ? challenge.discovery
     : intro
-      ? 'Drag atoms from the dishes to build a molecule. The laptop names what you make.'
+      ? 'Drag beads from the dishes to build a molecule. The laptop names what you make.'
       : hint
         ? challenge.hint
         : challenge.prompt

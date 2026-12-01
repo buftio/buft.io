@@ -82,7 +82,7 @@ export function hireBlock(game: Game): string | null {
     return 'Run the security check before hiring.'
   if (candidates[game.current].discrepancy && !file.seen.includes('clarify'))
     return 'Resolve the document discrepancy before hiring.'
-  if (file.agreed === undefined) return 'Agree a salary before hiring.'
+  if (file.agreed === undefined) return 'Agree on a salary before hiring.'
   if (file.agreed > vacancy.cap)
     return `The limit for this role is ${vacancy.cap} credits.`
   if (salaryUsed(game) + file.agreed > vacancy.budget)

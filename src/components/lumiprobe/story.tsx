@@ -240,8 +240,7 @@ export default function LumiprobeStory({
           <h2 id="project-heading">Lumiprobe</h2>
         </div>
         <p>
-          I built a tool to turn molecular shorthand into chemical names for a
-          Lumiprobe open-source contest. It reads{' '}
+          I won Lumiprobe’s open-source contest with a Python parser that reads{' '}
           <ChemistryTerm term="SMILES" />, works out how the atoms connect, and
           writes an <ChemistryTerm term="IUPAC" /> name.
         </p>

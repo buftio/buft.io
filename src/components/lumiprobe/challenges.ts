@@ -62,7 +62,7 @@ export const challenges = [
     title: 'Put it together',
     target: '2-methylpropan-1-ol',
     prompt: '',
-    hint: 'Join three carbons to one centre. Add OH to a tip.',
+    hint: 'Join three carbons to one center. Add OH to a tip.',
     goal: structure('CCCCO', [
       [0, 1],
       [1, 2],

@@ -29,7 +29,7 @@ const ICONS: Record<Why, { icon: LucideIcon; text: string }> = {
   corrupt: { icon: Biohazard, text: 'Too close to corruption' },
   dark: { icon: LightbulbOff, text: 'Build only in your light' },
   taken: { icon: Pickaxe, text: 'Already mined' },
-  full: { icon: Ban, text: 'No more posts' },
+  full: { icon: Ban, text: 'Lighthouse limit reached' },
 }
 
 export const isWhy = (made: string): made is Why => made in ICONS

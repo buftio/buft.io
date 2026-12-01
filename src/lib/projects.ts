@@ -33,14 +33,14 @@ export const projects: Project[] = [
     field: 'AI × language',
     role: 'Lead full-stack engineer',
     period: 'From 2025',
-    title: 'English learning app',
+    title: 'AI English tutor',
     summary:
-      'Voice conversations, a personal dictionary, and short daily exercises.',
+      'Voice conversations, the Image Test, and acquisition tests scaled to hundreds of thousands of users a month.',
     story:
-      'I led full-stack development at Glite, working on voice agents, speech evaluation, and a picture exercise that helped learners see what their words meant.',
+      'I led full-stack development at Glite, building the Image Test, voice agent pipeline, and speech evaluation, and scaling acquisition tests.',
     details: [
-      'Built the Image Test from first interaction to spoken feedback.',
-      'Led the engineering team and used real learning journeys to improve the experience.',
+      'Built the Image Test, production voice agent pipeline, and speech evaluation.',
+      'Led three developers, ran PostHog funnel experiments, and scaled acquisition tests to hundreds of thousands of users a month.',
     ],
     color: '#c5edb6',
     logo: '/logos/glite.svg',
@@ -54,13 +54,14 @@ export const projects: Project[] = [
     field: 'Science × collaboration',
     role: 'Staff software engineer',
     period: '2024–2025',
-    title: 'Connect the dots.',
-    summary: 'A shared home for research that used to live in pieces.',
+    title: 'Tools for new medicines',
+    summary:
+      'A supercomputer docking agent, a research workspace for 70+ researchers, and an AstraZeneca data platform.',
     story:
-      'Good research rarely happens alone. I built a place where scientists could collect knowledge, connect their work, and move a question forward together.',
+      'I worked along the path a medicine takes: a Claude Code–style agent running supercomputers for docking in 2024, a shared workspace for 70+ researchers, preclinical software, and a data platform for AstraZeneca.',
     details: [
-      'Took the research workspace from prototype to use by more than 70 researchers.',
-      'Built the application and its path from development to production.',
+      'In 2024, built a Claude Code–style agent that ran supercomputers for scientists doing docking.',
+      'Took the shared research workspace from prototype to use by more than 70 researchers.',
     ],
     color: '#98bbf2',
     logo: '/logos/quantori.ico',
@@ -75,12 +76,13 @@ export const projects: Project[] = [
     role: 'Senior full-stack engineer',
     period: '2023–2024',
     title: 'From application to offer',
-    summary: 'A system for managing candidates through the hiring process.',
+    summary:
+      'Vacancy publishing, search filters, and candidate workflows for recruiters.',
     story:
-      'I worked on the system recruiters used to manage candidates, from application to hiring. My work included vacancy publishing, search filters, and the candidate workflow.',
+      'I worked on the system recruiters used to manage candidates from application to offer, including vacancy publishing, search filters, and the candidate workflow.',
     details: [
       'Simplified vacancy publishing and candidate workflows.',
-      'Worked on search filters and the candidate workflow.',
+      'Worked on search filters for recruiters managing candidates from application to offer.',
     ],
     color: '#ffd45b',
     url: 'https://yandex.com',
@@ -95,17 +97,35 @@ export const projects: Project[] = [
     period: '2022–2023',
     title: 'Carpet factory software',
     summary:
-      'Automated invoice checks and cost planning, from the factory floor to the shop.',
+      'Full-stack factory app launched in one month to automate invoice checks and replace Excel cost sheets.',
     story:
-      'I built the backend and frontend from scratch for a carpet factory, turning its everyday paperwork into software.',
+      'I built the backend and frontend from scratch for AKTS, a carpet factory, turning its daily paperwork into software.',
     details: [
-      'Launched the first application in one month.',
-      'Automated management workflows and led backend development.',
-      'Automated factory invoice checks that people had been doing by hand.',
-      'Built tools that ran the same cost calculations as the existing Excel sheets, automatically.',
+      'Led backend development and shipped the first version in one month.',
+      'Replaced hand-checked delivery invoices with automated verification.',
+      'Moved factory cost calculations out of manual Excel sheets into software.',
     ],
     color: '#e8a7ca',
     scene: 'textile',
+  },
+  {
+    id: 'marketdata',
+    slug: 'marketdata2022',
+    name: 'MarketData',
+    field: 'Commerce × clarity',
+    role: 'Technical lead & consultant',
+    period: '2022',
+    title: 'Audit to roadmap',
+    summary:
+      'Product audit, engineering roadmap, and shared monitoring for a marketplace analytics team.',
+    story:
+      'I joined a marketplace analytics team to work out what needed attention and make the next steps practical. Better workflows and shared monitoring gave the team a clearer view of its own product.',
+    details: [
+      'Audited the product and turned the findings into an engineering roadmap.',
+      'Introduced shared monitoring, logging, and development workflows.',
+    ],
+    color: '#a7d9c2',
+    scene: 'metrics',
   },
   {
     id: 'epam',
@@ -114,13 +134,14 @@ export const projects: Project[] = [
     field: 'Science × imaging',
     role: 'Software engineer',
     period: '2021–2022',
-    title: 'Look a little closer.',
-    summary: 'Whole worlds hiding inside a microscope image.',
+    title: '30 GB slide viewer',
+    summary:
+      'Map-like navigation, shared annotation, and AI assistance for 30+ lab scientists.',
     story:
-      'A research image can be 30 gigabytes. I built tools that let scientists explore, compare, and annotate those images together, with AI helping refine what they saw.',
+      'A single research slide can be 10–30 GB. I built the viewer that let 30+ lab scientists search, compare, and annotate thousands of them together with AI assistance.',
     details: [
-      'Made thousands of large images searchable and navigable.',
-      'Built a shared workspace for more than 30 lab scientists.',
+      'Made thousands of 10–30 GB microscope images searchable and navigable like a map.',
+      'Built a shared annotation workspace used by more than 30 lab scientists.',
     ],
     color: '#70d2d3',
     url: 'https://www.epam.com',
@@ -133,14 +154,15 @@ export const projects: Project[] = [
     field: 'Games × creative tools',
     role: 'Software engineer',
     period: '2019–2021',
-    title: 'Gameplay and the tools behind it.',
+    title: 'Built for Halo & FIFA',
     summary:
-      'Gameplay features and editor tools for Halo. Football team management systems for FIFA.',
+      'Halo gameplay, Maya tools that cut a 4-hour art task to 2, and team management for FIFA 2022.',
     story:
-      'At Sperasoft, I developed gameplay features and editor tools for Halo, and football team management systems for FIFA.',
+      'I built gameplay features and editor tools for Halo, plus team management systems and menus for FIFA 2022.',
     details: [
-      'Developed gameplay features and editor tools for Halo, including grenade configuration tools.',
-      'Built football team management systems inside FIFA.',
+      'Built Halo grenade configuration tools and an in-engine testing framework to keep the editor stable.',
+      'Cut a typical artist task from 4 hours to 2 with Maya and Perforce integrations.',
+      'Built football team management systems and menus for FIFA 2022 alongside designers and QA.',
     ],
     color: '#ea9c79',
     logo: '/logos/sperasoft.png',
@@ -155,13 +177,14 @@ export const projects: Project[] = [
     field: 'Business × everyday life',
     role: 'Software engineer',
     period: '2017–2019',
-    title: 'Make it possible.',
-    summary: 'Start a business. Pay a tax. Get on with your day.',
+    title: 'Open a business, pay a tax',
+    summary:
+      'Online business registration, one tax API for three major banks, and 2× faster customs bug triage.',
     story:
-      'Some useful software disappears into the task it helps you finish. I worked on online business registration and bank integrations that let people handle tax payments without the usual detours.',
+      'I built the plumbing behind everyday business chores: Russia’s first online business registration service, bank tax-payment integrations, and customs logging.',
     details: [
-      'Built APIs and client SDKs used to integrate three major banks.',
-      'Made service problems easier to find and diagnose.',
+      'Built APIs, client SDKs, and docs that plugged three major banks into one tax-payment integration.',
+      'Set up customs service logging so bugs were found twice as fast without blocking QA on developers.',
     ],
     color: '#8eafff',
     logo: '/logos/kontur.svg',
@@ -173,10 +196,11 @@ export const projects: Project[] = [
     slug: 'lumiprobe',
     name: 'Lumiprobe',
     field: 'Open source × chemistry',
-    role: 'Open-source contributor',
+    role: 'Contest winner',
     period: 'Project work',
     title: 'SMILES to IUPAC',
-    summary: 'A Python tool for naming chemical structures.',
+    summary:
+      'Python parser that turns molecular shorthand into IUPAC chemical names.',
     story:
       'Molecules have structure. Names have grammar. I worked on the bridge between machine-readable molecular notation and human-readable chemical names, and won an open-source contest along the way.',
     details: [
@@ -188,24 +212,6 @@ export const projects: Project[] = [
     mark: '/logos/lumiprobe-mark.svg',
     url: 'https://github.com/buftio/buftinom',
     scene: 'molecule',
-  },
-  {
-    id: 'marketdata',
-    slug: 'marketdata2022',
-    name: 'MarketData',
-    field: 'Commerce × clarity',
-    role: 'Technical lead & consultant',
-    period: '2022',
-    title: 'See what is happening.',
-    summary: 'Useful signals for sellers. Clearer signals for the team.',
-    story:
-      'I joined a marketplace analytics team to work out what needed attention and make the next steps practical. Better workflows and shared monitoring gave the team a clearer view of its own product.',
-    details: [
-      'Audited the product and turned the findings into an engineering roadmap.',
-      'Introduced shared monitoring, logging, and development workflows.',
-    ],
-    color: '#a7d9c2',
-    scene: 'metrics',
   },
 ]
 
