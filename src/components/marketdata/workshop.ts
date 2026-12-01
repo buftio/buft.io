@@ -21,7 +21,7 @@ export const stops = [
   { at: 0.51, name: 'Express carpet flight' },
   { at: 0.69, name: 'A customer found their favorite' },
   { at: 0.85, name: 'On the way home' },
-  { at: 0.95, name: 'Home' },
+  { at: 0.95, name: 'At the door' },
   { at: 1, name: 'Flying to the party' },
 ] as const
 export const stopAt = (progress: number) =>

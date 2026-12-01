@@ -47,7 +47,7 @@ export const CASTLES: Site[] = [
     x: 26672,
     y: 6672,
     story:
-      'The harbour castle of the north. Fishers sail out on the glass toward the North Atolls and come back with nets of cloud fluff, which the dock crane stacks into a tower nobody has a use for.',
+      'The harbor castle of the north. Fishers sail out on the glass toward the North Atolls and come back with nets of cloud fluff, which the dock crane stacks into a tower nobody has a use for.',
     bio: `A dark spot near the northern rim of the node, where the lymphoid tissue thins out into fat and then into bare glass. ${CASTLE_BIO}`,
   },
   {
@@ -86,7 +86,7 @@ export const DEPOSITS: Site[] = [
     x: 25104,
     y: 16784,
     story:
-      'A spring in the middle of the market. A stall sells the fat by the bubble, and the merchant swears every bubble is a different flavour. They are all the same flavour.',
+      'A spring in the middle of the market. A stall sells the fat by the bubble, and the merchant swears every bubble is a different flavor. They are all the same flavor.',
     bio: `An island of fat cells inside the lymphoid tissue, with lymphocytes packed into the walls between them. ${FAT_BIO}`,
   },
   {
@@ -182,7 +182,7 @@ export const TUMORS: Omit<Site, 'x' | 'y'>[] = [
     name: 'The Tick',
     story:
       'A speck stuck to the side of the Coil. Easy to miss, and that is exactly how it likes it.',
-    bio: `${TUMOR_BIO} Only about 0.13 × 0.17 mm (0.007 mm²). Under 0.2 mm, pathologists call this isolated tumour cells; it is still worth finding, because small ones are the easiest to miss.`,
+    bio: `${TUMOR_BIO} Only about 0.13 × 0.17 mm (0.007 mm²). Under 0.2 mm, pathologists call this isolated tumor cells; it is still worth finding, because small ones are the easiest to miss.`,
   },
   {
     id: 'lurker',

@@ -2,7 +2,7 @@
   position: fixed;
   inset: 7% 3% 7% auto;
   margin: 0;
-  width: min(830px, 66vw);
+  width: min(900px, 82vw);
   max-height: 86dvh;
   max-width: none;
   padding: 0;
@@ -16,15 +16,31 @@
   overscroll-behavior: none;
   scrollbar-width: thin;
   animation: window-in 0.75s 0.55s backwards cubic-bezier(0.2, 0.7, 0.1, 1);
+  --focus-offset: 3px;
+}
+.project-dialog:where(.is-wide) {
+  width: min(1180px, 88vw);
+}
+.project-dialog.is-quick {
+  animation-duration: 0.4s;
+  animation-delay: 0.08s;
+}
+.project-dialog.is-quick .dialog-nav {
+  animation-delay: 0.45s;
 }
 .dialog-nav {
   position: fixed;
-  left: 22px;
+  left: 16px;
   top: 50%;
   transform: translateY(-50%);
   display: flex;
   flex-direction: column;
   gap: 4px;
+  padding: 6px;
+  border-radius: 16px;
+  background: #10090b8c;
+  backdrop-filter: blur(8px);
+  --focus-ring: #ffad68;
   font-family: 'DM Mono', monospace;
   font-size: 11px;
   letter-spacing: 0.04em;
@@ -63,13 +79,16 @@
 .dialog-nav button:focus-visible .dialog-nav-name {
   opacity: 1;
 }
+.dialog-nav .project-mark {
+  opacity: 0.75;
+}
 .dialog-nav button:hover .project-mark,
 .dialog-nav button:focus-visible .project-mark,
 .dialog-nav button.current .project-mark {
   filter: none;
   opacity: 1;
 }
-@media (max-width: 900px) {
+@media (max-width: 900px), (max-height: 500px) {
   .dialog-nav {
     display: none;
   }
@@ -89,9 +108,10 @@
   flex-shrink: 0;
   padding: 0 18px;
   z-index: 20;
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.04em;
   border-bottom: 1px solid #665041;
+  --focus-ring: #ffad68;
 }
 .project-window-bar > span:first-child {
   grid-column: 2;
@@ -103,9 +123,6 @@
   place-items: center;
   border-radius: 50%;
 }
-.project-window-bar button:focus-visible {
-  outline-offset: 3px;
-}
 .project-article {
   padding: 30px 36px 34px;
 }
@@ -114,7 +131,7 @@
   justify-content: space-between;
   align-items: center;
   color: #5e5f53;
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -172,8 +189,7 @@
   max-width: 450px;
 }
 .article-bottom .eyebrow {
-  font-size: 10px;
-  color: #817458;
+  color: #6a5e44;
 }
 .article-bottom h3 {
   font-size: 17px;
@@ -183,7 +199,7 @@
 .article-bottom p {
   font-size: 13px;
   line-height: 1.7;
-  color: #6c6b5e;
+  color: #5c5b4f;
   margin: 6px 0;
 }
 .visit-link {
@@ -243,7 +259,7 @@
   bottom: 18px;
   left: 16px;
   font-family: 'DM Mono', monospace;
-  font-size: 9px;
+  font-size: 11px;
   letter-spacing: 0.07em;
   color: #56664a;
   pointer-events: none;
@@ -267,7 +283,7 @@
   background: #ebf7e6ed;
 }
 .conversation-bubble span {
-  font-size: 9px;
+  font-size: 11px;
   font-family: 'DM Mono', monospace;
   letter-spacing: 0.06em;
   color: #5f6e52;
@@ -346,12 +362,8 @@
     font-size: 12px;
   }
   .project-vignette figcaption {
-    font-size: 10px;
     align-items: flex-start;
     flex-direction: column;
-  }
-  .drag-hint {
-    font-size: 8px;
   }
   .scene-error {
     top: 15%;
@@ -371,6 +383,20 @@
 }
 .full-toggle:hover {
   background: #fff;
+}
+.full-toggle.is-done {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: auto;
+  height: 44px;
+  padding: 0 16px 0 13px;
+  border-radius: 999px;
+  background: #fffffff0;
+  box-shadow: 0 4px 16px #0003;
+  font:
+    700 14px Manrope,
+    sans-serif;
 }
 .project-dialog [data-full] {
   position: fixed;

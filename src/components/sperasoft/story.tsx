@@ -126,10 +126,11 @@ export default function SperasoftStory({
       data-fan-pokes={JSON.stringify(game.scene.fanPokes)}
     >
       <header className="spera-intro">
-        <h2 id="project-heading">Gameplay &amp; game tools</h2>
+        <h2 id="project-heading">Sperasoft</h2>
         <p>
-          At Sperasoft, I developed gameplay features and editor tools for Halo,
-          and football team management systems for FIFA.
+          Software engineer. I built Halo gameplay features, grenade editor
+          tools, and Maya/Perforce integrations that cut a typical art task from
+          4 hours to 2—plus team management systems for FIFA 2022.
         </p>
       </header>
       <aside className="spera-narrative spera-halo">
@@ -137,7 +138,7 @@ export default function SperasoftStory({
         <p>
           Grenades were one example. I built the editor tools designers used to
           set up how they behave, and an in-engine testing framework that kept
-          the editor stable.
+          the editor stable. Drag back on the trooper to throw.
         </p>
       </aside>
       <div
@@ -395,7 +396,7 @@ export default function SperasoftStory({
               <h3>Full time</h3>
               <p>
                 Most of what I built at Sperasoft was for the people making the
-                game: designers, artists and QA.
+                game: designers, artists, and QA.
               </p>
             </aside>
           )}
@@ -414,7 +415,7 @@ export default function SperasoftStory({
             </span>
             <button
               className="spera-icon"
-              aria-label="Retry"
+              aria-label="Play match again"
               disabled={
                 game.scene.outcome !== 'won' && game.scene.outcome !== 'lost'
               }

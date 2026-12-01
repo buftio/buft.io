@@ -1,7 +1,13 @@
 'use client'
 
 import dynamic from 'next/dynamic'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react'
 import {
   Coins,
   Landmark,
@@ -62,7 +68,14 @@ const snap = (game: Game): Snapshot => ({
   launched: game.launched,
 })
 
-function stepOf(s: Snapshot): [string, string] {
+const subscribeCoarse = (onChange: () => void) => {
+  const query = window.matchMedia('(pointer: coarse)')
+  query.addEventListener('change', onChange)
+  return () => query.removeEventListener('change', onChange)
+}
+const isCoarse = () => window.matchMedia('(pointer: coarse)').matches
+
+function stepOf(s: Snapshot, touch: boolean): [string, string] {
   if (!s.registered)
     return [
       '01 · Start a business',
@@ -71,22 +84,22 @@ function stepOf(s: Snapshot): [string, string] {
   if (!s.sold)
     return [
       '01 · Start a business',
-      'Your business makes paperwork now. To earn, drag goods off the belt into the shop. Right-click or long-press anything for a closer look.',
+      `Your business makes paperwork now. To earn, drag goods off the belt into the shop. ${touch ? 'Long-press' : 'Right-click'} anything for a closer look.`,
     ]
   if (!s.minted)
     return [
       '02 · Pay a tax',
-      'Money from hand sales is gray. Carry a paper and two gray coins to the tax office: it turns them into one gold coin.',
+      'Hand sales pay gray coins. Drop one paperwork sheet and two gray coins at the tax office to mint a gold coin.',
     ]
   if (!s.built)
     return [
       '02 · Pay a tax',
-      'A belt factory opened. Drop the gold coin into it to press a belt tile, then drag the tile out onto the floor; it faces the way you dragged. Tap a belt to turn it.',
+      'Belt factory unlocked. Drop gold in to press a belt, drag it onto the floor, and tap a belt to rotate it.',
     ]
   if (!s.banks)
     return [
       '02 · Pay a tax',
-      `Automate the chores: goods into the shop, coins and papers into the tax office. Gold makes more belts at the factory, or goes to the bank: at ${BANKS} banked gold, connect the banks.`,
+      `Run belts to the shop and tax office. Spend gold on more belts, or bank ${BANKS} gold to connect the banks.`,
     ]
   if (!s.opened)
     return [
@@ -156,7 +169,8 @@ export default function KonturStory({
     setRound((n) => n + 1)
   }
 
-  const [eyebrow, line] = stepOf(state)
+  const touch = useSyncExternalStore(subscribeCoarse, isCoarse, () => false)
+  const [eyebrow, line] = stepOf(state, touch)
   return (
     <article
       className="k-story"
@@ -165,10 +179,11 @@ export default function KonturStory({
       <header className="k-intro">
         <h2 id="project-heading">Kontur</h2>
         <p>
-          Kontur is Russia’s largest B2B platform for business and government
-          reporting. I built the plumbing behind ordinary business chores:
-          opening a company, paying taxes through a bank, getting goods through
-          customs.
+          Start a business. Pay a tax. Get on with your day. Software engineer
+          at Kontur—Russia’s largest B2B reporting platform—where I built the
+          country’s first online business registration service, one tax-payment
+          API and SDKs for three major banks, and customs logging that cut
+          bug-finding time in half.
         </p>
       </header>
       {failed ? (
@@ -244,8 +259,8 @@ export default function KonturStory({
           </div>
           {state.imported && (
             <p className="k-note">
-              The shop, the goods and the rocket are made up. The registration
-              service, the bank API and the customs logs were real.
+              The shop, the goods, and the rocket are made up. The registration
+              service, the bank API, and the customs logs were real.
             </p>
           )}
           <PlayCover full={full} onClick={onFull} />

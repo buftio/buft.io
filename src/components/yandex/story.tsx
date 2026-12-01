@@ -107,9 +107,9 @@ export default function YandexStory({
       <header className="hiring-intro">
         <h2 id="project-heading">Yandex</h2>
         <p>
-          I worked on the system recruiters used to manage candidates, from
-          application to hiring. My work included vacancy publishing, search
-          filters, and the candidate workflow.
+          Senior full-stack engineer. I worked on the system recruiters used to
+          manage candidates from application to offer, including vacancy
+          publishing, search filters, and the candidate workflow.
         </p>
       </header>
       <div ref={office} className="hiring-office">

@@ -22,7 +22,7 @@
   }
   .q-step {
     top: 10px;
-    right: calc(var(--q-gutter) + 46px);
+    right: calc(var(--q-gutter) + 98px);
     max-width: none;
     padding: 9px 12px;
   }

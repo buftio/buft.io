@@ -1,11 +1,10 @@
 /* Opt-in dialog skin. Add `lumiprobe-dialog` to the project dialog when opened.id === 'lumiprobe'. */
 .lumiprobe-dialog {
-  width: min(1040px, 80vw);
   background: #eae3f1;
   border-color: #a99bbd;
   color-scheme: light;
 }
-.lumiprobe-dialog .project-window-bar {
+.lumiprobe-dialog :is(.project-window-bar, .story-end) {
   background: #3b3540;
   color: #ece4f3;
   border-color: #6b5f7a;
@@ -16,6 +15,7 @@
   --lumi-cream: #f7f0e7;
   --lumi-ink: #33303a;
   --lumi-plum: #5f4f86;
+  --focus-ring: var(--lumi-plum);
   --lumi-accent: #8f7bb8;
   --lumi-terracotta: #c8553d;
   --lumi-rule: #cfc5db;
@@ -29,10 +29,6 @@
   background:
     radial-gradient(ellipse at 20% 0%, #fbf6ee, transparent 45%),
     linear-gradient(180deg, #ece5f2, #f3ede9 60%, #eee7ef);
-}
-.lumi-story :is(button, a):focus-visible {
-  outline: 2px solid var(--lumi-plum);
-  outline-offset: 3px;
 }
 .lumi-eyebrow {
   display: block;

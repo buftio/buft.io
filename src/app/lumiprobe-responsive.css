@@ -1,7 +1,4 @@
 @media (max-width: 1050px) {
-  .lumiprobe-dialog {
-    width: 88vw;
-  }
   .lumi-story {
     padding: 28px;
   }
@@ -63,6 +60,13 @@
     right: 8px;
     z-index: 5;
     color: var(--lumi-plum);
+  }
+  .lumi-full.is-done {
+    top: auto;
+    right: auto;
+    bottom: 12px;
+    left: 50%;
+    translate: -50%;
   }
   .lumi-stage[data-full] {
     height: auto;

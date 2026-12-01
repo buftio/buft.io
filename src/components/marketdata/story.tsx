@@ -41,8 +41,9 @@ export default function CarpetFactoryStory({
       <header className="market-intro">
         <h2 id="project-heading">AKTS</h2>
         <p>
-          I built the backend and frontend from scratch for a carpet factory,
-          turning its everyday paperwork into software.
+          Staff software engineer. I built the backend and frontend from scratch
+          for AKTS, a carpet factory—shipping the first app in one month to
+          automate manual invoice checks and replace Excel cost sheets.
         </p>
       </header>
       {workshop.active && (
@@ -65,10 +66,10 @@ export default function CarpetFactoryStory({
                     behavior: reduced ? 'instant' : 'smooth',
                   })
               }}
-              aria-label="Find my carpet"
+              aria-label="Follow my carpet"
             >
               <ArrowDown size={16} />
-              <span>Find it</span>
+              <span>Follow carpet</span>
             </button>
             {reduced && (
               <button onClick={workshop.advance}>
@@ -154,8 +155,9 @@ export default function CarpetFactoryStory({
             </div>
             <div className="market-copy market-copy-owner">
               <p>
-                The work connected the factory&apos;s daily operations, from an
-                invoice arriving to understanding what a carpet cost.
+                I led backend development and launched the first application in
+                one month, connecting the factory&apos;s daily operations from
+                an invoice arriving to understanding what a carpet cost.
               </p>
             </div>
           </div>

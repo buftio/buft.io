@@ -1,5 +1,4 @@
 .kontur-dialog {
-  width: min(1080px, 84vw);
   background: #e6edf7;
   border-color: #8fa6c9;
   color-scheme: light;
@@ -9,7 +8,7 @@
   display: flex;
   flex-direction: column;
 }
-.kontur-dialog .project-window-bar {
+.kontur-dialog :is(.project-window-bar, .story-end) {
   background: #1d2a44;
   color: #d6e1f2;
   border-color: #3d4d6b;
@@ -19,6 +18,7 @@
   --k-ink: #1f2a3d;
   --k-muted: #5d6b84;
   --k-blue: #3f5f9e;
+  --focus-ring: var(--k-blue);
   --k-gold: #f2bf3a;
   color: var(--k-ink);
   padding: 30px 36px 0;
@@ -27,10 +27,6 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
-}
-.k-story :is(button, a):focus-visible {
-  outline: 2px solid var(--k-blue);
-  outline-offset: 3px;
 }
 .k-intro {
   display: flex;

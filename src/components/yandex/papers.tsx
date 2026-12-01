@@ -52,7 +52,8 @@ export function VacancyBrief({ onStart }: { onStart: () => void }) {
         </p>
         <p>
           Six people applied. Each one brings a resume to your desk. Ask
-          questions, check the documents, agree a salary, then hire or reject.
+          questions, check the documents, agree on a salary, then hire or
+          reject.
         </p>
       </div>
       <div>
@@ -63,7 +64,7 @@ export function VacancyBrief({ onStart }: { onStart: () => void }) {
           <dd>{vacancy.cap} credits each</dd>
           <dt>Shared budget</dt>
           <dd>{vacancy.budget} credits</dd>
-          <dt>Questions you can ask today</dt>
+          <dt>Checks you can run today</dt>
           <dd>{vacancy.checks}</dd>
         </dl>
         <button className="hiring-next" onClick={onStart}>
@@ -97,7 +98,7 @@ export function Vacancy() {
       <hr />
       <p>
         Two interviews. A security check. Resolve any document mismatch, then
-        agree a salary.
+        agree on a salary.
       </p>
       <p>For a rejection, select the document that supports your decision.</p>
       <hr />
@@ -282,7 +283,7 @@ export function DeskTools({
                 <small>
                   {seen
                     ? 'Answer added to the file'
-                    : (prerequisite ?? `Finds out: ${reveals}`)}
+                    : (prerequisite ?? reveals)}
                 </small>
               </button>
               {said === check && seen && (

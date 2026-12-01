@@ -1,7 +1,13 @@
 'use client'
 
 import dynamic from 'next/dynamic'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react'
 import { ChevronUp, ScanSearch } from 'lucide-react'
 import { FullscreenButton, PlayCover, useFullscreen } from '../fullscreen'
 import { SceneBoundary } from '../scene-boundary'
@@ -20,6 +26,13 @@ const COOLDOWN = 2
 const clock = (seconds: number) =>
   `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`
 
+const subscribeCoarse = (onChange: () => void) => {
+  const query = window.matchMedia('(pointer: coarse)')
+  query.addEventListener('change', onChange)
+  return () => query.removeEventListener('change', onChange)
+}
+const isCoarse = () => window.matchMedia('(pointer: coarse)').matches
+
 const world = () => import('./world')
 const World = dynamic(world, { ssr: false })
 
@@ -31,7 +44,9 @@ export default function EpamStory({
   onReady: () => void
 }) {
   const [meta, setMeta] = useState<SlideMeta | null>(null)
+  const touch = useSyncExternalStore(subscribeCoarse, isCoarse, () => false)
   const [failed, setFailed] = useState(false)
+  const [terrain, setTerrain] = useState<'idle' | 'requested' | 'failed'>('idle')
   const [scan, setScan] = useState(0)
   const [round, setRound] = useState(0)
   const [status, setStatus] = useState<Status | null>(null)
@@ -53,6 +68,17 @@ export default function EpamStory({
       })
   }, [onReady])
 
+  useEffect(() => {
+    if (touch || !meta || terrain !== 'idle') return
+    const request = () => setTerrain('requested')
+    if (!('requestIdleCallback' in window)) {
+      const timer = setTimeout(request, 1500)
+      return () => clearTimeout(timer)
+    }
+    const id = requestIdleCallback(request, { timeout: 3000 })
+    return () => cancelIdleCallback(id)
+  }, [touch, meta, terrain])
+
   const onView = useCallback(
     (view: View) => {
       if (!meta) return
@@ -69,10 +95,27 @@ export default function EpamStory({
   const cooldown =
     status && status.time < ready ? Math.ceil(ready - status.time) : 0
   const broke = !!status && status.fat < SCAN
+  const preparing = scan > 0 && !status
+  let scanLabel = 'Scan for tumor'
+  if (terrain === 'failed') scanLabel = 'Retry scan'
+  else if (preparing) scanLabel = 'Preparing scan…'
+  else if (broke) scanLabel = `Scan needs ${SCAN} fat`
+  else if (scan) scanLabel = `Scan · ${SCAN} fat`
 
   const onStatus = useCallback((next: Status) => setStatus(next), [])
 
+  const onTerrainError = useCallback(() => {
+    setTerrain('failed')
+    setScan(0)
+  }, [])
+
+  const onExplore = () => {
+    if (!full && terrain === 'idle') setTerrain('requested')
+    onFull()
+  }
+
   const onScan = () => {
+    setTerrain('requested')
     setScan((n) => n + 1)
     setReady((status?.time ?? 0) + COOLDOWN)
   }
@@ -87,7 +130,7 @@ export default function EpamStory({
   const onLoaded = useCallback(
     (tiles: number, bytes: number) => {
       if (!meta || !loaded.current) return
-      loaded.current.textContent = `you loaded ${tiles.toLocaleString('en')} · ${mb(bytes)} (${Math.round((bytes / meta.bytes) * 100)}%)`
+      loaded.current.textContent = `Loaded ${tiles.toLocaleString('en')} tiles · ${mb(bytes)} (${bytes > 0 && bytes / meta.bytes < 0.01 ? '<1' : Math.round((bytes / meta.bytes) * 100)}%)`
     },
     [meta],
   )
@@ -97,9 +140,9 @@ export default function EpamStory({
       <header className="e-intro">
         <h2 id="project-heading">EPAM</h2>
         <p>
-          A slide like this is billions of pixels. At EPAM I built the viewer
-          that let lab scientists fly through them like a map, mark what they
-          saw, and let AI point out what to look at next.
+          Software engineer. Slides like this run 10–30 GB. At EPAM I built the
+          shared viewer and AI-assisted annotation tools that let 30+ lab
+          scientists search and fly through thousands of them like a map.
         </p>
       </header>
       {failed ? (
@@ -120,6 +163,7 @@ export default function EpamStory({
               {meta && (
                 <World
                   meta={meta}
+                  prepare={terrain === 'requested'}
                   scan={scan}
                   round={round}
                   reduced={reduced}
@@ -127,14 +171,19 @@ export default function EpamStory({
                   onLoaded={onLoaded}
                   onReady={onReady}
                   onStatus={onStatus}
+                  onTerrainError={onTerrainError}
                 />
               )}
             </SceneBoundary>
           </figure>
           <p className="e-hint">
             {scan
-              ? 'Build lighthouses in your light. Tap a gold ring to mine fat.'
-              : 'Scroll or pinch to zoom. Drag to move.'}
+              ? touch
+                ? 'Tap inside the lit area to build a lighthouse, or a gold ring to mine fat. Hold landmarks to inspect.'
+                : 'Click inside the lit area to build a lighthouse, or a gold ring to mine fat. Right-click landmarks to inspect.'
+              : touch
+                ? 'Pinch to zoom. Drag to move.'
+                : 'Scroll or pinch to zoom. Drag to move.'}
           </p>
           {status?.won != null && (
             <Victory
@@ -150,25 +199,21 @@ export default function EpamStory({
                 {meta.files.toLocaleString('en')} tiles · {mb(meta.bytes)} on
                 the server
               </span>
-              <span ref={loaded}>you loaded 0 · 0.0 MB (0%)</span>
+              <span ref={loaded}>Loaded 0 tiles · 0.0 MB (0%)</span>
             </p>
           )}
-          <PlayCover full={full} onClick={onFull} />
-          <FullscreenButton full={full} onClick={onFull} className="e-full" />
+          <PlayCover full={full} onClick={onExplore} label="Tap to explore" />
+          <FullscreenButton full={full} onClick={onExplore} className="e-full" />
           <div className="e-hud" data-more={more ? '' : undefined}>
             <div className="e-command">
               <button
                 type="button"
                 className="e-scan"
                 onClick={onScan}
-                disabled={!!scan && (cooldown > 0 || broke)}
+                disabled={preparing || cooldown > 0 || broke}
               >
                 <ScanSearch size={16} aria-hidden />
-                {!scan
-                  ? 'Scan for tumor'
-                  : broke
-                    ? `Scan needs ${SCAN} fat`
-                    : `Scan · ${SCAN} fat`}
+                {scanLabel}
               </button>
               {status && (
                 <p className="e-war" aria-live="polite">
@@ -196,7 +241,7 @@ export default function EpamStory({
                   <span>{status.fallen} fallen</span>
                   <span>
                     {(status.villagers - status.lost).toLocaleString('en')}{' '}
-                    villagers saved
+                    villagers safe
                   </span>
                 </p>
               )}

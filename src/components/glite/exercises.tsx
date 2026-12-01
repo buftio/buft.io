@@ -155,8 +155,8 @@ export function QuizPhone({ onLookup }: { onLookup: (word: string) => void }) {
   const percent = Math.round((score / questions.length) * 100)
   const encouragement = [
     'Four new expressions to take with you. Give them another try.',
-    'One down, three to practise. You have made a start.',
-    'Two down, two to practise. You are getting there.',
+    'One down, three to practice. You have made a start.',
+    'Two down, two to practice. You are getting there.',
     'Nice work. Just one expression to revisit.',
     'All four! Ready to try them in a conversation?',
   ][score]
@@ -234,7 +234,7 @@ export function QuizPhone({ onLookup }: { onLookup: (word: string) => void }) {
                     {answers[i] === item.answer ? (
                       <Check size={14} aria-label="Correct" />
                     ) : (
-                      <RotateCcw size={13} aria-label="To practise" />
+                      <RotateCcw size={13} aria-label="To practice" />
                     )}
                     <button onClick={() => onLookup(item.idiom)}>
                       {item.idiom}
@@ -304,7 +304,7 @@ export function QuizPhone({ onLookup }: { onLookup: (word: string) => void }) {
         <div className="phone-actions">
           {finished ? (
             <button className="quiz-restart" onClick={restart}>
-              <RotateCcw size={16} /> {percent}% · Try again
+              <RotateCcw size={16} /> Try again
             </button>
           ) : (
             <>

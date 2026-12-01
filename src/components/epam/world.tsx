@@ -17,6 +17,7 @@ const GRAB_PX = 24
 
 export default function World({
   meta,
+  prepare,
   scan,
   round,
   reduced,
@@ -24,8 +25,10 @@ export default function World({
   onLoaded,
   onReady,
   onStatus,
+  onTerrainError,
 }: {
   meta: SlideMeta
+  prepare: boolean
   scan: number
   round: number
   reduced: boolean
@@ -33,21 +36,22 @@ export default function World({
   onLoaded: (tiles: number, bytes: number) => void
   onReady: () => void
   onStatus: (status: Status) => void
+  onTerrainError: () => void
 }) {
   const [land, setLand] = useState<Terrain | null>(null)
   const [tap, setTap] = useState<(Tap & { round: number }) | null>(null)
   const [hold, setHold] = useState<{ x: number; y: number } | null>(null)
   const playing = scan > 0 && land !== null
 
-  useEffect(onReady, [onReady])
   useEffect(() => {
+    if (!prepare || land) return
     const stop = new AbortController()
     landOf(meta, stop.signal).then(
       (next) => !stop.signal.aborted && setLand(next),
-      () => setLand(null),
+      () => !stop.signal.aborted && onTerrainError(),
     )
     return () => stop.abort()
-  }, [meta])
+  }, [meta, land, prepare, onTerrainError])
   useEffect(() => {
     if (land && !playing) warmUp(meta, land)
   }, [meta, land, playing])
@@ -78,7 +82,7 @@ export default function World({
         onTap={playing ? onTap : undefined}
         onHold={playing ? onHold : undefined}
       />
-      <Tiles meta={meta} onLoaded={onLoaded} />
+      <Tiles meta={meta} onLoaded={onLoaded} onReady={onReady} />
       <Feather meta={meta} />
       {playing && (
         <War

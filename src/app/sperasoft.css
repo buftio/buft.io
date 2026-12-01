@@ -21,11 +21,11 @@
 }
 
 .spera-dialog {
-  width: min(900px, 82vw);
+  --focus-ring: #b96941;
   background: #eae9dd;
   border-color: #b3af96;
 }
-.spera-dialog .project-window-bar {
+.spera-dialog :is(.project-window-bar, .story-end) {
   background: #3e4d43;
   color: #f3e9cd;
   border-color: #738172;
@@ -159,10 +159,6 @@
 .spera-story button:disabled {
   opacity: 0.3;
   cursor: default;
-}
-.spera-story button:focus-visible {
-  outline: 3px solid #b96941;
-  outline-offset: 3px;
 }
 .spera-throw-area {
   position: absolute;
@@ -414,7 +410,7 @@
   .spera-full {
     position: absolute;
     top: 10px;
-    right: 10px;
+    left: 10px;
     z-index: 26;
   }
 }
@@ -425,6 +421,11 @@
   }
   .spera-frame[data-full] .spera-narrative {
     display: none;
+  }
+  .spera-full {
+    position: fixed;
+    left: auto;
+    right: 10px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

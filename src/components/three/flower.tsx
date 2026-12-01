@@ -1,12 +1,45 @@
 'use client'
 
-import { Billboard, Html } from '@react-three/drei'
 import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
-import Image from 'next/image'
 import { monogram, projectPosition, type Project } from '@/lib/projects'
 import { Flames } from './fire'
+
+const labelSize = 9
+const labelLayers = 5
+const point = new THREE.Vector3()
+const eye = new THREE.Vector3()
+
+function createLabel(project: Project, eager: boolean) {
+  const holder = document.createElement('div')
+  holder.style.cssText =
+    'position:absolute;top:0;left:0;transform-origin:0 0;display:none'
+  const centre = holder.appendChild(document.createElement('div'))
+  centre.style.cssText =
+    'position:absolute;transform:translate3d(-50%,-50%,0)'
+  const button = centre.appendChild(document.createElement('button'))
+  button.tabIndex = -1
+  button.setAttribute('aria-hidden', 'true')
+  button.setAttribute('aria-label', `Open ${project.name}`)
+  button.style.setProperty('--project-color', project.color)
+  if (project.logo) {
+    const logo = button.appendChild(document.createElement('img'))
+    logo.alt = ''
+    logo.width = logo.height = 32
+    logo.decoding = 'async'
+    logo.loading = eager ? 'eager' : 'lazy'
+    logo.src = project.logo
+  } else {
+    const mark = button.appendChild(document.createElement('span'))
+    mark.className = `wordmark wordmark-${project.id}`
+    mark.textContent = monogram(project)
+  }
+  const name = button.appendChild(document.createElement('span'))
+  name.className = 'flower-name'
+  name.textContent = project.name
+  return { holder, button }
+}
 
 function petalGeometry() {
   const geometry = new THREE.BufferGeometry()
@@ -65,8 +98,28 @@ export function Flower({
   const petals = useRef<THREE.Group>(null)
   const flames = useRef<THREE.Group>(null)
   const bloom = useRef(0)
+  const anchor = useRef<THREE.Group>(null)
+  const placed = useRef('')
   const [hovered, setHovered] = useState(false)
   const canvas = useThree((state) => state.gl.domElement)
+  const overlay = useThree((state) => state.events.connected) as
+    | HTMLElement
+    | undefined
+  const [label] = useState(() => createLabel(project, near))
+  useEffect(() => {
+    const parent = overlay ?? canvas.parentNode
+    parent?.appendChild(label.holder)
+    return () => label.holder.remove()
+  }, [overlay, canvas, label])
+  useEffect(() => {
+    label.button.className = `flower-label flower-label-${project.id} ${active ? 'is-active' : ''} ${near ? '' : 'is-far'}`
+    label.button.onclick = (event) => {
+      event.stopPropagation()
+      onOpen()
+    }
+    const logo = label.button.querySelector('img')
+    if (logo) logo.loading = near ? 'eager' : 'lazy'
+  }, [label, project.id, active, near, onOpen])
   const geometry = useMemo(() => petalGeometry(), [])
   const material = useMemo(
     () =>
@@ -87,7 +140,7 @@ export function Flower({
     },
     [geometry, material],
   )
-  useFrame((_, delta) => {
+  useFrame(({ camera, size }, delta) => {
     const target = open ? 1 : active || hovered ? 0.6 : near ? 0.1 : 0
     bloom.current = reduced
       ? target
@@ -97,6 +150,26 @@ export function Flower({
       petal.rotation.x = 0.18 + bloom.current * (i < 9 ? 1.24 : 0.88)
     })
     flames.current?.scale.setScalar(0.22 + bloom.current * 0.32)
+    if (!anchor.current) return
+    anchor.current.getWorldPosition(point)
+    const distance = point.distanceTo(camera.getWorldPosition(eye))
+    const scale =
+      camera instanceof THREE.PerspectiveCamera
+        ? labelSize /
+          (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) * distance)
+        : 1
+    const layer = Math.round(
+      (labelLayers * (camera.far - distance)) / (camera.far - camera.near),
+    )
+    point.project(camera)
+    const x = ((point.x + 1) / 2) * size.width
+    const y = ((1 - point.y) / 2) * size.height
+    const place = `translate3d(${x}px,${y}px,0) scale(${scale})`
+    if (place === placed.current) return
+    placed.current = place
+    label.holder.style.display = point.z < 1 ? 'block' : 'none'
+    label.holder.style.zIndex = `${layer}`
+    label.holder.style.transform = place
   })
   return (
     <group position={projectPosition(index)} scale={0.65}>
@@ -148,32 +221,7 @@ export function Flower({
       <group ref={flames} position={[0, -0.08, 0]}>
         <Flames reduced={reduced} />
       </group>
-      <Billboard position={[0, active ? 0.88 : 1.2, 0]}>
-        <Html center distanceFactor={9} zIndexRange={[5, 0]}>
-          <button
-            className={`flower-label flower-label-${project.id} ${active ? 'is-active' : ''} ${near ? '' : 'is-far'}`}
-            onClick={onOpen}
-            aria-label={`Open ${project.name}`}
-            style={{ '--project-color': project.color } as React.CSSProperties}
-          >
-            {project.logo ? (
-              <Image
-                src={project.logo}
-                alt=""
-                width={32}
-                height={32}
-                loading={near ? 'eager' : 'lazy'}
-                unoptimized
-              />
-            ) : (
-              <span className={`wordmark wordmark-${project.id}`}>
-                {monogram(project)}
-              </span>
-            )}
-            <span className="flower-name">{project.name}</span>
-          </button>
-        </Html>
-      </Billboard>
+      <group ref={anchor} position={[0, active ? 0.88 : 1.2, 0]} />
     </group>
   )
 }

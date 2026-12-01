@@ -60,7 +60,7 @@ export default async function Image({
             background: project.color,
           }}
         />
-        {project.name.toUpperCase()} · {project.period}
+        {project.name.toUpperCase()} · {project.period.toUpperCase()}
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
         <div style={{ fontSize: 96, fontWeight: 800, lineHeight: 1 }}>

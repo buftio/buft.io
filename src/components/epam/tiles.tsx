@@ -21,7 +21,6 @@ type Entry = {
 }
 
 const CACHE_LIMIT = 260
-const PRELOAD = 2
 const LIVE = 16
 const STALE = 60
 const TRIES = 4
@@ -29,11 +28,14 @@ const TRIES = 4
 export function Tiles({
   meta,
   onLoaded,
+  onReady,
 }: {
   meta: SlideMeta
   onLoaded: (tiles: number, bytes: number) => void
+  onReady: () => void
 }) {
   const group = useRef<THREE.Group>(null)
+  const ready = useRef(false)
   const cache = useRef(new Map<string, Entry>())
   const plane = useMemo(() => new THREE.PlaneGeometry(1, 1), [])
   const seen = useRef(new Set<string>())
@@ -127,6 +129,7 @@ export function Tiles({
         entry.tries++
         if (/^4\d\d$/.test(error.message) || entry.tries >= TRIES) {
           entry.state = 'missing'
+          invalidate()
           return
         }
         const delay = 500 * 2 ** entry.tries
@@ -162,13 +165,6 @@ export function Tiles({
   }
 
   useEffect(() => {
-    for (let z = 0; z <= PRELOAD; z++) {
-      const s = 2 ** (meta.zmax - z) * meta.tile
-      for (let y = 0; y < Math.ceil(meta.height / s); y++)
-        for (let x = 0; x < Math.ceil(meta.width / s); x++)
-          request(z, x, y, Number.MAX_SAFE_INTEGER)
-    }
-    pump(frame.current)
     const entries = cache.current
     const epoch = era.current
     return () => {
@@ -176,11 +172,11 @@ export function Tiles({
       for (const entry of entries.values()) dispose(entry)
       entries.clear()
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [meta])
 
   const drawn = useRef('')
   useFrame((state, delta) => {
+    if (!state.size.width || !state.size.height) return
     const camera = state.camera as THREE.OrthographicCamera
     const dpr = state.gl.getPixelRatio()
     const scale = camera.zoom
@@ -195,6 +191,7 @@ export function Tiles({
     const now = ++frame.current
     const shown = new Set<THREE.Mesh>()
     let fading = false
+    let pending = false
     for (let z = 0; z <= target; z++) {
       const s = 2 ** (meta.zmax - z) * meta.tile
       const x0 = Math.max(0, Math.floor(left / s))
@@ -206,14 +203,13 @@ export function Tiles({
       )
       for (let y = y0; y <= y1; y++)
         for (let x = x0; x <= x1; x++) {
-          const wanted =
-            z === target ||
-            z <= PRELOAD ||
-            (z === meta.capZ && target > meta.capZ)
+          const wanted = z === target || z === meta.capZ
           const entry =
             wanted && tileExists(meta, z, x, y)
               ? request(z, x, y, now)
               : cache.current.get(`${z}/${x}_${y}`)
+          if (wanted && (entry?.state === 'queued' || entry?.state === 'loading'))
+            pending = true
           if (entry?.mesh) {
             entry.used = Math.max(entry.used, now)
             shown.add(entry.mesh)
@@ -236,6 +232,10 @@ export function Tiles({
     pump(now)
     if (fading) state.invalidate()
     if (cache.current.size > CACHE_LIMIT) evict(cache.current, now)
+    if (!ready.current && !pending && !fading) {
+      ready.current = true
+      onReady()
+    }
     if (!relief) return
     state.gl.getDrawingBufferSize(buffer)
     const map = fog.uFog.value

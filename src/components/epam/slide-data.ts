@@ -18,10 +18,18 @@ export const SLIDE_URL = 'https://slides.buft.io/tumor_091/v3'
 export const GLASS = '#dedae0'
 export const EYE = 100_000
 
-export async function loadSlide(): Promise<SlideMeta> {
-  const response = await fetch(`${SLIDE_URL}/slide.json`)
-  if (!response.ok) throw new Error(`slide.json ${response.status}`)
-  return response.json()
+let slide: Promise<SlideMeta> | undefined
+
+export function loadSlide(): Promise<SlideMeta> {
+  return (slide ??= fetch(`${SLIDE_URL}/slide.json`)
+    .then((response) => {
+      if (!response.ok) throw new Error(`slide.json ${response.status}`)
+      return response.json()
+    })
+    .catch((error) => {
+      slide = undefined
+      throw error
+    }))
 }
 
 export const tileUrl = (meta: SlideMeta, z: number, x: number, y: number) =>

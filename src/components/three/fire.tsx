@@ -1,7 +1,7 @@
 'use client'
 
 import { useFrame } from '@react-three/fiber'
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 
 const flameVertex = `
@@ -11,7 +11,7 @@ const flameVertex = `
     vUv = uv;
     vec3 p = position;
     p.x += sin(uv.y * 9.0 - uTime * 2.3) * uv.y * 0.09;
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+    gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(p, 1.0);
   }
 `
 const noise = `
@@ -39,15 +39,36 @@ const flameFragment = `
   }
 `
 
-export function Flames({
-  reduced = false,
-  scale = 1,
-  position = [0, 0, 0],
+function flameMatrices(x: number, y: number, z: number, scale: number) {
+  const plane = new THREE.Object3D()
+  plane.position.set(x, y + 0.85 * scale, z)
+  plane.scale.setScalar(scale)
+  return [0, 1, 2].map((index) => {
+    plane.rotation.y = (index * Math.PI) / 3
+    plane.updateMatrix()
+    return plane.matrix.clone()
+  })
+}
+
+const flowerFlames = flameMatrices(0, 0, 0, 1)
+const ringFlames = Array.from({ length: 13 }, (_, index) => {
+  const angle = (index / 13) * Math.PI * 2
+  return flameMatrices(
+    Math.sin(angle) * 2.1,
+    -2,
+    Math.cos(angle) * 1.9,
+    0.6 + (index % 3) * 0.16,
+  )
+}).flat()
+
+function FlamePlanes({
+  matrices,
+  reduced,
 }: {
-  reduced?: boolean
-  scale?: number
-  position?: [number, number, number]
+  matrices: THREE.Matrix4[]
+  reduced: boolean
 }) {
+  const mesh = useRef<THREE.InstancedMesh>(null)
   const material = useMemo(
     () =>
       new THREE.ShaderMaterial({
@@ -58,27 +79,34 @@ export function Flames({
         depthWrite: false,
         blending: THREE.AdditiveBlending,
         side: THREE.DoubleSide,
+        forceSinglePass: true,
       }),
     [],
   )
   useEffect(() => () => material.dispose(), [material])
+  useLayoutEffect(() => {
+    if (!mesh.current) return
+    const batch = mesh.current
+    matrices.forEach((matrix, index) => batch.setMatrixAt(index, matrix))
+    batch.instanceMatrix.needsUpdate = true
+    batch.computeBoundingSphere()
+  }, [matrices])
   useFrame((_, delta) => {
     if (!reduced) material.uniforms.uTime.value += Math.min(delta, 0.05)
   })
   return (
-    <group position={position} scale={scale}>
-      {[0, 1, 2].map((i) => (
-        <mesh
-          key={i}
-          position={[0, 0.85, 0]}
-          rotation={[0, (i * Math.PI) / 3, 0]}
-          material={material}
-        >
-          <planeGeometry args={[1.4, 2, 1, 12]} />
-        </mesh>
-      ))}
-    </group>
+    <instancedMesh
+      ref={mesh}
+      material={material}
+      args={[undefined, undefined, matrices.length]}
+    >
+      <planeGeometry args={[1.4, 2, 1, 12]} />
+    </instancedMesh>
   )
+}
+
+export function Flames({ reduced = false }: { reduced?: boolean }) {
+  return <FlamePlanes matrices={flowerFlames} reduced={reduced} />
 }
 
 export function Embers({ reduced = false }: { reduced?: boolean }) {
@@ -127,18 +155,16 @@ export function Embers({ reduced = false }: { reduced?: boolean }) {
 
 export function FireCircle({ reduced = false }: { reduced?: boolean }) {
   return (
-    <group>
-      {Array.from({ length: 13 }, (_, i) => {
-        const a = (i / 13) * Math.PI * 2
-        return (
-          <Flames
-            key={i}
-            reduced={reduced}
-            scale={0.6 + (i % 3) * 0.16}
-            position={[Math.sin(a) * 2.1, -2.0, Math.cos(a) * 1.9]}
-          />
-        )
-      })}
+    <>
+      <FlamePlanes matrices={ringFlames} reduced={reduced} />
+      <Embers reduced={reduced} />
+    </>
+  )
+}
+
+export function FireLights() {
+  return (
+    <>
       <pointLight
         position={[0, -0.3, 2]}
         color="#ff6b22"
@@ -153,7 +179,6 @@ export function FireCircle({ reduced = false }: { reduced?: boolean }) {
         distance={9}
         decay={2}
       />
-      <Embers reduced={reduced} />
-    </group>
+    </>
   )
 }
