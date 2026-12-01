@@ -35,6 +35,7 @@ export function Toll({ game }: ModelProps) {
       !isOpen(g) && age >= 0 && age < 1.6,
     )
     if (!anchor.current) return
+    camera.updateMatrixWorld()
     anchor.current.getWorldPosition(point).project(camera)
     const x = ((point.x + 1) / 2) * size.width
     const y = ((1 - point.y) / 2) * size.height

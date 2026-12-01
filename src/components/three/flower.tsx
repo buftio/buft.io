@@ -113,7 +113,10 @@ export function Flower({
   }, [overlay, canvas, label])
   useEffect(() => {
     label.button.className = `flower-label flower-label-${project.id} ${active ? 'is-active' : ''} ${near ? '' : 'is-far'}`
-    label.button.onclick = onOpen
+    label.button.onclick = (event) => {
+      event.stopPropagation()
+      onOpen()
+    }
     const logo = label.button.querySelector('img')
     if (logo) logo.loading = near ? 'eager' : 'lazy'
   }, [label, project.id, active, near, onOpen])
