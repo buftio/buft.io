@@ -47,14 +47,6 @@ export function Controls({
   }, [onTap, onHold])
 
   useEffect(() => {
-    if (!size.width || current.current) return
-    const start = fitView(meta, size.width, size.height)
-    target.current = start
-    current.current = { ...start }
-    invalidate()
-  }, [meta, size, invalidate])
-
-  useEffect(() => {
     const pointers = new Map<number, { x: number; y: number }>()
     let pinch = 0
     let press: { x: number; y: number; at: number; far: number } | null = null
@@ -193,9 +185,12 @@ export function Controls({
   }, [element, meta, size, invalidate])
 
   useFrame((state, delta) => {
+    const { width, height } = state.size
+    if (!width || !height) return
+    if (!target.current) target.current = fitView(meta, width, height)
+    if (!current.current) current.current = { ...target.current }
     const view = current.current
     const goal = target.current
-    if (!view || !goal) return
     const camera = state.camera as THREE.OrthographicCamera
     if (
       camera.zoom === goal.scale &&
@@ -222,7 +217,7 @@ export function Controls({
     camera.updateProjectionMatrix()
     onView(view)
     if (!settled) state.invalidate()
-  })
+  }, -1)
 
   return null
 }

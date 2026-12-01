@@ -1,5 +1,4 @@
 .epam-dialog {
-  width: min(1320px, 84vw);
   height: 86dvh;
   overflow: hidden;
   background: #efe9ee;
@@ -9,7 +8,7 @@
   display: flex;
   flex-direction: column;
 }
-.epam-dialog .project-window-bar {
+.epam-dialog :is(.project-window-bar, .story-end) {
   background: #2b1f33;
   color: #e3d6e8;
   border-color: #4a3955;
@@ -19,6 +18,7 @@
   --e-ink: #2b1f33;
   --e-muted: #6b5d73;
   --e-teal: #19c3a6;
+  --focus-ring: var(--e-teal);
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -26,10 +26,6 @@
   color: var(--e-ink);
   padding: 26px 36px 0;
   font-family: Manrope, sans-serif;
-}
-.e-story :is(button, a):focus-visible {
-  outline: 2px solid var(--e-teal);
-  outline-offset: 3px;
 }
 .e-intro {
   display: flex;

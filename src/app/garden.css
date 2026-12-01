@@ -1,0 +1,41 @@
+.garden-poster,
+.garden-canvas {
+  position: absolute;
+  inset: 0;
+}
+.garden-poster {
+  pointer-events: none;
+}
+.garden-poster img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+@media (width >= 700px) {
+  .garden-poster {
+    overflow: hidden;
+  }
+  .garden-poster img {
+    position: absolute;
+    left: 50%;
+    width: auto;
+    max-width: none;
+    transform: translateX(-50%);
+  }
+}
+.garden-canvas {
+  opacity: 0;
+  transition: opacity 0.45s ease-out;
+}
+.garden-canvas.is-live {
+  opacity: 1;
+}
+.story-caption > a.enter-button {
+  width: fit-content;
+}
+@media (prefers-reduced-motion: reduce) {
+  .garden-canvas {
+    transition: none;
+  }
+}

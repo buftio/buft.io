@@ -1,13 +1,21 @@
 'use client'
 
-import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { Suspense, useEffect, useRef, useState } from 'react'
+import { Canvas, useFrame } from '@react-three/fiber'
+import {
+  Suspense,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type RefObject,
+} from 'react'
 import * as THREE from 'three'
 import { projects, projectAngle, projectPosition } from '@/lib/projects'
 import { Flower } from './three/flower'
-import { FireCircle } from './three/fire'
+import { FireCircle, FireLights } from './three/fire'
 import { Rock, Samurai } from './three/samurai'
 import { GardenBloom } from './three/garden-bloom'
+import { GardenFrames } from './three/garden-frames'
 import { advanceRail } from './three/rail-motion'
 
 export type SceneProps = {
@@ -18,12 +26,18 @@ export type SceneProps = {
   onOpen: (index: number) => void
 }
 
-function CameraRail({ progress, selected, reduced }: SceneProps) {
+function CameraRail({
+  progress,
+  selected,
+  reduced,
+  moving,
+}: SceneProps & { moving: RefObject<boolean> }) {
   const current = useRef({
     position: selected ?? progress.current,
     velocity: 0,
   })
   const desired = useRef(new THREE.Vector3())
+  const first = useRef(true)
   const framing = useRef({
     distance: 11.8,
     shift: -1.8,
@@ -74,10 +88,17 @@ function CameraRail({ progress, selected, reduced }: SceneProps) {
     const shift = mobile ? 0 : open ? near(3.6, 4.6) : -1.8
     const forward = open ? near(1.2, 0) : 1.2
     const height = open ? near(2, 0.3) : 2.5
-    const lookY = open ? near(-0.2, -2.1) : -0.2
+    const restY = mobile ? -2 : -0.2
+    const lookY = open ? near(restY, -2.1) : restY
     const frame = framing.current
-    const settle = (from: number, to: number) =>
-      reduced ? to : THREE.MathUtils.damp(from, to, 3.5, step)
+    moving.current =
+      current.current.position !== target ||
+      (selected !== null && entry.current.time < 1)
+    const settle = (from: number, to: number) => {
+      if (reduced || first.current || Math.abs(from - to) < 0.005) return to
+      moving.current = true
+      return THREE.MathUtils.damp(from, to, 3.5, step)
+    }
     frame.distance = settle(frame.distance, distance)
     frame.shift = settle(frame.shift, shift)
     frame.forward = settle(frame.forward, forward)
@@ -98,6 +119,7 @@ function CameraRail({ progress, selected, reduced }: SceneProps) {
       Math.cos(a) * frame.forward - Math.sin(a) * frame.shift,
     )
     camera.lookAt(desired.current)
+    first.current = false
   })
   return null
 }
@@ -139,31 +161,45 @@ function FlowerLights({ active, reduced }: SceneProps) {
   )
 }
 
-function Backdrop({ selected }: { selected: number | null }) {
-  const invalidate = useThree((state) => state.invalidate)
-  useEffect(() => {
-    if (selected === null) return
-    const timer = setInterval(invalidate, 1000 / 15)
-    return () => clearInterval(timer)
-  }, [selected, invalidate])
-  return null
-}
+const flowerStages = Math.ceil(projects.length / 3)
 
 export function Scene(props: SceneProps) {
-  const [settled, setSettled] = useState<number | null>(null)
+  const [visible, setVisible] = useState(() => !document.hidden)
+  const [stage, setStage] = useState(0)
+  const [live, setLive] = useState(false)
+  const [dprLimit, lowerDpr] = useState(1.5)
+  const still = props.reduced || !live
+  const moving = useRef(false)
+  const revealed = useRef(false)
+  const characterDrawn = useRef(false)
+  const markCharacterDraw = useCallback(() => {
+    characterDrawn.current = true
+  }, [])
+
   useEffect(() => {
-    if (props.selected === null) return
-    const timer = setTimeout(() => setSettled(props.selected), 1300)
-    return () => {
-      clearTimeout(timer)
-      setSettled(null)
-    }
-  }, [props.selected])
-  const behind = props.selected !== null && settled === props.selected
+    const update = () => setVisible(!document.hidden)
+    document.addEventListener('visibilitychange', update)
+    return () => document.removeEventListener('visibilitychange', update)
+  }, [])
+
+  useEffect(() => {
+    if (!visible || stage > flowerStages) return
+    const frame = requestAnimationFrame(() => setStage(stage + 1))
+    return () => cancelAnimationFrame(frame)
+  }, [stage, visible])
+
+  const showLive = () => {
+    if (!characterDrawn.current || revealed.current) return
+    revealed.current = true
+    setLive(true)
+  }
+
   return (
     <Canvas
-      frameloop={behind ? 'demand' : 'always'}
-      dpr={[1, 1.5]}
+      className={`garden-canvas${live ? ' is-live' : ''}`}
+      style={{ position: 'absolute', pointerEvents: live ? 'auto' : 'none' }}
+      frameloop={visible ? 'demand' : 'never'}
+      dpr={[1, dprLimit]}
       camera={{ position: [-6.5, 2.5, 10], fov: 43 }}
       gl={{
         antialias: true,
@@ -192,13 +228,14 @@ export function Scene(props: SceneProps) {
           position={[0, 0.46, 0]}
         >
           <group scale={1.55} position={[0, -0.32, 0]}>
-            <Samurai reduced={props.reduced} />
+            <Samurai reduced={still} onDraw={markCharacterDraw} />
           </group>
           <Rock />
         </group>
       </Suspense>
-      <FireCircle reduced={props.reduced} />
-      {projects.map((project, index) => (
+      <FireLights />
+      {stage > 0 && <FireCircle reduced={still} />}
+      {projects.slice(0, stage * 3).map((project, index) => (
         <Flower
           key={project.id}
           project={project}
@@ -206,14 +243,20 @@ export function Scene(props: SceneProps) {
           active={props.active === index}
           near={Math.abs(index - Math.max(0, props.active)) <= 1}
           open={props.selected === index}
-          reduced={props.reduced}
+          reduced={still}
           onOpen={() => props.onOpen(index)}
         />
       ))}
-      <FlowerLights {...props} />
-      <CameraRail {...props} />
-      {behind && <Backdrop selected={props.selected} />}
-      <GardenBloom />
+      <FlowerLights {...props} reduced={still} />
+      <CameraRail {...props} moving={moving} />
+      <GardenFrames
+        visible={visible}
+        moving={moving}
+        reduced={props.reduced}
+        behind={props.selected !== null}
+        lowerDpr={lowerDpr}
+      />
+      <GardenBloom enabled={stage > flowerStages} onDraw={showLive} />
     </Canvas>
   )
 }
