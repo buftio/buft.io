@@ -15,22 +15,23 @@ const skies = [
 function skyline(hour: number) {
   const canvas = document.createElement('canvas')
   canvas.width = 1440
-  canvas.height = 440
+  canvas.height = 640
   const g = canvas.getContext('2d')!
   const [top, horizon, sun, ...layers] = skies[hour]
-  const sky = g.createLinearGradient(0, 0, 0, 370)
+  g.translate(0, 200)
+  const sky = g.createLinearGradient(0, -200, 0, 370)
   sky.addColorStop(0, top)
-  sky.addColorStop(0.53, horizon)
+  sky.addColorStop(0.57, horizon)
   sky.addColorStop(1, sun)
   g.fillStyle = sky
-  g.fillRect(0, 0, 1440, 440)
-  const x = 350 + hour * 139
-  const y = hour === 6 ? 126 : 110 + Math.pow(hour - 2, 2) * 9
+  g.fillRect(0, -200, 1440, 640)
+  const x = 965 - hour * 96
+  const y = hour === 6 ? 98 : 84 + Math.pow(hour - 2, 2) * 6
   const light = g.createRadialGradient(x, y, 52, x, y, 290)
   light.addColorStop(0, sun + 'cb')
   light.addColorStop(1, sun + '00')
   g.fillStyle = light
-  g.fillRect(0, 0, 1440, 420)
+  g.fillRect(0, -200, 1440, 640)
   g.fillStyle = sun
   g.beginPath()
   g.arc(x, y, 52, 0, Math.PI * 2)
@@ -40,7 +41,7 @@ function skyline(hour: number) {
     g.beginPath()
     g.ellipse(
       (i * 157 + hour * 29) % 1440,
-      54 + ((i * 29) % 122),
+      -100 + ((i * 41) % 245),
       48 + ((i * 32) % 91),
       3 + (i % 6),
       0,
@@ -109,31 +110,31 @@ export function City({ hour }: { hour: number }) {
   useEffect(() => () => texture.dispose(), [texture])
   return (
     <>
-      <group position={[0, 1.85, -2.4]}>
-        <Clay color="#633a30" size={[7.56, 2.44, 0.16]} />
+      <group position={[0, 3.08, -2.4]}>
+        <Clay color="#633a30" size={[10.96, 4.98, 0.16]} />
         <mesh position={[0, 0, 0.09]}>
-          <planeGeometry args={[7.4, 2.25]} />
+          <planeGeometry args={[10.8, 4.8]} />
           <meshBasicMaterial toneMapped={false} map={texture} />
         </mesh>
-        {[-2.4, 0, 2.4].map((x) => (
+        {[-3.4, 0, 3.4].map((x) => (
           <Clay
             key={x}
             shape="slab"
             position={[x, 0, 0.13]}
-            size={[0.068, 2.3, 0.08]}
+            size={[0.078, 4.9, 0.08]}
             color="#663f33"
           />
         ))}
         <Clay
           shape="slab"
-          size={[7.5, 0.06, 0.11]}
+          size={[10.9, 0.07, 0.11]}
           position={[0, 0.61, 0.14]}
           color="#6f4934"
         />
         <Clay
           color="#ba7850"
-          size={[7.8, 0.14, 0.5]}
-          position={[0, -1.16, 0.15]}
+          size={[11.1, 0.14, 0.5]}
+          position={[0, -2.44, 0.15]}
         />
       </group>
       <group position={[1.27, 0.91, 1.32]}>

@@ -1,40 +1,21 @@
 .harbor-dialog,
-.harbor-dialog :is(.project-window-bar, .story-end) {
+.harbor-dialog .story-end {
   background: #0d2130;
   color: #ecfff9;
   border-color: #ffffff2b;
   --focus-ring: #71ffd9;
 }
 .harbor {
-  background: #123448;
-  color: #eefcfc;
-}
-.harbor header {
-  padding: 26px 5% 21px;
-}
-.harbor header span,
-.port-drag {
-  color: #83e4d5;
-  font:
-    12px 'DM Mono',
-    monospace;
-  text-transform: uppercase;
-  letter-spacing: 0.11em;
-}
-.harbor h1 {
-  font:
-    500 clamp(44px, 5vw, 77px)/1 Cormorant,
-    Georgia,
-    serif;
-  letter-spacing: -0.04em;
-  margin: 6px 0 0;
+  position: relative;
+  background: #0a2035;
+  color: #fff1dc;
+  height: 100dvh;
+  display: grid;
+  align-items: center;
 }
 .harbor-stage {
-  position: relative;
-  display: block;
-  isolation: isolate;
-  background: #0b425d;
-  height: clamp(335px, 46dvh, 590px);
+  position: absolute;
+  inset: 0;
   overflow: hidden;
   cursor: grab;
 }
@@ -49,96 +30,157 @@
 .harbor-stage:after {
   content: '';
   pointer-events: none;
-  background: radial-gradient(
-    ellipse at 50% 50%,
-    transparent 43%,
-    #060e2d87 98%
-  );
+  background:
+    linear-gradient(90deg, #051428f5, #051428ae 23%, transparent 49%),
+    radial-gradient(ellipse at 62% 46%, transparent 27%, #050f29a8);
 }
-.port-drag {
-  position: absolute;
-  bottom: 18px;
-  left: 5%;
-  z-index: 1;
-  pointer-events: none;
-  font-size: 10px;
-  color: #d5fff8;
+.harbor-stage[data-full]:after {
+  background: radial-gradient(ellipse, transparent 50%, #050f2999);
+}
+.harbor .world-role {
+  color: #8ff7de;
+}
+.harbor h1 {
+  font:
+    500 clamp(42px, 6.3vw, 124px)/0.94 Cormorant,
+    Georgia,
+    serif;
+  letter-spacing: -0.06em;
+  margin: 2.6dvh 0;
 }
 .port-controls {
   position: absolute;
-  top: 16px;
-  right: 16px;
+  right: 4vw;
+  bottom: max(4dvh, env(safe-area-inset-bottom));
   display: flex;
+  align-items: center;
   gap: 8px;
   z-index: 2;
+}
+.port-drag {
+  margin-right: 8px;
+  color: #dbf9fb;
+  font:
+    500 10px/1.5 'DM Mono',
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
 }
 .port-controls button {
   display: grid;
   place-items: center;
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
-  background: #122639cc;
+  background: #12263999;
   border: 1px solid #ffffff55;
   color: white;
 }
+.port-controls button:hover {
+  color: #142e44;
+  background: #d3fdf4;
+}
 .port-controls .is-done {
   color: #122639;
+  background: #ecfaff;
   display: flex;
   width: auto;
   border-radius: 22px;
 }
-.harbor-stage[data-full] {
-  height: 100dvh;
-  width: 100vw;
-}
 .harbor-notes {
-  padding: 25px 5% 30px;
-  display: flex;
-  align-items: center;
-  gap: 6%;
+  position: relative;
+  width: 32vw;
+  max-width: 630px;
+  margin-left: 6%;
+  text-wrap: pretty;
+}
+.harbor-notes p {
+  max-width: 39ch;
+  font-size: clamp(14px, 1.36vw, 20px);
+  line-height: 1.55;
+  min-height: 4.65em;
 }
 .harbor-notes fieldset {
   display: flex;
-  gap: 6px;
+  align-items: center;
+  gap: clamp(12px, 1.6vw, 26px);
+  margin-top: 2dvh;
 }
 .harbor-notes button {
-  border-radius: 99px;
   min-height: 44px;
-  padding: 0 16px;
-  font-size: 14px;
-  background: #ffffff12;
+  font-size: clamp(13px, 1.18vw, 17px);
+  color: #cae3ef;
+  border-bottom: 1px solid #ffffff42;
+}
+.harbor-notes button:hover {
+  color: white;
 }
 .harbor-notes button[aria-pressed='true'] {
-  background: #91efd9;
-  color: #0c2d3e;
-  font-weight: 800;
+  color: #9bffe9;
+  border-color: currentColor;
+  text-shadow: 0 0 15px #57e7df88;
 }
-.harbor-notes p {
-  max-width: 480px;
-  font-size: 15px;
-  line-height: 1.6;
-  text-wrap: pretty;
-}
-@media (max-width: 950px) {
+@media (max-aspect-ratio: 23/20), (max-width: 720px) and (min-height: 501px) {
+  .harbor {
+    align-items: end;
+    min-height: 575px;
+  }
+  .harbor-stage:not([data-full]):after {
+    background:
+      linear-gradient(transparent 44%, #051429b0 62%, #080f26 90%),
+      radial-gradient(ellipse at 50% 35%, transparent 29%, #06172b99);
+  }
+  .harbor-stage:not([data-full]) .port-controls {
+    bottom: auto;
+    top: var(--world-top);
+    right: 5%;
+  }
   .harbor-notes {
-    display: block;
+    width: auto;
+    margin: 0 6% max(6dvh, 32px);
   }
   .harbor-notes p {
-    margin-top: 16px;
+    font-size: clamp(14px, 3.6vw, 18px);
+  }
+  .harbor h1 {
+    font-size: clamp(46px, min(13vw, 8dvh), 96px);
+    margin: 1.2dvh 0;
+  }
+  .harbor-notes fieldset {
+    gap: 22px;
+    margin-top: 1dvh;
   }
   .harbor-notes button {
-    font-size: 13px;
-    padding: 0 12px;
+    font-size: 15px;
   }
 }
-@media (max-width: 500px) {
+@media (max-height: 650px) {
+  .harbor h1 {
+    margin: 7px 0;
+    font-size: max(36px, min(7vw, 10dvh));
+  }
+  .harbor-notes fieldset {
+    margin-top: 5px;
+  }
+  .harbor-notes p {
+    min-height: 0;
+  }
+}
+@media (max-height: 500px) {
+  .harbor-notes {
+    width: 36%;
+    margin: 4vh 0 0 5%;
+  }
+  .harbor-notes p {
+    font-size: 13px;
+  }
+  .harbor header span {
+    font-size: 9px;
+  }
   .harbor-notes button {
     font-size: 12px;
-    flex: 1;
-    padding: 0 6px;
   }
-  .harbor-stage {
-    height: clamp(270px, 42dvh, 400px);
+  .port-drag {
+    display: none;
   }
 }

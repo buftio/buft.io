@@ -235,16 +235,6 @@ html.is-spinning .world {
     transform: none;
   }
 }
-@keyframes window-in {
-  from {
-    opacity: 0;
-    transform: translateY(50px) scale(0.91);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
 .reduced-motion * {
   animation: none !important;
   transition: none !important;

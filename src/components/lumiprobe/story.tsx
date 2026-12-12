@@ -36,7 +36,7 @@ import { isEnd, socketsFor, useDrag, type Source } from './use-drag'
 import { useLab } from './use-lab'
 import { useBoardMotion } from './board-motion'
 import { ChemistryTerm } from './chemistry-term'
-import { FullscreenButton, PlayCover, useFullscreen } from '../fullscreen'
+import { FullscreenButton, useFullscreen } from '../fullscreen'
 
 const STEP = 0.35
 
@@ -221,7 +221,7 @@ export default function LumiprobeStory({
   const hasLayout = view.width > 0
 
   useEffect(() => {
-    if (board.moving || !hasLayout) return
+    if (board.moving || !hasLayout || lab.phase === 'intro') return
     const selector =
       lab.phase === 'building'
         ? '.lumi-atom[aria-pressed="true"]'
@@ -230,6 +230,17 @@ export default function LumiprobeStory({
       ?.querySelector<HTMLElement>(selector)
       ?.focus({ preventScroll: true })
   }, [lab.phase, board.moving, hasLayout])
+
+  useEffect(() => {
+    if (lab.phase !== 'building' || full) return
+    const bench = stage.current
+    if (bench && bench.getBoundingClientRect().bottom > window.innerHeight) {
+      bench.scrollIntoView({
+        block: 'start',
+        behavior: reduced ? 'instant' : 'smooth',
+      })
+    }
+  }, [lab.phase, full, reduced])
 
   const stageClass = [
     'lumi-stage',
@@ -248,11 +259,13 @@ export default function LumiprobeStory({
   return (
     <article className={`lumi-story${reduced ? ' is-reduced' : ''}`}>
       <header className="lumi-intro">
-        <div>
-          <h1 id="project-heading">Lumiprobe</h1>
+        <div className="lumi-pendant" aria-hidden="true">
+          <i />
         </div>
+        <span>Open-source contest</span>
+        <h1 id="project-heading">Lumiprobe</h1>
         <p>
-          My Python parser won Lumiprobe’s open-source contest. It reads{' '}
+          I won Lumiprobe’s contest with a Python parser that reads{' '}
           <ChemistryTerm term="SMILES" /> notation and returns an{' '}
           <ChemistryTerm term="IUPAC" /> name.
         </p>
@@ -394,7 +407,7 @@ export default function LumiprobeStory({
               {drag.element === 'C' ? 'C' : 'OH'}
             </span>
           )}
-          <PlayCover full={full} onClick={toggleFull} />
+
           <FullscreenButton
             full={full}
             onClick={toggleFull}

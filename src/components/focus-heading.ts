@@ -1,4 +1,4 @@
-/** Moves focus from the dialog's ✕ (or the story end's Next) to the story heading once the (lazy) story has rendered it. */
+/** Moves focus from the lake link (or the story end's Next) to the story heading once the (lazy) story has rendered it. */
 export function focusHeading(dialog: HTMLDialogElement) {
   const attempt = () => {
     const heading = dialog.querySelector<HTMLElement>('#project-heading')

@@ -47,18 +47,18 @@ function waterfront() {
         box(
           x + offset,
           0.18 + j * 0.17,
-          z + w / 2,
+          z,
           w * 0.19,
           0.078,
-          0.014,
+          w + 0.014,
           light,
           on,
         )
         box(
-          x + w / 2,
+          x,
           0.18 + j * 0.17,
           z + offset,
-          0.014,
+          w + 0.014,
           0.078,
           w * 0.19,
           light,
@@ -150,26 +150,6 @@ function waterfront() {
   return dock
 }
 
-function glints() {
-  let seed = 113
-  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647
-  const blocks: Block[] = []
-  const temp = new THREE.Object3D()
-  for (let i = 0; i < 650; i++) {
-    const x = random() * 26 - 13,
-      z = random() * 22 - 11
-    temp.position.set(x, -0.322, z)
-    temp.scale.set(0.03 + random() * 0.21, 0.006, 0.018 + random() * 0.02)
-    temp.updateMatrix()
-    blocks.push({
-      matrix: temp.matrix.clone(),
-      color: new THREE.Color(i % 6 ? '#196080' : '#53aab8'),
-      lit: true,
-    })
-  }
-  return blocks
-}
-
 function Batch({ blocks, lit }: { blocks: Block[]; lit: boolean }) {
   const ref = useRef<THREE.InstancedMesh>(null)
   useLayoutEffect(() => {
@@ -193,10 +173,7 @@ function Batch({ blocks, lit }: { blocks: Block[]; lit: boolean }) {
 export function City() {
   const [buildings, lights] = useMemo(() => {
     const blocks = waterfront()
-    return [
-      blocks.filter((b) => !b.lit),
-      blocks.filter((b) => b.lit).concat(glints()),
-    ]
+    return [blocks.filter((b) => !b.lit), blocks.filter((b) => b.lit)]
   }, [])
   return (
     <>

@@ -3,6 +3,7 @@
 import { useGameProgress } from '../use-game-progress'
 
 import '@/app/sperasoft.css'
+import '@/app/sperasoft-sky.css'
 
 import GameScene from './scene'
 import {
@@ -13,7 +14,7 @@ import {
   type PointerEvent,
 } from 'react'
 import { ArrowDown, RotateCcw, StepForward } from 'lucide-react'
-import { FullscreenButton, PlayCover, useFullscreen } from '../fullscreen'
+import { FullscreenButton, useFullscreen } from '../fullscreen'
 import { SceneBoundary } from '../scene-boundary'
 import { useGame } from './use-game'
 import { clamp } from './game'
@@ -138,22 +139,27 @@ export default function SperasoftStory({
       data-kick-dragging={game.scene.kickDragging}
       data-fan-pokes={JSON.stringify(game.scene.fanPokes)}
     >
-      <header className="spera-intro">
-        <span>Software engineer</span>
-        <h1 id="project-heading">Sperasoft</h1>
-        <p>
-          I built gameplay and artist tools for Halo and team management systems
-          for FIFA 2022.
-        </p>
-      </header>
-      <aside className="spera-narrative spera-halo">
-        <h3>Behind the throw</h3>
-        <p>
-          Grenades were one example. I built the editor tools designers used to
-          set up how they behave, and an in-engine testing framework that kept
-          the editor stable. Drag back on the trooper to throw.
-        </p>
-      </aside>
+      <div className="spera-sky">
+        <div className="spera-planet" aria-hidden="true">
+          <i />
+        </div>
+        <header className="spera-intro">
+          <span>Software engineer</span>
+          <h1 id="project-heading">Sperasoft</h1>
+          <p>
+            I built gameplay and artist tools for Halo and team management
+            systems for FIFA 2022.
+          </p>
+        </header>
+        <aside className="spera-narrative spera-halo">
+          <h3>Behind the throw</h3>
+          <p>
+            Grenades were one example. I built the editor tools designers used
+            to set up how they behave, and an in-engine testing framework that
+            kept the editor stable. Drag back on the trooper to throw.
+          </p>
+        </aside>
+      </div>
       <div
         className="spera-frame"
         ref={frame}
@@ -190,10 +196,11 @@ export default function SperasoftStory({
               <ArrowDown size={16} />
             </span>
           )}
-          <PlayCover full={full} onClick={onFull} />
-          {full && (
-            <FullscreenButton full onClick={onFull} className="spera-full" />
-          )}
+          <FullscreenButton
+            full={full}
+            onClick={onFull}
+            className="spera-full"
+          />
           <div className="spera-tools">
             {reduced && released && (
               <button

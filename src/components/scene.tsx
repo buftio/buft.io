@@ -1,4 +1,5 @@
 'use client'
+import { useTravel } from '@/components/world-travel'
 
 import { Canvas, useFrame } from '@react-three/fiber'
 import {
@@ -10,7 +11,7 @@ import {
   type RefObject,
 } from 'react'
 import * as THREE from 'three'
-import { waterLevel, projectAngle } from '@/lib/projects'
+import { waterLevel, projectAngle, projectPosition } from '@/lib/projects'
 import { Lotuses } from './three/lotuses'
 import { Embers, FireLights } from './three/fire'
 import { Rock, Samurai } from './three/samurai'
@@ -41,6 +42,9 @@ function CameraRail({
     velocity: 0,
   })
   const desired = useRef(new THREE.Vector3())
+  const travel = useTravel()
+  const focus = useRef(new THREE.Vector3())
+  const offsetEye = useRef(new THREE.Vector3())
   const parallax = useRef(0)
   useFrame(({ camera, size, pointer }, delta) => {
     const target = selected ?? progress.current
@@ -91,7 +95,36 @@ function CameraRail({
       mobile ? -1.24 : 0.27 - clearance * 0.29,
       cos * 1.2 - sin * shift,
     )
+
+    const passage = travel.current
+    const depth = still ? 0 : passage.depth
+    if (depth > 0) {
+      const angle = projectAngle(passage.lotus)
+      const flower = focus.current.fromArray(projectPosition(passage.lotus))
+      flower.y += 0.27
+      const direction = desired.current.sub(camera.position).normalize()
+      const eye = offsetEye.current.copy(flower).setY(waterLevel + 0.62)
+      eye.x += Math.sin(angle) * 0.88
+      eye.z += Math.cos(angle) * 0.88
+      camera.position.lerp(eye, depth)
+      direction.lerp(
+        eye.copy(flower).sub(camera.position).normalize(),
+        1 - (1 - depth) ** 2,
+      )
+      desired.current.add(camera.position)
+      moving.current = true
+    }
     camera.lookAt(desired.current)
+    const zoom = 1 + depth ** 3 * 1.7
+    if (camera.zoom !== zoom) {
+      camera.zoom = zoom
+      camera.updateProjectionMatrix()
+    }
+    if (depth > 0) {
+      camera.updateMatrixWorld()
+      const p = focus.current.project(camera)
+      passage.aim((1 + p.x) / 2, (1 - p.y) / 2)
+    }
   }, -1)
   return null
 }

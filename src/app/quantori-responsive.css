@@ -1,23 +1,12 @@
 @media (max-width: 700px), (max-height: 500px) {
-  .q-story {
-    padding: 16px 14px;
-  }
-  .q-intro {
-    gap: 18px;
-  }
-  .q-intro h1 {
-    font-size: 26px;
-  }
-  .q-intro p {
-    font-size: 14px;
-  }
   .q-stage {
     --q-gutter: 14px;
     aspect-ratio: auto;
-    height: calc(100dvh - 104px);
+
     touch-action: pan-y;
   }
-  .q-stage:is(.is-dock, .is-play) {
+  .q-stage.is-dock figure,
+  .q-stage.is-play {
     touch-action: none;
   }
   .q-step {
@@ -89,9 +78,6 @@
   }
 }
 @media (max-height: 500px) {
-  .q-story {
-    padding-top: 12px;
-  }
   .q-step {
     right: auto;
     max-width: 36%;
@@ -105,5 +91,145 @@
   .q-badge {
     width: 40px;
     height: 40px;
+  }
+}
+.q-stage.is-dock:not([data-full]) figure:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, #081329f5, #101a32c4 22%, transparent 47%),
+    linear-gradient(transparent 75%, #101a32c7);
+}
+.q-intro {
+  position: absolute;
+  left: 6%;
+  top: 50%;
+  transform: translateY(-50%);
+  width: min(28%, 465px);
+  z-index: 2;
+  color: #f3f7ff;
+  --focus-ring: #a6ebff;
+  font-size: clamp(15px, 1.3vw, 21px);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.q-intro .world-role {
+  color: #a2e9ff;
+}
+.q-title {
+  font:
+    500 min(7.8vw, 12dvh)/0.95 Cormorant,
+    Georgia,
+    serif;
+  letter-spacing: -0.06em;
+  margin: 0.22em 0;
+}
+.q-instruction {
+  color: #ace9ff;
+  font-size: clamp(14px, 1.15vw, 18px);
+  margin: 2.5dvh 0;
+}
+.q-intro .q-agent {
+  position: static;
+  max-width: 100%;
+}
+.q-intro .q-agent button {
+  border-radius: 32px;
+  min-height: 46px;
+  padding: 10px 20px;
+  background: #c9edff;
+  color: #0b1429;
+  font: 800 14px Manrope;
+}
+.q-intro .q-agent ol {
+  background: #0a1830a6;
+  border: 1px solid #aec8fc44;
+}
+.q-intro .q-agent button:enabled:hover {
+  background: #effaff;
+}
+.q-outro {
+  padding: 12px 6% 32px;
+  max-width: 940px;
+}
+.q-outro p:first-child {
+  font-size: 16px;
+  color: #f3f7ff;
+}
+.q-fallback-title {
+  padding: calc(20px + var(--world-top)) 6% 12px;
+  color: white;
+  font: 500 52px Cormorant;
+}
+.q-fallback {
+  margin: 12px 6%;
+}
+.q-stage:not(.is-dock, [data-full]) {
+  margin-top: var(--world-top);
+  height: calc(100dvh - var(--world-top));
+}
+@media (max-aspect-ratio: 23/20) and (min-height: 501px) {
+  .q-stage.is-dock:not([data-full]) {
+    min-height: 560px;
+  }
+  .q-stage.is-dock:not([data-full]) figure:after {
+    background: linear-gradient(transparent 49%, #0c162c99 58%, #0c1425 74%);
+  }
+  .q-intro {
+    top: clamp(57%, calc(78% - 130px), 61%);
+    transform: none;
+    width: 88%;
+    font-size: clamp(14px, 1.9dvh, 18px);
+  }
+  .q-title {
+    font-size: clamp(45px, 7.2dvh, 76px);
+    margin: 0.1em 0;
+  }
+  .q-instruction {
+    margin: 1.6dvh 0;
+  }
+  .q-intro .q-agent ol {
+    max-height: 19dvh;
+    overflow: auto;
+  }
+  .q-stage.is-dock:not([data-full]) .q-full {
+    top: auto;
+    bottom: 4%;
+    right: 5%;
+  }
+  .q-intro .q-agent {
+    padding-right: 42px;
+  }
+}
+@media (max-height: 500px) {
+  .q-stage.is-dock:not([data-full]) {
+    height: max(100dvh, 360px);
+  }
+  .q-intro {
+    width: 32%;
+    top: 55%;
+    font-size: 13px;
+  }
+  .q-title {
+    font-size: 42px;
+  }
+  .q-intro .world-role {
+    display: none;
+  }
+  .q-intro .q-agent {
+    align-items: start;
+  }
+  .q-intro .q-agent ol {
+    max-height: 32dvh;
+    overflow: auto;
+  }
+  .q-instruction {
+    font-size: 13px;
+  }
+  .q-stage.is-dock:not([data-full]) .q-full {
+    top: auto;
+    bottom: 3%;
   }
 }

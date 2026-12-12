@@ -23,15 +23,15 @@ export const Valley = memo(function Valley() {
     >
       <defs>
         <linearGradient id="spera-sky" x2="0" y2="1">
-          <stop stopColor="#67b1cc" />
-          <stop offset=".53" stopColor="#ffd9a0" />
-          <stop offset="1" stopColor="#ffb073" />
+          <stop stopColor="#bc7a79" />
+          <stop offset=".53" stopColor="#ffcb8d" />
+          <stop offset="1" stopColor="#f59865" />
         </linearGradient>
         <radialGradient id="spera-sun">
           <stop stopColor="#fffde5" />
           <stop offset=".37" stopColor="#fff6b6" />
           <stop offset=".38" stopColor="#fff5ae" stopOpacity=".56" />
-          <stop offset="1" stopColor="#fff2af" stopOpacity="0" />
+          <stop offset=".72" stopColor="#fff2af" stopOpacity="0" />
         </radialGradient>
       </defs>
       <path d="M0 0H100V42H0Z" fill="url(#spera-sky)" />
@@ -39,8 +39,8 @@ export const Valley = memo(function Valley() {
       {clouds.map(([x, y, k]) => (
         <g key={x} transform={`translate(${x} ${y}) scale(${k})`}>
           <path
-            fill="#fff4d5"
-            opacity=".76"
+            fill="#ffdab0"
+            opacity=".62"
             d="M0 0Q1-2 4-1Q6-5 9-3Q14-10 19-3Q23-4 24-1Q28-1 29 0Z"
           />
         </g>
@@ -49,7 +49,7 @@ export const Valley = memo(function Valley() {
         <path
           key={i}
           d={d}
-          fill={['#cd9174', '#aa7265', '#725562', '#384655'][i]}
+          fill={['#bb7370', '#984f60', '#69455b', '#35374f'][i]}
         />
       ))}
       <path
@@ -63,7 +63,7 @@ export const Valley = memo(function Valley() {
           <path
             key={i}
             transform={`translate(${x} ${y})`}
-            fill="#384655"
+            fill="#35374f"
             d="M-1.6 9 0 0 1.6 9Z"
           />
         )

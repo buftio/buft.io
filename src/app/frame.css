@@ -2,27 +2,6 @@
   opacity: 0;
   pointer-events: none;
 }
-.bar-steps {
-  display: flex;
-  grid-column: 1;
-  grid-row: 1;
-}
-.project-window-bar button {
-  width: 44px;
-  height: 44px;
-}
-.project-window-bar > button {
-  justify-self: end;
-}
-.project-window-bar button:enabled:hover {
-  background: #ffffff19;
-}
-@media (max-width: 410px) {
-  .project-window-bar > span:first-child {
-    font-size: 10px;
-    letter-spacing: 0;
-  }
-}
 .story-end {
   position: relative;
   z-index: 1;
@@ -94,12 +73,6 @@
 }
 .story-end-next:hover svg {
   transform: translateX(3px);
-}
-@media (max-width: 900px), (max-height: 500px) {
-  .project-window-bar {
-    grid-template-columns: 88px minmax(0, 1fr) 88px;
-    padding: 0 6px;
-  }
 }
 @media (max-width: 600px) {
   .story-end {

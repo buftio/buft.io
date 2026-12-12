@@ -1,0 +1,156 @@
+.crossing {
+  display: none;
+}
+.portfolio[data-crossing] {
+  --light: #ffb053;
+  --core: #ffefc2;
+  --sky: #783526;
+}
+.portfolio[data-crossing='sky'] {
+  --light: #b3d6fa;
+  --core: #fff6dc;
+  --sky: #4f699f;
+}
+.portfolio:is([data-crossing='paper'], [data-crossing='thread']) {
+  --light: #f8c48e;
+  --core: #fbe2bb;
+  --sky: #b76a4e;
+}
+.portfolio:is([data-crossing='lens'], [data-crossing='glass']) {
+  --light: #99f2eb;
+  --core: #d3f5ee;
+  --sky: #3766a4;
+}
+.portfolio[data-crossing='dawn'] {
+  --light: #ffad74;
+  --core: #fff3c8;
+  --sky: #613659;
+}
+.portfolio[data-crossing='town'] {
+  --light: #ffdda4;
+  --core: #fff4d7;
+  --sky: #aa8752;
+}
+.portfolio[data-crossing] .crossing {
+  display: block;
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  pointer-events: auto;
+  touch-action: none;
+  overflow: hidden;
+  opacity: clamp(0, calc(var(--approach)*1.65 - 0.06), 1);
+  background: radial-gradient(
+    ellipse closest-side at var(--beacon-x) var(--beacon-y),
+    var(--core) 1%,
+    transparent 98%
+  );
+}
+.portfolio:has(.project-dialog) > .crossing {
+  display: none;
+}
+.crossing i,
+.crossing b {
+  position: absolute;
+  inset: 0;
+  opacity: clamp(0, calc((var(--approach) - 0.3) * 1.9), 1);
+  background: radial-gradient(
+    ellipse farthest-corner at var(--beacon-x) var(--beacon-y),
+    var(--core),
+    var(--light) 40%,
+    var(--sky)
+  );
+}
+.crossing b {
+  opacity: calc(var(--approach)*0.18);
+  background: repeating-radial-gradient(
+    circle at var(--beacon-x) var(--beacon-y),
+    transparent 0 7vmin,
+    #fff5 7.1vmin,
+    transparent 7.4vmin 10vmin
+  );
+  transform-origin: var(--beacon-x) var(--beacon-y);
+  transform: scale(calc(0.5 + var(--approach)));
+}
+[data-crossing]
+  :is(
+    .flower-label,
+    .story-layer,
+    .journey-footer,
+    .site-header,
+    .story-end,
+    .project-dialog article:not(.harbor) header,
+    .glite-scene-controls,
+    .q-intro,
+    .harbor-notes,
+    .port-controls,
+    .full-toggle,
+    .e-hud,
+    .e-hint,
+    .e-stats,
+    .e-zoom,
+    .spera-halo,
+    .project-window-bar
+  ) {
+  opacity: clamp(0, calc(1 - var(--approach)*5), 1);
+  transition: none;
+}
+[data-crossing][data-scene]:not(
+    [data-scene='glite'],
+    [data-scene='quantori'],
+    [data-scene='marketdata']
+  )
+  .project-dialog
+  > article {
+  transform-origin: var(--pivot, center);
+  transform: scale(calc(1 + var(--approach)*0.56));
+}
+[data-crossing] .project-dialog {
+  overflow: hidden;
+}
+.portfolio[data-landed] .crossing {
+  pointer-events: none;
+}
+.crossing svg,
+.crossing g,
+:is([data-crossing='sky'], [data-crossing='paper'], [data-crossing='thread'])
+  .crossing
+  b {
+  display: none;
+}
+:is([data-crossing='paper'], [data-crossing='thread'], [data-crossing='sky'])
+  .crossing
+  svg {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+:is([data-crossing='paper'], [data-crossing='thread']) .crossing-yarn {
+  display: block;
+  fill: none;
+  stroke: #fff7de;
+  stroke-width: 1.2;
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--approach));
+}
+.crossing-yarn path:nth-child(odd) {
+  stroke: #a23b2755;
+  stroke-width: 3;
+}
+[data-crossing='thread'] .crossing-yarn path:nth-child(4) {
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-dasharray: 0.005 0.02;
+}
+[data-crossing='sky'] .crossing-city {
+  display: block;
+  fill: #233760;
+  opacity: calc(var(--approach)*0.6);
+  transform-origin: 50% 100%;
+  transform: scale(calc(1.8 - var(--approach)*0.8));
+}
+:is([data-crossing='glass'], [data-crossing='lens']) .crossing b {
+  opacity: calc(var(--approach)*0.8);
+}

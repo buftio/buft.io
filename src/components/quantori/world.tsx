@@ -1,4 +1,5 @@
 'use client'
+import { useTravel } from '@/components/world-travel'
 
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import {
@@ -24,6 +25,7 @@ import { Poke } from './poke'
 import { RollSequence } from './syringe'
 
 type Props = {
+  full: boolean
   phase: Phase
   dock: Dock
   game: RefObject<Game>
@@ -36,7 +38,16 @@ type Props = {
   onPig: (streak: number) => void
 }
 
-function CameraRig({ phase, reduced }: { phase: Phase; reduced: boolean }) {
+function CameraRig({
+  phase,
+  reduced,
+  full,
+}: {
+  phase: Phase
+  reduced: boolean
+  full: boolean
+}) {
+  const travel = useTravel()
   const get = useThree((state) => state.get)
   const { width, height } = useThree((state) => state.size)
   const aspect = width / Math.max(1, height)
@@ -49,7 +60,7 @@ function CameraRig({ phase, reduced }: { phase: Phase; reduced: boolean }) {
   const look = useRef(new Vector3(...stations.dock.target))
   const first = useRef(true)
   const goal = useMemo(() => {
-    const narrow = aspect < 1
+    const narrow = aspect < 1.15
     const lift = new Vector3(0, narrow && phase === 'dock' ? 0.6 : 0, 0)
     const target = new Vector3(...stations[phase].target)
     const position = new Vector3(...stations[phase].position)
@@ -63,14 +74,7 @@ function CameraRig({ phase, reduced }: { phase: Phase; reduced: boolean }) {
     if (!width || !height) return
     const lens = get().camera as PerspectiveCamera
     lens.fov = fov
-    lens.setViewOffset(
-      width,
-      height,
-      aspect > 1.7 ? width * -0.16 : 0,
-      0,
-      width,
-      height,
-    )
+    lens.updateProjectionMatrix()
   }, [aspect, get, fov, width, height])
   useFrame(({ camera }, dt) => {
     const k =
@@ -80,7 +84,46 @@ function CameraRig({ phase, reduced }: { phase: Phase; reduced: boolean }) {
     first.current = false
     camera.position.lerp(goal.position, k)
     look.current.lerp(goal.target, k)
-    camera.lookAt(look.current)
+
+    const lens = camera as PerspectiveCamera
+    const t = travel.current.depth
+    const portrait = aspect < 1.15
+    const offset = phase === 'dock' && !full
+    const scale = offset
+      ? portrait
+        ? Math.min(0.79, aspect * 1.43)
+        : Math.min(0.98, aspect / 1.93)
+      : 1
+    const x = offset && !portrait ? -0.165 : 0
+    const y = offset && portrait ? 0.15 : 0
+    const zoom = scale * (1 + 10 * t * t)
+    if (
+      t ||
+      lens.zoom !== zoom ||
+      lens.view?.fullWidth !== width ||
+      lens.view.fullHeight !== height ||
+      lens.view.offsetX !== width * x ||
+      lens.view.offsetY !== height * y
+    ) {
+      lens.zoom = zoom
+      lens.setViewOffset(
+        width,
+        height,
+        width * x * (1 - t),
+        height * y * (1 - t),
+        width,
+        height,
+      )
+    }
+    if (t > 0) {
+      const beacon = travel.current.skyline
+        ? new Vector3(-4.6, 2.6, -11)
+        : new Vector3(3.8, 4.7, -11)
+      camera.lookAt(look.current.clone().lerp(beacon, t))
+      camera.updateMatrixWorld()
+      beacon.project(camera)
+      travel.current.aim((1 + beacon.x) / 2, (1 - beacon.y) / 2)
+    } else camera.lookAt(look.current)
   })
   return null
 }
@@ -105,6 +148,7 @@ function Ready({ onReady }: { onReady: () => void }) {
 }
 
 function Scene({
+  full,
   phase,
   dock,
   game,
@@ -127,7 +171,7 @@ function Scene({
   const pigHome = phase === 'dock' || phase === 'grail' || phase === 'papers'
   return (
     <>
-      <CameraRig phase={phase} reduced={reduced} />
+      <CameraRig full={full} phase={phase} reduced={reduced} />
       <Ready onReady={onReady} />
       <color attach="background" args={['#11213e']} />
       {!arena && <Observatory />}

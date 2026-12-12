@@ -241,13 +241,8 @@ export default function QuantoriStory({
   const [eyebrow, line] = steps[phase]
   return (
     <article className="q-story">
-      <header className="q-intro">
+      <header className={failed ? 'q-fallback-title' : 'sr-only'}>
         <h1 id="project-heading">Quantori</h1>
-        <p>
-          As a staff engineer, I built a docking agent for supercomputers, a
-          workspace for 70+ researchers, preclinical study software and a data
-          platform for AstraZeneca.
-        </p>
       </header>
       {failed ? (
         <ol className="q-fallback">
@@ -273,6 +268,7 @@ export default function QuantoriStory({
             >
               <World
                 phase={phase}
+                full={full}
                 dock={dock}
                 game={game}
                 reduced={reduced}
@@ -285,18 +281,44 @@ export default function QuantoriStory({
               />
             </SceneBoundary>
           </figure>
-          <div className="q-step" aria-live="polite">
-            <span>{eyebrow}</span>
-            <p>{line}</p>
-            {phase === 'play' && (
-              <p className="sr-only">
-                Keyboard: arrows aim, Space fires, E grabs a golden capsule.
+
+          {phase === 'dock' && !full ? (
+            <div className="q-intro">
+              {!note && !dock.tries.length && !pending && (
+                <>
+                  <span className="world-role">Staff software engineer</span>
+                  <div className="q-title" aria-hidden="true">
+                    Quantori
+                  </div>
+                  <p>
+                    I built an agent that ran molecular docking jobs on
+                    supercomputers.
+                  </p>
+                </>
+              )}
+              <p className="q-instruction">
+                {!note && !dock.tries.length && !pending
+                  ? 'Tap a fragment or drag it into a ring.'
+                  : line}
               </p>
-            )}
-          </div>
-          <PlayCover full={full} onClick={onFull} />
+              <Agent dock={dock} note={note} onAsk={onAsk} />
+            </div>
+          ) : (
+            <div className="q-step" aria-live="polite">
+              <span>{eyebrow}</span>
+              <p>{line}</p>
+              {phase === 'play' && (
+                <p className="sr-only">
+                  Keyboard: arrows aim, Space fires, E grabs a golden capsule.
+                </p>
+              )}
+            </div>
+          )}
+          {phase !== 'dock' && <PlayCover full={full} onClick={onFull} />}
           <FullscreenButton full={full} onClick={onFull} className="q-full" />
-          {phase === 'dock' && <Agent dock={dock} note={note} onAsk={onAsk} />}
+          {phase === 'dock' && full && (
+            <Agent dock={dock} note={note} onAsk={onAsk} />
+          )}
           {phase === 'dock' && (
             <div className="q-controls sr-only">
               {candidates.map(({ name }, i) => (
@@ -428,6 +450,11 @@ export default function QuantoriStory({
         </div>
       )}
       <footer className="q-outro">
+        <p>
+          As a staff engineer at Quantori, I also built a shared workspace for
+          70+ researchers, preclinical study software and a data platform for
+          AstraZeneca.
+        </p>
         <p>
           The research tools were real. The characters and puzzles are
           fictional.

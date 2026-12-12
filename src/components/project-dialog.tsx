@@ -2,55 +2,90 @@
 
 import { preload } from 'react-dom'
 import dynamic from 'next/dynamic'
-import { X } from 'lucide-react'
-import { useState, useCallback, type Ref } from 'react'
+import { Brand } from './brand'
+import { Crossing, useTravel } from './world-travel'
+import { useState, useEffect, useCallback, type Ref } from 'react'
 import { projects } from '@/lib/projects'
+import { SLIDE_URL } from './epam/slide-data'
 import { ProjectMark } from './project-mark'
 import { BarSteps, StoryEnd } from './story-end'
 
-const HarborStory = dynamic(() => import('./harbor/story'))
-const GliteStory = dynamic(() => import('./glite/story'))
-const CarpetFactoryStory = dynamic(() => import('./marketdata/story'))
-const YandexStory = dynamic(() => import('./yandex/story'))
-const SperasoftStory = dynamic(() => import('./sperasoft/story'))
-const LumiprobeStory = dynamic(() => import('./lumiprobe/story'))
-const QuantoriStory = dynamic(() => import('./quantori/story'))
-const KonturStory = dynamic(() => import('./kontur/story'))
-const EpamStory = dynamic(() => import('./epam/story'))
-const stories: Record<string, typeof GliteStory> = {
-  marketdata: HarborStory,
-  glite: GliteStory,
-  akts: CarpetFactoryStory,
-  yandex: YandexStory,
-  sperasoft: SperasoftStory,
-  lumiprobe: LumiprobeStory,
-  quantori: QuantoriStory,
-  kontur: KonturStory,
-  epam: EpamStory,
+type StoryProps = { reduced: boolean; onReady: () => void }
+type World = {
+  skin: string
+  Story: React.ComponentType<StoryProps>
+  warm: () => Promise<{ default: React.ComponentType<StoryProps> }>
 }
-const dialogSkin: Record<string, string> = {
-  marketdata: 'harbor-dialog',
-  glite: 'glite-dialog',
-  quantori: 'quantori-dialog',
-  yandex: 'yandex-dialog',
-  akts: 'market-dialog',
-  epam: 'epam-dialog',
-  sperasoft: 'spera-dialog',
-  kontur: 'kontur-dialog',
-  lumiprobe: 'lumiprobe-dialog',
+
+// Next extracts route CSS from literal imports inside dynamic(). The second
+// import starts the same chunk while the camera is still moving toward it.
+const worlds: Record<string, World> = {
+  marketdata: {
+    skin: 'harbor-dialog',
+    Story: dynamic(() => import('./harbor/story')),
+    warm: () => import('./harbor/story'),
+  },
+  glite: {
+    skin: 'glite-dialog',
+    Story: dynamic(() => import('./glite/story')),
+    warm: () => import('./glite/story'),
+  },
+  akts: {
+    skin: 'market-dialog',
+    Story: dynamic(() => import('./marketdata/story')),
+    warm: () => import('./marketdata/story'),
+  },
+  yandex: {
+    skin: 'yandex-dialog',
+    Story: dynamic(() => import('./yandex/story')),
+    warm: () => import('./yandex/story'),
+  },
+  sperasoft: {
+    skin: 'spera-dialog',
+    Story: dynamic(() => import('./sperasoft/story')),
+    warm: () => import('./sperasoft/story'),
+  },
+  lumiprobe: {
+    skin: 'lumiprobe-dialog',
+    Story: dynamic(() => import('./lumiprobe/story')),
+    warm: () => import('./lumiprobe/story'),
+  },
+  quantori: {
+    skin: 'quantori-dialog',
+    Story: dynamic(() => import('./quantori/story')),
+    warm: () => import('./quantori/story'),
+  },
+  kontur: {
+    skin: 'kontur-dialog',
+    Story: dynamic(() => import('./kontur/story')),
+    warm: () => import('./kontur/story'),
+  },
+  epam: {
+    skin: 'epam-dialog',
+    Story: dynamic(() => import('./epam/story')),
+    warm: () => import('./epam/story'),
+  },
+}
+
+export function warmStory(index: number) {
+  const { id } = projects[index]
+  if (id === 'epam')
+    preload(SLIDE_URL + '/slide.json', {
+      as: 'fetch',
+      crossOrigin: 'anonymous',
+    })
+  void worlds[id].warm().catch(() => {})
 }
 
 export function ProjectDialog({
   ref,
   index,
-  quick,
   reduced,
   onClose,
   onSwitch,
 }: {
   ref: Ref<HTMLDialogElement>
   index: number
-  quick: boolean
   reduced: boolean
   onClose: () => void
   onSwitch: (index: number) => void
@@ -62,58 +97,84 @@ export function ProjectDialog({
       crossOrigin: 'anonymous',
       fetchPriority: 'low',
     })
-  const Story = stories[opened.id]
+  const { Story, skin } = worlds[opened.id]
   const [loaded, markLoaded] = useState<number | null>(null)
-  const onReady = useCallback(() => markLoaded(index), [index])
+  const travel = useTravel()
+  const onReady = useCallback(() => {
+    markLoaded(index)
+  }, [index])
+  useEffect(() => {
+    if (loaded === index) travel.current.ready(index)
+  }, [index, loaded, travel])
   return (
     <dialog
       open
-      className={`project-dialog ${dialogSkin[opened.id] ?? ''} ${opened.id === 'sperasoft' ? '' : 'is-wide'} ${quick ? 'is-quick' : ''}`}
+      className={`project-dialog ${skin}`}
       ref={ref}
-      onCancel={onClose}
+      data-project={opened.slug}
+      onScroll={(event) => {
+        const dialog = event.currentTarget
+        dialog.toggleAttribute('data-scrolled', dialog.scrollTop > 8)
+      }}
+      onCancel={(event) => {
+        event.preventDefault()
+        onClose()
+      }}
       aria-labelledby="project-heading"
     >
       <div
         className="project-window-bar"
         data-loading={loaded !== index || undefined}
       >
-        <span>
-          {opened.name} · {opened.period}
-        </span>
-        <BarSteps index={index} onSwitch={onSwitch} />
-        <button onClick={onClose} aria-label="Close project">
-          <X size={19} />
+        <button
+          className="brand lake-link"
+          onClick={onClose}
+          aria-label="Close project, return to lake"
+        >
+          <Brand />
         </button>
+        <span className="world-name">
+          {opened.name}
+          <small>{opened.period}</small>
+        </span>
+        <nav className="dialog-nav project-tabs" aria-label="Projects">
+          {projects.map((item, at) => (
+            <button
+              key={item.id}
+              onClick={() => onSwitch(at)}
+              onKeyDown={(event) => {
+                const step =
+                  event.key === 'ArrowRight'
+                    ? 1
+                    : event.key === 'ArrowLeft'
+                      ? -1
+                      : 0
+                if (!step || event.altKey || event.metaKey || event.ctrlKey)
+                  return
+                event.preventDefault()
+                const buttons =
+                  event.currentTarget.parentElement!.querySelectorAll('button')
+                buttons[(at + step + buttons.length) % buttons.length].focus({
+                  preventScroll: true,
+                })
+              }}
+              className={index === at ? 'current' : ''}
+              aria-label={item.name}
+              aria-current={index === at ? 'page' : undefined}
+            >
+              <span className="nav-title">
+                {item.name} · {item.period}
+              </span>
+              <ProjectMark project={item} />
+              <i />
+            </button>
+          ))}
+        </nav>
+        <BarSteps index={index} onSwitch={onSwitch} />
       </div>
       <Story reduced={reduced} onReady={onReady} />
       <StoryEnd index={index} onSwitch={onSwitch} />
-      <nav className="dialog-nav project-tabs" aria-label="Projects">
-        {projects.map((item, at) => (
-          <button
-            key={item.id}
-            onClick={() => onSwitch(at)}
-            onKeyDown={(event) => {
-              const step =
-                event.key === 'ArrowDown' ? 1 : event.key === 'ArrowUp' ? -1 : 0
-              if (!step || event.altKey || event.metaKey || event.ctrlKey)
-                return
-              event.preventDefault()
-              const buttons =
-                event.currentTarget.parentElement!.querySelectorAll('button')
-              buttons[(at + step + buttons.length) % buttons.length].focus({
-                preventScroll: true,
-              })
-            }}
-            className={index === at ? 'current' : ''}
-            aria-label={item.name}
-            aria-current={index === at ? 'page' : undefined}
-          >
-            <span className="nav-title">{item.name}</span>
-            <ProjectMark project={item} />
-            <i />
-          </button>
-        ))}
-      </nav>
+      <Crossing />
     </dialog>
   )
 }

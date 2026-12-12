@@ -53,7 +53,7 @@ function Furniture({
   return (
     <group>
       <Clay color="#9da99f" size={[13, 0.2, 7]} position={[0, -0.18, 0]} />
-      <Clay color="#49817c" size={[13, 4.5, 0.2]} position={[0, 2, -2.7]} />
+      <Clay color="#49817c" size={[20, 12, 0.2]} position={[0, 5, -2.7]} />
       <group position={[-4.85, 1.2, -2.3]}>
         <Clay color="#50675f" size={[2, 2.3, 0.5]} />
         {[0.62, 0, -0.62].map((y) => (
@@ -92,15 +92,15 @@ function Furniture({
           />
         ))}
       </group>
-      <Clay color="#65523b" size={[11, 0.24, 2.4]} position={[0, 0.65, 1.35]} />
+      <Clay color="#65523b" size={[19, 0.24, 2.4]} position={[0, 0.65, 1.35]} />
       <Clay
         color="#b77449"
-        size={[11, 0.09, 2.45]}
+        size={[19, 0.09, 2.45]}
         position={[0, 0.81, 1.35]}
       />
       <Clay
         color="#30635e"
-        size={[9.2, 0.03, 1.6]}
+        size={[10.7, 0.03, 1.6]}
         position={[0, 0.875, 1.7]}
       />
       <group position={[-3.5, 0.9, 0.8]} rotation={[0, 0.2, 0]}>
@@ -218,12 +218,20 @@ function Office({
     arrival.current = 0
     announced.current = false
   }, [arrived, candidate])
-  useEffect(() => {
-    camera.position.set(0, 3.5, 9)
-    camera.lookAt(0, 1.54, 0)
-    camera.zoom = size.width / (size.width < 550 ? 8.6 : 12)
+  useLayoutEffect(() => {
+    const { width, height } = size
+    const brief = stage === 'brief'
+    const zoom = MathUtils.clamp(
+      height / (brief ? 4.75 : 3.2),
+      width / (brief ? 15 : 14),
+      width / (brief ? 7.9 : 8.2),
+    )
+    const lift = Math.max(1.54, height / zoom / 2 - 0.11)
+    camera.position.set(0, lift + 1.96, 9)
+    camera.lookAt(0, lift, 0)
+    camera.zoom = zoom
     camera.updateProjectionMatrix()
-  }, [camera, size.width])
+  }, [camera, size, stage])
   useEffect(onReady, [onReady])
   useFrame((_, delta) => {
     const step = Math.min(delta, 0.05)

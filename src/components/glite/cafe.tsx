@@ -1,4 +1,5 @@
 'use client'
+import { useTravel } from '@/components/world-travel'
 
 import { AmbientFrames } from '../three/ambient-frames'
 import { Canvas, createPortal, useFrame, useThree } from '@react-three/fiber'
@@ -170,16 +171,17 @@ function Characters({
   )
 }
 
-function Camera({ paused }: { paused: boolean }) {
+function Camera({ paused, corrected }: Pick<Props, 'paused' | 'corrected'>) {
+  const travel = useTravel()
   const { camera, size } = useThree()
   useEffect(() => {
     camera.position.set(4.2, 4.4, 6)
     camera.lookAt(0, 1.18, -0.2)
-    camera.zoom = Math.min(size.width / 6.65, size.height / 4.85)
+
     camera.updateProjectionMatrix()
   }, [camera, size])
   useFrame(({ pointer }, delta) => {
-    if (paused) return
+    if (paused) delta = 0
     camera.position.x = MathUtils.damp(
       camera.position.x,
       4.2 + pointer.x * 1.05,
@@ -192,7 +194,42 @@ function Camera({ paused }: { paused: boolean }) {
       4,
       Math.min(delta, 0.075),
     )
-    camera.lookAt(0, 1.18, -0.2)
+
+    const t = travel.current.depth
+    const target: [number, number, number] = corrected
+      ? [1.65, 1.6, -1.35]
+      : [-0.7, 2.02, -1.25]
+    camera.lookAt(
+      target[0] * t,
+      1.18 + (target[1] - 1.18) * t,
+      -0.2 + (target[2] + 0.2) * t,
+    )
+    const w = size.width,
+      h = size.height
+    const portrait = w / h < 1.1 && h > 500
+    const narrow = portrait && (h < 730 || w > 500)
+    camera.zoom =
+      Math.min(
+        (w * (portrait ? 1 : 0.69)) / 6.65,
+        (h * (portrait ? (narrow ? 0.52 : 0.59) : 0.94)) / 4.85,
+      ) *
+      (1 + 3.3 * t * t)
+    camera.setViewOffset(
+      w,
+      h,
+      portrait ? 0 : -0.155 * w * (1 - t),
+      portrait ? h * (narrow ? 0.17 : 0.14) * (1 - t) : 0,
+      w,
+      h,
+    )
+    if (t > 0) {
+      camera.updateMatrixWorld()
+      const p = camera.position
+        .clone()
+        .set(...target)
+        .project(camera)
+      travel.current.aim((1 + p.x) / 2, (1 - p.y) / 2)
+    }
   })
   return null
 }
@@ -246,13 +283,14 @@ export default function Cafe(props: Props) {
   return (
     <Canvas
       frameloop="demand"
+      resize={{ offsetSize: true, debounce: 0 }}
       orthographic
       camera={{ position: [4.2, 4.4, 6], zoom: 85 }}
       dpr={[1, 1.5]}
       gl={{ alpha: true, antialias: true }}
     >
       <AmbientFrames paused={props.paused} />
-      <Camera paused={props.paused} />
+      <Camera corrected={props.corrected} paused={props.paused} />
       <Lighting
         corrected={props.corrected}
         evening={props.evening}

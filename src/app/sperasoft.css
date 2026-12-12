@@ -1,63 +1,9 @@
-.spera-dialog {
-  --focus-ring: #b96941;
-  background: #eae9dd;
-  border-color: #b3af96;
-}
-.spera-dialog :is(.project-window-bar, .story-end) {
-  background: #3e4d43;
-  color: #f3e9cd;
-  border-color: #738172;
-}
-.spera-story {
-  position: relative;
-  color: #304337;
-  overflow: clip;
-  padding: 0 18px 26px;
-  background: linear-gradient(
-    #fffbeb,
-    #f6e2c3 32%,
-    #f7e9cc 52%,
-    #e7eecc 60%,
-    #193545 78%
-  );
-}
-.spera-intro {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  column-gap: 36px;
-  align-items: center;
-  padding: 22px 4% 0;
-}
-.spera-intro > span {
-  font:
-    11px 'DM Mono',
-    monospace;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-  color: #42706b;
-}
-.spera-intro h1 {
-  margin: 0;
-  font:
-    500 54px/1.08 Cormorant,
-    Georgia,
-    serif;
-  letter-spacing: -0.05em;
-}
-.spera-intro p {
-  grid-area: 1 / 2 / 3 / 3;
-  text-wrap: balance;
-  margin: 0;
-  font-size: 16px;
-  line-height: 1.55;
-}
 .spera-valley {
   position: absolute;
   inset: 0 0 auto;
   width: 100%;
   height: 16.25%;
   pointer-events: none;
-  border-radius: 14px 14px 0 0;
 }
 .spera-narrative {
   position: absolute;
@@ -76,11 +22,6 @@
   font-size: clamp(12px, 1.24vw, 15px);
   line-height: 1.5;
 }
-.spera-halo {
-  position: relative;
-  width: auto;
-  margin: 18px 4% 0;
-}
 .spera-artists {
   left: 5%;
   top: 22%;
@@ -98,7 +39,6 @@
 .spera-world {
   position: relative;
   aspect-ratio: 100 / 247;
-  margin-top: 20px;
 }
 .spera-canvas {
   position: absolute;
@@ -226,9 +166,6 @@
   box-shadow: 0 2px 6px #2f3a2f26;
 }
 @media (max-width: 650px) {
-  .spera-story {
-    padding: 0 6px 190px;
-  }
   .spera-tools {
     top: 0.5%;
     left: 2%;
@@ -366,27 +303,6 @@
   .spera-narrative p {
     font-size: 12px;
   }
-  .spera-intro {
-    display: block;
-    padding: 16px 6% 0;
-  }
-  .spera-intro h1 {
-    font-size: 40px;
-    margin-bottom: 6px;
-  }
-  .spera-intro p {
-    font-size: 14px;
-  }
-  .spera-halo {
-    position: relative;
-    left: auto;
-    top: auto;
-    width: 88%;
-    margin: 18px 6% 8px;
-  }
-  .spera-world {
-    margin-top: 0;
-  }
   .spera-artists {
     top: 22%;
   }
@@ -404,7 +320,23 @@
     bottom: 6vh;
   }
 }
+.spera-full:not(.is-done) {
+  display: none;
+}
 @media (max-width: 700px), (max-height: 500px) {
+  .spera-frame .spera-full:not(.is-done) {
+    display: grid;
+    position: absolute;
+    left: 3%;
+    top: 0.8%;
+    width: 44px;
+    height: 44px;
+    background: #fff3daea;
+  }
+  .spera-tools {
+    left: calc(3% + 48px);
+    top: 0.8%;
+  }
   .spera-throw-area {
     left: calc(var(--tx) - 10%);
     right: auto;
@@ -419,7 +351,17 @@
     touch-action: pan-y;
   }
   .spera-frame[data-full] {
-    background: linear-gradient(#f6e2c3 35%, #e7eecc 62%, #193545 85%);
+    background: linear-gradient(
+      #bc7a79,
+      #ffcb8d 8%,
+      #984f60 12%,
+      #35374f 15%,
+      #f6e2c3 16%,
+      #f6e2c3 35%,
+      #e7eecc 62%,
+      #193545 85%
+    );
+    background-attachment: local;
   }
   .spera-frame[data-full] .spera-world {
     width: auto;
@@ -448,22 +390,13 @@
   }
 }
 @media (max-height: 500px) {
-  .spera-world {
-    width: min(100%, calc((100dvh - 49px) * 1.45));
-    margin-inline: auto;
+  .project-dialog .spera-frame[data-full] {
+    overflow: auto;
+    touch-action: pan-y;
   }
-  .spera-frame[data-full] .spera-match {
-    position: fixed;
-    left: auto;
-    right: 10px;
-    transform: none;
-  }
-  .spera-frame[data-full] .spera-score {
-    position: fixed;
-    top: auto;
-    bottom: 10px;
-    left: 10px;
-    transform: none;
+  .spera-frame[data-full] .spera-world {
+    width: min(100%, 145dvh);
+    height: auto;
   }
   .spera-full {
     left: auto;

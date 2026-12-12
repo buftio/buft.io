@@ -19,7 +19,8 @@ import { useGardenInput } from './use-garden-input'
 import { focusHeading } from './focus-heading'
 import { ContactLinks } from './story-end'
 import { StoryCaption } from './story-caption'
-import { ProjectDialog } from './project-dialog'
+import { Crossing, TravelContext, WorldTravel } from './world-travel'
+import { ProjectDialog, warmStory } from './project-dialog'
 import { enhance, projectPath } from './project-link'
 import { GardenStart } from './three/garden-start'
 import { Experience } from './experience'
@@ -41,8 +42,13 @@ export function Home({ initial = null }: { initial?: number | null }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const previousFocus = useRef<HTMLElement | null>(null)
   const closing = useRef<number | null>(null)
-  const dived = useRef(initial !== null)
-  const [quick, setQuick] = useState(initial !== null)
+  const travel = useRef(new WorldTravel())
+  const root = useRef<HTMLElement>(null)
+  useLayoutEffect(() => {
+    const route = travel.current
+    route.root = root.current
+    return () => route.cancel()
+  }, [])
   const [active, setActive] = useState(-1)
   const [selected, setSelected] = useState<number | null>(initial)
   const selectedRef = useRef(selected)
@@ -75,53 +81,69 @@ export function Home({ initial = null }: { initial?: number | null }) {
     })
   }, [])
 
-  const openProject = useCallback((index: number) => {
-    const trigger = document.activeElement
-    previousFocus.current =
-      trigger instanceof HTMLElement &&
-      trigger.matches('a, button:not(.flower-label)')
-        ? trigger
-        : null
-    window.scrollTo({
-      top: (index + 1) * window.innerHeight,
-      behavior: 'instant',
-    })
-    setSelected(index)
-    setQuick(dived.current)
-    dived.current = true
-    window.history.pushState({ dialog: true }, '', projectPath(index))
-  }, [])
+  const openProject = useCallback(
+    (index: number) => {
+      warmStory(index)
+      const trigger = document.activeElement
+      previousFocus.current =
+        trigger instanceof HTMLElement &&
+        trigger.matches('a, button:not(.flower-label)')
+          ? trigger
+          : null
+      travel.current.go(null, index, reduced, () => {
+        window.scrollTo({
+          top: (index + 1) * window.innerHeight,
+          behavior: 'instant',
+        })
+        setSelected(index)
+        window.history.pushState({ dialog: true }, '', projectPath(index))
+      })
+    },
+    [reduced],
+  )
 
-  const switchProject = useCallback((index: number) => {
-    focusAfterSwitch.current = !!document.activeElement?.closest('.story-end')
-    window.scrollTo({
-      top: (index + 1) * window.innerHeight,
-      behavior: 'instant',
-    })
-    setSelected(index)
-    window.history.replaceState(
-      { dialog: window.history.state?.dialog },
-      '',
-      projectPath(index),
-    )
-    dialog.current?.scrollTo({ top: 0 })
-  }, [])
+  const switchProject = useCallback(
+    (index: number) => {
+      warmStory(index)
+      travel.current.go(selectedRef.current, index, reduced, () => {
+        focusAfterSwitch.current =
+          !document.activeElement?.closest('.dialog-nav')
+        window.scrollTo({
+          top: (index + 1) * window.innerHeight,
+          behavior: 'instant',
+        })
+        setSelected(index)
+        window.history.replaceState(
+          { dialog: window.history.state?.dialog },
+          '',
+          projectPath(index),
+        )
+        dialog.current?.scrollTo({ top: 0 })
+      })
+    },
+    [reduced],
+  )
 
   const closeProject = useCallback(() => {
-    const here = selectedRef.current ?? -1
-    dialog.current?.close()
-    setSelected(null)
-    if (window.history.state?.dialog) {
-      closing.current = here
-      window.history.back()
-    } else {
-      navigate(here)
-      window.history.replaceState(null, '', '/')
-    }
-  }, [navigate])
+    const here = selectedRef.current
+    if (here === null) return
+    travel.current.cancel()
+    travel.current.go(here, null, reduced, () => {
+      dialog.current?.close()
+      setSelected(null)
+      if (window.history.state?.dialog) {
+        closing.current = here
+        window.history.back()
+      } else {
+        navigate(here)
+        window.history.replaceState(null, '', '/')
+      }
+    })
+  }, [navigate, reduced])
 
   useLayoutEffect(() => {
     selectedRef.current = selected
+    if (selected === null) travel.current.ready(null)
   }, [selected])
 
   useEffect(() => {
@@ -152,15 +174,17 @@ export function Home({ initial = null }: { initial?: number | null }) {
     const cancelPending = () => {
       pending.current = null
     }
-    const readPath = () => {
+    const readPath = (event?: Event) => {
+      if (event?.type === 'hashchange' && travel.current.returning) return
       if (closing.current !== null) {
         const here = closing.current
         closing.current = null
         navigate(here)
-        const hash = here < 0 ? '' : `#${projects[here].slug}`
+        const hash = `#${projects[here].slug}`
         window.history.replaceState(null, '', `/${hash}`)
         return
       }
+      travel.current.cancel()
       const hashed = projects.findIndex(
         (item) => `#${item.slug}` === window.location.hash,
       )
@@ -225,39 +249,12 @@ export function Home({ initial = null }: { initial?: number | null }) {
     const element = dialog.current
     const focus = previousFocus.current
     const oldOverflow = document.body.style.overflow
-    let backdropPress = false
-    const isOutside = (event: MouseEvent) => {
-      if (!element || event.target !== element) return false
-      const bounds = element.getBoundingClientRect()
-      return (
-        event.clientX < bounds.left ||
-        event.clientX > bounds.right ||
-        event.clientY < bounds.top ||
-        event.clientY > bounds.bottom
-      )
-    }
-    const onPointerDown = (event: PointerEvent) => {
-      backdropPress = event.button === 0 && isOutside(event)
-    }
-    const onPointerCancel = () => {
-      backdropPress = false
-    }
-    const onClick = (event: MouseEvent) => {
-      if (backdropPress && isOutside(event)) closeProject()
-      backdropPress = false
-    }
-    element?.addEventListener('pointerdown', onPointerDown)
-    element?.addEventListener('pointercancel', onPointerCancel)
-    element?.addEventListener('click', onClick)
     document.body.style.overflow = 'hidden'
     element?.close()
     element?.showModal()
     const stopFocus = element ? focusHeading(element) : undefined
     return () => {
       stopFocus?.()
-      element?.removeEventListener('pointerdown', onPointerDown)
-      element?.removeEventListener('pointercancel', onPointerCancel)
-      element?.removeEventListener('click', onClick)
       element?.close()
       document.body.style.overflow = oldOverflow
       requestAnimationFrame(() => {
@@ -267,144 +264,151 @@ export function Home({ initial = null }: { initial?: number | null }) {
         target?.focus({ preventScroll: true })
       })
     }
-  }, [isOpen, closeProject])
+  }, [isOpen])
 
   return (
-    <main className={`portfolio ${reduced ? 'reduced-motion' : ''}`}>
-      <figure
-        className="world"
-        {...spin}
-        aria-label="A seated traveler among glowing lotuses on a mountain lake"
+    <TravelContext.Provider value={travel}>
+      <main
+        ref={root}
+        className={`portfolio ${reduced ? 'reduced-motion' : ''}`}
       >
-        <GardenStart
-          covered={cv}
-          night={night}
-          landing={initial === null}
-          progress={progress}
-          active={active}
-          selected={selected}
-          reduced={reduced}
-          onOpen={openProject}
-        />
-      </figure>
-      <div className="scene-shade" />
-      <header className={`site-header ${selected !== null ? 'is-open' : ''}`}>
-        <button
-          className="brand"
-          onClick={() => navigate(-1)}
-          aria-label="buft.io, home"
+        <figure
+          className="world"
+          {...spin}
+          aria-label="A seated traveler among glowing lotuses on a mountain lake"
         >
-          <Brand />
-        </button>
-
-        <nav aria-label="Contact and atmosphere">
-          <ContactLinks />
-          <div className="atmosphere">
-            <button
-              className="ambience"
-              aria-label="Night view"
-              aria-pressed={night}
-              title={night ? 'Return to sunset' : 'Switch to moonlight'}
-              onClick={() => setNight(!night)}
-            >
-              {night ? <Sun size={18} /> : <Moon size={18} />}
-            </button>
-            <Soundscape active={active} paused={isOpen} />
-          </div>
-        </nav>
-      </header>
-      {!isOpen && (
-        <div className="story-layer">
-          <StoryCaption
-            key={active}
-            onCV={() => showCV(true)}
-            index={active}
-            onEnter={() => (active < 0 ? navigate(0) : openProject(active))}
+          <GardenStart
+            covered={cv}
+            night={night}
+            landing={initial === null}
+            progress={progress}
+            active={active}
+            selected={selected}
+            reduced={reduced}
+            onOpen={openProject}
           />
-        </div>
-      )}
-      <p className="sr-only" aria-live="polite">
-        {selected === null && active >= 0
-          ? `${projects[active].name}: ${projects[active].title}`
-          : ''}
-      </p>
-      <footer
-        className={`journey-footer ${selected !== null ? 'is-hidden' : ''}`}
-      >
-        <div className="scroll-note">
-          <Mouse size={18} strokeWidth={1.4} />
-          <span>Scroll or drag</span>
-        </div>
-        <nav className="project-nav project-tabs" aria-label="Projects">
-          <Link
-            href="/"
-            prefetch={false}
-            onClick={(event) => enhance(() => navigate(-1))(event)}
-            className={active === -1 ? 'current' : ''}
-            aria-label="Home"
-            aria-current={active === -1 ? 'step' : undefined}
+        </figure>
+        <div className="scene-shade" />
+        <header className={`site-header ${selected !== null ? 'is-open' : ''}`}>
+          <button
+            className="brand"
+            onClick={() => navigate(-1)}
+            aria-label="buft.io, home"
           >
-            <span className="nav-title">Home</span>
-            <House
-              className="project-mark home-mark"
-              size={19}
-              strokeWidth={1.6}
+            <Brand />
+          </button>
+
+          <nav aria-label="Contact and atmosphere">
+            <ContactLinks />
+            <div className="atmosphere">
+              <button
+                className="ambience"
+                aria-label="Night view"
+                aria-pressed={night}
+                title={night ? 'Return to sunset' : 'Switch to moonlight'}
+                onClick={() => setNight(!night)}
+              >
+                {night ? <Sun size={18} /> : <Moon size={18} />}
+              </button>
+              <Soundscape active={active} paused={isOpen} />
+            </div>
+          </nav>
+        </header>
+        {!isOpen && (
+          <div className="story-layer">
+            <StoryCaption
+              key={active}
+              onCV={() => showCV(true)}
+              index={active}
+              onEnter={() => (active < 0 ? navigate(0) : openProject(active))}
             />
-            <i />
-          </Link>
-          {projects.map((item, index) => (
-            <a
-              key={item.id}
-              href={projectPath(index)}
-              onClick={(event) =>
-                enhance(() =>
-                  active === index ? openProject(index) : navigate(index),
-                )(event)
-              }
-              className={active === index ? 'current' : ''}
-              aria-label={item.name}
-              aria-current={active === index ? 'step' : undefined}
+          </div>
+        )}
+        <p className="sr-only" aria-live="polite">
+          {selected === null && active >= 0
+            ? `${projects[active].name}: ${projects[active].title}`
+            : ''}
+        </p>
+        <footer
+          className={`journey-footer ${selected !== null ? 'is-hidden' : ''}`}
+        >
+          <div className="scroll-note">
+            <Mouse size={18} strokeWidth={1.4} />
+            <span>Scroll or drag</span>
+          </div>
+          <nav className="project-nav project-tabs" aria-label="Projects">
+            <Link
+              href="/"
+              prefetch={false}
+              onClick={(event) => enhance(() => navigate(-1))(event)}
+              className={active === -1 ? 'current' : ''}
+              aria-label="Home"
+              aria-current={active === -1 ? 'step' : undefined}
             >
-              <span className="nav-title">{item.name}</span>
-              <ProjectMark project={item} />
+              <span className="nav-title">Home</span>
+              <House
+                className="project-mark home-mark"
+                size={19}
+                strokeWidth={1.6}
+              />
               <i />
-            </a>
+            </Link>
+            {projects.map((item, index) => (
+              <a
+                key={item.id}
+                href={projectPath(index)}
+                onClick={(event) =>
+                  enhance(() =>
+                    active === index ? openProject(index) : navigate(index),
+                  )(event)
+                }
+                className={active === index ? 'current' : ''}
+                aria-label={item.name}
+                aria-current={active === index ? 'step' : undefined}
+              >
+                <span className="nav-title">{item.name}</span>
+                <ProjectMark project={item} />
+                <i />
+              </a>
+            ))}
+          </nav>
+          <div className="journey-actions">
+            <button
+              aria-label="Previous project"
+              onClick={() => navigate(active - 1)}
+              disabled={active < 0}
+            >
+              <ArrowLeft size={19} />
+            </button>
+            <button
+              aria-label="Next project"
+              onClick={() => navigate(active + 1)}
+              disabled={active === projects.length - 1}
+            >
+              <ArrowRight size={19} />
+            </button>
+          </div>
+        </footer>
+        <div className="scroll-track" aria-hidden="true">
+          <div />
+          {projects.map((project) => (
+            <div key={project.id} />
           ))}
-        </nav>
-        <div className="journey-actions">
-          <button
-            aria-label="Previous project"
-            onClick={() => navigate(active - 1)}
-            disabled={active < 0}
-          >
-            <ArrowLeft size={19} />
-          </button>
-          <button
-            aria-label="Next project"
-            onClick={() => navigate(active + 1)}
-            disabled={active === projects.length - 1}
-          >
-            <ArrowRight size={19} />
-          </button>
         </div>
-      </footer>
-      <div className="scroll-track" aria-hidden="true">
-        <div />
-        {projects.map((project) => (
-          <div key={project.id} />
-        ))}
-      </div>
-      {cv && <Experience onOpen={openProject} onClose={() => showCV(false)} />}
-      {selected !== null && (
-        <ProjectDialog
-          ref={dialog}
-          index={selected}
-          quick={quick}
-          reduced={reduced}
-          onClose={closeProject}
-          onSwitch={switchProject}
-        />
-      )}
-    </main>
+        {cv && (
+          <Experience onOpen={openProject} onClose={() => showCV(false)} />
+        )}
+        {selected !== null && (
+          <ProjectDialog
+            ref={dialog}
+            index={selected}
+            reduced={reduced}
+            onClose={closeProject}
+            onSwitch={switchProject}
+          />
+        )}
+        <Crossing />
+      </main>
+    </TravelContext.Provider>
   )
 }

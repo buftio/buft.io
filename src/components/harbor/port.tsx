@@ -5,6 +5,8 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useRef, type ComponentRef } from 'react'
 import * as THREE from 'three'
 import { City } from './city'
+import { Sea } from './sea'
+import { useTravel } from '../world-travel'
 import { AmbientFrames } from '../three/ambient-frames'
 
 type Props = {
@@ -12,6 +14,7 @@ type Props = {
   reduced: boolean
   onReady: () => void
   reset: number
+  full: boolean
 }
 const destinations: [number, number, number][] = [
   [-1.32, -0.31, 1.94],
@@ -79,6 +82,7 @@ function Routes({ step, reduced }: { step: number; reduced: boolean }) {
       boat.rotation.z = 0.036 * Math.sin(t * 1.9 + i)
     })
     beacon.current!.rotation.y = t * 0.54 + 0.3
+    beacon.current!.scale.setScalar(step === 2 ? 1.35 : 1)
     pulse.current!.scale.setScalar(1 + 0.075 * Math.sin(t * 2.4))
     packets.current.forEach((packet, i) =>
       arcs[i].getPoint((t * 0.28 + i * 0.32 + 0.34) % 1, packet.position),
@@ -107,13 +111,24 @@ function Routes({ step, reduced }: { step: number; reduced: boolean }) {
       <group ref={beacon} position={[2.2, 1.68, 0.42]}>
         <mesh rotation-z={Math.PI / 2} position-x={1.9}>
           <coneGeometry args={[0.52, 3.8, 20, 1, true]} />
-          <meshBasicMaterial
-            color="#ffce82"
+          <shaderMaterial
             transparent
-            opacity={step === 2 ? 0.21 : 0.1}
             depthWrite={false}
             side={THREE.DoubleSide}
             blending={THREE.AdditiveBlending}
+            vertexShader={`
+              varying float distanceToTip;
+              void main(){
+                distanceToTip=uv.y;
+                gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+              }
+            `}
+            fragmentShader={`
+              varying float distanceToTip;
+              void main(){
+                gl_FragColor=vec4(1.,.813,.478, distanceToTip*distanceToTip*.44);
+              }
+            `}
           />
         </mesh>
       </group>
@@ -142,7 +157,10 @@ function Routes({ step, reduced }: { step: number; reduced: boolean }) {
   )
 }
 
-function Camera({ step, reduced, onReady, reset }: Props) {
+function Camera({ step, reduced, onReady, reset, full }: Props) {
+  const travel = useTravel()
+  const lamp = useMemo(() => new THREE.Vector3(), [])
+  const focus = useRef(0)
   const ref = useRef<ComponentRef<typeof OrbitControls>>(null)
   const get = useThree((s) => s.get)
   useEffect(() => {
@@ -156,17 +174,56 @@ function Camera({ step, reduced, onReady, reset }: Props) {
     controls.update()
     get().invalidate()
   }, [get, reset])
-  useFrame(({ camera, size }) => {
-    if (!ref.current) return
+  useFrame(({ camera, size, gl }, delta) => {
+    if (!ref.current || !(camera instanceof THREE.OrthographicCamera)) return
+    const { width, height } = size
+    if (!width || !height) return
+    const portrait = width / height <= 1.15 || (width <= 720 && height > 500)
+    const depth = travel.current.depth
+    focus.current = reduced
+      ? step
+      : THREE.MathUtils.damp(focus.current, step, 5, Math.min(delta, 0.06))
     const tilt = ref.current.getPolarAngle()
     const halfHeight = 4.05 * Math.cos(tilt) + 0.95 * Math.sin(tilt) + 0.38
-    const zoom = Math.min(
-      size.width / 9.3,
-      size.height / Math.max(6.1, 2 * halfHeight),
+    const availableWidth = full || portrait ? 0.95 : 0.6
+    const availableHeight = full ? 0.92 : portrait ? 0.46 : 0.78
+    const zoom =
+      Math.min(
+        (width * availableWidth) / 8.2,
+        (height * availableHeight) / Math.max(6.1, 2 * halfHeight),
+      ) *
+      (1 + 0.045 * focus.current)
+    const x = full || portrait ? 0 : -width * 0.165
+    const y = !full && portrait ? height * 0.15 : 0
+    const priorZoom = camera.zoom
+    camera.zoom = zoom * (1 + 5 * depth * depth)
+    if (depth > 0) {
+      camera.updateMatrixWorld()
+      lamp.set(2.2, 1.68, 0.42).applyMatrix4(camera.matrixWorldInverse)
+      const toX = x - zoom * lamp.x
+      const toY = y + zoom * lamp.y
+      camera.setViewOffset(
+        width,
+        height,
+        lamp.x * camera.zoom + toX * (1 - depth),
+        -lamp.y * camera.zoom + toY * (1 - depth),
+        width,
+        height,
+      )
+      const rect = gl.domElement.getBoundingClientRect()
+      travel.current.aim(
+        (rect.left + width / 2 - toX * (1 - depth)) / innerWidth,
+        (rect.top + height / 2 - toY * (1 - depth)) / innerHeight,
+      )
+    } else if (
+      !camera.view ||
+      camera.view.fullWidth !== width ||
+      camera.view.fullHeight !== height ||
+      camera.view.offsetX !== x ||
+      camera.view.offsetY !== y ||
+      priorZoom !== zoom
     )
-    if (Math.abs(camera.zoom - zoom) < 0.001) return
-    camera.zoom = zoom
-    camera.updateProjectionMatrix()
+      camera.setViewOffset(width, height, x, y, width, height)
   })
   useEffect(onReady, [onReady])
   return (
@@ -199,10 +256,7 @@ export default function Port(props: Props) {
       <hemisphereLight args={['#c5e9ff', '#a183cf', 1.52]} />
       <directionalLight position={[3, 6, -3]} color="#93ffdf" intensity={2.3} />
       <directionalLight position={[-3, 4, 4]} color="#ffb595" intensity={1.7} />
-      <mesh rotation-x={-Math.PI / 2} position-y={-0.33}>
-        <planeGeometry args={[128, 128]} />
-        <meshBasicMaterial color="#0b425d" toneMapped={false} />
-      </mesh>
+      <Sea reduced={props.reduced} />
       <City />
       <AmbientFrames paused={props.reduced} />
       <Camera {...props} />

@@ -1,6 +1,6 @@
 # buft.io
 
-Igor Ostanin's portfolio. Scroll, drag or use the arrow keys to move between nine glowing lotuses. Each opens a playable project story. View CV lists the same work with links to each story and to the standalone Stone Shrine toy.
+Igor Ostanin's portfolio. Scroll, drag or use the arrow keys to move between nine glowing lotuses. Each opens a full-screen world you can play with. View CV lists the same work with links to each story and to the standalone Stone Shrine toy.
 
 ## Run locally
 
@@ -29,7 +29,9 @@ Project summaries live in `src/lib/projects.ts`. The [content notes](docs/conten
 
 The seated traveler and rock use simplified meshes and WebP textures. Together they weigh 293,776 bytes, down from 617,256 bytes. Run `node scripts/optimize-garden.mjs` with commit `a89b938` available locally to regenerate them. The original scene was inspired by The Year of Greta. See the [lake notes](docs/valley.md) for the repeatable Chrome benchmark.
 
-Use the project logos or previous/next buttons as an alternative to scrolling. The project windows use native dialogs with focus trapping and Escape to close. Motion follows the system's reduced-motion preference. The stories remain usable if WebGL is unavailable.
+Use the project logos or previous/next buttons as an alternative to scrolling. Select the lotus in the header or press Escape to return to the lake. The worlds share one native dialog for keyboard focus. Direct links and reduced motion skip the camera transitions. The stories remain usable if WebGL is unavailable.
+
+With Playwright and Chrome available, run `node scripts/check-worlds.cjs http://localhost:8771` against the local build. It walks all nine worlds on desktop and two phone layouts, checks keyboard and history navigation, and exercises the café, lab, port and microscope. The portrait run uses reduced motion.
 
 ## Traffic
 
