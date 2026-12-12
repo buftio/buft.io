@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import {
   ArrowRight,
   ArrowUpRight,
@@ -55,6 +56,9 @@ export function StoryEnd({ index, onSwitch }: Steps) {
       <div className="story-end-talk">
         <span>Talk to Igor</span>
         <ContactLinks />
+        <Link prefetch={false} href="/thanks">
+          Thanks
+        </Link>
       </div>
       <a
         className="story-end-next"

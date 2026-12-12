@@ -149,6 +149,7 @@ test('game outcomes and visible time accept only defined fields and durations', 
   for (const elapsed of [-1, 0, null, '1', 1.1, 1_800_001])
     assert.equal(event({ ...duration, elapsed }), undefined)
   assert.equal(event({ page: 'cv' }).properties.$pathname, '/cv')
+  assert.equal(event({ page: 'thanks' }).properties.$pathname, '/thanks')
   assert.equal(event({ action: 'cv', page: 'cv' }).event, 'cv_opened')
   assert.equal(event({ action: 'cv' }), undefined)
   assert.equal(

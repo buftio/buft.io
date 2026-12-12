@@ -85,6 +85,9 @@ export default function CVPage() {
           <Link prefetch={false} href="/">
             Explore the interactive portfolio <ArrowUpRight size={16} />
           </Link>
+          <Link prefetch={false} href="/thanks">
+            Thanks & inspirations
+          </Link>
         </footer>
       </article>
     </main>

@@ -49,6 +49,9 @@ export function Experience({
         />
         <footer>
           <ContactLinks />
+          <Link prefetch={false} href="/thanks">
+            Thanks
+          </Link>
         </footer>
       </div>
     </dialog>

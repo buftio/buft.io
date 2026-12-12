@@ -4,6 +4,7 @@ import { siteUrl, shrinePath } from './site.ts'
 const pages = new Map(projects.map((p) => [p.id, '/p/' + p.slug]))
 pages.set('home', '/')
 pages.set('cv', '/cv')
+pages.set('thanks', '/thanks')
 pages.set('carving', shrinePath)
 
 const games = new Set([

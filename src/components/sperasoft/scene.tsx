@@ -2,7 +2,7 @@
 import { useFirstFrame, dioramaDpr } from '../three/first-frame'
 
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
+import { memo, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import type { Group } from 'three'
 import { Explosion } from './explosion'
 import { Celebration } from './celebration'
@@ -14,7 +14,7 @@ import { Stadium } from './stadium'
 import { Wall } from './wall'
 import { grenadeHand } from './throw-pose'
 import { Clay, Instanced, palette, type Item } from '../marketdata/models/clay'
-import { along, pathLength } from './game'
+import { BOOT } from './football'
 import { WORLD_HEIGHT, WORLD_TOP, type Point, type SceneState } from './types'
 import { at, Ground, Rails, Cage, Surroundings, Trooper } from './stage'
 
@@ -100,13 +100,14 @@ function Aim({ points }: { points: Point[] }) {
 function Player({
   point,
   wiggle,
-  keeper = false,
+  lean,
 }: {
   point: Point
   wiggle: boolean
-  keeper?: boolean
+  lean: boolean
 }) {
-  const kit = keeper ? 'home' : 'striker'
+  const kit = 'striker'
+  const lastX = useRef(point.x)
   const body = useRef<Group>(null)
   const clock = useRef(0)
   const invalidate = useThree((s) => s.invalidate)
@@ -116,9 +117,19 @@ function Player({
     body.current.position.y = 0
     body.current.scale.set(1, 1, 1)
     invalidate()
-  }, [wiggle, invalidate])
+  }, [wiggle, lean, invalidate])
   useFrame((_, delta) => {
-    if (!wiggle || !body.current) return
+    if (!body.current) return
+    if (lean) {
+      const dx = point.x - lastX.current
+      lastX.current = point.x
+      body.current.rotation.z +=
+        (Math.max(-0.36, Math.min(0.36, -dx * 0.27)) -
+          body.current.rotation.z) *
+        Math.min(1, delta * 16)
+      return
+    }
+    if (!wiggle) return
     clock.current += Math.min(delta, 0.05)
     const t = clock.current
     const beat = Math.sin(t * 5)
@@ -128,8 +139,8 @@ function Player({
     invalidate()
   })
   return (
-    <group position={at(point, -1.5)} scale={keeper ? 0.8 : 1}>
-      <Base kit={kit} diameter={5.4} />
+    <group position={at(point, -1.5)}>
+      <Base kit={kit} diameter={BOOT * 2} />
       <group ref={body}>
         <Figure kit={kit} />
       </group>
@@ -137,31 +148,19 @@ function Player({
   )
 }
 
-function KickAim({ points }: { points: Point[] }) {
+function Trace({ points }: { points: Point[] }) {
   const items = useMemo<Item[]>(
     () =>
-      points.map((p, i) => ({
-        position: at(p, 0.2),
-        scale: 1.25 - (i / Math.max(1, points.length)) * 0.75,
-      })),
+      points.map((p, i) => ({ position: at(p, -0.6), scale: 0.36 + i * 0.25 })),
     [points],
   )
   return items.length ? (
-    <Instanced shape="sphere" color="#fff6e0" items={items} />
-  ) : null
-}
-
-function Trace({ points, color }: { points: Point[]; color: string }) {
-  const items = useMemo<Item[]>(() => {
-    if (points.length < 2) return []
-    const total = pathLength(points)
-    const dots: Item[] = []
-    for (let d = 0; d <= total; d += 2.6)
-      dots.push({ position: at(along(points, d), -0.9), scale: 1 })
-    return dots
-  }, [points])
-  return items.length ? (
-    <Instanced shape="sphere" color={color} items={items} />
+    <Instanced
+      shape="sphere"
+      color="#fff3bc"
+      items={items}
+      castShadow={false}
+    />
   ) : null
 }
 
@@ -173,6 +172,23 @@ function Outcome({ state }: { state: SceneState }) {
     return <Celebration reduced={state.reduced} />
   return null
 }
+
+const Terrain = memo(function Terrain({
+  gate,
+  feeding,
+}: {
+  gate: number
+  feeding: boolean
+}) {
+  return (
+    <>
+      <Ground />
+      <Surroundings />
+      <Cage gate={gate} />
+      <Rails feeding={feeding} />
+    </>
+  )
+})
 
 function World({ state }: { state: SceneState }) {
   const invalidate = useThree((s) => s.invalidate)
@@ -188,12 +204,6 @@ function World({ state }: { state: SceneState }) {
     (state.outcome === 'goal' || state.outcome === 'won') &&
     state.reaction === 'cheer'
   const shake = state.reduced ? 0 : state.shake * 1.6
-  const traceColor =
-    state.outcome === 'goal'
-      ? '#f3efe0'
-      : state.outcome === 'saved' || state.outcome === 'lost'
-        ? palette.red
-        : '#d8c9a3'
   return (
     <group
       position={[
@@ -202,8 +212,10 @@ function World({ state }: { state: SceneState }) {
         0,
       ]}
     >
-      <Ground />
-      <Surroundings />
+      <Terrain
+        gate={state.gate}
+        feeding={!state.football || (open && state.arrivedAt === null)}
+      />
       <Trooper
         body={state.trooper}
         progress={state.throwProgress}
@@ -220,8 +232,7 @@ function World({ state }: { state: SceneState }) {
         reduced={state.reduced}
         slow={state.collapse > 0}
       />
-      <Cage gate={state.gate} />
-      <Rails feeding={!state.football} />
+
       {holding && (
         <Grenade
           point={grenadeHand(
@@ -245,54 +256,24 @@ function World({ state }: { state: SceneState }) {
             slumping={state.reaction === 'slump'}
             reduced={state.reduced}
             pokes={state.fanPokes}
-            live={state.pitchLive}
+            live={state.pitchLive && !state.paused}
           />
           <Player
             point={state.player}
-            wiggle={
-              !!state.football &&
-              state.outcome === 'setup' &&
-              !state.kickDragging &&
-              !state.reduced &&
-              state.pitchLive
+            lean={
+              !state.reduced && !state.paused && state.outcome === 'playing'
             }
-          />
-          <Player
-            point={state.homeKeeper}
-            keeper
             wiggle={
-              !state.reduced &&
-              (state.outcome === 'opponent-windup' ||
-                state.outcome === 'opponent-shot')
+              !state.reduced && state.pitchLive && state.outcome === 'setup'
             }
           />
           <Opponent
-            kind="keeper"
             point={state.keeper}
+            celebrating={state.outcome === 'lost'}
             reduced={state.reduced}
-            live={state.pitchLive}
-            dive={
-              scored && state.football
-                ? Math.sign(state.football.x - state.keeper.x) || 1
-                : 0
-            }
+            live={state.pitchLive && !state.paused}
           />
-          {state.defenders.map((defender, i) => (
-            <Opponent
-              key={i}
-              kind="defender"
-              index={i}
-              windup={
-                state.outcome === 'opponent-windup' && state.shooter === i
-              }
-              celebrating={state.outcome === 'lost'}
-              point={defender}
-              reduced={state.reduced}
-              live={state.pitchLive}
-            />
-          ))}
-          <Trace points={state.trace} color={traceColor} />
-          <KickAim points={state.kickAim} />
+          <Trace points={state.trace} />
           <Outcome state={state} />
         </>
       )}

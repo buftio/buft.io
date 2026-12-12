@@ -6,7 +6,7 @@ import { glitePaper, siteUrl, wabi } from '../src/lib/site.ts'
 // Run after a build. Inspect the HTML a reader gets before any React code runs.
 const read = (file) => readFile('.next/server/app/' + file, 'utf8')
 const map = await read('sitemap.xml.body')
-const paths = ['/', '/cv', ...projects.map((p) => '/p/' + p.slug)]
+const paths = ['/', '/cv', '/thanks', ...projects.map((p) => '/p/' + p.slug)]
 const urls = Array.from(map.matchAll(/<loc>([^<]+)<\/loc>/g), (m) => m[1])
 assert.deepEqual(urls.sort(), paths.map((path) => siteUrl + path).sort())
 const titles = new Set()
@@ -28,6 +28,12 @@ for (const path of paths) {
     path,
   )
   assert(html.includes('property="og:image"'), path)
+  if (path === '/thanks') {
+    assert.equal(data.author.name, 'Igor Ostanin')
+    assert(html.includes('href="https://theyearofgreta.com/"'))
+    assert(html.includes('href="/"'))
+    continue
+  }
   if (path.startsWith('/p/')) {
     assert.match(html, /<h1 id="project-heading">/)
     assert.equal(data['@graph'][0].author.name, 'Igor Ostanin')
@@ -42,6 +48,7 @@ for (const path of paths) {
     assert.equal(person.worksFor.url, wabi.url)
     assert.equal(person.name, 'Igor Ostanin')
   } else {
+    assert(html.includes('href="/thanks"'))
     assert(html.includes(`href="${glitePaper.url}"`))
     assert.equal(data.about.url, siteUrl + '/')
   }

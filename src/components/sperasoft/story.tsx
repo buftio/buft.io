@@ -13,19 +13,14 @@ import {
   type CSSProperties,
   type PointerEvent,
 } from 'react'
-import { ArrowDown, RotateCcw, StepForward } from 'lucide-react'
+import { ArrowDown, StepForward } from 'lucide-react'
 import { FullscreenButton, useFullscreen } from '../fullscreen'
 import { SceneBoundary } from '../scene-boundary'
 import { useGame } from './use-game'
 import { clamp } from './game'
-import { kickVector, MAX_POWER } from './football'
-import {
-  WORLD_HEIGHT,
-  WORLD_TOP,
-  worldPercent,
-  type Point,
-  type SceneState,
-} from './types'
+import { Pitch } from './pitch'
+import { JumpDream } from './jump-dream'
+import { WORLD_HEIGHT, WORLD_TOP, worldPercent, type Point } from './types'
 import { fans } from './fan-layout'
 import { Valley } from './valley'
 import { LooseBalls } from './loose-balls'
@@ -66,7 +61,6 @@ export default function SperasoftStory({
   const [scrolled, setScrolled] = useState(false)
   const frame = useRef<HTMLDivElement>(null)
   const [full, onFull] = useFullscreen(frame)
-  const keeperDrag = useRef<number | null>(null)
   const released = game.scene.gate >= 1
   const canThrow =
     !game.scene.grenade &&
@@ -83,8 +77,6 @@ export default function SperasoftStory({
   }, [released])
   const drag = useRef<(Point & { pointerId: number }) | null>(null)
   const keyboardAim = useRef({ x: 44, y: -38 })
-  const shotAim = useRef({ x: 0, y: -44 })
-  const ballDrag = useRef<(Point & { pointerId: number }) | null>(null)
   const point = (event: PointerEvent): Point => {
     const rect = world.current!.getBoundingClientRect()
     return {
@@ -105,41 +97,26 @@ export default function SperasoftStory({
         70,
     )
   }
-  const aimBall = (event: PointerEvent) => {
-    if (ballDrag.current?.pointerId !== event.pointerId) return
-    const current = point(event)
-    shotAim.current = kickVector({
-      x: (ballDrag.current.x - current.x) * 3.2,
-      y: (ballDrag.current.y - current.y) * 3.2,
-    })
-    game.aimKick(shotAim.current)
-  }
-  const canKick =
-    game.arrived && game.scene.outcome === 'setup' && game.scene.shotsLeft > 0
-  const football = game.scene.football
   return (
     <article
       className="spera-story"
       data-score={debugData(game.scene.score)}
-      data-home-keeper={debugData(game.scene.homeKeeper)}
       data-clock={game.scene.clock}
       data-wall={game.scene.wallBroken ? 'open' : 'intact'}
       data-trooper={debugData(game.scene.trooper)}
       data-gate={game.scene.gate}
       data-bricks={game.scene.wallBricks.length}
+      data-paused={game.scene.paused}
       data-outcome={game.scene.outcome}
       data-arrived={game.arrived}
-      data-defenders={debugData(game.scene.defenders)}
       data-exploding={!!game.scene.explosion}
       data-throw-progress={game.scene.throwProgress}
       data-throw-charging={game.scene.throwCharging}
       data-throw-strength={game.scene.throwStrength}
-      data-shots={game.scene.shotsLeft}
       data-ball={debugData(game.scene.football)}
       data-keeper={debugData(game.scene.keeper)}
       data-player={debugData(game.scene.player)}
       data-balls={debugData(game.scene.balls)}
-      data-kick-dragging={game.scene.kickDragging}
       data-fan-pokes={debugData(game.scene.fanPokes)}
     >
       <div className="spera-sky">
@@ -153,6 +130,20 @@ export default function SperasoftStory({
             I built gameplay and artist tools for Halo and team management
             systems for FIFA 2022.
           </p>
+          <button
+            className="spera-to-match"
+            onClick={() => {
+              pitch.current?.scrollIntoView({
+                block: 'center',
+                behavior: reduced ? 'instant' : 'smooth',
+              })
+              world.current
+                ?.querySelector<HTMLButtonElement>('.spera-match button')
+                ?.focus({ preventScroll: true })
+            }}
+          >
+            Go to football <ArrowDown size={15} aria-hidden="true" />
+          </button>
         </header>
         <aside className="spera-narrative spera-halo">
           <h3>Behind the throw</h3>
@@ -215,6 +206,7 @@ export default function SperasoftStory({
               </button>
             )}
           </div>
+          <JumpDream scene={game.scene} />
           <button
             className="spera-throw-area"
             aria-label="Throw grenade. Drag back and release, or aim with arrow keys and press Enter."
@@ -276,125 +268,7 @@ export default function SperasoftStory({
               }
             }}
           />
-          <div
-            className="spera-score"
-            aria-label={`${game.scene.score[0]} to ${game.scene.score[1]}`}
-          >
-            <span key={`h${game.scene.score[0]}`}>{game.scene.score[0]}</span>
-            <span key={`a${game.scene.score[1]}`}>{game.scene.score[1]}</span>
-          </div>
-          {game.arrived && (
-            <button
-              className="spera-keeper-hit"
-              aria-label="Blue keeper. Drag, or use arrow left and right to move."
-              style={{
-                left: `${game.scene.homeKeeper.x}%`,
-                top: `${worldPercent(game.scene.homeKeeper.y)}%`,
-              }}
-              onPointerDown={(event) => {
-                keeperDrag.current = event.pointerId
-                event.currentTarget.setPointerCapture(event.pointerId)
-                game.moveKeeper(point(event).x)
-              }}
-              onPointerMove={(event) => {
-                if (keeperDrag.current === event.pointerId)
-                  game.moveKeeper(point(event).x)
-              }}
-              onPointerUp={() => {
-                keeperDrag.current = null
-              }}
-              onPointerCancel={() => {
-                keeperDrag.current = null
-              }}
-              onLostPointerCapture={() => {
-                keeperDrag.current = null
-              }}
-              onKeyDown={(event) => {
-                if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
-                  event.preventDefault()
-                  game.moveKeeper(
-                    game.scene.homeKeeper.x +
-                      (event.key === 'ArrowLeft' ? -2 : 2),
-                  )
-                }
-              }}
-            />
-          )}
-          {football && (
-            <button
-              className={`spera-ball-hit ${canKick ? 'is-waiting' : ''}`}
-              aria-label="Flick football. Drag back and release. Arrow left and right aim, up and down change power, Enter kicks."
-              disabled={!canKick}
-              style={{
-                left: `${game.scene.player.x}%`,
-                top: `${worldPercent(game.scene.player.y - 1.75)}%`,
-              }}
-              onPointerDown={(event) => {
-                event.currentTarget.setPointerCapture(event.pointerId)
-                if (ballDrag.current) return
-                ballDrag.current = {
-                  ...point(event),
-                  pointerId: event.pointerId,
-                }
-                game.grabKick(true)
-              }}
-              onPointerMove={aimBall}
-              onPointerUp={(event) => {
-                if (ballDrag.current?.pointerId !== event.pointerId) return
-                aimBall(event)
-                ballDrag.current = null
-                game.grabKick(false)
-                game.play(shotAim.current)
-              }}
-              onLostPointerCapture={(event) => {
-                if (ballDrag.current?.pointerId !== event.pointerId) return
-                ballDrag.current = null
-                game.grabKick(false)
-              }}
-              onPointerCancel={(event) => {
-                if (ballDrag.current?.pointerId !== event.pointerId) return
-                ballDrag.current = null
-                game.grabKick(false)
-              }}
-              onKeyDown={(event) => {
-                if (event.key === 'Escape' && ballDrag.current) {
-                  event.preventDefault()
-                  event.stopPropagation()
-                  ballDrag.current = null
-                  game.grabKick(false)
-                  return
-                }
-                if (
-                  ![
-                    'ArrowLeft',
-                    'ArrowRight',
-                    'ArrowUp',
-                    'ArrowDown',
-                    'Enter',
-                    ' ',
-                  ].includes(event.key)
-                )
-                  return
-                event.preventDefault()
-                if (event.key === 'Enter' || event.key === ' ') {
-                  game.play(shotAim.current)
-                  return
-                }
-                let angle = Math.atan2(shotAim.current.y, shotAim.current.x)
-                let power = Math.hypot(shotAim.current.x, shotAim.current.y)
-                if (event.key === 'ArrowLeft') angle -= Math.PI / 36
-                if (event.key === 'ArrowRight') angle += Math.PI / 36
-                if (event.key === 'ArrowUp')
-                  power = Math.min(MAX_POWER, power + 4)
-                if (event.key === 'ArrowDown') power = Math.max(8, power - 4)
-                shotAim.current = {
-                  x: Math.cos(angle) * power,
-                  y: Math.sin(angle) * power,
-                }
-                game.aimKick(shotAim.current)
-              }}
-            />
-          )}
+          <Pitch game={game} />
           <LooseBalls
             balls={game.scene.balls}
             world={world}
@@ -424,43 +298,6 @@ export default function SperasoftStory({
               </p>
             </aside>
           )}
-          <div className="spera-match" aria-label="Football controls">
-            <span className="spera-kicks">
-              <span className="sr-only">
-                {game.scene.shotsLeft} kicks remaining
-              </span>
-              {[0, 1, 2].map((i) => (
-                <i
-                  key={i}
-                  aria-hidden="true"
-                  className={i < game.scene.shotsLeft ? 'available' : ''}
-                />
-              ))}
-            </span>
-            <button
-              className="spera-icon"
-              aria-label="Play match again"
-              disabled={
-                game.scene.outcome !== 'won' && game.scene.outcome !== 'lost'
-              }
-              onClick={() => {
-                ballDrag.current = null
-                shotAim.current = { x: 0, y: -44 }
-                game.retry()
-              }}
-            >
-              <RotateCcw size={22} />
-            </button>
-            {reduced && !game.arrived && released && (
-              <button
-                className="spera-icon"
-                aria-label="Advance footballs"
-                onClick={game.advance}
-              >
-                <StepForward size={22} />
-              </button>
-            )}
-          </div>
         </div>
       </div>
       {released && !scrolled && (
@@ -469,16 +306,8 @@ export default function SperasoftStory({
         </span>
       )}
       <output className="sr-only" aria-live="polite">
-        {game.message} {matchNews(game.scene)}
+        {game.message}
       </output>
     </article>
   )
-}
-
-function matchNews({ outcome, score: [home, away] }: SceneState) {
-  if (outcome === 'won' || outcome === 'lost')
-    return `Full time, ${home} to ${away}`
-  if (outcome === 'saved') return 'Saved'
-  if (outcome === 'opponent-windup') return 'Opponent shooting'
-  return home + away ? `Score ${home} to ${away}` : ''
 }

@@ -70,7 +70,7 @@ export function Balls({
         place(resting[i], i * 0.71, 0)
     for (const orb of orbs)
       place(orb, orb.spin + orb.id * 0.71, orb.held ? 6 : 0)
-    if (match) place(match, 0.3, 0.25)
+    if (match) place(match, (match.x - match.y) / BALL_RADIUS, 0.25)
     mesh.count = index
     mesh.instanceMatrix.needsUpdate = true
   }, [orbs, open, match])

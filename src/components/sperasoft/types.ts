@@ -24,26 +24,12 @@ export type SceneState = {
   balls: Orb[]
   player: Point
   keeper: Point
-  kickAim: Point[]
-  kickDragging: boolean
+  paused: boolean
   fanPokes: number[]
-  shotsLeft: number
-  defenders: Point[]
   football: Point | null
   trace: Point[]
-  outcome:
-    | 'setup'
-    | 'playing'
-    | 'repositioning'
-    | 'goal'
-    | 'saved'
-    | 'lost'
-    | 'opponent-windup'
-    | 'opponent-shot'
-    | 'won'
+  outcome: 'setup' | 'playing' | 'goal' | 'won' | 'lost'
   score: [number, number]
-  homeKeeper: Point
-  shooter: number
   reaction: 'neutral' | 'cheer' | 'slump'
   collapse: number
   clock: number

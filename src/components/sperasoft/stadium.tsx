@@ -2,6 +2,7 @@ import { plum, ivory } from '../three/finishes'
 import { memo } from 'react'
 import { Instanced, type Item, type Vec3 } from '../marketdata/models/clay'
 import { Beads } from './figures'
+import { GOAL_HALF } from './football'
 
 const navy = '#18364b'
 const copper = '#b05f42'
@@ -139,19 +140,50 @@ for (const side of [-1, 1]) {
   for (const end of [-1, 1]) {
     const y = 221.5 + end * 29.55
     trim.add(ivory, 50 + side * 17.95, y, -0.3, 22.9, 0.7, 2.4)
+    mark(
+      50 + (side * (29 + GOAL_HALF)) / 2,
+      221.5 + end * 24.5,
+      29 - GOAL_HALF,
+      0.36,
+    )
     mark(50 + side * 13.75, 221.5 + end * 23.34, 0.49, 12.45)
-    posts.add(ivory, 50 + side * 6, 221.5 + end * 26.75, 0.85, 1, 4.5, 1)
-    lamps.add(ivory, 50 + side * 6, 221.5 + end * 24.5, 0.85, 1, 1, 1)
+    posts.add(
+      ivory,
+      50 + side * GOAL_HALF,
+      221.5 + end * 26.75,
+      0.85,
+      1,
+      4.5,
+      1,
+    )
+    lamps.add(ivory, 50 + side * GOAL_HALF, 221.5 + end * 24.5, 0.85, 1, 1, 1)
   }
   mark(50, 221.5 + side * 17.12, 28, 0.48)
-  posts.add(ivory, 50, 221.5 + side * 29, 0.85, 1, 12.93, 1, Math.PI / 2)
-  turf.add('#174553', 50, 221.5 + side * 26.75, -1.22, 12, 4.5, 0.14)
+  posts.add(
+    ivory,
+    50,
+    221.5 + side * 29,
+    0.85,
+    1,
+    2 * GOAL_HALF + 0.93,
+    1,
+    Math.PI / 2,
+  )
+  turf.add('#174553', 50, 221.5 + side * 26.75, -1.22, 2 * GOAL_HALF, 4.5, 0.14)
 }
 
-for (let i = 1; i < 10; i++)
-  net.add('#bbd4c1', i * 1.2 - 6 + 50, 135, 0, 0.17, 4.46, 0.18)
+for (let i = 1; i < 15; i++)
+  net.add(
+    '#bbd4c1',
+    i * ((2 * GOAL_HALF) / 15) - GOAL_HALF + 50,
+    135,
+    0,
+    0.17,
+    4.46,
+    0.18,
+  )
 for (const y of [-1.12, 0, 1.12])
-  net.add('#bbd4c1', 50, 135 + y, 0, 12, 0.17, 0.18)
+  net.add('#bbd4c1', 50, 135 + y, 0, 2 * GOAL_HALF, 0.17, 0.18)
 
 export const Stadium = memo(function Stadium({ bulge }: { bulge: boolean }) {
   return (

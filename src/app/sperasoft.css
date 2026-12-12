@@ -1,8 +1,18 @@
 .spera-valley {
   position: absolute;
-  inset: 0 0 auto;
+  inset: -1px 0 auto;
   width: 100%;
-  height: 16.25%;
+  height: calc(16.25% + 1px);
+  background:
+    radial-gradient(
+      circle at 55% 26%,
+      #fffde5,
+      #fff6b6 5.25cqw,
+      #fff5ae8f 5.45cqw,
+      transparent 10cqw
+    ),
+    linear-gradient(#bc7a79, #ffcb8d 53%, #f59865);
+  clip-path: inset(0 0 6.4%);
   pointer-events: none;
 }
 .spera-narrative {
@@ -44,6 +54,7 @@
   position: absolute;
   inset: 0;
   margin: 0;
+  container-type: inline-size;
   pointer-events: none;
 }
 .spera-canvas canvas {
@@ -119,86 +130,6 @@
 .spera-throw-area:active {
   cursor: grabbing;
 }
-.spera-ball-hit {
-  position: absolute;
-  z-index: 5;
-  width: max(48px, 8%);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  transform: translate(-50%, -55%);
-  touch-action: none;
-  cursor: grab;
-  scroll-margin: 100px 0;
-}
-.spera-ball-hit:active {
-  cursor: grabbing;
-}
-.spera-ball-hit:disabled {
-  pointer-events: none;
-}
-.spera-ball-marker,
-.spera-pitch-marker {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  left: 50%;
-  pointer-events: none;
-}
-.spera-pitch-marker {
-  top: 81%;
-}
-.spera-match {
-  position: absolute;
-  left: 50%;
-  top: 97%;
-  background: #f9f1d6;
-  padding: 4px 8px;
-  border-radius: 12px;
-  z-index: 5;
-  display: flex;
-  gap: 10px;
-  transform: translate(-50%, -50%);
-}
-.spera-match .spera-icon {
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  box-shadow: 0 2px 6px #2f3a2f26;
-}
-@media (max-width: 650px) {
-  .spera-tools {
-    top: 0.5%;
-    left: 2%;
-    gap: 7px;
-  }
-  .spera-icon {
-    width: 44px;
-    height: 44px;
-  }
-}
-
-.spera-kicks {
-  display: flex;
-  gap: 5px;
-  align-items: center;
-  padding: 0 5px;
-}
-.spera-kicks i {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  border: 1px solid #597050;
-  opacity: 0.3;
-}
-.spera-kicks i.available {
-  background: radial-gradient(circle, #334233 25%, #fff6df 30%);
-  opacity: 1;
-}
-.spera-ball-hit {
-  background: transparent;
-  border: 0;
-}
-
 .spera-loose-ball,
 .spera-fan-hit {
   position: absolute;
@@ -236,52 +167,6 @@
   inset: 66% 0 0;
   pointer-events: none;
 }
-.spera-score {
-  position: absolute;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  top: 65%;
-  display: flex;
-  gap: 12px;
-  padding: 6px 12px;
-  border: 2px solid #f5dfa2;
-  border-radius: 9px;
-  font-family: 'DM Mono', monospace;
-  background: #182c40;
-  font-size: clamp(18px, 2vw, 26px);
-  font-weight: 700;
-  box-shadow: 2px 3px 0 #0002;
-}
-.spera-score span {
-  animation: spera-pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1);
-}
-@keyframes spera-pop {
-  from {
-    transform: scale(1.9);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .spera-score span {
-    animation: none;
-  }
-}
-.spera-score span:first-child {
-  color: #9cdcff;
-}
-.spera-score span:last-child {
-  color: #ff956f;
-}
-.spera-keeper-hit {
-  position: absolute;
-  z-index: 4;
-  width: max(44px, 6%);
-  aspect-ratio: 1;
-  transform: translate(-50%, -50%);
-  border: 0;
-  background: transparent;
-  cursor: grab;
-  touch-action: none;
-}
 .spera-scroll-cue {
   position: fixed;
   bottom: 10vh;
@@ -310,11 +195,6 @@
     left: 36%;
     width: 59%;
     top: 48%;
-  }
-  .spera-score {
-    top: 64%;
-    padding: 3px 8px;
-    gap: 8px;
   }
   .spera-scroll-cue {
     bottom: 6vh;
@@ -368,11 +248,7 @@
     height: min(100%, 247vw);
     margin: 0 auto;
   }
-  .spera-frame[data-full] .spera-match {
-    top: auto;
-    bottom: max(6px, env(safe-area-inset-bottom));
-    transform: translateX(-50%);
-  }
+
   .spera-frame[data-full] .spera-fan-hit {
     width: min(18px, 6%);
     height: 1.96%;
@@ -395,7 +271,7 @@
     touch-action: pan-y;
   }
   .spera-frame[data-full] .spera-world {
-    width: min(100%, 145dvh);
+    width: min(100%, 105dvh);
     height: auto;
   }
   .spera-full {
@@ -409,22 +285,132 @@
   }
 }
 
-.spera-fan-hit:hover,
-.spera-keeper-hit:hover,
-.spera-ball-hit.is-waiting:hover {
+.spera-fan-hit:hover {
   box-shadow:
     0 0 0 2px #fff3ba,
     0 0 17px #ffc957a8;
 }
-.spera-ball-hit.is-waiting {
-  box-shadow: 0 0 0 1px #fff3baba;
+.spera-world {
+  width: min(100%, max(300px, calc(108dvh - 128px)));
+  margin-inline: auto;
 }
-@media (max-width: 650px) {
+.spera-frame:not([data-full]) .spera-valley {
+  width: 100vw;
+  left: 50%;
+  translate: -50%;
+}
+.spera-frame:not([data-full]) .spera-canvas::before {
+  content: '';
+  position: absolute;
+  inset: 15.18% 50% auto;
+  translate: -50%;
+  width: 100vw;
+  height: 2.23%;
+  background: #d2c8ad;
+}
+.spera-field {
+  position: absolute;
+  left: 20%;
+  width: 60%;
+  pointer-events: none;
+}
+.spera-field[data-live='true'] {
+  z-index: 5;
+  touch-action: none;
+  pointer-events: auto;
+  cursor: crosshair;
+}
+.spera-match {
+  --focus-ring: #ffcf88;
+  position: absolute;
+  left: 50%;
+  top: 96.7%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: max-content;
+  gap: clamp(8px, 1.6vw, 20px);
+  color: #fff5da;
+  z-index: 5;
+  border-radius: 26px;
+  background: #193545;
+  font:
+    600 clamp(12px, 1.3vw, 16px) Manrope,
+    sans-serif;
+}
+.spera-match button {
+  border: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 44px;
+  padding: 0 16px;
+  background: #ffe6ab;
+  color: #193545;
+  font-weight: 800;
+  border-radius: 100px;
+}
+.spera-match button:hover {
+  background: #fff4d9;
+}
+.spera-score {
+  display: flex;
+  gap: 10px;
+  border-radius: 9px;
+  border: 1px solid #ffe4a685;
+  background: #122537;
+  padding: 5px 12px;
+  font:
+    500 clamp(18px, 2vw, 26px) 'DM Mono',
+    monospace;
+}
+.spera-score span:first-child {
+  color: #9cdcff;
+}
+.spera-score span:last-child {
+  color: #ff956f;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .spera-score span {
+    animation: spera-pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+}
+@keyframes spera-pop {
+  from {
+    transform: scale(1.7);
+  }
+}
+@media (max-width: 480px), (max-height: 520px) {
   .spera-match {
-    padding: 0 5px;
+    gap: 8px;
+    font-size: 12px;
   }
-  .spera-match .spera-icon {
-    height: 36px;
-    width: 36px;
+  .spera-match button {
+    padding-inline: 11px;
   }
+  .spera-score {
+    padding: 4px 7px;
+    gap: 7px;
+  }
+}
+@media (max-height: 500px) {
+  .spera-narrative:not(.spera-halo) p {
+    font-size: 11px;
+  }
+}
+
+.spera-to-match {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #ffd59b;
+  font-size: 14px;
+  font-weight: 700;
+  min-height: 44px;
+}
+.spera-to-match:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
