@@ -24,6 +24,7 @@ export function Brand() {
           </linearGradient>
         </defs>
         <ellipse
+          className="brand-aura"
           cx="21"
           cy="21"
           rx="19"
@@ -36,9 +37,12 @@ export function Brand() {
         <g className="brand-flame" stroke="none">
           <path
             fill="url(#lotus-fire)"
-            d="M21 28C15 24 16 19 18 16Q18 19 19 19C18 15 23 13 21 8C26 12 22 17 24 19L25 16C28 22 24 26 21 28Z"
+            d="M21 28C15 24 16 20 19 16C21 13 22 11 21 8C26 12 22 17 25 19C27 23 24 26 21 28Z"
           />
-          <path fill="#fff6bb" d="M21 28Q17 24 21 18C21 22 26 23 21 28Z" />
+          <path
+            fill="#fff6bb"
+            d="M21 28C17 25 20 22 21 18C22 22 25 24 21 28Z"
+          />
         </g>
       </svg>
       <span>buft.io</span>
