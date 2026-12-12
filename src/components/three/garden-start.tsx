@@ -1,8 +1,9 @@
 'use client'
 
 import dynamic from 'next/dynamic'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { preload } from 'react-dom'
+import { shrinePath } from '@/lib/site'
 import type { SceneProps } from '../scene'
 import { SceneBoundary } from '../scene-boundary'
 
@@ -37,6 +38,7 @@ export function GardenStart({
     })
   }
 
+  const stoneLink = useRef<HTMLAnchorElement>(null)
   const [showScene, setShowScene] = useState(landing)
   useEffect(() => {
     if (!landing) return
@@ -75,7 +77,17 @@ export function GardenStart({
       </picture>
       {showScene && (
         <SceneBoundary>
-          <Scene {...scene} />
+          <Scene {...scene} stoneLink={stoneLink} />
+          <a
+            ref={stoneLink}
+            hidden={
+              scene.active !== -1 || scene.selected !== null || scene.covered
+            }
+            className="stone-door"
+            href={shrinePath}
+            aria-label="Carve the stone · Stone Shrine"
+            draggable={false}
+          />
         </SceneBoundary>
       )}
     </>

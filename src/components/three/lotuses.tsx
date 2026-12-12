@@ -3,53 +3,21 @@ import * as THREE from 'three'
 import { projects } from '@/lib/projects'
 import type { SceneProps } from '../scene'
 import { Flower } from './flower'
+import type { Ripples } from './ripples'
 import { ReflectionMaterial } from './valley'
 import { FlameMaterial } from './fire'
-
-function petalGeometry() {
-  const geometry = new THREE.BufferGeometry()
-  const positions: number[] = [],
-    colors: number[] = [],
-    indices: number[] = []
-  const copper = new THREE.Color('#a12112'),
-    gold = new THREE.Color('#ffe097')
-  const rows = 7,
-    columns = 4
-  for (let y = 0; y <= rows; y++) {
-    const t = y / rows
-    for (let x = 0; x <= columns; x++) {
-      const s = (x / columns) * 2 - 1
-      const width = Math.sin(Math.PI * t) * 0.44
-      positions.push(
-        s * width,
-        t * 1.42,
-        Math.sin(t * Math.PI) * 0.32 + s * s * 0.16,
-      )
-      const color = copper
-        .clone()
-        .lerp(gold, Math.pow(Math.abs(s), 4) * 0.48 + t * t * 0.52)
-      colors.push(color.r, color.g, color.b)
-      if (y < rows && x < columns) {
-        const stride = columns + 1
-        const a = y * stride + x
-        indices.push(a, a + 1, a + stride, a + 1, a + stride + 1, a + stride)
-      }
-    }
-  }
-  geometry.setAttribute(
-    'position',
-    new THREE.Float32BufferAttribute(positions, 3),
-  )
-  geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3))
-  geometry.setIndex(indices)
-  geometry.computeVertexNormals()
-  return geometry
-}
+import { petalGeometry, petalTilt } from './lotus-geometry'
 
 const count = projects.length
 const petalCount = 16
 
-export function Lotuses({ active, selected, reduced, onOpen }: SceneProps) {
+export function Lotuses({
+  active,
+  selected,
+  reduced,
+  onOpen,
+  ripples,
+}: SceneProps & { ripples: Ripples }) {
   const petals = useRef<THREE.InstancedMesh>(null)
   const flames = useRef<THREE.InstancedMesh>(null)
   const water = useRef<THREE.InstancedMesh>(null)
@@ -78,12 +46,7 @@ export function Lotuses({ active, selected, reduced, onOpen }: SceneProps) {
       const a = outer
         ? (i / 9) * 2 * Math.PI
         : ((i - 9) / 7) * 2 * Math.PI + 0.3
-      pivot.rotation.set(
-        (outer ? 0.55 : 0.24) + bloom * (outer ? 1.04 : 0.98),
-        a,
-        0,
-        'YXZ',
-      )
+      pivot.rotation.set(petalTilt(outer, bloom), a, 0, 'YXZ')
       pivot.scale.setScalar(scale * (outer ? 1 : 0.76))
       pivot.updateMatrix()
       flower.setMatrixAt(index * petalCount + i, pivot.matrix)
@@ -120,7 +83,7 @@ export function Lotuses({ active, selected, reduced, onOpen }: SceneProps) {
         frustumCulled={false}
       >
         <planeGeometry />
-        <ReflectionMaterial reduced={reduced} />
+        <ReflectionMaterial ripples={ripples} reduced={reduced} />
       </instancedMesh>
       <instancedMesh
         ref={flames}

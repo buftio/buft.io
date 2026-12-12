@@ -2,17 +2,6 @@
   opacity: 0;
   pointer-events: none;
 }
-.site-header::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  visibility: hidden;
-  transition: visibility 0s linear 0.6s !important;
-}
-.site-header.is-open::after {
-  visibility: visible;
-  transition-delay: 0s !important;
-}
 .bar-steps {
   display: flex;
   grid-column: 1;

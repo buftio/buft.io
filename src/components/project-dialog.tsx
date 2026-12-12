@@ -2,34 +2,11 @@
 
 import { preload } from 'react-dom'
 import dynamic from 'next/dynamic'
-import {
-  AudioLines,
-  Orbit,
-  BriefcaseBusiness,
-  SwatchBook,
-  Ship,
-  Microscope,
-  Gamepad2,
-  Factory,
-  FlaskConical,
-  X,
-} from 'lucide-react'
-import { useState, useCallback, type CSSProperties, type Ref } from 'react'
+import { X } from 'lucide-react'
+import { useState, useCallback, type Ref } from 'react'
 import { projects } from '@/lib/projects'
 import { ProjectMark } from './project-mark'
 import { BarSteps, StoryEnd } from './story-end'
-
-const icons = {
-  conversation: AudioLines,
-  research: Orbit,
-  search: BriefcaseBusiness,
-  textile: SwatchBook,
-  metrics: Ship,
-  microscope: Microscope,
-  game: Gamepad2,
-  bank: Factory,
-  molecule: FlaskConical,
-}
 
 const HarborStory = dynamic(() => import('./harbor/story'))
 const GliteStory = dynamic(() => import('./glite/story'))
@@ -110,30 +87,32 @@ export function ProjectDialog({
       </div>
       <Story reduced={reduced} onReady={onReady} />
       <StoryEnd index={index} onSwitch={onSwitch} />
-      <nav
-        className="dialog-nav"
-        aria-label="Projects"
-        style={{ '--step': index, '--accent': opened.color } as CSSProperties}
-      >
-        {projects.map((item, at) => {
-          const Icon = icons[item.scene]
-          return (
-            <button
-              key={item.id}
-              onClick={() => onSwitch(at)}
-              className={index === at ? 'current' : ''}
-              aria-label={item.name}
-              aria-current={index === at ? 'page' : undefined}
-            >
-              <Icon size={20} strokeWidth={1.65} aria-hidden />
-              <span className="dialog-nav-name" aria-hidden>
-                <ProjectMark project={item} />
-                {item.name}
-                <small>{item.period}</small>
-              </span>
-            </button>
-          )
-        })}
+      <nav className="dialog-nav project-tabs" aria-label="Projects">
+        {projects.map((item, at) => (
+          <button
+            key={item.id}
+            onClick={() => onSwitch(at)}
+            onKeyDown={(event) => {
+              const step =
+                event.key === 'ArrowDown' ? 1 : event.key === 'ArrowUp' ? -1 : 0
+              if (!step || event.altKey || event.metaKey || event.ctrlKey)
+                return
+              event.preventDefault()
+              const buttons =
+                event.currentTarget.parentElement!.querySelectorAll('button')
+              buttons[(at + step + buttons.length) % buttons.length].focus({
+                preventScroll: true,
+              })
+            }}
+            className={index === at ? 'current' : ''}
+            aria-label={item.name}
+            aria-current={index === at ? 'page' : undefined}
+          >
+            <span className="nav-title">{item.name}</span>
+            <ProjectMark project={item} />
+            <i />
+          </button>
+        ))}
       </nav>
     </dialog>
   )

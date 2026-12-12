@@ -56,6 +56,13 @@ export function Home({ initial = null }: { initial?: number | null }) {
     const bounded = Math.max(-1, Math.min(projects.length - 1, index))
     pending.current = bounded
     progress.current = bounded
+    if (document.activeElement?.closest('.story-caption')) {
+      requestAnimationFrame(() => {
+        document
+          .querySelector<HTMLElement>('.story-caption .enter-button')
+          ?.focus({ preventScroll: true })
+      })
+    }
     setActive(bounded)
     document.activeElement
       ?.closest('.project-nav')
@@ -68,7 +75,12 @@ export function Home({ initial = null }: { initial?: number | null }) {
   }, [])
 
   const openProject = useCallback((index: number) => {
-    previousFocus.current = document.activeElement as HTMLElement
+    const trigger = document.activeElement
+    previousFocus.current =
+      trigger instanceof HTMLElement &&
+      trigger.matches('a, button:not(.flower-label)')
+        ? trigger
+        : null
     window.scrollTo({
       top: (index + 1) * window.innerHeight,
       behavior: 'instant',
@@ -105,7 +117,6 @@ export function Home({ initial = null }: { initial?: number | null }) {
       navigate(here)
       window.history.replaceState(null, '', '/')
     }
-    previousFocus.current?.focus({ preventScroll: true })
   }, [navigate])
 
   useLayoutEffect(() => {
@@ -320,7 +331,7 @@ export function Home({ initial = null }: { initial?: number | null }) {
           <Mouse size={18} strokeWidth={1.4} />
           <span>Scroll or drag</span>
         </div>
-        <nav className="project-nav" aria-label="Projects">
+        <nav className="project-nav project-tabs" aria-label="Projects">
           <Link
             href="/"
             prefetch={false}
@@ -341,7 +352,11 @@ export function Home({ initial = null }: { initial?: number | null }) {
             <a
               key={item.id}
               href={projectPath(index)}
-              onClick={(event) => enhance(() => navigate(index))(event)}
+              onClick={(event) =>
+                enhance(() =>
+                  active === index ? openProject(index) : navigate(index),
+                )(event)
+              }
               className={active === index ? 'current' : ''}
               aria-label={item.name}
               aria-current={active === index ? 'step' : undefined}

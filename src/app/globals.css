@@ -132,7 +132,11 @@ html.is-spinning .world {
 .rug-mark {
   width: 15px;
 }
+.monogram-mark::before {
+  content: attr(data-mark);
+}
 .monogram-mark {
+  justify-content: center;
   font-family: 'Manrope', sans-serif;
   font-weight: 800;
   font-size: 15px;
@@ -140,9 +144,7 @@ html.is-spinning .world {
   white-space: nowrap;
   color: var(--project-color);
 }
-.project-nav a:hover .project-mark,
-.project-nav a:focus-visible .project-mark,
-.project-nav a.current .project-mark {
+.project-tabs > :is(:hover, :focus-visible, .current) .project-mark {
   filter: none;
   opacity: 1;
 }
@@ -207,6 +209,8 @@ html.is-spinning .world {
   border-radius: 4px;
 }
 .flower-label .wordmark {
+  width: max-content;
+  min-width: 37px;
   font-weight: 800;
   font-size: 27px;
   color: var(--project-color);

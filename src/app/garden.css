@@ -79,6 +79,55 @@
   padding: 0;
   color: #ffb782;
 }
+@media (prefers-reduced-motion: no-preference) {
+  .brand-flame {
+    transform-origin: 21px 28px;
+    animation: lotus-sway 5.6s ease-in-out infinite;
+  }
+  .brand-flame path:first-child {
+    animation: lotus-tip 3.8s ease-in-out infinite alternate;
+  }
+  .brand-aura {
+    animation: lotus-glow 2.9s ease-in-out infinite alternate;
+  }
+  .site-header.is-open
+    .brand
+    :is(.brand-flame, .brand-flame path, .brand-aura) {
+    animation-play-state: paused;
+  }
+}
+@keyframes lotus-sway {
+  0%,
+  100% {
+    transform: skewX(3deg) scaleY(0.98);
+  }
+  43% {
+    transform: skewX(-3deg) scaleY(1.03);
+  }
+  73% {
+    transform: skewX(-1deg) scaleY(0.95);
+  }
+}
+@keyframes lotus-tip {
+  from {
+    d: path(
+      'M21 28C15 24 16 20 19 16C21 13 22 11 20 8C26 12 22 17 25 19C27 23 24 26 21 28Z'
+    );
+  }
+  to {
+    d: path(
+      'M21 28C15 24 17 19 18 16C18 13 21 12 22 9C21 14 25 16 25 19C26 23 24 26 21 28Z'
+    );
+  }
+}
+@keyframes lotus-glow {
+  from {
+    opacity: 0.66;
+  }
+  to {
+    opacity: 1;
+  }
+}
 .brand span {
   font:
     800 23px Manrope,
@@ -177,7 +226,7 @@
 .eyebrow,
 .scroll-note,
 .project-window-bar,
-.project-nav .nav-title {
+.project-tabs .nav-title {
   font:
     400 12px 'DM Mono',
     monospace;
@@ -282,52 +331,53 @@
   flex: 1;
   max-width: 580px;
 }
-.project-nav a {
+.project-tabs > * {
   display: grid;
   place-items: center;
   position: relative;
   flex: 1;
-  height: 46px;
+  block-size: 46px;
   --focus-offset: -2px;
-  min-width: 0;
+  min-inline-size: 0;
 }
-.project-nav a i {
+.project-tabs i {
   position: absolute;
-  bottom: 0;
-  height: 1px;
+  inset-block-end: 0;
+  block-size: 1px;
   inset-inline: 4px;
   background: #ffebd529;
 }
-.project-nav a.current i {
+.project-tabs > .current i {
   background: #ffae70;
   box-shadow: 0 0 9px #ff843f;
 }
 .home-mark {
   color: #ffb989;
 }
-.project-nav a:hover .project-mark {
-  transform: translateY(-2px);
+.project-tabs > :hover .project-mark {
+  transform: translate(var(--hover-x, 0), var(--hover-y, -2px));
 }
-.project-nav .nav-title {
+.project-tabs .nav-title {
   position: absolute;
-  bottom: 100%;
+  inset-block-end: 100%;
   font-size: 11px;
   letter-spacing: 0.035em;
   color: #ffd0a9;
   opacity: 0;
+  pointer-events: none;
   white-space: nowrap;
 }
-.project-nav a:focus-visible .nav-title,
-.project-nav:not(:has(:focus-visible)) a.current .nav-title {
+.project-tabs > :focus-visible .nav-title,
+.project-tabs:not(:has(:focus-visible)) > .current .nav-title {
   opacity: 1;
   transition: opacity 0.16s;
 }
 @media (hover: hover) {
-  .project-nav:has(a:hover) a:not(:hover) .nav-title {
+  .project-tabs:has(> :hover) > :not(:hover) .nav-title {
     opacity: 0;
     transition: none;
   }
-  .project-nav a:hover .nav-title {
+  .project-tabs > :hover .nav-title {
     opacity: 1;
     transition: opacity 0.16s;
   }
@@ -506,4 +556,17 @@
   .enter-button {
     min-height: 42px;
   }
+}
+
+.stone-door {
+  visibility: hidden;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: clamp(48px, 7dvh, 84px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  cursor: pointer;
+  touch-action: pan-y;
+  user-select: none;
 }

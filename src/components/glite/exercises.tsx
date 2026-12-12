@@ -61,7 +61,7 @@ export function Dictionary({
     ? entries.filter((item) => item.word.includes(query.trim().toLowerCase()))
     : entries.slice(0, 2)
   return (
-    <div className="glite-book" id="glite-dictionary">
+    <div className="glite-book" id="glite-dictionary" tabIndex={-1}>
       <div className="book-page book-index">
         <span className="object-caption">My dictionary</span>
         <label className="dictionary-search">
