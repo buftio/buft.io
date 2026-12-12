@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { monogram, projectPosition, type Project } from '@/lib/projects'
 
+const hitRadius = 1.35
 const labelSize = 7
 const labelLayers = 5
 const point = new THREE.Vector3()
@@ -64,6 +65,7 @@ export function Flower({
   onOpen: (index: number) => void
 }) {
   const bloom = useRef(0)
+  const hit = useRef<THREE.Mesh>(null)
   const anchor = useRef<THREE.Group>(null)
   const placed = useRef('')
   const group = useRef<THREE.Group>(null)
@@ -117,6 +119,14 @@ export function Flower({
           ? goal
           : THREE.MathUtils.damp(scale, goal, 7, Math.min(delta, 0.05)),
       )
+      if (hit.current) {
+        // Follow the shallow bloom up close, keeping distant flowers easy to tap.
+        const distance = camera.position.distanceTo(group.current.position)
+        const pixels =
+          (size.height * camera.projectionMatrix.elements[5]) / (2 * distance)
+        const radius = hitRadius * group.current.scale.x * pixels
+        hit.current.scale.y = THREE.MathUtils.clamp(23 / radius, 0.52, 1)
+      }
       if (bloom.current !== previous || scale !== group.current.scale.x) {
         if (!reduced && (active || hovered || open)) invalidate()
         update(
@@ -163,7 +173,8 @@ export function Flower({
   return (
     <group position={projectPosition(index)} scale={0.39} ref={group}>
       <mesh
-        position={[0, 0.65, 0]}
+        ref={hit}
+        position={[0, 0.53, 0]}
         onClick={(event) => {
           if (event.delta > 7) return
           event.stopPropagation()
@@ -178,7 +189,7 @@ export function Flower({
           setHovered(false)
         }}
       >
-        <sphereGeometry args={[1.35, 10, 8]} />
+        <sphereGeometry args={[hitRadius, 10, 8]} />
         <meshBasicMaterial visible={false} />
       </mesh>
       <group ref={anchor} position={[0, 1.74, 0]} />

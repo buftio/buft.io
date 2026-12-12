@@ -3,6 +3,7 @@ import * as THREE from 'three'
 import { projects } from '@/lib/projects'
 import type { SceneProps } from '../scene'
 import { Flower } from './flower'
+import type { Ripples } from './ripples'
 import { ReflectionMaterial } from './valley'
 import { FlameMaterial } from './fire'
 import { petalGeometry, petalTilt } from './lotus-geometry'
@@ -10,7 +11,13 @@ import { petalGeometry, petalTilt } from './lotus-geometry'
 const count = projects.length
 const petalCount = 16
 
-export function Lotuses({ active, selected, reduced, onOpen }: SceneProps) {
+export function Lotuses({
+  active,
+  selected,
+  reduced,
+  onOpen,
+  ripples,
+}: SceneProps & { ripples: Ripples }) {
   const petals = useRef<THREE.InstancedMesh>(null)
   const flames = useRef<THREE.InstancedMesh>(null)
   const water = useRef<THREE.InstancedMesh>(null)
@@ -76,7 +83,7 @@ export function Lotuses({ active, selected, reduced, onOpen }: SceneProps) {
         frustumCulled={false}
       >
         <planeGeometry />
-        <ReflectionMaterial reduced={reduced} />
+        <ReflectionMaterial ripples={ripples} reduced={reduced} />
       </instancedMesh>
       <instancedMesh
         ref={flames}

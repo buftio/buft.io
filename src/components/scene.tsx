@@ -17,6 +17,7 @@ import { Rock, Samurai } from './three/samurai'
 import { Valley, ReflectionMaterial, Leaves } from './three/valley'
 import { Reeds } from './three/reeds'
 import { GardenFrames } from './three/garden-frames'
+import { Ripples } from './three/ripples'
 import { advanceOrbit } from './three/rail-motion'
 
 export type SceneProps = {
@@ -102,6 +103,7 @@ export function Scene(
     () => typeof document === 'undefined' || !document.hidden,
   )
 
+  const [ripples] = useState(() => new Ripples())
   const [live, setLive] = useState(false)
   const [dprLimit, lowerDpr] = useState(1.5)
   const behind = props.covered || props.selected !== null
@@ -137,7 +139,7 @@ export function Scene(
       <ambientLight intensity={0.36} color="#e5d2c9" />
       <hemisphereLight args={['#b9d6ff', '#382015', 0.7]} />
       <Suspense fallback={null}>
-        <Valley reduced={still} night={props.night} />
+        <Valley ripples={ripples} reduced={still} night={props.night} />
         <Reeds reduced={still} />
         <mesh
           position={[-0.11, waterLevel, -0.36]}
@@ -146,7 +148,7 @@ export function Scene(
           renderOrder={-2}
         >
           <planeGeometry />
-          <ReflectionMaterial stone reduced={still} />
+          <ReflectionMaterial ripples={ripples} stone reduced={still} />
         </mesh>
         <Leaves reduced={still} />
         <group
@@ -160,7 +162,7 @@ export function Scene(
           <Rock link={props.stoneLink} reduced={still} />
         </group>
         <Embers reduced={still} />
-        <Lotuses {...props} reduced={still} />
+        <Lotuses {...props} ripples={ripples} reduced={still} />
       </Suspense>
       <FireLights />
       <CameraRail {...props} moving={moving} />

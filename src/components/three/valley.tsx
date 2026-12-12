@@ -1,8 +1,9 @@
 'use client'
 
-import { useFrame, useLoader } from '@react-three/fiber'
+import { useFrame, useLoader, useThree } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
 import * as THREE from 'three'
+import { rippleMotion, type Ripples } from './ripples'
 import { advanceSky, skyMotion, skyPosition } from './daylight'
 import { waterLevel } from '@/lib/projects'
 
@@ -17,6 +18,7 @@ const skyVertex = `
   }`
 
 const waterMotion = `
+  ${rippleMotion}
   float waveAt(vec2 p, float time) {
     return sin(dot(p,vec2(6.,-12.)) + time*1.5 + sin(p.x*4.))
          + .5*sin(dot(p,vec2(14.,7.)) - time);
@@ -31,7 +33,6 @@ const landscape = `
   uniform vec2 offset;
   uniform float aspect;
   uniform float time;
-  uniform vec3 drop;
   uniform float phone;
   uniform float moon;
   ${skyMotion}
@@ -47,14 +48,11 @@ const landscape = `
       vec2 p = cameraPosition.xz + sightline.xz * ((${waterLevel} - cameraPosition.y) / sightline.y);
       float wave = waveAt(p,time);
       uv += lake * vec2(.0019*wave,.0012*sin(p.y*8. + time + wave));
-      float age = time - drop.z;
-      if(age < 2.) {
-        float d = distance(p,drop.xy) - 1.74*age;
-        float crest = smoothstep(-.96,-.06,d)*(1.-smoothstep(0.,.19,d));
-        float ring = crest * smoothstep(0.,.12,age) * (1.-smoothstep(.12,2.,age));
-        float phase = d * 18. + .34*wave;
-        shine = ring * (.28+.44*cos(phase));
-        uv.y += .006*lake*ring*sin(phase);
+      if (rippleCount > 0) {
+        vec3 field = rippleAt(p);
+        vec2 tilt = (viewMatrix * vec4(field.y,0.,field.z,0.)).xz;
+        shine = (.52*field.x + .32*tilt.y) * (1. + .19*wave);
+        uv += lake * vec2(.003,.008) * tilt;
       }
     }
     vec3 color = texture2D(painting, uv).rgb;
@@ -67,7 +65,8 @@ const landscape = `
       float lights=smoothstep(.51,.79,value)*smoothstep(.76,.82,uv.x)*(1.-smoothstep(.58,.63,uv.y));
       color=mix(color,mix(dusk,color,lights),moon);
     }
-    color += lake * vec3(.53,.36,.18) * shine;
+    vec3 glint = mix(vec3(.53,.36,.18),vec3(.26,.39,.59),moon);
+    color += lake * (glint * max(shine,0.) + color * .65 * min(shine,0.));
     gl_FragColor = vec4(color,1.);
   }`
 
@@ -92,10 +91,13 @@ const coolRim = new THREE.Color('#82c8ff')
 export function Valley({
   reduced,
   night,
+  ripples,
 }: {
+  ripples: Ripples
   reduced: boolean
   night: boolean
 }) {
+  const invalidate = useThree((state) => state.invalidate)
   const progress = useRef(Number(night))
   const keyLight = useRef<THREE.DirectionalLight>(null)
   const rim = useRef<THREE.DirectionalLight>(null)
@@ -112,11 +114,11 @@ export function Valley({
       daylight: { value: 1 },
       phone: { value: 0 },
       time: { value: 0 },
-      drop: { value: new THREE.Vector3(0, 0, -4) },
+      ...ripples.uniforms(),
     }),
-    [painting],
+    [painting, ripples],
   )
-  useFrame(({ size, pointer, camera, invalidate }, delta) => {
+  useFrame(({ size, pointer, camera }, delta) => {
     const dt = Math.min(delta, 0.05)
     const uniforms = shader.current!.uniforms
     camera.updateMatrixWorld()
@@ -144,8 +146,10 @@ export function Valley({
     )
     if (!reduced) {
       uniforms.time.value += dt
-      if (uniforms.time.value - uniforms.drop.value.z < 2) invalidate()
-    }
+      ripples.advance(dt)
+      if (ripples.count) invalidate()
+    } else ripples.count = 0
+    ripples.sync(uniforms)
     const v = uniforms.offset.value
     v.x = THREE.MathUtils.damp(
       v.x,
@@ -153,7 +157,7 @@ export function Valley({
       3,
       dt,
     )
-  })
+  }, -0.5)
   return (
     <>
       <directionalLight
@@ -184,9 +188,9 @@ export function Valley({
         position-y={waterLevel}
         renderOrder={-10}
         onClick={({ point, delta }) => {
-          const u = shader.current?.uniforms
-          if (reduced || !u || delta > 6) return
-          u.drop.value.set(point.x, point.z, u.time.value)
+          if (reduced || delta > 6) return
+          ripples.add(point.x, point.z)
+          invalidate()
         }}
       >
         <planeGeometry args={[64, 64]} />
@@ -199,18 +203,26 @@ export function Valley({
 export function ReflectionMaterial({
   reduced,
   stone = false,
+  ripples,
 }: {
+  ripples: Ripples
   reduced: boolean
   stone?: boolean
 }) {
   const ref = useRef<THREE.ShaderMaterial>(null)
   const uniforms = useMemo(
-    () => ({ time: { value: 0 }, stone: { value: stone } }),
-    [stone],
+    () => ({
+      time: { value: 0 },
+      stone: { value: stone },
+      ...ripples.uniforms(),
+    }),
+    [stone, ripples],
   )
   useFrame((_, dt) => {
-    if (!reduced && ref.current)
-      ref.current.uniforms.time.value += Math.min(dt, 0.05)
+    if (!ref.current) return
+    const u = ref.current.uniforms
+    ripples.sync(u)
+    if (!reduced) u.time.value += Math.min(dt, 0.05)
   })
   return (
     <shaderMaterial
@@ -243,7 +255,8 @@ export function ReflectionMaterial({
         void main(){
           float r=length(coord);
           if (r > .491) discard;
-          float wave = waveAt(surface,time);
+          vec3 field = rippleCount > 0 ? rippleAt(surface) : vec3(0.);
+          float wave = waveAt(surface,time) + 2.4 * field.x;
           float d = r+.007*wave;
           vec2 direction = normalize(cameraPosition.xz - surface);
           vec2 radial = vec2(coord.x,-coord.y);
@@ -263,6 +276,8 @@ export function ReflectionMaterial({
             tint += vec3(1.45,.51,.063)*trail;
             alpha = max(alpha,trail);
           }
+          float shine = .52*field.x + .32*dot(direction,field.yz);
+          tint += vec3(.53,.36,.18) * max(shine,0.) + tint * .65 * min(shine,0.);
           gl_FragColor=vec4(mix(tint,vec3(1.,.67,.34),ripple),alpha);
         }`}
     />
