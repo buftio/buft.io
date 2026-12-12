@@ -1,5 +1,7 @@
 'use client'
 
+import { useGameProgress } from '../use-game-progress'
+
 import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, BookOpen, Search, Check, RotateCcw } from 'lucide-react'
 
@@ -153,6 +155,11 @@ export function QuizPhone({ onLookup }: { onLookup: (word: string) => void }) {
     (value, i) => value === questions[i].answer,
   ).length
   const percent = Math.round((score / questions.length) * 100)
+  useGameProgress(
+    'glite',
+    answers.length > 0,
+    finished ? (score === questions.length ? 'won' : 'lost') : null,
+  )
   const encouragement = [
     'Four new expressions to take with you. Give them another try.',
     'One down, three to practice. You have made a start.',

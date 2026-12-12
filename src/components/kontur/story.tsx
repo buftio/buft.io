@@ -1,5 +1,7 @@
 'use client'
 
+import { useGameProgress } from '../use-game-progress'
+
 import '@/app/kontur.css'
 import '@/app/kontur-responsive.css'
 
@@ -139,6 +141,7 @@ export default function KonturStory({
 }) {
   const game = useRef(newGame())
   const [state, setState] = useState(() => snap(newGame()))
+  useGameProgress('kontur', state.registered, state.launched ? 'won' : null)
   const [failed, setFailed] = useState(false)
   const [round, setRound] = useState(0)
   const timers = useRef<number[]>([])

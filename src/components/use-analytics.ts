@@ -1,10 +1,11 @@
 import { useEffect } from 'react'
-import { track } from '../../public/visit.js'
+import { measurePage, track } from '../../public/visit.js'
 import { projects } from '@/lib/projects'
 import { shrinePath } from '@/lib/site'
 
 export function useAnalytics(selected: number | null, cv: boolean) {
   const page = selected === null ? 'home' : projects[selected].id
+  useEffect(() => measurePage(cv ? 'cv' : page), [page, cv])
   useEffect(() => {
     track('view', page)
     const click = (event: MouseEvent) => {

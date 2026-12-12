@@ -1,5 +1,7 @@
 'use client'
 
+import { useGameProgress } from '../use-game-progress'
+
 import '@/app/epam.css'
 import '@/app/epam-scan.css'
 
@@ -56,6 +58,11 @@ export default function EpamStory({
   const [scan, setScan] = useState(0)
   const [round, setRound] = useState(0)
   const [status, setStatus] = useState<Status | null>(null)
+  useGameProgress(
+    'epam',
+    scan > 0 && !!status,
+    status?.won != null ? 'won' : null,
+  )
   const [ready, setReady] = useState(0)
   const [more, setMore] = useState(false)
   const stage = useRef<HTMLDivElement>(null)

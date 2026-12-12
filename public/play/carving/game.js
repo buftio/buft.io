@@ -3,7 +3,10 @@ import { createChips } from './chips.js'
 import { createStoneRenderer } from './stone.js'
 
 const analytics = import('../../visit.js').catch(() => null)
-analytics.then((client) => client?.track('view', 'carving'))
+analytics.then((client) => {
+  client?.track('view', 'carving')
+  client?.measurePage('carving')
+})
 
 const game = document.querySelector('.game')
 const surface = document.querySelector('#surface')
@@ -27,6 +30,7 @@ let frame = 0
 let lastTime = null
 let polishTime = null
 let complete = false
+let started = false
 
 function updateProgress(value) {
   const percent = complete ? 100 : Math.floor(value * 100)
@@ -48,6 +52,7 @@ function reset() {
   pending = []
   polishTime = null
   complete = false
+  started = false
   delete game.dataset.complete
   chisel.hidden = true
   chips.clear()
@@ -74,6 +79,10 @@ function tick(time) {
       const hits = carveStroke(carving, lastPoint.x, lastPoint.y, point.x, point.y, dt / points.length)
       lastPoint = point
       if (!hits.length) continue
+      if (!started) {
+        started = true
+        analytics.then((client) => client?.track('start', 'carving'))
+      }
       changed = true
       if (!reducedMotion.matches) {
         for (const hit of hits) chips.scatter(hit.x, hit.y, hit.removed)

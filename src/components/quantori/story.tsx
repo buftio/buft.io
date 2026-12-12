@@ -1,5 +1,7 @@
 'use client'
 
+import { useGameProgress } from '../use-game-progress'
+
 import '@/app/quantori.css'
 import '@/app/quantori-responsive.css'
 
@@ -83,6 +85,13 @@ export default function QuantoriStory({
   const [full, onFull] = useFullscreen(stage)
   const docked = isSolved(dock)
   const pending = isPending(dock)
+  useGameProgress(
+    'quantori',
+    phase !== 'dock' ||
+      dock.tries.length > 0 ||
+      dock.placed.some((value) => value !== null),
+    phase === 'won' || phase === 'lost' ? phase : null,
+  )
 
   useEffect(() => {
     if (phase !== 'dock' || !docked) return
