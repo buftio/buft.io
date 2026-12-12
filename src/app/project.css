@@ -29,24 +29,45 @@
   animation-delay: 0.45s;
 }
 .dialog-nav {
+  --pitch: clamp(46px, 6.1dvh, 54px);
   position: fixed;
-  left: clamp(6px, 1.2vw, 24px);
+  left: clamp(8px, 1.45vw, 32px);
   top: 50%;
   transform: translateY(-50%);
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 6px;
-  border-radius: 16px;
-  background: #140e19ad;
-  border: 1px solid #ffdfb828;
+  display: grid;
+  grid-auto-rows: var(--pitch);
+  place-items: center;
+  padding: 5px;
+  border-radius: 32px;
+  color: #e7d6cb;
+  background: linear-gradient(155deg, #ffffff14, #ffffff03), #160f1c99;
+  box-shadow:
+    inset 0 1px 0 #fff3,
+    inset 0 0 0 1px #fff1,
+    0 8px 28px #10081030;
   z-index: 24;
-  backdrop-filter: blur(8px);
-  --focus-ring: #ffad68;
-  font-family: 'DM Mono', monospace;
-  font-size: 11px;
-  letter-spacing: 0.04em;
+  backdrop-filter: blur(22px);
+  --focus-ring: #ffe1be;
+  --focus-offset: 1px;
   animation: dialog-nav-in 0.35s 0.57s backwards;
+}
+.dialog-nav::before {
+  content: '';
+  position: absolute;
+  top: calc(5px + (var(--pitch) - 42px) / 2);
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--accent) 66%, #fff5e8);
+  box-shadow:
+    inset 0 1px 1px #fffa,
+    0 2px 6px #0c041530,
+    0 0 22px color-mix(in srgb, var(--accent) 25%, transparent);
+  transform: translateY(calc(var(--step) * var(--pitch)));
+  transition:
+    transform 0.36s cubic-bezier(0.2, 0.75, 0.2, 1),
+    background 0.26s,
+    box-shadow 0.26s;
 }
 @keyframes dialog-nav-in {
   from {
@@ -57,38 +78,68 @@
   position: relative;
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 10px;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  font:
+    700 14px Manrope,
+    sans-serif;
+  transition: color 0.18s;
+}
+.dialog-nav button > svg {
+  transition: transform 0.2s ease;
+}
+.dialog-nav button:not(.current):is(:hover, :focus-visible) {
+  background: #ffffff15;
+  color: white;
+}
+.dialog-nav button:hover > svg {
+  transform: scale(1.13);
 }
 .dialog-nav button.current {
-  background: #ffffff10;
-  box-shadow: inset 2px 0 #ff9a5d;
+  color: #221927;
+}
+.dialog-nav button:active > svg {
+  transform: scale(0.9);
 }
 .dialog-nav-name {
   position: absolute;
-  left: 52px;
-  padding: 4px 8px;
-  border-radius: 6px;
-  background: #181512e6;
-  color: #e8b291;
+  left: calc(100% + 14px);
+  display: grid;
+  grid-template-columns: 24px auto;
+  align-items: center;
+  column-gap: 11px;
+  text-align: left;
+  padding: 9px 15px 9px 12px;
+  border-radius: 15px;
+  background: #231c27f7;
+  color: #fff6e7;
+  box-shadow:
+    inset 0 0 0 1px #ffffff20,
+    0 6px 20px #10091840;
   white-space: nowrap;
   opacity: 0;
+  translate: -5px;
   pointer-events: none;
-  transition: opacity 0.2s;
 }
-.dialog-nav button:hover .dialog-nav-name,
-.dialog-nav button:focus-visible .dialog-nav-name {
-  opacity: 1;
-}
-.dialog-nav .project-mark {
-  opacity: 0.75;
-}
-.dialog-nav button:hover .project-mark,
-.dialog-nav button:focus-visible .project-mark,
-.dialog-nav button.current .project-mark {
+.dialog-nav-name .project-mark {
+  grid-row: span 2;
+  justify-self: center;
   filter: none;
   opacity: 1;
+}
+.dialog-nav-name small {
+  font-size: 11px;
+  font-weight: 500;
+  color: #d5c8bc;
+}
+.dialog-nav button:hover .dialog-nav-name,
+.dialog-nav:not(:has(button:hover)) button:focus-visible .dialog-nav-name {
+  opacity: 1;
+  translate: 0;
+  transition:
+    opacity 0.14s,
+    translate 0.17s;
 }
 @media (max-width: 900px), (max-height: 500px) {
   .dialog-nav {

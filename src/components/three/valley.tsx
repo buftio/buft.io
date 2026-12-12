@@ -1,11 +1,31 @@
 'use client'
 
-import { useFrame, useLoader, useThree } from '@react-three/fiber'
-import { useEffect, useMemo, useRef } from 'react'
+import { useFrame, useLoader } from '@react-three/fiber'
+import { useMemo, useRef } from 'react'
 import * as THREE from 'three'
+import { waterLevel } from '@/lib/projects'
+
+const skyVertex = `
+  varying vec2 coord;
+  varying vec3 sightline;
+  uniform mat4 unproject;
+  void main() {
+    coord = uv;
+    gl_Position = vec4(position.xy,1.,1.);
+    sightline = (unproject * gl_Position).xyz;
+  }`
+
+const waterMotion = `
+  float waveAt(vec2 p, float time) {
+    return sin(dot(p,vec2(6.,-12.)) + time*1.5 + sin(p.x*4.))
+         + .5*sin(dot(p,vec2(14.,7.)) - time);
+  }
+`
 
 const landscape = `
+  ${waterMotion}
   varying vec2 coord;
+  varying vec3 sightline;
   uniform sampler2D painting;
   uniform vec2 offset;
   uniform float aspect;
@@ -18,20 +38,22 @@ const landscape = `
     float height = min(1., 2. / aspect);
     vec2 uv = (coord - vec2(mix(.66,.54,phone), .69)) * vec2(width,height) + vec2(.657,.69);
     uv += offset * min(.42, 1. - width);
-    uv.y += phone * -.114;
+    uv.y -= phone * min(.114, uv.y * .25);
     float lake = smoothstep(.0,.15,.457-uv.y);
     float shine = 0.;
-    if (lake > 0.) {
-      float y = uv.y * 660.;
-      float x = uv.x * 60.;
-      float wave = sin(y + 1.7*time + sin(x*.34 + y*.31)) + .55*sin(y*2.13 - time + x);
-      uv += vec2(.0028*wave, .0015*sin(x*.3 + wave + time)) * lake;
-      vec2 delta = (coord-drop.xy)*vec2(aspect, 3.);
+    if (lake > 0. && sightline.y < 0.) {
+      vec2 p = cameraPosition.xz + sightline.xz * ((${waterLevel} - cameraPosition.y) / sightline.y);
+      float wave = waveAt(p,time);
+      uv += lake * vec2(.0019*wave,.0012*sin(p.y*8. + time + wave));
       float age = time - drop.z;
-      float d = length(delta)-.23*age;
-      float ring = exp(-abs(d)*26.) * max(0.,1.-age*.55);
-      shine = ring * (.5+.5*cos(d*170.));
-      uv.y += .018*ring*sin(d*170.);
+      if(age < 2.) {
+        float d = distance(p,drop.xy) - 1.74*age;
+        float crest = smoothstep(-.96,-.06,d)*(1.-smoothstep(0.,.19,d));
+        float ring = crest * smoothstep(0.,.12,age) * (1.-smoothstep(.12,2.,age));
+        float phase = d * 18. + .34*wave;
+        shine = ring * (.28+.44*cos(phase));
+        uv.y += .006*lake*ring*sin(phase);
+      }
     }
     vec3 color = texture2D(painting, uv).rgb;
     if (moon>0.) {
@@ -54,12 +76,12 @@ export function Valley({
   night: boolean
 }) {
   const painting = useLoader(THREE.TextureLoader, '/valley.webp')
-  const canvas = useThree((s) => s.gl.domElement)
   const shader = useRef<THREE.ShaderMaterial>(null)
   const initial = useMemo(
     () => ({
       painting: { value: painting },
       offset: { value: new THREE.Vector2() },
+      unproject: { value: new THREE.Matrix4() },
       aspect: { value: 1 },
       moon: { value: 0 },
       phone: { value: 0 },
@@ -68,32 +90,21 @@ export function Valley({
     }),
     [painting],
   )
-  useEffect(() => {
-    if (reduced) return
-    const tap = (e: MouseEvent) => {
-      if (!shader.current) return
-      const uniforms = shader.current.uniforms
-      const b = canvas.getBoundingClientRect()
-      uniforms.drop.value.set(
-        (e.clientX - b.x) / b.width,
-        1 - (e.clientY - b.y) / b.height,
-        uniforms.time.value,
-      )
-    }
-    canvas.addEventListener('click', tap)
-    return () => canvas.removeEventListener('click', tap)
-  }, [canvas, reduced])
-  useFrame(({ size, pointer, camera }, dt) => {
+  useFrame(({ size, pointer, camera, clock }, dt) => {
     const uniforms = shader.current!.uniforms
+    camera.updateMatrixWorld()
+    uniforms.unproject.value
+      .extractRotation(camera.matrixWorld)
+      .multiply(camera.projectionMatrixInverse)
     uniforms.moon.value = reduced
       ? Number(night)
       : THREE.MathUtils.damp(uniforms.moon.value, Number(night), 3.6, dt)
     uniforms.aspect.value = size.width / size.height
     uniforms.phone.value = Number(
-      (size.width < 700 || size.width / size.height < 0.94) &&
+      (size.width < 700 || size.width / size.height <= 0.94) &&
         size.height > 500,
     )
-    if (!reduced) uniforms.time.value += Math.min(0.05, dt)
+    if (!reduced) uniforms.time.value = clock.elapsedTime
     const v = uniforms.offset.value
     v.x = THREE.MathUtils.damp(
       v.x,
@@ -103,17 +114,32 @@ export function Valley({
     )
   })
   return (
-    <mesh frustumCulled={false} renderOrder={-20}>
-      <planeGeometry args={[2, 2]} />
-      <shaderMaterial
-        depthTest={false}
-        depthWrite={false}
-        ref={shader}
-        uniforms={initial}
-        vertexShader={`varying vec2 coord; void main(){coord=uv;gl_Position=vec4(position.xy,1.,1.);}`}
-        fragmentShader={landscape}
-      />
-    </mesh>
+    <>
+      <mesh frustumCulled={false} renderOrder={-20}>
+        <planeGeometry args={[2, 2]} />
+        <shaderMaterial
+          depthTest={false}
+          depthWrite={false}
+          ref={shader}
+          uniforms={initial}
+          vertexShader={skyVertex}
+          fragmentShader={landscape}
+        />
+      </mesh>
+      <mesh
+        rotation-x={-Math.PI / 2}
+        position-y={waterLevel}
+        renderOrder={-10}
+        onClick={({ point, delta }) => {
+          const u = shader.current?.uniforms
+          if (reduced || !u || delta > 6) return
+          u.drop.value.set(point.x, point.z, u.time.value)
+        }}
+      >
+        <planeGeometry args={[64, 64]} />
+        <meshBasicMaterial colorWrite={false} />
+      </mesh>
+    </>
   )
 }
 
@@ -125,14 +151,14 @@ export function Reflection({
   stone?: boolean
 }) {
   const ref = useRef<THREE.ShaderMaterial>(null)
-  useFrame((_, dt) => {
+  useFrame(({ clock }) => {
     if (!reduced && ref.current)
-      ref.current.uniforms.time.value += Math.min(dt, 0.05)
+      ref.current.uniforms.time.value = clock.elapsedTime
   })
   return (
     <mesh
       rotation-x={-Math.PI / 2}
-      position-y={stone ? -1.52 : -0.025}
+      position-y={stone ? waterLevel : 0}
       scale={stone ? 7 : 4.8}
       renderOrder={-2}
     >
@@ -140,19 +166,36 @@ export function Reflection({
       <shaderMaterial
         ref={ref}
         transparent
+        polygonOffset
+        polygonOffsetFactor={-1}
+        polygonOffsetUnits={-1}
         depthWrite={false}
         uniforms={{ time: { value: 0 }, stone: { value: stone } }}
-        vertexShader={`varying vec2 coord; void main(){coord=uv-.5;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`}
-        fragmentShader={`
+        vertexShader={`
         varying vec2 coord;
+        varying vec2 surface;
+        void main(){
+          coord = uv-.5;
+          vec4 world = modelMatrix*vec4(position,1.);
+          surface = world.xz;
+          gl_Position = projectionMatrix*viewMatrix*world;
+        }`}
+        fragmentShader={`
+        ${waterMotion}
+        varying vec2 coord;
+        varying vec2 surface;
         uniform float time;
         uniform bool stone;
         void main(){
           float r=length(coord);
-          float d=r+.003*sin(coord.y*165.+time*1.7)+.004*cos(coord.x*47.-time);
+          float wave = waveAt(surface,time);
+          float d = r+.007*wave;
+          vec2 direction = normalize(cameraPosition.xz - surface);
+          float facing = abs(dot(direction,vec2(coord.x,-coord.y)))/max(r,.001);
           float light = 1.-smoothstep(.08,.48,d);
           float phase = (d-time*.018)*78.;
-          float ripple = (stone ? .48 : .82) * pow(.5+.5*sin(phase),15.) * smoothstep(.12,.28,d);
+          float ripple = (stone ? .36 : .62) * pow(.5+.5*sin(phase),15.) * smoothstep(.12,.28,d);
+          ripple *= smoothstep(.1,.77,facing) * (.72 + .21*wave);
           float glow = stone ? 0. : .78*(1.-smoothstep(.01,.22,r));
           vec3 tint = mix(vec3(.062,.018,.044),vec3(1.,.32,.064),glow);
           gl_FragColor=vec4(mix(tint,vec3(1.,.67,.34),ripple),light*(.94+ripple*.3));
@@ -162,23 +205,11 @@ export function Reflection({
   )
 }
 
-function maple() {
+function leafShape() {
   const shape = new THREE.Shape()
-  shape.moveTo(0, -0.85)
-  for (let i = -3; i <= 3; i++) {
-    const a = i * 0.65
-    const line = (t: number, l: number) =>
-      shape.lineTo(Math.sin(a + t) * l, Math.cos(a + t) * l)
-    const h = 1 - Math.abs(i) * 0.16
-    line(-0.36, 0.24)
-    line(-0.3, h * 0.66)
-    line(-0.18, h * 0.58)
-    line(0, h)
-    line(0.18, h * 0.58)
-    line(0.3, h * 0.66)
-    line(0.36, 0.24)
-  }
-  shape.lineTo(0.05, -0.85)
+  shape.moveTo(0, -0.65)
+  shape.bezierCurveTo(-0.65, -0.14, -0.34, 0.47, 0.06, 0.96)
+  shape.bezierCurveTo(0.37, 0.42, 0.61, -0.19, 0, -0.65)
   return shape
 }
 
@@ -186,7 +217,7 @@ export function Leaves({ reduced }: { reduced: boolean }) {
   const mesh = useRef<THREE.InstancedMesh>(null)
   const clock = useRef(0)
   const leaf = useMemo(() => new THREE.Object3D(), [])
-  const shape = useMemo(() => maple(), [])
+  const shape = useMemo(() => leafShape(), [])
   useFrame((_, dt) => {
     const batch = mesh.current
     if (!batch) return
@@ -213,7 +244,7 @@ export function Leaves({ reduced }: { reduced: boolean }) {
     >
       <shapeGeometry args={[shape]} />
       <meshBasicMaterial
-        color="#ef5024"
+        color="#ed9942"
         side={THREE.DoubleSide}
         toneMapped={false}
       />

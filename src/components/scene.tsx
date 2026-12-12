@@ -144,10 +144,6 @@ export function Scene(props: SceneProps) {
       <Suspense fallback={null}>
         <Valley reduced={still} night={props.night} />
         <Reeds reduced={still} />
-        <mesh rotation-x={-Math.PI / 2} position-y={-1.54} renderOrder={-10}>
-          <planeGeometry args={[32, 32]} />
-          <meshBasicMaterial colorWrite={false} />
-        </mesh>
         <group position={[-0.11, 0, -0.36]}>
           <Reflection stone reduced={still} />
         </group>
