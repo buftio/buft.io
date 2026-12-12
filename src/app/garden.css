@@ -569,34 +569,3 @@
   touch-action: pan-y;
   user-select: none;
 }
-.stone-door > span {
-  position: absolute;
-  top: calc(100% + 9px);
-  left: 50%;
-  white-space: nowrap;
-  font-size: 13px;
-  font-weight: 600;
-  color: #fff0cc;
-  padding: 7px 13px;
-  background: #210e0ce8;
-  box-shadow:
-    0 0 0 1px #ffc58652,
-    0 4px 18px #21080366;
-  border-radius: 30px;
-  pointer-events: none;
-  opacity: 0;
-  transform: translate(-50%, -5px);
-  transition:
-    opacity 0.2s,
-    transform 0.2s;
-}
-.stone-door:hover > span,
-.stone-door:focus-visible > span {
-  opacity: 1;
-  transform: translate(-50%, 0);
-}
-@media (prefers-reduced-motion: reduce) {
-  .stone-door > span {
-    transition: none;
-  }
-}

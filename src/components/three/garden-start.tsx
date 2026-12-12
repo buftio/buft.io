@@ -87,11 +87,7 @@ export function GardenStart({
             href={shrinePath}
             aria-label="Carve the stone · Stone Shrine"
             draggable={false}
-          >
-            <span>
-              Carve the stone <span aria-hidden="true">→</span>
-            </span>
-          </a>
+          />
         </SceneBoundary>
       )}
     </>
