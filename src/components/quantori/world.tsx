@@ -12,7 +12,8 @@ import {
 } from 'react'
 import { MathUtils, Vector3, type PerspectiveCamera } from 'three'
 import { Sparkles } from '@react-three/drei'
-import { DockFrames, Observatory } from './observatory'
+import { AmbientFrames } from '../three/ambient-frames'
+import { Observatory } from './observatory'
 import { Arena } from './arena'
 import type { Game } from './defense'
 import type { Dock } from './dock'
@@ -31,9 +32,7 @@ type Props = {
   dock: Dock
   game: RefObject<Game>
   reduced: boolean
-  onTap: (index: number) => void
-  onMove: (index: number, slot: number | null) => void
-  onDrop: (slot: number) => void
+  dragAngle: RefObject<number | null>
   onGameChange: () => void
   onReady: () => void
   onPig: (streak: number) => void
@@ -64,7 +63,7 @@ function CameraRig({
   const first = useRef(true)
   const goal = useMemo(() => {
     const narrow = aspect < 1.15
-    const lift = new Vector3(0, narrow && phase === 'dock' ? 0.6 : 0, 0)
+    const lift = new Vector3(0, narrow && phase === 'dock' ? 0.2 : 0, 0)
     const target = new Vector3(...stations[phase].target)
     const position = new Vector3(...stations[phase].position)
       .sub(target)
@@ -94,11 +93,13 @@ function CameraRig({
     const offset = phase === 'dock' && !full
     const scale = offset
       ? portrait
-        ? Math.min(0.79, aspect * 1.43)
-        : Math.min(0.98, aspect / 1.93)
-      : 1
-    const x = offset && !portrait ? -0.165 : 0
-    const y = offset && portrait ? 0.15 : 0
+        ? Math.min(0.79, aspect * 1.68)
+        : Math.min(0.93, aspect / 1.96)
+      : phase === 'dock'
+        ? Math.min(0.93, Math.max(0.82, aspect / 1.42))
+        : 1
+    const x = offset && !portrait ? -0.165 : phase === 'dock' ? -0.04 : 0
+    const y = offset && portrait ? 0.18 : 0
     const zoom = scale * (1 + 10 * t * t)
     if (
       t ||
@@ -155,9 +156,7 @@ function Scene({
   dock,
   game,
   reduced,
-  onTap,
-  onMove,
-  onDrop,
+  dragAngle,
   onGameChange,
   onReady,
   onPig,
@@ -177,7 +176,7 @@ function Scene({
       <Ready onReady={onReady} />
       <color attach="background" args={['#11213e']} />
       {!arena && <Observatory />}
-      {phase === 'dock' && <DockFrames />}
+      {phase === 'dock' && <AmbientFrames paused={reduced} fps={25} />}
       <fog attach="fog" args={['#456996', 9, 27]} />
       <hemisphereLight args={['#caecff', '#b38ee0', 1.32]} />
       <directionalLight
@@ -207,9 +206,8 @@ function Scene({
         <Docking
           dock={dock}
           phase={phase}
-          onTap={onTap}
-          onMove={onMove}
-          onDrop={onDrop}
+          reduced={reduced}
+          dragAngle={dragAngle}
         />
       )}
       {!arena && <Lab />}

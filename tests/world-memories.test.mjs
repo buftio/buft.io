@@ -14,8 +14,8 @@ import {
   stoneRelief,
 } from '../public/play/carving/memory.js'
 import {
-  ask,
-  score,
+  turn,
+  nextRound,
   newDock,
   candidates,
 } from '../src/components/quantori/dock.ts'
@@ -62,16 +62,16 @@ test('the cafe uses the latest finished carpet, including edits to individual sq
   assert.deepEqual(deliveredDesign(), rug(2).design)
 })
 
-test('the notebook keeps a scored discovery in pocket order through another attempt', () => {
+test('the notebook keeps the three fitted shadows in order through another attempt', () => {
   let dock = newDock()
-  for (let i = 0; i < 3; i++) dock = ask(dock).dock
+  for (let i = 0; i < 2; i++) dock = nextRound(turn(dock, 0))
   recordDiscovery(dock)
   assert.equal(readDiscovery(), null)
-  recordDiscovery(score(dock))
+  recordDiscovery(turn(dock, 0))
   recordDiscovery(newDock())
   assert.deepEqual(
     readDiscovery(),
-    dock.secret.map((id) => candidates[id]),
+    dock.sequence.map((id) => candidates[id]),
   )
   localStorage.setItem('buft.docking.v1', '[1,1,2]')
   assert.equal(readDiscovery(), null)

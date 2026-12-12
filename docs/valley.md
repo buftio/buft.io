@@ -12,7 +12,7 @@ Each lotus has its own flame. The flowers share three draw calls across the gard
 
 Visit MarketData and return home. A boat crosses from behind the rock. With reduced motion it stays at anchor. A fish breaks the surface twice per jump, sending waves from its takeoff and landing points through the same system as taps. A gust moves through the reeds and the grass at the seat, and a window on the far bank casts a little light on the water.
 
-A finished AKTS carpet appears under the café table after the spelling correction. Quantori's last solved arrangement appears on the Lumiprobe clipboard. The stone keeps the chisel depth at each pixel so you can resume carving. The lake reads a smaller relief for the engraving. Reset stone clears both. These details use local browser storage and fall back to the original scenes when it's unavailable.
+A finished AKTS carpet appears under the café table after the spelling correction. In Quantori, turn each molecule to fit its shadow into the gold outline. The agent previews the matching angle. All three fitted fragments appear on the Lumiprobe clipboard in the order you solved them. The stone keeps the chisel depth at each pixel so you can resume carving. The lake reads a smaller relief for the engraving. Reset stone clears both. These details use local browser storage and fall back to the original scenes when it's unavailable.
 
 ## Measuring the home page
 

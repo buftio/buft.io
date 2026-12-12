@@ -10,8 +10,6 @@ export type Phase =
   | 'won'
   | 'lost'
 
-export const STEP = 0.2
-
 export const ARENA: V3 = [3.6, 0, -0.2]
 export const PIG: V3 = [1.2, 0, 0.4]
 export const GUN: V3 = [0, 2.0, 0]

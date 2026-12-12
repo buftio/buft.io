@@ -1,9 +1,5 @@
 'use client'
 
-import { useThree } from '@react-three/fiber'
-import { useEffect } from 'react'
-import { slots, occupant, type Dock } from './dock'
-
 const twilight = `
   varying vec2 pane;
   float hash(vec2 p) {
@@ -72,60 +68,4 @@ export function Observatory() {
       />
     </mesh>
   )
-}
-
-export function SocketLights({ dock }: { dock: Dock }) {
-  const color = dock.selected !== null ? '#fff2b2' : '#7de7fa'
-  return (
-    <>
-      {slots.map(
-        ({ socket }, i) =>
-          occupant(dock, i) === -1 && (
-            <mesh key={i} position={[socket[0], socket[1], 0.055]}>
-              <ringGeometry args={[0.328, 0.342, 48]} />
-              <meshBasicMaterial
-                transparent
-                opacity={dock.selected !== null ? 0.95 : 0.52}
-                color={color}
-                toneMapped={false}
-              />
-            </mesh>
-          ),
-      )}
-    </>
-  )
-}
-
-export function DockFrames() {
-  const invalidate = useThree((s) => s.invalidate)
-  const canvas = useThree((s) => s.gl.domElement)
-  useEffect(() => {
-    let pressed = false
-    const wake = () => {
-      if (!document.hidden) invalidate()
-    }
-    const start = () => {
-      pressed = true
-      wake()
-    }
-    const move = () => {
-      if (pressed) wake()
-    }
-    const end = () => {
-      pressed = false
-    }
-    const timer = window.setInterval(wake, 1000 / 25)
-    canvas.addEventListener('pointerdown', start)
-    window.addEventListener('pointermove', move)
-    window.addEventListener('pointerup', end)
-    window.addEventListener('pointercancel', end)
-    return () => {
-      clearInterval(timer)
-      canvas.removeEventListener('pointerdown', start)
-      window.removeEventListener('pointermove', move)
-      window.removeEventListener('pointerup', end)
-      window.removeEventListener('pointercancel', end)
-    }
-  }, [canvas, invalidate])
-  return null
 }

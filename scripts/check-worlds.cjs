@@ -114,16 +114,44 @@ async function walk(browser, width, height, reducedMotion) {
       await ctrl.last().click()
       await ready(i)
       if (i === 1) {
+        const turns = dialog.locator('.q-turns')
+        const right = turns.getByRole('button', { name: 'Turn right' })
         await dialog.locator('.q-agent button').click()
-        await dialog
-          .getByText(/4,096 poses/)
-          .first()
-          .waitFor()
-        await dialog.locator('.q-agent button').click()
-        await dialog.locator('.q-agent button').click()
-        await page.waitForFunction(() =>
-          localStorage.getItem('buft.docking.v1'),
+        await turns.getByText('Turn right twice.').waitFor()
+        assert.equal(
+          await page.evaluate(() => localStorage.getItem('buft.docking.v1')),
+          null,
         )
+        await right.click()
+        await turns
+          .getByText('Molecule 1 of 3. Turn right once.')
+          .waitFor({ state: 'attached' })
+        await right.press('Enter')
+        await turns.getByText('2 / 3').waitFor()
+        for (let n = 0; n < 3; n++) await right.press('ArrowLeft')
+        await turns.getByText('3 / 3').waitFor()
+        const area = await dialog.locator('.q-stage figure').boundingBox()
+        const y = area.y + area.height * (width < 500 ? 0.3 : 0.5)
+        const x = area.x + area.width * (width < 500 ? 0.28 : 0.49)
+        await page.mouse.move(x, y)
+        await page.mouse.down()
+        await page.mouse.move(x + Math.min(220, area.width * 0.48), y, {
+          steps: 6,
+        })
+        await page.mouse.up()
+        await dialog.locator('.q-jigsaw').waitFor({ state: 'attached' })
+        const cover = dialog.locator('.q-stage .play-cover')
+        if (await cover.isVisible()) {
+          await cover.click()
+          await dialog.locator('.q-jigsaw').waitFor()
+          await page.keyboard.press('Escape')
+          await dialog.locator('[data-full]').waitFor({ state: 'detached' })
+        }
+        assert.equal(await dialog.locator('.q-piece').count(), 6)
+        const ids = await page.evaluate(() =>
+          JSON.parse(localStorage.getItem('buft.docking.v1')),
+        )
+        assert.equal(new Set(ids).size, 3)
       }
       if (i === 8) {
         await dialog.locator('.lumi-sketch').waitFor()

@@ -5,7 +5,6 @@
 
     touch-action: pan-y;
   }
-  .q-stage.is-dock figure,
   .q-stage.is-play {
     touch-action: none;
   }
@@ -26,11 +25,6 @@
   .q-agent {
     bottom: 10px;
     max-width: calc(100% - var(--q-gutter) * 2);
-  }
-  .q-agent ol {
-    padding: 8px 10px;
-    font-size: 11px;
-    line-height: 1.4;
   }
   .q-hud {
     top: auto;
@@ -143,10 +137,6 @@
   color: #0b1429;
   font: 800 14px Manrope;
 }
-.q-intro .q-agent ol {
-  background: #0a1830a6;
-  border: 1px solid #aec8fc44;
-}
 .q-intro .q-agent button:enabled:hover {
   background: #effaff;
 }
@@ -178,7 +168,7 @@
     background: linear-gradient(transparent 49%, #0c162c99 58%, #0c1425 74%);
   }
   .q-intro {
-    top: clamp(57%, calc(78% - 130px), 61%);
+    top: 61%;
     transform: none;
     width: 88%;
     font-size: clamp(14px, 1.9dvh, 18px);
@@ -189,10 +179,6 @@
   }
   .q-instruction {
     margin: 1.6dvh 0;
-  }
-  .q-intro .q-agent ol {
-    max-height: 19dvh;
-    overflow: auto;
   }
   .q-stage.is-dock:not([data-full]) .q-full {
     top: auto;
@@ -221,15 +207,115 @@
   .q-intro .q-agent {
     align-items: start;
   }
-  .q-intro .q-agent ol {
-    max-height: 32dvh;
-    overflow: auto;
-  }
   .q-instruction {
     font-size: 13px;
   }
   .q-stage.is-dock:not([data-full]) .q-full {
     top: auto;
     bottom: 3%;
+  }
+}
+.q-stage.is-dock figure {
+  cursor: grab;
+  touch-action: pan-y;
+}
+.q-stage.is-dock figure:active {
+  cursor: grabbing;
+}
+.q-turns {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  position: absolute;
+  left: 66.5%;
+  translate: -50% 0;
+  bottom: 7%;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  color: #fff4d9;
+  font:
+    14px 'DM Mono',
+    monospace;
+  text-shadow: 0 1px 4px #142037;
+  white-space: nowrap;
+  --focus-ring: #ffda89;
+}
+.q-turns button {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 48px;
+  height: 48px;
+  color: #fff4dc;
+  background: #11203dcc;
+  border: 1px solid #e4f8ff73;
+  cursor: pointer;
+  box-shadow: 0 4px 12px #08122630;
+}
+.q-turns button:hover,
+.q-turns button:focus-visible {
+  color: #ffd788;
+  border-color: currentColor;
+}
+.q-turns button:active {
+  transform: scale(0.94);
+}
+.q-turns button[aria-disabled='true'] {
+  opacity: 0.6;
+  cursor: default;
+}
+.q-clue {
+  position: absolute;
+  bottom: calc(100% + 9px);
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 16px;
+  padding: 5px 12px;
+  font: 700 14px Manrope;
+  background: #10203deb;
+  color: #ffda89;
+}
+.q-stage[data-full] .q-turns {
+  left: 50%;
+  bottom: 4%;
+}
+@media (max-aspect-ratio: 23/20) and (min-height: 501px) {
+  .q-stage:not([data-full]) .q-turns {
+    left: 50%;
+    bottom: auto;
+    top: 50%;
+  }
+}
+@media (max-height: 500px) {
+  .q-turns {
+    bottom: 3%;
+    gap: 10px;
+  }
+  .q-turns button {
+    width: 44px;
+    height: 44px;
+  }
+}
+@media (max-width: 520px) {
+  .q-stage[data-full] .q-agent {
+    top: max(121px, 17%);
+    bottom: auto;
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+}
+
+@media (max-height: 640px) and (min-height: 501px) and (max-aspect-ratio: 23/20) {
+  .q-intro .world-role {
+    display: none;
+  }
+  .q-intro {
+    top: 60%;
+  }
+  .q-instruction {
+    margin: 8px 0;
   }
 }
