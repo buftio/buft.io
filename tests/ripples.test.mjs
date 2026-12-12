@@ -51,3 +51,31 @@ test('wave speed and attenuation stay consistent across frame rates', () => {
     assert.ok(Math.abs(lake.waves[3] - 1 / Math.sqrt(4.48)) < 0.00001)
   }
 })
+
+test('contact starts at the nearest point on a rock face or corner', () => {
+  const lake = new Ripples()
+  const [x, z] = [-0.476, -0.161]
+  const dx = -1.323 - x,
+    dz = -0.971 - z
+  const length = Math.hypot(dx, dz)
+  lake.add(x + dx / 2 + dz / length, z + dz / 2 - dx / length)
+  lake.add(-0.062, 1.036)
+  const contacts = lake.uniforms().contacts.value
+  for (const start of [0, 3]) {
+    assert.ok(contacts[start + 1] > 0)
+    assert.ok(Math.abs(contacts[start + 2] - 1) < 0.00001)
+  }
+})
+
+test('expiring one wave keeps the next reflection on its original side of the rock', () => {
+  const lake = new Ripples()
+  lake.add(-4, -1)
+  lake.advance(1)
+  lake.add(4, -1)
+  const contacts = lake.uniforms().contacts.value
+  const second = contacts.slice(3, 6)
+  assert.notDeepEqual(contacts.slice(0, 3), second)
+  lake.advance(2)
+  assert.equal(lake.count, 1)
+  assert.deepEqual(contacts.slice(0, 3), second)
+})

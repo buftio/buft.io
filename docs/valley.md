@@ -2,7 +2,7 @@
 
 The built-in image generation tool edited the original lake painting. The live lake uses `public/valley.avif` at quality 56. If the browser cannot decode it, the loader retries with `public/valley.webp` at WebP quality 83. Three.js draws the original seated traveler and rock, the reeds, the drifting leaves and each glowing flower.
 
-The water shader in `src/components/three/valley.tsx` intersects the camera's sightline with the lake at the same height as the flower and rock reflections. Taps intersect that plane too, so a ripple stays where it started as the camera circles the rock.
+The water shader in `src/components/three/valley.tsx` intersects the camera's sightline with the lake at the same height as the flower and rock reflections. Taps intersect that plane too, so a ripple stays where it started as the camera circles the rock. Each ripple reflects from the visible faces of a 16-edge approximation of the rock at water level. If the rock model, its placement or the water height changes, update the X/Z outline in `src/components/three/ripples.ts`.
 
 The loading images are still frames from the live scene with reduced motion enabled and page overlays hidden. Each viewport loads one AVIF or WebP. The phone, portrait, desktop and wide captures match the camera framing at different aspect ratios. Direct project links start with a 1.2 KiB backdrop. Closing the project loads the full poster and the live lake. The home share card is the full page at 1200 × 630.
 

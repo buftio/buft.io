@@ -4,7 +4,10 @@ const portrait =
 const frames = [
   ['phone', '(min-height:501px) and (max-aspect-ratio:57/100)'],
   ['portrait', portrait],
-  ['wide', '(min-aspect-ratio:21/10), (max-height:500px) and (min-aspect-ratio:17/10)'],
+  [
+    'wide',
+    '(min-aspect-ratio:21/10), (max-height:500px) and (min-aspect-ratio:17/10)',
+  ],
 ]
 
 export function GardenPoster({ full = true }: { full?: boolean }) {
