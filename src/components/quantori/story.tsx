@@ -20,6 +20,7 @@ import {
   isSolved,
   move,
   newDock,
+  occupant,
   pick,
   score,
   slots,
@@ -124,6 +125,11 @@ export default function QuantoriStory({
   useEffect(() => {
     if (phase !== 'play') return
     const key = (event: KeyboardEvent) => {
+      if (
+        event.defaultPrevented ||
+        (event.code === 'Space' && event.target instanceof HTMLButtonElement)
+      )
+        return
       const turn = { ArrowLeft: 0.18, ArrowRight: -0.18 }[event.code]
       if (turn) game.current.aim += turn
       else if (event.code === 'Space') fireAhead(game.current, gunAt)
@@ -282,6 +288,43 @@ export default function QuantoriStory({
           <PlayCover full={full} onClick={onFull} />
           <FullscreenButton full={full} onClick={onFull} className="q-full" />
           {phase === 'dock' && <Agent dock={dock} note={note} onAsk={onAsk} />}
+          {phase === 'dock' && (
+            <div className="q-controls sr-only">
+              {candidates.map(({ name }, i) => (
+                <button
+                  key={name}
+                  onClick={() =>
+                    dock.placed[i] === null ? onPick(i) : onMove(i, null)
+                  }
+                  disabled={docked || isLocked(dock, i)}
+                  aria-pressed={dock.selected === i}
+                >
+                  {isLocked(dock, i)
+                    ? `${name} binds`
+                    : dock.placed[i] !== null
+                      ? `Take ${name} out`
+                      : `Pick ${name}`}
+                </button>
+              ))}
+              {dock.selected !== null &&
+                slots.map(({ name }, slot) => (
+                  <button
+                    key={name}
+                    disabled={isLocked(dock, occupant(dock, slot))}
+                    onClick={(event) => {
+                      event.currentTarget.parentElement
+                        ?.querySelector<HTMLButtonElement>(
+                          '[aria-pressed="true"]',
+                        )
+                        ?.focus()
+                      onDrop(slot)
+                    }}
+                  >
+                    Put it in the {name} pocket
+                  </button>
+                ))}
+            </div>
+          )}
           {phase === 'papers' && !rolling && <Jigsaw onSolved={solved} />}
           {brute && (
             <output className="q-egg">
@@ -373,32 +416,6 @@ export default function QuantoriStory({
               </div>
             </div>
           )}
-        </div>
-      )}
-      {!failed && phase === 'dock' && (
-        <div className="q-controls sr-only focus-within:not-sr-only">
-          {candidates.map(({ name }, i) => (
-            <button
-              key={name}
-              onClick={() =>
-                dock.placed[i] === null ? onPick(i) : onMove(i, null)
-              }
-              disabled={docked || isLocked(dock, i)}
-              aria-pressed={dock.selected === i}
-            >
-              {isLocked(dock, i)
-                ? `${name} binds`
-                : dock.placed[i] !== null
-                  ? `Take ${name} out`
-                  : `Pick ${name}`}
-            </button>
-          ))}
-          {dock.selected !== null &&
-            slots.map(({ name }, slot) => (
-              <button key={name} onClick={() => onDrop(slot)}>
-                Put it in the {name} pocket
-              </button>
-            ))}
         </div>
       )}
       <footer className="q-outro">

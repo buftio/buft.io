@@ -99,6 +99,7 @@
   border-radius: 18px 18px 5px 18px;
 }
 .learner-line button {
+  min-height: 26px;
   text-decoration: underline;
   text-decoration-style: dotted;
   text-underline-offset: 5px;

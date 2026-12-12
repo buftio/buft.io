@@ -132,6 +132,9 @@ html.is-spinning .world {
 .rug-mark {
   width: 15px;
 }
+.monogram-mark::before {
+  content: attr(data-mark);
+}
 .monogram-mark {
   justify-content: center;
   font-family: 'Manrope', sans-serif;

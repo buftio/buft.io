@@ -27,7 +27,9 @@ export default function GliteStory({
   }
   const lookup = (value: string) => {
     setWord(value)
-    document.getElementById('glite-dictionary')?.scrollIntoView({
+    const book = document.getElementById('glite-dictionary')
+    book?.focus({ preventScroll: true })
+    book?.scrollIntoView({
       behavior: reduced ? 'instant' : 'smooth',
       block: 'center',
     })

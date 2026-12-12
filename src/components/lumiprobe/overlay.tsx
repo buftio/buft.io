@@ -85,7 +85,7 @@ export function Overlay({
               className={`lumi-label${index === task ? ' is-current' : ''}${done ? ' is-done' : ''}${locked ? ' is-locked' : ''}`}
               style={{ left: point.left, top: point.top, width: labelWidth }}
               aria-current={index === task ? 'true' : undefined}
-              aria-label={`Bottle ${index + 1}: ${challenge.target}${done ? ', made' : ''}${locked ? `, locked. Complete bottle ${index} first.` : ''}`}
+              aria-label={`Bottle 0${index + 1} ${challenge.target}${done ? ', made' : ''}${locked ? `, locked. Complete bottle ${index} first.` : ''}`}
               disabled={locked}
               onClick={() => onChoose(index)}
             >
@@ -97,7 +97,7 @@ export function Overlay({
                 ) : (
                   `0${index + 1}`
                 )}
-              </span>
+              </span>{' '}
               <b>{challenge.target}</b>
             </button>
           )

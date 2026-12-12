@@ -580,10 +580,23 @@
     inset 0 0 0 2px var(--q-tone),
     0 4px 0 color-mix(in srgb, var(--q-tone), #000 25%);
 }
-.q-controls {
+.q-controls:focus-within {
+  position: absolute;
+  z-index: 7;
+  inset: auto var(--q-gutter) 76px;
+  width: auto;
+  height: auto;
+  max-height: 50%;
+  overflow: auto;
+  clip-path: none;
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
-  margin-top: 12px;
+  padding: 10px;
+  border-radius: 14px;
+  background: #122039ed;
+  --focus-ring: #ffba74;
+  --focus-offset: 1px;
 }
 .q-controls button {
   background: #fff;

@@ -92,6 +92,18 @@ export function ProjectDialog({
           <button
             key={item.id}
             onClick={() => onSwitch(at)}
+            onKeyDown={(event) => {
+              const step =
+                event.key === 'ArrowDown' ? 1 : event.key === 'ArrowUp' ? -1 : 0
+              if (!step || event.altKey || event.metaKey || event.ctrlKey)
+                return
+              event.preventDefault()
+              const buttons =
+                event.currentTarget.parentElement!.querySelectorAll('button')
+              buttons[(at + step + buttons.length) % buttons.length].focus({
+                preventScroll: true,
+              })
+            }}
             className={index === at ? 'current' : ''}
             aria-label={item.name}
             aria-current={index === at ? 'page' : undefined}

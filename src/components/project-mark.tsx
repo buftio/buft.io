@@ -53,9 +53,8 @@ export function ProjectMark({ project }: { project: Project }) {
     <span
       className="project-mark monogram-mark"
       style={{ '--project-color': project.color } as React.CSSProperties}
+      data-mark={monogram(project)}
       aria-hidden="true"
-    >
-      {monogram(project)}
-    </span>
+    />
   )
 }

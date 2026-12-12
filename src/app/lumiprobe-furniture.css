@@ -165,13 +165,13 @@
   border-color: #51406f;
 }
 .lumi-clipboard-actions button.is-primary {
-  background: var(--lumi-terracotta);
-  border-color: var(--lumi-terracotta);
+  background: #ae4633;
+  border-color: #ae4633;
   color: #fff4ea;
 }
 .lumi-clipboard-actions button.is-primary:hover:not(:disabled) {
-  background: #ae4633;
-  border-color: #ae4633;
+  background: #933722;
+  border-color: #933722;
 }
 
 .lumi-board-layer {
