@@ -249,7 +249,7 @@ export default function LumiprobeStory({
     <article className={`lumi-story${reduced ? ' is-reduced' : ''}`}>
       <header className="lumi-intro">
         <div>
-          <h2 id="project-heading">Lumiprobe</h2>
+          <h1 id="project-heading">Lumiprobe</h1>
         </div>
         <p>
           My Python parser won Lumiprobe’s open-source contest. It reads{' '}

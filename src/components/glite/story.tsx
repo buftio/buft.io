@@ -3,6 +3,7 @@
 import '@/app/glite-objects.css'
 import '@/app/glite.css'
 
+import { glitePaper } from '@/lib/site'
 import { useRef, useState } from 'react'
 import Cafe, { clearCafe } from './cafe'
 import { ArrowUpRight, RotateCcw, LampDesk } from 'lucide-react'
@@ -40,7 +41,7 @@ export default function GliteStory({
     >
       <header className="glite-intro">
         <div>
-          <h2 id="project-heading">Glite</h2>
+          <h1 id="project-heading">Glite</h1>
           <span>Lead full-stack engineer</span>
         </div>
         <p>
@@ -160,7 +161,9 @@ export default function GliteStory({
       <footer className="glite-outro">
         <p>
           I led three developers and ran the production voice pipeline for the
-          AI tutor.
+          AI tutor. I also co-authored our{' '}
+          <a href={glitePaper.url}>Glite ARF paper</a> on running coding agents
+          in parallel.
         </p>
         <a href="https://glite.ai" target="_blank" rel="noreferrer">
           Visit Glite <ArrowUpRight size={16} />

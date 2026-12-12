@@ -1,20 +1,15 @@
 import { ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight } from 'lucide-react'
 import { projects } from '@/lib/projects'
-import { contactEmail } from '@/lib/site'
+import { contactEmail, profiles } from '@/lib/site'
 import { enhance, projectPath } from './project-link'
 import { ProjectMark } from './project-mark'
-
-const profiles = [
-  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/buftio' },
-  { label: 'GitHub', href: 'https://github.com/buftio' },
-]
 
 export function ContactLinks() {
   return (
     <>
       {contactEmail && <a href={`mailto:${contactEmail}`}>{contactEmail}</a>}
       {profiles.map(({ label, href }) => (
-        <a key={label} href={href} target="_blank" rel="noreferrer">
+        <a key={label} href={href} target="_blank" rel="me noreferrer">
           {label} <ArrowUpRight size={13} />
         </a>
       ))}

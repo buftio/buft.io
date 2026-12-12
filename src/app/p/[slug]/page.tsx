@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation'
 import { Home } from '@/components/home'
 import type { Project } from '@/lib/projects'
 import { projects } from '@/lib/projects'
+import { author } from '@/lib/profile'
 import { siteUrl } from '@/lib/site'
 
 type Props = { params: Promise<{ slug: string }> }
@@ -72,7 +73,7 @@ function structuredData(project: Project) {
     url,
     inLanguage: 'en',
     image: `${url}/opengraph-image`,
-    author: { '@id': `${siteUrl}/#igor` },
+    author,
     isPartOf: { '@id': `${siteUrl}/#website` },
     mainEntityOfPage: url,
   }

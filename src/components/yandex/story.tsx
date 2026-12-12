@@ -124,7 +124,7 @@ export default function YandexStory({
   return (
     <article className="hiring-story">
       <header className="hiring-intro">
-        <h2 id="project-heading">Yandex</h2>
+        <h1 id="project-heading">Yandex</h1>
         <p>
           As a senior full-stack engineer, I worked on vacancy publishing,
           search filters and applicant tracking for recruiters.

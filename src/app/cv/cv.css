@@ -1,0 +1,142 @@
+.cv-page {
+  background:
+    radial-gradient(ellipse 75% 550px at 70% 0, #913e2638, transparent), #130e16;
+  padding: clamp(12px, 4vw, 56px) 0;
+}
+.experience.cv-sheet {
+  max-height: none;
+  width: min(94vw, 780px);
+  background: linear-gradient(156deg, #392021, #1e161f 420px);
+}
+.cv-intro {
+  padding: 5% 5% 0;
+}
+.cv-intro .brand {
+  width: fit-content;
+}
+.cv-intro h1 {
+  font:
+    500 clamp(44px, 10vw, 86px)/1 Cormorant,
+    Georgia,
+    serif;
+  letter-spacing: -0.055em;
+  margin: 0.45em 0 0.1em;
+}
+.cv-intro p {
+  font-size: 18px;
+  color: #ffbf90;
+}
+.cv-contact,
+.cv-contact a {
+  display: flex;
+  align-items: center;
+}
+.cv-contact {
+  gap: 0 18px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+  font-size: 14px;
+}
+.cv-contact a {
+  gap: 3px;
+  min-height: 44px;
+}
+.experience.cv-sheet h2 {
+  font:
+    400 12px 'DM Mono',
+    monospace;
+  color: #ffbf90;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 30px 5% 14px;
+  margin: 0;
+  border-bottom: 1px solid #ffdfc632;
+}
+.cv-sheet nav p,
+.cv-paper p {
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+.cv-paper {
+  padding: 20px 5%;
+  font-size: 14px;
+  border-bottom: 1px solid #ffdfc632;
+}
+.cv-paper a {
+  font-size: 17px;
+  font-weight: 700;
+}
+.cv-paper svg {
+  display: inline;
+}
+.cv-paper p {
+  margin-top: 8px;
+  color: #f2dfce;
+}
+.cv-paper a + p {
+  font-size: 13px;
+  color: #d9c2b6;
+}
+.cv-sheet :is(.cv-contact, .cv-paper, footer) a:hover {
+  color: #ffbf90;
+}
+@media print {
+  .cv-page,
+  .experience.cv-sheet {
+    padding: 0;
+    width: 100%;
+    border: 0;
+    background: white;
+  }
+  .cv-sheet,
+  .cv-sheet * {
+    color: black !important;
+  }
+  .cv-intro {
+    padding-top: 0;
+  }
+  .cv-intro h1 {
+    font-size: 38px;
+    margin-top: 0;
+  }
+  .cv-contact,
+  .cv-paper p {
+    margin-top: 3px;
+  }
+  .cv-contact a {
+    min-height: auto;
+  }
+  .cv-contact a:first-child::after {
+    content: ' · buft.io';
+  }
+  .experience.cv-sheet h2 {
+    padding-block: 10px 4px;
+  }
+  .cv-sheet nav p,
+  .cv-sheet .cv-paper p {
+    font-size: 12px;
+    line-height: 1.35;
+  }
+  .cv-sheet nav strong,
+  .cv-sheet .cv-paper a {
+    font-size: 14px;
+  }
+  .cv-sheet nav a,
+  .cv-paper {
+    break-inside: avoid;
+    padding-block: 5px;
+    row-gap: 1px;
+  }
+  .cv-sheet :is(svg, .brand, footer) {
+    display: none;
+  }
+  .cv-sheet nav a {
+    grid-template-columns: 1fr auto;
+  }
+  .cv-sheet nav p {
+    grid-column: 1/-1;
+  }
+  .cv-sheet nav .project-mark {
+    display: none;
+  }
+}

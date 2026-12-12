@@ -65,3 +65,5 @@ LIMIT 100
 Only the production origin sends events. Set Worker bindings `POSTHOG_PROJECT_TOKEN` to the capture-only project token and `POSTHOG_REGION` to `us` or `eu`. Keep any personal query keys out of the website. For programmatic reads, use a separate local key limited to Query Read and this project with the [PostHog query API](https://posthog.com/docs/api/queries).
 
 A successful POST to `/api/visit` returns 204 after checking the [Capture v1](https://posthog.com/docs/api/capture-v1) result. Missing configuration returns 503. An upstream failure or dropped event returns 502. To verify ingestion, visit the site and look for its pageview in PostHog.
+
+Opening the CV from the lake records `cv_opened` on the homepage. A standalone visit to `/cv` records a pageview and `cv_opened`. Both presentations count toward visible CV time. Opening the full page from the dialog can produce two opens in one visit. The funnel counts that visit once.

@@ -1,15 +1,18 @@
 import { Home } from '@/components/home'
-import { contactEmail, role, siteUrl } from '@/lib/site'
+import type { Metadata } from 'next'
+import { description, homeTitle, siteUrl } from '@/lib/site'
+import { person } from '@/lib/profile'
 
-const person = {
-  '@type': 'Person',
-  '@id': `${siteUrl}/#igor`,
-  name: 'Igor Ostanin',
-  jobTitle: role,
-  description: `${role} building voice AI, scientific tools, recruiting workflows, and editor tools for Halo.`,
-  url: siteUrl,
-  email: `mailto:${contactEmail}`,
-  sameAs: ['https://github.com/buftio', 'https://www.linkedin.com/in/buftio'],
+export const metadata: Metadata = {
+  description,
+  alternates: { canonical: '/' },
+  openGraph: {
+    type: 'website',
+    siteName: 'buft.io',
+    url: '/',
+    title: homeTitle,
+    description,
+  },
 }
 
 const structuredData = {
@@ -19,16 +22,16 @@ const structuredData = {
     {
       '@type': 'WebSite',
       '@id': `${siteUrl}/#website`,
-      url: siteUrl,
+      url: siteUrl + '/',
       name: 'buft.io',
       inLanguage: 'en',
-      publisher: { '@id': `${siteUrl}/#igor` },
+      publisher: { '@id': person['@id'] },
     },
     {
       '@type': 'ProfilePage',
       '@id': `${siteUrl}/#profile`,
-      url: siteUrl,
-      mainEntity: { '@id': `${siteUrl}/#igor` },
+      url: person.url,
+      mainEntity: { '@id': person['@id'] },
       isPartOf: { '@id': `${siteUrl}/#website` },
     },
   ],

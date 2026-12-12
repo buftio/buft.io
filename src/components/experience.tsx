@@ -1,9 +1,8 @@
-import { ArrowUpRight, Mountain, X } from 'lucide-react'
+import Link from 'next/link'
+import { X } from 'lucide-react'
 import { useEffect, useRef } from 'react'
-import { projects } from '@/lib/projects'
-import { role, shrinePath } from '@/lib/site'
-import { ProjectMark } from './project-mark'
-import { enhance, projectPath } from './project-link'
+import { role } from '@/lib/site'
+import { WorkHistory } from './work-history'
 import { ContactLinks } from './story-end'
 
 export function Experience({
@@ -31,42 +30,23 @@ export function Experience({
         <header>
           <div>
             <h2 id="experience-title">Igor Ostanin</h2>
-            <p>{role}</p>
+            <p>
+              {role} ·{' '}
+              <Link prefetch={false} className="full-cv" href="/cv">
+                Full CV
+              </Link>
+            </p>
           </div>
           <button aria-label="Close CV" onClick={onClose}>
             <X size={20} />
           </button>
         </header>
-        <nav aria-label="Experience">
-          {projects.map((p, i) => (
-            <a
-              key={p.id}
-              href={projectPath(i)}
-              onClick={enhance(() => {
-                onClose()
-                onOpen(i)
-              })}
-            >
-              <ProjectMark project={p} />
-              <span>
-                <strong>{p.name}</strong>
-                <span>{p.role}</span>
-              </span>
-              <span>{p.period}</span>
-              <ArrowUpRight size={16} />
-              <p>{p.summary}</p>
-            </a>
-          ))}
-          <a href={shrinePath}>
-            <Mountain size={19} aria-hidden="true" />
-            <span>
-              <strong>Stone Shrine</strong>
-              <span>Carving toy</span>
-            </span>
-            <span>Personal</span>
-            <ArrowUpRight size={16} />
-          </a>
-        </nav>
+        <WorkHistory
+          onOpen={(index) => {
+            onClose()
+            onOpen(index)
+          }}
+        />
         <footer>
           <ContactLinks />
         </footer>

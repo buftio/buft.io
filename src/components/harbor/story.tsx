@@ -38,7 +38,7 @@ export default function HarborStory({
     <article className="harbor">
       <header>
         <span>Technical lead &amp; consultant</span>
-        <h2 id="project-heading">Audit to roadmap</h2>
+        <h1 id="project-heading">Audit to roadmap</h1>
       </header>
       <section
         ref={stage}

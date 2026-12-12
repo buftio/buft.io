@@ -1,10 +1,8 @@
 import { useEffect } from 'react'
 import { measurePage, track } from '../../public/visit.js'
-import { projects } from '@/lib/projects'
 import { shrinePath } from '@/lib/site'
 
-export function useAnalytics(selected: number | null, cv: boolean) {
-  const page = selected === null ? 'home' : projects[selected].id
+export function useAnalytics(page: string, cv: boolean) {
   useEffect(() => measurePage(cv ? 'cv' : page), [page, cv])
   useEffect(() => {
     track('view', page)
@@ -28,6 +26,6 @@ export function useAnalytics(selected: number | null, cv: boolean) {
   }, [page])
 
   useEffect(() => {
-    if (cv) track('cv', 'home')
-  }, [cv])
+    if (cv) track('cv', page)
+  }, [cv, page])
 }

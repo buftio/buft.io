@@ -49,7 +49,7 @@ export const projects: Project[] = [
     story:
       'I worked along the path a medicine takes: a Claude Code–style agent running supercomputers for docking in 2024, a shared workspace for 70+ researchers, preclinical software, and a data platform for AstraZeneca.',
     details: [
-      'In 2024, built a Claude Code–style agent that ran supercomputers for scientists doing docking.',
+      'Built an agent that ran molecular docking jobs on supercomputers in 2024.',
       'Took the shared research workspace from prototype to use by more than 70 researchers.',
     ],
     color: '#98bbf2',
