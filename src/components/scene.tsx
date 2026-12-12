@@ -25,7 +25,6 @@ import { advanceOrbit } from './three/rail-motion'
 export type SceneProps = {
   progress: React.RefObject<number>
   active: number
-  covered: boolean
   night: boolean
   selected: number | null
   reduced: boolean
@@ -144,7 +143,7 @@ export function Scene(
     if (live) travel.current.ready(null)
   }, [live, travel])
   const [dprLimit, lowerDpr] = useState(1.5)
-  const behind = props.covered || props.selected !== null
+  const behind = props.selected !== null
   const still = props.reduced || !live || behind
   const moving = useRef(false)
   const drawn = useRef(false)

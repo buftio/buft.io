@@ -7,11 +7,9 @@ import { enhance, projectPath } from './project-link'
 export function StoryCaption({
   index,
   onEnter,
-  onCV,
 }: {
   index: number
   onEnter: () => void
-  onCV: () => void
 }) {
   const project = index >= 0 ? projects[index] : null
   return (
@@ -54,13 +52,7 @@ export function StoryCaption({
             >
               Explore work <ArrowRight size={18} />
             </a>
-            <Link
-              prefetch={false}
-              className="view-cv"
-              href="/cv"
-              aria-haspopup="dialog"
-              onClick={enhance(onCV)}
-            >
+            <Link prefetch={false} className="view-cv" href="/cv">
               <List size={17} />
               View CV
             </Link>

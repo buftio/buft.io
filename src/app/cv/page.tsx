@@ -49,7 +49,7 @@ export default function CVPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(cv) }}
       />
       <CVAnalytics />
-      <article className="cv-sheet experience">
+      <article className="cv-sheet">
         <div className="cv-intro">
           <Link
             prefetch={false}

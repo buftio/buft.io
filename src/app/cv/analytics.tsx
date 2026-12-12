@@ -3,6 +3,6 @@
 import { useAnalytics } from '@/components/use-analytics'
 
 export function CVAnalytics() {
-  useAnalytics('cv', true)
+  useAnalytics('cv')
   return null
 }

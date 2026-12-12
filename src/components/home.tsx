@@ -23,7 +23,6 @@ import { Crossing, TravelContext, WorldTravel } from './world-travel'
 import { ProjectDialog, warmStory } from './project-dialog'
 import { enhance, projectPath } from './project-link'
 import { GardenStart } from './three/garden-start'
-import { Experience } from './experience'
 import { Soundscape } from './soundscape'
 import { Brand } from './brand'
 
@@ -244,10 +243,9 @@ export function Home({ initial = null }: { initial?: number | null }) {
   }, [active, selected])
 
   const [night, setNight] = useState(false)
-  const [cv, showCV] = useState(false)
-  useAnalytics(selected === null ? 'home' : projects[selected].id, cv)
-  const spin = useSpin(navigate, selected === null && !cv)
-  useGardenInput(navigate, selected === null && !cv)
+  useAnalytics(selected === null ? 'home' : projects[selected].id)
+  const spin = useSpin(navigate, selected === null)
+  useGardenInput(navigate, selected === null)
   const isOpen = selected !== null
   useEffect(() => {
     if (!isOpen) return
@@ -283,7 +281,6 @@ export function Home({ initial = null }: { initial?: number | null }) {
           aria-label="A seated traveler among glowing lotuses on a mountain lake"
         >
           <GardenStart
-            covered={cv}
             night={night}
             landing={initial === null}
             progress={progress}
@@ -323,7 +320,6 @@ export function Home({ initial = null }: { initial?: number | null }) {
           <div className="story-layer">
             <StoryCaption
               key={active}
-              onCV={() => showCV(true)}
               index={active}
               onEnter={() => (active < 0 ? navigate(0) : openProject(active))}
             />
@@ -400,9 +396,6 @@ export function Home({ initial = null }: { initial?: number | null }) {
             <div key={project.id} />
           ))}
         </div>
-        {cv && (
-          <Experience onOpen={openProject} onClose={() => showCV(false)} />
-        )}
         {selected !== null && (
           <ProjectDialog
             ref={dialog}

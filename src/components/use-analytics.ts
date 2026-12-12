@@ -2,10 +2,11 @@ import { useEffect } from 'react'
 import { measurePage, track } from '../../public/visit.js'
 import { shrinePath } from '@/lib/site'
 
-export function useAnalytics(page: string, cv: boolean) {
-  useEffect(() => measurePage(cv ? 'cv' : page), [page, cv])
+export function useAnalytics(page: string) {
+  useEffect(() => measurePage(page), [page])
   useEffect(() => {
     track('view', page)
+    if (page === 'cv') track('cv', page)
     const click = (event: MouseEvent) => {
       const link = event.target instanceof Element && event.target.closest('a')
       if (!link) return
@@ -24,8 +25,4 @@ export function useAnalytics(page: string, cv: boolean) {
     document.addEventListener('click', click, true)
     return () => document.removeEventListener('click', click, true)
   }, [page])
-
-  useEffect(() => {
-    if (cv) track('cv', page)
-  }, [cv, page])
 }

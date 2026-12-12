@@ -61,9 +61,7 @@ export function GardenStart({
           <Scene {...scene} stoneLink={stoneLink} />
           <a
             ref={stoneLink}
-            hidden={
-              scene.active !== -1 || scene.selected !== null || scene.covered
-            }
+            hidden={scene.active !== -1 || scene.selected !== null}
             className="stone-door"
             href={shrinePath}
             aria-label="Carve the stone · Stone Shrine"

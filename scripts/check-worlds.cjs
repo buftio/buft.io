@@ -200,6 +200,18 @@ async function walk(browser, width, height, reducedMotion) {
     await page.waitForSelector('.garden-canvas.is-live')
     await page.locator('.stone-door').hover()
     await page.waitForTimeout(450)
+    const cv = page.getByRole('link', { name: 'View CV' })
+    assert.equal(await cv.getAttribute('aria-haspopup'), null)
+    await cv.click()
+    await page.waitForURL(base + '/cv')
+    await page.getByRole('heading', { name: 'Research' }).waitFor()
+    assert.equal(
+      await page.locator('.cv-sheet nav a[href^="/p/"]').count(),
+      order.length,
+    )
+    assert.equal(await page.locator('dialog[open]').count(), 0)
+    await page.goBack()
+    await cv.waitFor()
     assert.deepEqual(errors, [])
     console.log(width, height, reducedMotion, 'passed')
   } catch (e) {
