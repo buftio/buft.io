@@ -4,19 +4,21 @@ The built-in image generation tool edited the original lake painting. The live l
 
 The water shader in `src/components/three/valley.tsx` intersects the camera's sightline with the lake at the same height as the flower and rock reflections. Taps intersect that plane too, so a ripple stays where it started as the camera circles the rock.
 
-The two garden posters are captures of the live homepage scene with reduced motion on, the text and controls hidden and the shading layer off. The desktop capture is resized from 1840 × 920 to 1560 × 780 and the portrait capture is 720 × 1050. The posters use AVIF with WebP fallbacks. Direct project links start with a 1.2 KiB backdrop. Closing the project loads the full poster and the live lake. The home share card is the full page at 1200 × 630.
+The loading images are still frames from the live scene with reduced motion enabled and page overlays hidden. Each viewport loads one AVIF or WebP. The phone, portrait, desktop and wide captures match the camera framing at different aspect ratios. Direct project links start with a 1.2 KiB backdrop. Closing the project loads the full poster and the live lake. The home share card is the full page at 1200 × 630.
 
 Each lotus has its own flame. The flowers share three draw calls across the garden, one each for petals, fire and reflections. The fire shader varies the sway by flower and stops advancing when reduced motion is enabled. The leaves move in a vertex shader. The traveler uses the original animation with 49 constant channels baked into the skeleton's resting pose. `scripts/optimize-garden.mjs` rebuilds the models from `a89b938`, removes the physical material extensions and resamples the remaining keyframes.
 
 ## Measuring the home page
 
-With desktop Chrome installed and the production Worker running on port 8771, run the following from the repository root. Playwright is only needed for this measurement.
+With desktop Chrome installed and the production Worker running on port 8771, run the following from the repository root. Playwright is only needed for local measurement and captures.
 
 ```sh
 tools_dir=$(mktemp -d)
 npm install --prefix "$tools_dir" playwright@1.64.1
 NODE_PATH="$tools_dir/node_modules" node scripts/bench-garden.cjs
 ```
+
+After changing the lake or camera, run `NODE_PATH="$tools_dir/node_modules" node scripts/capture-garden.cjs` against the updated build. Both scripts accept a local site URL as the first argument. Rebuild after capturing to include the new posters.
 
 The benchmark runs three cold loads at 1440 × 900 with a 1.5 device pixel ratio, 10 Mbit/s download, 60 ms latency and 4× CPU throttling. It records the largest contentful paint and the moment the traveler first renders. Then it measures six project jumps over 3.2 seconds. Resource size excludes the HTML document. Draw calls and triangles measure geometry submitted to WebGL. GPU time varies by device.
 

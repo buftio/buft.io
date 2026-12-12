@@ -5,14 +5,12 @@ import { useEffect, useRef, useState } from 'react'
 import { preload } from 'react-dom'
 import { shrinePath } from '@/lib/site'
 import type { SceneProps } from '../scene'
+import { GardenPoster } from './garden-poster'
 import { SceneBoundary } from '../scene-boundary'
 
 const Scene = dynamic(() => import('../scene').then((module) => module.Scene), {
   loading: () => null,
 })
-
-const portrait =
-  '(min-height:501px) and ((max-width:699px) or (max-aspect-ratio:94/100))'
 
 export function GardenStart({
   landing,
@@ -57,24 +55,7 @@ export function GardenStart({
 
   return (
     <>
-      <picture className="garden-poster">
-        {showScene && (
-          <>
-            <source
-              media={portrait}
-              type="image/avif"
-              srcSet="/garden-phone.avif"
-            />
-            <source media={portrait} srcSet="/garden-phone.webp" />
-            <source type="image/avif" srcSet="/garden-desktop.avif" />
-          </>
-        )}
-        <img
-          src={showScene ? '/garden-desktop.webp' : '/garden-backdrop.webp'}
-          alt=""
-          fetchPriority={landing ? 'high' : 'low'}
-        />
-      </picture>
+      <GardenPoster full={showScene} />
       {showScene && (
         <SceneBoundary>
           <Scene {...scene} stoneLink={stoneLink} />
