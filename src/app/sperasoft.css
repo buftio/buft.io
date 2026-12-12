@@ -445,14 +445,28 @@
   }
   .spera-frame[data-full] .spera-world {
     width: auto;
-    height: 100%;
+    height: min(100%, 247vw);
     margin: 0 auto;
   }
+  .spera-frame[data-full] .spera-match {
+    top: auto;
+    bottom: max(6px, env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+  }
+  .spera-frame[data-full] .spera-fan-hit {
+    width: min(18px, 6%);
+    height: 1.96%;
+  }
   .spera-full {
-    position: absolute;
+    position: fixed;
     top: 10px;
     left: 10px;
     z-index: 26;
+  }
+}
+@media (max-height: 700px) {
+  .spera-frame[data-full] .spera-narrative {
+    display: none;
   }
 }
 @media (max-height: 500px) {
@@ -460,11 +474,20 @@
     width: min(100%, calc((100dvh - 49px) * 1.45));
     margin-inline: auto;
   }
-  .spera-frame[data-full] .spera-narrative {
-    display: none;
+  .spera-frame[data-full] .spera-match {
+    position: fixed;
+    left: auto;
+    right: 10px;
+    transform: none;
+  }
+  .spera-frame[data-full] .spera-score {
+    position: fixed;
+    top: auto;
+    bottom: 10px;
+    left: 10px;
+    transform: none;
   }
   .spera-full {
-    position: fixed;
     left: auto;
     right: 10px;
   }

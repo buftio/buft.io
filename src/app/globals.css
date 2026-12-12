@@ -177,15 +177,15 @@ html.is-spinning .world {
   min-width: 52px;
   cursor: pointer;
   opacity: 0;
-  transition:
-    opacity 0.35s,
-    transform 0.35s;
   transform: scale(0.8);
   padding: 8px;
   border-radius: 12px;
 }
 .flower-label.is-active,
 .flower-label.is-hovered {
+  transition:
+    opacity 0.22s,
+    transform 0.22s;
   opacity: 1;
   transform: scale(1);
   background: #281420b0;
@@ -224,22 +224,12 @@ html.is-spinning .world {
 
 @keyframes caption-in {
   from {
-    opacity: 0.25;
-    transform: translateY(12px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-@keyframes caption-out {
-  from {
-    opacity: 1;
-    transform: none;
-  }
-  to {
     opacity: 0;
-    transform: translateY(-10px);
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
   }
 }
 @keyframes window-in {

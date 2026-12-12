@@ -166,13 +166,10 @@
   top: 0;
   translate: 0 -50%;
   width: 100%;
-  animation: caption-in 0.48s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: caption-in 0.34s cubic-bezier(0.16, 1, 0.3, 1) both;
   color: #fff1dc;
 }
-.story-caption.is-leaving {
-  animation: caption-out 0.18s ease-out both;
-}
-.story-caption:not(.is-leaving) :is(a, button) {
+.story-caption :is(a, button) {
   pointer-events: auto;
 }
 .eyebrow,
@@ -266,7 +263,7 @@
   text-wrap: balance;
 }
 .journey-footer {
-  bottom: clamp(22px, 4vh, 58px);
+  bottom: clamp(20px, 3vh, 46px);
   gap: 26px;
 }
 .scroll-note {
@@ -289,6 +286,7 @@
   position: relative;
   flex: 1;
   height: 46px;
+  --focus-offset: -2px;
   min-width: 0;
 }
 .project-nav a i {
@@ -315,13 +313,22 @@
   letter-spacing: 0.035em;
   color: #ffd0a9;
   opacity: 0;
-  transition: opacity 0.2s;
+  white-space: nowrap;
 }
-.project-nav :is(a:hover, a:focus-visible, a.current) .nav-title {
+.project-nav a:focus-visible .nav-title,
+.project-nav:not(:has(:focus-visible)) a.current .nav-title {
   opacity: 1;
+  transition: opacity 0.16s;
 }
-.project-nav:has(a:hover) a.current:not(:hover) .nav-title {
-  opacity: 0;
+@media (hover: hover) {
+  .project-nav:has(a:hover) a:not(:hover) .nav-title {
+    opacity: 0;
+    transition: none;
+  }
+  .project-nav a:hover .nav-title {
+    opacity: 1;
+    transition: opacity 0.16s;
+  }
 }
 @media (max-width: 1140px) {
   .hero-actions {

@@ -616,6 +616,7 @@
   background: linear-gradient(to top, #20122e 0, transparent 56px);
 }
 .e-lens {
+  overflow: clip;
   pointer-events: none;
   position: absolute;
   inset: 0;

@@ -5,27 +5,16 @@ import { enhance, projectPath } from './project-link'
 
 export function StoryCaption({
   index,
-  leaving = false,
   onEnter,
-  onLeft,
   onCV,
 }: {
   index: number
-  leaving?: boolean
-  onEnter?: () => void
-  onCV?: () => void
-  onLeft?: () => void
+  onEnter: () => void
+  onCV: () => void
 }) {
   const project = index >= 0 ? projects[index] : null
   return (
-    <div
-      className={`story-caption ${leaving ? 'is-leaving' : ''}`}
-      aria-hidden={leaving || undefined}
-      inert={leaving || undefined}
-      onAnimationEnd={(event) => {
-        if (event.target === event.currentTarget) onLeft?.()
-      }}
-    >
+    <div className="story-caption">
       {project ? (
         <>
           <div className="eyebrow">

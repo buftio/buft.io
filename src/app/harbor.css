@@ -83,6 +83,7 @@
   color: white;
 }
 .port-controls .is-done {
+  color: #122639;
   display: flex;
   width: auto;
   border-radius: 22px;

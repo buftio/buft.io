@@ -19,7 +19,12 @@ const destinations: [number, number, number][] = [
   [2.2, -0.31, 0.42],
 ]
 const target: [number, number, number] = [0, 0.59, 0]
-const start: [number, number, number] = [5, 6, 10]
+const view = new THREE.Vector3(5, 6, 10).sub(new THREE.Vector3(...target))
+const setback = 40
+const start = view
+  .setLength(view.length() + setback)
+  .add(new THREE.Vector3(...target))
+  .toArray()
 
 function Skiff({ offset }: { offset: number }) {
   return (
@@ -139,22 +144,30 @@ function Routes({ step, reduced }: { step: number; reduced: boolean }) {
 
 function Camera({ step, reduced, onReady, reset }: Props) {
   const ref = useRef<ComponentRef<typeof OrbitControls>>(null)
-  const size = useThree((s) => s.size)
-  const zoom = Math.min(size.width / 9.3, size.height / 6.1)
   const get = useThree((s) => s.get)
   useEffect(() => {
     const controls = ref.current!
+    const damping = controls.enableDamping
+    controls.enableDamping = false
+    controls.update()
+    controls.enableDamping = damping
     controls.object.position.set(...start)
     controls.target.set(...target)
     controls.update()
     get().invalidate()
   }, [get, reset])
-  useEffect(() => {
-    const { camera, invalidate } = get()
+  useFrame(({ camera, size }) => {
+    if (!ref.current) return
+    const tilt = ref.current.getPolarAngle()
+    const halfHeight = 4.05 * Math.cos(tilt) + 0.95 * Math.sin(tilt) + 0.38
+    const zoom = Math.min(
+      size.width / 9.3,
+      size.height / Math.max(6.1, 2 * halfHeight),
+    )
+    if (Math.abs(camera.zoom - zoom) < 0.001) return
     camera.zoom = zoom
     camera.updateProjectionMatrix()
-    invalidate()
-  }, [get, zoom])
+  })
   useEffect(onReady, [onReady])
   return (
     <>
@@ -176,18 +189,18 @@ export default function Port(props: Props) {
   return (
     <Canvas
       orthographic
-      camera={{ position: start, near: 0.1, far: 80 }}
+      camera={{ position: start, near: 0.1, far: 80 + setback }}
       dpr={[1, 1.5]}
       frameloop="demand"
       resize={{ offsetSize: true }}
     >
       <color attach="background" args={['#11263e']} />
-      <fog attach="fog" args={['#10243d', 13, 24]} />
+      <fog attach="fog" args={['#10243d', 13 + setback, 24 + setback]} />
       <hemisphereLight args={['#c5e9ff', '#a183cf', 1.52]} />
       <directionalLight position={[3, 6, -3]} color="#93ffdf" intensity={2.3} />
       <directionalLight position={[-3, 4, 4]} color="#ffb595" intensity={1.7} />
       <mesh rotation-x={-Math.PI / 2} position-y={-0.33}>
-        <planeGeometry args={[90, 90]} />
+        <planeGeometry args={[128, 128]} />
         <meshBasicMaterial color="#0b425d" toneMapped={false} />
       </mesh>
       <City />

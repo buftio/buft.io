@@ -268,10 +268,11 @@
 }
 .lumi-clipboard.is-forward {
   background: repeating-linear-gradient(
-    0deg,
-    #3a163108 0 1px,
-    transparent 1px 21px
-  );
+      0deg,
+      #3a163108 0 1px,
+      transparent 1px 21px
+    )
+    #eee7d9;
 }
 .lumi-stage .lumi-dish:hover {
   box-shadow: 0 0 0 3px #ffeba9;

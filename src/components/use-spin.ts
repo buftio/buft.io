@@ -6,6 +6,7 @@ const clamp = (n: number) => Math.max(-1, Math.min(projects.length - 1, n))
 type Drag = {
   id: number
   x: number
+  y: number
   from: number
   position: number
   time: number
@@ -24,7 +25,8 @@ export function useSpin(navigate: (index: number) => void, enabled: boolean) {
     if (!current || current.id !== event.pointerId) return
     drag.current = null
     if (!current.spinning) return
-    if (event.timeStamp - current.time > 90) current.speed = 0
+    if (event.type !== 'pointerup' || event.timeStamp - current.time > 90)
+      current.speed = 0
     navigate(Math.round(clamp(current.position + current.speed * 0.18)))
     document.documentElement.classList.remove('is-spinning')
   }
@@ -35,6 +37,7 @@ export function useSpin(navigate: (index: number) => void, enabled: boolean) {
       drag.current = {
         id: event.pointerId,
         x: event.clientX,
+        y: event.clientY,
         from,
         position: from,
         time: event.timeStamp,
@@ -51,6 +54,11 @@ export function useSpin(navigate: (index: number) => void, enabled: boolean) {
       }
       const dx = event.clientX - current.x
       if (!current.spinning) {
+        const dy = Math.abs(event.clientY - current.y)
+        if (dy >= 8 && dy > Math.abs(dx)) {
+          drag.current = null
+          return
+        }
         if (Math.abs(dx) < 8) return
         current.spinning = true
         event.currentTarget.setPointerCapture(event.pointerId)

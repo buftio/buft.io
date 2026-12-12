@@ -43,8 +43,6 @@ export function Home({ initial = null }: { initial?: number | null }) {
   const dived = useRef(initial !== null)
   const [quick, setQuick] = useState(initial !== null)
   const [active, setActive] = useState(-1)
-  const [shown, setShown] = useState(active)
-  const [leaving, setLeaving] = useState<number | null>(null)
   const [selected, setSelected] = useState<number | null>(initial)
   const selectedRef = useRef(selected)
   const focusAfterSwitch = useRef(false)
@@ -54,16 +52,15 @@ export function Home({ initial = null }: { initial?: number | null }) {
     () => getMotionQuery().matches,
     () => false,
   )
-  if (shown !== active) {
-    setShown(active)
-    setLeaving(shown)
-  }
-  if (reduced && leaving !== null) setLeaving(null)
-
   const navigate = useCallback((index: number) => {
     const bounded = Math.max(-1, Math.min(projects.length - 1, index))
     pending.current = bounded
+    progress.current = bounded
     setActive(bounded)
+    document.activeElement
+      ?.closest('.project-nav')
+      ?.querySelectorAll('a')
+      [bounded + 1]?.focus({ preventScroll: true })
     window.scrollTo({
       top: (bounded + 1) * window.innerHeight,
       behavior: 'instant',
@@ -253,9 +250,7 @@ export function Home({ initial = null }: { initial?: number | null }) {
       requestAnimationFrame(() => {
         const target = focus?.isConnected
           ? focus
-          : document.querySelector<HTMLElement>(
-              '.story-caption:not(.is-leaving) .enter-button',
-            )
+          : document.querySelector<HTMLElement>('.story-caption .enter-button')
         target?.focus({ preventScroll: true })
       })
     }
@@ -306,14 +301,6 @@ export function Home({ initial = null }: { initial?: number | null }) {
         </nav>
       </header>
       <div className={`story-layer ${selected !== null ? 'is-hidden' : ''}`}>
-        {leaving !== null && leaving !== active && !reduced && (
-          <StoryCaption
-            key={leaving}
-            index={leaving}
-            leaving
-            onLeft={() => setLeaving(null)}
-          />
-        )}
         <StoryCaption
           key={active}
           onCV={() => showCV(true)}

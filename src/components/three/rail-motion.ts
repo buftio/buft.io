@@ -34,3 +34,14 @@ export function advanceRail(motion: RailMotion, target: number, delta: number) {
   }
   return motion.position
 }
+
+export function advanceOrbit(
+  motion: RailMotion,
+  target: number,
+  delta: number,
+  anglePerStep: number,
+) {
+  const turn = (Math.PI * 2) / anglePerStep
+  motion.position += Math.round((target - motion.position) / turn) * turn
+  return advanceRail(motion, target, delta)
+}

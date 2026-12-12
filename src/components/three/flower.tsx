@@ -217,10 +217,22 @@ export function Flower({
     point.project(camera)
     const x = ((point.x + 1) / 2) * size.width
     const y = ((1 - point.y) / 2) * size.height
+    const margin = 58 * scale
+    if (
+      point.z >= 1 ||
+      (active && distance > 8.4) ||
+      x < size.width * (size.height <= 500 ? 0.61 : 0.5) + margin ||
+      x > size.width - margin ||
+      y > size.height - 68 - 40 * scale
+    ) {
+      label.holder.style.display = 'none'
+      placed.current = ''
+      return
+    }
     const place = `translate3d(${x}px,${y}px,0) scale(${scale})`
     if (place === placed.current) return
     placed.current = place
-    label.holder.style.display = point.z < 1 ? 'block' : 'none'
+    label.holder.style.display = 'block'
     label.holder.style.zIndex = `${layer}`
     label.holder.style.transform = place
   })
