@@ -79,6 +79,30 @@
   padding: 0;
   color: #ffb782;
 }
+@media (prefers-reduced-motion: no-preference) {
+  .brand-flame {
+    transform-origin: 21px 28px;
+    animation: lotus-flicker 2.6s ease-in-out infinite;
+  }
+  .site-header.is-open .brand-flame {
+    animation-play-state: paused;
+  }
+}
+@keyframes lotus-flicker {
+  0%,
+  100% {
+    transform: rotate(-3deg) scaleY(0.94);
+  }
+  28% {
+    transform: rotate(3deg) scaleY(1.04);
+  }
+  52% {
+    transform: rotate(-1deg) scaleY(0.87);
+  }
+  78% {
+    transform: rotate(4deg) scaleY(1);
+  }
+}
 .brand span {
   font:
     800 23px Manrope,
