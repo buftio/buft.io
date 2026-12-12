@@ -133,6 +133,7 @@ html.is-spinning .world {
   width: 15px;
 }
 .monogram-mark {
+  justify-content: center;
   font-family: 'Manrope', sans-serif;
   font-weight: 800;
   font-size: 15px;
@@ -140,9 +141,7 @@ html.is-spinning .world {
   white-space: nowrap;
   color: var(--project-color);
 }
-.project-nav a:hover .project-mark,
-.project-nav a:focus-visible .project-mark,
-.project-nav a.current .project-mark {
+.project-tabs > :is(:hover, :focus-visible, .current) .project-mark {
   filter: none;
   opacity: 1;
 }

@@ -320,7 +320,7 @@ export function Home({ initial = null }: { initial?: number | null }) {
           <Mouse size={18} strokeWidth={1.4} />
           <span>Scroll or drag</span>
         </div>
-        <nav className="project-nav" aria-label="Projects">
+        <nav className="project-nav project-tabs" aria-label="Projects">
           <Link
             href="/"
             prefetch={false}

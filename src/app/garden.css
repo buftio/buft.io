@@ -226,7 +226,7 @@
 .eyebrow,
 .scroll-note,
 .project-window-bar,
-.project-nav .nav-title {
+.project-tabs .nav-title {
   font:
     400 12px 'DM Mono',
     monospace;
@@ -331,52 +331,53 @@
   flex: 1;
   max-width: 580px;
 }
-.project-nav a {
+.project-tabs > * {
   display: grid;
   place-items: center;
   position: relative;
   flex: 1;
-  height: 46px;
+  block-size: 46px;
   --focus-offset: -2px;
-  min-width: 0;
+  min-inline-size: 0;
 }
-.project-nav a i {
+.project-tabs i {
   position: absolute;
-  bottom: 0;
-  height: 1px;
+  inset-block-end: 0;
+  block-size: 1px;
   inset-inline: 4px;
   background: #ffebd529;
 }
-.project-nav a.current i {
+.project-tabs > .current i {
   background: #ffae70;
   box-shadow: 0 0 9px #ff843f;
 }
 .home-mark {
   color: #ffb989;
 }
-.project-nav a:hover .project-mark {
-  transform: translateY(-2px);
+.project-tabs > :hover .project-mark {
+  transform: translate(var(--hover-x, 0), var(--hover-y, -2px));
 }
-.project-nav .nav-title {
+.project-tabs .nav-title {
   position: absolute;
-  bottom: 100%;
+  inset-block-end: 100%;
   font-size: 11px;
   letter-spacing: 0.035em;
   color: #ffd0a9;
   opacity: 0;
+  pointer-events: none;
   white-space: nowrap;
 }
-.project-nav a:focus-visible .nav-title,
-.project-nav:not(:has(:focus-visible)) a.current .nav-title {
+.project-tabs > :focus-visible .nav-title,
+.project-tabs:not(:has(:focus-visible)) > .current .nav-title {
   opacity: 1;
   transition: opacity 0.16s;
 }
 @media (hover: hover) {
-  .project-nav:has(a:hover) a:not(:hover) .nav-title {
+  .project-tabs:has(> :hover) > :not(:hover) .nav-title {
     opacity: 0;
     transition: none;
   }
-  .project-nav a:hover .nav-title {
+  .project-tabs > :hover .nav-title {
     opacity: 1;
     transition: opacity 0.16s;
   }

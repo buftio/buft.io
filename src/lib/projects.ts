@@ -13,16 +13,6 @@ export type Project = {
   logo?: string
   mark?: string
   url?: string
-  scene:
-    | 'conversation'
-    | 'research'
-    | 'search'
-    | 'textile'
-    | 'microscope'
-    | 'game'
-    | 'bank'
-    | 'molecule'
-    | 'metrics'
 }
 
 export const projects: Project[] = [
@@ -45,7 +35,6 @@ export const projects: Project[] = [
     color: '#c5edb6',
     logo: '/logos/glite.svg',
     url: 'https://glite.ai',
-    scene: 'conversation',
   },
   {
     id: 'quantori',
@@ -66,7 +55,6 @@ export const projects: Project[] = [
     color: '#98bbf2',
     logo: '/logos/quantori.webp',
     url: 'https://quantori.com',
-    scene: 'research',
   },
   {
     id: 'yandex',
@@ -86,7 +74,6 @@ export const projects: Project[] = [
     ],
     color: '#ffd45b',
     url: 'https://yandex.com',
-    scene: 'search',
   },
   {
     id: 'akts',
@@ -106,7 +93,6 @@ export const projects: Project[] = [
       'Moved factory cost calculations out of manual Excel sheets into software.',
     ],
     color: '#e8a7ca',
-    scene: 'textile',
   },
   {
     id: 'marketdata',
@@ -125,7 +111,6 @@ export const projects: Project[] = [
       'Introduced shared monitoring, logging, and development workflows.',
     ],
     color: '#a7d9c2',
-    scene: 'metrics',
   },
   {
     id: 'epam',
@@ -145,7 +130,6 @@ export const projects: Project[] = [
     ],
     color: '#70d2d3',
     url: 'https://www.epam.com',
-    scene: 'microscope',
   },
   {
     id: 'sperasoft',
@@ -168,7 +152,6 @@ export const projects: Project[] = [
     logo: '/logos/sperasoft.png',
     mark: '/logos/sperasoft-mark.webp',
     url: 'https://sperasoft.com',
-    scene: 'game',
   },
   {
     id: 'kontur',
@@ -189,7 +172,6 @@ export const projects: Project[] = [
     color: '#8eafff',
     logo: '/logos/kontur.svg',
     url: 'https://kontur.ru',
-    scene: 'bank',
   },
   {
     id: 'lumiprobe',
@@ -211,7 +193,6 @@ export const projects: Project[] = [
     logo: '/logos/lumiprobe.svg',
     mark: '/logos/lumiprobe-mark.svg',
     url: 'https://github.com/buftio/buftinom',
-    scene: 'molecule',
   },
 ]
 
