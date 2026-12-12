@@ -95,7 +95,9 @@ function CameraRail({
   return null
 }
 
-export function Scene(props: SceneProps) {
+export function Scene(
+  props: SceneProps & { stoneLink: RefObject<HTMLAnchorElement | null> },
+) {
   const [visible, setVisible] = useState(
     () => typeof document === 'undefined' || !document.hidden,
   )
@@ -165,7 +167,7 @@ export function Scene(props: SceneProps) {
           <group scale={1.55} position={[0, -0.32, 0]}>
             <Samurai reduced={still} onDraw={markCharacterDraw} />
           </group>
-          <Rock />
+          <Rock link={props.stoneLink} reduced={still} />
         </group>
         <Embers reduced={still} />
         <Lotuses {...props} reduced={still} />
