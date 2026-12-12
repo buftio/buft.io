@@ -1,6 +1,10 @@
 'use client'
 
-import dynamic from 'next/dynamic'
+import '@/app/epam.css'
+import '@/app/epam-scan.css'
+
+import { preload } from 'react-dom'
+import World from './world'
 import {
   useCallback,
   useEffect,
@@ -14,6 +18,7 @@ import { FullscreenButton, PlayCover, useFullscreen } from '../fullscreen'
 import { SceneBoundary } from '../scene-boundary'
 import {
   loadSlide,
+  SLIDE_URL,
   mb,
   scaleBar,
   type SlideMeta,
@@ -34,9 +39,6 @@ const subscribeCoarse = (onChange: () => void) => {
 }
 const isCoarse = () => window.matchMedia('(pointer: coarse)').matches
 
-const world = () => import('./world')
-const World = dynamic(world, { ssr: false })
-
 export default function EpamStory({
   reduced,
   onReady,
@@ -44,6 +46,7 @@ export default function EpamStory({
   reduced: boolean
   onReady: () => void
 }) {
+  preload(SLIDE_URL + '/slide.json', { as: 'fetch', crossOrigin: 'anonymous' })
   const [meta, setMeta] = useState<SlideMeta | null>(null)
   const touch = useSyncExternalStore(subscribeCoarse, isCoarse, () => false)
   const [failed, setFailed] = useState(false)
@@ -63,7 +66,6 @@ export default function EpamStory({
   const loaded = useRef<HTMLSpanElement>(null)
 
   useEffect(() => {
-    world()
     loadSlide()
       .then(setMeta)
       .catch(() => {

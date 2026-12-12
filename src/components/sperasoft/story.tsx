@@ -1,6 +1,8 @@
 'use client'
 
-import dynamic from 'next/dynamic'
+import '@/app/sperasoft.css'
+
+import GameScene from './scene'
 import {
   useEffect,
   useRef,
@@ -24,8 +26,6 @@ import {
 import { fans } from './fan-layout'
 import { Valley } from './valley'
 import { LooseBalls } from './loose-balls'
-
-const GameScene = dynamic(() => import('./scene'), { ssr: false })
 
 export default function SperasoftStory({
   reduced,

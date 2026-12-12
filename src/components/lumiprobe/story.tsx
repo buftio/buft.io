@@ -1,6 +1,11 @@
 'use client'
 
-import dynamic from 'next/dynamic'
+import '@/app/lumiprobe.css'
+import '@/app/lumiprobe-furniture.css'
+import '@/app/lumiprobe-glossary.css'
+import '@/app/lumiprobe-responsive.css'
+
+import Bench from './bench'
 import {
   useEffect,
   useCallback,
@@ -30,7 +35,6 @@ import { useBoardMotion } from './board-motion'
 import { ChemistryTerm } from './chemistry-term'
 import { FullscreenButton, PlayCover, useFullscreen } from '../fullscreen'
 
-const Bench = dynamic(() => import('./bench'), { ssr: false })
 const STEP = 0.35
 
 function useSize(ref: RefObject<HTMLElement | null>) {

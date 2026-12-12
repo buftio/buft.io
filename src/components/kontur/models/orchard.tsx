@@ -77,7 +77,7 @@ export function Orchard({ reduced }: { reduced: boolean }) {
   return (
     <>
       <Instanced shape="sphere" items={orchard} />
-      <Instanced shape="slab" items={grass} />
+      <Instanced shape="slab" items={grass} castShadow={false} />
       <Instanced shape="cylinder" items={trunks} />
       {!reduced && (
         <instancedMesh

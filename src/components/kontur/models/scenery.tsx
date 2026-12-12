@@ -348,14 +348,15 @@ export function Scenery({ reduced }: { reduced: boolean }) {
       <Instanced shape="sphere" items={bushes} />
       <Instanced
         shape="cylinder"
+        castShadow={false}
         items={petals.map(({ position: [x, y, z] }) => ({
           position: [x, y / 2, z],
           scale: [0.022, y, 0.022],
           color: '#7c9c70',
         }))}
       />
-      <Instanced shape="sphere" items={petals} />
-      <Instanced items={stones} />
+      <Instanced shape="sphere" items={petals} castShadow={false} />
+      <Instanced items={stones} castShadow={false} />
       <SceneryLife
         reduced={reduced}
         chimneys={[

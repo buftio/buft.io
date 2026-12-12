@@ -1,6 +1,10 @@
 'use client'
 
-import dynamic from 'next/dynamic'
+import '@/app/marketdata-designer.css'
+import '@/app/marketdata-button.css'
+import '@/app/marketdata.css'
+
+import WorkshopScene from './scene'
 import { useMemo, useRef, useState } from 'react'
 import { ArrowDown, SkipForward } from 'lucide-react'
 import { SceneBoundary } from '../scene-boundary'
@@ -10,7 +14,6 @@ import { stops, stopAt, useWorkshop } from './workshop'
 import { partyLayout } from './party-layout'
 import Collection from './collection'
 
-const WorkshopScene = dynamic(() => import('./scene'), { ssr: false })
 const phone = '(max-width: 700px), (max-height: 500px)'
 
 export default function CarpetFactoryStory({

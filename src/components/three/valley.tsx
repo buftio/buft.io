@@ -68,6 +68,19 @@ const landscape = `
     gl_FragColor = vec4(color,1.);
   }`
 
+class PaintingLoader extends THREE.TextureLoader {
+  override load(
+    ...[url, done, progress, fail]: Parameters<THREE.TextureLoader['load']>
+  ) {
+    return super.load(url, done, progress, () =>
+      super.load('/valley.webp', done, progress, fail),
+    )
+  }
+}
+
+if (typeof window !== 'undefined')
+  useLoader.preload(PaintingLoader, '/valley.avif')
+
 export function Valley({
   reduced,
   night,
@@ -75,7 +88,7 @@ export function Valley({
   reduced: boolean
   night: boolean
 }) {
-  const painting = useLoader(THREE.TextureLoader, '/valley.webp')
+  const painting = useLoader(PaintingLoader, '/valley.avif')
   const shader = useRef<THREE.ShaderMaterial>(null)
   const initial = useMemo(
     () => ({
@@ -90,21 +103,34 @@ export function Valley({
     }),
     [painting],
   )
-  useFrame(({ size, pointer, camera, clock }, dt) => {
+  useFrame(({ size, pointer, camera, invalidate }, delta) => {
+    const dt = Math.min(delta, 0.05)
     const uniforms = shader.current!.uniforms
     camera.updateMatrixWorld()
     uniforms.unproject.value
       .extractRotation(camera.matrixWorld)
       .multiply(camera.projectionMatrixInverse)
-    uniforms.moon.value = reduced
-      ? Number(night)
-      : THREE.MathUtils.damp(uniforms.moon.value, Number(night), 3.6, dt)
+    const moon = Number(night)
+    if (reduced || Math.abs(uniforms.moon.value - moon) < 0.001) {
+      uniforms.moon.value = moon
+    } else {
+      uniforms.moon.value = THREE.MathUtils.damp(
+        uniforms.moon.value,
+        moon,
+        3.6,
+        dt,
+      )
+      invalidate()
+    }
     uniforms.aspect.value = size.width / size.height
     uniforms.phone.value = Number(
       (size.width < 700 || size.width / size.height <= 0.94) &&
         size.height > 500,
     )
-    if (!reduced) uniforms.time.value = clock.elapsedTime
+    if (!reduced) {
+      uniforms.time.value += dt
+      if (uniforms.time.value - uniforms.drop.value.z < 2) invalidate()
+    }
     const v = uniforms.offset.value
     v.x = THREE.MathUtils.damp(
       v.x,
@@ -143,7 +169,7 @@ export function Valley({
   )
 }
 
-export function Reflection({
+export function ReflectionMaterial({
   reduced,
   stone = false,
 }: {
@@ -151,36 +177,37 @@ export function Reflection({
   stone?: boolean
 }) {
   const ref = useRef<THREE.ShaderMaterial>(null)
-  useFrame(({ clock }) => {
+  const uniforms = useMemo(
+    () => ({ time: { value: 0 }, stone: { value: stone } }),
+    [stone],
+  )
+  useFrame((_, dt) => {
     if (!reduced && ref.current)
-      ref.current.uniforms.time.value = clock.elapsedTime
+      ref.current.uniforms.time.value += Math.min(dt, 0.05)
   })
   return (
-    <mesh
-      rotation-x={-Math.PI / 2}
-      position-y={stone ? waterLevel : 0}
-      scale={stone ? 7 : 4.8}
-      renderOrder={-2}
-    >
-      <planeGeometry />
-      <shaderMaterial
-        ref={ref}
-        transparent
-        polygonOffset
-        polygonOffsetFactor={-1}
-        polygonOffsetUnits={-1}
-        depthWrite={false}
-        uniforms={{ time: { value: 0 }, stone: { value: stone } }}
-        vertexShader={`
+    <shaderMaterial
+      ref={ref}
+      transparent
+      polygonOffset
+      polygonOffsetFactor={-1}
+      polygonOffsetUnits={-1}
+      depthWrite={false}
+      uniforms={uniforms}
+      vertexShader={`
         varying vec2 coord;
         varying vec2 surface;
         void main(){
           coord = uv-.5;
-          vec4 world = modelMatrix*vec4(position,1.);
+          vec4 world = vec4(position,1.);
+          #ifdef USE_INSTANCING
+            world = instanceMatrix*world;
+          #endif
+          world = modelMatrix*world;
           surface = world.xz;
           gl_Position = projectionMatrix*viewMatrix*world;
         }`}
-        fragmentShader={`
+      fragmentShader={`
         ${waterMotion}
         varying vec2 coord;
         varying vec2 surface;
@@ -188,20 +215,30 @@ export function Reflection({
         uniform bool stone;
         void main(){
           float r=length(coord);
+          if (r > .491) discard;
           float wave = waveAt(surface,time);
           float d = r+.007*wave;
           vec2 direction = normalize(cameraPosition.xz - surface);
-          float facing = abs(dot(direction,vec2(coord.x,-coord.y)))/max(r,.001);
+          vec2 radial = vec2(coord.x,-coord.y);
+          float along = dot(direction,radial);
+          float facing = abs(along)/max(r,.001);
           float light = 1.-smoothstep(.08,.48,d);
           float phase = (d-time*.018)*78.;
           float ripple = (stone ? .36 : .62) * pow(.5+.5*sin(phase),15.) * smoothstep(.12,.28,d);
           ripple *= smoothstep(.1,.77,facing) * (.72 + .21*wave);
           float glow = stone ? 0. : .78*(1.-smoothstep(.01,.22,r));
           vec3 tint = mix(vec3(.062,.018,.044),vec3(1.,.32,.064),glow);
-          gl_FragColor=vec4(mix(tint,vec3(1.,.67,.34),ripple),light*(.94+ripple*.3));
+          float alpha = light*(.94+ripple*.3);
+          if (!stone && along>0.) {
+            float crosswise = dot(direction,vec2(radial.y,-radial.x));
+            float trail = 1.-smoothstep(.012,.135,abs(crosswise+.021*wave));
+            trail *= (1.-smoothstep(.19,.47,r))*(.67+.28*sin(phase+wave));
+            tint += vec3(1.45,.51,.063)*trail;
+            alpha = max(alpha,trail);
+          }
+          gl_FragColor=vec4(mix(tint,vec3(1.,.67,.34),ripple),alpha);
         }`}
-      />
-    </mesh>
+    />
   )
 }
 
@@ -213,40 +250,41 @@ function leafShape() {
   return shape
 }
 
+const leafVertex = `
+  uniform float time;
+  void main(){
+    float i = float(gl_InstanceID);
+    float a = i*2.39996;
+    float r = 3.+mod(i*7.79,6.);
+    float y = mod(i*4.51 + time*(.28+mod(i,5.)*.038),9.);
+    vec3 center = vec3(sin(a)*r+sin(a+y*1.5)*.65,7.5-y,cos(a)*r+sin(y+a));
+    vec3 angles = a+vec3(time*.83,sin(y*2.),time*.52);
+    vec3 c = cos(angles), s = sin(angles);
+    vec3 p = position*(.038+.018*mod(i,4.))*min(1.,(9.-y)*3.);
+    p.xy = mat2(c.z,s.z,-s.z,c.z)*p.xy;
+    p.xz = mat2(c.y,-s.y,s.y,c.y)*p.xz;
+    p.yz = mat2(c.x,s.x,-s.x,c.x)*p.yz;
+    gl_Position = projectionMatrix*modelViewMatrix*vec4(center+p,1.);
+  }
+`
+
 export function Leaves({ reduced }: { reduced: boolean }) {
-  const mesh = useRef<THREE.InstancedMesh>(null)
-  const clock = useRef(0)
-  const leaf = useMemo(() => new THREE.Object3D(), [])
+  const shader = useRef<THREE.ShaderMaterial>(null)
+  const uniforms = useMemo(() => ({ time: { value: 0 } }), [])
   const shape = useMemo(() => leafShape(), [])
   useFrame((_, dt) => {
-    const batch = mesh.current
-    if (!batch) return
-    if (!reduced) clock.current += Math.min(0.05, dt)
-    const t = clock.current
-    for (let i = 0; i < batch.count; i++) {
-      const a = i * 2.39996
-      const r = 3 + ((i * 7.79) % 6)
-      const y = (i * 4.51 + t * (0.28 + (i % 5) * 0.038)) % 9
-      const x = Math.sin(a) * r + Math.sin(a + y * 1.5) * 0.65
-      leaf.position.set(x, 7.5 - y, Math.cos(a) * r + Math.sin(y + a))
-      leaf.rotation.set(a + t * 0.83, a + Math.sin(y * 2), a + t * 0.52)
-      leaf.scale.setScalar((0.038 + 0.018 * (i % 4)) * Math.min(1, (9 - y) * 3))
-      leaf.updateMatrix()
-      batch.setMatrixAt(i, leaf.matrix)
-    }
-    batch.instanceMatrix.needsUpdate = true
+    if (shader.current && !reduced)
+      shader.current.uniforms.time.value += Math.min(0.05, dt)
   })
   return (
-    <instancedMesh
-      ref={mesh}
-      frustumCulled={false}
-      args={[undefined, undefined, 58]}
-    >
-      <shapeGeometry args={[shape]} />
-      <meshBasicMaterial
-        color="#ed9942"
+    <instancedMesh frustumCulled={false} args={[undefined, undefined, 58]}>
+      <shapeGeometry args={[shape, 5]} />
+      <shaderMaterial
+        ref={shader}
         side={THREE.DoubleSide}
-        toneMapped={false}
+        uniforms={uniforms}
+        vertexShader={leafVertex}
+        fragmentShader="void main(){gl_FragColor=vec4(.929,.6,.259,1.);}"
       />
     </instancedMesh>
   )

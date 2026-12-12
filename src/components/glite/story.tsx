@@ -1,12 +1,14 @@
 'use client'
 
+import '@/app/glite-objects.css'
+import '@/app/glite.css'
+
 import { useRef, useState } from 'react'
-import dynamic from 'next/dynamic'
+import Cafe, { clearCafe } from './cafe'
 import { ArrowUpRight, RotateCcw, LampDesk } from 'lucide-react'
 import { SceneBoundary } from '../scene-boundary'
 import { Horizon } from './horizon'
 import { Dictionary, QuizPhone } from './exercises'
-const Cafe = dynamic(() => import('./cafe'), { ssr: false })
 
 export default function GliteStory({
   reduced,
@@ -107,13 +109,7 @@ export default function GliteStory({
           }
         >
           <Horizon />
-          <SceneBoundary
-            compact
-            onFailure={onReady}
-            onRetry={() =>
-              import('./cafe').then(({ clearCafe }) => clearCafe())
-            }
-          >
+          <SceneBoundary compact onFailure={onReady} onRetry={clearCafe}>
             <Cafe
               corrected={corrected}
               evening={evening}

@@ -2,8 +2,15 @@
 
 import { AmbientFrames } from '../three/ambient-frames'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { useEffect, useRef } from 'react'
-import { Group, MathUtils, Mesh, MeshBasicMaterial, Vector3 } from 'three'
+import { useEffect, useLayoutEffect, useRef } from 'react'
+import {
+  type Object3D,
+  Group,
+  MathUtils,
+  Mesh,
+  MeshBasicMaterial,
+  Vector3,
+} from 'three'
 import { Clay } from '../marketdata/models/clay'
 import { City } from './city'
 import { Shopper, shopperParts } from '../marketdata/models/people'
@@ -192,6 +199,14 @@ function Office({
 }: Props) {
   const { camera, size } = useThree()
   const person = useRef<Group>(null)
+  const parts = useRef<{ arm?: Object3D; head?: Object3D; held?: Object3D }>({})
+  useLayoutEffect(() => {
+    parts.current = {
+      arm: person.current?.getObjectByName(shopperParts.armR),
+      head: person.current?.getObjectByName(shopperParts.head),
+      held: person.current?.getObjectByName(shopperParts.handR),
+    }
+  }, [candidate])
   const paper = useRef<Group>(null)
   const glow = useRef<Mesh>(null)
   const scanner = useRef<Group>(null)
@@ -226,7 +241,7 @@ function Office({
     if (person.current) {
       person.current.visible = present
       const leaving = stage === 'rejected' ? -5.5 : stage === 'hired' ? 3.1 : 0
-      const arm = person.current.getObjectByName(shopperParts.armR)
+      const { arm } = parts.current
       if (a < handoff) {
         const moved = ease(0, walk, a)
         person.current.position.x = -6.2 * (1 - moved)
@@ -242,7 +257,7 @@ function Office({
           ? leaving
           : MathUtils.damp(person.current.position.x, leaving, 2.5, delta)
       }
-      const head = person.current.getObjectByName(shopperParts.head)
+      const { head } = parts.current
       if (head)
         head.rotation.z = paused
           ? 0
@@ -256,7 +271,7 @@ function Office({
     }
     if (paper.current) {
       paper.current.visible = present && a >= walk
-      const held = person.current?.getObjectByName(shopperParts.handR)
+      const { held } = parts.current
       if (a < reach && held) {
         held.getWorldPosition(hand)
         paper.current.position.copy(hand)

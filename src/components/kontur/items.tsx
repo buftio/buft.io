@@ -125,7 +125,11 @@ export function Items({
       const mesh = meshes.current[kind]
       if (!mesh) continue
       mesh.count = counts.current[kind]!
-      mesh.instanceMatrix.needsUpdate = true
+      if (mesh.count) {
+        mesh.instanceMatrix.clearUpdateRanges()
+        mesh.instanceMatrix.addUpdateRange(0, mesh.count * 16)
+        mesh.instanceMatrix.needsUpdate = true
+      }
     }
   })
   return (

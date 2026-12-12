@@ -6,6 +6,7 @@ import * as THREE from 'three'
 
 export function Embers({ reduced = false }: { reduced?: boolean }) {
   const ref = useRef<THREE.ShaderMaterial>(null)
+  const uniforms = useMemo(() => ({ uTime: { value: 0 } }), [])
   const positions = useMemo(() => {
     const values = new Float32Array(420 * 3)
     for (let i = 0; i < 420; i++) {
@@ -30,7 +31,7 @@ export function Embers({ reduced = false }: { reduced?: boolean }) {
         transparent
         depthWrite={false}
         blending={THREE.AdditiveBlending}
-        uniforms={{ uTime: { value: 0 } }}
+        uniforms={uniforms}
         vertexShader={`uniform float uTime; varying float vLife; void main(){
         vec3 p=position; p.y=mod(p.y+uTime*0.35,10.0)-2.0;
         p.x+=sin(p.y*0.7+position.z)*0.45;
@@ -66,5 +67,65 @@ export function FireLights() {
         decay={2}
       />
     </>
+  )
+}
+
+const flameVertex = `
+  varying vec2 p;
+  varying float seed;
+  void main(){
+    seed = float(gl_InstanceID) * 7.23;
+    p = position.xy * 3.8 + vec2(0., .6);
+    vec4 center = modelViewMatrix * instanceMatrix[3];
+    center.xy += p * instanceMatrix[0].x;
+    gl_Position = projectionMatrix * center;
+  }
+`
+
+const flameFragment = `
+  varying vec2 p;
+  varying float seed;
+  uniform float time;
+  void main(){
+    float t = time * 2.8 + seed;
+    float warmth = .98 + .045*sin(t) + .026*sin(t*2.1);
+    vec2 q = p-vec2(0.,.46);
+    float glow = max(0., 1. - length(q)/1.74);
+    if (glow <= 0.) discard;
+    vec3 light = vec3(1.,.35,.046)*glow*glow*warmth;
+    if (abs(p.x) > .55 || p.y < .06 || p.y > 1.45) {
+      gl_FragColor = vec4(light,1.);
+      return;
+    }
+    float h = clamp((p.y-.12)/(1.23*warmth),0.,1.);
+    float sway = sin(5.*h-t) + .5*sin(10.*h-t*1.73);
+    float x = p.x - .11*h*sway;
+    float width = .32*(1.-h)*(.95+.13*sin(8.*h-t*2.));
+    float fire = (1.-smoothstep(width*.6, width+.046,abs(x))) *
+      smoothstep(.06,.42,p.y)*(1.-smoothstep(.87,1.,h));
+    float core = 1.-smoothstep(.015,.24,length(vec2(x,(p.y-.49)*.72)));
+    vec3 tint = mix(vec3(1.,.58,.12),vec3(1.,.20,.016),h);
+    light += tint*fire + vec3(1.,.87,.48)*core;
+    gl_FragColor = vec4(light,1.);
+  }
+`
+
+export function FlameMaterial({ reduced }: { reduced: boolean }) {
+  const ref = useRef<THREE.ShaderMaterial>(null)
+  const uniforms = useMemo(() => ({ time: { value: 0 } }), [])
+  useFrame((_, delta) => {
+    if (ref.current && !reduced)
+      ref.current.uniforms.time.value += Math.min(delta, 0.05)
+  })
+  return (
+    <shaderMaterial
+      ref={ref}
+      transparent
+      depthWrite={false}
+      blending={THREE.AdditiveBlending}
+      uniforms={uniforms}
+      vertexShader={flameVertex}
+      fragmentShader={flameFragment}
+    />
   )
 }

@@ -188,8 +188,7 @@ html.is-spinning .world {
     transform 0.22s;
   opacity: 1;
   transform: scale(1);
-  background: #281420b0;
-  backdrop-filter: blur(8px);
+  background: #281420dc;
 }
 .flower-label:not(.is-active) {
   pointer-events: none;

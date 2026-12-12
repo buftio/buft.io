@@ -23,6 +23,7 @@ export function DiamondTank({
   const glass = useRef<(Group | null)[]>([])
   const state = useRef({
     count: -1,
+    settled: 0,
     born: new Float64Array(capacity).fill(-10),
     dummy: new Object3D(),
   })
@@ -45,7 +46,9 @@ export function DiamondTank({
       if (s.count >= 0 && count > s.count)
         for (let i = s.count; i < count; i++)
           s.born[i] = g.time + (i - s.count) * 0.014
-      for (let i = 0; i < count; i++) {
+      const first = Math.min(s.settled, count)
+      s.settled = first
+      for (let i = first; i < count; i++) {
         const layer = Math.floor(i / 56)
         const slot = (i * 23) % 56
         const x = ((slot % 8) - 3.5) * 0.108 + Math.sin(i * 9.1) * 0.018
@@ -55,6 +58,7 @@ export function DiamondTank({
         const t = Math.max(0, g.time - s.born[i])
         const drop = Math.max(0, 2.34 - settled - 4.5 * t * t)
         const landed = t - Math.sqrt((2.34 - settled) / 4.5)
+        if (landed >= 0.23 && s.settled === i) s.settled++
         const bounce =
           landed > 0 && landed < 0.23
             ? Math.sin((landed / 0.23) * Math.PI) * 0.035
@@ -72,7 +76,11 @@ export function DiamondTank({
         mesh.setMatrixAt(i, s.dummy.matrix)
       }
       mesh.count = count
-      mesh.instanceMatrix.needsUpdate = true
+      if (first < count) {
+        mesh.instanceMatrix.clearUpdateRanges()
+        mesh.instanceMatrix.addUpdateRange(first * 16, (count - first) * 16)
+        mesh.instanceMatrix.needsUpdate = true
+      }
       s.count = count
     }
     glass.current.forEach((panel, i) => {

@@ -1,5 +1,6 @@
 'use client'
 
+import { AmbientFrames } from '../three/ambient-frames'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { Group, Quaternion, Vector3 } from 'three'
@@ -188,17 +189,10 @@ function MoleculeView({
 }
 
 function Stage(props: Props) {
-  const invalidate = useThree((state) => state.invalidate)
-  useEffect(() => {
-    if (props.reduced) return
-    const timer = window.setInterval(() => {
-      if (!document.hidden) invalidate()
-    }, 1000 / 30)
-    return () => window.clearInterval(timer)
-  }, [invalidate, props.reduced])
   const { view } = props
   return (
     <>
+      <AmbientFrames paused={props.reduced} />
       <Camera view={view} />
       <ambientLight intensity={0.52} />
       <hemisphereLight args={['#fff0d5', '#b6a6cb', 0.9]} />

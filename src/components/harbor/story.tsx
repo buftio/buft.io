@@ -1,12 +1,13 @@
 'use client'
 
-import dynamic from 'next/dynamic'
+import '@/app/harbor.css'
+
+import Port from './port'
 import { RotateCcw } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { FullscreenButton, PlayCover, useFullscreen } from '../fullscreen'
 import { SceneBoundary } from '../scene-boundary'
 
-const Port = dynamic(() => import('./port'), { ssr: false })
 const steps = [
   [
     'Audit',

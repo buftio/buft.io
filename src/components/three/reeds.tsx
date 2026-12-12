@@ -3,6 +3,7 @@ import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 
 function sedge() {
+  const indices: number[] = []
   const vertices: number[] = [],
     colors: number[] = []
   const foot = new THREE.Color('#341725')
@@ -30,6 +31,8 @@ function sedge() {
       const w = 0.009 + random() * 0.013
       const end = random() > 0.77 ? ochre : red
       const mid = foot.clone().lerp(end, 0.08 + random() * 0.12)
+      const i = vertices.length / 3
+      indices.push(i, i + 1, i + 2, i + 1, i + 3, i + 2, i + 2, i + 3, i + 4)
       vertices.push(
         u - dz * w,
         0,
@@ -40,18 +43,6 @@ function sedge() {
         midX - dz * w * 0.6,
         height * 0.61,
         midZ + dx * w * 0.6,
-        u + dz * w,
-        0,
-        v - dx * w,
-        midX + dz * w * 0.6,
-        height * 0.61,
-        midZ - dx * w * 0.6,
-        midX - dz * w * 0.6,
-        height * 0.61,
-        midZ + dx * w * 0.6,
-        midX - dz * w * 0.6,
-        height * 0.61,
-        midZ + dx * w * 0.6,
         midX + dz * w * 0.6,
         height * 0.61,
         midZ - dx * w * 0.6,
@@ -59,16 +50,20 @@ function sedge() {
         height,
         v + dz * bend,
       )
-      for (const c of [foot, foot, mid, foot, mid, mid, mid, mid, end])
-        colors.push(c.r, c.g, c.b)
+      for (const c of [foot, foot, mid, mid, end]) colors.push(c.r, c.g, c.b)
     }
   }
-  return [new Float32Array(vertices), new Float32Array(colors)]
+  return [
+    new Float32Array(vertices),
+    new Float32Array(colors),
+    new Uint16Array(indices),
+  ] as const
 }
 
 export function Reeds({ reduced }: { reduced: boolean }) {
-  const [positions, colors] = useMemo(() => sedge(), [])
+  const [positions, colors, indices] = useMemo(() => sedge(), [])
   const ref = useRef<THREE.ShaderMaterial>(null)
+  const uniforms = useMemo(() => ({ time: { value: 0 } }), [])
   useFrame((_, dt) => {
     if (!reduced && ref.current)
       ref.current.uniforms.time.value += Math.min(dt, 0.05)
@@ -76,6 +71,7 @@ export function Reeds({ reduced }: { reduced: boolean }) {
   return (
     <mesh position-y={-1.535}>
       <bufferGeometry>
+        <bufferAttribute attach="index" args={[indices, 1]} />
         <bufferAttribute attach="attributes-position" args={[positions, 3]} />
         <bufferAttribute attach="attributes-color" args={[colors, 3]} />
       </bufferGeometry>
@@ -83,7 +79,7 @@ export function Reeds({ reduced }: { reduced: boolean }) {
         vertexColors
         side={THREE.DoubleSide}
         ref={ref}
-        uniforms={{ time: { value: 0 } }}
+        uniforms={uniforms}
         vertexShader={`uniform float time; varying vec3 tint;
       void main() {
         vec3 p=position;

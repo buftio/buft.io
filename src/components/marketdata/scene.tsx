@@ -1,13 +1,8 @@
 'use client'
 
+import { AmbientFrames } from '../three/ambient-frames'
 import { Canvas, useThree } from '@react-three/fiber'
-import {
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useState,
-  type RefObject,
-} from 'react'
+import { useLayoutEffect, useMemo, useState, type RefObject } from 'react'
 import { Vector3 } from 'three'
 import { type Carpet, type RugDesign } from './design'
 import { type Run, type WorkshopClock } from './workshop-state'
@@ -42,11 +37,6 @@ function Environment(props: Props) {
   useLayoutEffect(() => {
     invalidate()
   }, [props.design, props.queue, props.guests, props.reduced, invalidate])
-  useEffect(() => {
-    if (props.reduced || busy) return
-    const id = window.setInterval(() => invalidate(), 1000 / 24)
-    return () => clearInterval(id)
-  }, [busy, props.reduced, invalidate])
   const [regions, setRegions] = useState({ route: 0, party: 0 })
   const narrow = window.matchMedia('(max-width: 650px)').matches
   const width = narrow ? 6.7 : 11
@@ -102,6 +92,7 @@ function Environment(props: Props) {
   if (!regions.route) return null
   return (
     <>
+      <AmbientFrames paused={props.reduced || busy} fps={24} />
       <ambientLight intensity={0.34} />
       <hemisphereLight args={['#edf2ff', '#ffa895', 1.3]} />
       <directionalLight

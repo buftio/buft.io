@@ -27,6 +27,6 @@ Project summaries live in `src/lib/projects.ts`. The [content notes](docs/conten
 
 `src/components/three` contains the [lake scene](docs/valley.md). The sound button starts a local Web Audio soundscape. Use the moon button to switch to moonlight. On direct visits to project pages, the garden waits until the story closes. `src/components/marketdata` contains the AKTS carpet factory. The MarketData port lives in `src/components/harbor`. `scripts/generate-glite-room.mjs` recreates `public/glite-room.glb`.
 
-The original seated character and rock are retained with Meshopt and WebP compression, without mesh simplification. Together they are 617,256 bytes, down from 7,910,796 bytes. Their source versions remain in Git history. Original scene implementation was inspired by The Year of Greta.
+The seated traveler and rock use simplified meshes and WebP textures. Together they weigh 293,776 bytes, down from 617,256 bytes. Run `node scripts/optimize-garden.mjs` with commit `a89b938` available locally to regenerate them. The original scene was inspired by The Year of Greta. See the [lake notes](docs/valley.md) for the repeatable Chrome benchmark.
 
 Use the project logos or previous/next buttons as an alternative to scrolling. The project windows use native dialogs with focus trapping and Escape to close. Motion follows the system's reduced-motion preference. The stories remain usable if WebGL is unavailable.

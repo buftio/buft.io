@@ -4,6 +4,15 @@ import { COLS, ROWS, initialDesign, colorsFor } from './marketdata/design'
 
 const rugColors = colorsFor(initialDesign)
 
+const rugPaths = rugColors.map((fill, index) => {
+  let d = ''
+  for (let i = 0; i < initialDesign.pixels.length; i++) {
+    if (initialDesign.pixels[i] === index && index !== 1)
+      d += `M${i % COLS} ${Math.floor(i / COLS)}h1v1h-1Z`
+  }
+  return { fill, d }
+})
+
 function TinyRug() {
   return (
     <svg
@@ -19,16 +28,9 @@ function TinyRug() {
         height={ROWS + 2}
         fill={rugColors[1]}
       />
-      {initialDesign.pixels.map((color, i) => (
-        <rect
-          key={i}
-          x={i % COLS}
-          y={Math.floor(i / COLS)}
-          width={1}
-          height={1}
-          fill={rugColors[color]}
-        />
-      ))}
+      {rugPaths.map(
+        ({ fill, d }) => d && <path key={fill} fill={fill} d={d} />,
+      )}
     </svg>
   )
 }

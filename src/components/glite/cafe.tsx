@@ -7,12 +7,8 @@ import { Suspense, useEffect, useMemo, useRef } from 'react'
 import { clone } from 'three/addons/utils/SkeletonUtils.js'
 import { MathUtils } from 'three'
 import { Garland } from './garland'
-import {
-  Clay,
-  DesertEnvironment,
-  DesertHat,
-  Reveal,
-} from '../three/glite-desert'
+import { Clay, type Piece } from './clay'
+import { DesertEnvironment, DesertHat, Reveal } from '../three/glite-desert'
 
 type Props = {
   corrected: boolean
@@ -23,9 +19,36 @@ type Props = {
   onSwap: () => void
 }
 
+if (typeof window !== 'undefined') useGLTF.preload('/glite-room.glb')
+
 export function clearCafe() {
   useGLTF.clear('/glite-room.glb')
 }
+
+const sand: Piece[] = [
+  ['#e2b066', [0, 0.05, 0], [0.36, 0.09, 0.34]],
+  ['#eac38b', [-0.12, 0.11, 0.08], [0.21, 0.14, 0.19]],
+  ['#eac38b', [0.16, 0.08, -0.08], [0.15, 0.1, 0.22]],
+]
+const garnish: Piece[] = [
+  ['#51856b', [0, 0.16, 0], [0.066, 0.25, 0.062]],
+  ['#51856b', [-0.075, 0.12, 0], [0.09, 0.035, 0.035]],
+  ['#51856b', [-0.14, 0.17, 0], [0.035, 0.085, 0.035]],
+  ['#51856b', [0.07, 0.21, 0], [0.08, 0.035, 0.035]],
+  ['#51856b', [0.13, 0.25, 0], [0.035, 0.075, 0.035]],
+]
+const frosting: Piece[] = [
+  ...Array.from({ length: 8 }, (_, i): Piece => {
+    const a = (i * Math.PI) / 4
+    return [
+      '#fff2d5',
+      [Math.sin(a) * 0.25, 0.3, Math.cos(a) * 0.25],
+      [0.055, 0.04, 0.055],
+    ]
+  }),
+  ['#bb4f42', [0, 0.37, 0], [0.09, 0.11, 0.075]],
+  ['#4f815c', [0, 0.47, 0], [0.085, 0.018, 0.065]],
+]
 
 function Plate({ corrected, paused }: Pick<Props, 'corrected' | 'paused'>) {
   return (
@@ -39,47 +62,9 @@ function Plate({ corrected, paused }: Pick<Props, 'corrected' | 'paused'>) {
         <meshStandardMaterial color="#4a9384" roughness={0.6} />
       </mesh>
       <Reveal show={!corrected} paused={paused}>
-        <Clay
-          position={[0, 0.05, 0]}
-          scale={[0.36, 0.09, 0.34]}
-          color="#e2b066"
-        />
-        <Clay
-          position={[-0.12, 0.11, 0.08]}
-          scale={[0.21, 0.14, 0.19]}
-          color="#eac38b"
-        />
-        <Clay
-          position={[0.16, 0.08, -0.08]}
-          scale={[0.15, 0.1, 0.22]}
-          color="#eac38b"
-        />
+        <Clay pieces={sand} shape="smooth" />
         <group position={[0.06, 0.16, -0.08]}>
-          <Clay
-            position={[0, 0.16, 0]}
-            scale={[0.066, 0.25, 0.062]}
-            color="#51856b"
-          />
-          <Clay
-            position={[-0.075, 0.12, 0]}
-            scale={[0.09, 0.035, 0.035]}
-            color="#51856b"
-          />
-          <Clay
-            position={[-0.14, 0.17, 0]}
-            scale={[0.035, 0.085, 0.035]}
-            color="#51856b"
-          />
-          <Clay
-            position={[0.07, 0.21, 0]}
-            scale={[0.08, 0.035, 0.035]}
-            color="#51856b"
-          />
-          <Clay
-            position={[0.13, 0.25, 0]}
-            scale={[0.035, 0.075, 0.035]}
-            color="#51856b"
-          />
+          <Clay pieces={garnish} />
         </group>
       </Reveal>
       <Reveal show={corrected} paused={paused}>
@@ -96,27 +81,7 @@ function Plate({ corrected, paused }: Pick<Props, 'corrected' | 'paused'>) {
           <cylinderGeometry args={[0.3, 0.29, 0.06, 48]} />
           <meshStandardMaterial color="#fff2d5" roughness={0.8} />
         </mesh>
-        {Array.from({ length: 8 }, (_, i) => {
-          const a = (i * Math.PI) / 4
-          return (
-            <Clay
-              key={i}
-              position={[Math.sin(a) * 0.25, 0.3, Math.cos(a) * 0.25]}
-              scale={[0.055, 0.04, 0.055]}
-              color="#fff2d5"
-            />
-          )
-        })}
-        <Clay
-          position={[0, 0.37, 0]}
-          scale={[0.09, 0.11, 0.075]}
-          color="#bb4f42"
-        />
-        <Clay
-          position={[0, 0.47, 0]}
-          scale={[0.085, 0.018, 0.065]}
-          color="#4f815c"
-        />
+        <Clay pieces={frosting} />
       </Reveal>
     </group>
   )
@@ -153,38 +118,25 @@ function Characters({
   const lampBase = scene.getObjectByName('LampBase')
   const bulb = scene.getObjectByName('LampBulb')
   const head = scene.getObjectByName('TutorHead')
-  const decorAmount = useRef(corrected ? 1 : 0.001)
+  const decorAmount = useRef<number | null>(null)
   useFrame((_, delta) => {
-    const speed = paused ? 1000 : 7
-    decorAmount.current = paused
-      ? corrected
-        ? 1
-        : 0.001
-      : MathUtils.damp(
-          decorAmount.current,
-          corrected ? 1 : 0.001,
-          speed,
-          Math.min(delta, 0.05),
-        )
-    for (const { object, scale } of decor) {
-      object.scale.copy(scale).multiplyScalar(decorAmount.current)
-      object.visible = decorAmount.current > 0.005
-    }
     if (bulb) bulb.visible = evening
     if (lampBase) lampBase.visible = corrected
+    const target = corrected ? 1 : 0
+    const current = decorAmount.current
+    if (current === target) return
+    const amount =
+      paused || current === null || Math.abs(current - target) < 0.001
+        ? target
+        : MathUtils.damp(current, target, 7, Math.min(delta, 0.05))
+    decorAmount.current = amount
+    for (const { object, scale } of decor) {
+      object.scale.copy(scale).multiplyScalar(Math.max(amount, 0.001))
+      object.visible = amount > 0.005
+    }
     if (lamp) {
-      lamp.position.y = MathUtils.damp(
-        lamp.position.y,
-        corrected ? 0 : -0.8,
-        speed,
-        Math.min(delta, 0.05),
-      )
-      lamp.rotation.z = MathUtils.damp(
-        lamp.rotation.z,
-        corrected ? 0 : -0.5,
-        speed,
-        Math.min(delta, 0.05),
-      )
+      lamp.position.y = -0.8 * (1 - amount)
+      lamp.rotation.z = -0.5 * (1 - amount)
     }
   })
   const { actions } = useAnimations(source.animations, scene)

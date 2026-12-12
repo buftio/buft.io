@@ -1,8 +1,16 @@
 'use client'
 
 import { useFrame, useThree } from '@react-three/fiber'
-import { useEffect, useMemo, useRef, type RefObject } from 'react'
-import { Group, Vector3 } from 'three'
+import {
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  type RefObject,
+} from 'react'
+import { Group, Vector3, type Object3D } from 'three'
+import { Bake } from '../quantori/bake'
+import { clay } from './models/clay'
 import { Mill, Warehouse, Shop } from './models'
 import { MillDetails } from './models/mill-details'
 import { Rug } from './rug'
@@ -12,6 +20,9 @@ import { type Run, type WorkshopClock } from './workshop-state'
 import { type JourneyLayout } from './journey-layout'
 import { Road, Island } from './ground'
 import { Delivery } from './delivery'
+
+const buildingMaterial = clay('#ffffff', 'building')
+buildingMaterial.vertexColors = true
 
 type Props = {
   design: RugDesign
@@ -44,6 +55,12 @@ export default function Journey({
   const invoice = queue.findLast((rug) => rug.progress >= 0.43) ?? queue[0]
   const focused = queue[0]?.id
   const factory = useRef<Group>(null)
+  const shuttle = useRef<Object3D | undefined>(undefined)
+  const roller = useRef<Object3D | undefined>(undefined)
+  useLayoutEffect(() => {
+    shuttle.current = factory.current?.getObjectByName('loom-shuttle')
+    roller.current = factory.current?.getObjectByName('loom-roller')
+  }, [])
   const weaving = useRef<Group>(null)
   const invoiceClock = useRef({ progress: 0, time: 0 })
   const v = useMemo(() => new Vector3(), [])
@@ -52,11 +69,10 @@ export default function Journey({
     const t = clock.current.time
     const p =
       clock.current.runs.find((rug) => rug.id === weaver?.id)?.progress ?? 1
-    const shuttle = factory.current?.getObjectByName('loom-shuttle')
-    const roller = factory.current?.getObjectByName('loom-roller')
-    if (shuttle)
-      shuttle.position.x = !paused && p < 0.23 ? Math.sin(t * 12) * 0.65 : 0
-    if (roller && !paused && p < 0.23) roller.rotation.x = t * 3
+    if (shuttle.current)
+      shuttle.current.position.x =
+        !paused && p < 0.23 ? Math.sin(t * 12) * 0.65 : 0
+    if (roller.current && !paused && p < 0.23) roller.current.rotation.x = t * 3
     if (weaving.current) {
       weaving.current.visible = p >= 0 && p < 0.23
       weaving.current.scale.z = 0.06 + Math.max(0, Math.min(1, p / 0.22)) * 0.94
@@ -81,7 +97,9 @@ export default function Journey({
         scale={narrow ? 0.97 : 1}
       >
         <Island radius={2.2} color="#d7d2b3" />
-        <Mill />
+        <Bake tint={buildingMaterial}>
+          <Mill />
+        </Bake>
         <MillDetails design={design} still={reduced} />
         {weaver && (
           <group ref={weaving} position={[0.2, 0.24, 1.3]}>
@@ -95,7 +113,9 @@ export default function Journey({
         scale={narrow ? 0.87 : 0.95}
       >
         <Island radius={1.9} />
-        <Warehouse />
+        <Bake tint={buildingMaterial}>
+          <Warehouse />
+        </Bake>
       </group>
       <group
         position={layout.shop}
@@ -103,7 +123,9 @@ export default function Journey({
         scale={narrow ? 0.9 : 1}
       >
         <Island radius={2} color="#dad2b7" />
-        <Shop />
+        <Bake tint={buildingMaterial}>
+          <Shop />
+        </Bake>
       </group>
       <group position={layout.owner} rotation={[0, -0.3, 0]}>
         <Island radius={1.45} color="#c9d4b7" />

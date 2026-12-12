@@ -1,5 +1,6 @@
 'use client'
 
+import { preload } from 'react-dom'
 import dynamic from 'next/dynamic'
 import {
   AudioLines,
@@ -78,6 +79,12 @@ export function ProjectDialog({
   onSwitch: (index: number) => void
 }) {
   const opened = projects[index]
+  if (opened.id === 'glite')
+    preload('/glite-room.glb', {
+      as: 'fetch',
+      crossOrigin: 'anonymous',
+      fetchPriority: 'low',
+    })
   const Story = stories[opened.id]
   const [loaded, markLoaded] = useState<number | null>(null)
   const onReady = useCallback(() => markLoaded(index), [index])
