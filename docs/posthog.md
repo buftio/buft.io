@@ -1,6 +1,6 @@
 # Portfolio traffic
 
-Use **Activity → Events** in the buft.io PostHog project to inspect individual events. In the SQL editor, run the queries below. They use the events table directly. There is no local analytics database or dashboard.
+Open the [portfolio dashboard](https://us.posthog.com/project/246583/dashboard/2495472) for page rankings, time, game progress and conversion. Use **Activity → Events** in the buft.io PostHog project to inspect individual events. In the SQL editor, run the queries below. They use the events table directly. There is no local analytics database or dashboard.
 
 ## Traffic over the last week
 
@@ -53,6 +53,12 @@ LIMIT 100
 - `shrine_clicked` has target `stone` or `cv`. The carving page has its own pageview and sends `shrine_revealed` on completion.
 - The source is a category derived from the first referrer. Direct includes withheld referrers. The device category estimates screen size from the viewport width.
 - The tracker skips Do Not Track and Global Privacy Control. The Worker rebuilds canonical paths and forwards a fixed set of fields. It omits raw referrers, URL parameters, visitor IP headers and cookies. Session replay, autocapture and person profiles are disabled. Blocked requests and missing JavaScript can undercount traffic.
+
+## Time and game progress
+
+`page_visible` records one visible interval in `visible_ms` on navigation, tab hiding or page exit. Resuming starts a fresh interval. Each interval is capped at 30 minutes, and CV time is separate from the lake. The dashboard sums intervals per page per visit before taking the median and mean. It only includes measured visits. Browser crashes can lose the final interval.
+
+`game_started` records the first play action. `game_finished` has a `won` or `lost` target. Stone Shrine uses `shrine_revealed` for a successful finish. The dashboard counts a visit once per game even after retries. Winning means a perfect Glite quiz or Yandex review, winning the Sperasoft match, saving the patient in Quantori, containing all tumors in EPAM, launching the Kontur rocket, completing all Lumiprobe challenges or revealing the shrine. The MarketData harbor and AKTS workshop are open-ended.
 
 ## Deployment
 

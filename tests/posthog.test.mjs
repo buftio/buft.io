@@ -140,3 +140,32 @@ test('uses regional Capture v1, checks the individual result and never forwards 
   assert.equal((await collect(input(), 'phc_test', 'us')).status, 502)
   assert.equal(sent[1].url, 'https://us.i.posthog.com/i/v1/analytics/events')
 })
+
+test('game outcomes and visible time accept only defined fields and durations', () => {
+  const event = (fields) => captureEvent({ ...view, ...fields })
+  const duration = { action: 'time', page: 'cv', elapsed: 7200 }
+  assert.equal(event(duration).event, 'page_visible')
+  assert.equal(event(duration).properties.visible_ms, 7200)
+  for (const elapsed of [-1, 0, null, '1', 1.1, 1_800_001])
+    assert.equal(event({ ...duration, elapsed }), undefined)
+  assert.equal(event({ page: 'cv' }), undefined)
+  assert.equal(
+    event({ action: 'start', page: 'carving' }).event,
+    'game_started',
+  )
+  assert.equal(event({ action: 'start', page: 'home' }), undefined)
+  assert.equal(
+    event({ action: 'finish', target: 'won' }).event,
+    'game_finished',
+  )
+  assert.equal(
+    event({ action: 'finish', target: 'lost' }).properties.target,
+    'lost',
+  )
+  assert.equal(event({ action: 'finish', target: 'unfinished' }), undefined)
+  assert.equal(
+    event({ action: 'finish', target: 'won', page: 'carving' }),
+    undefined,
+  )
+  assert(!('visible_ms' in event({ elapsed: 42 }).properties))
+})

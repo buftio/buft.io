@@ -1,10 +1,13 @@
 'use client'
 
+import { useGameProgress } from '../use-game-progress'
+
 import '@/app/lumiprobe.css'
 import '@/app/lumiprobe-furniture.css'
 import '@/app/lumiprobe-glossary.css'
 import '@/app/lumiprobe-responsive.css'
 
+import { challenges } from './challenges'
 import Bench from './bench'
 import {
   useEffect,
@@ -65,6 +68,11 @@ export default function LumiprobeStory({
   onReady: () => void
 }) {
   const lab = useLab()
+  useGameProgress(
+    'lumiprobe',
+    lab.phase !== 'intro',
+    lab.completed.length === challenges.length ? 'won' : null,
+  )
   const stage = useRef<HTMLDivElement>(null)
   const size = useSize(stage)
   const [full, toggleFull] = useFullscreen(stage)

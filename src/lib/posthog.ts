@@ -3,11 +3,41 @@ import { siteUrl, shrinePath } from './site.ts'
 
 const pages = new Map(projects.map((p) => [p.id, '/p/' + p.slug]))
 pages.set('home', '/')
+pages.set('cv', '/')
 pages.set('carving', shrinePath)
 
+const games = new Set([
+  'carving',
+  'glite',
+  'quantori',
+  'yandex',
+  'epam',
+  'sperasoft',
+  'kontur',
+  'lumiprobe',
+])
+
 type Payload = Record<string, unknown>
-function eventName({ action, page, target }: Payload) {
-  if (action === 'view' && target === '') return '$pageview'
+function eventName({ action, page, target, elapsed }: Payload) {
+  if (
+    action === 'time' &&
+    target === '' &&
+    typeof elapsed === 'number' &&
+    Number.isInteger(elapsed) &&
+    elapsed > 0 &&
+    elapsed <= 1_800_000
+  )
+    return 'page_visible'
+  if (typeof page === 'string' && games.has(page)) {
+    if (action === 'start' && target === '') return 'game_started'
+    if (
+      action === 'finish' &&
+      page !== 'carving' &&
+      (target === 'won' || target === 'lost')
+    )
+      return 'game_finished'
+  }
+  if (action === 'view' && page !== 'cv' && target === '') return '$pageview'
   if (action === 'cv' && page === 'home' && target === '') return 'cv_opened'
   if (action === 'revealed' && page === 'carving' && target === '')
     return 'shrine_revealed'
@@ -27,7 +57,7 @@ function eventName({ action, page, target }: Payload) {
 
 export function captureEvent(data: unknown) {
   if (!data || typeof data !== 'object') return
-  const { id, source, device, page, target } = data as Payload
+  const { id, source, device, page, target, elapsed } = data as Payload
   const event = eventName(data as Payload)
   if (
     !event ||
@@ -66,6 +96,7 @@ export function captureEvent(data: unknown) {
       source,
       page,
       ...(path.startsWith('/p/') ? { project: page } : {}),
+      ...(event === 'page_visible' ? { visible_ms: elapsed } : {}),
       ...(target ? { target } : {}),
     },
   }

@@ -1,5 +1,7 @@
 'use client'
 
+import { useGameProgress } from '../use-game-progress'
+
 import '@/app/sperasoft.css'
 
 import GameScene from './scene'
@@ -35,6 +37,16 @@ export default function SperasoftStory({
   onReady: () => void
 }) {
   const game = useGame(reduced)
+  useGameProgress(
+    'sperasoft',
+    !!game.scene.grenade ||
+      game.scene.throwProgress > 0 ||
+      game.scene.gate > 0 ||
+      game.scene.outcome !== 'setup',
+    game.scene.outcome === 'won' || game.scene.outcome === 'lost'
+      ? game.scene.outcome
+      : null,
+  )
   const world = useRef<HTMLDivElement>(null)
   const pitch = useRef<HTMLDivElement>(null)
   const { setPitchLive } = game

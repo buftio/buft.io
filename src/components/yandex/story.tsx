@@ -1,5 +1,7 @@
 'use client'
 
+import { useGameProgress } from '../use-game-progress'
+
 import '@/app/yandex.css'
 import '@/app/yandex-flow.css'
 import '@/app/yandex-responsive.css'
@@ -21,6 +23,7 @@ import {
   hires,
   initialGame,
   revealed,
+  results,
   salaryUsed,
   type Action,
 } from './game'
@@ -49,6 +52,11 @@ export default function YandexStory({
   const [said, setSaid] = useState<Evidence | null>(null)
   const [sceneFailed, setSceneFailed] = useState(false)
   const finished = game.finished
+  useGameProgress(
+    'yandex',
+    phase !== 'brief',
+    finished ? (results(game).perfect ? 'won' : 'lost') : null,
+  )
   const hour = finished ? 6 : game.order.indexOf(game.current)
   const paper = useRef<HTMLDivElement>(null)
   const desk = useRef<HTMLDivElement>(null)
