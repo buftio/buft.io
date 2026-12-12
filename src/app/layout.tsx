@@ -25,6 +25,7 @@ import './quantori-responsive.css'
 import './kontur.css'
 import './kontur-responsive.css'
 import './epam.css'
+import './epam-scan.css'
 
 const description = `${role}. Voice AI at Glite, scientific tools at Quantori and EPAM, recruiting software at Yandex, and Halo and FIFA at Sperasoft.`
 

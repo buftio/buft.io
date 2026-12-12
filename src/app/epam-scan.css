@@ -1,0 +1,117 @@
+.e-story:not([data-playing]) .e-stage:not([data-near]) {
+  .e-hud {
+    inset-block: 0;
+    place-content: center;
+    align-items: center;
+  }
+  .e-scale {
+    position: absolute;
+    right: 0;
+    bottom: 36px;
+  }
+  .e-command {
+    position: relative;
+  }
+  .e-command::before,
+  .e-command::after {
+    content: '';
+    position: absolute;
+    width: 22px;
+    height: 42px;
+    background:
+      linear-gradient(#acffef 0 0) left center / 10px 2px no-repeat,
+      radial-gradient(
+        45px circle at 51px 50%,
+        transparent 42px,
+        #acffef 43px 44px,
+        transparent 45px
+      );
+    filter: drop-shadow(0 1px 3px #251333);
+    transition: translate 0.25s ease;
+  }
+  .e-command::before {
+    right: calc(100% + 14px);
+  }
+  .e-command::after {
+    left: calc(100% + 14px);
+    scale: -1 1;
+  }
+  .e-command:has(.e-scan:is(:hover, :focus-visible))::before {
+    translate: 5px;
+  }
+  .e-command:has(.e-scan:is(:hover, :focus-visible))::after {
+    translate: -5px;
+  }
+  .e-scan {
+    position: relative;
+    gap: 12px;
+    min-height: 58px;
+    padding: 0 29px 0 23px;
+    color: #142634;
+    font-size: 17px;
+    letter-spacing: -0.025em;
+    white-space: nowrap;
+    background: linear-gradient(155deg, #cefff4, #77ffe1 48%, #50e9d3);
+    box-shadow:
+      inset 0 1px 1px #fff,
+      inset 0 -2px 3px #15685a33,
+      0 0 0 6px #20122cba,
+      0 0 0 7px #d7fff685,
+      0 9px 28px #1c0d32a6;
+    transition: scale 0.22s ease;
+    --focus-ring: white;
+    --focus-offset: 11px;
+  }
+  .e-scan::before,
+  .e-scan::after {
+    content: '';
+    position: absolute;
+    pointer-events: none;
+    border-radius: inherit;
+  }
+  .e-scan::before {
+    inset: -7px;
+    border: 1px solid #a2ffec;
+    animation: scan-pulse 3.4s ease-out infinite;
+  }
+  .e-scan::after {
+    inset: 1px;
+    background: linear-gradient(115deg, transparent 41%, #fff9, transparent 59%)
+      150% 0 / 300% 100%;
+    animation: scan-glint 4.8s ease-in-out infinite;
+  }
+  .e-scan svg {
+    width: 23px;
+    height: 23px;
+  }
+  .e-scan:is(:hover, :focus-visible) {
+    scale: 1.045;
+  }
+  .e-scan:active {
+    scale: 0.97;
+  }
+}
+
+@keyframes scan-pulse {
+  0% {
+    opacity: 0;
+  }
+  14% {
+    opacity: 0.85;
+  }
+  76%,
+  100% {
+    opacity: 0;
+    scale: 1.22 1.68;
+  }
+}
+@keyframes scan-glint {
+  0%,
+  58% {
+    background-position: 150% 0;
+  }
+  94%,
+  100% {
+    background-position: -50% 0;
+  }
+}
