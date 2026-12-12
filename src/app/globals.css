@@ -207,6 +207,8 @@ html.is-spinning .world {
   border-radius: 4px;
 }
 .flower-label .wordmark {
+  width: max-content;
+  min-width: 37px;
   font-weight: 800;
   font-size: 27px;
   color: var(--project-color);

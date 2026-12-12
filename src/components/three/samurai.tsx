@@ -1,6 +1,6 @@
 'use client'
 
-import { useFrame, useLoader } from '@react-three/fiber'
+import { useFrame, useLoader, type ThreeEvent } from '@react-three/fiber'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { useLayoutEffect, useMemo } from 'react'
@@ -53,6 +53,10 @@ export function Samurai({
   return <primitive object={scene} />
 }
 
+function blockHitsBehindRock(event: ThreeEvent<MouseEvent>) {
+  event.stopPropagation()
+}
+
 export function Rock({ link, reduced }: { link: StoneLink; reduced: boolean }) {
   const source = useLoader(loader, '/rock.glb')
   const scene = useMemo(() => {
@@ -70,6 +74,8 @@ export function Rock({ link, reduced }: { link: StoneLink; reduced: boolean }) {
   return (
     <primitive
       object={scene}
+      onPointerOver={blockHitsBehindRock}
+      onClick={blockHitsBehindRock}
       scale={2}
       position={[-1.8, -0.9, -0.3]}
       rotation={[0, (7 * Math.PI) / 4, 0]}

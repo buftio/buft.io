@@ -15,7 +15,7 @@ function createLabel(project: Project, eager: boolean) {
   holder.style.cssText =
     'position:absolute;top:0;left:0;transform-origin:0 0;display:none'
   const centre = holder.appendChild(document.createElement('div'))
-  centre.style.cssText = 'position:absolute;transform:translate3d(-50%,-50%,0)'
+  centre.style.cssText = 'position:absolute;transform:translate3d(-50%,-100%,0)'
   const button = centre.appendChild(document.createElement('button'))
   button.tabIndex = -1
   button.setAttribute('aria-hidden', 'true')
@@ -67,6 +67,7 @@ export function Flower({
   const anchor = useRef<THREE.Group>(null)
   const placed = useRef('')
   const group = useRef<THREE.Group>(null)
+  const hoverEye = useRef(new THREE.Vector3())
   const [hovered, setHovered] = useState(false)
   const invalidate = useThree((state) => state.invalidate)
   const canvas = useThree((state) => state.gl.domElement)
@@ -97,7 +98,11 @@ export function Flower({
       if (hovered) canvas.style.cursor = ''
     }
   }, [hovered, canvas])
-  useFrame(({ camera, size }, delta) => {
+  useFrame(({ camera, size, events }, delta) => {
+    if (hovered && !hoverEye.current.equals(camera.position)) {
+      hoverEye.current.copy(camera.position)
+      events.update?.()
+    }
     const target = open || hovered ? 1 : active ? 0.84 : 0.65
     const previous = bloom.current
     bloom.current =
@@ -142,7 +147,7 @@ export function Flower({
       (active && distance > 8.4) ||
       x < size.width * (size.height <= 500 ? 0.61 : 0.5) + margin ||
       x > size.width - margin ||
-      y > size.height - 68 - 40 * scale
+      y > size.height - 68
     ) {
       if (placed.current) label.holder.style.display = 'none'
       placed.current = ''
@@ -166,6 +171,7 @@ export function Flower({
         }}
         onPointerOver={(event) => {
           event.stopPropagation()
+          hoverEye.current.copy(event.camera.position)
           setHovered(true)
         }}
         onPointerOut={() => {
