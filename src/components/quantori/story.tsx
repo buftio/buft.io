@@ -1,5 +1,8 @@
 'use client'
 
+import '@/app/quantori.css'
+import '@/app/quantori-responsive.css'
+
 import dynamic from 'next/dynamic'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Heart, HeartCrack, RotateCcw, Siren, Trophy } from 'lucide-react'

@@ -1,5 +1,8 @@
 'use client'
 
+import '@/app/epam.css'
+import '@/app/epam-scan.css'
+
 import dynamic from 'next/dynamic'
 import {
   useCallback,

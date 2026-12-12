@@ -166,8 +166,10 @@
   top: 0;
   translate: 0 -50%;
   width: 100%;
-  animation: caption-in 0.34s cubic-bezier(0.16, 1, 0.3, 1) both;
   color: #fff1dc;
+}
+.story-caption:has(.project-company) {
+  animation: caption-in 0.34s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 .story-caption :is(a, button) {
   pointer-events: auto;
@@ -388,8 +390,8 @@
       0deg,
       #130e19 1%,
       #170f1cec 22%,
-      #170f1c80 42%,
-      transparent 58%,
+      #170f1c80 35%,
+      transparent 50%,
       transparent 80%,
       #170f1c9e
     );

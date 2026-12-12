@@ -1,5 +1,7 @@
 'use client'
 
+import '@/app/sperasoft.css'
+
 import dynamic from 'next/dynamic'
 import {
   useEffect,

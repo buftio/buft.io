@@ -1,5 +1,8 @@
 'use client'
 
+import '@/app/kontur.css'
+import '@/app/kontur-responsive.css'
+
 import dynamic from 'next/dynamic'
 import {
   useCallback,
@@ -205,6 +208,7 @@ export default function KonturStory({
                 onChange={onChange}
                 onSignal={onSignal}
                 onInspect={setLook}
+                inspecting={look !== null}
                 onReady={onReady}
                 reduced={reduced}
               />

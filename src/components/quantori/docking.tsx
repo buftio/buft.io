@@ -341,14 +341,14 @@ function Protein() {
       {lumps.map(([x, y, z, size, color], i) => (
         <Clay
           key={i}
-          shape="sphere"
+          shape="smoothSphere"
           color={color}
           size={size}
           position={[x, y, z]}
         />
       ))}
       <Clay
-        shape="sphere"
+        shape="smoothSphere"
         color="#283d72"
         size={[2.05, 1.85, 0.5]}
         position={[0, 0, 1.08]}

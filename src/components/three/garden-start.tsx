@@ -7,7 +7,7 @@ import type { SceneProps } from '../scene'
 import { SceneBoundary } from '../scene-boundary'
 
 const Scene = dynamic(() => import('../scene').then((module) => module.Scene), {
-  ssr: false,
+  loading: () => null,
 })
 
 export function GardenStart({
@@ -15,33 +15,36 @@ export function GardenStart({
   ...scene
 }: SceneProps & { landing: boolean }) {
   if (landing) {
-    preload('/fonts/cormorant.woff2', {
-      as: 'font',
-      type: 'font/woff2',
-      crossOrigin: 'anonymous',
-    })
+    for (const font of [
+      'cormorant',
+      'manrope-extrabold',
+      'manrope-regular',
+      'dm-mono',
+    ])
+      preload('/fonts/' + font + '.woff2', {
+        as: 'font',
+        type: 'font/woff2',
+        crossOrigin: 'anonymous',
+      })
     preload('/valley.webp', {
       as: 'image',
       crossOrigin: 'anonymous',
-      fetchPriority: 'high',
+      fetchPriority: 'low',
     })
-    preload('/sitting.glb', {
-      as: 'fetch',
-      crossOrigin: 'anonymous',
-      fetchPriority: 'high',
-    })
+    for (const model of ['/sitting.glb', '/rock.glb'])
+      preload(model, {
+        as: 'fetch',
+        crossOrigin: 'anonymous',
+        fetchPriority: 'low',
+      })
   }
 
-  const [showScene, setShowScene] = useState(false)
-  const startScene = landing || scene.selected === null
-
+  const [showScene, setShowScene] = useState(landing)
   useEffect(() => {
-    if (!startScene || showScene) return
-    let frame = requestAnimationFrame(() => {
-      frame = requestAnimationFrame(() => setShowScene(true))
-    })
+    if (showScene || scene.selected !== null) return
+    const frame = requestAnimationFrame(() => setShowScene(true))
     return () => cancelAnimationFrame(frame)
-  }, [startScene, showScene])
+  }, [scene.selected, showScene])
 
   return (
     <>

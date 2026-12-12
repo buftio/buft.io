@@ -1,5 +1,6 @@
 'use client'
 
+import { AmbientFrames } from '../three/ambient-frames'
 import { Canvas, useFrame } from '@react-three/fiber'
 import { X } from 'lucide-react'
 import { useEffect, useRef, type RefObject } from 'react'
@@ -107,11 +108,12 @@ function Turntable({
 }) {
   const group = useRef<Group>(null)
   const framed = useRef(0)
-  useFrame(({ camera }, dt) => {
+  useFrame(({ camera, invalidate }, dt) => {
     const g = group.current
     if (!g) return
     if (!reduced) g.rotation.y += dt * 0.5
     if (framed.current++ > 3) return
+    if (reduced) invalidate()
     box.setFromObject(g).getSize(size)
     const radius = Math.hypot(size.x, size.z) / 2
     const height = size.y
@@ -212,10 +214,12 @@ export default function Inspect({
         <div className="k-inspect-view">
           <Canvas
             shadows="percentage"
-            dpr={[1, 2]}
+            frameloop="demand"
+            dpr={[1, 1.5]}
             resize={{ offsetSize: true, debounce: 0 }}
             camera={{ fov: 30, position: [3, 2.6, 4] }}
           >
+            <AmbientFrames paused={reduced} />
             <hemisphereLight args={['#fff7ec', '#b9c4d8', 1.8]} />
             <directionalLight position={[4, 8, 5]} intensity={1.4} castShadow />
             <Turntable reduced={reduced} margin={'item' in look ? 1.3 : 1.05}>

@@ -1,5 +1,8 @@
 'use client'
 
+import '@/app/glite-objects.css'
+import '@/app/glite.css'
+
 import { useRef, useState } from 'react'
 import dynamic from 'next/dynamic'
 import { ArrowUpRight, RotateCcw, LampDesk } from 'lucide-react'

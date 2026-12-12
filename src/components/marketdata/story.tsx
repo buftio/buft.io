@@ -1,5 +1,9 @@
 'use client'
 
+import '@/app/marketdata-designer.css'
+import '@/app/marketdata-button.css'
+import '@/app/marketdata.css'
+
 import dynamic from 'next/dynamic'
 import { useMemo, useRef, useState } from 'react'
 import { ArrowDown, SkipForward } from 'lucide-react'

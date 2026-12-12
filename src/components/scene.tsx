@@ -10,11 +10,11 @@ import {
   type RefObject,
 } from 'react'
 import * as THREE from 'three'
-import { projects, projectAngle } from '@/lib/projects'
-import { Flower } from './three/flower'
+import { waterLevel, projectAngle } from '@/lib/projects'
+import { Lotuses } from './three/lotuses'
 import { Embers, FireLights } from './three/fire'
 import { Rock, Samurai } from './three/samurai'
-import { Valley, Reflection, Leaves } from './three/valley'
+import { Valley, ReflectionMaterial, Leaves } from './three/valley'
 import { Reeds } from './three/reeds'
 import { GardenFrames } from './three/garden-frames'
 import { advanceOrbit } from './three/rail-motion'
@@ -62,11 +62,19 @@ function CameraRail({
     moving.current =
       current.current.position !== target || parallax.current !== offset
 
-    const angle = projectAngle(current.current.position)
-    const sin = Math.sin(angle)
-    const cos = Math.cos(angle)
     const aspect = size.width / size.height
     const mobile = (size.width < 700 || aspect <= 0.94) && size.height > 500
+    const orbit = projectAngle(current.current.position)
+    const home = mobile
+      ? THREE.MathUtils.smoothstep(
+          Math.cos(orbit - projectAngle(-1)),
+          Math.cos(projectAngle(1)),
+          1,
+        )
+      : 0
+    const angle = orbit + home * 0.31
+    const sin = Math.sin(angle)
+    const cos = Math.cos(angle)
     const distance = mobile ? 14.7 : 12.4
     const shift = mobile ? 0.14 : -Math.min(3.45, aspect * 1.34)
     const clearance = mobile
@@ -87,11 +95,11 @@ function CameraRail({
   return null
 }
 
-const flowerStages = Math.ceil(projects.length / 3)
-
 export function Scene(props: SceneProps) {
-  const [visible, setVisible] = useState(() => !document.hidden)
-  const [stage, setStage] = useState(0)
+  const [visible, setVisible] = useState(
+    () => typeof document === 'undefined' || !document.hidden,
+  )
+
   const [live, setLive] = useState(false)
   const [dprLimit, lowerDpr] = useState(1.5)
   const still = props.reduced || !live
@@ -108,12 +116,6 @@ export function Scene(props: SceneProps) {
     document.addEventListener('visibilitychange', update)
     return () => document.removeEventListener('visibilitychange', update)
   }, [])
-
-  useEffect(() => {
-    if (!visible || stage >= flowerStages) return
-    const frame = requestAnimationFrame(() => setStage(stage + 1))
-    return () => cancelAnimationFrame(frame)
-  }, [stage, visible])
 
   return (
     <Canvas
@@ -144,9 +146,15 @@ export function Scene(props: SceneProps) {
       <Suspense fallback={null}>
         <Valley reduced={still} night={props.night} />
         <Reeds reduced={still} />
-        <group position={[-0.11, 0, -0.36]}>
-          <Reflection stone reduced={still} />
-        </group>
+        <mesh
+          position={[-0.11, waterLevel, -0.36]}
+          rotation-x={-Math.PI / 2}
+          scale={7}
+          renderOrder={-2}
+        >
+          <planeGeometry />
+          <ReflectionMaterial stone reduced={still} />
+        </mesh>
         <Leaves reduced={still} />
         <group
           rotation={[0, -Math.PI / 2, 0]}
@@ -158,21 +166,10 @@ export function Scene(props: SceneProps) {
           </group>
           <Rock />
         </group>
+        <Embers reduced={still} />
+        <Lotuses {...props} reduced={still} />
       </Suspense>
       <FireLights />
-      {stage > 0 && <Embers reduced={still} />}
-      {projects.slice(0, stage * 3).map((project, index) => (
-        <Flower
-          key={project.id}
-          project={project}
-          index={index}
-          active={props.active === index}
-          near={Math.abs(index - Math.max(0, props.active)) <= 1}
-          open={props.selected === index}
-          reduced={still}
-          onOpen={() => props.onOpen(index)}
-        />
-      ))}
       <CameraRail {...props} moving={moving} />
       <GardenFrames
         visible={visible}

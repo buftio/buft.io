@@ -52,10 +52,11 @@ export function clay(color: string, key = ''): THREE.MeshStandardMaterial {
 }
 
 export const geo = {
-  box: new RoundedBoxGeometry(1, 1, 1, 3, 0.06),
+  box: new RoundedBoxGeometry(1, 1, 1, 1, 0.06),
   slab: new THREE.BoxGeometry(1, 1, 1),
-  sphere: new THREE.SphereGeometry(0.5, 20, 14),
-  cylinder: new THREE.CylinderGeometry(0.5, 0.5, 1, 20),
+  sphere: new THREE.SphereGeometry(0.5, 14, 10),
+  smoothSphere: new THREE.SphereGeometry(0.5, 20, 14),
+  cylinder: new THREE.CylinderGeometry(0.5, 0.5, 1, 16),
   cone: new THREE.ConeGeometry(0.5, 1, 20),
   torus: new THREE.TorusGeometry(0.5, 0.08, 10, 28),
   smile: new THREE.TorusGeometry(0.5, 0.09, 8, 16, Math.PI),

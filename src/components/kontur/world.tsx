@@ -27,6 +27,7 @@ type Props = {
   onSignal: (signal: Signal) => void
   onInspect: (look: Look) => void
   onReady: () => void
+  inspecting: boolean
   reduced: boolean
 }
 
@@ -44,6 +45,7 @@ function Scene({
   game,
   onChange,
   onSignal,
+  inspecting,
   onInspect,
   onReady,
   reduced,
@@ -52,14 +54,19 @@ function Scene({
   const tick = useRef(0)
   const invalidate = useThree((s) => s.invalidate)
   useEffect(() => {
-    if (layout.registered) return
-    const id = window.setInterval(() => invalidate(), 1000 / 25)
+    if (layout.registered && !inspecting) {
+      invalidate()
+      return
+    }
+    const id = window.setInterval(() => {
+      if (!document.hidden) invalidate()
+    }, 1000 / 25)
     return () => clearInterval(id)
-  }, [invalidate, layout.registered])
+  }, [invalidate, layout.registered, inspecting])
   useEffect(onReady, [onReady])
   useFrame((_, dt) => {
     const state = game.current
-    if (state.registered) invalidate()
+    if (state.registered && !inspecting) invalidate()
     const before = state.version
     step(state, Math.min(dt, 0.05))
     tick.current += dt

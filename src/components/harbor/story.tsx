@@ -1,5 +1,7 @@
 'use client'
 
+import '@/app/harbor.css'
+
 import dynamic from 'next/dynamic'
 import { RotateCcw } from 'lucide-react'
 import { useRef, useState } from 'react'

@@ -1,10 +1,17 @@
 'use client'
 
-import { useFrame } from '@react-three/fiber'
-import { useGLTF } from '@react-three/drei'
+import { useFrame, useLoader } from '@react-three/fiber'
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { useLayoutEffect, useMemo } from 'react'
 import * as THREE from 'three'
 import { clone } from 'three/addons/utils/SkeletonUtils.js'
+
+const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
+if (typeof window !== 'undefined') {
+  useLoader.preload(loader, '/sitting.glb')
+  useLoader.preload(loader, '/rock.glb')
+}
 
 export function Samurai({
   reduced,
@@ -13,7 +20,7 @@ export function Samurai({
   reduced: boolean
   onDraw: () => void
 }) {
-  const source = useGLTF('/sitting.glb')
+  const source = useLoader(loader, '/sitting.glb')
   const scene = useMemo(() => {
     const result = clone(source.scene)
     result.traverse((object) => {
@@ -46,7 +53,7 @@ export function Samurai({
 }
 
 export function Rock() {
-  const source = useGLTF('/rock.glb')
+  const source = useLoader(loader, '/rock.glb')
   const scene = useMemo(() => {
     const result = source.scene.clone(true)
     result.traverse((object) => {

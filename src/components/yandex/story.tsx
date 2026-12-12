@@ -1,5 +1,9 @@
 'use client'
 
+import '@/app/yandex.css'
+import '@/app/yandex-flow.css'
+import '@/app/yandex-responsive.css'
+
 import dynamic from 'next/dynamic'
 import { useReducer, useRef, useEffect, useState } from 'react'
 import {

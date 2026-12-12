@@ -4,9 +4,11 @@ import { useEffect } from 'react'
 export function AmbientFrames({
   paused,
   keepOffscreen = false,
+  fps = 30,
 }: {
   paused: boolean
   keepOffscreen?: boolean
+  fps?: number
 }) {
   const invalidate = useThree((state) => state.invalidate)
   const canvas = useThree((state) => state.gl.domElement)
@@ -20,11 +22,11 @@ export function AmbientFrames({
     observer.observe(canvas)
     const timer = window.setInterval(() => {
       if (!document.hidden && (visible || keepOffscreen)) invalidate()
-    }, 1000 / 30)
+    }, 1000 / fps)
     return () => {
       observer.disconnect()
       window.clearInterval(timer)
     }
-  }, [paused, keepOffscreen, canvas, invalidate])
+  }, [paused, fps, keepOffscreen, canvas, invalidate])
   return null
 }

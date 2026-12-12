@@ -1,5 +1,10 @@
 'use client'
 
+import '@/app/lumiprobe.css'
+import '@/app/lumiprobe-furniture.css'
+import '@/app/lumiprobe-glossary.css'
+import '@/app/lumiprobe-responsive.css'
+
 import dynamic from 'next/dynamic'
 import {
   useEffect,
