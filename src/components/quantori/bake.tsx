@@ -68,7 +68,11 @@ const paint = (part: BufferGeometry, material: MeshStandardMaterial) => {
   const { r, g, b } = material.color
   const count = part.attributes.position.count
   const colors = new Float32Array(count * 3)
-  for (let i = 0; i < count; i++) colors.set([r, g, b], i * 3)
+  for (let i = 0; i < colors.length; i += 3) {
+    colors[i] = r
+    colors[i + 1] = g
+    colors[i + 2] = b
+  }
   part.setAttribute('color', new BufferAttribute(colors, 3))
 }
 
@@ -94,9 +98,14 @@ export function Bake({
       const anchor = anchorOf(mesh, group)
       if (hidden(mesh, group)) continue
       const local = relative(mesh, anchor)
-      const part = mesh.geometry.index
-        ? mesh.geometry.toNonIndexed()
-        : mesh.geometry.clone()
+      const part = mesh.geometry.clone()
+      if (!part.index) {
+        const count = part.attributes.position.count
+        const index =
+          count > 65535 ? new Uint32Array(count) : new Uint16Array(count)
+        for (let i = 0; i < count; i++) index[i] = i
+        part.setIndex(new BufferAttribute(index, 1))
+      }
       for (const name of Object.keys(part.attributes))
         if (!['position', 'normal', 'uv'].includes(name))
           part.deleteAttribute(name)

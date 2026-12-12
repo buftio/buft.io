@@ -1,369 +1,333 @@
 'use client'
 
-import { useMemo } from 'react'
+import { Instanced, type GroupProps, type Item } from './clay'
 import {
-  Clay,
-  Instanced,
-  palette,
-  rugColors,
-  type GroupProps,
-  type Item,
-} from './clay'
+  Beads,
+  Studio,
+  studio,
+  piece,
+  plum,
+  walnut,
+  honey,
+  ivory,
+  madder,
+  jade,
+  quarterTurn,
+} from './studio'
 
-const teeth = [0, 1, 2]
+const thread = [madder, '#328e88', honey, '#405780', '#e77854']
+const sides = [-1, 1]
+const eaves = Math.atan2(0.7, 1.2)
+
+function lamp(
+  model: ReturnType<typeof studio>,
+  x: number,
+  y: number,
+  z: number,
+) {
+  model.cylinders.push(
+    piece(plum, [x, y + 0.15, z], [0.035, 0.24, 0.035]),
+    piece(honey, [x, y - 0.113, z], [0.119, 0.047, 0.119]),
+  )
+  model.beads.push(piece(walnut, [x, y + 0.098, z], [0.214, 0.116, 0.214]))
+  model.lights.push(
+    piece('#ffb13f', [x, y, z], [0.171, 0.234, 0.171]),
+    piece('#fff4bc', [x, y + 0.005, z + 0.032], [0.134, 0.189, 0.145]),
+  )
+}
+
+function diamond(
+  model: ReturnType<typeof studio>,
+  x: number,
+  y: number,
+  z: number,
+  size: number,
+) {
+  model.slats.push(
+    piece(honey, [x, y, z], [size, size, 0.038], [0, 0, Math.PI / 4]),
+    piece(
+      madder,
+      [x, y, z + 0.022],
+      [size * 0.6, size * 0.6, 0.018],
+      [0, 0, Math.PI / 4],
+    ),
+    piece(
+      ivory,
+      [x, y, z + 0.034],
+      [size * 0.25, size * 0.25, 0.015],
+      [0, 0, Math.PI / 4],
+    ),
+  )
+}
+
+const mill = studio()
+const roof: Item[] = []
+mill.boxes.push(
+  piece(walnut, [0, 0.047, 0.075], [3.63, 0.12, 2.16]),
+  piece('#f0b775', [0, 0.122, 0.075], [3.6, 0.046, 2.14]),
+  piece(plum, [0, 0.84, -0.93], [3.6, 1.57, 0.14]),
+  piece(jade, [0, 1.442, 0.943], [3.62, 0.354, 0.151]),
+  piece(plum, [0, 1.278, 1.017], [3.67, 0.08, 0.133]),
+  piece(honey, [0, 1.617, 1.013], [3.74, 0.066, 0.111]),
+)
+for (const side of sides) {
+  mill.boxes.push(
+    piece('#e18d61', [side * 1.74, 0.805, 0], [0.127, 1.6, 2]),
+    piece(walnut, [side * 1.729, 0.712, 1.035], [0.157, 1.324, 0.148]),
+    piece(honey, [side * 1.729, 1.16, 1.035], [0.18, 0.082, 0.171]),
+    piece(jade, [side * 1.729, 0.221, 1.035], [0.193, 0.222, 0.184]),
+  )
+  lamp(mill, side * 1.49, 1.056, 1.076)
+}
+for (let n = 0; n < 4; n++) {
+  const z = n * 0.409 - 0.611
+  mill.slats.push(piece(plum, [1.811, 0.875, z], [0.034, 0.797, 0.371]))
+  for (const s of sides) {
+    mill.slats.push(
+      piece('#ffba56', [1.833, 0.875, z + s * 0.079], [0.021, 0.7, 0.13]),
+      piece('#ffe8a1', [1.846, 0.984, z + s * 0.079], [0.012, 0.417, 0.124]),
+    )
+  }
+}
+for (let i = 0; i < 3; i++) {
+  const x = -1.2 + i * 1.2
+  roof.push(piece('#a33740', [x - 0.6, 1.6, 0], [1.2, 0.7, 2.1]))
+  mill.boxes.push(
+    piece('#db5038', [x, 1.95, 0], [1.401, 0.076, 2.159], [0, 0, eaves]),
+    piece('#762535', [x + 0.586, 2.298, 0], [0.092, 0.085, 2.194]),
+    piece(walnut, [x + 0.617, 1.94, 0], [0.058, 0.603, 1.778]),
+  )
+  for (let n = 0; n <= 6; n++) {
+    mill.slats.push(
+      piece(
+        '#f78650',
+        [x - 0.024, 1.99, n * 0.345 - 1.035],
+        [1.386, 0.025, 0.031],
+        [0, 0, eaves],
+      ),
+    )
+  }
+  for (let n = 0; n < 5; n++) {
+    mill.slats.push(
+      piece(
+        '#f9c969',
+        [x + 0.656, 1.945, n * 0.343 - 0.686],
+        [0.02, 0.48, 0.296],
+      ),
+    )
+  }
+  diamond(mill, x + 0.292, 1.834, 1.064, 0.175)
+}
+for (const [y, diameter, height, color] of [
+  [2.167, 0.335, 0.8, walnut],
+  [2.381, 0.346, 0.074, ivory],
+  [2.535, 0.415, 0.09, madder],
+  [2.584, 0.274, 0.021, plum],
+] as const)
+  mill.cylinders.push(
+    piece(color, [1.45, y, -0.6], [diameter, height, diameter]),
+  )
+
+// Keep the warp at the front of the cutaway, where the roof can't hide it.
+for (const s of sides) {
+  mill.boxes.push(
+    piece(walnut, [s * 0.963, 0.688, 0.564], [0.124, 1.132, 0.135]),
+    piece(plum, [s * 0.963, 0.191, 0.641], [0.195, 0.113, 0.638]),
+  )
+  mill.beads.push(piece(honey, [s * 0.963, 1.112, 0.64], 0.097))
+}
+mill.boxes.push(
+  piece(walnut, [0, 1.108, 0.569], [2.152, 0.143, 0.173]),
+  piece(honey, [0, 1.109, 0.659], [1.748, 0.057, 0.029]),
+  piece('#482739', [0, 0.734, 0.498], [1.78, 0.727, 0.082]),
+)
+for (let i = 0; i < 21; i++) {
+  const x = (i - 10) * 0.083
+  mill.slats.push(
+    piece(
+      i % 5 === 0 ? honey : ivory,
+      [x, 0.751, 0.627],
+      [0.024, 0.747, 0.022],
+      [-0.15, 0, 0],
+    ),
+  )
+}
+for (let i = 0; i < 4; i++) {
+  mill.slats.push(
+    piece(
+      [madder, honey, ivory, jade][i],
+      [0, 0.464 + i * 0.048, 0.7],
+      [1.73, 0.048, 0.042],
+    ),
+  )
+}
+mill.boxes.push(
+  piece(jade, [1.367, 0.278, 0.666], [0.535, 0.307, 0.665]),
+  piece(honey, [1.367, 0.439, 0.666], [0.567, 0.056, 0.692]),
+)
+for (let i = 0; i < 3; i++) {
+  const x = 1.36 + (i - 1) * 0.166
+  const z = i === 1 ? 0.586 : 0.666
+  mill.cylinders.push(
+    piece(walnut, [x, 0.603, z], [0.056, 0.275, 0.056]),
+    piece(thread[i], [x, 0.586, z], [0.144, 0.207, 0.144]),
+    piece(ivory, [x, 0.698, z], [0.154, 0.027, 0.154]),
+  )
+}
+// The weaver's tea is going cold beside the spools.
+mill.cylinders.push(
+  piece(ivory, [1.365, 0.549, 0.893], [0.166, 0.164, 0.166]),
+  piece(walnut, [1.365, 0.633, 0.893], [0.131, 0.009, 0.131]),
+)
+mill.beads.push(piece(ivory, [1.459, 0.551, 0.893], [0.077, 0.097, 0.056]))
+
+const roller = [
+  piece('#b96640', [0, 0, 0], [0.192, 2.031, 0.192], [0, 0, quarterTurn]),
+  ...sides.flatMap((s) => [
+    piece(plum, [s * 1.051, 0, 0], [0.266, 0.095, 0.266], [0, 0, quarterTurn]),
+    piece(
+      honey,
+      [s * 1.106, 0.064, 0],
+      [0.071, 0.086, 0.071],
+      [0, 0, quarterTurn],
+    ),
+  ]),
+]
+const shuttle = [
+  piece(madder, [0, 0, 0], [0.515, 0.132, 0.147]),
+  piece(honey, [0, 0.035, 0.034], [0.286, 0.107, 0.118]),
+  piece(ivory, [-0.065, 0.054, 0.08], [0.057, 0.041, 0.043]),
+]
 
 export function Mill(props: GroupProps) {
-  const roof = useMemo<Item[]>(
-    () =>
-      teeth.map((i) => ({
-        position: [-1.8 + i * 1.2, 1.6, 0],
-        scale: [1.2, 0.7, 2.1],
-      })),
-    [],
-  )
-  const skylights = useMemo<Item[]>(
-    () =>
-      teeth.map((i) => ({
-        position: [-0.58 + i * 1.2, 1.9, 0],
-        scale: [0.05, 0.42, 1.5],
-      })),
-    [],
-  )
-  const posts = useMemo<Item[]>(
-    () => [
-      { position: [-1.05, 0.7, 0.2], scale: [0.12, 1.3, 0.12] },
-      { position: [1.05, 0.7, 0.2], scale: [0.12, 1.3, 0.12] },
-      { position: [-1.05, 0.06, 0.4], scale: [0.14, 0.06, 0.6] },
-      { position: [1.05, 0.06, 0.4], scale: [0.14, 0.06, 0.6] },
-    ],
-    [],
-  )
-  const warp = useMemo<Item[]>(
-    () =>
-      Array.from({ length: 15 }, (_, i) => ({
-        position: [-0.84 + i * 0.12, 0.825, 0.375],
-        rotation: [-0.353, 0, 0],
-        scale: [0.014, 1.01, 0.014],
-        color: i % 2 ? palette.cream : palette.sand,
-      })),
-    [],
-  )
-  const reels = useMemo<Item[]>(
-    () => [
-      ...Array.from({ length: 5 }, (_, i) => ({
-        position: [-1.58 + i * 0.17, 1.13, -0.62] as Item['position'],
-        scale: [0.15, 0.2, 0.15] as Item['scale'],
-        color: rugColors[i],
-      })),
-      {
-        position: [1.3, 0.2, 0.55],
-        scale: [0.16, 0.22, 0.16],
-        color: rugColors[5],
-      },
-      {
-        position: [1.5, 0.2, 0.35],
-        scale: [0.16, 0.22, 0.16],
-        color: rugColors[6],
-      },
-      {
-        position: [1.42, 0.2, 0.05],
-        rotation: [0, 0, Math.PI / 2],
-        scale: [0.16, 0.22, 0.16],
-        color: rugColors[7],
-      },
-    ],
-    [],
-  )
   return (
     <group {...props} name="mill">
-      <Clay color={palette.sand} size={[3.6, 0.1, 2]} position={[0, 0.05, 0]} />
-      <Clay
-        color={palette.cream}
-        size={[3.6, 1.6, 0.12]}
-        position={[0, 0.8, -0.94]}
-      />
-      <Clay
-        color={palette.cream}
-        size={[0.12, 1.6, 2]}
-        position={[-1.74, 0.8, 0]}
-      />
-      <Clay
-        color={palette.cream}
-        size={[0.12, 1.6, 2]}
-        position={[1.74, 0.8, 0]}
-      />
-      <Clay
-        color={palette.cream}
-        size={[3.6, 0.32, 0.12]}
-        position={[0, 1.44, 0.94]}
-      />
-      <Instanced shape="wedge" color={palette.terracotta} items={roof} />
-      <Instanced shape="slab" color={palette.glass} items={skylights} />
-      <Clay
-        shape="cylinder"
-        color={palette.terracotta}
-        size={[0.3, 0.9, 0.3]}
-        position={[1.45, 2.05, -0.6]}
-      />
-
-      <group name="loom" position={[0, 0, 0]}>
-        <Instanced color={palette.darkWood} items={posts} />
-        <Clay
-          color={palette.wood}
-          size={[2.3, 0.12, 0.12]}
-          position={[0, 1.3, 0.2]}
-        />
-        <Instanced shape="cylinder" items={warp} />
-        <group
-          userData={{ live: true }}
-          name="loom-roller"
-          position={[0, 0.35, 0.55]}
-        >
-          <Clay
-            shape="cylinder"
-            color={palette.wood}
-            size={[0.2, 2.2, 0.2]}
-            rotation={[0, 0, Math.PI / 2]}
-          />
-          <Clay
-            shape="sphere"
-            color={palette.darkWood}
-            size={0.16}
-            position={[1.16, 0, 0]}
-          />
-          <Clay
-            shape="sphere"
-            color={palette.darkWood}
-            size={0.16}
-            position={[-1.16, 0, 0]}
-          />
-        </group>
-        <group
-          userData={{ live: true }}
-          name="loom-shuttle"
-          position={[0, 0.8, 0.39]}
-        >
-          <Clay
-            shape="sphere"
-            color={palette.darkWood}
-            size={[0.42, 0.07, 0.12]}
-          />
-        </group>
-        <group name="mill-rug-anchor" position={[0, 0.36, 0.72]} />
+      <Studio model={mill} />
+      <Instanced shape="wedge" items={roof} />
+      <group name="loom-roller" position={[0, 0.364, 0.728]}>
+        <Instanced shape="cylinder" items={roller} />
       </group>
-
-      <Clay
-        color={palette.darkWood}
-        size={[0.95, 0.05, 0.3]}
-        position={[-1.24, 1.0, -0.62]}
-      />
-      <Instanced shape="cylinder" items={reels} />
-      <Clay
-        color={palette.wood}
-        size={[0.5, 0.25, 0.5]}
-        position={[1.4, 0.125, 0.3]}
-      />
+      <group name="loom-shuttle" position={[0, 0.749, 0.79]}>
+        <Beads items={shuttle} />
+      </group>
     </group>
+  )
+}
+
+const warehouse = studio()
+warehouse.boxes.push(
+  piece('#e6a86e', [0, 0.85, -0.15], [3, 1.7, 1.7]),
+  piece(plum, [0, 1.741, -0.15], [3.184, 0.154, 1.894]),
+  piece(jade, [0, 1.846, -0.15], [3.2, 0.152, 1.891]),
+  piece('#284450', [0, 0.697, 0.71], [1.334, 1.416, 0.09]),
+  piece(walnut, [0, 1.495, 0.733], [1.545, 0.182, 0.151]),
+)
+for (let i = -5; i <= 5; i++) {
+  warehouse.boxes.push(
+    piece('#31837b', [i * 0.297, 1.933, -0.15], [0.274, 0.071, 1.836]),
+  )
+}
+for (const s of sides) {
+  warehouse.boxes.push(
+    piece(jade, [s * 0.298, 0.68, 0.765], [0.548, 1.319, 0.08]),
+    piece(plum, [s * 1.066, 1.254, 0.718], [0.493, 0.547, 0.063]),
+  )
+  for (const t of sides)
+    warehouse.slats.push(
+      piece(
+        '#ffc76a',
+        [s * 1.066 + t * 0.105, 1.254, 0.762],
+        [0.169, 0.447, 0.037],
+      ),
+    )
+  warehouse.beads.push(piece(honey, [s * 0.081, 0.656, 0.823], 0.093))
+  diamond(warehouse, s * 0.309, 0.972, 0.818, 0.184)
+}
+lamp(warehouse, 0, 1.39, 0.917)
+for (let i = 0; i < 6; i++) {
+  const x = [-1.31, -1.01, -0.71, -1.16, -0.86, -1.01][i]
+  const y = [0.148, 0.148, 0.148, 0.402, 0.402, 0.655][i]
+  warehouse.cylinders.push(
+    piece(
+      thread[i % 5],
+      [x, y, 0.801],
+      [0.295, 0.238, 0.295],
+      [quarterTurn, 0, 0],
+    ),
+    piece(ivory, [x, y, 0.926], [0.196, 0.023, 0.196], [quarterTurn, 0, 0]),
+    piece(walnut, [x, y, 0.941], [0.104, 0.015, 0.104], [quarterTurn, 0, 0]),
+  )
+}
+for (const [x, y] of [
+  [0.9, 0.186],
+  [1.286, 0.186],
+  [1.085, 0.56],
+]) {
+  warehouse.boxes.push(piece('#be7147', [x, y, 0.882], 0.374))
+  warehouse.slats.push(
+    piece(honey, [x, y, 0.882], [0.087, 0.384, 0.383]),
+    piece(ivory, [x - 0.101, y + 0.062, 1.072], [0.091, 0.065, 0.016]),
   )
 }
 
 export function Warehouse(props: GroupProps) {
-  const rolls = useMemo<Item[]>(
-    () =>
-      [
-        [-1.25, 0.15],
-        [-0.95, 0.15],
-        [-0.65, 0.15],
-        [-1.1, 0.41],
-        [-0.8, 0.41],
-        [-0.95, 0.67],
-      ].map(([x, y], i) => ({
-        position: [x, y, 0.85] as Item['position'],
-        rotation: [0, 0, Math.PI / 2] as Item['rotation'],
-        scale: [0.3, 0.28, 0.3] as Item['scale'],
-        color: rugColors[i % rugColors.length],
-      })),
-    [],
-  )
-  const crates = useMemo<Item[]>(
-    () => [
-      { position: [0.9, 0.18, 0.85], scale: 0.36 },
-      { position: [1.28, 0.18, 0.85], scale: 0.36 },
-      { position: [1.09, 0.54, 0.85], scale: 0.36, rotation: [0, 0.2, 0] },
-    ],
-    [],
-  )
-  const windows = useMemo<Item[]>(
-    () => [
-      { position: [-0.9, 1.35, 0.72], scale: [0.4, 0.3, 0.04] },
-      { position: [0.9, 1.35, 0.72], scale: [0.4, 0.3, 0.04] },
-    ],
-    [],
-  )
   return (
     <group {...props} name="warehouse">
-      <Clay
-        color={palette.sand}
-        size={[3, 1.7, 1.7]}
-        position={[0, 0.85, -0.15]}
-      />
-      <Clay
-        color={palette.darkWood}
-        size={[3.2, 0.16, 1.9]}
-        position={[0, 1.78, -0.15]}
-      />
-      <Clay
-        color={palette.darkWood}
-        size={[3.2, 0.14, 1.1]}
-        position={[0, 1.93, -0.15]}
-      />
-      <Clay
-        color="#1f6b69"
-        size={[1.2, 1.32, 0.06]}
-        position={[0, 0.66, 0.71]}
-      />
-      <Clay
-        color={palette.teal}
-        size={[0.52, 1.22, 0.06]}
-        position={[-0.28, 0.61, 0.74]}
-      />
-      <Clay
-        color={palette.teal}
-        size={[0.52, 1.22, 0.06]}
-        position={[0.28, 0.61, 0.74]}
-      />
-      <Clay
-        shape="sphere"
-        color={palette.steel}
-        size={0.07}
-        position={[-0.08, 0.62, 0.79]}
-      />
-      <Clay
-        shape="sphere"
-        color={palette.steel}
-        size={0.07}
-        position={[0.08, 0.62, 0.79]}
-      />
-      <Clay
-        color={palette.cream}
-        size={[1.0, 0.22, 0.06]}
-        position={[0, 1.5, 0.73]}
-      />
-      <Instanced shape="slab" color={palette.glass} items={windows} />
-      <Instanced shape="cylinder" items={rolls} />
-      <Instanced color={palette.wood} items={crates} />
-      <group name="warehouse-stack-anchor" position={[0, 0, 0.9]} />
+      <Studio model={warehouse} />
     </group>
   )
 }
 
-const stripes = Array.from({ length: 8 }, (_, i) => i)
-
+const shop = studio()
+shop.boxes.push(
+  piece('#ffcf98', [0, 0.95, -0.15], [3, 1.9, 1.7]),
+  piece(madder, [0, 1.98, -0.15], [3.224, 0.176, 1.896]),
+  piece('#f4945b', [0, 2.072, -0.15], [2.978, 0.064, 1.678]),
+  piece(walnut, [0, -0.014, 0.025], [3.311, 0.076, 2.07]),
+  piece(plum, [0.55, 1.02, 0.72], [1.555, 1.152, 0.092]),
+  piece('#ffad52', [0.55, 1.021, 0.768], [1.376, 0.982, 0.048]),
+  piece(plum, [-0.85, 0.845, 0.719], [0.831, 1.571, 0.087]),
+  piece(jade, [-0.85, 0.805, 0.77], [0.681, 1.464, 0.069]),
+  piece(plum, [0, 2.274, 0.613], [1.86, 0.461, 0.145]),
+  piece(jade, [0, 2.274, 0.694], [1.771, 0.382, 0.049]),
+)
+for (let i = -2; i <= 2; i++)
+  diamond(shop, i * 0.322, 2.274, 0.724, i === 0 ? 0.237 : 0.141)
+diamond(shop, -0.85, 0.939, 0.818, 0.309)
+shop.beads.push(piece(honey, [-0.618, 0.627, 0.826], 0.086))
+for (let i = 0; i < 9; i++) {
+  const x = (i - 4) * 0.355
+  const color = i % 2 ? ivory : madder
+  shop.boxes.push(
+    piece(color, [x, 1.723, 0.979], [0.354, 0.091, 0.764], [0.32, 0, 0]),
+  )
+  shop.beads.push(piece(color, [x, 1.585, 1.322], [0.362, 0.246, 0.153]))
+}
+for (let i = 0; i < 5; i++) {
+  const x = 0.511 + (i - 2) * 0.245
+  const height = 0.494 + 0.241 * Math.sin(i * 1.1 + 0.4)
+  shop.cylinders.push(
+    piece(thread[i], [x, 0.515 + height / 2, 0.845], [0.225, height, 0.225]),
+    piece(ivory, [x, 0.515 + height, 0.845], [0.181, 0.035, 0.181]),
+    piece(plum, [x, 0.537 + height, 0.845], [0.096, 0.016, 0.096]),
+  )
+}
+shop.boxes.push(piece(walnut, [0.55, 0.473, 0.864], [1.611, 0.114, 0.324]))
+lamp(shop, -1.357, 1.268, 0.952)
+shop.cylinders.push(piece(madder, [1.352, 0.214, 0.926], [0.367, 0.324, 0.367]))
+for (const s of [-1, 0, 1])
+  shop.beads.push(
+    piece(
+      s === 0 ? jade : '#498e67',
+      [1.352 + s * 0.093, 0.542, 0.926],
+      [0.162, 0.531, 0.176],
+      [0, 0, -s * 0.637],
+    ),
+  )
 export function Shop(props: GroupProps) {
-  const slats = useMemo<Item[]>(
-    () =>
-      stripes.map((i) => ({
-        position: [-1.4 + i * 0.4, 1.72, 0.98],
-        rotation: [0.32, 0, 0],
-        scale: [0.4, 0.04, 0.7],
-        color: i % 2 ? palette.cream : palette.red,
-      })),
-    [],
-  )
-  const scallops = useMemo<Item[]>(
-    () =>
-      stripes.map((i) => ({
-        position: [-1.4 + i * 0.4, 1.6, 1.3],
-        scale: [0.4, 0.12, 0.12],
-        color: i % 2 ? palette.cream : palette.red,
-      })),
-    [],
-  )
-  const rods = useMemo<Item[]>(
-    () => [
-      {
-        position: [-1.45, 1.35, 1.0],
-        rotation: [0.9, 0, 0],
-        scale: [0.04, 0.75, 0.04],
-      },
-      {
-        position: [1.45, 1.35, 1.0],
-        rotation: [0.9, 0, 0],
-        scale: [0.04, 0.75, 0.04],
-      },
-    ],
-    [],
-  )
   return (
     <group {...props} name="shop">
-      <Clay
-        color={palette.cream}
-        size={[3, 1.9, 1.7]}
-        position={[0, 0.95, -0.15]}
-      />
-      <Clay
-        color={palette.terracotta}
-        size={[3.2, 0.16, 1.9]}
-        position={[0, 1.98, -0.15]}
-      />
-      <Clay
-        color={palette.sand}
-        size={[3.3, 0.1, 2.1]}
-        position={[0, 0.05, 0.05]}
-      />
-      <Clay
-        color={palette.darkWood}
-        size={[1.55, 1.15, 0.08]}
-        position={[0.55, 1.02, 0.72]}
-      />
-      <Clay
-        shape="slab"
-        color={palette.glass}
-        size={[1.38, 0.98, 0.04]}
-        position={[0.55, 1.02, 0.75]}
-      />
-      <Clay
-        color={palette.darkWood}
-        size={[0.8, 1.5, 0.08]}
-        position={[-0.85, 0.85, 0.72]}
-      />
-      <Clay
-        shape="slab"
-        color="#5a4a3e"
-        size={[0.66, 1.38, 0.04]}
-        position={[-0.85, 0.79, 0.75]}
-      />
-      <Instanced items={slats} />
-      <Instanced shape="sphere" items={scallops} />
-      <Instanced shape="cylinder" color={palette.darkWood} items={rods} />
-      <Clay
-        color={palette.mustard}
-        size={[1.7, 0.32, 0.08]}
-        position={[0, 2.22, 0.7]}
-      />
-      <Clay
-        color={palette.red}
-        size={[0.5, 0.14, 0.03]}
-        position={[-0.4, 2.22, 0.76]}
-      />
-      <Clay
-        color={palette.teal}
-        size={[0.5, 0.14, 0.03]}
-        position={[0.4, 2.22, 0.76]}
-      />
-      <Clay
-        color={palette.terracotta}
-        size={[0.34, 0.26, 0.34]}
-        position={[1.3, 0.23, 0.95]}
-      />
-      <Clay
-        shape="sphere"
-        color="#5f9e6e"
-        size={[0.4, 0.34, 0.4]}
-        position={[1.3, 0.5, 0.95]}
-      />
-      <group name="shop-display" position={[0.55, 0.55, 0.9]} />
-      <group name="shop-door-anchor" position={[-0.85, 0, 0.8]} />
+      <Studio model={shop} />
     </group>
   )
 }

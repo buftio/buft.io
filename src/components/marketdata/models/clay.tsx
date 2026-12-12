@@ -54,6 +54,7 @@ export function clay(color: string, key = ''): THREE.MeshStandardMaterial {
 export const geo = {
   box: new RoundedBoxGeometry(1, 1, 1, 1, 0.06),
   slab: new THREE.BoxGeometry(1, 1, 1),
+  bead: new THREE.SphereGeometry(0.5, 10, 6),
   sphere: new THREE.SphereGeometry(0.5, 14, 10),
   smoothSphere: new THREE.SphereGeometry(0.5, 20, 14),
   cylinder: new THREE.CylinderGeometry(0.5, 0.5, 1, 16),
@@ -113,7 +114,9 @@ export type InstancedProps = {
   shape?: Shape
   color?: string
   items: Item[]
+  finish?: THREE.Material
   castShadow?: boolean
+  receiveShadow?: boolean
 }
 
 const dummy = new THREE.Object3D()
@@ -123,14 +126,19 @@ export function Instanced({
   shape = 'box',
   color = '#ffffff',
   items,
+  finish,
   castShadow = true,
+  receiveShadow = true,
 }: InstancedProps) {
   const ref = useRef<THREE.InstancedMesh>(null)
-  const material = useMemo(() => clay(color, 'instanced'), [color])
+  const material = useMemo(
+    () => finish ?? clay(color, 'instanced'),
+    [color, finish],
+  )
   useEffect(() => {
     const instance = ref.current
     return () => instance?.dispose()
-  }, [])
+  }, [items.length, shape, material])
   useLayoutEffect(() => {
     const mesh = ref.current
     if (!mesh) return
@@ -147,13 +155,14 @@ export function Instanced({
     mesh.count = items.length
     mesh.instanceMatrix.needsUpdate = true
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true
-  }, [items])
+    mesh.boundingSphere = null
+  }, [items, shape, material])
   return (
     <instancedMesh
       ref={ref}
       args={[geo[shape], material, Math.max(1, items.length)]}
       castShadow={castShadow}
-      receiveShadow
+      receiveShadow={receiveShadow}
       dispose={null}
     />
   )

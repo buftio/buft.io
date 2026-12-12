@@ -1,108 +1,176 @@
+import { plum, ivory } from '../three/finishes'
 import { memo } from 'react'
-import { Instanced, type Item } from '../marketdata/models/clay'
+import { Instanced, type Item, type Vec3 } from '../marketdata/models/clay'
+import { Beads } from './figures'
 
-const stands: Item[] = []
-const trees: Item[] = []
-const lamps: Item[] = []
-function beam(
-  x: number,
-  y: number,
-  z: number,
-  w: number,
-  h: number,
-  depth: number,
-  color: string,
-) {
-  stands.push({ position: [x - 50, 135 - y, z], scale: [w, h, depth], color })
-}
-for (const side of [-1, 1]) {
-  const cx = side < 0 ? 12.7 : 95.5
-  const width = side < 0 ? 10 : 6
-  beam(cx, 221, -3, width, 51, 2, '#243c4c')
-  for (let row = 0; row < 11; row++) {
-    beam(cx, 196 + row * 4.9, -1.9, width, 0.45, 0.4, '#617980')
+const navy = '#18364b'
+const copper = '#b05f42'
+const amber = '#ffaf36'
+const position = (x: number, y: number, z: number): Vec3 => [x - 50, 135 - y, z]
+
+function batch() {
+  const items: Item[] = []
+  function add(
+    color: string,
+    x: number,
+    y: number,
+    z: number,
+    w: number,
+    h: number,
+    depth: number,
+    turn = 0,
+  ) {
+    items.push({
+      position: position(x, y, z),
+      scale: [w, h, depth],
+      rotation: [0, 0, turn],
+      color,
+    })
   }
-  for (const y of [189, 251]) {
-    const x = side < 0 ? 8 : 94
-    beam(x, y, -3, 8, 4.2, 1.5, '#273748')
-    beam(x, y + 2.6, -3, 1.5, 4, 1, '#344253')
+  return { items, add }
+}
+
+const plinth = batch()
+const trim = batch()
+const lamps = batch()
+const turf = batch()
+const posts = batch()
+const net = batch()
+const firs = batch()
+
+function terrace(side: number) {
+  const home = side < 0
+  const kit = home ? '#237acd' : '#d94940'
+  const cx = home ? 12 : 95.3
+  const width = home ? 11.2 : 7.8
+  plinth.add(plum, cx, 221.5, -4, width + 1, 55, 3)
+  plinth.add(navy, cx, 221, -2.8, width, 54, 2)
+  for (let row = 0; row < 10; row++) {
+    const y = 198.2 + row * 4.9
+    trim.add('#425467', cx, y, -1.63, width - 1, 3.8, 0.4)
+    trim.add('#687381', cx, y - 1.66, -1.31, width - 1, 0.48, 0.4)
+  }
+  const rail = cx + side * (width / 2 - 0.55)
+  plinth.add(copper, rail, 221, -1.1, 1.1, 51, 1.4)
+  trim.add(amber, rail - side * 0.24, 221, -0.33, 0.31, 50, 0.24)
+  for (let row = 0; row < 6; row++)
+    lamps.add(ivory, rail, 197 + row * 9.6, -0.24, 0.87, 0.87, 0.7)
+
+  for (let i = 0; i < 15; i++) {
+    const x = 50 + side * 31.4
+    trim.add(i % 2 ? ivory : kit, x, 193.5 + i * 4, -1.92, 1.05, 3.87, 1.16)
+    const tree = (home ? 2.7 : 84.6) + Math.cos(i * 4) * 0.81
+    firs.add(
+      i % 2 ? '#367369' : '#26465a',
+      tree,
+      195 + i * 3.67,
+      -5,
+      5.6,
+      7,
+      2.2,
+    )
+  }
+  for (const end of [-1, 1]) {
+    const y = 221.5 + end * 32.15
+    const x = home ? 8 : 94.25
+    plinth.add(plum, x, y - end * 3.3, -3, 2.3, 7.7, 1.9)
+    trim.add(copper, x, y - end * 3.3, -1.9, 0.66, 7.7, 0.6)
+    plinth.add(plum, x, y, -2.3, 10.9, 6.4, 2.4)
+    plinth.add(copper, x, y, -1.16, 10.2, 5.65, 1)
+    plinth.add('#823d31', x, y, -0.75, 9.6, 5, 0.75)
     for (let n = 0; n < 8; n++) {
-      lamps.push({
-        position: [
-          x - 50 + ((n % 4) - 1.5) * 1.75,
-          135 - y + (n < 4 ? 0.85 : -0.85),
-          -1.85,
-        ],
-        scale: [1.33, 1.33, 0.65],
-        color: '#fff2a6',
-      })
+      const u = x + ((n % 4) - 1.5) * 2.26
+      const v = y + (n < 4 ? 1.14 : -1.14)
+      lamps.add(amber, u, v, -0.27, 2.11, 2.11, 1.13)
+      lamps.add('#fff3ae', u - 0.07, v - 0.09, 0.09, 1.59, 1.59, 0.75)
+    }
+    const board = 221.5 + end * 33.25
+    plinth.add(navy, 50 + side * 20, board, -3, 25.8, 4.4, 2.4)
+    for (let n = 0; n < 6; n++) {
+      const u = 50 + side * (9.8 + n * 4.1)
+      trim.add(n % 2 ? kit : '#f5b043', u, board, -1.72, 3.98, 2.85, 0.48)
+      trim.add(ivory, u - side * 0.75, board, -1.41, 0.6, 3, 0.24, side * 0.44)
     }
   }
-  for (let i = 0; i < 15; i++) {
-    beam(
-      side < 0 ? 18.65 : 81.35,
-      193.5 + i * 4,
-      -2,
-      0.65,
-      3.7,
-      1.4,
-      i % 2 ? '#ffe7bf' : side < 0 ? '#297fa6' : '#dc5944',
-    )
-    const x = side < 0 ? 2 + Math.cos(i * 4) * 1.3 : 84 + Math.cos(i * 4) * 0.63
-    trees.push({
-      position: [x - 50, 135 - 195 - i * 3.6, -5.5],
-      scale: [4.3, 5, 2.2],
-      color: i % 2 ? '#457559' : '#2f5a52',
-    })
-  }
-  for (let i = 0; i < 5; i++) {
-    const x = 50 + side * (11 + i * 5.4)
-    beam(
-      x,
-      187,
-      -2,
-      5.15,
-      3,
-      1,
-      i % 2 ? '#ffb03e' : side < 0 ? '#297fa6' : '#dc5944',
-    )
-    beam(
-      x,
-      255,
-      -2,
-      5.15,
-      2.4,
-      1,
-      i % 2 ? '#ead596' : side < 0 ? '#297fa6' : '#dc5944',
-    )
-  }
 }
-for (const [x, s] of [
-  [1, 1],
-  [4, 0.72],
-  [17, 0.68],
-  [41, 0.8],
-  [64, 1.2],
-  [70, 0.9],
-  [99, 0.93],
-]) {
-  const y = 61 - 3 * s
-  beam(x, y, -6, 0.7 * s, 6 * s, 0.8, '#694634')
-  for (let n = 0; n < 3; n++) {
-    trees.push({
-      position: [x - 50, 135 - y + (3 + n * 1.8) * s, -5],
-      scale: [(6 - n) * s, 5 * s, 2 * s],
-      color: ['#21414b', '#28535a', '#48736b'][n],
-    })
-  }
+terrace(-1)
+terrace(1)
+
+// A supporter left their striped scarf hanging over the last row.
+plinth.add('#228dee', 12.7, 245.85, -0.31, 7.5, 1.55, 1.22)
+for (const x of [10.1, 14.85]) {
+  const y = x < 12 ? 248 : 247.22
+  plinth.add('#228dee', x, y, 0.12, 1.68, 4.1, 0.95)
+  for (const stripe of [-0.31, 0.91])
+    trim.add(ivory, x, y + stripe, 0.65, 1.68, 0.63, 0.21)
+  for (const offset of [-0.57, 0, 0.57])
+    trim.add(ivory, x + offset, y + 2.31, 0.11, 0.3, 0.8, 0.41)
 }
 
-export const Stadium = memo(function Stadium() {
+plinth.add(plum, 50, 222.1, -5.75, 66, 67.6, 3.4)
+plinth.add('#136055', 50, 221.5, -3.26, 63, 64.4, 2.9)
+plinth.add('#22445a', 50, 266.75, -1, 100, 1.5, 4)
+trim.add('#d68149', 50, 266.13, 1.06, 99, 0.29, 0.24)
+
+for (let i = 0; i < 8; i++) {
+  turf.add(
+    i % 2 ? '#238461' : '#31966c',
+    50,
+    191 + ((i + 0.5) * 61) / 8,
+    -1.69,
+    60,
+    61 / 8,
+    0.38,
+  )
+}
+const chalk = '#d9eed1'
+const mark = (x: number, y: number, w: number, h: number, turn = 0) =>
+  turf.add(chalk, x, y, -1.38, w, h, 0.13, turn)
+mark(50, 221.5, 58.6, 0.46)
+mark(50, 221.5, 1.2, 1.2, Math.PI / 4)
+for (let i = 0; i < 48; i++) {
+  const a = (i * Math.PI) / 24
+  mark(50 + Math.cos(a) * 8, 221.5 - Math.sin(a) * 8, 0.48, 1.12, a)
+}
+for (const side of [-1, 1]) {
+  const x = 50 + side * 29.05
+  trim.add('#b8ceb4', x, 221.5, -0.3, 0.7, 59.8, 2.4)
+  trim.add(ivory, x, 221.5, 0.93, 0.7, 59.8, 0.14)
+  for (const end of [-1, 1]) {
+    const y = 221.5 + end * 29.55
+    trim.add(ivory, 50 + side * 17.95, y, -0.3, 22.9, 0.7, 2.4)
+    mark(50 + side * 13.75, 221.5 + end * 23.34, 0.49, 12.45)
+    posts.add(ivory, 50 + side * 6, 221.5 + end * 26.75, 0.85, 1, 4.5, 1)
+    lamps.add(ivory, 50 + side * 6, 221.5 + end * 24.5, 0.85, 1, 1, 1)
+  }
+  mark(50, 221.5 + side * 17.12, 28, 0.48)
+  posts.add(ivory, 50, 221.5 + side * 29, 0.85, 1, 12.93, 1, Math.PI / 2)
+  turf.add('#174553', 50, 221.5 + side * 26.75, -1.22, 12, 4.5, 0.14)
+}
+
+for (let i = 1; i < 10; i++)
+  net.add('#bbd4c1', i * 1.2 - 6 + 50, 135, 0, 0.17, 4.46, 0.18)
+for (const y of [-1.12, 0, 1.12])
+  net.add('#bbd4c1', 50, 135 + y, 0, 12, 0.17, 0.18)
+
+export const Stadium = memo(function Stadium({ bulge }: { bulge: boolean }) {
   return (
     <>
-      <Instanced shape="slab" items={stands} />
-      <Instanced shape="cone" items={trees} />
-      <Instanced shape="sphere" items={lamps} />
+      <Instanced shape="box" items={plinth.items} />
+      <Instanced shape="slab" items={trim.items} />
+      <Instanced shape="slab" items={turf.items} castShadow={false} />
+      <Instanced shape="cone" items={firs.items} castShadow={false} />
+      <Instanced shape="cylinder" items={posts.items} />
+      <Beads lit items={lamps.items} />
+      <group
+        position={position(50, bulge ? 193.9 : 194.75, -0.81)}
+        scale={bulge ? [1.09, 1.38, 1] : 1}
+      >
+        <Instanced shape="slab" items={net.items} castShadow={false} />
+      </group>
+      <group position={position(50, 248.25, -0.81)}>
+        <Instanced shape="slab" items={net.items} castShadow={false} />
+      </group>
     </>
   )
 })

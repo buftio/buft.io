@@ -2,7 +2,12 @@
 
 import { useFrame } from '@react-three/fiber'
 import { useMemo, useRef, type RefObject } from 'react'
-import { CanvasTexture, RepeatWrapping, type Group } from 'three'
+import {
+  CanvasTexture,
+  RepeatWrapping,
+  SRGBColorSpace,
+  type Group,
+} from 'three'
 import { FACTORY, type Game } from './factory'
 import { BORDER, H, W, sites, toWorld, type Site } from './map'
 import { tints } from './items'
@@ -21,24 +26,34 @@ function grid(tint: string) {
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = 64
   const ctx = canvas.getContext('2d')!
-  ctx.fillStyle = tint
+  ctx.fillStyle = '#817783'
   ctx.fillRect(0, 0, 64, 64)
-  ctx.strokeStyle = '#00000014'
-  ctx.lineWidth = 2
-  ctx.strokeRect(0, 0, 64, 64)
+  const glaze = ctx.createLinearGradient(0, 0, 0, 64)
+  glaze.addColorStop(0, '#fff6dc')
+  glaze.addColorStop(0.05, tint)
+  glaze.addColorStop(0.93, tint)
+  glaze.addColorStop(1, '#ae999a')
+  ctx.fillStyle = glaze
+  ctx.beginPath()
+  ctx.roundRect(0.8, 0.8, 62.4, 62.4, 4)
+  ctx.fill()
+  ctx.strokeStyle = '#ffffff4a'
+  ctx.lineWidth = 1.3
+  ctx.stroke()
   const texture = new CanvasTexture(canvas)
+  texture.colorSpace = SRGBColorSpace
   texture.wrapS = texture.wrapT = RepeatWrapping
   return texture
 }
 
 export function Floor() {
   const home = useMemo(() => {
-    const t = grid('#e9eff8')
+    const t = grid('#bcdadd')
     t.repeat.set(BORDER, H)
     return t
   }, [])
   const away = useMemo(() => {
-    const t = grid('#f6ead6')
+    const t = grid('#f8d998')
     t.repeat.set(W - BORDER - 1, H)
     return t
   }, [])
@@ -61,9 +76,9 @@ export function Floor() {
         <planeGeometry args={[W - BORDER - 1, H]} />
         <meshStandardMaterial map={away} roughness={1} />
       </mesh>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 0]}>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.16, 0]}>
         <planeGeometry args={[80, 60]} />
-        <meshStandardMaterial color="#e8e5d8" roughness={1} />
+        <meshStandardMaterial color="#789c8c" roughness={1} />
       </mesh>
     </>
   )
@@ -101,8 +116,10 @@ function Bounce({
 export function Sites({
   game,
   state,
+  reduced,
 }: {
   game: RefObject<Game>
+  reduced: boolean
   state: {
     registered: boolean
     minted: boolean
@@ -125,7 +142,7 @@ export function Sites({
         if (name === 'business' && !state.registered)
           return (
             <group key="lot" position={[x, 0, z]}>
-              <Lot game={game} />
+              <Lot game={game} reduced={reduced} />
             </group>
           )
         if (name === 'workshop' && !state.minted) return null

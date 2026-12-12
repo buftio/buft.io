@@ -13,7 +13,8 @@
   position: relative;
   height: 100dvh;
   background:
-    radial-gradient(ellipse at 62% 45%, #573764 0%, transparent 70%), #150e23;
+    radial-gradient(ellipse at 58% 29%, #365464, transparent 58%),
+    radial-gradient(ellipse at 74% 80%, #603454, transparent 57%), #150e23;
   color: var(--e-ink);
   font-family: Manrope, sans-serif;
 }
@@ -97,8 +98,8 @@
   figure::after {
     display: none;
   }
-  figure > div:first-child {
-    mask-image: radial-gradient(closest-side, black 93%, transparent 99%);
+  figure > div:first-child:not(.e-lens) {
+    mask-image: radial-gradient(closest-side, black 96%, transparent 98%);
   }
 }
 .e-lens {
@@ -107,38 +108,25 @@
   inset: 0;
   background: radial-gradient(
     circle at center,
-    transparent 35cqmin,
-    #5b396635 42cqmin,
-    #311e47c9 47cqmin,
-    transparent 51cqmin
+    transparent 39cqmin,
+    #5b396628 44cqmin,
+    #261a3a9c 48cqmin,
+    transparent 49cqmin
   );
 }
-.e-lens::before,
-.e-lens::after {
-  content: '';
+.e-lens > svg {
   position: absolute;
   left: 50%;
   top: 50%;
   translate: -50% -50%;
-  width: 96cqmin;
+  width: 108cqmin;
+  height: 108cqmin;
+  overflow: visible;
   aspect-ratio: 1;
   border-radius: 50%;
-}
-.e-lens::before {
-  border: 1px solid #eddafa7a;
   box-shadow:
-    0 0 0 6px #32194142,
-    0 0 0 7px #eddafa5e,
-    inset 0 0 22px #45285056,
-    0 0 44px #dd99fb21;
-}
-.e-lens::after {
-  width: 104cqmin;
-  background: repeating-conic-gradient(
-    #ffe9fc99 0 0.3deg,
-    transparent 0.3deg 3deg
-  );
-  mask-image: radial-gradient(closest-side, transparent 97%, black 97%);
+    1cqmin 3cqmin 3cqmin #120b24a8,
+    2cqmin 6cqmin 10cqmin #14092575;
 }
 .e-stage[data-full] .e-lens {
   overflow: hidden;
@@ -149,6 +137,23 @@
     #21162e 58cqmin
   );
   transition: opacity 0.32s;
+}
+.e-stage[data-full] .e-lens > svg {
+  display: none;
+}
+.e-stage[data-full] .e-lens::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  width: 96cqmin;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid #ffe4b399;
+  box-shadow:
+    0 0 0 6px #21172d66,
+    0 0 0 7px #9cdfd594;
 }
 .e-stage[data-full][data-near] .e-lens {
   opacity: 0;

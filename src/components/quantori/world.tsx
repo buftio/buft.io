@@ -1,5 +1,6 @@
 'use client'
-import { useTravel } from '@/components/world-travel'
+import { useFirstFrame } from '../three/first-frame'
+import { useTravelCamera } from '../three/travel-camera'
 
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import {
@@ -47,7 +48,7 @@ function CameraRig({
   reduced: boolean
   full: boolean
 }) {
-  const travel = useTravel()
+  const travel = useTravelCamera()
   const get = useThree((state) => state.get)
   const { width, height } = useThree((state) => state.size)
   const aspect = width / Math.max(1, height)
@@ -58,6 +59,8 @@ function CameraRig({
         )
       : 40
   const look = useRef(new Vector3(...stations.dock.target))
+  const beacon = useMemo(() => new Vector3(), [])
+  const aim = useMemo(() => new Vector3(), [])
   const first = useRef(true)
   const goal = useMemo(() => {
     const narrow = aspect < 1.15
@@ -116,10 +119,9 @@ function CameraRig({
       )
     }
     if (t > 0) {
-      const beacon = travel.current.skyline
-        ? new Vector3(-4.6, 2.6, -11)
-        : new Vector3(3.8, 4.7, -11)
-      camera.lookAt(look.current.clone().lerp(beacon, t))
+      if (travel.current.skyline) beacon.set(-4.6, 2.6, -11)
+      else beacon.set(3.8, 4.7, -11)
+      camera.lookAt(aim.copy(look.current).lerp(beacon, t))
       camera.updateMatrixWorld()
       beacon.project(camera)
       travel.current.aim((1 + beacon.x) / 2, (1 - beacon.y) / 2)
@@ -143,7 +145,7 @@ function usePhaseClock(phase: Phase) {
 }
 
 function Ready({ onReady }: { onReady: () => void }) {
-  useEffect(onReady, [onReady])
+  useFirstFrame(onReady)
   return null
 }
 

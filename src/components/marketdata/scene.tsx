@@ -1,5 +1,6 @@
 'use client'
 
+import { dioramaDpr } from '../three/first-frame'
 import { AmbientFrames } from '../three/ambient-frames'
 import { Canvas, useThree } from '@react-three/fiber'
 import { useLayoutEffect, useMemo, useState, type RefObject } from 'react'
@@ -81,26 +82,20 @@ function Environment(props: Props) {
     camera.lookAt(0, 0, 0)
     camera.zoom = unit
     camera.updateProjectionMatrix()
-    setDpr(
-      Math.min(
-        window.devicePixelRatio,
-        1.5,
-        gl.capabilities.maxTextureSize / size.height,
-      ),
-    )
-  }, [camera, unit, height, gl, setDpr, size.height])
+    setDpr(dioramaDpr(size.width, size.height, gl.capabilities.maxTextureSize))
+  }, [camera, unit, height, gl, setDpr, size.width, size.height])
   if (!regions.route) return null
   return (
     <>
       <AmbientFrames paused={props.reduced || busy} fps={24} />
-      <ambientLight intensity={0.34} />
-      <hemisphereLight args={['#edf2ff', '#ffa895', 1.3]} />
+      <ambientLight color="#f9dfef" intensity={0.43} />
+      <hemisphereLight args={['#ffefeb', '#ad7195', 1.38]} />
       <directionalLight
         position={[-42, 50 + height, 18 + height]}
         intensity={3.1}
-        color="#fff1d7"
+        color="#ffe5bf"
         castShadow
-        shadow-mapSize={[2048, 2048]}
+        shadow-mapSize={[1536, 1536]}
         shadow-camera-left={-width * 2}
         shadow-camera-right={width * 2}
         shadow-camera-top={height}
@@ -164,7 +159,7 @@ export default function WorkshopScene(props: Props) {
       resize={{ offsetSize: true, debounce: 0 }}
       orthographic
       camera={{ position: [0, 100, 150], zoom: 70, near: 0.1, far: 2000 }}
-      dpr={[1, 1.5]}
+      dpr={1}
       gl={{ alpha: true, antialias: true }}
     >
       <Environment {...props} />

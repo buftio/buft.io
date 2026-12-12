@@ -118,8 +118,9 @@ export function useWorkshop(reduced: boolean) {
     },
     [persist, publish],
   )
+  const running = coolingDown || (!reduced && queue.length > 0)
   useEffect(() => {
-    if (!ready) return
+    if (!ready || !running) return
     let previous = performance.now()
     let announced = 0
     let savedAt = 0
@@ -152,7 +153,7 @@ export function useWorkshop(reduced: boolean) {
       window.removeEventListener('pagehide', persist)
       persist()
     }
-  }, [ready, reduced, persist, publish, move])
+  }, [ready, running, reduced, persist, publish, move])
   const make = (design: RugDesign, name: string) => {
     const now = Date.now()
     const elapsed = performance.now()

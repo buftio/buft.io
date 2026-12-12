@@ -1,5 +1,6 @@
 import { useThree } from '@react-three/fiber'
 import { useEffect } from 'react'
+import { useTravel } from '../world-travel'
 
 export function AmbientFrames({
   paused,
@@ -10,6 +11,7 @@ export function AmbientFrames({
   keepOffscreen?: boolean
   fps?: number
 }) {
+  const travel = useTravel()
   const invalidate = useThree((state) => state.invalidate)
   const canvas = useThree((state) => state.gl.domElement)
   useEffect(() => {
@@ -23,7 +25,11 @@ export function AmbientFrames({
         timer = undefined
       } else if (timer === undefined) {
         invalidate()
-        timer = window.setInterval(() => invalidate(), 1000 / fps)
+        // Moving cameras request their own frames. CSS can zoom the other
+        // scenes using the last draw while the light passes over them.
+        timer = window.setInterval(() => {
+          if (!travel.current.depth) invalidate()
+        }, 1000 / fps)
       }
     }
     const observer = keepOffscreen
@@ -40,6 +46,6 @@ export function AmbientFrames({
       observer?.disconnect()
       window.clearInterval(timer)
     }
-  }, [paused, fps, keepOffscreen, canvas, invalidate])
+  }, [paused, fps, keepOffscreen, canvas, invalidate, travel])
   return null
 }

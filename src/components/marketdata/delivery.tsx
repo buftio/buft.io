@@ -3,8 +3,8 @@
 import { useFrame, useThree } from '@react-three/fiber'
 import { useMemo, useRef, type RefObject } from 'react'
 import { Group, MathUtils, Vector3 } from 'three'
-import { DeliveryTruck, Cart, Shopper } from './models'
-import { shopperParts } from './models/people'
+import { DeliveryTruck, Cart } from './models/vehicles'
+import { Figurine, joints } from './models/figurine'
 import { Rug } from './rug'
 import { colorsFor } from './design'
 import { type Run, type WorkshopClock } from './workshop-state'
@@ -76,8 +76,8 @@ export function Delivery({
       customer.current.rotation.y = Math.atan2(tangent.x, tangent.z)
       const stride =
         !paused && p >= 0.76 && p < 0.95 ? Math.sin(t * 7) * 0.25 : 0
-      const leftLeg = customer.current.getObjectByName(shopperParts.legL)
-      const rightLeg = customer.current.getObjectByName(shopperParts.legR)
+      const leftLeg = customer.current.getObjectByName(joints.legL)
+      const rightLeg = customer.current.getObjectByName(joints.legR)
       if (leftLeg) leftLeg.rotation.x = stride
       if (rightLeg) rightLeg.rotation.x = -stride
     }
@@ -129,7 +129,7 @@ export function Delivery({
         </group>
       </group>
       <group ref={customer} visible={false} scale={0.8}>
-        <Shopper
+        <Figurine
           pose="push"
           position={[0, 0, -0.25]}
           color={colorsFor(rug.design)[2]}

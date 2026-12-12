@@ -1,17 +1,10 @@
 'use client'
+import { useFirstFrame } from '../three/first-frame'
 
 import { useFrame, useThree } from '@react-three/fiber'
-import {
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  type RefObject,
-} from 'react'
+import { useLayoutEffect, useMemo, useRef, type RefObject } from 'react'
 import { Group, Vector3, type Object3D } from 'three'
-import { Bake } from '../quantori/bake'
-import { clay } from './models/clay'
-import { Mill, Warehouse, Shop } from './models'
+import { Mill, Warehouse, Shop } from './models/buildings'
 import { MillDetails } from './models/mill-details'
 import { Rug } from './rug'
 import { CostSheet } from './cost-sheet'
@@ -20,9 +13,6 @@ import { type Run, type WorkshopClock } from './workshop-state'
 import { type JourneyLayout } from './journey-layout'
 import { Road, Island } from './ground'
 import { Delivery } from './delivery'
-
-const buildingMaterial = clay('#ffffff', 'building')
-buildingMaterial.vertexColors = true
 
 type Props = {
   design: RugDesign
@@ -64,7 +54,7 @@ export default function Journey({
   const weaving = useRef<Group>(null)
   const invoiceClock = useRef({ progress: 0, time: 0 })
   const v = useMemo(() => new Vector3(), [])
-  useEffect(onReady, [onReady])
+  useFirstFrame(onReady)
   useFrame(() => {
     const t = clock.current.time
     const p =
@@ -96,10 +86,8 @@ export default function Journey({
         ref={factory}
         scale={narrow ? 0.97 : 1}
       >
-        <Island radius={2.2} color="#d7d2b3" />
-        <Bake tint={buildingMaterial}>
-          <Mill />
-        </Bake>
+        <Island radius={2.2} color="#dfae79" />
+        <Mill />
         <MillDetails design={design} still={reduced} />
         {weaver && (
           <group ref={weaving} position={[0.2, 0.24, 1.3]}>
@@ -113,22 +101,18 @@ export default function Journey({
         scale={narrow ? 0.87 : 0.95}
       >
         <Island radius={1.9} />
-        <Bake tint={buildingMaterial}>
-          <Warehouse />
-        </Bake>
+        <Warehouse />
       </group>
       <group
         position={layout.shop}
         rotation={[0, 0.25, 0]}
         scale={narrow ? 0.9 : 1}
       >
-        <Island radius={2} color="#dad2b7" />
-        <Bake tint={buildingMaterial}>
-          <Shop />
-        </Bake>
+        <Island radius={2} color="#dfad89" />
+        <Shop />
       </group>
       <group position={layout.owner} rotation={[0, -0.3, 0]}>
-        <Island radius={1.45} color="#c9d4b7" />
+        <Island radius={1.45} color="#9ec3aa" />
       </group>
       {traveling.map((rug) => (
         <Delivery

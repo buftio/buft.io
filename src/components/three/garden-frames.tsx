@@ -41,8 +41,8 @@ export function GardenFrames({
     if (moving.current && !reduced) {
       if (speed.running) {
         speed.frames++
-        speed.seconds += delta
-        if (speed.frames === 18) {
+        speed.seconds += Math.min(delta, 0.05)
+        if (speed.frames === 9) {
           if (speed.seconds / speed.frames > 0.022 && viewport.dpr > 1)
             lowerDpr(Math.max(1, viewport.dpr - 0.25))
           speed.frames = 0

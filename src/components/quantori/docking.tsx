@@ -10,13 +10,16 @@ import {
   Plane,
   Quaternion,
   Raycaster,
+  SphereGeometry,
   Vector2,
   Vector3,
   type Group,
   type Mesh,
 } from 'three'
 import { SocketLights } from './observatory'
-import { Clay, geo } from '../marketdata/models/clay'
+import { geo } from '../marketdata/models/clay'
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import { Protein, tint } from './models/specimen'
 import {
   candidates,
   isLocked,
@@ -30,7 +33,6 @@ import {
 import { Confetti, Flash } from './fx'
 import { STEP, type Phase, type V3 } from './layout'
 
-export const PROTEIN: V3 = [0, 1.6, -4]
 export const POCKET: V3 = [0, 1.6, -2.68]
 export const GRAIL: V3 = [0, 3.7, -3.4]
 const UP = new Vector3(0, 1, 0)
@@ -83,10 +85,10 @@ export const gold = new MeshStandardMaterial({
 const candy = candidates.map(
   ({ color }) =>
     new MeshStandardMaterial({
-      color,
+      vertexColors: true,
       emissive: color,
       emissiveIntensity: 0.26,
-      roughness: 0.28,
+      roughness: 0.54,
     }),
 )
 
@@ -139,33 +141,33 @@ function Stick({
   )
 }
 
-function Shape({
-  cells,
-  material,
-  atomSize = 0.17,
-}: {
-  cells: [number, number][]
-  material: MeshStandardMaterial | MeshBasicMaterial
-  atomSize?: number
-}) {
-  const { atoms, bonds } = useMemo(() => atomsOf(cells), [cells])
-  return (
-    <>
-      {atoms.map((atom, i) => (
-        <mesh
-          key={i}
-          geometry={geo.sphere}
-          material={material}
-          position={atom}
-          scale={atomSize}
-        />
-      ))}
-      {bonds.map(([a, b], i) => (
-        <Stick key={i} from={a} to={b} material={material} />
-      ))}
-    </>
-  )
-}
+const glint = new SphereGeometry(0.5, 8, 5)
+const fragments = candidates.map(({ cells, color }) => {
+  const { atoms, bonds } = atomsOf(cells)
+  const pieces = atoms.flatMap(({ x, y, z }) => [
+    tint(geo.sphere.clone().scale(0.17, 0.17, 0.17).translate(x, y, z), color),
+    tint(
+      glint
+        .clone()
+        .scale(0.031, 0.022, 0.016)
+        .translate(x - 0.028, y + 0.042, z + 0.068),
+      '#fff5d8',
+    ),
+  ])
+  for (const [a, b] of bonds) {
+    const center = a.clone().lerp(b, 0.5)
+    const axis = b.clone().sub(a)
+    const bond = geo.cylinder
+      .clone()
+      .scale(0.1, axis.length(), 0.1)
+      .applyQuaternion(
+        new Quaternion().setFromUnitVectors(UP, axis.normalize()),
+      )
+      .translate(center.x, center.y, center.z)
+    pieces.push(tint(bond, color))
+  }
+  return mergeGeometries(pieces)
+})
 
 const tray = (index: number): V3 => [
   index < 3 ? -1.6 : 1.6,
@@ -301,8 +303,8 @@ function Piece({
   if (phase !== 'dock' && slot === null) return null
   return (
     <group ref={ref} position={tray(index)} rotation={[0, 0, turn]}>
-      <Shape
-        cells={candidates[index].cells}
+      <mesh
+        geometry={fragments[index]}
         material={phase === 'dock' ? candy[index] : gold}
       />
       {phase === 'dock' && !locked && <Hit onGrab={grab} />}
@@ -320,45 +322,6 @@ function Piece({
           />
         </>
       )}
-    </group>
-  )
-}
-
-function Protein() {
-  const lumps: [number, number, number, number, string][] = [
-    [0, 0, 0, 2.4, '#537eb7'],
-    [-0.95, 0.55, -0.35, 1.6, '#8baddb'],
-    [1, 0.45, -0.25, 1.7, '#476ea9'],
-    [-0.75, -0.65, 0.05, 1.5, '#758fc6'],
-    [0.85, -0.7, -0.05, 1.5, '#8baddb'],
-    [0.1, 1.05, -0.45, 1.5, '#476ea9'],
-    [-0.1, -1.0, -0.35, 1.4, '#537eb7'],
-    [-1.55, -0.1, -0.6, 1.1, '#476ea9'],
-    [1.6, 0, -0.6, 1.1, '#758fc6'],
-  ]
-  return (
-    <group position={PROTEIN}>
-      {lumps.map(([x, y, z, size, color], i) => (
-        <Clay
-          key={i}
-          shape="smoothSphere"
-          color={color}
-          size={size}
-          position={[x, y, z]}
-        />
-      ))}
-      <Clay
-        shape="smoothSphere"
-        color="#283d72"
-        size={[2.05, 1.85, 0.5]}
-        position={[0, 0, 1.08]}
-      />
-      <Clay
-        shape="torus"
-        color="#7ed5ef"
-        size={[1.98, 1.8, 0.8]}
-        position={[0, 0, 1.12]}
-      />
     </group>
   )
 }

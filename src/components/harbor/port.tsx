@@ -1,13 +1,15 @@
 'use client'
+import { useFirstFrame } from '../three/first-frame'
 
 import { OrbitControls } from '@react-three/drei'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useRef, type ComponentRef } from 'react'
 import * as THREE from 'three'
-import { Skiff, launchBoat } from '../three/skiff'
+import { launchBoat } from '../three/skiff'
+import { launch } from './launch'
 import { City } from './city'
 import { Sea } from './sea'
-import { useTravel } from '../world-travel'
+import { useTravelCamera } from '../three/travel-camera'
 import { AmbientFrames } from '../three/ambient-frames'
 
 type Props = {
@@ -33,7 +35,9 @@ const start = view
 function Routes({ step, reduced }: { step: number; reduced: boolean }) {
   const clock = useRef(0)
   const pulse = useRef<THREE.Group>(null)
-  const boats = useRef<THREE.Group>(null)
+  const boats = useRef<THREE.InstancedMesh>(null)
+  const hull = useMemo(() => launch(), [])
+  const boat = useMemo(() => new THREE.Matrix4(), [])
   const beacon = useRef<THREE.Group>(null)
   const arcs = useMemo(
     () =>
@@ -51,14 +55,18 @@ function Routes({ step, reduced }: { step: number; reduced: boolean }) {
   useFrame((_, delta) => {
     if (!reduced) clock.current += Math.min(delta, 0.05)
     const t = clock.current
-    boats.current!.children.forEach((boat, i) => {
-      boat.position.set(
-        ((t * 0.64 + i * 5.7 + 1.6) % 15) - 7.5,
-        -0.28,
-        i === 0 ? 2.95 : i === 1 ? -2.75 : 3.9,
-      )
-      boat.rotation.z = 0.036 * Math.sin(t * 1.9 + i)
-    })
+    const fleet = boats.current!
+    for (let i = 0; i < fleet.count; i++) {
+      boat
+        .makeRotationZ(0.036 * Math.sin(t * 1.9 + i))
+        .setPosition(
+          ((t * 0.64 + i * 5.7 + 1.6) % 15) - 7.5,
+          -0.28,
+          i === 0 ? 2.95 : i === 1 ? -2.75 : 3.9,
+        )
+      fleet.setMatrixAt(i, boat)
+    }
+    fleet.instanceMatrix.needsUpdate = true
     beacon.current!.rotation.y = t * 0.54 + 0.3
     beacon.current!.scale.setScalar(step === 2 ? 1.35 : 1)
     pulse.current!.scale.setScalar(1 + 0.075 * Math.sin(t * 2.4))
@@ -68,15 +76,18 @@ function Routes({ step, reduced }: { step: number; reduced: boolean }) {
   })
   return (
     <>
-      <group ref={boats}>
-        {[0, 1, 2].map((i) => (
-          <Skiff key={i} offset={i} />
-        ))}
-      </group>
+      <instancedMesh
+        ref={boats}
+        args={[undefined, undefined, 3]}
+        frustumCulled={false}
+      >
+        <bufferGeometry {...hull} />
+        <meshBasicMaterial vertexColors toneMapped={false} />
+      </instancedMesh>
       <group ref={pulse} position={destinations[step]}>
         {[1, 1.18].map((r) => (
           <mesh key={r} rotation-x={-Math.PI / 2}>
-            <ringGeometry args={[r, r + 0.022, 80]} />
+            <ringGeometry args={[r, r + 0.028, 80]} />
             <meshBasicMaterial
               color="#76ffdb"
               transparent
@@ -93,6 +104,7 @@ function Routes({ step, reduced }: { step: number; reduced: boolean }) {
             transparent
             depthWrite={false}
             side={THREE.DoubleSide}
+            forceSinglePass
             blending={THREE.AdditiveBlending}
             vertexShader={`
               varying float distanceToTip;
@@ -113,11 +125,11 @@ function Routes({ step, reduced }: { step: number; reduced: boolean }) {
       {arcs.map((arc, i) => (
         <group key={i}>
           <mesh>
-            <tubeGeometry args={[arc, 36, 0.012, 5, false]} />
+            <tubeGeometry args={[arc, 36, 0.016, 5, false]} />
             <meshBasicMaterial
               color="#7ef9eb"
               transparent
-              opacity={step >= i + 1 ? 0.9 : 0.23}
+              opacity={step >= i + 1 ? 0.94 : 0.34}
               toneMapped={false}
             />
           </mesh>
@@ -136,7 +148,8 @@ function Routes({ step, reduced }: { step: number; reduced: boolean }) {
 }
 
 function Camera({ step, reduced, onReady, reset, full }: Props) {
-  const travel = useTravel()
+  const travel = useTravelCamera()
+  const bounds = useRef<DOMRect | null>(null)
   const lamp = useMemo(() => new THREE.Vector3(), [])
   const focus = useRef(0)
   const ref = useRef<ComponentRef<typeof OrbitControls>>(null)
@@ -158,6 +171,7 @@ function Camera({ step, reduced, onReady, reset, full }: Props) {
     if (!width || !height) return
     const portrait = width / height <= 1.15 || (width <= 720 && height > 500)
     const depth = travel.current.depth
+    if (!depth) bounds.current = null
     focus.current = reduced
       ? step
       : THREE.MathUtils.damp(focus.current, step, 5, Math.min(delta, 0.06))
@@ -188,7 +202,7 @@ function Camera({ step, reduced, onReady, reset, full }: Props) {
         width,
         height,
       )
-      const rect = gl.domElement.getBoundingClientRect()
+      const rect = (bounds.current ??= gl.domElement.getBoundingClientRect())
       travel.current.aim(
         (rect.left + width / 2 - toX * (1 - depth)) / innerWidth,
         (rect.top + height / 2 - toY * (1 - depth)) / innerHeight,
@@ -204,7 +218,7 @@ function Camera({ step, reduced, onReady, reset, full }: Props) {
       camera.setViewOffset(width, height, x, y, width, height)
   })
   useEffect(launchBoat, [])
-  useEffect(onReady, [onReady])
+  useFirstFrame(onReady)
   return (
     <>
       <OrbitControls
@@ -232,9 +246,6 @@ export default function Port(props: Props) {
     >
       <color attach="background" args={['#11263e']} />
       <fog attach="fog" args={['#10243d', 13 + setback, 24 + setback]} />
-      <hemisphereLight args={['#c5e9ff', '#a183cf', 1.52]} />
-      <directionalLight position={[3, 6, -3]} color="#93ffdf" intensity={2.3} />
-      <directionalLight position={[-3, 4, 4]} color="#ffb595" intensity={1.7} />
       <Sea reduced={props.reduced} />
       <City />
       <AmbientFrames paused={props.reduced} />

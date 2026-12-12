@@ -15,6 +15,7 @@ import {
   useSyncExternalStore,
 } from 'react'
 import type { ZoomCommand } from './controls'
+import { Eyepiece } from './eyepiece'
 import { ChevronUp, ScanSearch, Plus, Minus, Focus } from 'lucide-react'
 import { FullscreenButton, useFullscreen } from '../fullscreen'
 import { SceneBoundary } from '../scene-boundary'
@@ -215,7 +216,7 @@ export default function EpamStory({
                 />
               )}
             </SceneBoundary>
-            {!scan && <div className="e-lens" aria-hidden="true" />}
+            {!scan && <Eyepiece />}
           </figure>
           {meta && (
             <fieldset className="e-zoom" aria-label="Slide magnification">

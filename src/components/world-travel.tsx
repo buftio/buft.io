@@ -27,6 +27,17 @@ export class WorldTravel {
   private destination: Place = null
   private stage: 'leaving' | 'loading' | 'arriving' | null = null
 
+  private light: HTMLElement | null = null
+  private wakeCamera?: () => void
+  private lastLight = ''
+
+  follow(invalidate: () => void) {
+    this.wakeCamera = invalidate
+    return () => {
+      if (this.wakeCamera === invalidate) this.wakeCamera = undefined
+    }
+  }
+
   private x = 0.5
   private y = 0.5
 
@@ -48,14 +59,14 @@ export class WorldTravel {
     const center = Math.max(0, (this.depth - 0.55) / 0.45)
     x += (0.5 - x) * center
     y += (0.5 - y) * center
-    this.root?.style.setProperty(
-      '--beacon-x',
-      Math.max(0, Math.min(100, 100 * x)) + '%',
-    )
-    this.root?.style.setProperty(
-      '--beacon-y',
-      Math.max(0, Math.min(100, 100 * y)) + '%',
-    )
+    if (!this.light) return
+    const dx = Math.round(innerWidth * (Math.max(0, Math.min(1, x)) - 0.5))
+    const dy = Math.round(innerHeight * (Math.max(0, Math.min(1, y)) - 0.5))
+    const position = `translate3d(${dx}px, ${dy}px, 0)`
+    if (this.lastLight !== position) {
+      this.light.style.transform = position
+      this.lastLight = position
+    }
   }
 
   private focus(index: Place) {
@@ -97,16 +108,24 @@ export class WorldTravel {
         `${innerWidth * this.x}px ${innerHeight * this.y - top}px`,
       )
     }
+    this.lastLight = ''
+    this.light = root.querySelector(
+      index === null ? ':scope > .crossing i' : '.project-dialog > .crossing i',
+    )
     root.dataset.scene = id
   }
 
   private draw(depth: number) {
     this.depth = depth
     if (depth) this.projectLight()
-    this.root?.style.setProperty('--approach', depth.toFixed(4))
+    this.wakeCamera?.()
   }
 
   private animate(duration: number, leaving: boolean, done: () => void) {
+    const root = this.root!
+    root.style.setProperty('--flight', duration + 'ms')
+    root.style.setProperty('--direction', leaving ? 'normal' : 'reverse')
+    this.projectLight()
     let start: number | undefined
     const tick = (now: number) => {
       start ??= now
@@ -149,7 +168,7 @@ export class WorldTravel {
     this.animate(from === null ? 580 : 400, true, () => {
       this.stage = 'loading'
       delete root.dataset.scene
-      this.draw(1)
+      this.light = null
       this.aim(0.5, 0.5)
       commit()
       // Asset failures must never trap visitors behind the transition.
@@ -174,6 +193,7 @@ export class WorldTravel {
       delete this.root.dataset.scene
       delete this.root.dataset.landed
     }
+    this.light = null
     this.draw(0)
   }
 }
@@ -188,8 +208,9 @@ export function useTravel() {
 export function Crossing() {
   return (
     <div aria-hidden="true" className="crossing">
-      <i />
-      <b />
+      <i>
+        <b />
+      </i>
       <svg viewBox="0 0 1000 600" preserveAspectRatio="none" focusable="false">
         <g className="crossing-yarn">
           {[-3, -2, -1, 0, 1, 2, 3].map((i) => (

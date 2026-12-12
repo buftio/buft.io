@@ -6,7 +6,7 @@ import { Brand } from './brand'
 import { Crossing, useTravel } from './world-travel'
 import { useState, useEffect, useCallback, type Ref } from 'react'
 import { projects } from '@/lib/projects'
-import { SLIDE_URL } from './epam/slide-data'
+import { loadSlide } from './epam/slide-data'
 import { ProjectMark } from './project-mark'
 import { BarSteps, StoryEnd } from './story-end'
 
@@ -69,11 +69,7 @@ const worlds: Record<string, World> = {
 
 export function warmStory(index: number) {
   const { id } = projects[index]
-  if (id === 'epam')
-    preload(SLIDE_URL + '/slide.json', {
-      as: 'fetch',
-      crossOrigin: 'anonymous',
-    })
+  if (id === 'epam') void loadSlide().catch(() => {})
   void worlds[id].warm().catch(() => {})
 }
 

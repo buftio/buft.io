@@ -138,7 +138,11 @@ export function Scene(
   )
 
   const [ripples] = useState(() => new Ripples())
+  const travel = useTravel()
   const [live, setLive] = useState(false)
+  useEffect(() => {
+    if (live) travel.current.ready(null)
+  }, [live, travel])
   const [dprLimit, lowerDpr] = useState(1.5)
   const behind = props.covered || props.selected !== null
   const still = props.reduced || !live || behind

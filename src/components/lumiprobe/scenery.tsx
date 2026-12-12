@@ -1,20 +1,14 @@
 'use client'
 
 import { useMemo } from 'react'
+import { ShelfProps } from './shelf-props'
 import { Desktop } from './desktop'
 import { Clay } from '../marketdata/models/clay'
 import type { Element } from './molecule'
 import { tones } from './palette'
 import { Dish, Trash, Laptop, Clipboard } from './furniture'
 import { Bottle, Sprinkle } from './bottles'
-import {
-  SHELF_Y,
-  SHELF_DEPTH,
-  bottles,
-  bottleX,
-  shelfSpacing,
-  type View,
-} from './projection'
+import { bottles, type View } from './projection'
 import type { Celebration } from './use-lab'
 import type { BoardPlacement } from './board-motion'
 
@@ -45,7 +39,6 @@ export function Scenery({
   const width = view.span + 3
   const depth = layout.benchFront - layout.benchBack
   const centre = (layout.benchFront + layout.benchBack) / 2
-  const edge = bottleX(bottles.length - 1, view) + shelfSpacing(view) * 0.95
   const glowing = reduced && solved
   const sprinkleAt = useMemo<[number, number, number]>(
     () => [layout.moleculeX, 1.2, layout.moleculeZ],
@@ -66,12 +59,7 @@ export function Scenery({
         size={[width, 1.1, depth]}
         position={[0, -1.05, centre]}
       />
-      <Clay
-        shape="slab"
-        color={tones.shelf}
-        size={[width, SHELF_Y, SHELF_DEPTH]}
-        position={[0, SHELF_Y / 2, layout.shelfZ]}
-      />
+
       {bottles.map((_, index) => (
         <Bottle
           key={index}
@@ -92,22 +80,7 @@ export function Scenery({
           reduced={reduced}
         />
       )}
-      {!view.narrow && (
-        <group position={[-edge, SHELF_Y, layout.shelfZ]}>
-          <Clay
-            shape="cylinder"
-            color={tones.glass}
-            size={[0.62, 0.72, 0.62]}
-            position={[0, 0.36, 0]}
-          />
-          <Clay
-            shape="cylinder"
-            color={tones.ring}
-            size={[0.54, 0.26, 0.54]}
-            position={[0, 0.14, 0]}
-          />
-        </group>
-      )}
+      {!view.narrow && <ShelfProps view={view} />}
       <Dish
         spot={layout.dishes.C}
         radius={layout.dishRadius}

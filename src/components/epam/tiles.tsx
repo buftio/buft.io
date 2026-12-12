@@ -107,7 +107,7 @@ export function Tiles({
           toneMapped: false,
           depthTest: false,
           transparent: true,
-          opacity: 0,
+          opacity: ready.current ? 0 : 1,
         })
         fogged(material)
         const mesh = new THREE.Mesh(plane, material)
@@ -208,7 +208,10 @@ export function Tiles({
             wanted && tileExists(meta, z, x, y)
               ? request(z, x, y, now)
               : cache.current.get(`${z}/${x}_${y}`)
-          if (wanted && (entry?.state === 'queued' || entry?.state === 'loading'))
+          if (
+            wanted &&
+            (entry?.state === 'queued' || entry?.state === 'loading')
+          )
             pending = true
           if (entry?.mesh) {
             entry.used = Math.max(entry.used, now)

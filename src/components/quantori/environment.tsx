@@ -1,10 +1,12 @@
 'use client'
 
+import { ivory, lamplight } from '../three/finishes'
 import { MeshStandardMaterial } from 'three'
 import { Sparkles } from '@react-three/drei'
 import { Bake } from './bake'
-import { PROTEIN } from './docking'
-import type { Phase, V3 } from './layout'
+import { Clay, clay } from '../marketdata/models/clay'
+import { PROTEIN } from './models/specimen'
+import type { Phase } from './layout'
 import {
   Bench,
   Flasks,
@@ -59,13 +61,88 @@ export function Researchers({ phase }: { phase: Phase }) {
   )
 }
 
-function Rack({ position, rotation = 0 }: { position: V3; rotation?: number }) {
+function NightShift() {
   return (
-    <group position={position} rotation={[0, rotation, 0]}>
-      {[-0.5, 0, 0.5].map((x) => (
-        <ServerRack key={x} position={[x, 0, 0]} />
-      ))}
-    </group>
+    <>
+      <group position={[-4.22, 3.43, -6.65]}>
+        <Clay
+          shape="cylinder"
+          color="#413455"
+          size={[0.032, 7, 0.032]}
+          position={[0, 3.6, 0]}
+        />
+        <Clay
+          shape="cylinder"
+          color="#b87948"
+          size={[0.19, 0.24, 0.19]}
+          position={[0, 0.26, 0]}
+        />
+        <mesh
+          material={clay('#25646d')}
+          position={[0, -0.105, 0]}
+          scale={[0.44, 0.41, 0.44]}
+          castShadow
+        >
+          <sphereGeometry args={[1, 24, 10, 0, Math.PI * 2, 0, Math.PI / 2]} />
+        </mesh>
+        <Clay
+          shape="cylinder"
+          color="#e59441"
+          size={[0.92, 0.06, 0.92]}
+          position={[0, -0.105, 0]}
+        />
+        <mesh position={[0, -0.146, 0]} scale={[0.435, 0.18, 0.435]}>
+          <sphereGeometry args={[1, 24, 12]} />
+          <meshBasicMaterial color={lamplight} toneMapped={false} fog={false} />
+        </mesh>
+        <pointLight
+          position={[0, -0.4, 0.44]}
+          color="#ffae56"
+          intensity={5}
+          distance={3.25}
+        />
+      </group>
+      <group position={[-5, 0, -7.2]} rotation={[0, 0.35, 0]}>
+        <ServerRack />
+        <group position={[0.47, 1.24, 0.06]} rotation={[0, -0.54, 0]}>
+          <Clay
+            shape="cylinder"
+            color="#e18056"
+            size={[0.27, 0.26, 0.27]}
+            position={[0, 0.13, 0]}
+          />
+          <Clay
+            shape="torus"
+            color="#e18056"
+            size={[0.17, 0.17, 0.25]}
+            position={[0.14, 0.14, 0]}
+          />
+          <Clay
+            shape="cylinder"
+            color={ivory}
+            size={[0.28, 0.028, 0.28]}
+            position={[0, 0.26, 0]}
+          />
+          <Clay
+            shape="cylinder"
+            color="#603243"
+            size={[0.24, 0.01, 0.24]}
+            position={[0, 0.275, 0]}
+          />
+          <Clay
+            color="#fff4da"
+            size={[0.012, 0.115, 0.012]}
+            position={[-0.028, 0.217, 0.14]}
+          />
+          <Clay
+            color="#ffc45a"
+            size={[0.064, 0.07, 0.018]}
+            position={[-0.028, 0.14, 0.14]}
+            rotation={[0, 0, -0.21]}
+          />
+        </group>
+      </group>
+    </>
   )
 }
 
@@ -78,7 +155,7 @@ const tintedClay = new MeshStandardMaterial({
 export function Lab() {
   return (
     <Bake tint={tintedClay}>
-      <Rack position={[-5, 0, -7.2]} rotation={0.35} />
+      <NightShift />
       <group position={[-4.9, 0, -3.6]} rotation={[0, 1.05, 0]}>
         <Bench />
         <Monitor position={[0.35, 0.86, 0]} />

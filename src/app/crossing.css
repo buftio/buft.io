@@ -39,11 +39,10 @@
   pointer-events: auto;
   touch-action: none;
   overflow: hidden;
-  opacity: clamp(0, calc(var(--approach)*1.65 - 0.06), 1);
   background: radial-gradient(
-    ellipse closest-side at var(--beacon-x) var(--beacon-y),
-    var(--core) 1%,
-    transparent 98%
+    ellipse farthest-corner,
+    var(--light) 12%,
+    var(--sky)
   );
 }
 .portfolio:has(.project-dialog) > .crossing {
@@ -53,24 +52,75 @@
 .crossing b {
   position: absolute;
   inset: 0;
-  opacity: clamp(0, calc((var(--approach) - 0.3) * 1.9), 1);
+}
+.crossing i {
   background: radial-gradient(
-    ellipse farthest-corner at var(--beacon-x) var(--beacon-y),
-    var(--core),
-    var(--light) 40%,
-    var(--sky)
+    ellipse closest-side,
+    var(--core) 2%,
+    transparent 100%
   );
 }
 .crossing b {
-  opacity: calc(var(--approach)*0.18);
+  transform: scale(1.5);
+  opacity: 0.16;
   background: repeating-radial-gradient(
-    circle at var(--beacon-x) var(--beacon-y),
+    circle,
     transparent 0 7vmin,
     #fff5 7.1vmin,
     transparent 7.4vmin 10vmin
   );
-  transform-origin: var(--beacon-x) var(--beacon-y);
-  transform: scale(calc(0.5 + var(--approach)));
+  mask-image: radial-gradient(
+    ellipse closest-side,
+    black 40%,
+    transparent 100%
+  );
+}
+[data-crossing][data-scene] .crossing {
+  animation: travel-light var(--flight) linear var(--direction) both;
+}
+[data-crossing][data-scene] .crossing b {
+  animation: travel-rings var(--flight) ease-in var(--direction) both;
+}
+@keyframes travel-light {
+  0%,
+  16% {
+    opacity: 0;
+  }
+  48% {
+    opacity: 0.19;
+  }
+  72% {
+    opacity: 0.66;
+  }
+  91%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes travel-rings {
+  from {
+    transform: scale(0.5);
+  }
+  to {
+    transform: scale(1.5);
+  }
+}
+@keyframes travel-chrome {
+  0% {
+    opacity: 1;
+  }
+  44%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes travel-zoom {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.48);
+  }
 }
 [data-crossing]
   :is(
@@ -92,8 +142,12 @@
     .spera-halo,
     .project-window-bar
   ) {
-  opacity: clamp(0, calc(1 - var(--approach)*5), 1);
+  opacity: 0;
+  animation: var(--chrome, none) var(--flight) ease-in var(--direction) both;
   transition: none;
+}
+[data-crossing][data-scene] {
+  --chrome: travel-chrome;
 }
 [data-crossing][data-scene]:not(
     [data-scene='glite'],
@@ -103,7 +157,8 @@
   .project-dialog
   > article {
   transform-origin: var(--pivot, center);
-  transform: scale(calc(1 + var(--approach)*0.56));
+  animation: travel-zoom var(--flight) cubic-bezier(0.33, 0, 0.67, 0.33)
+    var(--direction) both;
 }
 [data-crossing] .project-dialog {
   overflow: hidden;
@@ -133,7 +188,6 @@
   stroke: #fff7de;
   stroke-width: 1.2;
   stroke-dasharray: 1;
-  stroke-dashoffset: calc(1 - var(--approach));
 }
 .crossing-yarn path:nth-child(odd) {
   stroke: #a23b2755;
@@ -147,10 +201,35 @@
 [data-crossing='sky'] .crossing-city {
   display: block;
   fill: #233760;
-  opacity: calc(var(--approach)*0.6);
+  opacity: 0.6;
   transform-origin: 50% 100%;
-  transform: scale(calc(1.8 - var(--approach)*0.8));
 }
 :is([data-crossing='glass'], [data-crossing='lens']) .crossing b {
-  opacity: calc(var(--approach)*0.8);
+  opacity: 0.7;
+}
+
+[data-scene][data-crossing='sky'] .crossing svg {
+  transform-origin: 50% 100%;
+  animation: travel-sky var(--flight) ease-in var(--direction) both;
+}
+[data-scene]:is([data-crossing='paper'], [data-crossing='thread'])
+  .crossing
+  svg {
+  animation: travel-thread var(--flight) ease-in var(--direction) both;
+}
+@keyframes travel-sky {
+  from {
+    transform: scale(1.65);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@keyframes travel-thread {
+  from {
+    transform: translate3d(-17%, 8%, 0) scale(1.42);
+  }
+  to {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
 }

@@ -17,6 +17,27 @@ import { formation, keeperAt, kickGuide, HOME_KEEPER, STEP } from './football'
 import { createMatch } from './match'
 import { createCourse, TROOPER } from './course'
 
+// Most model fields are stable between ticks. The rolling balls can get a
+// fresh array of unchanged positions even after the last one comes to rest.
+function unchanged(a: unknown, b: unknown): boolean {
+  if (a === b) return true
+  if (!a || !b || typeof a !== 'object' || typeof b !== 'object') return false
+  if (Array.isArray(a))
+    return (
+      Array.isArray(b) &&
+      a.length === b.length &&
+      a.every((v, i) => unchanged(v, b[i]))
+    )
+  const prev = b as Record<string, unknown>
+  const keys = Object.keys(a)
+  return (
+    keys.length === Object.keys(b).length &&
+    keys.every((key) =>
+      unchanged((a as Record<string, unknown>)[key], prev[key]),
+    )
+  )
+}
+
 export function useGame(reduced: boolean) {
   const [scene, setScene] = useState<SceneState>(() => ({
     trooper: { ...TROOPER },
@@ -67,26 +88,28 @@ export function useGame(reduced: boolean) {
   const setPitchLive = useCallback((live: boolean) => {
     model.current.pitchLive = live
   }, [])
-  const skipClock = (key: string, value: unknown) =>
-    key === 'clock' ? undefined : value
-  const shown = useRef('')
+  const shown = useRef<SceneState | null>(null)
   const publishIfChanged = () => {
     const s = model.current
-    const snapshot = JSON.stringify(s, skipClock)
+    const previous = shown.current
     const animating =
       (s.cheerAt !== null && s.clock - s.cheerAt < 0.8) ||
       (s.landedAt !== null && s.clock - s.landedAt < 0.25)
-    if (snapshot === shown.current && !animating) return
-    shown.current = snapshot
+    if (!animating && previous) {
+      const keys = Object.keys(s) as (keyof SceneState)[]
+      if (
+        keys.every((key) => key === 'clock' || unchanged(s[key], previous[key]))
+      )
+        return
+    }
     publish()
   }
-  const publish = () =>
-    setScene({
-      ...model.current,
-      explosion: model.current.explosion
-        ? { ...model.current.explosion }
-        : null,
-    })
+  const publish = () => {
+    const s = model.current
+    const next = { ...s, explosion: s.explosion ? { ...s.explosion } : null }
+    shown.current = next
+    setScene(next)
+  }
   const openGate = () => {
     model.current.wallOpenedAt = model.current.clock
     rolling.current = releaseBalls()

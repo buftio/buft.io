@@ -118,7 +118,8 @@ export function Home({ initial = null }: { initial?: number | null }) {
           '',
           projectPath(index),
         )
-        dialog.current?.scrollTo({ top: 0 })
+        dialog.current?.scrollTo({ top: 0, behavior: 'instant' })
+        dialog.current?.removeAttribute('data-scrolled')
       })
     },
     [reduced],
@@ -143,7 +144,11 @@ export function Home({ initial = null }: { initial?: number | null }) {
 
   useLayoutEffect(() => {
     selectedRef.current = selected
-    if (selected === null) travel.current.ready(null)
+    if (
+      selected === null &&
+      root.current?.querySelector('.garden-canvas.is-live')
+    )
+      travel.current.ready(null)
   }, [selected])
 
   useEffect(() => {

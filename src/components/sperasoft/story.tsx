@@ -30,6 +30,9 @@ import { fans } from './fan-layout'
 import { Valley } from './valley'
 import { LooseBalls } from './loose-balls'
 
+const debugData = (value: unknown) =>
+  process.env.NODE_ENV === 'development' ? JSON.stringify(value) : undefined
+
 export default function SperasoftStory({
   reduced,
   onReady,
@@ -117,27 +120,27 @@ export default function SperasoftStory({
   return (
     <article
       className="spera-story"
-      data-score={JSON.stringify(game.scene.score)}
-      data-home-keeper={JSON.stringify(game.scene.homeKeeper)}
+      data-score={debugData(game.scene.score)}
+      data-home-keeper={debugData(game.scene.homeKeeper)}
       data-clock={game.scene.clock}
       data-wall={game.scene.wallBroken ? 'open' : 'intact'}
-      data-trooper={JSON.stringify(game.scene.trooper)}
+      data-trooper={debugData(game.scene.trooper)}
       data-gate={game.scene.gate}
       data-bricks={game.scene.wallBricks.length}
       data-outcome={game.scene.outcome}
       data-arrived={game.arrived}
-      data-defenders={JSON.stringify(game.scene.defenders)}
+      data-defenders={debugData(game.scene.defenders)}
       data-exploding={!!game.scene.explosion}
       data-throw-progress={game.scene.throwProgress}
       data-throw-charging={game.scene.throwCharging}
       data-throw-strength={game.scene.throwStrength}
       data-shots={game.scene.shotsLeft}
-      data-ball={JSON.stringify(game.scene.football)}
-      data-keeper={JSON.stringify(game.scene.keeper)}
-      data-player={JSON.stringify(game.scene.player)}
-      data-balls={JSON.stringify(game.scene.balls)}
+      data-ball={debugData(game.scene.football)}
+      data-keeper={debugData(game.scene.keeper)}
+      data-player={debugData(game.scene.player)}
+      data-balls={debugData(game.scene.balls)}
       data-kick-dragging={game.scene.kickDragging}
-      data-fan-pokes={JSON.stringify(game.scene.fanPokes)}
+      data-fan-pokes={debugData(game.scene.fanPokes)}
     >
       <div className="spera-sky">
         <div className="spera-planet" aria-hidden="true">

@@ -1,14 +1,18 @@
 'use client'
-import { useTravel } from '@/components/world-travel'
+import { useFirstFrame } from '../three/first-frame'
+import { useTravelCamera } from '../three/travel-camera'
 
 import { AmbientFrames } from '../three/ambient-frames'
 import { Canvas, createPortal, useFrame, useThree } from '@react-three/fiber'
 import { ContactShadows, useAnimations, useGLTF } from '@react-three/drei'
-import { Suspense, useEffect, useMemo, useRef } from 'react'
+import { Suspense, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { clone } from 'three/addons/utils/SkeletonUtils.js'
-import { MathUtils } from 'three'
+import { MathUtils, Vector3 } from 'three'
 import { Rug } from '../marketdata/rug'
 import { deliveredDesign } from '../marketdata/design'
+import { dressFriends } from './friends'
+import { mountMiniatures, StillLife } from './miniature'
+import { dressCafe, shortcake } from './patisserie'
 import { Garland } from './garland'
 import { Clay, type Piece } from './clay'
 import { DesertEnvironment, DesertHat, Reveal } from '../three/glite-desert'
@@ -51,18 +55,6 @@ const garnish: Piece[] = [
   ['#51856b', [0.07, 0.21, 0], [0.08, 0.035, 0.035]],
   ['#51856b', [0.13, 0.25, 0], [0.035, 0.075, 0.035]],
 ]
-const frosting: Piece[] = [
-  ...Array.from({ length: 8 }, (_, i): Piece => {
-    const a = (i * Math.PI) / 4
-    return [
-      '#fff2d5',
-      [Math.sin(a) * 0.25, 0.3, Math.cos(a) * 0.25],
-      [0.055, 0.04, 0.055],
-    ]
-  }),
-  ['#bb4f42', [0, 0.37, 0], [0.09, 0.11, 0.075]],
-  ['#4f815c', [0, 0.47, 0], [0.085, 0.018, 0.065]],
-]
 
 function Plate({ corrected, paused }: Pick<Props, 'corrected' | 'paused'>) {
   return (
@@ -82,20 +74,7 @@ function Plate({ corrected, paused }: Pick<Props, 'corrected' | 'paused'>) {
         </group>
       </Reveal>
       <Reveal show={corrected} paused={paused}>
-        {[0.07, 0.15, 0.23].map((y, i) => (
-          <mesh key={y} position={[0, y, 0]}>
-            <cylinderGeometry args={[0.29, 0.29, 0.08, 48]} />
-            <meshStandardMaterial
-              color={i === 1 ? '#a74946' : '#ebc78e'}
-              roughness={0.9}
-            />
-          </mesh>
-        ))}
-        <mesh position={[0, 0.28, 0]}>
-          <cylinderGeometry args={[0.3, 0.29, 0.06, 48]} />
-          <meshStandardMaterial color="#fff2d5" roughness={0.8} />
-        </mesh>
-        <Clay pieces={frosting} />
+        <StillLife build={shortcake} />
       </Reveal>
     </group>
   )
@@ -116,14 +95,31 @@ function Characters({
       result.getObjectByName('Rug')?.removeFromParent()
       result.getObjectByName('RugInner')?.removeFromParent()
     }
-    const table = result.getObjectByName('Table')
-    table?.children.forEach((item) => {
-      if (/Notebook|Pencil|Cup/.test(item.name)) item.visible = false
+    const replaced =
+      /^(ArchBackdrop|ArchMoon|Skirting|ShelfBook|StackCup|LampLight|TableNotebook|Cup[AB])/
+    const removed: typeof result.children = []
+    result.traverse((item) => {
+      if (
+        replaced.test(item.name) ||
+        (/^(Tutor|Learner)(Head|ArmL|ArmR)$/.test(item.parent?.name ?? '') &&
+          !item.name.startsWith('TutorAntenna'))
+      ) {
+        removed.push(item)
+      }
     })
-    const light = result.getObjectByName('LampLight')
-    light?.removeFromParent()
+    removed.forEach((item) => item.removeFromParent())
+    result.getObjectByName('Learner')?.rotateY(-0.14)
+    result.getObjectByName('Tutor')?.rotateY(0.1)
     return result
   }, [source.scene, rug])
+  useLayoutEffect(
+    () =>
+      mountMiniatures(scene, (attach) => {
+        dressFriends(attach)
+        dressCafe(source.scene, attach)
+      }),
+    [scene, source.scene],
+  )
   const decor = useMemo(
     () =>
       (scene.getObjectByName('Room')?.children ?? [])
@@ -168,7 +164,7 @@ function Characters({
   useEffect(() => {
     if (actions.Conversation) actions.Conversation.paused = paused
   }, [actions, paused])
-  useEffect(onReady, [onReady])
+  useFirstFrame(onReady)
   return (
     <>
       <Reveal show={corrected} paused={paused}>
@@ -198,7 +194,8 @@ function Characters({
 }
 
 function Camera({ paused, corrected }: Pick<Props, 'paused' | 'corrected'>) {
-  const travel = useTravel()
+  const travel = useTravelCamera()
+  const beacon = useMemo(() => new Vector3(), [])
   const { camera, size } = useThree()
   useEffect(() => {
     camera.position.set(4.2, 4.4, 6)
@@ -250,10 +247,7 @@ function Camera({ paused, corrected }: Pick<Props, 'paused' | 'corrected'>) {
     )
     if (t > 0) {
       camera.updateMatrixWorld()
-      const p = camera.position
-        .clone()
-        .set(...target)
-        .project(camera)
+      const p = beacon.set(...target).project(camera)
       travel.current.aim((1 + p.x) / 2, (1 - p.y) / 2)
     }
   })
@@ -285,8 +279,8 @@ function Lighting({
   })
   return (
     <>
-      <ambientLight intensity={evening ? 0.4 : 0.65} />
-      <hemisphereLight args={['#fff1d3', '#768374', 1.05]} />
+      <ambientLight color="#ffe3ed" intensity={evening ? 0.54 : 0.7} />
+      <hemisphereLight args={['#fff4dc', '#996196', 1.19]} />
       <directionalLight
         ref={sun}
         position={[-3, 6, 5]}
@@ -297,7 +291,7 @@ function Lighting({
       <pointLight
         ref={lamp}
         position={corrected ? [1.65, 1.6, -1.35] : [2.4, 0.6, -1.35]}
-        color="#ffb858"
+        color="#ffb457"
         distance={5}
         decay={2}
       />
@@ -350,7 +344,8 @@ export default function Cafe(props: Props) {
         />
         <ContactShadows
           position={[0, -0.04, 0]}
-          opacity={0.3}
+          color="#462438"
+          opacity={0.44}
           scale={7}
           blur={2.5}
           far={3}

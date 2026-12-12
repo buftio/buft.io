@@ -1,184 +1,298 @@
-import { useLayoutEffect, useMemo, useRef } from 'react'
+import { brass } from '../three/finishes'
+import { useMemo } from 'react'
 import * as THREE from 'three'
+import { clay, light, type Clay } from './clay'
 
-type Block = { matrix: THREE.Matrix4; color: THREE.Color; lit: boolean }
-type Spot = [number, number, number]
-const glow = '#ffe391',
-  mint = '#61fadd',
-  rose = '#ff7b69'
-const roofs = ['#488398', '#596899', '#90b5b6', '#8893b8', '#327d92']
+const amber = light('#ffba66')
+const ivory = light('#fff0c4')
+const glass = light('#92d9d6')
+const red = light('#ff735d')
+const iron = '#27344e'
+const paint = '#fff0ce'
+const roofs = ['#598996', '#586390', '#658aa8', '#97768d', '#417d8a']
+const freight = ['#e76350', '#47b3a9', '#efab4d', '#6375ae']
 
-function waterfront() {
-  const dock: Block[] = []
-  const matrix = new THREE.Object3D()
-  function box(
-    x: number,
-    y: number,
-    z: number,
-    w: number,
-    h: number,
-    d: number,
-    color: string,
-    lit = false,
-    angle = 0,
-  ) {
-    matrix.position.set(x, y, z)
-    matrix.scale.set(w, h, d)
-    matrix.rotation.y = angle
-    matrix.updateMatrix()
-    dock.push({
-      matrix: matrix.matrix.clone(),
-      color: new THREE.Color(color),
-      lit,
-    })
+function quay(model: Clay, x: number, z: number, w: number, d: number) {
+  const { slab, drum, tire } = model
+  const edge = z + d / 2
+  slab(x, -0.205, z, w, 0.34, d, '#344362')
+  slab(x, -0.043, z, w + 0.04, 0.086, d + 0.04, '#779598')
+  slab(x, -0.09, z, w + 0.018, 0.036, d + 0.018, '#b07151')
+  const count = Math.round(w / 0.51)
+  for (let i = 0; i < count; i++) {
+    const post = x - w / 2 + ((i + 0.5) * w) / count
+    drum(post, -0.14, edge, 0.048, 0.05, 0.42, iron, 8)
+    drum(post, 0.066, edge, 0.05, 0.05, 0.037, amber, 8)
+    if (i % 2) tire(post, -0.155, edge + 0.053, 0.195, 0.195, 0.195, iron)
   }
-  function tower(x: number, z: number, w: number, floors: number, id: number) {
-    const h = floors * 0.17 + 0.16
-    const steel = roofs[id % roofs.length]
-    box(x, h / 2, z, w, h, w, steel)
-    box(x, h + 0.04, z, w + 0.05, 0.08, w + 0.05, '#233b5a')
-    box(x, h + 0.11, z, w * 0.67, 0.08, w * 0.62, steel)
-    box(x + 0.08, h + 0.18, z + 0.05, w * 0.22, 0.1, w * 0.2, '#244560')
-    for (let j = 0; j < floors; j++) {
-      for (let k = -1; k <= 1; k++) {
-        const offset = k * w * 0.28
-        const on = (j * 7 + k * 5 + id * 11) % 9 > 3
-        const light = on ? (id % 3 ? glow : mint) : '#1d3656'
-        box(
-          x + offset,
-          0.18 + j * 0.17,
-          z,
-          w * 0.19,
-          0.078,
-          w + 0.014,
-          light,
-          on,
-        )
-        box(
-          x,
-          0.18 + j * 0.17,
-          z + offset,
-          w + 0.014,
-          0.078,
-          w * 0.19,
-          light,
-          on,
-        )
-      }
-    }
-    if (floors > 6) {
-      box(x, h + 0.35, z, 0.024, 0.49, 0.024, '#193552')
-      box(x, h + 0.6, z, 0.05, 0.07, 0.05, rose, true)
-      box(x, h - 0.02, z, w + 0.02, 0.035, w + 0.02, id % 2 ? mint : rose, true)
-    }
-  }
-  function quay(x: number, z: number, w: number, d: number) {
-    box(x, -0.18, z, w, 0.31, d, '#21314d')
-    box(x, -0.025, z, w + 0.03, 0.05, d + 0.03, '#47718a')
-    box(x, -0.08, z, w + 0.02, 0.024, d + 0.02, '#fbac67', true)
-    for (let i = -w / 2 + 0.1; i < w / 2; i += 0.42) {
-      box(x + i, -0.18, z + d / 2, 0.065, 0.36, 0.07, '#182c42')
-      box(x + i, 0.02, z + d / 2, 0.06, 0.035, 0.06, glow, true)
-    }
-  }
-  quay(-1.15, -0.56, 4.2, 2.96)
-  quay(2.54, -0.18, 1.88, 2.75)
-  quay(-1.27, 1.93, 3.62, 0.83)
-  ;[3, 6, 10, 5, 13, 8, 4, 2, 4, 3].forEach((floors, i) => {
-    tower(-2.77 + (i % 5) * 0.79, i < 5 ? -1.47 : -0.57, 0.61, floors, i)
-  })
-  for (let i = 0; i < 4; i++) {
-    const x = -2.72 + i * 0.82
-    box(x, 0.21, 0.43, 0.72, 0.42, 0.62, '#d78571')
-    box(x, 0.47, 0.43, 0.77, 0.11, 0.68, '#e3b47e')
-    box(x, 0.16, 0.747, 0.37, 0.32, 0.018, '#295165')
-    for (let j = 0; j < 4; j++)
-      box(x, 0.08 + j * 0.063, 0.76, 0.3, 0.027, 0.013, glow, true)
-  }
-  for (let i = 0; i < 8; i++) {
-    const x = -2.81 + i * 0.43
-    for (let j = 0; j < (i % 3) + 1; j++) {
-      box(
-        x,
-        0.094 + j * 0.195,
-        1.92,
-        0.39,
-        0.18,
-        0.61,
-        [rose, '#54b0ab', '#deaa58', '#436792'][(i + j) % 4],
-      )
-      for (let k = 0; k < 4; k++)
-        box(
-          x - 0.14 + k * 0.09,
-          0.094 + j * 0.195,
-          2.23,
-          0.018,
-          0.15,
-          0.014,
-          '#633f54',
-        )
-    }
-  }
-  for (const x of [-2.92, 0.36]) {
-    box(x, -0.02, 1.21, 0.29, 0.12, 0.78, '#415267')
-    for (const side of [-0.13, 0.13])
-      box(x + side, 0.09, 1.21, 0.02, 0.035, 0.78, mint, true)
-  }
-  const bridge: Spot = [1.33, 0.04, -0.63]
-  box(...bridge, 0.69, 0.11, 0.46, '#4d697e')
-  for (const z of [-0.85, -0.42])
-    box(1.33, 0.14, z, 0.69, 0.03, 0.04, glow, true)
-  tower(2.14, -1.12, 0.58, 4, 16)
-  tower(2.92, -1.12, 0.58, 6, 17)
-  for (const z of [-0.25, 0.17, 0.56]) {
-    box(3.14, 0.1, z, 0.48, 0.2, 0.29, '#cf7474')
-    box(3.14, 0.21, z, 0.44, 0.025, 0.24, '#ffbc72')
-  }
-  const x = 2.2,
-    z = 0.42
-  for (let i = 0; i < 7; i++) {
-    const r = 0.58 - i * 0.035
-    box(x, 0.105 + i * 0.21, z, r, 0.21, r, i % 2 ? '#c85353' : '#fff0cd')
-  }
-  box(x, 1.5, z, 0.63, 0.09, 0.63, '#22334c')
-  box(x, 1.69, z, 0.32, 0.28, 0.32, glow, true)
-  box(x, 1.87, z, 0.54, 0.085, 0.54, rose)
-  box(x, 1.96, z, 0.26, 0.1, 0.26, '#b74043')
-  for (const X of [-0.2, 0.2])
-    for (const Z of [-0.2, 0.2])
-      box(x + X, 1.68, z + Z, 0.026, 0.31, 0.026, '#334054')
-  return dock
 }
 
-function Batch({ blocks, lit }: { blocks: Block[]; lit: boolean }) {
-  const ref = useRef<THREE.InstancedMesh>(null)
-  useLayoutEffect(() => {
-    const mesh = ref.current!
-    blocks.forEach(({ matrix, color }, i) => {
-      mesh.setMatrixAt(i, matrix)
-      mesh.setColorAt(i, color)
-    })
-    mesh.instanceMatrix.needsUpdate = true
-    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true
-    mesh.computeBoundingSphere()
-  }, [blocks])
-  return (
-    <instancedMesh args={[undefined, undefined, blocks.length]} ref={ref}>
-      <boxGeometry />
-      {lit ? <meshBasicMaterial toneMapped={false} /> : <meshLambertMaterial />}
-    </instancedMesh>
+function skyline(model: Clay) {
+  const { box, soft, window, drum, oval } = model
+  function tower(x: number, z: number, floors: number, id: number) {
+    const h = floors * 0.175 + 0.14
+    const steel = roofs[id % roofs.length]
+    model.slab(x, h / 2, z, 0.66, h, 0.66, steel)
+    soft(x, h, z, 0.71, 0.085, 0.71, iron)
+    soft(x, h + 0.08, z, 0.59, 0.1, 0.59, steel)
+    for (let j = 0; j < floors; j++) {
+      for (let side = 0; side < 4; side++) {
+        const angle = (side * Math.PI) / 2
+        const dx = Math.sin(angle)
+        const dz = Math.cos(angle)
+        for (const k of [-1, 0, 1]) {
+          const seed = (j * 7 + k * 5 + id * 11 + side * 3) % 13
+          const lamp =
+            seed > 10 ? ivory : seed > 7 ? amber : seed === 5 ? glass : iron
+          window(
+            x + dx * 0.331 + dz * k * 0.163,
+            0.17 + j * 0.175,
+            z + dz * 0.331 - dx * k * 0.163,
+            0.11,
+            0.088,
+            1,
+            lamp,
+            0,
+            angle,
+          )
+        }
+      }
+    }
+    if (id === 7) {
+      drum(x, h + 0.18, z, 0.235, 0.235, 0.12, iron)
+      drum(x, h + 0.25, z, 0.205, 0.205, 0.05, glass)
+      oval(x, h + 0.29, z, 0.35, 0.34, 0.35, paint)
+      return
+    }
+    if (id % 3 === 1) {
+      drum(x, h + 0.25, z, 0.15, 0.15, 0.24, '#b96755')
+      drum(x, h + 0.27, z, 0.155, 0.155, 0.03, brass)
+      drum(x, h + 0.42, z, 0.018, 0.19, 0.12, iron)
+    } else {
+      soft(x, h + 0.18, z, 0.32, 0.13, 0.36, steel)
+      if (floors >= 7) {
+        box(x, h + 0.4, z, 0.026, 0.43, 0.026, iron)
+        oval(x, h + 0.62, z, 0.065, 0.075, 0.065, red)
+      }
+    }
+  }
+  ;[4, 7, 5, 4, 8, 3, 4, 10, 3, 4].forEach((floors, i) => {
+    tower(-2.76 + (i % 5) * 0.81, i < 5 ? -1.47 : -0.6, floors, i)
+  })
+  tower(2.14, -1.12, 4, 11)
+  tower(2.92, -1.12, 6, 12)
+}
+
+function sheds(model: Clay, x: number, z: number, count: number) {
+  const { box, soft, place, oval } = model
+  const gable = place(new THREE.CylinderGeometry(1, 1, 1, 3))
+  for (let i = 0; i < count; i++) {
+    const a = x + i * 0.82
+    const wall = ['#cd6858', '#d78a64', '#d4a871'][i % 3]
+    model.slab(a, 0.208, z, 0.73, 0.42, 0.62, wall)
+    gable(a, 0.475, z, 0.42, 0.15, 0.619, wall, 0, 0, -Math.PI / 2)
+    for (const side of [-1, 1]) {
+      soft(
+        a + side * 0.193,
+        0.53,
+        z,
+        0.48,
+        0.071,
+        0.73,
+        '#365972',
+        -side * 0.51,
+      )
+      box(
+        a + side * 0.193,
+        0.53,
+        z + 0.368,
+        0.47,
+        0.047,
+        0.025,
+        paint,
+        -side * 0.51,
+      )
+    }
+    box(a, 0.17, z + 0.311, 0.45, 0.34, 0.022, iron)
+    box(a, 0.22, z + 0.33, 0.37, 0.158, 0.018, i % 2 ? glass : amber)
+    for (const k of [-1, 0, 1])
+      box(a + k * 0.1, 0.22, z + 0.343, 0.018, 0.165, 0.014, iron)
+    oval(a, 0.455, z + 0.316, 0.094, 0.094, 0.038, ivory)
+  }
+}
+
+function container(
+  model: Clay,
+  x: number,
+  y: number,
+  z: number,
+  color: string,
+) {
+  const { soft, box } = model
+  soft(x, y, z, 0.395, 0.207, 0.56, color)
+  for (const k of [-1, 0, 1]) {
+    box(x + 0.093 * k, y, z + 0.282, 0.023, 0.158, 0.017, color)
+    box(x + 0.093 * k, y + 0.104, z, 0.023, 0.014, 0.485, color)
+  }
+  box(x - 0.116, y + 0.036, z + 0.298, 0.075, 0.04, 0.01, paint)
+}
+
+function crane(model: Clay) {
+  const { soft, box, drum, oval } = model
+  const x = 0.19,
+    z = 1.88
+  drum(x, 0.064, z, 0.266, 0.286, 0.13, iron)
+  for (const side of [-1, 1]) {
+    soft(x + side * 0.105, 0.49, z, 0.089, 0.8, 0.25, brass, side * 0.16)
+    box(x + 0.42, 1.09, z + side * 0.086, 1.68, 0.077, 0.055, brass)
+    box(x + 0.42, 1.24, z + side * 0.086, 1.68, 0.05, 0.055, brass)
+  }
+  for (let i = 0; i < 12; i++)
+    box(
+      x - 0.35 + i * 0.14,
+      1.165,
+      z,
+      0.032,
+      0.21,
+      0.16,
+      brass,
+      i % 2 ? 0.75 : -0.75,
+    )
+  soft(x, 0.84, z, 0.39, 0.09, 0.39, iron)
+  soft(x, 0.981, z, 0.33, 0.23, 0.34, brass)
+  soft(x, 0.995, z, 0.35, 0.106, 0.36, amber)
+  soft(x - 0.31, 1.01, z, 0.21, 0.27, 0.33, '#48657c')
+  box(x, 1.41, z, 0.063, 0.35, 0.073, brass)
+  box(x + 0.58, 1.41, z, 1.21, 0.024, 0.024, iron, -0.26)
+  box(x - 0.19, 1.41, z, 0.48, 0.025, 0.025, iron, 0.68)
+  oval(x, 1.61, z, 0.086, 0.084, 0.086, red)
+  const hook = x + 1.045
+  for (const side of [-1, 1])
+    box(hook + side * 0.139, 0.829, z, 0.018, 0.48, 0.024, iron)
+  box(hook, 0.596, z, 0.4, 0.05, 0.23, brass)
+  container(model, hook, 0.467, z, freight[0])
+}
+
+function keeper({ soft, oval, drum }: Clay) {
+  const x = -0.263,
+    z = 2.19
+  for (const side of [-1, 1])
+    soft(x + side * 0.04, 0.047, z, 0.06, 0.093, 0.085, iron)
+  drum(x, 0.148, z, 0.059, 0.085, 0.163, brass, 10)
+  oval(x, 0.258, z, 0.12, 0.122, 0.121, '#a25f45')
+  oval(x, 0.302, z, 0.142, 0.107, 0.142, '#ea5d40')
+  drum(x, 0.289, z, 0.08, 0.08, 0.03, '#ff7954', 12)
+  soft(x + 0.087, 0.17, z, 0.15, 0.061, 0.067, brass, -0.42)
+  drum(x + 0.155, 0.089, z, 0.033, 0.038, 0.08, ivory, 8)
+  drum(x + 0.155, 0.132, z, 0.026, 0.044, 0.029, iron, 8)
+}
+
+function lighthouse(model: Clay) {
+  const { box, soft, drum, oval, place } = model
+  const x = 2.2,
+    z = 0.42
+  drum(x, 0.061, z, 0.41, 0.46, 0.13, iron, 24)
+  for (let i = 0; i < 5; i++) {
+    const r = 0.359 - i * 0.034
+    drum(
+      x,
+      0.25 + i * 0.258,
+      z,
+      r - 0.034,
+      r,
+      0.258,
+      i % 2 ? '#e75440' : paint,
+      24,
+    )
+  }
+  soft(x, 0.243, z + 0.338, 0.145, 0.265, 0.064, iron)
+  oval(x, 0.315, z + 0.375, 0.071, 0.073, 0.021, amber)
+  for (let i = 0; i < 3; i++) {
+    const yaw = 1.38 - 0.59 * i
+    const r = 0.313 - 0.038 * i
+    soft(
+      x + r * Math.sin(yaw),
+      0.51 + i * 0.286,
+      z + r * Math.cos(yaw),
+      0.081,
+      0.14,
+      0.044,
+      iron,
+      0,
+      yaw,
+    )
+  }
+  drum(x, 1.434, z, 0.363, 0.212, 0.115, iron, 24)
+  drum(x, 1.504, z, 0.369, 0.369, 0.041, brass, 24)
+  drum(x, 1.687, z, 0.205, 0.205, 0.326, amber, 24)
+  drum(x, 1.694, z, 0.209, 0.209, 0.175, ivory, 24)
+  for (let i = 0; i < 10; i++) {
+    const a = (i * Math.PI) / 5
+    const dx = Math.cos(a),
+      dz = Math.sin(a)
+    box(x + 0.344 * dx, 1.594, z + 0.344 * dz, 0.015, 0.152, 0.015, iron)
+    if (i % 2 === 0)
+      box(x + 0.207 * dx, 1.689, z + 0.207 * dz, 0.025, 0.336, 0.025, iron)
+  }
+  place(new THREE.TorusGeometry(0.345, 0.012, 5, 24))(
+    x,
+    1.67,
+    z,
+    1,
+    1,
+    1,
+    iron,
+    0,
+    0,
+    Math.PI / 2,
   )
+  drum(x, 1.853, z, 0.321, 0.321, 0.057, iron, 24)
+  drum(x, 1.969, z, 0.071, 0.328, 0.205, '#df483b', 24)
+  oval(x, 2.099, z, 0.118, 0.14, 0.118, brass)
+}
+
+function waterfront() {
+  const model = clay()
+  const { box, soft } = model
+  quay(model, -1.15, -0.56, 4.2, 2.96)
+  quay(model, 2.54, -0.18, 1.88, 2.75)
+  quay(model, -1.27, 1.93, 3.62, 0.83)
+  skyline(model)
+  sheds(model, -2.74, 0.43, 4)
+  sheds(model, 3.035, 0.11, 1)
+  for (const x of [-2.92, 0.36]) {
+    box(x, -0.055, 1.21, 0.29, 0.12, 0.78, '#415267')
+    for (const side of [-0.13, 0.13])
+      box(x + side, 0.055, 1.21, 0.02, 0.035, 0.78, glass)
+  }
+  soft(1.28, 0.04, -0.63, 0.82, 0.11, 0.46, '#4d697e')
+  for (const z of [-0.85, -0.42]) {
+    box(1.28, 0.17, z, 0.82, 0.03, 0.04, amber)
+    for (const x of [0.95, 1.28, 1.61])
+      box(x, 0.123, z, 0.04, 0.119, 0.04, iron)
+  }
+  ;[1, 2, 1, 3, 1, 2].forEach((count, i) => {
+    for (let j = 0; j < count; j++)
+      container(
+        model,
+        -2.707 + i * 0.427,
+        0.104 + j * 0.219,
+        1.92,
+        freight[(i + j) % 4],
+      )
+  })
+  crane(model)
+  keeper(model)
+  lighthouse(model)
+  return model.finish()
 }
 
 export function City() {
-  const [buildings, lights] = useMemo(() => {
-    const blocks = waterfront()
-    return [blocks.filter((b) => !b.lit), blocks.filter((b) => b.lit)]
-  }, [])
+  const geometry = useMemo(() => waterfront(), [])
   return (
-    <>
-      <Batch blocks={buildings} lit={false} />
-      <Batch blocks={lights} lit />
-    </>
+    <mesh>
+      <bufferGeometry {...geometry} />
+      <meshBasicMaterial vertexColors toneMapped={false} />
+    </mesh>
   )
 }

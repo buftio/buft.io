@@ -12,21 +12,34 @@ const twilight = `
   void main(){
     vec2 p=pane*vec2(48.,18.);
     float height=p.y;
-    vec3 sky=mix(vec3(.29,.51,.69),vec3(.05,.08,.23),smoothstep(0.,7.,height));
+    vec3 sky=mix(vec3(.23,.34,.58),vec3(.055,.055,.19),smoothstep(2.,7.5,height));
+    sky=mix(sky,vec3(.94,.53,.46),.72*(1.-smoothstep(.7,4.35,height)));
     vec2 star=fract(p*2.)-.5;
     sky += smoothstep(.96,1.,hash(floor(p*2.))) * exp(-45.*length(star));
-    float moon=length(p-vec2(27.8,4.7));
-    sky += exp(-1.1*moon)*vec3(.32,.47,.52);
-    sky=mix(sky,vec3(.98,.94,.8),1.-smoothstep(.57,.59,moon));
+    vec2 lunar=p-vec2(27.8,4.7);
+    float moon=length(lunar);
+    sky += exp(-1.25*moon)*vec3(.58,.44,.32);
+    if (moon<.6) {
+      float basins = 1.-smoothstep(.105,.13,length(lunar-vec2(.25,-.16)));
+      basins += 1.-smoothstep(.05,.065,length(lunar-vec2(.09,-.32)));
+      basins += 1.-smoothstep(.06,.075,length(lunar-vec2(-.27,.25)));
+      vec3 face=mix(vec3(1.,.86,.63), vec3(1.,.97,.84),smoothstep(-.6,.23,lunar.y-lunar.x*.5));
+      sky=mix(sky,face-basins*vec3(.01,.055,.098),1.-smoothstep(.565,.59,moon));
+    }
     for(int i=0;i<2;i++){
       vec2 city=p*vec2(i==0 ? 1.65 : .97, 1.);
       float roof=(1.1+2.3*hash(vec2(floor(city.x),float(i))))*(i==0 ? 1. : .73);
+      float edge=abs(fract(city.x)-.5);
+      roof-=.09*smoothstep(.4,.5,edge);
       if (height<roof) {
-        vec2 windows=city*vec2(6.,9.);
+        vec2 windows=city*vec2(5.,7.);
         float lit = step(.71,hash(floor(windows)));
         vec2 inset=abs(fract(windows)-.5);
         float light = lit*(1.-smoothstep(.17,.26,max(inset.x,inset.y)));
-        sky=(i==0 ? vec3(.24,.34,.55) : vec3(.12,.2,.36)) + light*vec3(.62,.48,.25);
+        vec3 wall=i==0 ? vec3(.35,.31,.52) : vec3(.14,.15,.32);
+        wall+=.06*(1.-smoothstep(0.,.075,roof-height));
+        wall*=1.-.18*smoothstep(.33,.5,edge);
+        sky=wall+light*vec3(.58,.39,.17)*smoothstep(.07,.15,roof-height);
       }
     }
     float beam=abs(fract(p.x/3.)-.5);
