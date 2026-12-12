@@ -185,7 +185,7 @@ export default function KonturStory({
       <header className="k-intro">
         <div>
           <span>Software engineer</span>
-          <h2 id="project-heading">Kontur</h2>
+          <h1 id="project-heading">Kontur</h1>
         </div>
         <p>
           I built Russia’s first online business registration service, a tax

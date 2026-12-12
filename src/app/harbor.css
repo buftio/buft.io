@@ -21,7 +21,7 @@
   text-transform: uppercase;
   letter-spacing: 0.11em;
 }
-.harbor h2 {
+.harbor h1 {
   font:
     500 clamp(44px, 5vw, 77px)/1 Cormorant,
     Georgia,

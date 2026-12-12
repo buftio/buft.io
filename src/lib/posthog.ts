@@ -3,7 +3,7 @@ import { siteUrl, shrinePath } from './site.ts'
 
 const pages = new Map(projects.map((p) => [p.id, '/p/' + p.slug]))
 pages.set('home', '/')
-pages.set('cv', '/')
+pages.set('cv', '/cv')
 pages.set('carving', shrinePath)
 
 const games = new Set([
@@ -37,13 +37,14 @@ function eventName({ action, page, target, elapsed }: Payload) {
     )
       return 'game_finished'
   }
-  if (action === 'view' && page !== 'cv' && target === '') return '$pageview'
-  if (action === 'cv' && page === 'home' && target === '') return 'cv_opened'
+  if (action === 'view' && target === '') return '$pageview'
+  if (action === 'cv' && (page === 'home' || page === 'cv') && target === '')
+    return 'cv_opened'
   if (action === 'revealed' && page === 'carving' && target === '')
     return 'shrine_revealed'
   if (
     action === 'shrine' &&
-    page === 'home' &&
+    (page === 'home' || (page === 'cv' && target === 'cv')) &&
     (target === 'stone' || target === 'cv')
   )
     return 'shrine_clicked'

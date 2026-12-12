@@ -216,7 +216,7 @@ export function Home({ initial = null }: { initial?: number | null }) {
 
   const [night, setNight] = useState(false)
   const [cv, showCV] = useState(false)
-  useAnalytics(selected, cv)
+  useAnalytics(selected === null ? 'home' : projects[selected].id, cv)
   const spin = useSpin(navigate, selected === null && !cv)
   useGardenInput(navigate, selected === null && !cv)
   const isOpen = selected !== null
@@ -313,14 +313,16 @@ export function Home({ initial = null }: { initial?: number | null }) {
           </div>
         </nav>
       </header>
-      <div className={`story-layer ${selected !== null ? 'is-hidden' : ''}`}>
-        <StoryCaption
-          key={active}
-          onCV={() => showCV(true)}
-          index={active}
-          onEnter={() => (active < 0 ? navigate(0) : openProject(active))}
-        />
-      </div>
+      {!isOpen && (
+        <div className="story-layer">
+          <StoryCaption
+            key={active}
+            onCV={() => showCV(true)}
+            index={active}
+            onEnter={() => (active < 0 ? navigate(0) : openProject(active))}
+          />
+        </div>
+      )}
       <p className="sr-only" aria-live="polite">
         {selected === null && active >= 0
           ? `${projects[active].name}: ${projects[active].title}`

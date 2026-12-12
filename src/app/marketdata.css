@@ -42,7 +42,7 @@
   color: #824339;
   white-space: nowrap;
 }
-.market-intro h2 {
+.market-intro h1 {
   font:
     500 56px/1.05 Cormorant,
     Georgia,
@@ -262,7 +262,7 @@
     display: block;
     margin-bottom: 18px;
   }
-  .market-intro h2 {
+  .market-intro h1 {
     font-size: 40px;
     margin-bottom: 8px;
   }

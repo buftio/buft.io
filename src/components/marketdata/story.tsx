@@ -44,7 +44,7 @@ export default function CarpetFactoryStory({
       <header className="market-intro">
         <div>
           <span>Staff software engineer</span>
-          <h2 id="project-heading">AKTS</h2>
+          <h1 id="project-heading">AKTS</h1>
         </div>
         <p>
           I built a carpet factory’s first app from scratch in a month. It

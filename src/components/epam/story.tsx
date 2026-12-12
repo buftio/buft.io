@@ -160,7 +160,7 @@ export default function EpamStory({
   return (
     <article className="e-story" data-playing={scan ? '' : undefined}>
       <header className="e-intro">
-        <h2 id="project-heading">EPAM</h2>
+        <h1 id="project-heading">EPAM</h1>
         <p>
           As a software engineer, I built a shared viewer for 30+ scientists to
           search thousands of 10–30 GB microscope slides and annotate them

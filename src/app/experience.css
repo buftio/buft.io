@@ -33,7 +33,7 @@ html:has(.experience[open]) {
   padding: 20px 5%;
   border-bottom: 1px solid #ffdfc62b;
 }
-.experience h2 {
+dialog.experience h2 {
   font-size: 40px;
   margin: 0 0 8px;
 }
@@ -103,4 +103,25 @@ html:has(.experience[open]) {
   .experience footer a {
     font-size: 12px;
   }
+}
+
+.current-work,
+.wabi-link,
+.full-cv {
+  color: #ffbf90;
+}
+.wabi-link,
+.full-cv {
+  text-decoration: underline;
+  text-decoration-color: #ffbf9080;
+  text-underline-offset: 0.2em;
+}
+.wabi-link:hover,
+.full-cv:hover {
+  color: #fff1dc;
+}
+
+.full-cv {
+  --focus-offset: 3px;
+  border-radius: 2px;
 }

@@ -140,7 +140,7 @@ export default function SperasoftStory({
     >
       <header className="spera-intro">
         <span>Software engineer</span>
-        <h2 id="project-heading">Sperasoft</h2>
+        <h1 id="project-heading">Sperasoft</h1>
         <p>
           I built gameplay and artist tools for Halo and team management systems
           for FIFA 2022.

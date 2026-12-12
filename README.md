@@ -34,3 +34,5 @@ Use the project logos or previous/next buttons as an alternative to scrolling. T
 ## Traffic
 
 [PostHog events and SQL queries](docs/posthog.md) cover visits, project opens, CV views, contact links and the Stone Shrine.
+
+The homepage opens a compact CV dialog. The [full CV](https://buft.io/cv) also works as a direct link, without JavaScript and in print. After a production build, run `node scripts/check-search.mjs` to check headings, author data, links and canonical URLs in the generated HTML.

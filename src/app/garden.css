@@ -247,7 +247,7 @@
 }
 .story-caption h1,
 .lost-caption h1,
-.experience h2 {
+dialog.experience h2 {
   font:
     500 clamp(82px, min(10.5vw, 16dvh), 190px)/0.945 Cormorant,
     Georgia,

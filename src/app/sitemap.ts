@@ -4,10 +4,10 @@ import { siteUrl } from '@/lib/site'
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
-    { url: siteUrl, priority: 1 },
+    { url: siteUrl + '/' },
+    { url: siteUrl + '/cv' },
     ...projects.map((item) => ({
       url: `${siteUrl}/p/${item.slug}`,
-      priority: 0.8,
     })),
   ]
 }

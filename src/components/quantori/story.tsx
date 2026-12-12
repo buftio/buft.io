@@ -242,7 +242,7 @@ export default function QuantoriStory({
   return (
     <article className="q-story">
       <header className="q-intro">
-        <h2 id="project-heading">Quantori</h2>
+        <h1 id="project-heading">Quantori</h1>
         <p>
           As a staff engineer, I built a docking agent for supercomputers, a
           workspace for 70+ researchers, preclinical study software and a data

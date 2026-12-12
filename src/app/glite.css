@@ -29,7 +29,7 @@
   align-items: baseline;
   gap: 20px;
 }
-.glite-intro h2 {
+.glite-intro h1 {
   font:
     500 56px/1 Cormorant,
     Georgia,
@@ -216,7 +216,7 @@
   .glite-story {
     padding: 24px 20px;
   }
-  .glite-intro h2 {
+  .glite-intro h1 {
     font-size: 42px;
   }
   .glite-intro > p,
@@ -311,7 +311,7 @@
   .glite-outro {
     display: block;
   }
-  .glite-outro a {
+  .glite-outro > a {
     margin-top: 20px;
   }
 }

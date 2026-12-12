@@ -1,6 +1,7 @@
+import Link from 'next/link'
 import { ArrowRight, ArrowUpRight, List } from 'lucide-react'
 import { projects } from '@/lib/projects'
-import { role } from '@/lib/site'
+import { role, wabi } from '@/lib/site'
 import { enhance, projectPath } from './project-link'
 
 export function StoryCaption({
@@ -38,7 +39,13 @@ export function StoryCaption({
             Igor <br />
             Ostanin<span className="hot-dot">.</span>
           </h1>
-          <p>I build voice AI, tools for scientists, and games.</p>
+          <p>
+            I’m building personal AI at{' '}
+            <a className="wabi-link" href={wabi.url}>
+              Wabi
+            </a>
+            . I’ve also worked on voice AI, lab tools, Halo and FIFA.
+          </p>
           <div className="hero-actions">
             <a
               className="enter-button"
@@ -47,10 +54,16 @@ export function StoryCaption({
             >
               Explore work <ArrowRight size={18} />
             </a>
-            <button className="view-cv" onClick={onCV}>
+            <Link
+              prefetch={false}
+              className="view-cv"
+              href="/cv"
+              aria-haspopup="dialog"
+              onClick={enhance(onCV)}
+            >
               <List size={17} />
               View CV
-            </button>
+            </Link>
           </div>
         </>
       )}
