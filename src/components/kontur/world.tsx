@@ -1,12 +1,13 @@
 'use client'
 
-import { Canvas, useFrame } from '@react-three/fiber'
+import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useRef, useState, type RefObject } from 'react'
 import { Rig } from './camera'
 import { step, type Game } from './factory'
 import { Flood } from './flood'
 import { Input, type Look } from './input'
 import { Belts } from './items'
+import { Orchard } from './models/orchard'
 import { Mood, Scenery } from './models/scenery'
 import type { Dir } from './map'
 import { Floor, Sites } from './sites'
@@ -49,9 +50,16 @@ function Scene({
 }: Props) {
   const [layout, setLayout] = useState(() => layoutOf(game.current))
   const tick = useRef(0)
+  const invalidate = useThree((s) => s.invalidate)
+  useEffect(() => {
+    if (layout.registered) return
+    const id = window.setInterval(() => invalidate(), 1000 / 25)
+    return () => clearInterval(id)
+  }, [invalidate, layout.registered])
   useEffect(onReady, [onReady])
   useFrame((_, dt) => {
     const state = game.current
+    if (state.registered) invalidate()
     const before = state.version
     step(state, Math.min(dt, 0.05))
     tick.current += dt
@@ -65,7 +73,8 @@ function Scene({
     <>
       <Rig game={game} reduced={reduced} />
       <Mood />
-      <Scenery />
+      <Scenery reduced={reduced} />
+      <Orchard reduced={reduced} />
       <Floor />
       <Belts belts={layout.belts} />
       <Sites game={game} state={layout} />
@@ -79,6 +88,7 @@ export default function World(props: Props) {
   return (
     <Canvas
       shadows="percentage"
+      frameloop="demand"
       dpr={[1, 1.5]}
       resize={{ offsetSize: true, debounce: 0 }}
       camera={{ fov: 40, near: 0.1, far: 80, position: [0, 14, 10] }}

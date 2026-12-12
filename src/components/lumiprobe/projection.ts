@@ -128,7 +128,9 @@ function layoutFor(
 
   const keyDepth = px(KEY_PX) / SIN
   const baseDepth = keyDepth + px(35) / SIN
-  const screenH = px(narrow ? 145 : 120)
+  const screenH = px(
+    narrow ? 145 : Math.min(120, Math.max(76, rows * unit - 255)),
+  )
   const clipH = px(narrow ? (span * unit < 300 ? 270 : 230) : 154)
   const sideGap = narrow ? 0.55 : 1
   const dishC = { x: -span / 2 + sideGap + dishRadius, z: dishZ }

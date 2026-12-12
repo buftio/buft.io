@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { Brand } from '@/components/brand'
 import Link from 'next/link'
 import { ArrowUpRight } from 'lucide-react'
 
@@ -12,18 +13,14 @@ export default function NotFound() {
         <img src="/garden-desktop.webp" alt="" />
       </picture>
       <Link className="brand" href="/" aria-label="buft.io, home">
-        buft<span>.io</span>
-        <i />
+        <Brand />
       </Link>
       <div className="lost-caption">
-        <div className="eyebrow">
-          <span className="ember-dot" />
-          404
-        </div>
+        <div className="eyebrow">404</div>
         <h1>
           Nothing grows here<span className="hot-dot">.</span>
         </h1>
-        <p>This path leads out of the garden. The projects are by the fire.</p>
+        <p>This path leads out of the garden.</p>
         <Link className="enter-button" href="/">
           Back to the garden <ArrowUpRight size={19} />
         </Link>

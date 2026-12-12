@@ -21,7 +21,7 @@ export function GardenFrames({
   const sample = useRef({ frames: 0, seconds: 0, running: false })
 
   useEffect(() => {
-    if (!visible) return
+    if (!visible || behind) return
     const wake = () => invalidate()
     wake()
     window.addEventListener('scroll', wake, { passive: true })
@@ -32,7 +32,7 @@ export function GardenFrames({
       window.removeEventListener('pointermove', wake)
       clearTimeout(timer.current)
     }
-  }, [invalidate, reduced, visible])
+  }, [behind, invalidate, reduced, visible])
 
   useFrame(({ viewport }, delta) => {
     if (!visible) return
@@ -53,8 +53,8 @@ export function GardenFrames({
       invalidate()
     } else {
       speed.running = false
-      if (!reduced)
-        timer.current = setTimeout(invalidate, 1000 / (behind ? 15 : 30) - 8)
+      if (!reduced && !behind)
+        timer.current = setTimeout(invalidate, 1000 / 30 - 8)
     }
   })
   return null

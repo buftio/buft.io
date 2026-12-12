@@ -133,6 +133,23 @@ export function Laptop({
         className={`lumi-screen${lab.solved ? ' is-glowing' : ''}`}
         style={panelStyle(layout.screen, view, pose)}
       >
+        <svg className="lumi-standby" aria-hidden="true" viewBox="0 0 100 70">
+          {[0, 60, 120].map((a) => (
+            <ellipse
+              key={a}
+              cx="50"
+              cy="35"
+              rx="34"
+              ry="12"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              fill="none"
+              transform={`rotate(${a} 50 35)`}
+            />
+          ))}
+          <circle cx="50" cy="35" r="4" fill="#ffdc8a" />
+          <circle cx="16" cy="35" r="3" fill="#fff" />
+        </svg>
         <p className="lumi-name" aria-live="polite">
           <span className="sr-only">IUPAC name</span>
           <strong>{lab.name ?? '…'}</strong>

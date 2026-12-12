@@ -6,13 +6,19 @@ import type { Group } from 'three'
 import { H, W } from '../map'
 import { Bake, Clay } from './kit'
 
-export function SceneryLife({ chimneys }: { chimneys: [number, number][] }) {
+export function SceneryLife({
+  reduced,
+  chimneys,
+}: {
+  reduced: boolean
+  chimneys: [number, number][]
+}) {
   const clouds = useRef<(Group | null)[]>([])
   const smoke = useRef<(Group | null)[]>([])
   const birds = useRef<(Group | null)[]>([])
   const wings = useRef<(Group | null)[]>([])
   useFrame(({ clock }) => {
-    const t = clock.elapsedTime
+    const t = reduced ? 0 : clock.elapsedTime
     clouds.current.forEach((cloud, i) => {
       if (!cloud) return
       cloud.position.x = -W / 2 + i * 7 + Math.sin(t * 0.045 + i) * 1.3

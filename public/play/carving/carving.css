@@ -1,0 +1,247 @@
+@font-face {
+  font-family: Cormorant;
+  src: url('/fonts/cormorant.woff2') format('woff2');
+  font-weight: 500;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Manrope;
+  src: url('/fonts/manrope-regular.woff2') format('woff2');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'DM Mono';
+  src: url('/fonts/dm-mono.woff2') format('woff2');
+  font-display: swap;
+}
+
+:root {
+  color-scheme: dark;
+  color: #f0eadd;
+  background: #170f1d;
+  font-family: Manrope, system-ui, sans-serif;
+  --muted: #ffe5d1;
+  --brass: #ffc17f;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+.game {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 260px;
+  padding: max(12px, env(safe-area-inset-top))
+    max(20px, env(safe-area-inset-right)) max(17px, env(safe-area-inset-bottom))
+    max(20px, env(safe-area-inset-left));
+  isolation: isolate;
+  position: relative;
+  background:
+    linear-gradient(#160e1bcd, transparent 35%, #180e1a38 65%, #140e1bf2),
+    url('/valley.webp') 66% center / cover;
+}
+.game::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: #17122a;
+  opacity: var(--shadow, 0.68);
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .game::before {
+    transition: opacity 0.5s;
+  }
+}
+.toolbar a {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--brass);
+  border-radius: 50%;
+  border: 1px solid #ffeed658;
+}
+.toolbar a:hover {
+  background: #fff2;
+}
+.toolbar h1 {
+  margin-right: auto;
+}
+
+.toolbar,
+.readout {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: min(100%, 1060px);
+  margin-inline: auto;
+}
+
+h1 {
+  margin: 0;
+  font:
+    500 clamp(27px, 5vw, 46px) / 1 Cormorant,
+    Georgia,
+    serif;
+  letter-spacing: -0.045em;
+}
+
+button {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid #76776a;
+  border-radius: 24px;
+  background: #271826aa;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #513442;
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--brass);
+  outline-offset: 3px;
+}
+
+.stage {
+  display: grid;
+  place-items: center;
+  container-type: size;
+  min-width: 0;
+  margin-block: 12px;
+}
+
+.stone {
+  position: relative;
+  isolation: isolate;
+  width: min(100cqw, 88.89cqh, 680px);
+  aspect-ratio: 400 / 450;
+}
+
+.stone::before {
+  position: absolute;
+  z-index: -1;
+  inset: 15% 0 0;
+  border-radius: 34%;
+  background: #160d1c;
+  filter: blur(22px);
+  opacity: 0.86;
+  transform: translate(2.5%, 4%);
+  content: '';
+}
+
+canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+#surface {
+  touch-action: none;
+  user-select: none;
+  cursor: crosshair;
+}
+
+#chips,
+#chisel {
+  pointer-events: none;
+}
+
+#chisel {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border: 1px solid #fff2cf;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 1px #27271d80,
+    inset 0 0 0 1px #27271d80;
+  opacity: 0.77;
+}
+
+.stone:has(#chisel:not([hidden])) #surface {
+  cursor: none;
+}
+
+.readout {
+  min-height: 44px;
+  color: var(--muted);
+}
+
+.readout p {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.reveal {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--brass);
+  font:
+    14px 'DM Mono',
+    monospace;
+}
+
+progress {
+  appearance: none;
+  width: clamp(32px, 10vw, 104px);
+  height: 4px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 2px;
+  background: #515449;
+  color: var(--brass);
+}
+
+progress::-webkit-progress-bar {
+  background: #515449;
+}
+
+progress::-webkit-progress-value {
+  background: var(--brass);
+}
+
+progress::-moz-progress-bar {
+  background: var(--brass);
+}
+
+.game[data-complete] .readout p {
+  color: var(--brass);
+}
+
+@media (max-width: 460px) {
+  .toolbar,
+  .readout {
+    gap: 7px;
+  }
+  .readout p {
+    font-size: 14px;
+  }
+  .toolbar button {
+    font-size: 12px;
+  }
+  .toolbar h1 {
+    font-size: 25px;
+  }
+}

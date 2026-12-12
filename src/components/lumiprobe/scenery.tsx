@@ -1,6 +1,7 @@
 'use client'
 
 import { useMemo } from 'react'
+import { Desktop } from './desktop'
 import { Clay } from '../marketdata/models/clay'
 import type { Element } from './molecule'
 import { tones } from './palette'
@@ -52,6 +53,7 @@ export function Scenery({
   )
   return (
     <group>
+      <Desktop view={view} />
       <Clay
         shape="slab"
         color={tones.bench}

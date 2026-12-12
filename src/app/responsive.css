@@ -1,175 +1,11 @@
-@keyframes caption-in {
-  from {
-    opacity: 0.25;
-    transform: translateY(12px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-@keyframes caption-out {
-  from {
-    opacity: 1;
-    transform: none;
-  }
-  to {
-    opacity: 0;
-    transform: translateY(-10px);
-  }
-}
-@keyframes window-in {
-  from {
-    opacity: 0;
-    transform: translateY(50px) scale(0.91);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-.reduced-motion * {
-  animation: none !important;
-  transition: none !important;
-}
 @media (max-width: 900px) {
-  .header-note {
-    display: none;
-  }
-  .story-layer {
-    left: 6%;
-    width: min(350px, 86vw);
-  }
-  .story-caption h1 {
-    font-size: 76px;
-  }
-  .project-company + h1 {
-    font-size: 60px;
-  }
-  .project-company > span {
-    font-size: 12px;
-  }
-  .scroll-note {
-    display: none;
-  }
-  .journey-footer {
-    gap: 14px;
-  }
-  .project-nav {
-    gap: 6px;
-  }
   .project-dialog {
     left: 0;
     right: 0;
     margin-inline: auto;
   }
-  .project-article {
-    padding: 25px;
-  }
-  .article-bottom {
-    display: block;
-  }
 }
 @media (max-width: 600px) {
-  .site-header {
-    padding: 23px 6%;
-  }
-  .brand {
-    font-size: 25px;
-  }
-  .site-header nav {
-    gap: 14px;
-  }
-  .site-header a {
-    font-size: 12px;
-  }
-  .site-header a svg {
-    display: none;
-  }
-  .scene-shade {
-    background: linear-gradient(
-      0deg,
-      #10090b 0%,
-      #10090bcc 24%,
-      transparent 53%,
-      #10090b22 87%
-    );
-  }
-  .story-layer {
-    top: 72px;
-    bottom: 135px;
-    left: 7%;
-    right: 7%;
-    width: auto;
-  }
-  .story-caption {
-    top: 100%;
-    translate: 0 -100%;
-  }
-  .flower-name {
-    display: none;
-  }
-  .journey-actions button::before {
-    inset: 6px;
-  }
-  .journey-actions svg {
-    width: 16px;
-  }
-  .story-caption h1 {
-    font-size: 58px;
-    margin: 14px 0;
-    line-height: 0.96;
-  }
-  .story-caption h1 br {
-    display: none;
-  }
-  .story-caption h1 br:after {
-    content: ' ';
-  }
-  .story-caption p {
-    font-size: 13px;
-    line-height: 1.65;
-    max-width: 280px;
-  }
-  .story-caption > p br:nth-child(2) {
-    display: none;
-  }
-  .eyebrow {
-    letter-spacing: 0.1em;
-  }
-  .enter-button {
-    font-size: 12px;
-    margin-top: 9px;
-    padding: 10px 0;
-    min-height: 44px;
-    min-width: 155px;
-  }
-  .project-company {
-    font-size: 15px;
-    margin-top: 12px;
-  }
-  .project-company + h1 {
-    font-size: min(44px, 11.6vw);
-    max-width: 100%;
-    margin-top: 10px;
-  }
-  .journey-footer {
-    left: 7%;
-    right: 7%;
-    bottom: 26px;
-    flex-wrap: wrap;
-    gap: 14px;
-  }
-  .project-nav {
-    order: 2;
-    width: 100%;
-    max-width: none;
-    gap: 0;
-  }
-  .project-nav a {
-    padding: 17px 2px 0;
-    gap: 10px;
-  }
   .project-mark {
     width: 16px;
     height: 16px;
@@ -180,37 +16,10 @@
   .monogram-mark {
     font-size: 12px;
   }
-  .project-nav .nav-title {
-    bottom: 42px;
-  }
-  .journey-actions {
-    margin-left: auto;
-    position: absolute;
-    bottom: 64px;
-    right: -6px;
-  }
-  .project-article {
-    padding: 22px 20px;
-  }
-  .article-meta {
-    gap: 10px;
-  }
-  .article-meta > span:first-child {
-    font-size: 20px;
-  }
-  .project-article h2 {
-    font-size: 36px;
-    margin-top: 23px;
-  }
-  .article-intro {
-    font-size: 14px;
-  }
   .project-window-bar {
     height: 42px;
   }
-  .article-bottom p {
-    font-size: 13px;
-  }
+
   .flower-label {
     transform: scale(0.8);
   }
@@ -233,11 +42,7 @@
 .world canvas {
   touch-action: pan-y;
 }
-@media (max-width: 600px) {
-  .story-caption > p {
-    font-size: 14px;
-  }
-}
+
 @media (max-width: 700px), (max-height: 500px) {
   dialog.project-dialog {
     inset: 0;
@@ -298,5 +103,23 @@
   }
   .lumi-stage:has(> .play-cover) .lumi-clipboard-actions {
     visibility: hidden;
+  }
+}
+
+@media (min-height: 501px) and ((max-width: 699px) or (max-aspect-ratio: 94/100)) {
+  .story-caption:has(.project-company)::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: -80px -7vw -100px;
+    background: linear-gradient(
+      transparent,
+      #170f1cba 22%,
+      #170f1cdd 78%,
+      transparent
+    );
+  }
+  .flower-label {
+    display: none;
   }
 }

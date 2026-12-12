@@ -1,9 +1,16 @@
 'use client'
 
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { useEffect, useMemo, useRef, type RefObject } from 'react'
+import {
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  type RefObject,
+} from 'react'
 import { MathUtils, Vector3, type PerspectiveCamera } from 'three'
 import { Sparkles } from '@react-three/drei'
+import { DockFrames, Observatory } from './observatory'
 import { Arena } from './arena'
 import type { Game } from './defense'
 import type { Dock } from './dock'
@@ -30,10 +37,9 @@ type Props = {
 }
 
 function CameraRig({ phase, reduced }: { phase: Phase; reduced: boolean }) {
-  const camera = useThree((state) => state.camera)
-  const aspect = useThree(
-    (state) => state.size.width / Math.max(1, state.size.height),
-  )
+  const get = useThree((state) => state.get)
+  const { width, height } = useThree((state) => state.size)
+  const aspect = width / Math.max(1, height)
   const fov =
     aspect < 0.75
       ? MathUtils.radToDeg(
@@ -53,9 +59,9 @@ function CameraRig({ phase, reduced }: { phase: Phase; reduced: boolean }) {
       .add(lift)
     return { position, target: target.add(lift) }
   }, [phase, aspect])
-  useFrame((state, dt) => {
-    const lens = state.camera as PerspectiveCamera
-    const { width, height } = state.size
+  useLayoutEffect(() => {
+    if (!width || !height) return
+    const lens = get().camera as PerspectiveCamera
     lens.fov = fov
     lens.setViewOffset(
       width,
@@ -65,6 +71,8 @@ function CameraRig({ phase, reduced }: { phase: Phase; reduced: boolean }) {
       width,
       height,
     )
+  }, [aspect, get, fov, width, height])
+  useFrame(({ camera }, dt) => {
     const k =
       reduced || first.current
         ? 1
@@ -121,12 +129,21 @@ function Scene({
     <>
       <CameraRig phase={phase} reduced={reduced} />
       <Ready onReady={onReady} />
-      <color attach="background" args={['#dfe8f5']} />
-      <fog attach="fog" args={['#dfe8f5', 10, 30]} />
-      <hemisphereLight args={['#ffffff', '#b9c4d8', 1.6]} />
+      <color attach="background" args={['#11213e']} />
+      {!arena && <Observatory />}
+      {phase === 'dock' && <DockFrames />}
+      <fog attach="fog" args={['#456996', 9, 27]} />
+      <hemisphereLight args={['#caecff', '#b38ee0', 1.32]} />
       <directionalLight
+        color="#76edff"
+        position={[-5, 4, -9]}
+        intensity={3.5}
+      />
+      <directionalLight
+        color="#ffe8d7"
+        shadow-normalBias={0.019}
         position={[6, 10, 6]}
-        intensity={1.6}
+        intensity={2.1}
         castShadow
         shadow-mapSize={[1024, 1024]}
       >
@@ -137,9 +154,9 @@ function Scene({
       </directionalLight>
       <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
         <circleGeometry args={[40, 48]} />
-        <meshStandardMaterial color="#eaf1fc" roughness={1} />
+        <meshStandardMaterial color="#5472a1" roughness={0.64} />
       </mesh>
-      <Air />
+      {!reduced && <Air />}
       {!arena && (
         <Docking
           dock={dock}
@@ -221,6 +238,7 @@ export default function World(props: Props) {
   return (
     <Canvas
       shadows="percentage"
+      frameloop={props.phase === 'dock' ? 'demand' : 'always'}
       dpr={[1, 1.5]}
       resize={{ offsetSize: true, debounce: 0 }}
       camera={{ fov: 40, near: 0.1, far: 80, position: stations.dock.position }}

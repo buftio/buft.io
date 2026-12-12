@@ -1,8 +1,8 @@
 'use client'
 
 import { Canvas } from '@react-three/fiber'
-import { useCallback, useEffect, useState } from 'react'
-import { Controls } from './controls'
+import { useCallback, useEffect, useState, type RefObject } from 'react'
+import { Controls, type ZoomCommand } from './controls'
 import { Feather } from './feather'
 import { Lands } from './lands/lands'
 import { EYE, GLASS, type SlideMeta, type View } from './slide-data'
@@ -18,6 +18,7 @@ const GRAB_PX = 24
 export default function World({
   meta,
   prepare,
+  zoom,
   scan,
   round,
   reduced,
@@ -29,10 +30,11 @@ export default function World({
 }: {
   meta: SlideMeta
   prepare: boolean
+  zoom: RefObject<ZoomCommand | null>
   scan: number
   round: number
   reduced: boolean
-  onView: (view: View) => void
+  onView: (view: View, width: number, height: number) => void
   onLoaded: (tiles: number, bytes: number) => void
   onReady: () => void
   onStatus: (status: Status) => void
@@ -72,13 +74,15 @@ export default function World({
       frameloop={playing ? 'always' : 'demand'}
       resize={{ offsetSize: true, debounce: 0 }}
       camera={{ position: [0, 0, EYE], zoom: 0.01, near: 1, far: 2 * EYE }}
-      dpr={[1, 2]}
+      dpr={[1, playing ? 1.5 : 2]}
       gl={{ antialias: true }}
       onCreated={({ gl }) => gl.setClearColor(GLASS)}
     >
       <Controls
         meta={meta}
         onView={onView}
+        zoom={zoom}
+        reduced={reduced}
         onTap={playing ? onTap : undefined}
         onHold={playing ? onHold : undefined}
       />
@@ -95,8 +99,12 @@ export default function World({
           onStatus={onStatus}
         />
       )}
-      <hemisphereLight args={['#fffaff', '#8a6a96', 2.6]} />
-      <directionalLight position={[-0.5, 0.8, 1]} intensity={3.2} />
+      <hemisphereLight args={['#fffaff', '#8663bc', 2.35]} />
+      <directionalLight
+        position={[-0.5, 0.8, 1]}
+        color="#ffe5c7"
+        intensity={3.6}
+      />
       <Lands reduced={reduced} hold={hold} onClose={onClose} />
       <Tumors meta={meta} scan={scan} />
     </Canvas>

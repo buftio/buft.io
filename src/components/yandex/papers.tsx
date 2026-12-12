@@ -35,10 +35,8 @@ export function VacancyBrief({ onStart }: { onStart: () => void }) {
       aria-label="Your task today"
     >
       <div>
-        <small>YOUR TASK TODAY / VACANCY FS-03</small>
-        <h3 tabIndex={-1}>
-          Fill {vacancy.seats} seats: {vacancy.role}
-        </h3>
+        <small>SIX APPLICATIONS</small>
+        <h3 tabIndex={-1}>{vacancy.role}</h3>
         <div className="hiring-tags">
           {vacancy.tags.map((tag) => (
             <span className="hiring-tag" key={tag}>
@@ -47,13 +45,10 @@ export function VacancyBrief({ onStart }: { onStart: () => void }) {
           ))}
         </div>
         <p>
-          The team needs people with <strong>{vacancy.years}+ years</strong> of
-          production work who own features from the screen to the database.
-        </p>
-        <p>
-          Six people applied. Each one brings a resume to your desk. Ask
-          questions, check the documents, agree on a salary, then hire or
-          reject.
+          Hire {vacancy.seats} engineers with{' '}
+          <strong>{vacancy.years}+ years</strong> in production, from UI to
+          database. Interview candidates, check documents and negotiate
+          salaries.
         </p>
       </div>
       <div>

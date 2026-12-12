@@ -1,5 +1,6 @@
 'use client'
 
+import { MeshStandardMaterial } from 'three'
 import { Sparkles } from '@react-three/drei'
 import { Bake } from './bake'
 import { PROTEIN } from './docking'
@@ -69,9 +70,14 @@ function Rack({ position, rotation = 0 }: { position: V3; rotation?: number }) {
 }
 
 /** The lab around the protein: the supercomputer, benches, a whiteboard, plants. */
+const tintedClay = new MeshStandardMaterial({
+  vertexColors: true,
+  roughness: 0.92,
+})
+
 export function Lab() {
   return (
-    <Bake>
+    <Bake tint={tintedClay}>
       <Rack position={[-5, 0, -7.2]} rotation={0.35} />
       <group position={[-4.9, 0, -3.6]} rotation={[0, 1.05, 0]}>
         <Bench />
@@ -97,13 +103,13 @@ export function Lab() {
 export function Air() {
   return (
     <Sparkles
-      count={70}
+      count={130}
       scale={[22, 6, 16]}
       position={[1.5, 3, -2]}
-      size={2.5}
+      size={4}
       speed={0.15}
       opacity={0.5}
-      color="#ffffff"
+      color="#9df6ff"
     />
   )
 }

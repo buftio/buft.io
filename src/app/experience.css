@@ -1,0 +1,106 @@
+html:has(.experience[open]) {
+  overflow: hidden;
+}
+.experience {
+  margin: auto;
+  border: 1px solid #ffddbb52;
+  border-radius: 24px;
+  background: #201920;
+  color: #fff1dc;
+  width: min(740px, 94vw);
+  max-height: 90dvh;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  --focus-offset: -3px;
+}
+.experience::backdrop {
+  background: #100a14a6;
+  backdrop-filter: blur(9px);
+}
+.experience header,
+.experience footer,
+.experience footer a {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.experience header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #201920;
+  justify-content: space-between;
+  padding: 20px 5%;
+  border-bottom: 1px solid #ffdfc62b;
+}
+.experience h2 {
+  font-size: 40px;
+  margin: 0 0 8px;
+}
+.experience header p {
+  color: #ffbf90;
+  font-size: 14px;
+}
+.experience header button {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+}
+.experience nav a {
+  display: grid;
+  grid-template-columns: 24px 1fr auto 16px;
+  align-items: center;
+  padding: 16px 5%;
+  gap: 5px 15px;
+  border-bottom: 1px solid #ffdfc621;
+  font-size: 13px;
+  color: #d9c2b6;
+}
+.experience nav a:hover,
+.experience button:hover {
+  background: #ffdfc612;
+}
+.experience .project-mark {
+  filter: none;
+  opacity: 1;
+}
+.experience strong {
+  font-size: 16px;
+  color: #fff1dc;
+  margin-right: 12px;
+}
+.experience nav p {
+  grid-column: 2/-2;
+  color: #f2dfce;
+  font-size: 14px;
+}
+.experience footer {
+  justify-content: center;
+  padding: 16px;
+  flex-wrap: wrap;
+}
+.experience footer a {
+  font-size: 14px;
+  gap: 5px;
+  min-height: 44px;
+}
+@media (max-width: 600px) {
+  .experience nav a {
+    gap: 6px 10px;
+    grid-template-columns: 18px 1fr auto 14px;
+  }
+  .experience strong {
+    display: block;
+  }
+  .experience nav p {
+    grid-column: 2/-1;
+    font-size: 13px;
+  }
+  .experience footer {
+    gap: 10px;
+  }
+  .experience footer a {
+    font-size: 12px;
+  }
+}

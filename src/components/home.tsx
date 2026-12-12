@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { ArrowDown, ArrowLeft, ArrowRight } from 'lucide-react'
+import { Mouse, ArrowLeft, ArrowRight, House, Moon, Sun } from 'lucide-react'
 import {
   useCallback,
   useEffect,
@@ -21,29 +21,10 @@ import { StoryCaption } from './story-caption'
 import { ProjectDialog } from './project-dialog'
 import { enhance, projectPath } from './project-link'
 import { GardenStart } from './three/garden-start'
+import { Experience } from './experience'
+import { Soundscape } from './soundscape'
+import { Brand } from './brand'
 
-
-function HomeMark() {
-  return (
-    <span className="project-mark home-mark" aria-hidden="true">
-      <span className="house">
-        {[
-          'front',
-          'back',
-          'left',
-          'right',
-          'gable',
-          'gable-back',
-          'roof',
-          'roof-left',
-          'door',
-        ].map((face) => (
-          <i key={face} className={face} />
-        ))}
-      </span>
-    </span>
-  )
-}
 let motionQuery: MediaQueryList | undefined
 const getMotionQuery = () =>
   (motionQuery ??= window.matchMedia('(prefers-reduced-motion: reduce)'))
@@ -62,28 +43,24 @@ export function Home({ initial = null }: { initial?: number | null }) {
   const dived = useRef(initial !== null)
   const [quick, setQuick] = useState(initial !== null)
   const [active, setActive] = useState(-1)
-  const [shown, setShown] = useState(active)
-  const [leaving, setLeaving] = useState<number | null>(null)
   const [selected, setSelected] = useState<number | null>(initial)
   const selectedRef = useRef(selected)
   const focusAfterSwitch = useRef(false)
-  const [storyReady, setStoryReady] = useState(false)
-  const onStoryReady = useCallback(() => setStoryReady(true), [])
+
   const reduced = useSyncExternalStore(
     subscribeMotion,
     () => getMotionQuery().matches,
     () => false,
   )
-  if (shown !== active) {
-    setShown(active)
-    setLeaving(shown)
-  }
-  if (reduced && leaving !== null) setLeaving(null)
-
   const navigate = useCallback((index: number) => {
     const bounded = Math.max(-1, Math.min(projects.length - 1, index))
     pending.current = bounded
+    progress.current = bounded
     setActive(bounded)
+    document.activeElement
+      ?.closest('.project-nav')
+      ?.querySelectorAll('a')
+      [bounded + 1]?.focus({ preventScroll: true })
     window.scrollTo({
       top: (bounded + 1) * window.innerHeight,
       behavior: 'instant',
@@ -225,8 +202,10 @@ export function Home({ initial = null }: { initial?: number | null }) {
       window.history.replaceState(null, '', `/${hash}`)
   }, [active, selected])
 
-  const spin = useSpin(navigate, selected === null)
-  useGardenInput(navigate, selected === null)
+  const [night, setNight] = useState(false)
+  const [cv, showCV] = useState(false)
+  const spin = useSpin(navigate, selected === null && !cv)
+  useGardenInput(navigate, selected === null && !cv)
   const isOpen = selected !== null
   useEffect(() => {
     if (!isOpen) return
@@ -271,9 +250,7 @@ export function Home({ initial = null }: { initial?: number | null }) {
       requestAnimationFrame(() => {
         const target = focus?.isConnected
           ? focus
-          : document.querySelector<HTMLElement>(
-              '.story-caption:not(.is-leaving) .enter-button',
-            )
+          : document.querySelector<HTMLElement>('.story-caption .enter-button')
         target?.focus({ preventScroll: true })
       })
     }
@@ -284,11 +261,12 @@ export function Home({ initial = null }: { initial?: number | null }) {
       <figure
         className="world"
         {...spin}
-        aria-label="A seated samurai surrounded by fire and project flowers"
+        aria-label="A seated traveler among glowing lotuses on a mountain lake"
       >
         <GardenStart
+          covered={cv}
+          night={night}
           landing={initial === null}
-          storyReady={storyReady}
           progress={progress}
           active={active}
           selected={selected}
@@ -303,25 +281,29 @@ export function Home({ initial = null }: { initial?: number | null }) {
           onClick={() => navigate(-1)}
           aria-label="buft.io, home"
         >
-          buft<span>.io</span>
-          <i />
+          <Brand />
         </button>
-        <span className="header-note">THINGS I HAVE BUILT</span>
-        <nav aria-label="Contact">
+
+        <nav aria-label="Contact and atmosphere">
           <ContactLinks />
+          <div className="atmosphere">
+            <button
+              className="ambience"
+              aria-label="Night view"
+              aria-pressed={night}
+              title={night ? 'Return to sunset' : 'Switch to moonlight'}
+              onClick={() => setNight(!night)}
+            >
+              {night ? <Sun size={18} /> : <Moon size={18} />}
+            </button>
+            <Soundscape active={active} paused={isOpen} />
+          </div>
         </nav>
       </header>
       <div className={`story-layer ${selected !== null ? 'is-hidden' : ''}`}>
-        {leaving !== null && leaving !== active && !reduced && (
-          <StoryCaption
-            key={leaving}
-            index={leaving}
-            leaving
-            onLeft={() => setLeaving(null)}
-          />
-        )}
         <StoryCaption
           key={active}
+          onCV={() => showCV(true)}
           index={active}
           onEnter={() => (active < 0 ? navigate(0) : openProject(active))}
         />
@@ -335,8 +317,8 @@ export function Home({ initial = null }: { initial?: number | null }) {
         className={`journey-footer ${selected !== null ? 'is-hidden' : ''}`}
       >
         <div className="scroll-note">
-          <ArrowDown size={17} />
-          <span>SCROLL TO EXPLORE</span>
+          <Mouse size={18} strokeWidth={1.4} />
+          <span>Scroll or drag</span>
         </div>
         <nav className="project-nav" aria-label="Projects">
           <Link
@@ -348,7 +330,11 @@ export function Home({ initial = null }: { initial?: number | null }) {
             aria-current={active === -1 ? 'step' : undefined}
           >
             <span className="nav-title">Home</span>
-            <HomeMark />
+            <House
+              className="project-mark home-mark"
+              size={19}
+              strokeWidth={1.6}
+            />
             <i />
           </Link>
           {projects.map((item, index) => (
@@ -389,6 +375,7 @@ export function Home({ initial = null }: { initial?: number | null }) {
           <div key={project.id} />
         ))}
       </div>
+      {cv && <Experience onOpen={openProject} onClose={() => showCV(false)} />}
       {selected !== null && (
         <ProjectDialog
           ref={dialog}
@@ -397,7 +384,6 @@ export function Home({ initial = null }: { initial?: number | null }) {
           reduced={reduced}
           onClose={closeProject}
           onSwitch={switchProject}
-          onReady={onStoryReady}
         />
       )}
     </main>

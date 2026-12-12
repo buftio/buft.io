@@ -165,7 +165,7 @@ export function Jigsaw({ onSolved }: { onSolved: () => void }) {
     ? width * 0.86
     : phone
       ? Math.min(width * 0.46, 520, height)
-      : Math.min(width * 0.46, 520)
+      : Math.min(width * 0.46, 520, height * 0.84)
   const boardH = boardW * 0.6
   const w = boardW / COLS
   const h = boardH / ROWS
@@ -179,7 +179,8 @@ export function Jigsaw({ onSolved }: { onSolved: () => void }) {
   const below = (boardY + boardH + 12) / height
   const spot = (index: number) => {
     const piece = pieces[index]
-    if (piece.moved || !phone) return { fx: piece.fx, fy: piece.fy }
+    if (piece.moved || !phone)
+      return { fx: Math.min(piece.fx, 1 - pw), fy: Math.min(piece.fy, 1 - ph) }
     if (!tall)
       return {
         fx: Math.min(wide[index][0], 1 - pw),

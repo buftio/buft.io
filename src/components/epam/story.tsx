@@ -8,7 +8,8 @@ import {
   useState,
   useSyncExternalStore,
 } from 'react'
-import { ChevronUp, ScanSearch } from 'lucide-react'
+import type { ZoomCommand } from './controls'
+import { ChevronUp, ScanSearch, Plus, Minus, Focus } from 'lucide-react'
 import { FullscreenButton, PlayCover, useFullscreen } from '../fullscreen'
 import { SceneBoundary } from '../scene-boundary'
 import {
@@ -46,7 +47,9 @@ export default function EpamStory({
   const [meta, setMeta] = useState<SlideMeta | null>(null)
   const touch = useSyncExternalStore(subscribeCoarse, isCoarse, () => false)
   const [failed, setFailed] = useState(false)
-  const [terrain, setTerrain] = useState<'idle' | 'requested' | 'failed'>('idle')
+  const [terrain, setTerrain] = useState<'idle' | 'requested' | 'failed'>(
+    'idle',
+  )
   const [scan, setScan] = useState(0)
   const [round, setRound] = useState(0)
   const [status, setStatus] = useState<Status | null>(null)
@@ -54,6 +57,7 @@ export default function EpamStory({
   const [more, setMore] = useState(false)
   const stage = useRef<HTMLDivElement>(null)
   const [full, onFull] = useFullscreen(stage)
+  const zoom = useRef<ZoomCommand | null>(null)
   const bar = useRef<HTMLSpanElement>(null)
   const label = useRef<HTMLSpanElement>(null)
   const loaded = useRef<HTMLSpanElement>(null)
@@ -80,8 +84,17 @@ export default function EpamStory({
   }, [touch, meta, terrain])
 
   const onView = useCallback(
-    (view: View) => {
+    (view: View, widthPx: number, heightPx: number) => {
       if (!meta) return
+      if (stage.current) {
+        const near =
+          view.scale * meta.width > widthPx * 1.05 ||
+          view.scale * meta.height > heightPx * 1.05 ||
+          Math.abs(view.x - meta.width / 2) * view.scale > 10 ||
+          Math.abs(view.y - meta.height / 2) * view.scale > 10
+        if (near !== stage.current.hasAttribute('data-near'))
+          stage.current.toggleAttribute('data-near', near)
+      }
       const { px, label: text } = scaleBar(meta.mpp, view.scale)
       const width = `${px}px`
       if (bar.current && bar.current.style.width !== width)
@@ -140,9 +153,9 @@ export default function EpamStory({
       <header className="e-intro">
         <h2 id="project-heading">EPAM</h2>
         <p>
-          Software engineer. Slides like this run 10–30 GB. At EPAM I built the
-          shared viewer and AI-assisted annotation tools that let 30+ lab
-          scientists search and fly through thousands of them like a map.
+          As a software engineer, I built a shared viewer for 30+ scientists to
+          search thousands of 10–30 GB microscope slides and annotate them
+          together with AI assistance.
         </p>
       </header>
       {failed ? (
@@ -163,6 +176,7 @@ export default function EpamStory({
               {meta && (
                 <World
                   meta={meta}
+                  zoom={zoom}
                   prepare={terrain === 'requested'}
                   scan={scan}
                   round={round}
@@ -175,7 +189,36 @@ export default function EpamStory({
                 />
               )}
             </SceneBoundary>
+            {!scan && <div className="e-lens" aria-hidden="true" />}
           </figure>
+          {meta && (
+            <fieldset className="e-zoom" aria-label="Slide magnification">
+              <button
+                type="button"
+                aria-label="Zoom in"
+                title="Zoom in"
+                onClick={() => zoom.current?.('in')}
+              >
+                <Plus size={18} />
+              </button>
+              <button
+                type="button"
+                aria-label="Fit entire slide"
+                title="Fit entire slide"
+                onClick={() => zoom.current?.('fit')}
+              >
+                <Focus size={17} />
+              </button>
+              <button
+                type="button"
+                aria-label="Zoom out"
+                title="Zoom out"
+                onClick={() => zoom.current?.('out')}
+              >
+                <Minus size={18} />
+              </button>
+            </fieldset>
+          )}
           <p className="e-hint">
             {scan
               ? touch
@@ -203,7 +246,11 @@ export default function EpamStory({
             </p>
           )}
           <PlayCover full={full} onClick={onExplore} label="Tap to explore" />
-          <FullscreenButton full={full} onClick={onExplore} className="e-full" />
+          <FullscreenButton
+            full={full}
+            onClick={onExplore}
+            className="e-full"
+          />
           <div className="e-hud" data-more={more ? '' : undefined}>
             <div className="e-command">
               <button
@@ -275,9 +322,8 @@ export default function EpamStory({
             </div>
           </div>
           <p className="e-credit">
-            Slide: CAMELYON16 tumor_091 (Radboud UMC and UMC Utrecht), CC0.
-            Outlines drawn by pathologists. The spread and the squads are a
-            game, not biology.
+            CAMELYON16 tumor_091 · Radboud UMC and UMC Utrecht, CC0.
+            Pathologists drew the outlines. The spread is fictional.
           </p>
         </div>
       )}

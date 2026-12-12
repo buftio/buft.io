@@ -1,10 +1,12 @@
 'use client'
 
+import { AmbientFrames } from '../three/ambient-frames'
 import { Canvas, createPortal, useFrame, useThree } from '@react-three/fiber'
 import { ContactShadows, useAnimations, useGLTF } from '@react-three/drei'
 import { Suspense, useEffect, useMemo, useRef } from 'react'
 import { clone } from 'three/addons/utils/SkeletonUtils.js'
 import { MathUtils } from 'three'
+import { Garland } from './garland'
 import {
   Clay,
   DesertEnvironment,
@@ -18,6 +20,7 @@ type Props = {
   paused: boolean
   onReady: () => void
   onLamp: () => void
+  onSwap: () => void
 }
 
 export function clearCafe() {
@@ -123,42 +126,32 @@ function Characters({
   corrected,
   paused,
   onReady,
+  evening,
   onLamp,
-}: Pick<Props, 'corrected' | 'paused' | 'onReady' | 'onLamp'>) {
+}: Pick<Props, 'corrected' | 'paused' | 'onReady' | 'onLamp' | 'evening'>) {
   const source = useGLTF('/glite-room.glb')
   const scene = useMemo(() => {
     const result = clone(source.scene)
-    const keep = new Set([
-      'Table',
-      'StoolA',
-      'StoolB',
-      'Lamp',
-      'Plant',
-      'BookStack',
-      'Rug',
-      'RugInner',
-    ])
-    const room = result.getObjectByName('Room')
-    room?.children.forEach((item) => {
-      item.visible = keep.has(item.name)
-    })
     const table = result.getObjectByName('Table')
     table?.children.forEach((item) => {
-      if (item.name.includes('Notebook') || item.name.includes('Pencil'))
-        item.visible = false
+      if (/Notebook|Pencil|Cup/.test(item.name)) item.visible = false
     })
+    const light = result.getObjectByName('LampLight')
+    light?.removeFromParent()
     return result
   }, [source.scene])
   const decor = useMemo(
     () =>
-      ['Plant', 'BookStack', 'Rug', 'RugInner']
-        .map((name) => scene.getObjectByName(name))
-        .filter((item) => item !== undefined)
+      (scene.getObjectByName('Room')?.children ?? [])
+        .filter(
+          (item) => !['Table', 'StoolA', 'StoolB', 'Lamp'].includes(item.name),
+        )
         .map((object) => ({ object, scale: object.scale.clone() })),
     [scene],
   )
   const lamp = scene.getObjectByName('Lamp')
   const lampBase = scene.getObjectByName('LampBase')
+  const bulb = scene.getObjectByName('LampBulb')
   const head = scene.getObjectByName('TutorHead')
   const decorAmount = useRef(corrected ? 1 : 0.001)
   useFrame((_, delta) => {
@@ -177,6 +170,7 @@ function Characters({
       object.scale.copy(scale).multiplyScalar(decorAmount.current)
       object.visible = decorAmount.current > 0.005
     }
+    if (bulb) bulb.visible = evening
     if (lampBase) lampBase.visible = corrected
     if (lamp) {
       lamp.position.y = MathUtils.damp(
@@ -224,14 +218,30 @@ function Characters({
   )
 }
 
-function Camera() {
+function Camera({ paused }: { paused: boolean }) {
   const { camera, size } = useThree()
   useEffect(() => {
     camera.position.set(4.2, 4.4, 6)
-    camera.lookAt(0, 0.85, -0.2)
-    camera.zoom = Math.min(size.width / 6, size.height / 4.2)
+    camera.lookAt(0, 1.18, -0.2)
+    camera.zoom = Math.min(size.width / 6.65, size.height / 4.85)
     camera.updateProjectionMatrix()
   }, [camera, size])
+  useFrame(({ pointer }, delta) => {
+    if (paused) return
+    camera.position.x = MathUtils.damp(
+      camera.position.x,
+      4.2 + pointer.x * 1.05,
+      4,
+      Math.min(delta, 0.075),
+    )
+    camera.position.y = MathUtils.damp(
+      camera.position.y,
+      4.4 + pointer.y * 0.55,
+      4,
+      Math.min(delta, 0.075),
+    )
+    camera.lookAt(0, 1.18, -0.2)
+  })
   return null
 }
 
@@ -246,31 +256,32 @@ function Lighting({
     if (sun.current)
       sun.current.intensity = MathUtils.damp(
         sun.current.intensity,
-        corrected ? 2.5 : 3.4,
+        evening ? (corrected ? 0.9 : 2.35) : 3.25,
         paused ? 1000 : 5,
         Math.min(delta, 0.05),
       )
     if (lamp.current)
       lamp.current.intensity = MathUtils.damp(
         lamp.current.intensity,
-        evening ? 4 : 0,
+        evening ? 6 : 0,
         paused ? 1000 : 5,
         Math.min(delta, 0.05),
       )
   })
   return (
     <>
-      <ambientLight intensity={1.2} />
-      <hemisphereLight args={['#fff1d3', '#768374', 1.4]} />
+      <ambientLight intensity={evening ? 0.4 : 0.65} />
+      <hemisphereLight args={['#fff1d3', '#768374', 1.05]} />
       <directionalLight
         ref={sun}
-        position={[3, 6, 5]}
+        position={[-3, 6, 5]}
         intensity={2.5}
         color="#ffe9c3"
       />
+      <directionalLight position={[0, 3, -4]} color="#ffd19b" intensity={2.3} />
       <pointLight
         ref={lamp}
-        position={[1.65, 1.6, -1.35]}
+        position={corrected ? [1.65, 1.6, -1.35] : [2.4, 0.6, -1.35]}
         color="#ffb858"
         distance={5}
         decay={2}
@@ -282,12 +293,14 @@ function Lighting({
 export default function Cafe(props: Props) {
   return (
     <Canvas
+      frameloop="demand"
       orthographic
       camera={{ position: [4.2, 4.4, 6], zoom: 85 }}
       dpr={[1, 1.5]}
       gl={{ alpha: true, antialias: true }}
     >
-      <Camera />
+      <AmbientFrames paused={props.paused} />
+      <Camera paused={props.paused} />
       <Lighting
         corrected={props.corrected}
         evening={props.evening}
@@ -295,13 +308,30 @@ export default function Cafe(props: Props) {
       />
       <Suspense fallback={null}>
         <Characters
+          evening={props.evening}
           corrected={props.corrected}
           paused={props.paused}
           onReady={props.onReady}
           onLamp={props.onLamp}
         />
-        <Plate corrected={props.corrected} paused={props.paused} />
-        <DesertEnvironment show={!props.corrected} paused={props.paused} />
+        <Garland
+          show={props.corrected}
+          paused={props.paused}
+          lit={props.evening}
+        />
+        <group
+          onClick={(event) => {
+            event.stopPropagation()
+            props.onSwap()
+          }}
+        >
+          <Plate corrected={props.corrected} paused={props.paused} />
+        </group>
+        <DesertEnvironment
+          show={!props.corrected}
+          paused={props.paused}
+          onSun={props.onSwap}
+        />
         <ContactShadows
           position={[0, -0.04, 0]}
           opacity={0.3}
@@ -309,7 +339,8 @@ export default function Cafe(props: Props) {
           blur={2.5}
           far={3}
           resolution={256}
-          frames={props.paused ? 1 : 120}
+          key={Number(props.corrected)}
+          frames={1}
         />
       </Suspense>
     </Canvas>

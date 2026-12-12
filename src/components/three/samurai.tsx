@@ -1,7 +1,8 @@
 'use client'
 
-import { useGLTF, useAnimations } from '@react-three/drei'
-import { useEffect, useMemo } from 'react'
+import { useFrame } from '@react-three/fiber'
+import { useGLTF } from '@react-three/drei'
+import { useLayoutEffect, useMemo } from 'react'
 import * as THREE from 'three'
 import { clone } from 'three/addons/utils/SkeletonUtils.js'
 
@@ -26,19 +27,21 @@ export function Samurai({
     })
     return result
   }, [source.scene, onDraw])
-  const { actions, names } = useAnimations(source.animations, scene)
-  useEffect(() => {
-    const action = actions[names[0]]
-    if (!action) return
+  const mixer = useMemo(() => new THREE.AnimationMixer(scene), [scene])
+  useLayoutEffect(() => {
+    const clip = source.animations[0]
+    if (!clip) return
+    const action = mixer.clipAction(clip)
     action.play()
+    mixer.update(0)
     return () => {
       action.stop()
+      mixer.uncacheRoot(scene)
     }
-  }, [actions, names])
-  useEffect(() => {
-    const action = actions[names[0]]
-    if (action) action.paused = reduced
-  }, [actions, names, reduced])
+  }, [mixer, scene, source.animations])
+  useFrame((_, delta) => {
+    if (!reduced) mixer.update(Math.min(delta, 0.05))
+  })
   return <primitive object={scene} />
 }
 

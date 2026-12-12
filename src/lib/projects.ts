@@ -222,9 +222,10 @@ export const monogram = (project: Project) =>
       ? '<e>'
       : project.name.slice(0, 1)
 
+export const waterLevel = -1.54
 export const projectAngle = (index: number) => index * 0.59
 export const projectPosition = (index: number): [number, number, number] => [
-  Math.sin(projectAngle(index)) * 5.2,
-  -1.35,
-  Math.cos(projectAngle(index)) * 5.2,
+  Math.sin(projectAngle(index)) * 4.65,
+  waterLevel,
+  Math.cos(projectAngle(index)) * 4.65,
 ]

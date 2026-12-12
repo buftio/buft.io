@@ -10,10 +10,14 @@ export type BoardPlacement = { panel: Panel; pose: Pose; prominence: number }
 function placement(view: View, prominence: number): BoardPlacement {
   const side = view.layout.clipboard
   const resting = propPoses(view).clipboard
+  const wideHeight = Math.min(260, Math.max(200, view.height - 138))
   const height =
-    (view.narrow ? (view.width < 300 ? 350 : 300) : 260) / view.unit
+    (view.narrow ? (view.width < 300 ? 350 : 300) : wideHeight) / view.unit
   const y = 0.05 + (height * Math.sin(PITCH)) / 2
-  const screenY = view.height * (view.narrow ? 0.44 : 0.56)
+  const belowShelf = Math.min(110, Math.max(86, view.height - 235))
+  const screenY = view.narrow
+    ? view.height * 0.44
+    : Math.max(view.height * 0.56, belowShelf + wideHeight / 2)
   const close: Panel = {
     x: 0,
     y,
@@ -21,7 +25,9 @@ function placement(view: View, prominence: number): BoardPlacement {
       TARGET_Z +
       (y * Math.cos(PITCH) - (view.height / 2 - screenY) / view.unit) /
         Math.sin(PITCH),
-    w: Math.min(380, view.width - 40) / view.unit,
+    w:
+      Math.min(380, view.width - (view.narrow || view.width < 530 ? 40 : 210)) /
+      view.unit,
     h: height,
   }
   const lerp = (a: number, b: number) => a + (b - a) * prominence

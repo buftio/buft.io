@@ -16,6 +16,7 @@ import {
   type Point,
 } from './types'
 import { CAGE, CRATES, GROUND, PIT, TRENCH } from './game'
+import { Stadium } from './stadium'
 import { throwPose } from './throw-pose'
 
 export const at = (p: Point, z = 0): Vec3 => [p.x - 50, 135 - p.y, z]
@@ -138,6 +139,7 @@ const stones: Item[] = [
 export function Surroundings() {
   return (
     <>
+      <Stadium />
       <Instanced shape="sphere" items={greenery} />
       <Instanced items={stones} />
     </>
@@ -408,15 +410,15 @@ const BANK: [number, number] = [-1.5, 0.9]
 export function Pitch({ bulge = false }: { bulge?: boolean }) {
   return (
     <>
-      <Block x={[19, 81]} y={[190, 253]} z={[-4.2, -3.4]} color="#3f6b43" />
-      <Block x={[20, 80]} y={[191, 252]} z={[-3.5, -1.5]} color="#5f9a5e" />
+      <Block x={[19, 81]} y={[190, 253]} z={[-4.2, -3.4]} color="#194b46" />
+      <Block x={[20, 80]} y={[191, 252]} z={[-3.5, -1.5]} color="#429874" />
       {[1, 3, 5].map((i) => (
         <Block
           key={i}
           x={[20, 80]}
           y={[191 + i * stripe, 191 + (i + 1) * stripe]}
           z={[-1.5, -1.4]}
-          color="#579355"
+          color="#38886c"
           shape="slab"
         />
       ))}
@@ -497,7 +499,7 @@ export function Pitch({ bulge = false }: { bulge?: boolean }) {
           depthWrite={false}
         />
       </mesh>
-      <Block x={[0, 100]} y={[266, 267.5]} z={[-3, 1]} color="#3f6b43" />
+      <Block x={[0, 100]} y={[266, 267.5]} z={[-3, 1]} color="#194b46" />
     </>
   )
 }

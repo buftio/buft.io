@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#170f1d" />
+    <meta
+      name="description"
+      content="A little stone carving toy. Chip away the surface to reveal a hidden shrine."
+    />
+    <title>Stone Shrine</title>
+    <link rel="icon" href="/icon.svg" />
+    <link rel="stylesheet" href="/play/carving/carving.css" />
+    <script type="module" src="/play/carving/game.js"></script>
+  </head>
+  <body>
+    <main class="game">
+      <header class="toolbar">
+        <a href="/" aria-label="Back to the garden"
+          ><svg
+            viewBox="0 0 24 24"
+            width="20"
+            height="20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M20 12H4m7-7-7 7 7 7" /></svg
+        ></a>
+        <h1>Stone Shrine</h1>
+        <button type="button" id="reset">Reset stone</button>
+      </header>
+      <div class="stage">
+        <div class="stone" id="stone">
+          <canvas
+            id="surface"
+            width="400"
+            height="450"
+            aria-label="Stone with a hidden shrine"
+            aria-describedby="instructions"
+          ></canvas>
+          <canvas id="chips" aria-hidden="true"></canvas>
+          <div id="chisel" aria-hidden="true" hidden></div>
+        </div>
+      </div>
+      <footer class="readout">
+        <p id="instructions" role="status">
+          Hold and drag inside the outline to carve.
+        </p>
+        <div class="reveal">
+          <span id="percentage" aria-hidden="true">0%</span>
+          <progress
+            id="progress"
+            max="100"
+            value="0"
+            aria-label="Shrine revealed"
+          ></progress>
+        </div>
+      </footer>
+    </main>
+  </body>
+</html>

@@ -63,7 +63,7 @@
   position: absolute;
   left: calc(50% + 70px);
   top: 18px;
-  max-width: min(390px, calc(50% - 90px));
+  max-width: min(390px, calc(50% - 147px));
   padding: 10px 14px;
   border-radius: 12px;
   background: #fffaea;
@@ -169,7 +169,7 @@
 .hiring-brief {
   position: relative;
   z-index: 3;
-  margin-top: -110px;
+  margin-top: -67px;
 }
 @media (max-width: 600px) {
   .hiring-brief {
@@ -191,4 +191,37 @@
 }
 .yandex-dialog .hiring-desk {
   flex: 1 0 auto;
+}
+.hiring-light {
+  position: absolute;
+  right: 18px;
+  top: 14px;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #1e3833;
+  color: #fff1ca;
+  box-shadow: 0 2px 5px #28160c30;
+}
+.hiring-light[aria-pressed='true'] {
+  background: #ffd670;
+  color: #4c3624;
+}
+.hiring-light:hover {
+  transform: scale(1.05);
+}
+.hiring-office-note time {
+  color: #f6d477;
+}
+.hiring-next:hover {
+  background: #255b45;
+}
+.hiring-office::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 45% 50%, transparent 55%, #1c11292e);
 }

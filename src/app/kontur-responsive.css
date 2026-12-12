@@ -6,7 +6,7 @@
     display: block;
   }
   .k-intro h2 {
-    font-size: 26px;
+    font-size: 38px;
   }
   .k-intro p {
     margin-top: 6px;
@@ -44,7 +44,7 @@
     max-width: none;
     max-height: calc(100% - 70px);
     overflow: auto;
-    margin: 10px calc(var(--k-gutter) + 44px) 0 var(--k-gutter);
+    margin: 10px var(--k-gutter) 0;
     padding: 10px 12px 12px;
     border-radius: 12px;
     box-shadow: 0 8px 24px #1f2a3d1f;
@@ -65,7 +65,7 @@
     top: auto;
     bottom: 12px;
     left: var(--k-gutter);
-    right: calc(var(--k-gutter) + 44px);
+    right: calc(var(--k-gutter) + 102px);
     max-width: none;
     justify-content: flex-start;
     gap: 6px;
@@ -81,8 +81,7 @@
     left: 0;
   }
   .k-full {
-    top: 10px;
-    bottom: auto;
+    bottom: 10px;
   }
   .k-note {
     bottom: 58px;

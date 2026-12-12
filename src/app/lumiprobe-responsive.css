@@ -54,7 +54,7 @@
 }
 @media (max-width: 700px), (max-height: 500px) {
   .lumi-full {
-    display: grid;
+    display: none;
     position: absolute;
     top: 8px;
     right: 8px;
@@ -62,6 +62,7 @@
     color: var(--lumi-plum);
   }
   .lumi-full.is-done {
+    display: flex;
     top: auto;
     right: auto;
     bottom: 12px;
@@ -71,6 +72,22 @@
   .lumi-stage[data-full] {
     height: auto;
     background: linear-gradient(180deg, #ece5f2, #f3ede9 60%, #eee7ef);
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .has-board-focus .lumi-full.is-done {
+    left: auto;
+    right: 8px;
+    translate: none;
+  }
+}
+@media (max-height: 380px) {
+  .lumi-clipboard.is-forward {
+    padding: 12px 18px;
+    gap: 5px;
+  }
+  .lumi-clipboard.is-forward h3 {
+    font-size: 21px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

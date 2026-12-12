@@ -15,6 +15,7 @@ import {
   type Group,
   type Mesh,
 } from 'three'
+import { SocketLights } from './observatory'
 import { Clay, geo } from '../marketdata/models/clay'
 import {
   candidates,
@@ -84,7 +85,7 @@ const candy = candidates.map(
     new MeshStandardMaterial({
       color,
       emissive: color,
-      emissiveIntensity: 0.12,
+      emissiveIntensity: 0.26,
       roughness: 0.28,
     }),
 )
@@ -325,15 +326,15 @@ function Piece({
 
 function Protein() {
   const lumps: [number, number, number, number, string][] = [
-    [0, 0, 0, 2.4, '#9fb6e8'],
-    [-0.95, 0.55, -0.35, 1.6, '#b6c6ee'],
-    [1, 0.45, -0.25, 1.7, '#8aa5df'],
-    [-0.75, -0.65, 0.05, 1.5, '#a8bdea'],
-    [0.85, -0.7, -0.05, 1.5, '#b6c6ee'],
-    [0.1, 1.05, -0.45, 1.5, '#8aa5df'],
-    [-0.1, -1.0, -0.35, 1.4, '#9fb6e8'],
-    [-1.55, -0.1, -0.6, 1.1, '#8aa5df'],
-    [1.6, 0, -0.6, 1.1, '#a8bdea'],
+    [0, 0, 0, 2.4, '#537eb7'],
+    [-0.95, 0.55, -0.35, 1.6, '#8baddb'],
+    [1, 0.45, -0.25, 1.7, '#476ea9'],
+    [-0.75, -0.65, 0.05, 1.5, '#758fc6'],
+    [0.85, -0.7, -0.05, 1.5, '#8baddb'],
+    [0.1, 1.05, -0.45, 1.5, '#476ea9'],
+    [-0.1, -1.0, -0.35, 1.4, '#537eb7'],
+    [-1.55, -0.1, -0.6, 1.1, '#476ea9'],
+    [1.6, 0, -0.6, 1.1, '#758fc6'],
   ]
   return (
     <group position={PROTEIN}>
@@ -348,13 +349,13 @@ function Protein() {
       ))}
       <Clay
         shape="sphere"
-        color="#4c5f97"
+        color="#283d72"
         size={[2.05, 1.85, 0.5]}
         position={[0, 0, 1.08]}
       />
       <Clay
         shape="torus"
-        color="#c4d2f0"
+        color="#7ed5ef"
         size={[1.98, 1.8, 0.8]}
         position={[0, 0, 1.12]}
       />
@@ -452,6 +453,7 @@ export function Docking({
     <>
       <Protein />
       <group ref={molecule} position={POCKET}>
+        {phase === 'dock' && <SocketLights dock={dock} />}
         {phase === 'dock' &&
           slots.map(({ socket }, slot) => {
             const mark = isPending(dock) ? null : markOf(dock, slot)
