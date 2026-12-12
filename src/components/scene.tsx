@@ -136,16 +136,6 @@ export function Scene(
       <color attach="background" args={['#10090b']} />
       <ambientLight intensity={0.36} color="#e5d2c9" />
       <hemisphereLight args={['#b9d6ff', '#382015', 0.7]} />
-      <directionalLight
-        position={[-3, 6, 5]}
-        intensity={props.night ? 1 : 2.2}
-        color={props.night ? '#86acff' : '#f3c59b'}
-      />
-      <directionalLight
-        position={[4, 4, -5]}
-        intensity={3.5}
-        color={props.night ? '#82c8ff' : '#ffaf78'}
-      />
       <Suspense fallback={null}>
         <Valley reduced={still} night={props.night} />
         <Reeds reduced={still} />

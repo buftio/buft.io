@@ -3,6 +3,7 @@
 import { useFrame, useLoader } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
 import * as THREE from 'three'
+import { advanceSky, skyMotion, skyPosition } from './daylight'
 import { waterLevel } from '@/lib/projects'
 
 const skyVertex = `
@@ -33,6 +34,7 @@ const landscape = `
   uniform vec3 drop;
   uniform float phone;
   uniform float moon;
+  ${skyMotion}
   void main() {
     float width = clamp(aspect * .5, .17, .992);
     float height = min(1., 2. / aspect);
@@ -56,6 +58,7 @@ const landscape = `
       }
     }
     vec3 color = texture2D(painting, uv).rgb;
+    if (discHeight != 0.) color = movingSky(uv,color);
     if (moon>0.) {
       float value=dot(color,vec3(.36,.52,.12));
       vec3 dusk=mix(vec3(.024,.032,.106), vec3(.22,.45,.86),value*value);
@@ -81,6 +84,11 @@ class PaintingLoader extends THREE.TextureLoader {
 if (typeof window !== 'undefined')
   useLoader.preload(PaintingLoader, '/valley.avif')
 
+const sunColor = new THREE.Color('#ffe9c3')
+const moonColor = new THREE.Color('#86acff')
+const warmRim = new THREE.Color('#ffaf78')
+const coolRim = new THREE.Color('#82c8ff')
+
 export function Valley({
   reduced,
   night,
@@ -88,6 +96,9 @@ export function Valley({
   reduced: boolean
   night: boolean
 }) {
+  const progress = useRef(Number(night))
+  const keyLight = useRef<THREE.DirectionalLight>(null)
+  const rim = useRef<THREE.DirectionalLight>(null)
   const painting = useLoader(PaintingLoader, '/valley.avif')
   const shader = useRef<THREE.ShaderMaterial>(null)
   const initial = useMemo(
@@ -97,6 +108,8 @@ export function Valley({
       unproject: { value: new THREE.Matrix4() },
       aspect: { value: 1 },
       moon: { value: 0 },
+      discHeight: { value: 0 },
+      daylight: { value: 1 },
       phone: { value: 0 },
       time: { value: 0 },
       drop: { value: new THREE.Vector3(0, 0, -4) },
@@ -110,17 +123,19 @@ export function Valley({
     uniforms.unproject.value
       .extractRotation(camera.matrixWorld)
       .multiply(camera.projectionMatrixInverse)
-    const moon = Number(night)
-    if (reduced || Math.abs(uniforms.moon.value - moon) < 0.001) {
-      uniforms.moon.value = moon
-    } else {
-      uniforms.moon.value = THREE.MathUtils.damp(
-        uniforms.moon.value,
-        moon,
-        3.6,
-        dt,
-      )
-      invalidate()
+    const target = Number(night)
+    if (progress.current !== target || uniforms.moon.value !== target) {
+      const next = reduced ? target : advanceSky(progress.current, night, delta)
+      progress.current = next
+      const { dusk, height, light } = skyPosition(next)
+      uniforms.moon.value = dusk
+      uniforms.discHeight.value = height
+      uniforms.daylight.value = light
+      keyLight.current!.color.lerpColors(sunColor, moonColor, dusk)
+      keyLight.current!.intensity = (2.2 - 1.2 * dusk) * (0.64 + 0.36 * light)
+      rim.current!.color.lerpColors(warmRim, coolRim, dusk)
+      rim.current!.intensity = 2.4 + 1.1 * light
+      if (next !== target) invalidate()
     }
     uniforms.aspect.value = size.width / size.height
     uniforms.phone.value = Number(
@@ -141,6 +156,18 @@ export function Valley({
   })
   return (
     <>
+      <directionalLight
+        ref={keyLight}
+        position={[-3, 6, 5]}
+        intensity={2.2}
+        color="#ffe9c3"
+      />
+      <directionalLight
+        ref={rim}
+        position={[4, 4, -5]}
+        intensity={3.5}
+        color="#ffaf78"
+      />
       <mesh frustumCulled={false} renderOrder={-20}>
         <planeGeometry args={[2, 2]} />
         <shaderMaterial
