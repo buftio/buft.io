@@ -2,6 +2,9 @@ import { DONE_AT, carveStroke, createCarving, progress, settle, toolRadius } fro
 import { createChips } from './chips.js'
 import { createStoneRenderer } from './stone.js'
 
+const analytics = import('../../visit.js').catch(() => null)
+analytics.then((client) => client?.track('view', 'carving'))
+
 const game = document.querySelector('.game')
 const surface = document.querySelector('#surface')
 const chisel = document.querySelector('#chisel')
@@ -91,6 +94,7 @@ function tick(time) {
     if (complete) {
       polishTime = null
       game.dataset.complete = ''
+      analytics.then((client) => client?.track('revealed', 'carving'))
       instructions.textContent = 'Shrine revealed.'
     }
   }

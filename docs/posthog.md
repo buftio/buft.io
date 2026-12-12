@@ -1,0 +1,61 @@
+# Portfolio traffic
+
+Use **Activity → Events** in the buft.io PostHog project to inspect individual events. In the SQL editor, run the queries below. They use the events table directly. There is no local analytics database or dashboard.
+
+## Traffic over the last week
+
+```sql
+SELECT
+    toDate(timestamp) AS day,
+    properties.source AS source,
+    count(DISTINCT distinct_id) AS visits,
+    countIf(event = '$pageview') AS views,
+    countIf(event = 'cv_opened') AS cv_opens,
+    countIf(event = 'contact_clicked') AS contact_clicks
+FROM events
+WHERE properties.$host = 'buft.io'
+  AND timestamp >= now() - INTERVAL 7 DAY
+GROUP BY day, source
+ORDER BY day DESC, visits DESC
+```
+
+## Which projects get opened?
+
+```sql
+SELECT
+    properties.project AS project,
+    countIf(event = '$pageview') AS opens,
+    countIf(event = 'contact_clicked') AS contact_clicks
+FROM events
+WHERE properties.$host = 'buft.io'
+  AND properties.$pathname LIKE '/p/%'
+  AND timestamp >= now() - INTERVAL 30 DAY
+GROUP BY project
+ORDER BY opens DESC
+```
+
+## Recent events
+
+```sql
+SELECT timestamp, event, properties.page AS page, properties.target AS target,
+       properties.source AS source, properties.$device_type AS device
+FROM events
+WHERE properties.$host = 'buft.io'
+ORDER BY timestamp DESC
+LIMIT 100
+```
+
+## Interpretation
+
+- Each tab gets a random visit ID in session storage. The next event after 30 minutes of inactivity starts a new visit. Refreshes and opening a project again count as new pageviews. The same visitor can have many visits.
+- A project counts when its dialog opens, including direct links and switching projects. Scrolling past a lotus leaves the pageview count unchanged. Closing the dialog returns to the homepage.
+- `cv_opened` tracks opening the CV. `contact_clicked` reports the email, LinkedIn or GitHub link clicked. An email click does not establish that a message was sent.
+- `shrine_clicked` has target `stone` or `cv`. The carving page has its own pageview and sends `shrine_revealed` on completion.
+- The source is a category derived from the first referrer. Direct includes withheld referrers. The device category estimates screen size from the viewport width.
+- The tracker skips Do Not Track and Global Privacy Control. The Worker rebuilds canonical paths and forwards a fixed set of fields. It omits raw referrers, URL parameters, visitor IP headers and cookies. Session replay, autocapture and person profiles are disabled. Blocked requests and missing JavaScript can undercount traffic.
+
+## Deployment
+
+Only the production origin sends events. Set Worker bindings `POSTHOG_PROJECT_TOKEN` to the capture-only project token and `POSTHOG_REGION` to `us` or `eu`. Keep any personal query keys out of the website. For programmatic reads, use a separate local key limited to Query Read and this project with the [PostHog query API](https://posthog.com/docs/api/queries).
+
+A successful POST to `/api/visit` returns 204 after checking the [Capture v1](https://posthog.com/docs/api/capture-v1) result. Missing configuration returns 503. An upstream failure or dropped event returns 502. To verify ingestion, visit the site and look for its pageview in PostHog.

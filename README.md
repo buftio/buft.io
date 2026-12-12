@@ -30,3 +30,7 @@ Project summaries live in `src/lib/projects.ts`. The [content notes](docs/conten
 The seated traveler and rock use simplified meshes and WebP textures. Together they weigh 293,776 bytes, down from 617,256 bytes. Run `node scripts/optimize-garden.mjs` with commit `a89b938` available locally to regenerate them. The original scene was inspired by The Year of Greta. See the [lake notes](docs/valley.md) for the repeatable Chrome benchmark.
 
 Use the project logos or previous/next buttons as an alternative to scrolling. The project windows use native dialogs with focus trapping and Escape to close. Motion follows the system's reduced-motion preference. The stories remain usable if WebGL is unavailable.
+
+## Traffic
+
+[PostHog events and SQL queries](docs/posthog.md) cover visits, project opens, CV views, contact links and the Stone Shrine.
