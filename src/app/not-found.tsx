@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { GardenPoster } from '@/components/three/garden-poster'
 import { Brand } from '@/components/brand'
 import Link from 'next/link'
 import { ArrowUpRight } from 'lucide-react'
@@ -8,10 +9,7 @@ export const metadata: Metadata = { title: 'Page not found' }
 export default function NotFound() {
   return (
     <main className="lost">
-      <picture className="garden-poster">
-        <source media="(width < 700px)" srcSet="/garden-phone.webp" />
-        <img src="/garden-desktop.webp" alt="" />
-      </picture>
+      <GardenPoster />
       <Link className="brand" href="/" aria-label="buft.io, home">
         <Brand />
       </Link>
