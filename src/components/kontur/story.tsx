@@ -4,6 +4,7 @@ import '@/app/kontur.css'
 import '@/app/kontur-responsive.css'
 
 import dynamic from 'next/dynamic'
+import World from './world'
 import {
   useCallback,
   useEffect,
@@ -36,7 +37,6 @@ import { cheer, chink, gate, lift, nag, thud } from './sound'
 import type { Look } from './input'
 import type { Signal } from './world'
 
-const World = dynamic(() => import('./world'), { ssr: false })
 const Inspect = dynamic(() => import('./inspect'), { ssr: false })
 
 type Snapshot = {

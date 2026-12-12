@@ -113,6 +113,7 @@ export type InstancedProps = {
   shape?: Shape
   color?: string
   items: Item[]
+  castShadow?: boolean
 }
 
 const dummy = new THREE.Object3D()
@@ -122,6 +123,7 @@ export function Instanced({
   shape = 'box',
   color = '#ffffff',
   items,
+  castShadow = true,
 }: InstancedProps) {
   const ref = useRef<THREE.InstancedMesh>(null)
   const material = useMemo(() => clay(color, 'instanced'), [color])
@@ -150,7 +152,7 @@ export function Instanced({
     <instancedMesh
       ref={ref}
       args={[geo[shape], material, Math.max(1, items.length)]}
-      castShadow
+      castShadow={castShadow}
       receiveShadow
       dispose={null}
     />

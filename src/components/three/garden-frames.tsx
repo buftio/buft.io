@@ -35,7 +35,7 @@ export function GardenFrames({
   }, [behind, invalidate, reduced, visible])
 
   useFrame(({ viewport }, delta) => {
-    if (!visible) return
+    if (!visible || behind) return
     clearTimeout(timer.current)
     const speed = sample.current
     if (moving.current && !reduced) {
@@ -53,8 +53,7 @@ export function GardenFrames({
       invalidate()
     } else {
       speed.running = false
-      if (!reduced && !behind)
-        timer.current = setTimeout(invalidate, 1000 / 30 - 8)
+      if (!reduced) timer.current = setTimeout(invalidate, 1000 / 30 - 8)
     }
   })
   return null

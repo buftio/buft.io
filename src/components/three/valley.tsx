@@ -68,8 +68,18 @@ const landscape = `
     gl_FragColor = vec4(color,1.);
   }`
 
+class PaintingLoader extends THREE.TextureLoader {
+  override load(
+    ...[url, done, progress, fail]: Parameters<THREE.TextureLoader['load']>
+  ) {
+    return super.load(url, done, progress, () =>
+      super.load('/valley.webp', done, progress, fail),
+    )
+  }
+}
+
 if (typeof window !== 'undefined')
-  useLoader.preload(THREE.TextureLoader, '/valley.webp')
+  useLoader.preload(PaintingLoader, '/valley.avif')
 
 export function Valley({
   reduced,
@@ -78,7 +88,7 @@ export function Valley({
   reduced: boolean
   night: boolean
 }) {
-  const painting = useLoader(THREE.TextureLoader, '/valley.webp')
+  const painting = useLoader(PaintingLoader, '/valley.avif')
   const shader = useRef<THREE.ShaderMaterial>(null)
   const initial = useMemo(
     () => ({
@@ -93,21 +103,34 @@ export function Valley({
     }),
     [painting],
   )
-  useFrame(({ size, pointer, camera, clock }, dt) => {
+  useFrame(({ size, pointer, camera, invalidate }, delta) => {
+    const dt = Math.min(delta, 0.05)
     const uniforms = shader.current!.uniforms
     camera.updateMatrixWorld()
     uniforms.unproject.value
       .extractRotation(camera.matrixWorld)
       .multiply(camera.projectionMatrixInverse)
-    uniforms.moon.value = reduced
-      ? Number(night)
-      : THREE.MathUtils.damp(uniforms.moon.value, Number(night), 3.6, dt)
+    const moon = Number(night)
+    if (reduced || Math.abs(uniforms.moon.value - moon) < 0.001) {
+      uniforms.moon.value = moon
+    } else {
+      uniforms.moon.value = THREE.MathUtils.damp(
+        uniforms.moon.value,
+        moon,
+        3.6,
+        dt,
+      )
+      invalidate()
+    }
     uniforms.aspect.value = size.width / size.height
     uniforms.phone.value = Number(
       (size.width < 700 || size.width / size.height <= 0.94) &&
         size.height > 500,
     )
-    if (!reduced) uniforms.time.value = clock.elapsedTime
+    if (!reduced) {
+      uniforms.time.value += dt
+      if (uniforms.time.value - uniforms.drop.value.z < 2) invalidate()
+    }
     const v = uniforms.offset.value
     v.x = THREE.MathUtils.damp(
       v.x,
@@ -158,9 +181,9 @@ export function ReflectionMaterial({
     () => ({ time: { value: 0 }, stone: { value: stone } }),
     [stone],
   )
-  useFrame(({ clock }) => {
+  useFrame((_, dt) => {
     if (!reduced && ref.current)
-      ref.current.uniforms.time.value = clock.elapsedTime
+      ref.current.uniforms.time.value += Math.min(dt, 0.05)
   })
   return (
     <shaderMaterial
@@ -192,6 +215,7 @@ export function ReflectionMaterial({
         uniform bool stone;
         void main(){
           float r=length(coord);
+          if (r > .491) discard;
           float wave = waveAt(surface,time);
           float d = r+.007*wave;
           vec2 direction = normalize(cameraPosition.xz - surface);

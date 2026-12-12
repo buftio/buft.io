@@ -54,7 +54,8 @@ function Scene({
   const tick = useRef(0)
   const invalidate = useThree((s) => s.invalidate)
   useEffect(() => {
-    if (layout.registered && !inspecting) {
+    if (inspecting) return
+    if (layout.registered) {
       invalidate()
       return
     }
@@ -65,8 +66,9 @@ function Scene({
   }, [invalidate, layout.registered, inspecting])
   useEffect(onReady, [onReady])
   useFrame((_, dt) => {
+    if (inspecting) return
     const state = game.current
-    if (state.registered && !inspecting) invalidate()
+    if (state.registered) invalidate()
     const before = state.version
     step(state, Math.min(dt, 0.05))
     tick.current += dt

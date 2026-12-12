@@ -3,7 +3,7 @@
 import '@/app/quantori.css'
 import '@/app/quantori-responsive.css'
 
-import dynamic from 'next/dynamic'
+import World from './world'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Heart, HeartCrack, RotateCcw, Siren, Trophy } from 'lucide-react'
 import { Agent } from './agent'
@@ -27,8 +27,6 @@ import {
 } from './dock'
 import { gunAt, timeline, type Phase } from './layout'
 import { alarm, boop, fanfare, oink, pickup, pop, sad, squeak } from './sound'
-
-const World = dynamic(() => import('./world'), { ssr: false })
 
 const steps: Record<Phase, [string, ReactNode]> = {
   dock: [

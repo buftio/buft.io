@@ -68,6 +68,7 @@ export function Flower({
   const placed = useRef('')
   const group = useRef<THREE.Group>(null)
   const [hovered, setHovered] = useState(false)
+  const invalidate = useThree((state) => state.invalidate)
   const canvas = useThree((state) => state.gl.domElement)
   const overlay = useThree((state) => state.events.connected) as
     | HTMLElement
@@ -87,6 +88,9 @@ export function Flower({
     const logo = label.button.querySelector('img')
     if (logo) logo.loading = near ? 'eager' : 'lazy'
   }, [label, index, project.id, active, near, hovered, onOpen])
+  useEffect(() => {
+    invalidate()
+  }, [invalidate, active, hovered, open])
   useEffect(() => {
     if (hovered) canvas.style.cursor = 'pointer'
     return () => {
@@ -108,13 +112,15 @@ export function Flower({
           ? goal
           : THREE.MathUtils.damp(scale, goal, 7, Math.min(delta, 0.05)),
       )
-      if (bloom.current !== previous || scale !== group.current.scale.x)
+      if (bloom.current !== previous || scale !== group.current.scale.x) {
+        if (!reduced && (active || hovered || open)) invalidate()
         update(
           index,
           group.current.position,
           group.current.scale.x,
           bloom.current,
         )
+      }
     }
     if (!anchor.current || (!active && !hovered)) return
     anchor.current.getWorldPosition(point)
@@ -138,7 +144,7 @@ export function Flower({
       x > size.width - margin ||
       y > size.height - 68 - 40 * scale
     ) {
-      label.holder.style.display = 'none'
+      if (placed.current) label.holder.style.display = 'none'
       placed.current = ''
       return
     }

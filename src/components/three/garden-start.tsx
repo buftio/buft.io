@@ -10,6 +10,9 @@ const Scene = dynamic(() => import('../scene').then((module) => module.Scene), {
   loading: () => null,
 })
 
+const portrait =
+  '(min-height:501px) and ((max-width:699px) or (max-aspect-ratio:94/100))'
+
 export function GardenStart({
   landing,
   ...scene
@@ -26,20 +29,24 @@ export function GardenStart({
         type: 'font/woff2',
         crossOrigin: 'anonymous',
       })
-    preload('/valley.webp', {
+    preload('/valley.avif', {
+      type: 'image/avif',
       as: 'image',
       crossOrigin: 'anonymous',
       fetchPriority: 'low',
     })
+  }
+
+  const [showScene, setShowScene] = useState(landing)
+  useEffect(() => {
+    if (!landing) return
     for (const model of ['/sitting.glb', '/rock.glb'])
       preload(model, {
         as: 'fetch',
         crossOrigin: 'anonymous',
         fetchPriority: 'low',
       })
-  }
-
-  const [showScene, setShowScene] = useState(landing)
+  }, [landing])
   useEffect(() => {
     if (showScene || scene.selected !== null) return
     const frame = requestAnimationFrame(() => setShowScene(true))
@@ -49,12 +56,19 @@ export function GardenStart({
   return (
     <>
       <picture className="garden-poster">
-        <source
-          media="(min-height:501px) and ((max-width:699px) or (max-aspect-ratio:94/100))"
-          srcSet="/garden-phone.webp"
-        />
+        {showScene && (
+          <>
+            <source
+              media={portrait}
+              type="image/avif"
+              srcSet="/garden-phone.avif"
+            />
+            <source media={portrait} srcSet="/garden-phone.webp" />
+            <source type="image/avif" srcSet="/garden-desktop.avif" />
+          </>
+        )}
         <img
-          src="/garden-desktop.webp"
+          src={showScene ? '/garden-desktop.webp' : '/garden-backdrop.webp'}
           alt=""
           fetchPriority={landing ? 'high' : 'low'}
         />

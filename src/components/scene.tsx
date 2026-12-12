@@ -102,7 +102,8 @@ export function Scene(props: SceneProps) {
 
   const [live, setLive] = useState(false)
   const [dprLimit, lowerDpr] = useState(1.5)
-  const still = props.reduced || !live
+  const behind = props.covered || props.selected !== null
+  const still = props.reduced || !live || behind
   const moving = useRef(false)
   const drawn = useRef(false)
   const markCharacterDraw = useCallback(() => {
@@ -175,7 +176,7 @@ export function Scene(props: SceneProps) {
         visible={visible}
         moving={moving}
         reduced={props.reduced}
-        behind={props.covered || props.selected !== null}
+        behind={behind}
         lowerDpr={lowerDpr}
       />
     </Canvas>

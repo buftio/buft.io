@@ -117,6 +117,38 @@ async function sample(browser) {
   return { ...measures, scriptMs, ...motion }
 }
 
+async function lakeMotion(browser) {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
+  await page.addInitScript(instrument)
+  await page.goto(site)
+  await page.waitForSelector('.garden-canvas.is-live')
+  await page.mouse.move(800, 671)
+  await page.waitForTimeout(2400)
+  const fps = () =>
+    page.evaluate(async () => {
+      const { frames } = window.gardenStats
+      const before = frames.length
+      const start = performance.now()
+      await new Promise((resolve) => setTimeout(resolve, 900))
+      return Math.round(
+        (1000 * (frames.length - before)) / (performance.now() - start),
+      )
+    })
+  const idle = await fps()
+  await page.mouse.click(800, 671)
+  const ripple = await fps()
+  await page.waitForTimeout(1600)
+  await page.getByLabel('Night view').evaluate((button) => button.click())
+  const nightTransition = await fps()
+  await page.waitForTimeout(1600)
+  const moonlight = await fps()
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.waitForTimeout(700)
+  const reduced = await fps()
+  await page.close()
+  return { idle, ripple, nightTransition, moonlight, reduced }
+}
+
 async function main() {
   const browser = await chromium.launch({
     channel: 'chrome',
@@ -133,6 +165,7 @@ async function main() {
       ]),
     )
     console.table({ ...samples, median })
+    console.table({ fps: await lakeMotion(browser) })
   } finally {
     await browser.close()
   }

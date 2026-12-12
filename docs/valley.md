@@ -1,12 +1,12 @@
 # Lake at sunset
 
-The built-in image generation tool edited the original lake painting. The result is stored as `public/valley.webp` at WebP quality 83. Three.js draws the original seated traveler and rock, the reeds, the drifting leaves and each glowing flower.
+The built-in image generation tool edited the original lake painting. The live lake uses `public/valley.avif` at quality 56. If the browser cannot decode it, the loader retries with `public/valley.webp` at WebP quality 83. Three.js draws the original seated traveler and rock, the reeds, the drifting leaves and each glowing flower.
 
 The water shader in `src/components/three/valley.tsx` intersects the camera's sightline with the lake at the same height as the flower and rock reflections. Taps intersect that plane too, so a ripple stays where it started as the camera circles the rock.
 
-The two garden posters are captures of the live homepage scene with reduced motion on, the text and controls hidden and the shading layer off. The desktop capture is resized from 1840 × 920 to 1560 × 780 and the portrait capture is 720 × 1050. The home share card is the full page at 1200 × 630.
+The two garden posters are captures of the live homepage scene with reduced motion on, the text and controls hidden and the shading layer off. The desktop capture is resized from 1840 × 920 to 1560 × 780 and the portrait capture is 720 × 1050. The posters use AVIF with WebP fallbacks. Direct project links start with a 1.2 KiB backdrop. Closing the project loads the full poster and the live lake. The home share card is the full page at 1200 × 630.
 
-Each lotus has its own flame. The flowers share three draw calls across the garden, one each for petals, fire and reflections. The fire shader varies the sway by flower and stops advancing when reduced motion is enabled. The leaves move in a vertex shader. The traveler retains the original movement, with 49 constant animation channels baked into the skeleton's resting pose.
+Each lotus has its own flame. The flowers share three draw calls across the garden, one each for petals, fire and reflections. The fire shader varies the sway by flower and stops advancing when reduced motion is enabled. The leaves move in a vertex shader. The traveler uses the original animation with 49 constant channels baked into the skeleton's resting pose. `scripts/optimize-garden.mjs` rebuilds the models from `a89b938`, removes the physical material extensions and resamples the remaining keyframes.
 
 ## Measuring the home page
 
@@ -20,7 +20,17 @@ NODE_PATH="$tools_dir/node_modules" node scripts/bench-garden.cjs
 
 The benchmark runs three cold loads at 1440 × 900 with a 1.5 device pixel ratio, 10 Mbit/s download, 60 ms latency and 4× CPU throttling. It records the largest contentful paint and the moment the traveler first renders. Then it measures six project jumps over 3.2 seconds. Resource size excludes the HTML document. Draw calls and triangles measure geometry submitted to WebGL. GPU time varies by device.
 
-On the local production Worker, median heading paint fell from 656 ms to 256 ms and the first rendered traveler from 1,950 ms to 1,412 ms compared with `a89b938`. Home resources fell from 1,402 KiB to 1,016 KiB. Draw calls fell from 44 to 11 per frame. Camera motion stayed at 60 fps at the same canvas size.
+In the first pass (`1f41ff4`) on the local production Worker, median heading paint fell from 656 ms to 256 ms and the first rendered traveler from 1,950 ms to 1,412 ms compared with `a89b938`. Home resources fell from 1,402 KiB to 1,016 KiB. Draw calls fell from 44 to 11 per frame. Camera motion stayed at 60 fps at the same canvas size.
+
+The second pass took the median first traveler render from 1,412 ms to 1,247 ms and cut resources from 1,016 KiB to 922 KiB. The heading painted in 252 ms. The six camera jumps held 60 fps at a canvas width of 2,160 pixels.
+
+The last table measures the lake separately at 1440 × 900, with no throttling and one device pixel per CSS pixel. On a 60 Hz display, a ripple and the shift to moonlight each went from 30 to 60 fps. Between interactions the lake ran at about 30 fps. Reduced motion produced no idle frames.
+
+## Project scenes
+
+Every story remains a separate import. A direct project visit now requests that story's 3D dependencies with the HTML. In one cold visit per project using the same network and CPU settings as the homepage, the median resource transfer across nine projects fell from 594 KiB to 522 KiB by the first WebGL draw. Glite's first draw went from 1,362 ms to 1,083 ms. The median across all nine moved only slightly, from 1,033 ms to 1,014 ms.
+
+In the initial animated scenes at 1440 × 900, Glite's desert went from 124 to 61 draw calls per frame and the AKTS workshop from 280 to 222. Kontur pauses its factory simulation while the inspector is open. The inspector keeps its own animation loop.
 
 ## Image edit prompt
 

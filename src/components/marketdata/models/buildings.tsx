@@ -114,7 +114,11 @@ export function Mill(props: GroupProps) {
           position={[0, 1.3, 0.2]}
         />
         <Instanced shape="cylinder" items={warp} />
-        <group name="loom-roller" position={[0, 0.35, 0.55]}>
+        <group
+          userData={{ live: true }}
+          name="loom-roller"
+          position={[0, 0.35, 0.55]}
+        >
           <Clay
             shape="cylinder"
             color={palette.wood}
@@ -134,7 +138,11 @@ export function Mill(props: GroupProps) {
             position={[-1.16, 0, 0]}
           />
         </group>
-        <group name="loom-shuttle" position={[0, 0.8, 0.39]}>
+        <group
+          userData={{ live: true }}
+          name="loom-shuttle"
+          position={[0, 0.8, 0.39]}
+        >
           <Clay
             shape="sphere"
             color={palette.darkWood}

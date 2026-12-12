@@ -91,6 +91,12 @@ const flameFragment = `
     float warmth = .98 + .045*sin(t) + .026*sin(t*2.1);
     vec2 q = p-vec2(0.,.46);
     float glow = max(0., 1. - length(q)/1.74);
+    if (glow <= 0.) discard;
+    vec3 light = vec3(1.,.35,.046)*glow*glow*warmth;
+    if (abs(p.x) > .55 || p.y < .06 || p.y > 1.45) {
+      gl_FragColor = vec4(light,1.);
+      return;
+    }
     float h = clamp((p.y-.12)/(1.23*warmth),0.,1.);
     float sway = sin(5.*h-t) + .5*sin(10.*h-t*1.73);
     float x = p.x - .11*h*sway;
@@ -99,7 +105,7 @@ const flameFragment = `
       smoothstep(.06,.42,p.y)*(1.-smoothstep(.87,1.,h));
     float core = 1.-smoothstep(.015,.24,length(vec2(x,(p.y-.49)*.72)));
     vec3 tint = mix(vec3(1.,.58,.12),vec3(1.,.20,.016),h);
-    vec3 light = vec3(1.,.35,.046)*glow*glow*warmth + tint*fire + vec3(1.,.87,.48)*core;
+    light += tint*fire + vec3(1.,.87,.48)*core;
     gl_FragColor = vec4(light,1.);
   }
 `

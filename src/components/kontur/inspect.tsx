@@ -111,7 +111,7 @@ function Turntable({
   useFrame(({ camera, invalidate }, dt) => {
     const g = group.current
     if (!g) return
-    if (!reduced) g.rotation.y += dt * 0.5
+    if (!reduced) g.rotation.y += Math.min(dt, 0.05) * 0.5
     if (framed.current++ > 3) return
     if (reduced) invalidate()
     box.setFromObject(g).getSize(size)

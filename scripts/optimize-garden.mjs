@@ -34,6 +34,14 @@ for (const [name, ratio, error, size] of [
   const path = 'public/' + name + '.glb'
   const source = execFileSync('git', ['show', 'a89b938:' + path])
   const doc = await io.readBinary(source)
+  for (const extension of doc.getRoot().listExtensionsUsed()) {
+    if (
+      ['KHR_materials_ior', 'KHR_materials_specular'].includes(
+        extension.extensionName,
+      )
+    )
+      extension.dispose()
+  }
   await doc.transform(dequantize(), weld())
   const prim = doc.getRoot().listMeshes()[0].listPrimitives()[0]
   const indices = prim.getIndices()
@@ -80,8 +88,11 @@ for (const [name, ratio, error, size] of [
       if (!used.has(sampler)) sampler.dispose()
   }
   await doc.transform(
-    resample({ tolerance: 0.0001 }),
-    meshopt({ encoder: MeshoptEncoder }),
+    resample({ tolerance: 0.001 }),
+    meshopt({
+      encoder: MeshoptEncoder,
+      quantizePosition: name === 'sitting' ? 13 : 14,
+    }),
   )
   for (const texture of doc.getRoot().listTextures()) {
     texture.setImage(

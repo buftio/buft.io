@@ -4,7 +4,7 @@ import '@/app/yandex.css'
 import '@/app/yandex-flow.css'
 import '@/app/yandex-responsive.css'
 
-import dynamic from 'next/dynamic'
+import HiringOffice from './office'
 import { useReducer, useRef, useEffect, useState } from 'react'
 import {
   Users,
@@ -28,7 +28,6 @@ import { CandidateFile, DeskTools, Vacancy, VacancyBrief } from './papers'
 import { DayReview, Receipt } from './review'
 import type { OfficeStage } from './office'
 
-const HiringOffice = dynamic(() => import('./office'), { ssr: false })
 const phone = () =>
   matchMedia('(max-width: 700px), (max-height: 500px)').matches
 
