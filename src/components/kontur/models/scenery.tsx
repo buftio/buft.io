@@ -1,385 +1,248 @@
 'use client'
 
-import { Instanced, type Item } from '../../marketdata/models/clay'
+import { ivory } from '../../three/finishes'
+import { memo } from 'react'
 import { BORDER, H, W, toWorld } from '../map'
-import { Bake, Clay, Slim } from './kit'
+import { Miniatures, miniatures } from './miniatures'
+import { plantOrchard } from './orchard'
+import { railway } from './railway'
 import { SceneryLife } from './scenery-life'
 
 const edge = toWorld(BORDER, 0)[0]
-const green = ['#83ac83', '#91b78b', '#a5c596']
-const flowers = ['#efaa9d', '#f3cf77', '#e8d9c4', '#b9a4cc']
-const trees = [
-  [-W / 2 - 3.8, 1, 1.25],
-  [-W / 2 - 5.5, -4, 1.4],
-  [-W / 2 - 2.4, -H / 2 - 2.1, 1.3],
-  [-W / 2 + 1.5, -H / 2 - 2, 1.1],
-  [-W / 2 + 4.5, -H / 2 - 3.5, 1.3],
-  [edge - 3, -H / 2 - 2, 1.15],
-  [edge - 0.9, -H / 2 - 4.8, 1.4],
-]
-const palms = [
-  [W / 2 + 2, -2.8],
-  [W / 2 + 3.7, 0.7],
-  [W / 2 + 5.8, -4.1],
-  [W / 2 - 1.6, -H / 2 - 2.1],
-  [edge + 2.4, -H / 2 - 3.3],
-]
-const trunks: Item[] = trees.map(([x, z, s]) => ({
-  position: [x, s * 0.78, z],
-  scale: [0.24 * s, 1.6 * s, 0.24 * s],
-  color: '#a08060',
-}))
-const leaves: Item[] = trees.flatMap(([x, z, s], i) =>
-  Array.from({ length: 4 }, (_, j) => ({
-    position: [
-      x + Math.sin(j * 2.4) * s * 0.43,
-      s * (1.65 + (j === 0 ? 0.4 : 0)),
-      z + Math.cos(j * 2.4) * s * 0.43,
-    ] as [number, number, number],
-    scale: [s * 1.3, s * 1.4, s * 1.3] as [number, number, number],
-    color: green[(i + j) % green.length],
-  })),
-)
-const bushes: Item[] = Array.from({ length: 32 }, (_, i) => {
-  const front = i < 20
-  const x = front
-    ? -W / 2 - 4 + i * 1.5
-    : (i % 2 ? -1 : 1) * (W / 2 + 1.5 + (i % 3))
-  const z = front ? H / 2 + 2.4 + Math.sin(i * 2) * 0.4 : -H / 2 - 1.5 - (i % 4)
-  return {
-    position: [x, 0.22, z],
-    scale: [0.9, 0.5, 0.65],
-    color: x < edge ? green[i % 3] : '#b4b98a',
-  }
-})
-const petals: Item[] = Array.from({ length: 108 }, (_, i) => {
-  const cluster = Math.floor(i / 12)
-  const x = -W / 2 - 2 + cluster * 3.2 + Math.sin(i * 2.4) * 0.5
-  const z = H / 2 + 1.2 + Math.cos(i * 2.4) * 0.35
-  return {
-    position: [x, 0.23 + (i % 3) * 0.035, z],
-    scale: [0.16, 0.09, 0.16],
-    color: flowers[i % 4],
-  }
-})
-const stones: Item[] = Array.from({ length: 54 }, (_, i) => ({
-  position: [
-    -W / 2 - 6 + i * 0.64,
-    0.005,
-    H / 2 + 3.7 + Math.sin(i * 0.34) * 0.3,
-  ],
-  scale: [0.53, 0.065, 0.62],
-  rotation: [0, Math.sin(i * 4) * 0.14, 0],
-  color: i * 0.64 - W / 2 - 6 < edge ? '#ddd2b8' : '#e9c9a0',
-}))
+const town = miniatures()
+const { box, slab, drum, round, glass, wedge } = town
+const shade = '#514157'
+const iron = '#34525b'
+const pine = ['#438a78', '#6aaa82', '#9cbd78']
+const apricot = '#f3a448'
 
-function House({
-  x,
-  z,
-  blue = false,
+function frame() {
+  const width = W / 2
+  const depth = H / 2
+  slab('#695267', [0, -0.15, 0], [W + 0.66, 0.24, H + 0.66])
+  slab('#c7ada1', [edge, -0.019, 0], [1, 0.028, H])
+  for (const s of [-1, 1]) {
+    box(iron, [0, -0.04, s * (depth + 0.14)], [W + 0.54, 0.15, 0.28])
+    box(iron, [s * (width + 0.14), -0.04, 0], [0.28, 0.15, H])
+    slab('#dab078', [0, 0.041, s * (depth + 0.14)], [W + 0.33, 0.012, 0.048])
+    slab('#dab078', [s * (width + 0.14), 0.041, 0], [0.048, 0.012, H])
+    for (const x of [-width, edge, width]) {
+      box('#c89055', [x, 0.033, s * (depth + 0.14)], [0.48, 0.061, 0.29])
+      for (const pin of [-0.13, 0.13])
+        drum(ivory, [x + pin, 0.07, s * (depth + 0.14)], [0.065, 0.028, 0.065])
+    }
+    slab(
+      '#96b890',
+      [(edge - 19) / 2, -0.14, s * (depth + 4.75)],
+      [19 + edge, 0.18, 9.5],
+    )
+    slab(
+      '#e9c78d',
+      [(edge + 19) / 2, -0.14, s * (depth + 4.75)],
+      [19 - edge, 0.18, 9.5],
+    )
+    slab(
+      s < 0 ? '#96b890' : '#e9c78d',
+      [s * (width + 4.5), -0.14, 0],
+      [9, 0.18, H],
+    )
+  }
+}
+
+function station(x: number, z: number, roof: string) {
+  box('#f3d299', [x, 0.64, z], [2.23, 1.39, 1.69])
+  box('#ae6f53', [x, 0.12, z], [2.32, 0.32, 1.77])
+  for (const s of [-1, 1]) {
+    wedge(
+      '#f3d299',
+      [x + s * 1.12, 1.32, z],
+      [1.12, 0.57, 1.68],
+      [0, s > 0 ? Math.PI : 0, 0],
+    )
+    box(roof, [x + s * 0.61, 1.63, z], [1.47, 0.19, 2.07], [0, 0, -s * 0.47])
+    for (const offset of [-0.68, 0, 0.68])
+      slab(
+        iron,
+        [x + s * 0.62, 1.725, z + offset],
+        [1.42, 0.04, 0.054],
+        [0, 0, -s * 0.47],
+      )
+    const pane = x + s * 0.71
+    box(iron, [pane, 0.79, z + 0.85], [0.52, 0.67, 0.09])
+    glass('#f8b05a', [pane, 0.79, z + 0.91], [0.4, 0.54, 0.043])
+    slab(ivory, [pane, 0.82, z + 0.94], [0.45, 0.044, 0.05])
+    box(roof, [pane, 0.45, z + 0.95], [0.63, 0.1, 0.22])
+  }
+  box(iron, [x, 0.54, z + 0.87], [0.59, 1.09, 0.11])
+  glass(apricot, [x, 0.81, z + 0.94], [0.4, 0.37, 0.035])
+  box('#d79864', [x, 0.09, z + 1.03], [0.89, 0.22, 0.42])
+  drum(iron, [x, 1.44, z + 0.88], [0.6, 0.12, 0.6], [Math.PI / 2, 0, 0])
+  drum(ivory, [x, 1.44, z + 0.96], [0.49, 0.06, 0.49], [Math.PI / 2, 0, 0])
+  for (const s of [-1, 1])
+    slab(
+      shade,
+      [x + s * 0.052, 1.49, z + 1],
+      [0.045, 0.19, 0.04],
+      [0, 0, -s * 0.82],
+    )
+}
+
+function lamp(x: number, z: number) {
+  drum(iron, [x, 0.77, z], [0.11, 1.65, 0.11])
+  drum(iron, [x, 0.14, z], [0.27, 0.37, 0.27])
+  drum(apricot, [x, 0.33, z], [0.18, 0.085, 0.18])
+  box(iron, [x, 1.5, z], [0.44, 0.1, 0.44])
+  glass('#ffdf9a', [x, 1.74, z], [0.31, 0.42, 0.31])
+  box(iron, [x, 1.99, z], [0.55, 0.11, 0.55])
+  round(iron, [x, 2.05, z], [0.45, 0.26, 0.45])
+  round(apricot, [x, 2.2, z], 0.14)
+}
+
+function reader(x: number, z: number) {
+  box('#ce9566', [x, 0.38, z], [1.72, 0.16, 0.56])
+  for (const s of [-1, 1]) {
+    box(iron, [x + s * 0.64, 0.16, z], [0.12, 0.42, 0.49])
+    box('#b6724b', [x, 0.71 + s * 0.1, z - 0.24], [1.72, 0.17, 0.1])
+  }
+  box('#a05235', [x + 0.51, 0.64, z + 0.03], [0.46, 0.36, 0.29])
+  slab(apricot, [x + 0.51, 0.65, z + 0.18], [0.09, 0.14, 0.03])
+  x -= 0.19
+  round('#27617a', [x, 0.78, z], [0.57, 0.67, 0.46])
+  round('#ce885e', [x, 1.23, z + 0.04], [0.54, 0.51, 0.5])
+  round(iron, [x, 1.37, z - 0.02], [0.59, 0.31, 0.54])
+  drum('#c34b3c', [x, 1.46, z + 0.04], [0.64, 0.13, 0.61], [0, 0, -0.13])
+  round('#ef6947', [x, 1.51, z + 0.03], [0.59, 0.2, 0.54])
+  round(apricot, [x, 1.62, z + 0.05], 0.095)
+  for (const s of [-1, 1]) {
+    round(shade, [x + s * 0.103, 1.2, z + 0.268], 0.055)
+    box(iron, [x + s * 0.13, 0.46, z + 0.25], [0.2, 0.24, 0.44])
+    round(shade, [x + s * 0.13, 0.24, z + 0.45], [0.22, 0.33, 0.34])
+    round(
+      '#27617a',
+      [x + s * 0.29, 0.81, z + 0.18],
+      [0.21, 0.24, 0.43],
+      [-0.38, 0, 0],
+    )
+    box(
+      ivory,
+      [x + s * 0.18, 0.89, z + 0.46],
+      [0.39, 0.048, 0.41],
+      [0.52, 0, s * 0.28],
+    )
+    round('#ce885e', [x + s * 0.33, 0.91, z + 0.38], 0.15)
+  }
+}
+
+function grove() {
+  for (const [x, z, h] of [
+    [-14.9, -2.95, 1.27],
+    [-14.6, 0.75, 1.14],
+    [-12.7, -7.8, 1.31],
+    [-4, -8.3, 0.9],
+    [1.7, -7.7, 1.08],
+    [5.8, -9, 1.26],
+    [-12.1, 7.4, 0.87],
+    [2, 8.7, 1],
+  ]) {
+    drum('#865445', [x, h * 0.68, z], [0.26, h * 1.51, 0.26])
+    for (let i = 0; i < 3; i++) {
+      const width = h * (1.68 - i * 0.32)
+      round(pine[i], [x, h * (1.19 + i * 0.55), z], [width, h * 1.43, width])
+    }
+  }
+  for (const [x, z] of [
+    [12.6, -2.8],
+    [14, 0.12],
+    [9, -8.4],
+    [12.3, -7.7],
+  ]) {
+    drum('#aa724e', [x, 1, z], [0.23, 2.2, 0.23], [0, 0, 0.12])
+    for (let j = 0; j < 7; j++) {
+      const a = (j * Math.PI * 2) / 7
+      round(
+        pine[j % 3],
+        [x - 0.12 + Math.sin(a) * 0.53, 2.07, z + Math.cos(a) * 0.53],
+        [0.55, 0.19, 1.62],
+        [0, a, 0],
+      )
+    }
+    round('#865445', [x - 0.12, 1.89, z], [0.44, 0.43, 0.4])
+  }
+}
+
+function promenade() {
+  slab('#d5b48e', [0, -0.033, 6.61], [31, 0.056, 2.82])
+  for (let i = 0; i < 40; i++)
+    slab(
+      i % 3 ? '#efd1a0' : '#eac296',
+      [-15 + i * 0.78, 0, 6.96],
+      [0.73, 0.055, 1.39],
+    )
+  for (const x of [-11.6, -6, -2.85, 0.32, 3.47, 6.62, 9.77, 12.92]) {
+    box('#ae6348', [x, 0.13, 5.73], [2.09, 0.37, 0.74])
+    box('#e19969', [x, 0.32, 5.73], [2.16, 0.14, 0.81])
+    for (let i = 0; i < 5; i++) {
+      const stem = x - 0.78 + i * 0.39
+      round(pine[i % 3], [stem, 0.4, 5.73], [0.61, 0.44, 0.64])
+      round(
+        [ivory, apricot, '#f06858'][i % 3],
+        [stem, 0.6, 5.73 + Math.sin(i * 2) * 0.14],
+        [0.23, 0.2, 0.24],
+      )
+    }
+  }
+  reader(-8.49, 5.81)
+  lamp(-9.74, 5.73)
+  lamp(-11.32, 1.76)
+  lamp(4.98, 6.46)
+  lamp(12.52, 3.64)
+  for (const x of [12.38, 15.1]) {
+    box('#b36744', [x, 0.36, 1.49], [1.79, 0.8, 0.84])
+    for (const s of [-1, 1])
+      drum('#7d5643', [x + s * 0.73, 0.89, 1.39], [0.09, 1.86, 0.09])
+    for (let i = 0; i < 7; i++) {
+      const offset = x - 0.9 + i * 0.3
+      const color = i % 2 ? ivory : '#e96444'
+      box(color, [offset, 1.7, 1.46], [0.31, 0.12, 1.28], [0.19, 0, 0])
+      round(color, [offset, 1.55, 2.04], [0.32, 0.35, 0.16])
+      round(i % 2 ? apricot : '#bbd069', [offset, 0.86, 1.76], 0.27)
+    }
+  }
+}
+
+frame()
+railway(town)
+station(-1.2, -8.05, '#bb5045')
+station(4, -8.37, '#408f8d')
+grove()
+promenade()
+plantOrchard(town)
+
+export const Scenery = memo(function Scenery({
+  reduced,
 }: {
-  x: number
-  z: number
-  blue?: boolean
+  reduced: boolean
 }) {
   return (
-    <group position={[x, 0, z]} rotation={[0, blue ? 0.14 : -0.12, 0]}>
-      <Clay color="#e8ddc3" size={[1.65, 1.35, 1.4]} position={[0, 0.7, 0]} />
-      <Clay
-        color={blue ? '#86aaa8' : '#d79379'}
-        size={[1.88, 0.18, 1.7]}
-        position={[0, 1.42, 0]}
-      />
-      {[-1, 1].map((s) => (
-        <Clay
-          key={s}
-          shape="wedge"
-          color={blue ? '#86aaa8' : '#d79379'}
-          size={[0.94, 0.7, 1.7]}
-          position={[s * -0.94, 1.5, 0]}
-          rotation={[0, s === 1 ? 0 : Math.PI, 0]}
-        />
-      ))}
-      <Clay
-        color="#9f7961"
-        size={[0.43, 0.86, 0.06]}
-        position={[-0.28, 0.44, 0.72]}
-      />
-      <Clay
-        color="#f4d692"
-        size={[0.42, 0.44, 0.07]}
-        position={[0.45, 0.85, 0.73]}
-      />
-      <Clay
-        color="#fff1d6"
-        size={[0.045, 0.5, 0.08]}
-        position={[0.45, 0.85, 0.77]}
-      />
-      <Clay
-        color="#fff1d6"
-        size={[0.48, 0.045, 0.08]}
-        position={[0.45, 0.85, 0.77]}
-      />
-      <Clay
-        color="#e7ccb3"
-        size={[0.32, 0.8, 0.32]}
-        position={[0.52, 1.94, -0.32]}
-      />
-      <Clay
-        color="#b7927e"
-        size={[0.42, 0.1, 0.4]}
-        position={[0.52, 2.35, -0.32]}
-      />
-      <Clay
-        color="#cfbea5"
-        size={[0.8, 0.14, 0.36]}
-        position={[-0.25, 0.05, 0.94]}
-      />
-    </group>
+    <>
+      <Miniatures parts={town} />
+      <SceneryLife reduced={reduced} />
+    </>
   )
-}
-
-function Bench({ x, z }: { x: number; z: number }) {
-  return (
-    <group position={[x, 0, z]}>
-      {[-0.48, 0.48].map((s) => (
-        <Clay
-          key={s}
-          color="#788e7e"
-          size={[0.09, 0.45, 0.48]}
-          position={[s, 0.21, 0]}
-        />
-      ))}
-      {[0, 1, 2].map((i) => (
-        <Clay
-          key={i}
-          color="#bb9570"
-          size={[1.35, 0.09, 0.13]}
-          position={[0, 0.45, i * 0.16 - 0.16]}
-        />
-      ))}
-      {[0, 1].map((i) => (
-        <Clay
-          key={i}
-          color="#bb9570"
-          size={[1.35, 0.12, 0.075]}
-          position={[0, 0.6 + i * 0.17, -0.25]}
-        />
-      ))}
-    </group>
-  )
-}
-
-function Lamp({ x, z }: { x: number; z: number }) {
-  return (
-    <group position={[x, 0, z]}>
-      <Clay
-        color="#73867f"
-        shape="cylinder"
-        size={[0.15, 1.8, 0.15]}
-        position={[0, 0.9, 0]}
-      />
-      <Clay color="#899e8b" size={[0.36, 0.07, 0.36]} position={[0, 1.82, 0]} />
-      <Clay color="#ffe4a3" size={[0.27, 0.36, 0.27]} position={[0, 2.02, 0]} />
-      <Clay
-        color="#899e8b"
-        shape="cone"
-        size={[0.5, 0.24, 0.5]}
-        position={[0, 2.28, 0]}
-      />
-      <Clay
-        color="#899e8b"
-        shape="sphere"
-        size={0.13}
-        position={[0, 2.43, 0]}
-      />
-    </group>
-  )
-}
-
-function Stall({ x, z }: { x: number; z: number }) {
-  return (
-    <group position={[x, 0, z]}>
-      <Clay color="#c49a6f" size={[1.65, 0.7, 0.75]} position={[0, 0.36, 0]} />
-      {[-0.7, 0.7].map((s) => (
-        <Clay
-          key={s}
-          color="#a97d58"
-          size={[0.07, 1.9, 0.07]}
-          position={[s, 0.95, 0]}
-        />
-      ))}
-      {Array.from({ length: 6 }, (_, i) => (
-        <Clay
-          key={i}
-          color={i % 2 ? '#f7e6be' : '#e5a16f'}
-          size={[0.3, 0.13, 1.1]}
-          position={[-0.75 + i * 0.3, 1.82, 0]}
-          rotation={[-0.12, 0, 0]}
-        />
-      ))}
-      {Array.from({ length: 8 }, (_, i) => (
-        <Clay
-          key={i}
-          shape="sphere"
-          color={i % 2 ? '#eab85b' : '#c3b968'}
-          size={0.23}
-          position={[
-            -0.5 + (i % 4) * 0.32,
-            0.83,
-            -0.15 + Math.floor(i / 4) * 0.3,
-          ]}
-        />
-      ))}
-    </group>
-  )
-}
-
-export function Scenery({ reduced }: { reduced: boolean }) {
-  const sides = [
-    { x: -W / 2 - 3.925, color: '#a8ce8b' },
-    { x: W / 2 + 3.925, color: '#e9d5b3' },
-  ]
-  const back = -H / 2 - 7.5
-  const front = H / 2 + 7.5
-  return (
-    <Slim>
-      <Bake>
-        {sides.map(({ x, color }) => (
-          <Clay
-            key={x}
-            color={color}
-            size={[7.15, 0.1, front - back]}
-            position={[x, -0.06, 0]}
-          />
-        ))}
-        {Array.from({ length: 9 }, (_, i) => (
-          <Clay
-            key={i}
-            color="#b3a283"
-            size={[1.35, 0.025, 1]}
-            position={[-W / 2 - 2 + i * 3.2, 0, H / 2 + 1.2]}
-          />
-        ))}
-        {[-1, 1].map((s) => (
-          <group key={s}>
-            <Clay
-              color="#a8ce8b"
-              size={[edge + W / 2 + 0.35, 0.1, 7.15]}
-              position={[(edge - W / 2 - 0.35) / 2, -0.06, s * (H / 2 + 3.925)]}
-            />
-            <Clay
-              color="#e9d5b3"
-              size={[W / 2 + 0.35 - edge, 0.1, 7.15]}
-              position={[(edge + W / 2 + 0.35) / 2, -0.06, s * (H / 2 + 3.925)]}
-            />
-          </group>
-        ))}
-        <House x={-W / 2 + 1.5} z={-H / 2 - 4.9} />
-        <House x={edge - 4.8} z={-H / 2 - 4.9} blue />
-        <Bench x={-W / 2 + 1.2} z={H / 2 + 2.1} />
-        <Bench x={edge - 1.8} z={H / 2 + 2.1} />
-        <Bench x={W / 2 + 2.4} z={H / 2 + 1.7} />
-        <Lamp x={-W / 2 - 1.8} z={2.4} />
-        <Lamp x={edge - 1} z={-H / 2 - 1.7} />
-        <Lamp x={W / 2 + 2} z={3.5} />
-        <Stall x={W / 2 + 2.8} z={-H / 2 - 3.3} />
-        <Stall x={edge + 2.8} z={-H / 2 - 5.7} />
-        {Array.from({ length: 12 }, (_, i) => (
-          <group key={i} position={[-W / 2 - 5.2 + i * 0.7, 0, -H / 2 - 1.25]}>
-            <Clay
-              color="#eee2c7"
-              size={[0.12, 0.7, 0.13]}
-              position={[0, 0.35, 0]}
-            />
-            <Clay
-              color="#eee2c7"
-              shape="cone"
-              size={[0.16, 0.14, 0.16]}
-              position={[0, 0.76, 0]}
-            />
-            <Clay
-              color="#eee2c7"
-              size={[0.71, 0.09, 0.09]}
-              position={[0.32, 0.32, 0]}
-            />
-            <Clay
-              color="#eee2c7"
-              size={[0.71, 0.09, 0.09]}
-              position={[0.32, 0.6, 0]}
-            />
-          </group>
-        ))}
-        {palms.map(([x, z], i) => (
-          <group key={i} position={[x, 0, z]} rotation={[0, i, 0]}>
-            <Clay
-              color="#be9a75"
-              shape="cylinder"
-              size={[0.21, 2.2, 0.21]}
-              position={[0, 1.1, 0]}
-              rotation={[0, 0, 0.08]}
-            />
-            {Array.from({ length: 6 }, (_, j) => (
-              <group
-                key={j}
-                position={[-0.08, 2.15, 0]}
-                rotation={[0, (j * Math.PI) / 3, 0]}
-              >
-                <Clay
-                  color={j % 2 ? '#99b88c' : '#83a97e'}
-                  shape="sphere"
-                  size={[0.42, 0.13, 1.45]}
-                  position={[0, -0.04, 0.48]}
-                  rotation={[0.24, 0, 0]}
-                />
-              </group>
-            ))}
-            <Clay
-              color="#a88664"
-              shape="sphere"
-              size={[0.35, 0.25, 0.3]}
-              position={[0, 1.98, 0]}
-            />
-          </group>
-        ))}
-      </Bake>
-      <Instanced shape="cylinder" items={trunks} />
-      <Instanced shape="sphere" items={leaves} />
-      <Instanced shape="sphere" items={bushes} />
-      <Instanced
-        shape="cylinder"
-        castShadow={false}
-        items={petals.map(({ position: [x, y, z] }) => ({
-          position: [x, y / 2, z],
-          scale: [0.022, y, 0.022],
-          color: '#7c9c70',
-        }))}
-      />
-      <Instanced shape="sphere" items={petals} castShadow={false} />
-      <Instanced items={stones} castShadow={false} />
-      <SceneryLife
-        reduced={reduced}
-        chimneys={[
-          [-W / 2 + 2.02, -H / 2 - 5.22],
-          [edge - 4.28, -H / 2 - 5.22],
-        ]}
-      />
-    </Slim>
-  )
-}
+})
 
 export function Mood() {
   return (
     <>
-      <color attach="background" args={['#e8e5d8']} />
-      <fog attach="fog" args={['#e8e5d8', 42, 78]} />
-      <hemisphereLight args={['#eee9ff', '#a5ced7', 1.62]} />
+      <color attach="background" args={['#b5b3ae']} />
+      <fog attach="fog" args={['#cebbbc', 40, 78]} />
+      <hemisphereLight args={['#f4ebff', '#ad8db4', 1.54]} />
       <directionalLight
-        color="#ffdfb9"
+        color="#ffdfae"
         position={[-10, 14, 6]}
-        intensity={2.38}
+        intensity={2.54}
         castShadow
-        shadow-mapSize={[2048, 2048]}
+        shadow-mapSize={[1536, 1536]}
         shadow-bias={-0.00015}
         shadow-normalBias={0.035}
         shadow-radius={3}

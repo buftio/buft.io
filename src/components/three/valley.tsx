@@ -3,6 +3,7 @@
 import { useFrame, useLoader, useThree } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
 import * as THREE from 'three'
+import { breeze } from './reeds'
 import { rippleMotion, type Ripples } from './ripples'
 import { advanceSky, skyMotion, skyPosition } from './daylight'
 import { waterLevel } from '@/lib/projects'
@@ -64,6 +65,17 @@ const landscape = `
       dusk+=vec3(.64,.51,.32)*smoothstep(.68,.89,value);
       float lights=smoothstep(.51,.79,value)*smoothstep(.76,.82,uv.x)*(1.-smoothstep(.58,.63,uv.y));
       color=mix(color,mix(dusk,color,lights),moon);
+    }
+    vec2 hut = (uv-vec2(.719,.482))*vec2(2.,1.);
+    if(abs(hut.x)<.04 && abs(hut.y)<.11){
+      float evening=mod(time,43.);
+      float lamp=smoothstep(9.,10.4,evening)*(1.-smoothstep(28.,30.,evening));
+      vec2 pane = abs(vec2(abs(hut.x)-.0023,hut.y));
+      float glass=1.-smoothstep(.0014,.0023,max(pane.x,pane.y*.86));
+      float halo=exp(-length(hut)*147.);
+      float shimmer=.53+.38*sin(uv.y*487.+time*1.85+sin(uv.y*193.));
+      float path=exp(-abs(hut.x)*156.)*smoothstep(-.105,-.024,hut.y)*step(hut.y,-.029);
+      color+=vec3(1.,.46,.13)*lamp*(.97*glass+.32*halo+path*shimmer*.48);
     }
     vec3 glint = mix(vec3(.53,.36,.18),vec3(.26,.39,.59),moon);
     color += lake * (glint * max(shine,0.) + color * .65 * min(shine,0.));
@@ -293,6 +305,7 @@ function leafShape() {
 }
 
 const leafVertex = `
+  ${breeze}
   uniform float time;
   void main(){
     float i = float(gl_InstanceID);
@@ -300,7 +313,9 @@ const leafVertex = `
     float r = 3.+mod(i*7.79,6.);
     float y = mod(i*4.51 + time*(.28+mod(i,5.)*.038),9.);
     vec3 center = vec3(sin(a)*r+sin(a+y*1.5)*.65,7.5-y,cos(a)*r+sin(y+a));
-    vec3 angles = a+vec3(time*.83,sin(y*2.),time*.52);
+    float wind=gust(center,time);
+    center.xz+=wind*vec2(.54,-.29);
+    vec3 angles = a+vec3(time*.83,sin(y*2.),time*.52+wind);
     vec3 c = cos(angles), s = sin(angles);
     vec3 p = position*(.038+.018*mod(i,4.))*min(1.,(9.-y)*3.);
     p.xy = mat2(c.z,s.z,-s.z,c.z)*p.xy;

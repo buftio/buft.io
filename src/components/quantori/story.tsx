@@ -8,35 +8,22 @@ import '@/app/quantori-responsive.css'
 import World from './world'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Heart, HeartCrack, RotateCcw, Siren, Trophy } from 'lucide-react'
-import { Agent } from './agent'
+import { useDock } from './use-dock'
+import { Agent, Turns } from './agent'
 import { FullscreenButton, PlayCover, useFullscreen } from '../fullscreen'
 import { SceneBoundary } from '../scene-boundary'
 import { DURATION, LIVES, collect, fireAhead, newGame } from './defense'
 import { Jigsaw, Page, Sparks } from './jigsaw'
-import {
-  ask,
-  candidates,
-  drop,
-  isLocked,
-  isPending,
-  isSolved,
-  move,
-  newDock,
-  occupant,
-  pick,
-  score,
-  slots,
-  tap,
-} from './dock'
+import { isSolved } from './dock'
 import { gunAt, timeline, type Phase } from './layout'
-import { alarm, boop, fanfare, oink, pickup, pop, sad, squeak } from './sound'
+import { alarm, fanfare, oink, pickup, pop, sad, squeak } from './sound'
 
 const steps: Record<Phase, [string, ReactNode]> = {
   dock: [
     '01 · Docking',
-    'Drag a fragment into each ring. Green fits here, gold fits another ring and gray misses.',
+    'Drag or use the arrows to fit the shadow into the gold outline.',
   ],
-  grail: ['01 · Docking', 'A match.'],
+  grail: ['01 · Docking', 'Three fragments, one molecule.'],
   papers: ['02 · Research', 'Assemble the paper from six pieces.'],
   roll: [
     '03 · Preclinical',
@@ -66,8 +53,10 @@ export default function QuantoriStory({
   onReady: () => void
 }) {
   const [phase, setPhase] = useState<Phase>('dock')
-  const [dock, setDock] = useState(newDock)
-  const [note, setNote] = useState<string | null>(null)
+  const { dock, dragAngle, rotate, handlers, hint, reset } = useDock(
+    phase === 'dock',
+    reduced,
+  )
   const [rolling, setRolling] = useState(false)
   const [failed, setFailed] = useState(false)
   const [brute, setBrute] = useState(false)
@@ -84,31 +73,17 @@ export default function QuantoriStory({
   const stage = useRef<HTMLDivElement>(null)
   const [full, onFull] = useFullscreen(stage)
   const docked = isSolved(dock)
-  const pending = isPending(dock)
   useGameProgress(
     'quantori',
-    phase !== 'dock' ||
-      dock.tries.length > 0 ||
-      dock.placed.some((value) => value !== null),
+    phase !== 'dock' || dock.moved,
     phase === 'won' || phase === 'lost' ? phase : null,
   )
 
   useEffect(() => {
     if (phase !== 'dock' || !docked) return
-    const timer = setTimeout(() => setPhase('grail'), 900)
+    const timer = setTimeout(() => setPhase('grail'), reduced ? 520 : 960)
     return () => clearTimeout(timer)
-  }, [phase, docked])
-  useEffect(() => {
-    if (!pending) return
-    const timer = setTimeout(() => {
-      const next = score(dock)
-      setDock(next)
-      setNote(null)
-      if (isSolved(next)) pickup()
-      else boop()
-    }, 1000)
-    return () => clearTimeout(timer)
-  }, [pending, dock])
+  }, [phase, docked, reduced])
   useEffect(() => {
     if (phase === 'ready') alarm()
     if (phase === 'won') fanfare()
@@ -151,32 +126,6 @@ export default function QuantoriStory({
     return () => window.removeEventListener('keydown', key)
   }, [phase])
 
-  const onPick = useCallback(
-    (index: number) => setDock((current) => pick(current, index)),
-    [],
-  )
-  const onTap = useCallback(
-    (index: number) => setDock((current) => tap(current, index)),
-    [],
-  )
-  const onMove = useCallback(
-    (index: number, slot: number | null) =>
-      setDock((current) => move(current, index, slot)),
-    [],
-  )
-  const onDrop = useCallback(
-    (slot: number) => setDock((current) => drop(current, slot)),
-    [],
-  )
-  const onAsk = () => {
-    const answer = ask(dock)
-    if (!answer) return
-    setDock(answer.dock)
-    const name = candidates[answer.dock.secret[answer.slot]].name
-    setNote(
-      `ran 4,096 poses: ${name} binds in the ${slots[answer.slot].name} pocket`,
-    )
-  }
   const solved = useCallback(() => {
     if (finished.current) return
     finished.current = true
@@ -232,8 +181,7 @@ export default function QuantoriStory({
   }
   const restart = () => {
     game.current = newGame()
-    setDock(newDock())
-    setNote(null)
+    reset()
     finished.current = false
     setPhase('dock')
   }
@@ -241,13 +189,8 @@ export default function QuantoriStory({
   const [eyebrow, line] = steps[phase]
   return (
     <article className="q-story">
-      <header className="q-intro">
+      <header className={failed ? 'q-fallback-title' : 'sr-only'}>
         <h1 id="project-heading">Quantori</h1>
-        <p>
-          As a staff engineer, I built a docking agent for supercomputers, a
-          workspace for 70+ researchers, preclinical study software and a data
-          platform for AstraZeneca.
-        </p>
       </header>
       {failed ? (
         <ol className="q-fallback">
@@ -263,7 +206,10 @@ export default function QuantoriStory({
           ref={stage}
           data-full={full ? '' : undefined}
         >
-          <figure aria-label="A clay protein, a glowing molecule, researchers, a pig, and a patient">
+          <figure
+            {...handlers}
+            aria-label="A clay protein, a glowing molecule, researchers, a pig, and a patient"
+          >
             <SceneBoundary
               compact
               onFailure={() => {
@@ -273,67 +219,56 @@ export default function QuantoriStory({
             >
               <World
                 phase={phase}
+                full={full}
                 dock={dock}
                 game={game}
                 reduced={reduced}
-                onTap={onTap}
-                onMove={onMove}
-                onDrop={onDrop}
+                dragAngle={dragAngle}
                 onGameChange={onGameChange}
                 onReady={onReady}
                 onPig={onPig}
               />
             </SceneBoundary>
           </figure>
-          <div className="q-step" aria-live="polite">
-            <span>{eyebrow}</span>
-            <p>{line}</p>
-            {phase === 'play' && (
-              <p className="sr-only">
-                Keyboard: arrows aim, Space fires, E grabs a golden capsule.
+
+          {phase === 'dock' && !full ? (
+            <div className="q-intro">
+              <span className="world-role">Staff software engineer</span>
+              <div className="q-title" aria-hidden="true">
+                Quantori
+              </div>
+              <p>
+                I built an agent that ran molecular docking jobs on
+                supercomputers.
               </p>
-            )}
-          </div>
-          <PlayCover full={full} onClick={onFull} />
-          <FullscreenButton full={full} onClick={onFull} className="q-full" />
-          {phase === 'dock' && <Agent dock={dock} note={note} onAsk={onAsk} />}
-          {phase === 'dock' && (
-            <div className="q-controls sr-only">
-              {candidates.map(({ name }, i) => (
-                <button
-                  key={name}
-                  onClick={() =>
-                    dock.placed[i] === null ? onPick(i) : onMove(i, null)
-                  }
-                  disabled={docked || isLocked(dock, i)}
-                  aria-pressed={dock.selected === i}
-                >
-                  {isLocked(dock, i)
-                    ? `${name} binds`
-                    : dock.placed[i] !== null
-                      ? `Take ${name} out`
-                      : `Pick ${name}`}
-                </button>
-              ))}
-              {dock.selected !== null &&
-                slots.map(({ name }, slot) => (
-                  <button
-                    key={name}
-                    disabled={isLocked(dock, occupant(dock, slot))}
-                    onClick={(event) => {
-                      event.currentTarget.parentElement
-                        ?.querySelector<HTMLButtonElement>(
-                          '[aria-pressed="true"]',
-                        )
-                        ?.focus()
-                      onDrop(slot)
-                    }}
-                  >
-                    Put it in the {name} pocket
-                  </button>
-                ))}
+              <p className="q-instruction">{line}</p>
+              <Agent dock={dock} onAsk={hint} />
+            </div>
+          ) : (
+            <div className="q-step" aria-live="polite">
+              <span>{eyebrow}</span>
+              <p>{line}</p>
+              {phase === 'play' && (
+                <p className="sr-only">
+                  Keyboard: arrows aim, Space fires, E grabs a golden capsule.
+                </p>
+              )}
             </div>
           )}
+          {phase !== 'dock' && (
+            <PlayCover
+              full={full}
+              onClick={onFull}
+              label={
+                phase === 'grail' || phase === 'papers'
+                  ? 'Continue to research'
+                  : undefined
+              }
+            />
+          )}
+          <FullscreenButton full={full} onClick={onFull} className="q-full" />
+          {phase === 'dock' && full && <Agent dock={dock} onAsk={hint} />}
+          {phase === 'dock' && <Turns dock={dock} rotate={rotate} />}
           {phase === 'papers' && !rolling && <Jigsaw onSolved={solved} />}
           {brute && (
             <output className="q-egg">
@@ -428,6 +363,11 @@ export default function QuantoriStory({
         </div>
       )}
       <footer className="q-outro">
+        <p>
+          As a staff engineer at Quantori, I also built a shared workspace for
+          70+ researchers, preclinical study software and a data platform for
+          AstraZeneca.
+        </p>
         <p>
           The research tools were real. The characters and puzzles are
           fictional.

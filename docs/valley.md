@@ -8,6 +8,12 @@ The loading images are still frames from the live scene with reduced motion enab
 
 Each lotus has its own flame. The flowers share three draw calls across the garden, one each for petals, fire and reflections. The fire shader varies the sway by flower and stops advancing when reduced motion is enabled. The leaves move in a vertex shader. The traveler uses the original animation with 49 constant channels baked into the skeleton's resting pose. `scripts/optimize-garden.mjs` rebuilds the models from `a89b938`, removes the physical material extensions and resamples the remaining keyframes.
 
+## Revisiting the lake
+
+Visit MarketData and return home. A boat crosses from behind the rock. With reduced motion it stays at anchor. A fish breaks the surface twice per jump, sending waves from its takeoff and landing points through the same system as taps. A gust moves through the reeds and the grass at the seat, and a window on the far bank casts a little light on the water.
+
+A finished AKTS carpet appears under the café table after the spelling correction. In Quantori, turn each molecule to fit its shadow into the gold outline. The agent previews the matching angle. All three fitted fragments appear on the Lumiprobe clipboard in the order you solved them. The stone keeps the chisel depth at each pixel so you can resume carving. The lake reads a smaller relief for the engraving. Reset stone clears both. These details use local browser storage and fall back to the original scenes when it's unavailable.
+
 ## Measuring the home page
 
 With desktop Chrome installed and the production Worker running on port 8771, run the following from the repository root. Playwright is only needed for local measurement and captures.
@@ -33,6 +39,10 @@ The last table measures the lake separately at 1440 × 900, with no throttling a
 Every story remains a separate import. A direct project visit now requests that story's 3D dependencies with the HTML. In one cold visit per project using the same network and CPU settings as the homepage, the median resource transfer across nine projects fell from 594 KiB to 522 KiB by the first WebGL draw. Glite's first draw went from 1,362 ms to 1,083 ms. The median across all nine moved only slightly, from 1,033 ms to 1,014 ms.
 
 In the initial animated scenes at 1440 × 900, Glite's desert went from 124 to 61 draw calls per frame and the AKTS workshop from 280 to 222. Kontur pauses its factory simulation while the inspector is open. The inspector keeps its own animation loop.
+
+The miniature sets share ivory highlights, warm brass and plum shadows from `src/components/three/finishes.ts`. Batch small props with the same finish and keep moving parts separate. The incoming scene signals readiness after its first draw. Glite, Quantori and MarketData follow display frames while their cameras travel, then switch back to their ambient timers. The other six project views zoom with a CSS transform.
+
+Run `NODE_PATH="$tools_dir/node_modules" node scripts/bench-crossings.cjs` to travel from the lake through all nine worlds and back at 1440 × 900, with a 1.5 device pixel ratio and no throttling. Pass a local production URL as the first argument to change the target. Compare browser frame rate during the whole trip with WebGL submissions per second during the moving camera segments. A static scene can have no draws after arrival. The table also reports the time covered by the transition while the next scene loads, frame gaps, and Chrome's time recalculating styles.
 
 ## Image edit prompt
 

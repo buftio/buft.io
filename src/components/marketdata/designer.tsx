@@ -91,6 +91,8 @@ export function Designer({
               aria-label="Draw your carpet. Use arrow keys and Space to paint."
               onPointerDown={(event) => {
                 event.preventDefault()
+                if (event.target instanceof HTMLButtonElement)
+                  event.target.focus({ preventScroll: true })
                 event.currentTarget.setPointerCapture(event.pointerId)
                 paintAt(event.clientX, event.clientY)
               }}
@@ -164,7 +166,15 @@ export function Designer({
           <button
             className="draw-toggle"
             aria-pressed={drawing}
-            onClick={() => setDrawing(!drawing)}
+            onClick={(event) => {
+              setDrawing(!drawing)
+              if (!drawing && event.detail === 0)
+                requestAnimationFrame(() =>
+                  grid.current
+                    ?.querySelector<HTMLButtonElement>('button[tabindex="0"]')
+                    ?.focus(),
+                )
+            }}
           >
             {drawing ? 'Finish drawing' : 'Draw your own'}
           </button>

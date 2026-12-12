@@ -1,28 +1,11 @@
 @media (max-width: 700px), (max-height: 500px) {
-  .k-story {
-    padding: 16px 16px 0;
-  }
-  .k-intro {
-    display: block;
-  }
-  .k-intro h1 {
-    font-size: 38px;
-  }
-  .k-intro p {
-    margin-top: 6px;
-    font-size: 14px;
-  }
   .k-story[data-playing] {
-    padding-top: 0;
-  }
-  .k-story[data-playing] .k-intro {
-    display: none;
+    --k-gutter: 16px;
   }
   .k-stage {
-    --k-gutter: 16px;
     display: grid;
     grid-template: 'board' minmax(0, 1fr) / minmax(0, 1fr);
-    min-height: 0;
+    min-height: 100dvh;
   }
   .k-stage[data-full] {
     padding-top: 10px;
@@ -34,8 +17,7 @@
   .k-note {
     grid-area: board;
   }
-  .k-step,
-  .k-step.is-intro {
+  .k-step:not(.is-intro) {
     position: relative;
     left: auto;
     top: auto;
@@ -44,7 +26,7 @@
     max-width: none;
     max-height: calc(100% - 70px);
     overflow: auto;
-    margin: 10px var(--k-gutter) 0;
+    margin: calc(var(--k-inset) + 10px) var(--k-gutter) 0;
     padding: 10px 12px 12px;
     border-radius: 12px;
     box-shadow: 0 8px 24px #1f2a3d1f;
@@ -104,15 +86,7 @@
   }
 }
 @media (max-height: 500px) {
-  .k-intro {
-    display: flex;
-    gap: 18px;
-  }
-  .k-intro p {
-    margin-top: 0;
-  }
-  .k-step,
-  .k-step.is-intro {
+  .k-step:not(.is-intro) {
     justify-self: start;
     max-width: 260px;
   }
@@ -166,5 +140,60 @@
   }
   100% {
     opacity: 0;
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  .k-story:not([data-playing]) {
+    grid-template-rows: minmax(var(--k-top), 1fr) auto auto max(7dvh, 46px);
+  }
+  .k-story:not([data-playing]) .k-stage::before {
+    background: linear-gradient(
+      #101f1d45,
+      transparent 30%,
+      transparent 41%,
+      #16322f8f 56%,
+      #122823ee 69%,
+      #131f20 100%
+    );
+  }
+  .k-intro {
+    width: min(88vw, 560px);
+  }
+  .k-intro h1 {
+    font-size: clamp(46px, 11vw, 78px);
+    margin: 7px 0 12px;
+  }
+  .k-intro p {
+    font-size: clamp(14px, 3.4vw, 18px);
+  }
+  .k-intro span {
+    font-size: 10px;
+  }
+}
+@media (max-height: 625px) and (orientation: landscape) {
+  .k-intro {
+    width: 42vw;
+  }
+  .k-intro h1 {
+    font-size: clamp(34px, 8dvh, 48px);
+    margin: 6px 0;
+  }
+  .k-intro p {
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .k-intro span {
+    display: none;
+  }
+  .k-step.is-intro {
+    margin-top: 2px;
+  }
+  .k-story:not([data-playing]) .k-stage::before {
+    background: linear-gradient(
+      90deg,
+      #0e211cee,
+      #132d27c9 41%,
+      transparent 65%
+    );
   }
 }

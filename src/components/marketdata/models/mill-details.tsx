@@ -5,52 +5,8 @@ import { useLayoutEffect, useRef } from 'react'
 import { type InstancedMesh, type Group, Object3D, Matrix4 } from 'three'
 import { type RugDesign } from '../design'
 import { useRugTexture } from '../rug'
-import { Shopper, shopperParts } from './people'
-import { Instanced, type Item, palette } from './clay'
+import { Figurine, joints } from './figurine'
 
-const seams: Item[] = []
-for (let i = 0; i < 3; i++) {
-  const x = -1.8 + i * 1.2
-  for (let n = 0; n <= 6; n++)
-    seams.push({
-      position: [x + 0.6, 1.957, n * 0.35 - 1.05],
-      rotation: [0, 0, Math.atan2(0.7, 1.2)],
-      scale: [1.4, 0.035, 0.023],
-      color: '#943632',
-    })
-  for (let n = 0; n <= 4; n++)
-    seams.push({
-      position: [x + 1.245, 1.9, n * 0.375 - 0.75],
-      scale: [0.028, 0.47, 0.03],
-      color: palette.wood,
-    })
-  seams.push({
-    position: [x + 1.2, 2.3, 0],
-    scale: [0.065, 0.055, 2.14],
-    color: '#9e372a',
-  })
-}
-for (const side of [-1, 1]) {
-  seams.push({
-    position: [side * 1.745, 0.8, 1],
-    scale: [0.14, 1.59, 0.08],
-    color: '#8d4635',
-  })
-  for (let n = 0; n < 4; n++) {
-    const z = n * 0.4 - 0.6
-    seams.push({
-      position: [side * 1.805, 0.95, z],
-      scale: [0.03, 0.63, 0.35],
-      color: '#4a5260',
-    })
-    for (const t of [-1, 1])
-      seams.push({
-        position: [side * 1.825, 0.95, z + t * 0.077],
-        scale: [0.02, 0.55, 0.125],
-        color: '#ffce73',
-      })
-  }
-}
 const steamPuff = new Object3D()
 function Steam({ still }: { still: boolean }) {
   const smoke = useRef<InstancedMesh>(null)
@@ -97,7 +53,7 @@ export function MillDetails({
   const worker = useRef<Group>(null)
   const arm = useRef<Object3D | null>(null)
   useLayoutEffect(() => {
-    arm.current = worker.current?.getObjectByName(shopperParts.armR) ?? null
+    arm.current = worker.current?.getObjectByName(joints.armR) ?? null
   }, [])
   useFrame(({ clock }) => {
     const t = still ? 0 : clock.elapsedTime
@@ -117,29 +73,29 @@ export function MillDetails({
   }, [])
   return (
     <>
-      <Instanced shape="slab" items={seams} />
       <mesh
         rotation={[-Math.PI / 2, 0, Math.atan2(0.7, 1.2), 'ZXY']}
-        position={[0, 1.995, 0]}
+        position={[-0.048, 2.035, 0]}
         receiveShadow
       >
         <planeGeometry args={[0.98, 1.65]} />
         <meshStandardMaterial map={map} roughness={0.92} />
       </mesh>
       <group ref={worker}>
-        <Shopper
-          position={[-1.2, 0.09, 0.87]}
+        <Figurine
+          weaver
+          position={[-1.185, 0.145, 1.115]}
           rotation={[0, 0.45, 0]}
           variant={1}
           color="#277c81"
-          scale={0.78}
+          scale={0.8}
           pose="wave"
         />
       </group>
       <instancedMesh
         ref={trim}
         args={[undefined, undefined, 13]}
-        position={[0, 1.45, 1.012]}
+        position={[0, 1.45, 1.027]}
       >
         <planeGeometry args={[0.26, 0.26]} />
         <meshStandardMaterial map={map} />

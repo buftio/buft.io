@@ -1,10 +1,3 @@
-@media (max-width: 900px) {
-  .project-dialog {
-    left: 0;
-    right: 0;
-    margin-inline: auto;
-  }
-}
 @media (max-width: 600px) {
   .project-mark {
     width: 16px;
@@ -15,9 +8,6 @@
   }
   .monogram-mark {
     font-size: 12px;
-  }
-  .project-window-bar {
-    height: 42px;
   }
 
   .flower-label {
@@ -44,18 +34,6 @@
 }
 
 @media (max-width: 700px), (max-height: 500px) {
-  dialog.project-dialog {
-    inset: 0;
-    width: 100vw;
-    height: 100dvh;
-    max-width: none;
-    max-height: none;
-    border: 0;
-    border-radius: 0;
-  }
-  html:has(dialog.project-dialog[open]) {
-    overflow: hidden;
-  }
   .play-cover {
     position: absolute;
     inset: 0;
@@ -97,11 +75,7 @@
     touch-action: pan-y;
     isolation: isolate;
   }
-  :not(.lumi-stage):has(> .play-cover)
-    > :not(figure, .play-cover, .spera-narrative, .q-step, .k-step) {
-    visibility: hidden;
-  }
-  .lumi-stage:has(> .play-cover) .lumi-clipboard-actions {
+  .q-stage:has(> .play-cover) > :not(figure, .play-cover, .q-step) {
     visibility: hidden;
   }
 }

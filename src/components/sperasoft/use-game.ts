@@ -13,9 +13,30 @@ import {
   rollBalls,
   type RollingBall,
 } from './rolling'
-import { formation, keeperAt, kickGuide, HOME_KEEPER, STEP } from './football'
+import { BLUE, RED, BOOT, STEP } from './football'
 import { createMatch } from './match'
 import { createCourse, TROOPER } from './course'
+
+// Most model fields are stable between ticks. The rolling balls can get a
+// fresh array of unchanged positions even after the last one comes to rest.
+function unchanged(a: unknown, b: unknown): boolean {
+  if (a === b) return true
+  if (!a || !b || typeof a !== 'object' || typeof b !== 'object') return false
+  if (Array.isArray(a))
+    return (
+      Array.isArray(b) &&
+      a.length === b.length &&
+      a.every((v, i) => unchanged(v, b[i]))
+    )
+  const prev = b as Record<string, unknown>
+  const keys = Object.keys(a)
+  return (
+    keys.length === Object.keys(b).length &&
+    keys.every((key) =>
+      unchanged((a as Record<string, unknown>)[key], prev[key]),
+    )
+  )
+}
 
 export function useGame(reduced: boolean) {
   const [scene, setScene] = useState<SceneState>(() => ({
@@ -34,19 +55,14 @@ export function useGame(reduced: boolean) {
     aim: [],
     explosion: null,
     balls: [],
-    player: { x: PASSER.x, y: PASSER.y + 3.5 },
-    keeper: keeperAt(0),
-    kickAim: [],
-    kickDragging: false,
+    player: BLUE,
+    keeper: RED,
+    paused: false,
     fanPokes: fans.map(() => 0),
-    shotsLeft: 3,
-    defenders: formation(0, PASSER),
     football: null,
     trace: [],
     outcome: 'setup',
     score: [0, 0],
-    homeKeeper: { ...HOME_KEEPER },
-    shooter: 0,
     reaction: 'neutral',
     collapse: 0,
     clock: 0,
@@ -59,34 +75,35 @@ export function useGame(reduced: boolean) {
   const course = useRef<ReturnType<typeof createCourse> | null>(null)
   const rolling = useRef<RollingBall[]>([])
   const match = useRef<ReturnType<typeof createMatch> | null>(null)
-  const shotAim = useRef({ x: 0, y: -44 })
   const ballArrived = useRef(false)
-  const ready = useRef(false)
   const [message, setMessage] = useState('')
   const [arrived, setArrived] = useState(false)
   const setPitchLive = useCallback((live: boolean) => {
     model.current.pitchLive = live
   }, [])
-  const skipClock = (key: string, value: unknown) =>
-    key === 'clock' ? undefined : value
-  const shown = useRef('')
+  const pauseMatch = useCallback(() => match.current?.pause(), [])
+  const shown = useRef<SceneState | null>(null)
   const publishIfChanged = () => {
     const s = model.current
-    const snapshot = JSON.stringify(s, skipClock)
+    const previous = shown.current
     const animating =
       (s.cheerAt !== null && s.clock - s.cheerAt < 0.8) ||
       (s.landedAt !== null && s.clock - s.landedAt < 0.25)
-    if (snapshot === shown.current && !animating) return
-    shown.current = snapshot
+    if (!animating && previous) {
+      const keys = Object.keys(s) as (keyof SceneState)[]
+      if (
+        keys.every((key) => key === 'clock' || unchanged(s[key], previous[key]))
+      )
+        return
+    }
     publish()
   }
-  const publish = () =>
-    setScene({
-      ...model.current,
-      explosion: model.current.explosion
-        ? { ...model.current.explosion }
-        : null,
-    })
+  const publish = () => {
+    const s = model.current
+    const next = { ...s, explosion: s.explosion ? { ...s.explosion } : null }
+    shown.current = next
+    setScene(next)
+  }
   const openGate = () => {
     model.current.wallOpenedAt = model.current.clock
     rolling.current = releaseBalls()
@@ -95,9 +112,8 @@ export function useGame(reduced: boolean) {
   }
   const stepBalls = () =>
     rollBalls(rolling.current, STEP, [
-      ...model.current.defenders.map((p) => ({ ...p, radius: 3.5 })),
-      { ...model.current.player, radius: 2.7 },
-      { ...model.current.keeper, radius: 2.2 },
+      { ...model.current.player, radius: BOOT },
+      { ...model.current.keeper, radius: BOOT },
     ])
   const updateBalls = () => {
     model.current.balls = rolling.current
@@ -115,10 +131,8 @@ export function useGame(reduced: boolean) {
     ) {
       ballArrived.current = true
       model.current.arrivedAt = model.current.clock
-      ready.current = true
       setArrived(true)
-      model.current.kickAim = kickGuide(PASSER, shotAim.current)
-      model.current.football = { ...PASSER }
+      if (model.current.outcome === 'setup') model.current.football = PASSER
       model.current.balls = model.current.balls.filter((ball) => ball.id !== 0)
     }
   }
@@ -130,6 +144,7 @@ export function useGame(reduced: boolean) {
     let raf = 0,
       last = 0,
       carry = 0,
+      matchTime = 0,
       paused = false
     const tick = (now: number) => {
       const dt = last && !paused ? Math.min((now - last) / 1000, 0.08) : 0
@@ -137,7 +152,6 @@ export function useGame(reduced: boolean) {
       if (reduced) {
         course.current!.settle()
         model.current.explosion = null
-        match.current!.settle()
       } else {
         course.current!.step(dt)
         model.current.clock += dt
@@ -147,16 +161,18 @@ export function useGame(reduced: boolean) {
         while (carry >= STEP) {
           carry -= STEP
           if (rolling.current.length) stepBalls()
-          if (
-            ready.current &&
-            (model.current.pitchLive || model.current.outcome !== 'setup')
-          )
-            match.current!.step()
         }
         if (rolling.current.length) updateBalls()
         if (model.current.explosion) {
           model.current.explosion.age += dt * speed
           if (model.current.explosion.age > 0.85) model.current.explosion = null
+        }
+      }
+      if (model.current.pitchLive && !model.current.paused) {
+        matchTime += dt * (reduced ? 0.65 : 1)
+        while (matchTime >= STEP) {
+          matchTime -= STEP
+          match.current!.step()
         }
       }
       publishIfChanged()
@@ -178,7 +194,7 @@ export function useGame(reduced: boolean) {
             const speed = model.current.collapse > 0 ? 0.25 : 1
             model.current.collapse = Math.max(0, model.current.collapse - STEP)
             if (rolling.current.length) rollBalls(rolling.current, STEP * speed)
-            if (ready.current) match.current!.step()
+            match.current!.step()
             updateBalls()
           }
           updateBalls()
@@ -199,11 +215,6 @@ export function useGame(reduced: boolean) {
     raf = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(raf)
   }, [reduced])
-  const canKick = () =>
-    ready.current &&
-    model.current.outcome === 'setup' &&
-    model.current.shotsLeft > 0 &&
-    !!model.current.football
   return {
     scene,
     message,
@@ -235,7 +246,6 @@ export function useGame(reduced: boolean) {
         }
         updateBalls()
       }
-      match.current!.settle()
       model.current.explosion = null
       publish()
     },
@@ -263,31 +273,16 @@ export function useGame(reduced: boolean) {
       updateBalls()
       publish()
     },
-    grabKick(active: boolean) {
-      model.current.kickDragging = active && canKick()
+    toggleMatch() {
+      match.current!.toggle()
       publish()
     },
-    aimKick(vector: Point) {
-      shotAim.current = vector
-      match.current!.aim(vector)
-      publish()
+    pauseMatch,
+    move(point: Point) {
+      match.current!.move(point)
     },
-    play(vector = shotAim.current) {
-      match.current!.play(vector)
-      publish()
-    },
-    moveKeeper(x: number) {
-      match.current!.keeper(x)
-      publish()
-    },
-    retry() {
-      if (!ready.current) return
-      match.current!.retry()
-      publish()
-    },
-    forceGoal(team: 0 | 1) {
-      match.current!.forceGoal(team)
-      publish()
+    steer(axis: Point) {
+      match.current!.steer(axis)
     },
   }
 }

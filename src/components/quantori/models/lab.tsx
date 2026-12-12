@@ -1,8 +1,8 @@
 'use client'
 
 import { useFrame } from '@react-three/fiber'
-import { useRef } from 'react'
-import type { Group } from 'three'
+import { useLayoutEffect, useRef } from 'react'
+import { Color, Matrix4, type InstancedMesh } from 'three'
 import { Clay, type GroupProps } from '../../marketdata/models/clay'
 
 const ivory = '#faf6ee'
@@ -142,26 +142,64 @@ export function Monitor(props: GroupProps) {
   )
 }
 
+const columns = [-0.56, 0, 0.56]
+const pose = new Matrix4()
+
 export function ServerRack(props: GroupProps) {
-  const leds = useRef<(Group | null)[]>([])
+  const leds = useRef<InstancedMesh>(null)
+  useLayoutEffect(() => {
+    const dots = leds.current
+    if (!dots) return
+    for (let i = 0; i < dots.count; i++)
+      dots.setColorAt(i, new Color(i % 2 ? '#ffbd63' : '#83f3cd'))
+  }, [])
   useFrame(({ clock }) => {
-    for (let i = 0; i < leds.current.length; i++) {
-      const led = leds.current[i]
-      if (led)
-        led.scale.setScalar(
-          0.55 +
-            Math.max(0, Math.sin(clock.elapsedTime * (2 + i * 0.19) + i * 2)) *
-              0.45,
-        )
+    const dots = leds.current
+    if (!dots) return
+    for (let i = 0; i < dots.count; i++) {
+      const row = i % 5
+      const x = columns[Math.floor(i / 5)]
+      const pulse = Math.max(
+        0,
+        Math.sin(clock.elapsedTime * (2 + row * 0.19) + i * 2),
+      )
+      const size = 0.025 + pulse * 0.021
+      dots.setMatrixAt(
+        i,
+        pose
+          .makeScale(size, size, size)
+          .setPosition(x + 0.195, 0.195 + row * 0.2, 0.355),
+      )
     }
+    dots.instanceMatrix.needsUpdate = true
   })
   return (
     <group {...props} name="server-rack">
+      {columns.map((x) => (
+        <ServerColumn key={x} position={[x, 0, 0]} />
+      ))}
+      <instancedMesh
+        ref={leds}
+        args={[undefined, undefined, columns.length * 5]}
+      >
+        <sphereGeometry args={[0.5, 8, 5]} />
+        <meshBasicMaterial toneMapped={false} />
+      </instancedMesh>
+    </group>
+  )
+}
+
+function ServerColumn(props: GroupProps) {
+  return (
+    <group {...props}>
       <Clay color={blue} size={[0.65, 1.22, 0.55]} position={[0, 0.63, 0]} />
       <Clay color={dark} size={[0.56, 1.1, 0.05]} position={[0, 0.63, 0.285]} />
       {[0, 1, 2, 3, 4].map((i) => (
         <group key={i} position={[0, 0.22 + i * 0.2, 0.32]}>
-          <Clay color="#bbcbdc" size={[0.5, 0.16, 0.045]} />
+          <Clay
+            color={i > 2 ? '#d6b5aa' : '#a1abca'}
+            size={[0.5, 0.16, 0.045]}
+          />
           {[-0.15, -0.095, -0.04].map((x) => (
             <Clay
               key={x}
@@ -175,19 +213,6 @@ export function ServerRack(props: GroupProps) {
             size={[0.1, 0.025, 0.01]}
             position={[0.1, 0.025, 0.03]}
           />
-          <group
-            ref={(node) => {
-              leds.current[i] = node
-            }}
-            userData={{ live: true }}
-            position={[0.195, -0.025, 0.035]}
-          >
-            <Clay
-              shape="sphere"
-              color={i % 2 ? '#f0cc83' : '#8ae0bd'}
-              size={0.035}
-            />
-          </group>
         </group>
       ))}
       {[-1, 1].map((s) => (

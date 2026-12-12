@@ -3,20 +3,13 @@
 import {
   Clay,
   Instanced,
-  geo,
   type Item,
   type Shape,
   type Vec3,
 } from '../marketdata/models/clay'
-import {
-  CHANNEL,
-  FIRST_BALL_CHANNEL,
-  GOAL,
-  type Body,
-  type Point,
-} from './types'
+import { CHANNEL, FIRST_BALL_CHANNEL, type Body, type Point } from './types'
 import { CAGE, CRATES, GROUND, PIT, TRENCH } from './game'
-import { Stadium } from './stadium'
+import { memo } from 'react'
 import { throwPose } from './throw-pose'
 
 export const at = (p: Point, z = 0): Vec3 => [p.x - 50, 135 - p.y, z]
@@ -50,8 +43,7 @@ export const rand = (i: number, k: number) => {
 const armor = '#5f6e5a',
   dark = '#2f3430',
   suit = '#3e4a3a',
-  sand = '#cfc3a5',
-  line = '#f3efe0'
+  sand = '#cfc3a5'
 
 const crate = '#8f7a5a',
   slat = '#6e5a3e'
@@ -136,15 +128,42 @@ const stones: Item[] = [
     scale: [scale, scale * 0.65, scale * 0.8] as Vec3,
     color: i % 2 ? '#b7aa91' : '#968d7d',
   }))
-export function Surroundings() {
+
+const trees: Item[] = []
+const trunks: Item[] = []
+for (const [x, s] of [
+  [1, 1],
+  [4, 0.72],
+  [17, 0.68],
+  [41, 0.8],
+  [64, 1.2],
+  [70, 0.9],
+  [99, 0.93],
+]) {
+  const y = 61 - 3 * s
+  trunks.push({
+    position: at({ x, y }, -6),
+    scale: [0.7 * s, 6 * s, 0.8],
+    color: '#694634',
+  })
+  for (let n = 0; n < 3; n++) {
+    trees.push({
+      position: [x - 50, 135 - y + (3 + n * 1.8) * s, -5],
+      scale: [(6 - n) * s, 5 * s, 2 * s],
+      color: ['#21414b', '#28535a', '#48736b'][n],
+    })
+  }
+}
+export const Surroundings = memo(function Surroundings() {
   return (
     <>
-      <Stadium />
+      <Instanced shape="cone" items={trees} />
+      <Instanced shape="slab" items={trunks} />
       <Instanced shape="sphere" items={greenery} />
       <Instanced items={stones} />
     </>
   )
-}
+})
 
 export type Moves = {
   body: Body
@@ -401,105 +420,6 @@ export function Rails({ feeding }: { feeding: boolean }) {
     <>
       <RailSet set={mainRails} />
       {feeding && <RailSet set={feedRails} />}
-    </>
-  )
-}
-
-const stripe = 61 / 6
-const BANK: [number, number] = [-1.5, 0.9]
-export function Pitch({ bulge = false }: { bulge?: boolean }) {
-  return (
-    <>
-      <Block x={[19, 81]} y={[190, 253]} z={[-4.2, -3.4]} color="#194b46" />
-      <Block x={[20, 80]} y={[191, 252]} z={[-3.5, -1.5]} color="#429874" />
-      {[1, 3, 5].map((i) => (
-        <Block
-          key={i}
-          x={[20, 80]}
-          y={[191 + i * stripe, 191 + (i + 1) * stripe]}
-          z={[-1.5, -1.4]}
-          color="#38886c"
-          shape="slab"
-        />
-      ))}
-      <Block x={[20.6, 43.5]} y={[191.6, 192.3]} z={BANK} color={line} />
-      <Block x={[56.5, 79.4]} y={[191.6, 192.3]} z={BANK} color={line} />
-      <Block x={[20.6, 43.5]} y={[250.7, 251.4]} z={BANK} color={line} />
-      <Block x={[56.5, 79.4]} y={[250.7, 251.4]} z={BANK} color={line} />
-      <Block x={[43.5, 44.2]} y={[248, 254]} z={[0, 3]} color={line} />
-      <Block x={[55.8, 56.5]} y={[248, 254]} z={[0, 3]} color={line} />
-      <Block x={[43.5, 56.5]} y={[254, 254.7]} z={[0, 3]} color={line} />
-      <Block x={[44.2, 55.8]} y={[248.5, 254]} z={[-1, -0.8]} color="#d5e0cf" />
-      <Block x={[20.6, 21.3]} y={[191.6, 251.4]} z={BANK} color={line} />
-      <Block x={[78.7, 79.4]} y={[191.6, 251.4]} z={BANK} color={line} />
-      <Block
-        x={[20.6, 79.4]}
-        y={[221.15, 221.85]}
-        z={[-1.5, -1.3]}
-        color={line}
-        shape="slab"
-      />
-      <Block
-        x={[36, 64]}
-        y={[204, 204.7]}
-        z={[-1.5, -1.3]}
-        color={line}
-        shape="slab"
-      />
-      <Block
-        x={[36, 36.7]}
-        y={[191.6, 204.7]}
-        z={[-1.5, -1.3]}
-        color={line}
-        shape="slab"
-      />
-      <Block
-        x={[63.3, 64]}
-        y={[191.6, 204.7]}
-        z={[-1.5, -1.3]}
-        color={line}
-        shape="slab"
-      />
-      <Clay
-        shape="torus"
-        color={line}
-        size={[16, 16, 2]}
-        position={at({ x: 50, y: 221.5 }, -1.4)}
-      />
-      <Clay
-        shape="cylinder"
-        color={line}
-        size={[1, 4.5, 1]}
-        position={at({ x: 44, y: 194.75 }, 0.8)}
-      />
-      <Clay
-        shape="cylinder"
-        color={line}
-        size={[1, 4.5, 1]}
-        position={at({ x: 56, y: 194.75 }, 0.8)}
-      />
-      <Clay
-        shape="cylinder"
-        color={line}
-        size={[1, 12.6, 1]}
-        rotation={[0, 0, Math.PI / 2]}
-        position={at({ x: 50, y: 192.5 }, 0.8)}
-      />
-      <mesh
-        geometry={geo.slab}
-        position={at({ x: GOAL.x, y: bulge ? 193.9 : 194.75 }, 0.5)}
-        scale={[bulge ? 13 : 12, bulge ? 6.2 : 4.5, 0.3]}
-        dispose={null}
-      >
-        <meshStandardMaterial
-          color={line}
-          transparent
-          opacity={bulge ? 0.65 : 0.4}
-          roughness={1}
-          depthWrite={false}
-        />
-      </mesh>
-      <Block x={[0, 100]} y={[266, 267.5]} z={[-3, 1]} color="#194b46" />
     </>
   )
 }

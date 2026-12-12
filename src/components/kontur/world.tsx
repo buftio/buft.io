@@ -1,7 +1,9 @@
 'use client'
+import { AmbientFrames } from '../three/ambient-frames'
+import { useFirstFrame } from '../three/first-frame'
 
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { useEffect, useRef, useState, type RefObject } from 'react'
+import { useRef, useState, type RefObject } from 'react'
 import { Rig } from './camera'
 import { step, type Game } from './factory'
 import { Flood } from './flood'
@@ -53,18 +55,7 @@ function Scene({
   const [layout, setLayout] = useState(() => layoutOf(game.current))
   const tick = useRef(0)
   const invalidate = useThree((s) => s.invalidate)
-  useEffect(() => {
-    if (inspecting) return
-    if (layout.registered) {
-      invalidate()
-      return
-    }
-    const id = window.setInterval(() => {
-      if (!document.hidden) invalidate()
-    }, 1000 / 25)
-    return () => clearInterval(id)
-  }, [invalidate, layout.registered, inspecting])
-  useEffect(onReady, [onReady])
+  useFirstFrame(onReady)
   useFrame((_, dt) => {
     if (inspecting) return
     const state = game.current
@@ -80,13 +71,18 @@ function Scene({
   })
   return (
     <>
+      <AmbientFrames
+        paused={inspecting || layout.registered}
+        fps={25}
+        keepOffscreen
+      />
       <Rig game={game} reduced={reduced} />
       <Mood />
       <Scenery reduced={reduced} />
       <Orchard reduced={reduced} />
       <Floor />
       <Belts belts={layout.belts} />
-      <Sites game={game} state={layout} />
+      <Sites game={game} state={layout} reduced={reduced} />
       <Input game={game} onSignal={onSignal} onInspect={onInspect} />
       {layout.launched && <Flood game={game} />}
     </>

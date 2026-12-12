@@ -40,15 +40,14 @@ export function makeRelief(width: number, height: number) {
       uniform vec2 uSlide;
       varying vec2 vUv;
 
-      float lum(vec3 c) {
-        return dot(sqrt(c), vec3(0.299, 0.587, 0.114));
+      float lum(vec3 s) {
+        return dot(s, vec3(0.299, 0.587, 0.114));
       }
 
       float height(vec2 uv, float lod) {
-        vec3 c = textureLod(uMap, uv, lod).rgb;
-        vec3 s = sqrt(c);
+        vec3 s = sqrt(textureLod(uMap, uv, lod).rgb);
         float pink = smoothstep(0.18, 0.42, s.r - s.g) * smoothstep(0.55, 0.85, s.r);
-        return max(0.0, 0.78 - lum(c)) * 1.3 + 0.4 * pink;
+        return max(0.0, 0.78 - lum(s)) * 1.3 + 0.4 * pink;
       }
 
       float lodOf(float size) {
@@ -60,17 +59,23 @@ export function makeRelief(width: number, height: number) {
       }
 
       vec2 slope(float size) {
-        float lod = max(0.0, lodOf(size) - 1.0);
+        float level = lodOf(size);
+        float weight = fade(level);
+        if (weight == 0.0) return vec2(0.0);
+        float lod = max(0.0, level - 1.0);
         vec2 d = uTexel * exp2(lod);
         return vec2(
           height(vUv + vec2(d.x, 0.0), lod) - height(vUv - vec2(d.x, 0.0), lod),
           height(vUv + vec2(0.0, d.y), lod) - height(vUv - vec2(0.0, d.y), lod)
-        ) * fade(lodOf(size));
+        ) * weight;
       }
 
-      void main() {
-        vec3 base = textureLod(uMap, vUv, 0.0).rgb;
-        float fat = smoothstep(0.68, 0.8, lum(textureLod(uMap, vUv, max(0.0, lodOf(900.0))).rgb));
+      vec3 relief(vec3 base) {
+        vec2 p = mix(uView.xy, uView.zw, vUv);
+        float edge = min(min(p.x, uSlide.x - p.x), min(p.y, uSlide.y - p.y));
+        if (edge <= 0.0) return base;
+        vec3 broad = textureLod(uMap, vUv, max(0.0, lodOf(900.0))).rgb;
+        float fat = smoothstep(0.68, 0.8, lum(sqrt(broad)));
         float flip = mix(1.0, -0.8, fat);
         vec2 fine = 0.35 * slope(8.0) + 0.8 * slope(30.0) + 0.7 * slope(120.0);
         vec2 mid = 0.9 * slope(400.0);
@@ -78,23 +83,30 @@ export function makeRelief(width: number, height: number) {
         vec2 g = fine * flip + mid + wide;
         vec3 n = normalize(vec3(-g * 1.5, 1.0));
         float lit = dot(n, uLight) / uLight.z - 1.0;
-        float white = smoothstep(0.62, 0.78, lum(base));
-        float shade = 1.0 + (lit > 0.0 ? (0.35 + 0.3 * lum(base)) * lit : 0.6 * mix(1.0, 0.55, white) * lit);
-        float wl = max(0.0, lodOf(260.0));
-        vec2 toward = uLight.xy * uTexel * exp2(wl);
-        float here = height(vUv, wl);
-        float shadow = max(
-          max(height(vUv + toward * 1.5, wl), height(vUv + toward * 3.0, wl)),
-          height(vUv + toward * 4.5, wl)
-        ) - here;
-        float pale = smoothstep(0.5, 0.85, lum(base));
-        shade *= 1.0 - 0.18 * smoothstep(0.04, 0.4, shadow) * fade(lodOf(700.0)) * pale;
-        vec2 p = mix(uView.xy, uView.zw, vUv);
-        float edge = min(min(p.x, uSlide.x - p.x), min(p.y, uSlide.y - p.y));
+        float brightness = lum(sqrt(base));
+        float white = smoothstep(0.62, 0.78, brightness);
+        float shade = 1.0 + (lit > 0.0 ? (0.35 + 0.3 * brightness) * lit : 0.6 * mix(1.0, 0.55, white) * lit);
+        float shadowWeight = fade(lodOf(700.0));
+        if (shadowWeight > 0.0) {
+          float wl = max(0.0, lodOf(260.0));
+          vec2 toward = uLight.xy * uTexel * exp2(wl);
+          float here = height(vUv, wl);
+          float shadow = max(
+            max(height(vUv + toward * 1.5, wl), height(vUv + toward * 3.0, wl)),
+            height(vUv + toward * 4.5, wl)
+          ) - here;
+          float pale = smoothstep(0.5, 0.85, brightness);
+          shade *= 1.0 - 0.18 * smoothstep(0.04, 0.4, shadow) * shadowWeight * pale;
+        }
         shade = clamp(shade, mix(0.7, 0.93, white), 1.14);
         shade = mix(1.0, shade, smoothstep(0.0, ${FEATHER}.0, edge));
         vec3 tint = mix(vec3(0.95, 0.93, 1.0), vec3(1.0), smoothstep(0.75, 1.0, shade));
-        gl_FragColor = vec4(base * shade * tint, 1.0);
+        return base * shade * tint;
+      }
+
+      void main() {
+        vec3 base = textureLod(uMap, vUv, 0.0).rgb;
+        gl_FragColor = vec4(relief(base), 1.0);
         #include <colorspace_fragment>
       }`,
     depthTest: false,
@@ -116,7 +128,8 @@ export function fitRelief(
   top: number,
 ) {
   const { target, material } = relief
-  if (target.width !== width || target.height !== height) target.setSize(width, height)
+  if (target.width !== width || target.height !== height)
+    target.setSize(width, height)
   material.uniforms.uTexel.value.set(1 / width, 1 / height)
   material.uniforms.uPx.value = px
   material.uniforms.uTop.value = Math.log2(Math.max(width, height))

@@ -1,4 +1,5 @@
 'use client'
+import { useFirstFrame } from '../three/first-frame'
 
 import { AmbientFrames } from '../three/ambient-frames'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
@@ -13,6 +14,8 @@ import {
 } from 'three'
 import { Clay } from '../marketdata/models/clay'
 import { City } from './city'
+import { Furniture } from './furniture'
+import { DeskLamp } from './lamp'
 import { Shopper, shopperParts } from '../marketdata/models/people'
 
 export type OfficeStage =
@@ -44,146 +47,6 @@ const desk = new Vector3(0, 0.9, 1.4)
 const hand = new Vector3()
 const ease = (from: number, to: number, t: number) =>
   MathUtils.smootherstep(t, from, to)
-
-function Furniture({
-  hour,
-  lit,
-  toggle,
-}: Pick<Props, 'hour' | 'lit' | 'toggle'>) {
-  return (
-    <group>
-      <Clay color="#9da99f" size={[13, 0.2, 7]} position={[0, -0.18, 0]} />
-      <Clay color="#49817c" size={[13, 4.5, 0.2]} position={[0, 2, -2.7]} />
-      <group position={[-4.85, 1.2, -2.3]}>
-        <Clay color="#50675f" size={[2, 2.3, 0.5]} />
-        {[0.62, 0, -0.62].map((y) => (
-          <group key={y} position={[0, y, 0.29]}>
-            <Clay color="#81958b" size={[1.83, 0.53, 0.11]} />
-            <Clay
-              color="#d3c19b"
-              size={[0.48, 0.085, 0.1]}
-              position={[0, 0, 0.1]}
-            />
-            <Clay
-              color="#ebe8d7"
-              size={[0.26, 0.1, 0.025]}
-              position={[0.57, 0.07, 0.08]}
-            />
-          </group>
-        ))}
-      </group>
-      <City hour={hour} />
-      <group position={[4.3, 0.4, -1.8]}>
-        <Clay shape="cylinder" color="#ad7450" size={[0.6, 0.8, 0.6]} />
-        <Clay
-          shape="cylinder"
-          color="#345b46"
-          size={[0.09, 1.2, 0.09]}
-          position={[0, 0.85, 0]}
-        />
-        {[-1, 0, 1].map((side) => (
-          <Clay
-            key={side}
-            shape="sphere"
-            color={side === 0 ? '#618565' : '#769573'}
-            size={[0.8, 1, 0.45]}
-            position={[side * 0.25, 1.2 + (side === 0 ? 0.45 : 0), 0]}
-            rotation={[0, 0, -side * 0.6]}
-          />
-        ))}
-      </group>
-      <Clay color="#65523b" size={[11, 0.24, 2.4]} position={[0, 0.65, 1.35]} />
-      <Clay
-        color="#b77449"
-        size={[11, 0.09, 2.45]}
-        position={[0, 0.81, 1.35]}
-      />
-      <Clay
-        color="#30635e"
-        size={[9.2, 0.03, 1.6]}
-        position={[0, 0.875, 1.7]}
-      />
-      <group position={[-3.5, 0.9, 0.8]} rotation={[0, 0.2, 0]}>
-        <Clay color="#d3cdb6" size={[1.3, 1.05, 0.9]} position={[0, 0.62, 0]} />
-        <Clay
-          color="#334b45"
-          size={[1.1, 0.72, 0.05]}
-          position={[0, 0.72, 0.47]}
-        />
-        <Clay
-          color="#aec4aa"
-          size={[0.78, 0.045, 0.02]}
-          position={[-0.07, 0.89, 0.51]}
-        />
-        <Clay
-          color="#aec4aa"
-          size={[0.45, 0.045, 0.02]}
-          position={[-0.23, 0.73, 0.51]}
-        />
-        <Clay
-          color="#e5b647"
-          size={[0.15, 0.045, 0.02]}
-          position={[-0.38, 0.57, 0.51]}
-        />
-        <Clay
-          color="#c9c1a7"
-          size={[1.38, 0.1, 0.48]}
-          position={[0, 0.06, 0.6]}
-        />
-        {[0, 1, 2].map((i) => (
-          <Clay
-            key={i}
-            color="#918a77"
-            size={[1.04, 0.014, 0.045]}
-            position={[0, 0.12, 0.46 + i * 0.12]}
-          />
-        ))}
-      </group>
-      <group
-        position={[3.3, 0.9, 1]}
-        onClick={(event) => {
-          event.stopPropagation()
-          toggle()
-        }}
-      >
-        <Clay
-          shape="cylinder"
-          color="#bd8c26"
-          size={[0.7, 0.12, 0.7]}
-          position={[0, 0.02, 0]}
-        />
-        <Clay
-          shape="cylinder"
-          color="#dfb83c"
-          size={[0.08, 1.1, 0.08]}
-          position={[0, 0.53, 0]}
-          rotation={[0, 0, -0.3]}
-        />
-        <Clay
-          shape="cone"
-          color="#eabe3e"
-          size={[0.8, 0.45, 0.8]}
-          position={[0.22, 1.17, 0]}
-          rotation={[0.2, 0, -0.4]}
-        />
-        <pointLight
-          position={[0.35, 1, 0.2]}
-          intensity={lit ? 6 : 0}
-          color="#ffd58c"
-          distance={4}
-        />
-      </group>
-      <group position={[2.3, 0.9, 1.4]} rotation={[0, -0.2, 0]}>
-        <Clay color="#efe8d1" size={[0.85, 0.12, 1.1]} />
-        <Clay
-          color="#b94e45"
-          size={[0.3, 0.07, 0.12]}
-          position={[0.19, 0.08, -0.32]}
-        />
-      </group>
-    </group>
-  )
-}
 
 function Office({
   candidate,
@@ -218,13 +81,21 @@ function Office({
     arrival.current = 0
     announced.current = false
   }, [arrived, candidate])
-  useEffect(() => {
-    camera.position.set(0, 3.5, 9)
-    camera.lookAt(0, 1.54, 0)
-    camera.zoom = size.width / (size.width < 550 ? 8.6 : 12)
+  useLayoutEffect(() => {
+    const { width, height } = size
+    const brief = stage === 'brief'
+    const zoom = MathUtils.clamp(
+      height / (brief ? 4.75 : 3.2),
+      width / (brief ? 15 : 14),
+      width / (brief ? 7.9 : 8.2),
+    )
+    const lift = Math.max(1.54, height / zoom / 2 - 0.11)
+    camera.position.set(0, lift + 1.96, 9)
+    camera.lookAt(0, lift, 0)
+    camera.zoom = zoom
     camera.updateProjectionMatrix()
-  }, [camera, size.width])
-  useEffect(onReady, [onReady])
+  }, [camera, size, stage])
+  useFirstFrame(onReady)
   useFrame((_, delta) => {
     const step = Math.min(delta, 0.05)
     if (!paused) time.current += step
@@ -299,8 +170,8 @@ function Office({
   })
   return (
     <>
-      <ambientLight intensity={0.55 - hour * 0.055} />
-      <hemisphereLight args={['#ffe5bd', '#695456', 1.2]} />
+      <ambientLight color="#f3e7ff" intensity={0.55 - hour * 0.055} />
+      <hemisphereLight args={['#ffead2', '#845975', 1.25]} />
       <directionalLight
         position={[-6, 10, 8]}
         color={hour < 4 ? '#ffe4ba' : '#ffbd8c'}
@@ -319,7 +190,9 @@ function Office({
         color="#ffbc71"
         intensity={2.3}
       />
-      <Furniture hour={hour} lit={lit} toggle={toggle} />
+      <City hour={hour} />
+      <Furniture />
+      <DeskLamp lit={lit} toggle={toggle} />
       <group key={candidate} ref={person} position={[0, 0, -0.1]} scale={1.7}>
         <Shopper
           variant={candidate + 1}

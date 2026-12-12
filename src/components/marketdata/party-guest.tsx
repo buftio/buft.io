@@ -3,7 +3,7 @@
 import { useFrame, useThree } from '@react-three/fiber'
 import { useMemo, useRef, type RefObject } from 'react'
 import { Group, MathUtils, Vector3 } from 'three'
-import { Shopper, shopperParts } from './models/people'
+import { Figurine, joints } from './models/figurine'
 import { FloorCushion, TeaTray } from './models/party-props'
 import { Rug } from './rug'
 import { colorsFor, type Carpet } from './design'
@@ -105,11 +105,11 @@ export function PartyGuest({
           ? Math.abs(Math.sin(t * 3)) * 0.1
           : 0)
       person.current.position.z = activity === 0 && !flying ? -0.43 * eased : 0
-      const upper = person.current.getObjectByName(shopperParts.upper)
+      const upper = person.current.getObjectByName(joints.upper)
       if (upper)
         upper.rotation.z =
           !flying && activity === 1 && !paused ? Math.sin(t * 3) * 0.16 : 0
-      const arm = person.current.getObjectByName(shopperParts.armR)
+      const arm = person.current.getObjectByName(joints.armR)
       if (arm && !flying && activity === 3)
         arm.rotation.z = 2.35 + (paused ? 0 : Math.sin(t * 5) * 0.3)
     }
@@ -135,7 +135,7 @@ export function PartyGuest({
         >
           <circleGeometry args={[1, 32]} />
           <meshBasicMaterial
-            color="#617258"
+            color="#632744"
             opacity={0.12}
             transparent
             depthWrite={false}
@@ -167,7 +167,7 @@ export function PartyGuest({
           position={[0, 0.025, activity === 0 && !flying ? -0.43 : 0]}
           scale={0.8}
         >
-          <Shopper pose={pose} color={colors[2]} variant={index} />
+          <Figurine pose={pose} color={colors[2]} variant={index} />
         </group>
         {!run && !flying && activity === 0 && (
           <>
@@ -176,7 +176,7 @@ export function PartyGuest({
               rotation={[0, Math.PI, 0]}
               scale={0.7}
             >
-              <Shopper pose="sit" color={colors[1]} variant={index + 3} />
+              <Figurine pose="sit" color={colors[1]} variant={index + 3} />
             </group>
             <group position={[0.16, 0.022, 0.07]} scale={0.55}>
               <TeaTray color={colors[1]} cups={2} />

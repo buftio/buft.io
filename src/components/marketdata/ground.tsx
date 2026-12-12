@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo } from 'react'
 import { Instanced, type Item } from './models/clay'
+import { Beads } from './models/studio'
 import { CatmullRomCurve3, TubeGeometry } from 'three'
 
 export function Road({
@@ -35,7 +36,7 @@ export function Road({
     <group>
       <mesh geometry={road} scale={[1, 0.12, 1]} receiveShadow>
         <meshStandardMaterial
-          color={flight ? '#c5a66a' : '#829289'}
+          color={flight ? '#ffd383' : '#987179'}
           roughness={1}
           transparent
           opacity={flight ? 0.4 : 1}
@@ -48,7 +49,7 @@ export function Road({
 
 export function Island({
   radius = 1.8,
-  color = '#d1d8bd',
+  color = '#d8b997',
 }: {
   radius?: number
   color?: string
@@ -70,17 +71,17 @@ export function Island({
           {
             position: [x, 0.62, -0.08],
             scale: [0.51, 0.86, 0.51],
-            color: '#327260',
+            color: '#155357',
           },
           {
             position: [x + 0.08, 0.52, 0.09],
             scale: [0.37, 0.48, 0.34],
-            color: '#508562',
+            color: '#236d67',
           },
           {
             position: [x, 0.73, -0.07],
             scale: [0.47, 0.7, 0.47],
-            color: '#679654',
+            color: '#419477',
           },
         ]
         for (let i = 0; i < 13; i++) {
@@ -90,13 +91,13 @@ export function Island({
           plants.push({
             position: [px, 0.06, z],
             scale: [0.22, 0.21 + 0.06 * Math.sin(i * 2), 0.17],
-            color: i % 2 ? '#648541' : '#759449',
+            color: i % 2 ? '#3b7970' : '#5e9276',
           })
           if (i % 2)
             plants.push({
               position: [px, 0.18, z],
               scale: 0.092,
-              color: i % 3 ? '#ffbc40' : '#ef513c',
+              color: i % 3 ? '#ffbc40' : '#e54a45',
             })
         }
         return plants
@@ -109,7 +110,7 @@ export function Island({
         <cylinderGeometry args={[radius, radius * 0.94, 0.2, 48]} />
         <meshStandardMaterial color={color} roughness={1} />
       </mesh>
-      <Instanced shape="sphere" items={garden} />
+      <Beads items={garden} />
       <Instanced shape="cylinder" items={trunks} />
     </group>
   )

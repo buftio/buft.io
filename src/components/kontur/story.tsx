@@ -22,7 +22,7 @@ import {
   SquareChevronUp,
   Stamp,
 } from 'lucide-react'
-import { FullscreenButton, PlayCover, useFullscreen } from '../fullscreen'
+import { FullscreenButton, useFullscreen } from '../fullscreen'
 import { SceneBoundary } from '../scene-boundary'
 import { boop, fanfare, pickup, pop, squeak } from '../quantori/sound'
 import {
@@ -82,10 +82,7 @@ const isCoarse = () => window.matchMedia('(pointer: coarse)').matches
 
 function stepOf(s: Snapshot, touch: boolean): [string, string] {
   if (!s.registered)
-    return [
-      '01 · Start a business',
-      'This empty lot is yours. Register a business to open the factory.',
-    ]
+    return ['01 · Start a business', 'Open the factory on your empty lot.']
   if (!s.sold)
     return [
       '01 · Start a business',
@@ -167,6 +164,7 @@ export default function KonturStory({
     if (signal === 'broke') setBroke((n) => n + 1)
   }, [])
   const restart = () => {
+    if (full) onFull()
     game.current = newGame()
     setState(snap(game.current))
     setBroke(0)
@@ -182,15 +180,15 @@ export default function KonturStory({
       className="k-story"
       data-playing={state.registered ? '' : undefined}
     >
-      <header className="k-intro">
+      <header className={state.registered ? 'sr-only' : 'k-intro'}>
         <div>
           <span>Software engineer</span>
           <h1 id="project-heading">Kontur</h1>
         </div>
         <p>
           I built Russia’s first online business registration service, a tax
-          payment API and SDKs for three banks, and customs logging that halved
-          the time to find bugs.
+          payment API and SDKs for three banks, and customs logs that halved the
+          time to find bugs.
         </p>
       </header>
       {failed ? (
@@ -271,8 +269,9 @@ export default function KonturStory({
               service, the bank API, and the customs logs were real.
             </p>
           )}
-          <PlayCover full={full} onClick={onFull} />
-          <FullscreenButton full={full} onClick={onFull} className="k-full" />
+          {state.registered && (
+            <FullscreenButton full={full} onClick={onFull} className="k-full" />
+          )}
           {look && (
             <Inspect
               game={game}

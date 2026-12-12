@@ -5,13 +5,13 @@ import '@/app/harbor.css'
 import Port from './port'
 import { RotateCcw } from 'lucide-react'
 import { useRef, useState } from 'react'
-import { FullscreenButton, PlayCover, useFullscreen } from '../fullscreen'
+import { FullscreenButton, useFullscreen } from '../fullscreen'
 import { SceneBoundary } from '../scene-boundary'
 
 const steps = [
   [
     'Audit',
-    'I audited the marketplace analytics product to find where the engineering team needed to focus.',
+    'I audited a marketplace analytics product to find where the engineering team needed to focus.',
   ],
   [
     'Roadmap',
@@ -36,10 +36,6 @@ export default function HarborStory({
   const [full, toggle] = useFullscreen(stage)
   return (
     <article className="harbor">
-      <header>
-        <span>Technical lead &amp; consultant</span>
-        <h1 id="project-heading">Audit to roadmap</h1>
-      </header>
       <section
         ref={stage}
         className="harbor-stage"
@@ -50,6 +46,7 @@ export default function HarborStory({
           <SceneBoundary compact onFailure={onReady}>
             <Port
               step={step}
+              full={full}
               onReady={onReady}
               reset={reset}
               reduced={reduced}
@@ -57,6 +54,7 @@ export default function HarborStory({
           </SceneBoundary>
         </figure>
         <div className="port-controls">
+          <span className="port-drag">Drag to orbit</span>
           <button
             aria-label="Reset scene view"
             onClick={() => restart(reset + 1)}
@@ -65,10 +63,13 @@ export default function HarborStory({
           </button>
           <FullscreenButton full={full} onClick={toggle} />
         </div>
-        <span className="port-drag">Drag to orbit</span>
-        <PlayCover full={full} onClick={toggle} label="Explore the harbor" />
       </section>
       <div className="harbor-notes">
+        <header>
+          <span className="world-role">Technical lead &amp; consultant</span>
+          <h1 id="project-heading">MarketData</h1>
+        </header>
+        <p aria-live="polite">{steps[step][1]}</p>
         <fieldset aria-label="Project stages">
           {steps.map(([label], i) => (
             <button
@@ -80,7 +81,6 @@ export default function HarborStory({
             </button>
           ))}
         </fieldset>
-        <p aria-live="polite">{steps[step][1]}</p>
       </div>
     </article>
   )

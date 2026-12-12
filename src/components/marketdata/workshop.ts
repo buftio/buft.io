@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { isCarpet, type Carpet, type RugDesign } from './design'
+import { isCarpet, workshopKey, type Carpet, type RugDesign } from './design'
 import {
   DURATION,
   ARRIVAL_END,
@@ -26,7 +26,6 @@ export const stops = [
 ] as const
 export const stopAt = (progress: number) =>
   stops.findLastIndex((stop) => Math.max(0, progress) >= stop.at)
-const STORAGE = 'buft.marketdata.workshop.v1'
 
 export function useWorkshop(reduced: boolean) {
   const [guests, setGuests] = useState<Carpet[]>([])
@@ -44,7 +43,7 @@ export function useWorkshop(reduced: boolean) {
     if (!storageLoaded.current) return
     try {
       localStorage.setItem(
-        STORAGE,
+        workshopKey,
         JSON.stringify({
           version: 2,
           carpets: savedCarpets.current,
@@ -63,7 +62,7 @@ export function useWorkshop(reduced: boolean) {
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
       try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE) ?? 'null')
+        const saved = JSON.parse(localStorage.getItem(workshopKey) ?? 'null')
         if (saved?.version === 2) {
           if (!Array.isArray(saved.carpets) || !Array.isArray(saved.queue))
             throw new Error('Invalid workshop')
@@ -119,8 +118,9 @@ export function useWorkshop(reduced: boolean) {
     },
     [persist, publish],
   )
+  const running = coolingDown || (!reduced && queue.length > 0)
   useEffect(() => {
-    if (!ready) return
+    if (!ready || !running) return
     let previous = performance.now()
     let announced = 0
     let savedAt = 0
@@ -153,7 +153,7 @@ export function useWorkshop(reduced: boolean) {
       window.removeEventListener('pagehide', persist)
       persist()
     }
-  }, [ready, reduced, persist, publish, move])
+  }, [ready, running, reduced, persist, publish, move])
   const make = (design: RugDesign, name: string) => {
     const now = Date.now()
     const elapsed = performance.now()

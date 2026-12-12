@@ -1,16 +1,13 @@
 import { MeshStandardMaterial } from 'three'
 
 export const tones = {
-  bench: '#f4eadf',
-  apron: '#d8cbe6',
-  shelf: '#a16a4f',
+  bench: '#915344',
+  apron: '#542840',
   carbon: '#3b3540',
   oxygen: '#c8553d',
   hydrogen: '#f7f0e6',
   bond: '#e6dbd0',
   ring: '#f2bb57',
-  label: '#f8f2ea',
-  glass: '#dfe6e8',
   paper: '#fff3de',
   dish: '#e9e2ef',
   dishWell: '#d9d0e3',

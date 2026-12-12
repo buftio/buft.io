@@ -9,7 +9,7 @@ import { useMemo, useRef, useState } from 'react'
 import { ArrowDown, SkipForward } from 'lucide-react'
 import { SceneBoundary } from '../scene-boundary'
 import { Designer } from './designer'
-import { initialDesign } from './design'
+import { colorsFor, initialDesign } from './design'
 import { stops, stopAt, useWorkshop } from './workshop'
 import { partyLayout } from './party-layout'
 import Collection from './collection'
@@ -40,10 +40,13 @@ export default function CarpetFactoryStory({
   const stop = stops[stopAt(workshop.progress)] ?? stops[0]
   const shown = workshop.active?.design ?? design
   return (
-    <article className="market-story">
+    <article
+      className="market-story"
+      style={{ backgroundColor: colorsFor(design)[0] }}
+    >
       <header className="market-intro">
         <div>
-          <span>Staff software engineer</span>
+          <span className="world-role">Staff software engineer</span>
           <h1 id="project-heading">AKTS</h1>
         </div>
         <p>

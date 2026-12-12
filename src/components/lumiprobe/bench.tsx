@@ -1,8 +1,9 @@
 'use client'
+import { useFirstFrame } from '../three/first-frame'
 
 import { AmbientFrames } from '../three/ambient-frames'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
+import { useLayoutEffect, useMemo, useRef } from 'react'
 import { Group, Quaternion, Vector3 } from 'three'
 import { Clay, clay, geo } from '../marketdata/models/clay'
 import type { Atom, Element, Molecule } from './molecule'
@@ -58,7 +59,7 @@ function Camera({ view }: { view: View }) {
 }
 
 function Ready({ onReady }: { onReady: () => void }) {
-  useEffect(onReady, [onReady])
+  useFirstFrame(onReady)
   return null
 }
 
@@ -194,12 +195,12 @@ function Stage(props: Props) {
     <>
       <AmbientFrames paused={props.reduced} />
       <Camera view={view} />
-      <ambientLight intensity={0.52} />
-      <hemisphereLight args={['#fff0d5', '#b6a6cb', 0.9]} />
+      <ambientLight color="#f2daff" intensity={0.52} />
+      <hemisphereLight args={['#ffeddc', '#996599', 1.07]} />
       <directionalLight
-        position={[-8, 12, 7]}
-        intensity={2.5}
-        color="#fff3e2"
+        position={[7, 14, 5]}
+        intensity={2.35}
+        color="#ffeace"
         castShadow
         shadow-mapSize={view.narrow ? [1024, 1024] : [1536, 1536]}
         shadow-camera-left={-12}
@@ -208,6 +209,8 @@ function Stage(props: Props) {
         shadow-camera-bottom={-12}
         shadow-camera-near={1}
         shadow-camera-far={45}
+        shadow-radius={3}
+        shadow-intensity={0.79}
         shadow-bias={-0.0004}
         shadow-normalBias={0.03}
       />

@@ -15,8 +15,9 @@ import {
   useSyncExternalStore,
 } from 'react'
 import type { ZoomCommand } from './controls'
+import { Eyepiece } from './eyepiece'
 import { ChevronUp, ScanSearch, Plus, Minus, Focus } from 'lucide-react'
-import { FullscreenButton, PlayCover, useFullscreen } from '../fullscreen'
+import { FullscreenButton, useFullscreen } from '../fullscreen'
 import { SceneBoundary } from '../scene-boundary'
 import {
   loadSlide,
@@ -137,6 +138,23 @@ export default function EpamStory({
   }
 
   const onScan = () => {
+    const lens = stage.current?.querySelector('figure')
+    if (lens && !scan && !reduced && !full && stage.current) {
+      const { width, height, x, y } = stage.current.getBoundingClientRect()
+      const box = lens.getBoundingClientRect()
+      const dx = box.x - x + (box.width - width) / 2
+      const dy = box.y - y + (box.height - height) / 2
+      lens.animate(
+        [
+          {
+            clipPath: `circle(${box.width * 0.48}px)`,
+            transform: `translate(${dx}px, ${dy}px)`,
+          },
+          { clipPath: 'circle(74vmax)', transform: 'translate(0, 0)' },
+        ],
+        { duration: 520, easing: 'cubic-bezier(.2,.75,.2,1)' },
+      )
+    }
     setTerrain('requested')
     setScan((n) => n + 1)
     setReady((status?.time ?? 0) + COOLDOWN)
@@ -160,11 +178,11 @@ export default function EpamStory({
   return (
     <article className="e-story" data-playing={scan ? '' : undefined}>
       <header className="e-intro">
+        <span className="world-role">Software engineer</span>
         <h1 id="project-heading">EPAM</h1>
         <p>
-          As a software engineer, I built a shared viewer for 30+ scientists to
-          search thousands of 10–30 GB microscope slides and annotate them
-          together with AI assistance.
+          I built a viewer for 30+ scientists to search thousands of 10–30 GB
+          microscope slides and annotate them together with AI assistance.
         </p>
       </header>
       {failed ? (
@@ -198,7 +216,7 @@ export default function EpamStory({
                 />
               )}
             </SceneBoundary>
-            {!scan && <div className="e-lens" aria-hidden="true" />}
+            {!scan && <Eyepiece />}
           </figure>
           {meta && (
             <fieldset className="e-zoom" aria-label="Slide magnification">
@@ -231,7 +249,7 @@ export default function EpamStory({
           <p className="e-hint">
             {scan
               ? touch
-                ? 'Tap inside the lit area to build a lighthouse, or a gold ring to mine fat. Hold landmarks to inspect.'
+                ? 'Tap lit ground to build, gold rings to mine. Hold to inspect.'
                 : 'Click inside the lit area to build a lighthouse, or a gold ring to mine fat. Right-click landmarks to inspect.'
               : touch
                 ? 'Pinch to zoom. Drag to move.'
@@ -254,7 +272,6 @@ export default function EpamStory({
               <span ref={loaded}>Loaded 0 tiles · 0.0 MB (0%)</span>
             </p>
           )}
-          <PlayCover full={full} onClick={onExplore} label="Tap to explore" />
           <FullscreenButton
             full={full}
             onClick={onExplore}

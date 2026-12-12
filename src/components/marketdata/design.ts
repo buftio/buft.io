@@ -157,3 +157,14 @@ export function isCarpet(value: unknown): value is Carpet {
     rug.design.pixels.every((p) => Number.isInteger(p) && p >= 0 && p <= 3)
   )
 }
+
+export const workshopKey = 'buft.marketdata.workshop.v1'
+
+export function deliveredDesign(): RugDesign | null {
+  try {
+    const saved = JSON.parse(localStorage.getItem(workshopKey) ?? 'null')
+    if (saved?.version === 2 && Array.isArray(saved.carpets))
+      return saved.carpets.findLast(isCarpet)?.design ?? null
+  } catch {}
+  return null
+}

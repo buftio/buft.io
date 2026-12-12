@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import {
   CanvasTexture,
   DoubleSide,
-  Matrix4,
+  Object3D,
   SRGBColorSpace,
   type InstancedMesh,
 } from 'three'
@@ -44,16 +44,17 @@ export function Rug({
   const fringe = useRef<InstancedMesh>(null)
   useLayoutEffect(() => {
     if (!fringe.current) return
+    const strand = new Object3D()
     for (let i = 0; i < 28; i++) {
       const x = (((i % 14) + 0.5) / 14 - 0.5) * width
-      fringe.current.setMatrixAt(
-        i,
-        new Matrix4().makeTranslation(
-          x,
-          0,
-          (i < 14 ? -1 : 1) * (length / 2 + 0.065),
-        ),
-      )
+      const sign = i < 14 ? -1 : 1
+      const lengthScale = 0.86 + 0.21 * Math.sin(i * 43)
+      strand.position.set(x, 0, sign * (length / 2 + 0.058 * lengthScale))
+      strand.rotation.y =
+        Math.sin(i * 15) * 0.17 + sign * Math.cos(i * 0.5) * 0.085
+      strand.scale.z = lengthScale
+      strand.updateMatrix()
+      fringe.current.setMatrixAt(i, strand.matrix)
     }
     fringe.current.instanceMatrix.needsUpdate = true
   }, [width, length, rolled])

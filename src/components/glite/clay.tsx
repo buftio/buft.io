@@ -14,7 +14,7 @@ export function Clay({
   shape = 'small',
 }: {
   pieces: Piece[]
-  shape?: 'small' | 'smooth' | 'ring'
+  shape?: 'small' | 'smooth' | 'ring' | 'grain'
 }) {
   const ref = useRef<InstancedMesh>(null)
   useLayoutEffect(() => {
@@ -38,7 +38,15 @@ export function Clay({
       {shape === 'ring' ? (
         <torusGeometry args={[0.19, 0.012, 5, 16]} />
       ) : (
-        <sphereGeometry args={shape === 'smooth' ? [1, 24, 16] : [1, 16, 10]} />
+        <sphereGeometry
+          args={
+            shape === 'grain'
+              ? [1, 6, 4]
+              : shape === 'smooth'
+                ? [1, 24, 16]
+                : [1, 16, 10]
+          }
+        />
       )}
       <meshStandardMaterial roughness={shape === 'ring' ? 1 : 0.9} />
     </instancedMesh>

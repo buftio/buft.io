@@ -246,8 +246,7 @@
   background: currentColor;
 }
 .story-caption h1,
-.lost-caption h1,
-dialog.experience h2 {
+.lost-caption h1 {
   font:
     500 clamp(82px, min(10.5vw, 16dvh), 190px)/0.945 Cormorant,
     Georgia,
@@ -570,4 +569,14 @@ dialog.experience h2 {
   cursor: pointer;
   touch-action: pan-y;
   user-select: none;
+}
+
+.wabi-link {
+  color: #ffbf90;
+  text-decoration: underline;
+  text-decoration-color: #ffbf9080;
+  text-underline-offset: 0.2em;
+}
+.wabi-link:hover {
+  color: #fff1dc;
 }

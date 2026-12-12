@@ -1,0 +1,230 @@
+.spera-story {
+  --focus-ring: #9f4523;
+  --sky-inset: clamp(22px, 5.5vw, 110px);
+  position: relative;
+  overflow: clip;
+  min-height: 100dvh;
+  color: #304337;
+  background: #193545;
+}
+.spera-sky {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: calc(var(--world-top) + 20px) var(--sky-inset)
+    clamp(38px, 6dvh, 84px);
+  min-height: clamp(300px, calc(96dvh - 35vw), 64dvh);
+  background:
+    radial-gradient(ellipse at 77% 36%, #ed74532b, transparent 43%),
+    linear-gradient(#13122b, #352a4b 47%, #714364 76%, #bc7a79);
+  color: #fff1d8;
+}
+.spera-sky::before {
+  content: '';
+  position: absolute;
+  z-index: -2;
+  inset: 0 0 5%;
+  background:
+    radial-gradient(1px 1px at 7% 42%, #ffeec7, transparent) 0 0/144px 95px,
+    radial-gradient(2px 2px at 73% 26%, #ffcc9a, transparent) 0 0/240px 157px,
+    radial-gradient(1.5px 1.5px at 45% 48%, #fff5e6, transparent) 0 0/185px
+      212px;
+  mask-image: linear-gradient(#000, #0008 70%, transparent);
+}
+.spera-planet {
+  position: absolute;
+  z-index: -1;
+  right: 13%;
+  top: 52%;
+  height: min(23vw, 36dvh, 80%);
+  aspect-ratio: 1;
+  translate: 0 -50%;
+  rotate: -21deg;
+  border-radius: 50%;
+  background: linear-gradient(155deg, #31234500 28%, #b4586155 60%, #ffae71);
+  box-shadow:
+    inset -2px -3px 0 #ffdb9869,
+    inset -12px -20px 50px #f88b4566,
+    18px 23px 60px #f9883c38;
+}
+.spera-planet::before,
+.spera-planet::after {
+  content: '';
+  position: absolute;
+  inset: 36% -48%;
+  border-radius: 50%;
+  border: 1px solid #ffd89e91;
+  border-bottom-width: 4px;
+  clip-path: polygon(
+    0 0,
+    24% 0,
+    24% 50%,
+    76% 50%,
+    76% 0,
+    100% 0,
+    100% 100%,
+    0 100%
+  );
+}
+.spera-planet::after {
+  inset: 38% -38%;
+  border-width: 1px 0;
+  opacity: 0.5;
+}
+.spera-planet i {
+  position: absolute;
+  right: -12%;
+  top: 59%;
+  width: 6%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: linear-gradient(125deg, #945260, #ffd291);
+  box-shadow: 0 0 18px #ff9d5a80;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .spera-planet i {
+    animation: spera-orbit 13s ease-in-out alternate infinite;
+  }
+}
+@keyframes spera-orbit {
+  to {
+    translate: -5vw 3px;
+  }
+}
+.spera-intro span,
+.spera-halo h3 {
+  font:
+    12px 'DM Mono',
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: #ffcf88;
+}
+.spera-intro h1 {
+  margin: 8px 0 12px;
+  font:
+    500 clamp(62px, 7.7vw, 118px)/0.95 Cormorant,
+    Georgia,
+    serif;
+  letter-spacing: -0.055em;
+}
+.spera-intro p,
+.spera-halo {
+  max-width: min(54vw, 670px);
+  text-wrap: pretty;
+  margin: 0;
+}
+.spera-intro p {
+  font-size: clamp(15px, 1.3vw, 20px);
+  line-height: 1.5;
+}
+.spera-halo {
+  position: relative;
+  margin-top: 20px;
+  color: #ffeddc;
+}
+.spera-halo h3 {
+  font-size: 11px;
+  margin-bottom: 4px;
+}
+.spera-frame {
+  background: linear-gradient(
+    #f6e2c3 32%,
+    #f7e9cc 52%,
+    #e7eecc 60%,
+    #193545 78%
+  );
+}
+.spera-frame:not([data-full]):has(.spera-ending) {
+  padding-bottom: 120px;
+}
+.spera-ending,
+.spera-ending h3 {
+  color: #ffeddc;
+}
+@media (max-width: 700px) {
+  .spera-intro h1 {
+    font-size: clamp(38px, 12vw, 62px);
+  }
+  .spera-sky {
+    padding-top: calc(var(--world-top) + 3dvh);
+  }
+  .spera-planet {
+    height: 27vw;
+    right: 6%;
+    top: calc(var(--world-top) + 10dvh);
+  }
+  .spera-intro p {
+    max-width: min(85%, 450px);
+    font-size: 14px;
+  }
+  .spera-halo {
+    width: 100%;
+    max-width: 460px;
+  }
+  .spera-intro span,
+  .spera-halo h3 {
+    font-size: 10px;
+  }
+  .spera-halo p {
+    font-size: 13px;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .spera-intro h1 {
+    font-size: 40px;
+  }
+  .spera-intro p {
+    font-size: 14px;
+  }
+  .spera-halo {
+    margin-top: 12px;
+  }
+}
+@media (min-width: 1030px) and (min-aspect-ratio: 7/5) {
+  .spera-sky {
+    min-height: calc(100dvh - 39vw);
+    padding-top: calc(var(--world-top) + 14px);
+    padding-bottom: 36px;
+    display: grid;
+    align-items: center;
+    justify-content: start;
+    grid-template-columns: 32vw 25vw;
+    gap: 4vw;
+  }
+  .spera-intro h1 {
+    font-size: clamp(64px, 7vw, 108px);
+  }
+  .spera-halo {
+    width: auto;
+    margin-top: 18px;
+  }
+  .spera-planet {
+    width: auto;
+    height: min(18vw, 29dvh, 78%);
+    right: 9%;
+    top: 56%;
+  }
+}
+@media (max-width: 700px) and (orientation: portrait) {
+  .spera-sky {
+    min-height: clamp(350px, calc(100dvh - 41vw - 60px), 71dvh);
+  }
+}
+@media (max-width: 700px) and (max-height: 720px) {
+  .spera-planet {
+    height: min(21vw, 86px);
+    top: calc(var(--world-top) + 43px);
+  }
+}
+.spera-frame[data-full] .spera-valley {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black 10%,
+    black 90%,
+    transparent
+  );
+}

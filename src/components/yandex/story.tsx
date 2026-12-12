@@ -31,9 +31,6 @@ import { CandidateFile, DeskTools, Vacancy, VacancyBrief } from './papers'
 import { DayReview, Receipt } from './review'
 import type { OfficeStage } from './office'
 
-const phone = () =>
-  matchMedia('(max-width: 700px), (max-height: 500px)').matches
-
 type Phase = 'brief' | 'arriving' | 'file'
 
 export default function YandexStory({
@@ -61,7 +58,7 @@ export default function YandexStory({
   const paper = useRef<HTMLDivElement>(null)
   const desk = useRef<HTMLDivElement>(null)
   const feedback = useRef<HTMLDivElement>(null)
-  const office = useRef<HTMLDivElement>(null)
+  const story = useRef<HTMLElement>(null)
   const file = game.files[game.current]
   const candidate = candidates[game.current]
   const first = candidate.name.split(' ')[0]
@@ -75,7 +72,7 @@ export default function YandexStory({
     setSaid(null)
     setStage('review')
     setPhase(instant ? 'file' : 'arriving')
-    if (phone()) office.current?.scrollIntoView({ behavior: scroll })
+    story.current?.scrollIntoView({ behavior: scroll, block: 'start' })
   }
   const act = (action: Action) => {
     dispatch(action)
@@ -100,8 +97,7 @@ export default function YandexStory({
   useEffect(() => {
     if (!file.decision) return
     feedback.current?.querySelector('h3')?.focus({ preventScroll: true })
-    if (phone())
-      feedback.current?.scrollIntoView({ block: 'nearest', behavior: scroll })
+    feedback.current?.scrollIntoView({ block: 'nearest', behavior: scroll })
   }, [file.decision, scroll])
   useEffect(() => {
     const heading = finished
@@ -110,7 +106,8 @@ export default function YandexStory({
         ? paper.current?.querySelector<HTMLElement>('.hiring-file h3')
         : null
     heading?.focus({ preventScroll: true })
-  }, [phase, game.current, finished])
+    if (finished) desk.current?.scrollIntoView({ behavior: scroll })
+  }, [phase, game.current, finished, scroll])
   const sceneStage: OfficeStage =
     phase === 'brief'
       ? 'brief'
@@ -122,15 +119,20 @@ export default function YandexStory({
             : 'rejected'
           : stage
   return (
-    <article className="hiring-story">
+    <article
+      ref={story}
+      className="hiring-story"
+      data-brief={phase === 'brief' || undefined}
+    >
       <header className="hiring-intro">
+        <span className="world-role">Senior full-stack engineer</span>
         <h1 id="project-heading">Yandex</h1>
         <p>
-          As a senior full-stack engineer, I worked on vacancy publishing,
-          search filters and applicant tracking for recruiters.
+          I worked on job listings, search filters and applicant tracking for
+          recruiters.
         </p>
       </header>
-      <div ref={office} className="hiring-office">
+      <div className="hiring-office">
         <figure aria-label="A clay recruitment office, with a candidate at your desk, a computer, files, and a waiting area">
           <SceneBoundary
             compact

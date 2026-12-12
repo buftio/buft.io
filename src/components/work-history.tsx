@@ -2,9 +2,9 @@ import { ArrowUpRight, MessageCircle, Mountain } from 'lucide-react'
 import { projects } from '@/lib/projects'
 import { shrinePath, wabi } from '@/lib/site'
 import { ProjectMark } from './project-mark'
-import { enhance, projectPath } from './project-link'
+import { projectPath } from './project-link'
 
-export function WorkHistory({ onOpen }: { onOpen?: (index: number) => void }) {
+export function WorkHistory() {
   return (
     <nav aria-label="Experience">
       <a href={wabi.url} target="_blank" rel="noreferrer">
@@ -17,11 +17,7 @@ export function WorkHistory({ onOpen }: { onOpen?: (index: number) => void }) {
         <p>{wabi.summary}</p>
       </a>
       {projects.map((p, i) => (
-        <a
-          key={p.id}
-          href={projectPath(i)}
-          onClick={onOpen ? enhance(() => onOpen(i)) : undefined}
-        >
+        <a key={p.id} href={projectPath(i)}>
           <ProjectMark project={p} />
           <span>
             <strong>{p.name}</strong>
@@ -29,9 +25,7 @@ export function WorkHistory({ onOpen }: { onOpen?: (index: number) => void }) {
           </span>
           <span>{p.period}</span>
           <ArrowUpRight size={16} />
-          <p>
-            {onOpen || p.id === 'lumiprobe' ? p.summary : p.details.join(' ')}
-          </p>
+          <p>{p.id === 'lumiprobe' ? p.summary : p.details.join(' ')}</p>
         </a>
       ))}
       <a href={shrinePath}>

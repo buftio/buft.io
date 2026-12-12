@@ -16,33 +16,16 @@
     grid-template-columns: 1fr 1fr;
     gap: 0 18px;
   }
-  .hiring-intro {
-    display: block;
-  }
-  .hiring-intro p {
-    margin-top: 8px;
-  }
 }
 @media (max-width: 600px) {
-  .hiring-intro {
-    padding: 20px;
-  }
-  .hiring-intro h1 {
-    font-size: 39px;
-  }
-  .hiring-intro p {
-    font-size: 14px;
-  }
   .hiring-office {
-    height: 205px;
+    height: 245px;
   }
   .hiring-office-note {
     left: 12px;
-    top: 12px;
     font-size: 11px;
   }
   .hiring-daybar {
-    top: 42px;
     padding: 12px 18px;
     gap: 9px 18px;
     font-size: 12px;
@@ -59,6 +42,9 @@
   }
   .hiring-paper {
     padding: 19px;
+  }
+  .hiring-papers .hiring-vacancy {
+    order: 1;
   }
   .hiring-vacancy {
     transform: none;
@@ -102,7 +88,7 @@
 }
 @media (max-width: 700px), (max-height: 500px) {
   .hiring-office {
-    scroll-margin-top: 49px;
+    scroll-margin-top: 0;
   }
   .hiring-bubble {
     display: none;
@@ -148,17 +134,93 @@
     transition: none !important;
   }
 }
-@media (max-width: 700px) and (min-height: 501px) {
-  .hiring-story {
-    overflow: clip;
-  }
-  .hiring-office {
+@media (max-width: 700px) and (min-height: 601px) {
+  .hiring-story:not([data-brief]) .hiring-office {
     position: sticky;
-    top: 42px;
+    top: 0;
     z-index: 3;
-    height: 205px;
+    height: 218px;
   }
   .hiring-daybar {
-    top: 247px;
+    top: 218px;
+  }
+}
+
+@media (max-width: 950px) {
+  .hiring-intro {
+    width: 42%;
+  }
+  .hiring-brief {
+    max-width: 100%;
+  }
+  .hiring-story[data-brief] .hiring-office-note {
+    display: none;
+  }
+}
+@media (max-width: 700px) {
+  .hiring-story[data-brief] .hiring-office {
+    height: max(408px, 55dvh);
+  }
+  .hiring-intro {
+    width: 78%;
+    top: calc(var(--world-top) + 20px);
+  }
+  .hiring-intro h1 {
+    font-size: clamp(44px, 12vw, 63px);
+    margin: 5px 0 10px;
+  }
+  .hiring-intro p {
+    font-size: 14px;
+    line-height: 1.45;
+    max-width: 330px;
+  }
+  .hiring-story[data-brief] .hiring-office::after {
+    background: linear-gradient(
+      #112322ed 0,
+      #1c2533d9 36%,
+      transparent 68%,
+      #3b24194d
+    );
+  }
+  .hiring-brief.hiring-paper {
+    padding: 16px 20px;
+    font-size: 13px;
+  }
+  .hiring-brief .hiring-facts {
+    margin: 0;
+    font-size: 12px;
+    grid-template-columns: 1fr auto;
+  }
+  .hiring-brief .hiring-next {
+    width: 100%;
+    justify-content: center;
+  }
+  .hiring-brief h3 {
+    margin: 3px 0;
+  }
+  .hiring-brief .hiring-tags {
+    margin-block: 7px;
+  }
+  .hiring-brief p {
+    margin-bottom: 0;
+  }
+  .hiring-brief {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    margin-top: -25px;
+  }
+  .hiring-story:not([data-brief]) :is(button, input, .hiring-desk) {
+    scroll-margin-top: 230px;
+  }
+}
+@media (max-height: 600px) {
+  .hiring-story .hiring-daybar {
+    top: var(--world-top);
+  }
+  .hiring-story .hiring-decisions {
+    position: relative;
+  }
+  .hiring-story:not([data-brief]) :is(button, input, .hiring-desk) {
+    scroll-margin-top: 65px;
   }
 }

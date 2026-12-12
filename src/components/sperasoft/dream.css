@@ -1,0 +1,105 @@
+.jump-thought {
+  position: absolute;
+  left: 7%;
+  top: 10%;
+  width: 3%;
+  height: 4%;
+  pointer-events: none;
+}
+.jump-thought svg {
+  position: absolute;
+  bottom: 100%;
+  left: 70%;
+  width: 1280%;
+  overflow: visible;
+  filter: drop-shadow(0 3px 0 #6a36494d);
+  transform-origin: bottom left;
+}
+.jump-sketch {
+  transform: translate(113px, 39px) rotate(12deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .jump-thought svg {
+    animation: think-in 0.45s cubic-bezier(0.2, 0.8, 0.3, 1.25) both;
+  }
+  .jump-sketch {
+    animation: hop-sketch 3s steps(3) infinite;
+  }
+  .jump-burst {
+    transform-origin: 56px 96px;
+    animation: dream-pop 3s steps(3) infinite;
+  }
+  .jump-arc {
+    animation: draw-arc 3s steps(6) infinite;
+  }
+}
+@keyframes think-in {
+  from {
+    transform: scale(0.1);
+    opacity: 0;
+  }
+}
+@keyframes hop-sketch {
+  0%,
+  15%,
+  100% {
+    transform: translate(55px, 80px) rotate(-12deg);
+  }
+  25% {
+    transform: translate(74px, 55px) rotate(-5deg);
+  }
+  40%,
+  48% {
+    transform: translate(113px, 39px) rotate(12deg);
+  }
+  60% {
+    transform: translate(153px, 49px) rotate(24deg);
+  }
+  74%,
+  88% {
+    transform: translate(184px, 80px) rotate(5deg);
+  }
+  88%,
+  92% {
+    opacity: 0;
+  }
+  0%,
+  82%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes dream-pop {
+  0%,
+  12%,
+  42%,
+  100% {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+  19%,
+  29% {
+    transform: scale(1.2);
+    opacity: 1;
+  }
+}
+@keyframes draw-arc {
+  0%,
+  14%,
+  95%,
+  100% {
+    opacity: 0;
+  }
+  32%,
+  80% {
+    opacity: 1;
+    stroke-dashoffset: -12;
+  }
+}
+
+@media (max-width: 700px), (max-height: 500px) {
+  .jump-thought svg {
+    left: calc(70% + 21px);
+    width: 1200%;
+  }
+}

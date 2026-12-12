@@ -1,7 +1,7 @@
 'use client'
 
-import { useFrame } from '@react-three/fiber'
-import { useRef, type RefObject } from 'react'
+import { useFrame, useThree } from '@react-three/fiber'
+import { useLayoutEffect, useRef, type RefObject } from 'react'
 import { Vector3 } from 'three'
 import type { Game } from './factory'
 import { GATE, H, W, sites, toWorld } from './map'
@@ -37,14 +37,43 @@ export function Rig({
   reduced: boolean
 }) {
   const look = useRef<Vector3 | null>(null)
+  const canvas = useThree((state) => state.gl.domElement)
+  const room = useRef({ top: 0, bottom: 0 })
+  useLayoutEffect(() => {
+    const stage = canvas.closest('.k-stage')
+    const step = stage?.querySelector('.k-step')
+    if (!stage || !step) return
+    let hud: Element | null = null
+    const observer = new ResizeObserver(() => {
+      if (!game.current.registered) return
+      const box = canvas.getBoundingClientRect()
+      room.current.top = step.getBoundingClientRect().bottom - box.top + 12
+      if (!hud) {
+        hud = stage.querySelector('.k-hud')
+        if (hud) observer.observe(hud)
+      }
+      const hudTop = hud?.getBoundingClientRect().top
+      room.current.bottom =
+        hudTop !== undefined && hudTop > box.top + box.height / 2
+          ? box.bottom - hudTop + 10
+          : 0
+    })
+    observer.observe(canvas)
+    observer.observe(step)
+    return () => observer.disconnect()
+  }, [canvas, game])
+  const shift = useRef<{ x: number; y: number } | null>(null)
   useFrame(({ camera, size }, dt) => {
     const aspect = size.width / Math.max(1, size.height)
     const half = Math.tan((20 * Math.PI) / 180)
     const tall = aspect < 0.8
     const [across, along] = tall ? [H, W] : [W, H]
     const fitWidth = (across / 2 + 1.1) / (half * aspect)
-    const fitHeight = (along / 2 + 1.4) / half
-    const distance = Math.max(fitWidth, fitHeight * (tall ? 0.95 : 0.8))
+    const playing = game.current.registered
+    const { top, bottom } = room.current
+    const free = playing ? Math.max(0.48, 1 - (top + bottom) / size.height) : 1
+    const fitHeight = (along / 2 + 1.4) / (half * free)
+    const distance = Math.max(fitWidth, fitHeight * (tall ? 0.86 : 0.83))
     const focus = focusOf(game.current, tall)
     const d = distance * focus.zoom
     const base = focus.zoom === 1 ? [0, 0] : [focus.x, focus.z]
@@ -61,6 +90,32 @@ export function Rig({
     camera.position.lerp(goal, k)
     look.current.lerp(target, k)
     camera.lookAt(look.current)
+    const x = !playing && aspect > 1 ? -size.width * 0.095 : 0
+    const y = playing
+      ? (bottom - top) / 2
+      : aspect <= 1
+        ? size.height * 0.13
+        : 0
+    const offset = (shift.current ??= { x, y })
+    offset.x += (x - offset.x) * k
+    offset.y += (y - offset.y) * k
+    if (Math.abs(offset.x - x) < 0.1) offset.x = x
+    if (Math.abs(offset.y - y) < 0.1) offset.y = y
+    if (
+      camera.view?.offsetX !== offset.x ||
+      camera.view.offsetY !== offset.y ||
+      camera.view.fullWidth !== size.width ||
+      camera.view.fullHeight !== size.height
+    ) {
+      camera.setViewOffset(
+        size.width,
+        size.height,
+        offset.x,
+        offset.y,
+        size.width,
+        size.height,
+      )
+    }
   })
   return null
 }

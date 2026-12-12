@@ -1,3 +1,4 @@
+import { keepStone, forgetStone, resumeStone, restoreCuts } from './memory.js'
 import { DONE_AT, carveStroke, createCarving, progress, settle, toolRadius } from './carve.js'
 import { createChips } from './chips.js'
 import { createStoneRenderer } from './stone.js'
@@ -31,6 +32,7 @@ let lastTime = null
 let polishTime = null
 let complete = false
 let started = false
+let dirty = false
 
 function updateProgress(value) {
   const percent = complete ? 100 : Math.floor(value * 100)
@@ -40,7 +42,7 @@ function updateProgress(value) {
   percentage.textContent = `${percent}%`
 }
 
-function reset() {
+function reset(saved = null) {
   if (activePointer !== null && surface.hasPointerCapture(activePointer)) {
     surface.releasePointerCapture(activePointer)
   }
@@ -53,14 +55,21 @@ function reset() {
   polishTime = null
   complete = false
   started = false
+  dirty = false
   delete game.dataset.complete
   chisel.hidden = true
   chips.clear()
-  carving = createCarving(width, height, ++seed)
+  seed = saved?.seed ?? seed + 1
+  carving = createCarving(width, height, seed)
+  restoreCuts(carving, saved)
+  if (saved?.complete && progress(carving) >= DONE_AT) {
+    complete = true
+    game.dataset.complete = ''
+  }
   drawStone = createStoneRenderer(surface, carving)
-  drawStone(0)
-  updateProgress(0)
-  instructions.textContent = prompt
+  drawStone(progress(carving))
+  updateProgress(progress(carving))
+  instructions.textContent = complete ? 'Shrine revealed.' : prompt
 }
 
 function requestFrame() {
@@ -83,6 +92,7 @@ function tick(time) {
         started = true
         analytics.then((client) => client?.track('start', 'carving'))
       }
+      dirty = true
       changed = true
       if (!reducedMotion.matches) {
         for (const hit of hits) chips.scatter(hit.x, hit.y, hit.removed)
@@ -103,6 +113,7 @@ function tick(time) {
     if (complete) {
       polishTime = null
       game.dataset.complete = ''
+      keepStone(carving, true)
       analytics.then((client) => client?.track('revealed', 'carving'))
       instructions.textContent = 'Shrine revealed.'
     }
@@ -182,5 +193,17 @@ function cancelStroke(event) {
 
 surface.addEventListener('pointercancel', cancelStroke)
 surface.addEventListener('lostpointercapture', cancelStroke)
-document.querySelector('#reset').addEventListener('click', reset)
-reset()
+function saveCuts() {
+  if (!dirty || complete) return
+  keepStone(carving, false)
+  dirty = false
+}
+window.addEventListener('pagehide', saveCuts)
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) saveCuts()
+})
+document.querySelector('#reset').addEventListener('click', () => {
+  forgetStone()
+  reset()
+})
+reset(resumeStone())

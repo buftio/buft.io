@@ -1,165 +1,286 @@
 'use client'
 
 import { useEffect, useMemo } from 'react'
-import { CanvasTexture, SRGBColorSpace } from 'three'
-import { Clay, Instanced, type Item } from '../marketdata/models/clay'
-import type { View } from './projection'
+import { CanvasTexture, PlaneGeometry, SRGBColorSpace } from 'three'
+import { propPoses } from './prop-placement'
+import {
+  SHELF_DEPTH,
+  SHELF_Y,
+  TRASH,
+  bottles,
+  bottleX,
+  type View,
+} from './projection'
 
-function deskMap(
+type Paint = CanvasRenderingContext2D
+
+function pool(
+  ctx: Paint,
+  x: number,
+  z: number,
   width: number,
   depth: number,
-  matWidth: number,
-  matDepth: number,
-  offset: number,
+  color: string,
+  core = 0,
 ) {
+  ctx.save()
+  ctx.translate(x, z)
+  ctx.scale(width, depth)
+  const shade = ctx.createRadialGradient(0, 0, core, 0, 0, 1)
+  shade.addColorStop(0, color)
+  shade.addColorStop(1, color.slice(0, 7) + '00')
+  ctx.fillStyle = shade
+  ctx.fillRect(-1, -1, 2, 2)
+  ctx.restore()
+}
+
+function wood(ctx: Paint, width: number, depth: number) {
+  ctx.fillStyle = '#c37d55'
+  ctx.fillRect(0, 0, width, depth)
+  for (let z = 1.2; z < depth; z += 2.3) {
+    const bevel = ctx.createLinearGradient(0, z, 0, z + 2.3)
+    bevel.addColorStop(0, '#ffe4aa99')
+    bevel.addColorStop(0.018, '#ffd8a23b')
+    bevel.addColorStop(0.8, '#71343f17')
+    bevel.addColorStop(0.98, '#67293827')
+    bevel.addColorStop(1, '#5c273987')
+    ctx.fillStyle = bevel
+    ctx.fillRect(0, z, width, 2.3)
+  }
+  for (let i = 0; i < depth * 24; i++) {
+    const z = i / 24
+    const x = width * (0.7 * Math.sin(i * 238.819) + 0.5)
+    ctx.strokeStyle = i % 2 ? '#722a312d' : '#ffdf9e29'
+    ctx.lineWidth = 0.012 + 0.022 * Math.abs(Math.sin(i))
+    ctx.beginPath()
+    ctx.moveTo(x, z)
+    ctx.bezierCurveTo(x + 2, z + 0.14, x + 3, z - 0.22, x + 7, z + 0.03)
+    ctx.stroke()
+  }
+  for (let i = 0; i < depth / 2.3; i++) {
+    const x = width * (0.5 + 0.39 * Math.sin(11 * i))
+    const z = 2.1 + i * 2.3
+    pool(ctx, x, z, 0.36, 0.09, '#63253699')
+    for (const r of [0.3, 0.52, 0.84]) {
+      ctx.strokeStyle = '#71304052'
+      ctx.lineWidth = 0.022
+      ctx.beginPath()
+      ctx.ellipse(x, z, r, 0.056 + r * 0.13, -0.045, 0, Math.PI * 2)
+      ctx.stroke()
+    }
+  }
+}
+
+function mat(ctx: Paint, w: number, d: number) {
+  ctx.beginPath()
+  ctx.roundRect(-w / 2, -d / 2, w, d, 0.28)
+  const teal = ctx.createLinearGradient(-w / 2, -d / 2, w / 2, d / 2)
+  teal.addColorStop(0, '#39878a')
+  teal.addColorStop(0.7, '#46a294')
+  teal.addColorStop(1, '#347680')
+  ctx.fillStyle = teal
+  ctx.shadowColor = '#391933b3'
+  ctx.shadowBlur = 8
+  ctx.shadowOffsetY = 6
+  ctx.fill()
+  ctx.shadowColor = 'transparent'
+  ctx.clip()
+  ctx.strokeStyle = '#123747'
+  ctx.lineWidth = 0.11
+  ctx.stroke()
+  ctx.fillStyle = '#cef6dc36'
+  for (let i = -Math.floor(w); i <= w; i++) {
+    ctx.fillRect(i / 2 - 0.007, -d / 2, 0.014, d)
+  }
+  for (let i = -Math.floor(d); i <= d; i++) {
+    ctx.fillRect(-w / 2, i / 2 - 0.007, w, 0.014)
+  }
+  ctx.strokeStyle = '#e6fffda6'
+  ctx.lineWidth = 0.02
+  ctx.beginPath()
+  ctx.roundRect(-w / 2 + 0.12, -d / 2 + 0.12, w - 0.24, d - 0.24, 0.18)
+  ctx.stroke()
+  ctx.fillStyle = '#e6fffdbb'
+  for (let i = 0; i < (w - 0.96) * 10; i++) {
+    ctx.fillRect(
+      0.48 - w / 2 + i / 10,
+      d / 2 - 0.14,
+      0.02,
+      i % 5 ? -0.09 : -0.17,
+    )
+  }
+  for (const x of [-1, 1]) {
+    for (const y of [-1, 1]) {
+      const a = x * (w / 2 - 0.26)
+      const b = y * (d / 2 - 0.26)
+      pool(ctx, a, b, 0.12, 0.12, '#12333d', 0.6)
+      pool(ctx, a + 0.012, b - 0.012, 0.072, 0.072, '#ffe1a4', 0.65)
+    }
+  }
+}
+
+function shelf(ctx: Paint, view: View, width: number, front: number) {
+  const half = SHELF_DEPTH / 2
+  ctx.save()
+  ctx.translate(width / 2, front - half)
+  const trim = ctx.createLinearGradient(0, -half, 0, half + SHELF_Y)
+  trim.addColorStop(0, '#653442')
+  trim.addColorStop(0.06, '#d18a5f')
+  trim.addColorStop(0.1, '#814044')
+  trim.addColorStop(0.72, '#a95640')
+  trim.addColorStop(0.78, '#ffb773')
+  trim.addColorStop(0.82, '#8c4136')
+  trim.addColorStop(0.89, '#623044')
+  trim.addColorStop(0.91, '#e79650')
+  trim.addColorStop(0.93, '#6d3634')
+  trim.addColorStop(1, '#4b2037')
+  ctx.fillStyle = trim
+  ctx.fillRect(-width / 2, -half, width, SHELF_DEPTH + SHELF_Y)
+  const contact = (x: number, radius: number) =>
+    pool(ctx, x, 0, radius, radius, '#311432cd', 0.45)
+  bottles.forEach((_, index) => {
+    const x = bottleX(index, view)
+    contact(x, 0.66)
+    ctx.lineWidth = 0.026
+    ctx.strokeStyle = '#ffc882a6'
+    ctx.beginPath()
+    ctx.arc(x, 0, 0.56, 0, Math.PI * 2)
+    ctx.stroke()
+    for (const dx of [-0.42, 0.42]) {
+      pool(ctx, x + dx, half + 0.135, 0.075, 0.075, '#542435', 0.7)
+      pool(ctx, x + dx, half + 0.12, 0.052, 0.052, '#ffcf83', 0.55)
+    }
+  })
+  if (!view.narrow) {
+    contact(-view.span * 0.45, 0.55)
+    contact(view.span * 0.45, 0.55)
+  }
+  ctx.restore()
+  const shade = ctx.createLinearGradient(
+    0,
+    front + SHELF_Y,
+    0,
+    front + SHELF_Y + 0.58,
+  )
+  shade.addColorStop(0, '#391732c4')
+  shade.addColorStop(0.35, '#59233f55')
+  shade.addColorStop(1, '#59233f00')
+  ctx.fillStyle = shade
+  ctx.fillRect(0, front + SHELF_Y, width, 0.58)
+}
+
+function contacts(ctx: Paint, view: View) {
+  const { dishes, dishRadius, trash, base } = view.layout
+  for (const spot of [dishes.C, dishes.O, trash]) {
+    const { x, z } = spot
+    const r = spot === trash ? TRASH.radius : dishRadius
+    pool(ctx, x - 0.07, z, r * 1.6, r * 1.5, '#30142fd9', 0.44)
+  }
+  const { pivot, yaw } = propPoses(view).laptop
+  ctx.save()
+  ctx.translate(pivot[0], pivot[2])
+  ctx.rotate(-yaw)
+  ctx.fillStyle = '#32163099'
+  ctx.shadowColor = '#2c1034d9'
+  ctx.shadowBlur = 13
+  ctx.beginPath()
+  ctx.roundRect(
+    base.x - pivot[0] - base.w / 2,
+    base.z - pivot[2] - base.d / 2,
+    base.w,
+    base.d,
+    0.13,
+  )
+  ctx.fill()
+  ctx.restore()
+}
+
+function worktop(view: View) {
+  const {
+    benchBack,
+    benchFront,
+    shelfZ,
+    moleculeZ,
+    moleculeX,
+    safeDepth,
+    safeWidth,
+  } = view.layout
+  const width = view.span + 3
+  const depth = benchFront - benchBack + SHELF_Y
+  const front = shelfZ + SHELF_DEPTH / 2 - benchBack
   const canvas = document.createElement('canvas')
   const scale = Math.min(72, 1536 / Math.max(width, depth))
   canvas.width = Math.round(width * scale)
   canvas.height = Math.round(depth * scale)
   const ctx = canvas.getContext('2d')!
-  ctx.scale(scale, scale)
-  ctx.fillStyle = '#dca776'
-  ctx.fillRect(0, 0, width, depth)
-  const grain = Math.round(depth * 36)
-  for (let i = 0; i < grain; i++) {
-    const y = i / 36
-    const x = width * (0.7 * Math.sin(i * 238.819) + 0.5)
-    ctx.strokeStyle = i % 2 ? '#80452a22' : '#fffacb25'
-    ctx.lineWidth = 0.01 + 0.014 * Math.abs(Math.sin(i))
-    ctx.beginPath()
-    ctx.moveTo(x, y)
-    ctx.bezierCurveTo(x + 2, y + 0.06, x + 3, y - 0.14, x + 6.5, y + 0.01)
-    ctx.stroke()
-  }
-  for (let i = 1; i < depth; i += 2.7) {
-    ctx.fillStyle = '#90484944'
-    ctx.fillRect(0, i, width, 0.016)
-    ctx.fillStyle = '#fff3b963'
-    ctx.fillRect(0, i + 0.016, width, 0.02)
-  }
-
-  const x = width / 2,
-    y = depth / 2 + offset
+  ctx.scale(canvas.width / width, canvas.height / depth)
+  wood(ctx, width, depth)
   ctx.save()
-  ctx.translate(x, y)
-  ctx.beginPath()
-  ctx.roundRect(-matWidth / 2, -matDepth / 2, matWidth, matDepth, 0.24)
-  ctx.fillStyle = '#559897'
-  ctx.shadowColor = '#50241e87'
-  ctx.shadowBlur = 6
-  ctx.shadowOffsetY = 6
-  ctx.fill()
-  ctx.shadowColor = 'transparent'
-  ctx.clip()
-  ctx.fillStyle = '#fff6d83d'
-  for (let i = -Math.floor(matWidth); i <= matWidth; i++) {
-    ctx.fillRect(i / 2 - 0.007, -matDepth / 2, 0.014, matDepth)
-  }
-  for (let i = -Math.floor(matDepth); i <= matDepth; i++) {
-    ctx.fillRect(-matWidth / 2, i / 2 - 0.007, matWidth, 0.014)
-  }
-  ctx.strokeStyle = '#e6fffda6'
-  ctx.lineWidth = 0.02
-  ctx.beginPath()
-  ctx.roundRect(
-    -matWidth / 2 + 0.11,
-    -matDepth / 2 + 0.11,
-    matWidth - 0.22,
-    matDepth - 0.22,
-    0.18,
-  )
-  ctx.stroke()
-  ctx.fillStyle = '#e6fffdbb'
-  for (let i = 0; i < (matWidth - 0.55) * 10; i++) {
-    ctx.fillRect(
-      0.28 - matWidth / 2 + i / 10,
-      matDepth / 2 - 0.14,
-      0.02,
-      i % 5 ? -0.09 : -0.17,
-    )
-  }
+  ctx.translate(width / 2, SHELF_Y - benchBack)
+  ctx.save()
+  ctx.translate(moleculeX, moleculeZ)
+  mat(ctx, Math.min(safeWidth + 0.7, view.span - 0.25), safeDepth + 0.5)
   ctx.restore()
-
-  const sun = ctx.createLinearGradient(0, 0, width, depth * 0.45)
-  sun.addColorStop(0, '#fa9d2038')
-  sun.addColorStop(0.3, '#ffe19e88')
-  sun.addColorStop(0.6, '#ffc57833')
-  sun.addColorStop(1, '#6f3b780d')
-  ctx.fillStyle = sun
+  contacts(ctx, view)
+  ctx.restore()
+  shelf(ctx, view, width, front)
+  const shade = ctx.createLinearGradient(0, 0, width, 0)
+  shade.addColorStop(0, '#431c49a8')
+  shade.addColorStop(0.5, '#5a225214')
+  shade.addColorStop(0.83, '#ffe09119')
+  shade.addColorStop(1, '#4b183873')
+  ctx.fillStyle = shade
   ctx.fillRect(0, 0, width, depth)
-  ctx.transform(1, 0, -0.44, 1, 0, 0)
-  for (let i = 0; i < width * 1.5; i += 2.9) {
-    const shade = ctx.createLinearGradient(i, 0, i + 0.55, 0)
-    shade.addColorStop(0, '#48244800')
-    shade.addColorStop(0.3, '#4824482b')
-    shade.addColorStop(0.7, '#4824482b')
-    shade.addColorStop(1, '#48244800')
-    ctx.fillStyle = shade
-    ctx.fillRect(i, 0, 0.55, depth)
-  }
+  pool(
+    ctx,
+    width / 2 + view.span * 0.27,
+    front - 0.2,
+    view.span * 0.26,
+    depth * 0.74,
+    '#ffc4619c',
+  )
   const map = new CanvasTexture(canvas)
   map.colorSpace = SRGBColorSpace
-  return map
+
+  // Unwrap the shelf and desktop into one continuous strip, including the rounded lip.
+  const back = front - SHELF_DEPTH
+  const profile = [
+    [0, 0, 0],
+    [back, 0, back - 0.1],
+    [back + 0.02, SHELF_Y - 0.06, back],
+    [back + 0.08, SHELF_Y, back + 0.08],
+    [front - 0.09, SHELF_Y, front - 0.09],
+    [front - 0.025, SHELF_Y - 0.02, front - 0.025],
+    [front, SHELF_Y - 0.08, front + 0.08],
+    [front, 0.04, front + SHELF_Y - 0.04],
+    [front, 0, front + SHELF_Y],
+    [front + 0.04, 0, front + SHELF_Y + 0.04],
+    [depth - SHELF_Y, 0, depth],
+  ]
+  const surface = new PlaneGeometry(width, 1, 1, profile.length - 1)
+  const { position, uv } = surface.attributes
+  profile.forEach(([z, y, v], i) => {
+    for (const j of [2 * i, 2 * i + 1]) {
+      position.setXYZ(j, position.getX(j), y + 0.003, benchBack + z)
+      uv.setY(j, 1 - v / depth)
+    }
+  })
+  surface.computeVertexNormals()
+  return { surface, map }
 }
 
-const leaves: Item[] = Array.from({ length: 20 }, (_, i) => {
-  const a = i * 2.4
-  const height = i / 20
-  const r = 0.17 + 0.44 * height
-  return {
-    position: [Math.cos(a) * r, 0.78 + (1 - height) * 0.38, Math.sin(a) * r],
-    rotation: [0.3 + height * 1.15, Math.PI / 2 - a, 0],
-    scale: [0.35, 0.85, 0.2],
-    color: ['#296b5f', '#58945c', '#75ae7e', '#7eb561'][i % 4],
-  }
-})
-
 export function Desktop({ view }: { view: View }) {
-  const { benchBack, benchFront, shelfZ, moleculeZ, safeDepth, safeWidth } =
-    view.layout
-  const width = view.span + 3
-  const depth = benchFront - benchBack
-  const centre = (benchFront + benchBack) / 2
-  const matWidth = Math.min(safeWidth + 0.7, view.span - 0.25)
-  const matDepth = safeDepth + 0.5
-  const map = useMemo(
-    () => deskMap(width, depth, matWidth, matDepth, moleculeZ - centre),
-    [width, depth, matWidth, matDepth, moleculeZ, centre],
+  const { surface, map } = useMemo(() => worktop(view), [view])
+  useEffect(
+    () => () => {
+      surface.dispose()
+      map.dispose()
+    },
+    [surface, map],
   )
-  useEffect(() => () => map.dispose(), [map])
   return (
-    <>
-      <mesh
-        position={[0, 0.003, centre]}
-        rotation-x={-Math.PI / 2}
-        receiveShadow
-      >
-        <planeGeometry args={[width, depth]} />
-        <meshStandardMaterial map={map} roughness={0.82} />
-      </mesh>
-      {!view.narrow && (
-        <group position={[view.span * 0.451, 0.35, shelfZ]}>
-          <Clay
-            shape="cylinder"
-            color="#d86a43"
-            size={[0.7, 0.56, 0.7]}
-            position={[0, 0.28, 0]}
-          />
-          <Clay
-            shape="cylinder"
-            color="#fee6b5"
-            size={[0.77, 0.13, 0.77]}
-            position={[0, 0.51, 0]}
-          />
-          <Clay
-            shape="cylinder"
-            color="#59372f"
-            size={[0.69, 0.04, 0.69]}
-            position={[0, 0.58, 0]}
-          />
-          <Instanced items={leaves} shape="sphere" />
-        </group>
-      )}
-    </>
+    <mesh geometry={surface} receiveShadow>
+      <meshStandardMaterial map={map} roughness={0.86} />
+    </mesh>
   )
 }

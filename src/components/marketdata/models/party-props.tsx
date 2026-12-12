@@ -11,187 +11,128 @@ import {
   type Item,
 } from './clay'
 
-const tea = '#b8742f'
-const glaze = '#f7efe2'
-const cookie = '#d9b46a'
+import {
+  Studio,
+  studio,
+  piece,
+  honey,
+  walnut,
+  plum,
+  ivory,
+  quarterTurn,
+} from './studio'
 
 export type TeaTrayProps = GroupProps & {
   color?: string
   cups?: number
 }
 
+const rings: Item[] = [
+  piece(honey, [0, 0.034, 0], [0.69, 0.69, 0.22], [quarterTurn, 0, 0]),
+  piece(ivory, [-0.235, 0.155, -0.076], 0.153),
+]
+
 export function TeaTray({
   color = palette.teal,
   cups = 3,
   ...props
 }: TeaTrayProps) {
-  const count = Math.max(1, Math.min(4, Math.round(cups)))
-  const cupItems = useMemo<Item[]>(
-    () =>
-      Array.from({ length: count }, (_, i) => {
-        const angle = 0.35 + (i / count) * Math.PI * 1.15
-        return {
-          position: [Math.cos(angle) * 0.23, 0.065, Math.sin(angle) * 0.23],
-          scale: [0.09, 0.07, 0.09],
-        }
-      }),
-    [count],
-  )
-  const teaItems = useMemo<Item[]>(
-    () =>
-      cupItems.map((cup) => ({
-        position: [cup.position[0], 0.095, cup.position[2]],
-        scale: [0.072, 0.02, 0.072],
-      })),
-    [cupItems],
-  )
-  const cookies = useMemo<Item[]>(
-    () => [
-      { position: [-0.04, 0.0575, 0.02], scale: [0.06, 0.025, 0.06] },
-      { position: [0.03, 0.0575, -0.03], scale: [0.06, 0.025, 0.06] },
-      { position: [0.04, 0.0575, 0.04], scale: [0.06, 0.025, 0.06] },
-      { position: [-0.01, 0.08, 0.0], scale: [0.06, 0.025, 0.06] },
-    ],
-    [],
-  )
+  const model = useMemo(() => {
+    const tray = studio()
+    const count = Math.max(1, Math.min(4, Math.round(cups)))
+    tray.cylinders.push(
+      piece(walnut, [0, 0.015, 0], [0.72, 0.03, 0.72]),
+      piece(ivory, [-0.119, 0.247, -0.076], [0.138, 0.026, 0.138]),
+      piece(ivory, [0.159, 0.044, 0.109], [0.194, 0.021, 0.194]),
+    )
+    tray.beads.push(
+      piece(color, [-0.119, 0.141, -0.076], [0.247, 0.233, 0.247]),
+      piece(honey, [-0.119, 0.274, -0.076], 0.055),
+      piece(
+        color,
+        [0.006, 0.184, -0.076],
+        [0.062, 0.178, 0.066],
+        [0, 0, -0.96],
+      ),
+    )
+    for (let i = 0; i < count; i++) {
+      const angle = 1.384 + (i / count) * Math.PI * 1.128
+      const x = Math.cos(angle) * 0.258
+      const z = Math.sin(angle) * 0.258
+      tray.cylinders.push(
+        piece(ivory, [x, 0.074, z], [0.112, 0.086, 0.112]),
+        piece('#a34b27', [x, 0.118, z], [0.081, 0.009, 0.081]),
+      )
+    }
+    for (const [x, y, z] of [
+      [0.121, 0.065, 0.083],
+      [0.191, 0.065, 0.093],
+      [0.155, 0.065, 0.152],
+      [0.155, 0.092, 0.116],
+    ])
+      tray.beads.push(piece(honey, [x, y, z], [0.071, 0.035, 0.071]))
+    return tray
+  }, [color, cups])
   return (
     <group {...props} name="tea-tray">
-      <Clay
-        shape="cylinder"
-        color={palette.wood}
-        size={[0.72, 0.03, 0.72]}
-        position={[0, 0.015, 0]}
-      />
-      <Clay
-        shape="torus"
-        color={palette.darkWood}
-        size={[0.72, 0.72, 0.3]}
-        position={[0, 0.03, 0]}
-        rotation={[Math.PI / 2, 0, 0]}
-      />
-      <group name="teapot" position={[-0.12, 0.03, -0.06]}>
-        <Clay
-          shape="sphere"
-          color={color}
-          size={0.22}
-          position={[0, 0.11, 0]}
-        />
-        <Clay
-          shape="cylinder"
-          color={color}
-          size={[0.11, 0.03, 0.11]}
-          position={[0, 0.215, 0]}
-        />
-        <Clay
-          shape="sphere"
-          color={palette.cream}
-          size={0.05}
-          position={[0, 0.245, 0]}
-        />
-        <Clay
-          shape="cone"
-          color={color}
-          size={[0.08, 0.16, 0.08]}
-          position={[0.14, 0.15, 0]}
-          rotation={[0, 0, -1.1]}
-        />
-        <Clay
-          shape="torus"
-          color={color}
-          size={[0.16, 0.16, 0.16]}
-          position={[-0.11, 0.12, 0]}
-        />
-      </group>
-      <Instanced shape="cylinder" color={glaze} items={cupItems} />
-      <Instanced shape="cylinder" color={tea} items={teaItems} />
-      <group name="snacks" position={[0.17, 0.03, 0.12]}>
-        <Clay
-          shape="cylinder"
-          color={palette.cream}
-          size={[0.2, 0.015, 0.2]}
-          position={[0, 0.0075, 0]}
-        />
-        <Instanced shape="sphere" color={cookie} items={cookies} />
-      </group>
+      <Studio model={model} />
+      <Instanced shape="torus" items={rings} />
     </group>
   )
 }
 
 export type RadioProps = GroupProps & { color?: string }
 
-const grille: Item[] = Array.from({ length: 12 }, (_, i) => ({
-  position: [-0.16 + (i % 4) * 0.04, 0.09 + Math.floor(i / 4) * 0.04, 0.105],
-  scale: 0.018,
-}))
-
 export function Radio({ color = palette.terracotta, ...props }: RadioProps) {
+  const model = useMemo(() => {
+    const radio = studio()
+    radio.boxes.push(
+      piece(color, [0, 0.14, 0], [0.44, 0.28, 0.18]),
+      piece(ivory, [0, 0.14, 0.09], [0.38, 0.203, 0.024]),
+    )
+    for (let i = 0; i < 5; i++)
+      radio.boxes.push(
+        piece(plum, [-0.153 + i * 0.036, 0.14, 0.108], [0.019, 0.125, 0.018]),
+      )
+    radio.cylinders.push(
+      piece(
+        honey,
+        [0.1, 0.17, 0.114],
+        [0.104, 0.024, 0.104],
+        [quarterTurn, 0, 0],
+      ),
+      piece(
+        plum,
+        [0.1, 0.193, 0.127],
+        [0.018, 0.011, 0.018],
+        [quarterTurn, 0, 0],
+      ),
+      piece(
+        plum,
+        [0.053, 0.079, 0.112],
+        [0.043, 0.022, 0.043],
+        [quarterTurn, 0, 0],
+      ),
+      piece(
+        plum,
+        [0.139, 0.079, 0.112],
+        [0.043, 0.022, 0.043],
+        [quarterTurn, 0, 0],
+      ),
+      piece(
+        palette.steel,
+        [0.248, 0.432, -0.05],
+        [0.016, 0.36, 0.016],
+        [0, 0, -0.45],
+      ),
+    )
+    radio.beads.push(piece(honey, [0.326, 0.594, -0.05], 0.045))
+    return radio
+  }, [color])
   return (
     <group {...props} name="radio">
-      <Clay
-        shape="box"
-        color={color}
-        size={[0.44, 0.28, 0.18]}
-        position={[0, 0.14, 0]}
-      />
-      <Clay
-        shape="slab"
-        color={palette.cream}
-        size={[0.38, 0.2, 0.02]}
-        position={[0, 0.14, 0.09]}
-      />
-      <Instanced shape="sphere" color={palette.ink} items={grille} />
-      <Clay
-        shape="cylinder"
-        color={palette.mustard}
-        size={[0.1, 0.02, 0.1]}
-        position={[0.1, 0.17, 0.105]}
-        rotation={[Math.PI / 2, 0, 0]}
-      />
-      <Clay
-        shape="cylinder"
-        color={palette.ink}
-        size={[0.016, 0.03, 0.016]}
-        position={[0.1, 0.19, 0.115]}
-        rotation={[Math.PI / 2, 0, 0]}
-      />
-      <Clay
-        shape="cylinder"
-        color={palette.ink}
-        size={[0.04, 0.025, 0.04]}
-        position={[0.04, 0.08, 0.105]}
-        rotation={[Math.PI / 2, 0, 0]}
-      />
-      <Clay
-        shape="cylinder"
-        color={palette.ink}
-        size={[0.04, 0.025, 0.04]}
-        position={[0.14, 0.08, 0.105]}
-        rotation={[Math.PI / 2, 0, 0]}
-      />
-      <Clay
-        shape="smile"
-        color={palette.darkWood}
-        size={[0.3, 0.3, 0.3]}
-        position={[0, 0.28, 0]}
-      />
-      <group
-        name="antenna"
-        position={[0.17, 0.27, -0.05]}
-        rotation={[0, 0, -0.45]}
-      >
-        <Clay
-          shape="cylinder"
-          color={palette.steel}
-          size={[0.015, 0.36, 0.015]}
-          position={[0, 0.18, 0]}
-        />
-        <Clay
-          shape="sphere"
-          color={palette.steel}
-          size={0.035}
-          position={[0, 0.36, 0]}
-        />
-      </group>
+      <Studio model={model} />
+      <Clay shape="smile" color={plum} size={0.278} position={[0, 0.268, 0]} />
     </group>
   )
 }

@@ -1,184 +1,130 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  formation,
-  resolveKick,
-  kickOutcome,
-  launchKick,
-  stepKick,
-  keeperAt,
+  BLUE,
+  CENTRE,
+  RED,
   STEP,
-  opponentShot,
-  resolveOpponent,
-  HOME_KEEPER,
+  BOOT,
+  BALL_RADIUS,
+  FIELD,
+  GOAL_HALF,
+  advance,
+  slide,
+  strike,
+  rebound,
 } from '../src/components/sperasoft/football.ts'
-import { PASSER } from '../src/components/sperasoft/types.ts'
+import { createMatch, TO_WIN } from '../src/components/sperasoft/match.ts'
 
-test('straight kicks rebound off defenders and full power cannot cross an empty pitch in one kick', () => {
-  const defended = resolveKick(
-    PASSER,
-    { x: 0, y: -58 },
-    formation(0, PASSER),
-    0,
-  )
-  assert.equal(defended.kick.status, 'stopped')
-  assert.ok(defended.kick.rebounds > 0)
-  assert.ok(defended.kick.y > 230)
-  assert.equal(
-    resolveKick(PASSER, { x: 0, y: -58 }, [], 0).kick.status,
-    'stopped',
-  )
-})
-
-test('a bank shot sets up a second kick that can beat the keeper', () => {
-  const first = resolveKick(
-    PASSER,
-    { x: -52.565851648125694, y: -24.51185918096057 },
-    formation(0, PASSER),
-    0,
-  )
-  assert.equal(first.kick.rebounds, 1)
-  assert.equal(
-    kickOutcome(first.kick, formation(0, PASSER), 2),
-    'repositioning',
-  )
-  const defenders = formation(1, first.kick)
-  assert.notDeepEqual(defenders, formation(0, PASSER))
-  const second = resolveKick(
-    first.kick,
-    { x: 38.05142368144942, y: -43.77315565292078 },
-    defenders,
-    first.time,
-  )
-  assert.equal(kickOutcome(second.kick, defenders, 1), 'goal')
-})
-
-test('the keeper saves contact, and running out of kicks or leaving possession at a defender loses', () => {
-  const saved = stepKick(
-    launchKick({ x: 50, y: 203 }, { x: 0, y: -58 }),
-    STEP,
-    [],
-    { x: 50, y: 199 },
-  )
-  assert.equal(kickOutcome(saved, [], 2), 'saved')
-  const stopped = { ...launchKick(PASSER, { x: 0, y: 0 }), status: 'stopped' }
-  assert.equal(kickOutcome(stopped, [], 0), 'lost')
-  assert.equal(kickOutcome(stopped, [PASSER], 2), 'lost')
-})
-
-test('instant reduced-motion resolution matches every animated physics step', () => {
-  const vector = { x: 56, y: -29 },
-    defenders = formation(0, PASSER)
-  const instant = resolveKick(PASSER, vector, defenders, 1.5)
-  let ball = launchKick(PASSER, vector),
-    time = 1.5
-  while (ball.status === 'rolling') {
-    time += STEP
-    ball = stepKick(ball, STEP, defenders, keeperAt(time))
-  }
-  assert.deepEqual(ball, instant.kick)
-  assert.equal(time, instant.time)
-})
-
-function state(reduced = false) {
+function setup(reduced = false) {
+  const s = { outcome: 'setup', reduced }
+  const match = createMatch(() => s)
+  match.toggle()
   return {
-    score: [0, 0],
-    homeKeeper: { ...HOME_KEEPER },
-    reaction: 'neutral',
-    outcome: 'setup',
-    football: { ...PASSER },
-    player: { ...PASSER },
-    defenders: formation(0, PASSER),
-    keeper: keeperAt(0),
-    shotsLeft: 3,
-    trace: [],
-    kickAim: [],
-    reduced,
-    shooter: 0,
+    s,
+    match,
+    run(seconds) {
+      for (let i = 0; i < seconds / STEP; i++) match.step()
+    },
   }
 }
-const { createMatch, resetMatch, awardGoal, possessionResult } =
-  await import('../src/components/sperasoft/match.ts')
 
-test('opponent shots repeat with a seed and keeper position decides block or goal', () => {
-  const ball = { x: 50, y: 219 }
-  assert.deepEqual(opponentShot(ball, 1000), opponentShot(ball, 1000))
-  let found = false
-  for (let seed = 0; seed < 100; seed++) {
-    const shot = resolveOpponent(ball, seed, { x: 56, y: 244 })
-    if (shot.status !== 'goal') continue
-    const saved = resolveOpponent(ball, seed, { x: shot.x, y: 244 })
-    assert.equal(saved.status, 'saved')
-    found = true
-    break
-  }
-  assert.ok(found)
-  let onTarget = 0
-  for (let i = 0; i < 1000; i++) {
-    const shot = opponentShot(ball, Math.imul(i + 1, 2654435761) >>> 0)
-    const x = ball.x + (shot.vx / shot.vy) * (249 - ball.y)
-    if (x > 45.4 && x < 54.6) onTarget++
-  }
-  assert.ok(onTarget >= 400 && onTarget <= 500, `${onTarget} of 1000 on target`)
-})
-
-test('save, defender capture and spent flicks hand possession to red', () => {
-  for (const [status, shots, defenders] of [
-    ['saved', 2, []],
-    ['stopped', 0, []],
-    ['stopped', 2, [PASSER]],
-  ]) {
-    const s = state()
-    s.shotsLeft = shots
-    s.defenders = defenders.length ? defenders : formation(0, PASSER)
-    possessionResult({ ...launchKick(PASSER, { x: 0, y: 0 }), status }, s)
-    assert.equal(s.outcome, 'opponent-windup')
-    assert.equal(s.defenders[s.shooter].x, PASSER.x)
+test('drag targets and key movement stay on the right half and cannot teleport', () => {
+  for (const blue of [true, false]) {
+    let p = blue ? BLUE : RED
+    const aim = { x: -100, y: blue ? -100 : 500 }
+    for (let i = 0; i < 120; i++) {
+      const next = slide(p, aim, 60, blue)
+      assert.ok(Math.hypot(p.x - next.x, p.y - next.y) <= 60 * STEP + 1e-10)
+      p = next
+    }
+    assert.ok(p.x >= FIELD.left + BOOT + BALL_RADIUS)
+    assert.ok((blue ? 1 : -1) * (p.y - CENTRE.y) >= BOOT)
   }
 })
 
-test('each team wins at two and rematch resets both scores, flicks and keeper', () => {
+test('pushing into a shot gives more speed than blocking it, without tunnelling', () => {
+  const ball = { x: 50, y: 236, vx: 0, vy: 40 }
+  const blocked = { ...ball }
+  strike(blocked, BLUE, BLUE)
+  strike(ball, { x: 50, y: 240.6 }, BLUE)
+  assert.ok(ball.vy < blocked.vy && blocked.vy < 0)
+  assert.ok(-ball.vy * STEP < BALL_RADIUS)
+  assert.equal(ball.y, BLUE.y - BOOT - BALL_RADIUS)
+  const leaving = { ...ball }
+  strike(ball, BLUE, BLUE)
+  assert.deepEqual(ball, leaving)
+})
+
+test('a bank shot stays live and a ball must fit inside the goal', () => {
+  const ball = { x: 20, y: 215, vx: -40, vy: 0 }
+  assert.equal(rebound(ball), null)
+  assert.equal(ball.vx, 40)
+  for (let i = 0; i < 120; i++) advance(ball)
+  assert.ok(ball.y > CENTRE.y)
   for (const team of [0, 1]) {
-    const s = state()
-    awardGoal(s, team)
-    assert.equal(s.outcome, 'goal')
-    awardGoal(s, team)
-    assert.equal(s.outcome, team === 0 ? 'won' : 'lost')
-    assert.equal(s.reaction, team === 0 ? 'cheer' : 'slump')
-    resetMatch(s)
-    assert.deepEqual(s.score, [0, 0])
-    assert.equal(s.shotsLeft, 3)
-    assert.equal(s.outcome, 'setup')
-    assert.deepEqual(s.football, PASSER)
-    assert.deepEqual(s.homeKeeper, HOME_KEEPER)
+    const y = team ? FIELD.bottom + 0.1 : FIELD.top - 0.1
+    assert.equal(rebound({ ...ball, x: 50, y }), team)
+    const wide = { ...ball, x: 50 + GOAL_HALF - 0.1, y }
+    assert.equal(rebound(wide), null)
+    assert.ok(team ? wide.vy < 0 : wide.vy > 0)
   }
 })
 
-test('opponent visibly anticipates for 0.6 seconds, then returns possession', () => {
-  const s = state(),
-    match = createMatch(() => s)
-  s.shotsLeft = 0
-  possessionResult(
-    { ...launchKick(PASSER, { x: 0, y: 0 }), status: 'stopped' },
-    s,
-  )
-  for (let i = 0; i < 71; i++) match.step()
-  assert.equal(s.outcome, 'opponent-windup')
-  for (let i = 0; i < 2; i++) match.step()
-  assert.equal(s.outcome, 'opponent-shot')
-  for (let i = 0; i < 600; i++) match.step()
-  assert.equal(s.outcome, 'setup')
-  assert.equal(s.shotsLeft, 3)
+test('pause freezes the exact rally and resume releases held keys', () => {
+  const { s, match, run } = setup()
+  match.steer({ x: -1, y: 0 })
+  run(0.7)
+  match.pause()
+  const frozen = structuredClone(s)
+  run(3)
+  assert.deepEqual(s, frozen)
+  match.toggle()
+  run(0.1)
+  assert.deepEqual(s.player, frozen.player)
+  assert.notDeepEqual(s.football, frozen.football)
 })
 
-test('reduced motion resolves a whole turn instantly and keeper keyboard nudges persist', () => {
-  const s = state(true),
-    match = createMatch(() => s)
-  match.keeper(44)
-  assert.equal(s.homeKeeper.x, 44)
-  s.shotsLeft = 1
-  match.play({ x: 0, y: -8 })
-  assert.equal(s.outcome, 'setup')
-  assert.equal(s.shotsLeft, 3)
-  assert.equal(s.homeKeeper.x, 44)
+test('goals reset play once, first to three ends it, replay clears the score', () => {
+  for (const team of [0, 1]) {
+    const { s, match, run } = setup()
+    for (let i = 1; i <= TO_WIN; i++) {
+      match.forceGoal(team)
+      assert.equal(s.score[team], i)
+      run(1.2)
+      if (i < TO_WIN) assert.equal(s.outcome, 'playing')
+    }
+    assert.equal(s.outcome, team ? 'lost' : 'won')
+    const result = structuredClone(s)
+    run(10)
+    assert.deepEqual(s, result)
+    match.toggle()
+    assert.deepEqual(s.score, [0, 0])
+    assert.deepEqual(s.football, CENTRE)
+    assert.deepEqual(s.player, BLUE)
+    assert.equal(s.outcome, 'playing')
+  }
+})
+
+test('a simple tracking player can win a continuous match, an idle player loses', () => {
+  for (const active of [true, false]) {
+    const { s, match } = setup()
+    for (let i = 0; i < 90 / STEP; i++) {
+      if (active && i % 16 === 0) match.move({ x: s.football.x, y: 239 })
+      match.step()
+      if (['lost', 'won'].includes(s.outcome)) break
+    }
+    assert.equal(s.outcome, active ? 'won' : 'lost')
+  }
+})
+
+test('reduced motion removes the trail and keeps play behind the start button', () => {
+  const s = { outcome: 'setup', reduced: true }
+  const match = createMatch(() => s)
+  for (let i = 0; i < 100; i++) match.step()
+  assert.deepEqual(s, { outcome: 'setup', reduced: true })
+  match.toggle()
+  for (let i = 0; i < 100; i++) match.step()
+  assert.notDeepEqual(s.football, CENTRE)
+  assert.deepEqual(s.trace, [])
 })

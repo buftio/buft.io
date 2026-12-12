@@ -3,11 +3,98 @@
 import { useFrame } from '@react-three/fiber'
 import { useLayoutEffect, useMemo, useRef } from 'react'
 import { Group, InstancedMesh, Mesh, Object3D } from 'three'
-import { Clay, clay, geo } from '../marketdata/models/clay'
+import { glaze, join, oval, turned } from './pottery'
+import { clay, geo } from '../marketdata/models/clay'
 import { tones, glowMaterial } from './palette'
 import { SHELF_Y, SHELF_DEPTH, bottles, bottleX, type View } from './projection'
 
-const bottleTones = ['#b7a5d7', '#a9c9bc', '#e7c8a4', '#d9a59f', '#c7c1a6']
+const recipes = [
+  {
+    base: '#8551b4',
+    shoulder: '#cfafff',
+    width: 1.19,
+    taper: 0.98,
+    neck: 0.14,
+  },
+  {
+    base: '#178d86',
+    shoulder: '#89e9c7',
+    width: 1.27,
+    taper: 0.68,
+    neck: 0.12,
+  },
+  { base: '#c46a20', shoulder: '#ffcf67', width: 1.1, taper: 1.02, neck: 0.19 },
+  {
+    base: '#b24160',
+    shoulder: '#ff988a',
+    width: 1.34,
+    taper: 0.83,
+    neck: 0.13,
+  },
+  {
+    base: '#3f699c',
+    shoulder: '#a2ddef',
+    width: 1.21,
+    taper: 0.94,
+    neck: 0.16,
+  },
+]
+
+const glassware = bottles.map(({ height, radius }, index) => {
+  const { base, shoulder, width, taper, neck } = recipes[index]
+  const r = radius * width
+  const lip = height + radius * 0.55 + 0.25
+  const waist = height * taper
+  const shoulderY = waist + (lip - 0.17 - waist) * 0.42
+  const body = turned([
+    [0, 0, base],
+    [r * 0.72, 0, base],
+    [r * 0.9, 0.045, base],
+    [r, 0.17, base],
+    [r, waist - 0.13, base],
+    [r * 0.97, waist, base],
+    [r * 0.84, shoulderY, shoulder],
+    [neck + 0.04, lip - 0.2, shoulder],
+    [neck, lip - 0.15, base],
+    [neck, lip - 0.105, base],
+    [neck + 0.036, lip - 0.09, '#ffd891'],
+    [neck + 0.036, lip - 0.04, '#ec9e47'],
+    [neck, lip - 0.035, base],
+    [neck, lip, base],
+    [0, lip, base],
+  ])
+  const dash = oval('#fff7da', 0.037, 0.088, 0.032)
+    .rotateX(-Math.atan2(0.13 * r, shoulderY - waist))
+    .translate(
+      0,
+      shoulderY - 0.057,
+      r * (0.84 + (0.13 * 0.057) / (shoulderY - waist)),
+    )
+    .rotateY(0.69)
+  const fleck = oval('#fff8d5', 0.029, 0.035, 0.029)
+    .translate(0, shoulderY, r * 0.84)
+    .rotateY(0.39)
+  return join(body, dash, fleck)
+})
+
+const stopper = turned([
+  [0, -0.08, '#b7846e'],
+  [0.163, -0.08, '#cfab8a'],
+  [0.19, -0.052, '#fff4db'],
+  [0.19, 0.046, '#ffecd4'],
+  [0.174, 0.073, '#ffffff'],
+  [0.148, 0.08, '#ffffff'],
+  [0.121, 0.063, '#a48677'],
+  [0.097, 0.074, '#ffffff'],
+  [0, 0.08, '#ffffff'],
+])
+const caps = new Map(
+  [tones.oxygen, tones.ring, tones.carbon].map((color) => {
+    const material = glaze.clone()
+    material.color.set(color)
+    return [color, material] as const
+  }),
+)
 const sprinkleTones = ['#c8553d', '#8f7bb8', '#ffd66b', '#88bea6']
 const BURST_DURATION = 3.4
 const dummy = new Object3D()
@@ -67,13 +154,7 @@ export function Bottle({
     group.rotation.z = t < 0.7 ? Math.sin((t / 0.7) * Math.PI * 2) * 0.35 : 0
     if (t >= 1) started.current = null
   })
-  const capTone = glow
-    ? tones.glow
-    : current
-      ? tones.oxygen
-      : done
-        ? tones.ring
-        : tones.carbon
+  const capTone = current ? tones.oxygen : done ? tones.ring : tones.carbon
   const capY = height + radius * 0.55 + 0.32
   return (
     <group position={[bottleX(index, view), SHELF_Y, view.layout.shelfZ]}>
@@ -87,49 +168,24 @@ export function Bottle({
           dispose={null}
         />
       )}
-      <Clay
-        shape="cylinder"
-        color={bottleTones[index]}
-        size={[radius * 2, height, radius * 2]}
-        position={[0, height / 2, 0]}
-      />
-      <Clay
-        shape="sphere"
-        color={bottleTones[index]}
-        size={[radius * 2, radius * 1.3, radius * 2]}
-        position={[0, height, 0]}
-      />
-      <Clay
-        shape="cylinder"
-        color={bottleTones[index]}
-        size={[0.28, 0.32, 0.28]}
-        position={[0, height + radius * 0.55 + 0.1, 0]}
+      <mesh
+        geometry={glassware[index]}
+        material={glaze}
+        castShadow
+        receiveShadow
+        dispose={null}
       />
       <group ref={cap}>
-        {glow ? (
-          <mesh
-            geometry={geo.cylinder}
-            material={glowMaterial}
-            position={[0, capY, 0]}
-            scale={[0.34, 0.15, 0.34]}
-            castShadow
-            dispose={null}
-          />
-        ) : (
-          <Clay
-            shape="cylinder"
-            color={capTone}
-            size={[0.34, 0.15, 0.34]}
-            position={[0, capY, 0]}
-          />
-        )}
+        <mesh
+          geometry={stopper}
+          material={glow ? glowMaterial : caps.get(capTone)}
+          position={[0, capY, 0]}
+          scale={index === 2 ? [1.28, 1, 1.28] : [1, 1, 1]}
+          castShadow
+          receiveShadow
+          dispose={null}
+        />
       </group>
-      <Clay
-        shape="slab"
-        color={tones.label}
-        size={[radius * 1.5, 0.46, 0.05]}
-        position={[0, height * 0.48, radius]}
-      />
     </group>
   )
 }

@@ -9,6 +9,7 @@ import {
   Trash2,
   Undo2,
 } from 'lucide-react'
+import { FieldSketch } from './field-sketch'
 import { challenges } from './challenges'
 import type { Element } from './molecule'
 import { DISH_HEIGHT, TRASH, standingBox, type View } from './projection'
@@ -248,6 +249,7 @@ export function Clipboard({
       aria-busy={moving}
     >
       <span className="lumi-eyebrow">
+        {intro && <FieldSketch />}
         Bottle {lab.task + 1} of {challenges.length}
         {done ? ' · made' : ''}
       </span>
