@@ -4,6 +4,7 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useRef, type RefObject } from 'react'
 import { Group, Vector3 } from 'three'
 import { Mill, Warehouse, Shop } from './models'
+import { MillDetails } from './models/mill-details'
 import { Rug } from './rug'
 import { CostSheet } from './cost-sheet'
 import { type RugDesign } from './design'
@@ -81,6 +82,7 @@ export default function Journey({
       >
         <Island radius={2.2} color="#d7d2b3" />
         <Mill />
+        <MillDetails design={design} still={reduced} />
         {weaver && (
           <group ref={weaving} position={[0.2, 0.24, 1.3]}>
             <Rug design={weaver.design} width={1.05} length={1.65} />

@@ -13,7 +13,7 @@
   color: #2c352f;
   overflow: clip;
   --hiring-yellow: #ebbf48;
-  --hiring-paper: #f6f0dc;
+  --hiring-paper: #fff6db;
   --hiring-ink: #2d3d33;
   --hiring-rule: #c9c6ae;
 }
@@ -24,14 +24,16 @@
 }
 .hiring-intro {
   padding: 24px 30px 18px;
-  background: #e9e9da;
+  background: #fff3d7;
   display: flex;
   align-items: baseline;
   gap: 24px;
 }
 .hiring-intro h2 {
-  font-size: 30px;
-  font-weight: 800;
+  font:
+    500 50px/1 Cormorant,
+    Georgia,
+    serif;
   letter-spacing: -0.05em;
   margin: 0;
 }
@@ -42,7 +44,7 @@
   line-height: 1.7;
 }
 .hiring-office {
-  height: 245px;
+  height: clamp(255px, 33vh, 324px);
   position: relative;
   background: #c4cfc3;
 }
@@ -84,7 +86,7 @@
   align-items: center;
   flex-wrap: wrap;
   padding: 14px 26px;
-  background: #35483c;
+  background: #1a4540;
   color: #f1eed8;
   font:
     13px 'DM Mono',
@@ -106,7 +108,7 @@
   padding: 27px 26px 32px;
   background:
     repeating-linear-gradient(2deg, #7d60470a 0 2px, transparent 2px 14px),
-    linear-gradient(120deg, #c8a66b, #a08054);
+    linear-gradient(120deg, #c38959, #995f39);
 }
 .hiring-papers {
   display: grid;
@@ -332,7 +334,7 @@
   z-index: 2;
   padding: 13px;
   border-radius: 8px;
-  background: #bd9c67f5;
+  background: #e0bc85;
   box-shadow: 0 -5px 20px #66503915;
   display: flex;
   align-items: center;

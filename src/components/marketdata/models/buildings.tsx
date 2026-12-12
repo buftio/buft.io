@@ -29,14 +29,6 @@ export function Mill(props: GroupProps) {
       })),
     [],
   )
-  const puffs = useMemo<Item[]>(
-    () => [
-      { position: [1.45, 2.5, -0.6], scale: 0.2 },
-      { position: [1.52, 2.68, -0.62], scale: 0.28 },
-      { position: [1.62, 2.9, -0.58], scale: 0.36 },
-    ],
-    [],
-  )
   const posts = useMemo<Item[]>(
     () => [
       { position: [-1.05, 0.7, 0.2], scale: [0.12, 1.3, 0.12] },
@@ -113,9 +105,6 @@ export function Mill(props: GroupProps) {
         size={[0.3, 0.9, 0.3]}
         position={[1.45, 2.05, -0.6]}
       />
-      <group name="chimney-puffs">
-        <Instanced shape="sphere" color={palette.cream} items={puffs} />
-      </group>
 
       <group name="loom" position={[0, 0, 0]}>
         <Instanced color={palette.darkWood} items={posts} />

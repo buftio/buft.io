@@ -1,9 +1,15 @@
 'use client'
 
 import { useFrame } from '@react-three/fiber'
-import { useLayoutEffect, useRef, type ReactNode } from 'react'
+import { useMemo, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { Group, type MeshStandardMaterial } from 'three'
-import { Clay, clay, geo } from '../marketdata/models/clay'
+import {
+  Clay,
+  clay,
+  geo,
+  Instanced,
+  type Item,
+} from '../marketdata/models/clay'
 import type { Element } from './molecule'
 import { tones, glowMaterial } from './palette'
 import {
@@ -234,7 +240,23 @@ export function Laptop({ view, glow }: { view: View; glow: boolean }) {
   const { screen, base, keys } = layout
   const foot = panelFoot(screen)
   const frontSpace = base.d - keys[0].d - 0.3
-  const smallKeyWidth = (base.w - 0.44) / 10
+  const keycaps = useMemo(
+    () =>
+      Array.from({ length: 30 }, (_, i): Item => {
+        const w = (base.w - 0.44) / 10
+        const row = Math.floor(i / 10)
+        return {
+          scale: [w - 0.045, 0.055, frontSpace * 0.15],
+          position: [
+            base.x + ((i % 10) - 4.5) * w,
+            BASE_HEIGHT + 0.045,
+            keys[0].z + keys[0].d / 2 + frontSpace * (0.15 + row * 0.21),
+          ],
+          color: row === 0 ? '#d6cedd' : '#c3bdcd',
+        }
+      }),
+    [base, keys, frontSpace],
+  )
   return (
     <Turned pose={pose}>
       <Clay
@@ -265,23 +287,7 @@ export function Laptop({ view, glow }: { view: View; glow: boolean }) {
           />
         </group>
       ))}
-      {Array.from({ length: 30 }, (_, index) => {
-        const row = Math.floor(index / 10)
-        const column = index % 10
-        return (
-          <Clay
-            key={index}
-            shape="slab"
-            color={row === 0 ? '#d6cedd' : '#c3bdcd'}
-            size={[smallKeyWidth - 0.045, 0.055, frontSpace * 0.15]}
-            position={[
-              base.x + (column - 4.5) * smallKeyWidth,
-              BASE_HEIGHT + 0.045,
-              keys[0].z + keys[0].d / 2 + frontSpace * (0.15 + row * 0.21),
-            ]}
-          />
-        )
-      })}
+      <Instanced shape="slab" items={keycaps} />
       <Clay
         shape="slab"
         color="#787482"

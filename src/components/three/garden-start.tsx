@@ -10,35 +10,30 @@ const Scene = dynamic(() => import('../scene').then((module) => module.Scene), {
   ssr: false,
 })
 
-const whenIdle = (run: () => void) => {
-  if (!('requestIdleCallback' in window)) {
-    const timer = setTimeout(run, 1000)
-    return () => clearTimeout(timer)
-  }
-  const id = requestIdleCallback(run, { timeout: 3000 })
-  return () => cancelIdleCallback(id)
-}
-
 export function GardenStart({
   landing,
-  storyReady,
   ...scene
-}: SceneProps & { landing: boolean; storyReady: boolean }) {
-  if (landing)
+}: SceneProps & { landing: boolean }) {
+  if (landing) {
+    preload('/fonts/cormorant.woff2', {
+      as: 'font',
+      type: 'font/woff2',
+      crossOrigin: 'anonymous',
+    })
+    preload('/valley.webp', {
+      as: 'image',
+      crossOrigin: 'anonymous',
+      fetchPriority: 'high',
+    })
     preload('/sitting.glb', {
       as: 'fetch',
       crossOrigin: 'anonymous',
       fetchPriority: 'high',
     })
+  }
 
   const [showScene, setShowScene] = useState(false)
-  const [idle, setIdle] = useState(false)
-  const startScene = landing || scene.selected === null || idle
-
-  useEffect(() => {
-    if (!storyReady || startScene) return
-    return whenIdle(() => setIdle(true))
-  }, [storyReady, startScene])
+  const startScene = landing || scene.selected === null
 
   useEffect(() => {
     if (!startScene || showScene) return
@@ -51,8 +46,15 @@ export function GardenStart({
   return (
     <>
       <picture className="garden-poster">
-        <source media="(width < 700px)" srcSet="/garden-phone.webp" />
-        <img src="/garden-desktop.webp" alt="" fetchPriority="high" />
+        <source
+          media="(min-height:501px) and ((max-width:699px) or (max-aspect-ratio:94/100))"
+          srcSet="/garden-phone.webp"
+        />
+        <img
+          src="/garden-desktop.webp"
+          alt=""
+          fetchPriority={landing ? 'high' : 'low'}
+        />
       </picture>
       {showScene && (
         <SceneBoundary>

@@ -1,6 +1,6 @@
 .market-dialog {
   --focus-ring: #7a404a;
-  background: #e9eadc;
+  background: #f5e7cb;
   border-color: #78877b;
 }
 .market-dialog :is(.project-window-bar, .story-end) {
@@ -13,13 +13,13 @@
   --market-ink: #293e38;
   position: relative;
   color: var(--market-ink);
-  padding: 35px 42px 36px;
+  padding: 26px 42px 36px;
   overflow: clip;
   font-family: Manrope, sans-serif;
   background:
-    radial-gradient(ellipse at 35% 14%, #fbf8e9aa, transparent 36%),
-    linear-gradient(90deg, #52695308 1px, transparent 1px),
-    linear-gradient(#52695308 1px, transparent 1px), #e9eadc;
+    radial-gradient(ellipse at 35% 14%, #fffbecdd, transparent 36%),
+    linear-gradient(90deg, #9853240b 1px, transparent 1px),
+    linear-gradient(#9853240b 1px, transparent 1px), #f5e7cb;
   background-size:
     auto,
     24px 24px,
@@ -27,26 +27,41 @@
     auto;
 }
 .market-intro {
-  max-width: 720px;
-  margin-bottom: 26px;
+  display: flex;
+  align-items: center;
+  gap: 42px;
+  max-width: 830px;
+  margin-bottom: 14px;
+}
+.market-intro span {
+  font:
+    11px 'DM Mono',
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: #824339;
+  white-space: nowrap;
 }
 .market-intro h2 {
-  font-size: 34px;
-  font-weight: 800;
+  font:
+    500 56px/1.05 Cormorant,
+    Georgia,
+    serif;
+  color: #632b3b;
   letter-spacing: -0.05em;
-  margin: 0 0 14px;
+  margin: 2px 0 0;
 }
 .market-intro p,
 .market-copy p {
   font-size: 16px;
-  line-height: 1.8;
+  line-height: 1.55;
   margin: 0;
 }
 .workshop-status {
   position: sticky;
   top: 49px;
   z-index: 3;
-  background: #e9eadc;
+  background: #f5e7cb;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -146,7 +161,12 @@
 }
 .market-stop {
   position: absolute;
-  color: #687661;
+  color: #643338;
+  background: #fff4d9ed;
+  padding: 5px 10px;
+  border: 1px solid #cbab77;
+  border-radius: 5px;
+  box-shadow: 0 2px 0 #945b4138;
   font-size: 12px;
   display: flex;
   gap: 8px;
@@ -238,13 +258,18 @@
   .market-story {
     padding: 25px 20px;
   }
+  .market-intro {
+    display: block;
+    margin-bottom: 18px;
+  }
   .market-intro h2 {
-    font-size: 30px;
+    font-size: 40px;
+    margin-bottom: 8px;
   }
   .market-intro p,
   .market-copy p {
     font-size: 15px;
-    line-height: 1.75;
+    line-height: 1.55;
   }
   .workshop-status {
     gap: 9px;
@@ -272,7 +297,7 @@
   }
   .market-copy {
     width: 90%;
-    background: #e9eadcdb;
+    background: #f5e7cbdb;
     padding: 9px 0;
   }
   .market-copy-invoices {

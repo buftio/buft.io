@@ -1,7 +1,7 @@
 'use client'
 
 import { useFrame, useThree } from '@react-three/fiber'
-import { useEffect, useRef } from 'react'
+import { useEffect, useImperativeHandle, useRef, type RefObject } from 'react'
 import type * as THREE from 'three'
 import {
   EYE,
@@ -22,14 +22,20 @@ const TAP_PX = 6
 const TAP_MS = 350
 const HOLD_MS = 500
 
+export type ZoomCommand = (action: 'in' | 'out' | 'fit') => void
+
 export function Controls({
+  zoom,
+  reduced,
   meta,
   onView,
   onTap,
   onHold,
 }: {
   meta: SlideMeta
-  onView: (view: View) => void
+  zoom: RefObject<ZoomCommand | null>
+  reduced: boolean
+  onView: (view: View, width: number, height: number) => void
   onTap?: (x: number, y: number, scale: number) => void
   onHold?: (x: number, y: number) => void
 }) {
@@ -38,6 +44,24 @@ export function Controls({
   const invalidate = useThree((state) => state.invalidate)
   const target = useRef<View | null>(null)
   const current = useRef<View | null>(null)
+  const fitted = useRef<View | null>(null)
+  useImperativeHandle(
+    zoom,
+    () => (action) => {
+      const view = target.current
+      if (!view || !size.width || !size.height) return
+      target.current =
+        action === 'fit'
+          ? fitView(meta, size.width, size.height)
+          : clampView(
+              meta,
+              { ...view, scale: view.scale * (action === 'in' ? 2 : 0.5) },
+              minScale(meta, size.width, size.height),
+            )
+      invalidate()
+    },
+    [meta, size, invalidate],
+  )
   const tapped = useRef(onTap)
   const held = useRef(onHold)
 
@@ -47,6 +71,22 @@ export function Controls({
   }, [onTap, onHold])
 
   useEffect(() => {
+    const previous = fitted.current
+    const next = fitView(meta, size.width, size.height)
+    if (size.width > 0 && size.height > 0) {
+      fitted.current = next
+      const view = target.current
+      if (
+        previous &&
+        view &&
+        view.scale === previous.scale &&
+        view.x === previous.x &&
+        view.y === previous.y
+      ) {
+        target.current = next
+        invalidate()
+      }
+    }
     const pointers = new Map<number, { x: number; y: number }>()
     let pinch = 0
     let press: { x: number; y: number; at: number; far: number } | null = null
@@ -198,7 +238,7 @@ export function Controls({
       camera.position.y === -goal.y
     )
       return
-    const k = 1 - Math.exp(-Math.min(delta, 1 / 30) * 14)
+    const k = reduced ? 1 : 1 - Math.exp(-Math.min(delta, 1 / 30) * 14)
     const logScale = Math.log(view.scale)
     view.scale = Math.exp(logScale + (Math.log(goal.scale) - logScale) * k)
     view.x += (goal.x - view.x) * k
@@ -215,7 +255,7 @@ export function Controls({
     camera.position.set(view.x, -view.y, EYE)
     camera.zoom = view.scale
     camera.updateProjectionMatrix()
-    onView(view)
+    onView(view, width, height)
     if (!settled) state.invalidate()
   }, -1)
 

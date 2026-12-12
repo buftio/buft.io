@@ -1,21 +1,13 @@
 'use client'
 
 import dynamic from 'next/dynamic'
-import { ArrowUpRight, X } from 'lucide-react'
-import type { CSSProperties, Ref } from 'react'
+import { X } from 'lucide-react'
+import { useState, useCallback, type Ref } from 'react'
 import { projects } from '@/lib/projects'
 import { ProjectMark } from './project-mark'
-import { SceneBoundary } from './scene-boundary'
 import { BarSteps, StoryEnd } from './story-end'
 
-const ProjectVignette = dynamic(() => import('./three/project-vignette'), {
-  ssr: false,
-  loading: () => (
-    <figure className="project-vignette">
-      <div className="mini-world" />
-    </figure>
-  ),
-})
+const HarborStory = dynamic(() => import('./harbor/story'))
 const GliteStory = dynamic(() => import('./glite/story'))
 const CarpetFactoryStory = dynamic(() => import('./marketdata/story'))
 const YandexStory = dynamic(() => import('./yandex/story'))
@@ -25,6 +17,7 @@ const QuantoriStory = dynamic(() => import('./quantori/story'))
 const KonturStory = dynamic(() => import('./kontur/story'))
 const EpamStory = dynamic(() => import('./epam/story'))
 const stories: Record<string, typeof GliteStory> = {
+  marketdata: HarborStory,
   glite: GliteStory,
   akts: CarpetFactoryStory,
   yandex: YandexStory,
@@ -35,6 +28,7 @@ const stories: Record<string, typeof GliteStory> = {
   epam: EpamStory,
 }
 const dialogSkin: Record<string, string> = {
+  marketdata: 'harbor-dialog',
   glite: 'glite-dialog',
   quantori: 'quantori-dialog',
   yandex: 'yandex-dialog',
@@ -44,7 +38,6 @@ const dialogSkin: Record<string, string> = {
   kontur: 'kontur-dialog',
   lumiprobe: 'lumiprobe-dialog',
 }
-const readingWidth = new Set(['sperasoft', 'marketdata'])
 
 export function ProjectDialog({
   ref,
@@ -53,7 +46,6 @@ export function ProjectDialog({
   reduced,
   onClose,
   onSwitch,
-  onReady,
 }: {
   ref: Ref<HTMLDialogElement>
   index: number
@@ -61,19 +53,23 @@ export function ProjectDialog({
   reduced: boolean
   onClose: () => void
   onSwitch: (index: number) => void
-  onReady: () => void
 }) {
   const opened = projects[index]
   const Story = stories[opened.id]
+  const [loaded, markLoaded] = useState<number | null>(null)
+  const onReady = useCallback(() => markLoaded(index), [index])
   return (
     <dialog
       open
-      className={`project-dialog ${dialogSkin[opened.id] ?? ''} ${readingWidth.has(opened.id) ? '' : 'is-wide'} ${quick ? 'is-quick' : ''}`}
+      className={`project-dialog ${dialogSkin[opened.id] ?? ''} ${opened.id === 'sperasoft' ? '' : 'is-wide'} ${quick ? 'is-quick' : ''}`}
       ref={ref}
       onCancel={onClose}
       aria-labelledby="project-heading"
     >
-      <div className="project-window-bar">
+      <div
+        className="project-window-bar"
+        data-loading={loaded !== index || undefined}
+      >
         <span>
           {opened.name} · {opened.period}
         </span>
@@ -82,47 +78,7 @@ export function ProjectDialog({
           <X size={19} />
         </button>
       </div>
-      {Story ? (
-        <Story reduced={reduced} onReady={onReady} />
-      ) : (
-        <article
-          className="project-article"
-          style={{ '--project-color': opened.color } as CSSProperties}
-        >
-          <div className="article-meta">
-            <span>{opened.name}</span>
-            <span>{opened.field}</span>
-          </div>
-          <h2 id="project-heading">{opened.title}</h2>
-          <p className="article-intro">{opened.story}</p>
-          <SceneBoundary compact key={opened.id}>
-            <ProjectVignette
-              project={opened}
-              reduced={reduced}
-              onReady={onReady}
-            />
-          </SceneBoundary>
-          <div className="article-bottom">
-            <div>
-              <span className="eyebrow">MY PART</span>
-              <h3>{opened.role}</h3>
-              {opened.details.map((detail) => (
-                <p key={detail}>{detail}</p>
-              ))}
-            </div>
-            {opened.url && (
-              <a
-                className="visit-link"
-                href={opened.url}
-                target="_blank"
-                rel="noreferrer"
-              >
-                Visit {opened.name} <ArrowUpRight size={17} />
-              </a>
-            )}
-          </div>
-        </article>
-      )}
+      <Story reduced={reduced} onReady={onReady} />
       <StoryEnd index={index} onSwitch={onSwitch} />
       <nav className="dialog-nav" aria-label="Projects">
         {projects.map((item, at) => (

@@ -2,7 +2,13 @@
 
 import dynamic from 'next/dynamic'
 import { useReducer, useRef, useEffect, useState } from 'react'
-import { Users, Coins, ClipboardCheck, FastForward } from 'lucide-react'
+import {
+  Users,
+  Coins,
+  ClipboardCheck,
+  FastForward,
+  LampDesk,
+} from 'lucide-react'
 import { SceneBoundary } from '../scene-boundary'
 import { candidates, evidenceNames, vacancy, type Evidence } from './candidates'
 import {
@@ -31,6 +37,7 @@ export default function YandexStory({
   reduced: boolean
   onReady: () => void
 }) {
+  const [lit, setLit] = useState(true)
   const [game, dispatch] = useReducer(gameReducer, undefined, () =>
     initialGame(),
   )
@@ -39,6 +46,7 @@ export default function YandexStory({
   const [said, setSaid] = useState<Evidence | null>(null)
   const [sceneFailed, setSceneFailed] = useState(false)
   const finished = game.finished
+  const hour = finished ? 6 : game.order.indexOf(game.current)
   const paper = useRef<HTMLDivElement>(null)
   const desk = useRef<HTMLDivElement>(null)
   const feedback = useRef<HTMLDivElement>(null)
@@ -107,9 +115,8 @@ export default function YandexStory({
       <header className="hiring-intro">
         <h2 id="project-heading">Yandex</h2>
         <p>
-          Senior full-stack engineer. I worked on the system recruiters used to
-          manage candidates from application to offer, including vacancy
-          publishing, search filters, and the candidate workflow.
+          As a senior full-stack engineer, I worked on vacancy publishing,
+          search filters and applicant tracking for recruiters.
         </p>
       </header>
       <div ref={office} className="hiring-office">
@@ -123,6 +130,9 @@ export default function YandexStory({
             }}
           >
             <HiringOffice
+              hour={hour}
+              lit={lit}
+              toggle={() => setLit((on) => !on)}
               candidate={game.current}
               hired={hired}
               stage={sceneStage}
@@ -133,15 +143,24 @@ export default function YandexStory({
             />
           </SceneBoundary>
         </figure>
+        <button
+          className="hiring-light"
+          onClick={() => setLit((on) => !on)}
+          aria-pressed={lit}
+          aria-label="Desk lamp"
+        >
+          <LampDesk size={18} />
+        </button>
         <div className="hiring-office-note">
           <i />
+          <time>{String(9 + hour * 2).padStart(2, '0')}:00</time>
           {phase === 'brief'
-            ? `OPEN VACANCY / ${vacancy.role}`
+            ? 'VACANCY FS-03'
             : finished
               ? 'OFFICE CLOSED'
               : phase === 'arriving'
                 ? `${first} brings a resume…`
-                : `NOW MEETING / ${candidate.name}`}
+                : candidate.name}
         </div>
         {said &&
           phase === 'file' &&

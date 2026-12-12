@@ -28,6 +28,7 @@ let complete = false
 function updateProgress(value) {
   const percent = complete ? 100 : Math.floor(value * 100)
   if (meter.value === percent) return
+  game.style.setProperty('--shadow', String(0.68 - percent * 0.005))
   meter.value = percent
   percentage.textContent = `${percent}%`
 }

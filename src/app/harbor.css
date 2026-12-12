@@ -1,0 +1,143 @@
+.harbor-dialog,
+.harbor-dialog :is(.project-window-bar, .story-end) {
+  background: #0d2130;
+  color: #ecfff9;
+  border-color: #ffffff2b;
+  --focus-ring: #71ffd9;
+}
+.harbor {
+  background: #123448;
+  color: #eefcfc;
+}
+.harbor header {
+  padding: 26px 5% 21px;
+}
+.harbor header span,
+.port-drag {
+  color: #83e4d5;
+  font:
+    12px 'DM Mono',
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.11em;
+}
+.harbor h2 {
+  font:
+    500 clamp(44px, 5vw, 77px)/1 Cormorant,
+    Georgia,
+    serif;
+  letter-spacing: -0.04em;
+  margin: 6px 0 0;
+}
+.harbor-stage {
+  position: relative;
+  display: block;
+  isolation: isolate;
+  background: #0b425d;
+  height: clamp(335px, 46dvh, 590px);
+  overflow: hidden;
+  cursor: grab;
+}
+.harbor-stage:active {
+  cursor: grabbing;
+}
+.harbor-stage figure,
+.harbor-stage:after {
+  position: absolute;
+  inset: 0;
+}
+.harbor-stage:after {
+  content: '';
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at 50% 50%,
+    transparent 43%,
+    #060e2d87 98%
+  );
+}
+.port-drag {
+  position: absolute;
+  bottom: 18px;
+  left: 5%;
+  z-index: 1;
+  pointer-events: none;
+  font-size: 10px;
+  color: #d5fff8;
+}
+.port-controls {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: flex;
+  gap: 8px;
+  z-index: 2;
+}
+.port-controls button {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #122639cc;
+  border: 1px solid #ffffff55;
+  color: white;
+}
+.port-controls .is-done {
+  display: flex;
+  width: auto;
+  border-radius: 22px;
+}
+.harbor-stage[data-full] {
+  height: 100dvh;
+  width: 100vw;
+}
+.harbor-notes {
+  padding: 25px 5% 30px;
+  display: flex;
+  align-items: center;
+  gap: 6%;
+}
+.harbor-notes fieldset {
+  display: flex;
+  gap: 6px;
+}
+.harbor-notes button {
+  border-radius: 99px;
+  min-height: 44px;
+  padding: 0 16px;
+  font-size: 14px;
+  background: #ffffff12;
+}
+.harbor-notes button[aria-pressed='true'] {
+  background: #91efd9;
+  color: #0c2d3e;
+  font-weight: 800;
+}
+.harbor-notes p {
+  max-width: 480px;
+  font-size: 15px;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+@media (max-width: 950px) {
+  .harbor-notes {
+    display: block;
+  }
+  .harbor-notes p {
+    margin-top: 16px;
+  }
+  .harbor-notes button {
+    font-size: 13px;
+    padding: 0 12px;
+  }
+}
+@media (max-width: 500px) {
+  .harbor-notes button {
+    font-size: 12px;
+    flex: 1;
+    padding: 0 6px;
+  }
+  .harbor-stage {
+    height: clamp(270px, 42dvh, 400px);
+  }
+}

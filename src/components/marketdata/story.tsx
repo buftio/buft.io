@@ -39,11 +39,13 @@ export default function CarpetFactoryStory({
   return (
     <article className="market-story">
       <header className="market-intro">
-        <h2 id="project-heading">AKTS</h2>
+        <div>
+          <span>Staff software engineer</span>
+          <h2 id="project-heading">AKTS</h2>
+        </div>
         <p>
-          Staff software engineer. I built the backend and frontend from scratch
-          for AKTS, a carpet factory—shipping the first app in one month to
-          automate manual invoice checks and replace Excel cost sheets.
+          I built a carpet factory’s first app from scratch in a month. It
+          checked delivery invoices and calculated the cost of each carpet.
         </p>
       </header>
       {workshop.active && (
@@ -129,9 +131,8 @@ export default function CarpetFactoryStory({
             </div>
             <div className="market-copy market-copy-invoices">
               <p>
-                Factory invoices used to be checked by hand. I automated those
-                checks so each delivery no longer needed someone to go through
-                the paperwork.
+                Each truck brought a stack of invoices. I automated the checks
+                people used to do by hand.
               </p>
             </div>
             <div
@@ -145,9 +146,8 @@ export default function CarpetFactoryStory({
             </div>
             <div className="market-copy market-copy-costs">
               <p>
-                Cost planning lived in Excel. I built tools that did the same
-                calculations automatically, without the repeated copying,
-                checking, and recalculating.
+                I moved the factory’s cost calculations out of Excel so the team
+                could price a carpet without copying figures between sheets.
               </p>
             </div>
             <div id="market-shop" className="market-stop market-stop-shop">
@@ -155,9 +155,8 @@ export default function CarpetFactoryStory({
             </div>
             <div className="market-copy market-copy-owner">
               <p>
-                I led backend development and launched the first application in
-                one month, connecting the factory&apos;s daily operations from
-                an invoice arriving to understanding what a carpet cost.
+                I led backend development and built the frontend that brought
+                invoices and costs together.
               </p>
             </div>
           </div>

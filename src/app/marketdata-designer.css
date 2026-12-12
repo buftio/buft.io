@@ -1,9 +1,11 @@
 .carpet-designer {
   padding: 20px;
-  background: #f8f4e5;
-  border: 1px solid #b8b79a;
+  background: #fff9e9;
+  border: 1px solid #c3a879;
   border-radius: 15px;
-  box-shadow: 3px 5px 0 #bcc5ac55;
+  box-shadow:
+    0 4px 0 #d6b687,
+    0 14px 42px #7748261c;
 }
 .designer-heading {
   display: flex;
@@ -13,6 +15,7 @@
 }
 .designer-heading h3 {
   margin: 0;
+  color: #672838;
   font-size: 21px;
   font-weight: 800;
   letter-spacing: -0.04em;
@@ -30,7 +33,7 @@
 .design-swatch {
   position: relative;
   padding: 0;
-  box-shadow: 3px 5px 6px #34262a26;
+  box-shadow: 0 6px 12px #5d392d45;
 }
 .rug-preview {
   display: block;
@@ -96,6 +99,13 @@
   padding: 4px 7px;
   text-align: left;
   border: 1px solid transparent;
+}
+.rug-patterns button:hover,
+.rug-surprise:hover {
+  background: #f5eace;
+}
+.rug-palettes button:hover {
+  transform: translateY(-2px);
 }
 .rug-patterns button[aria-pressed='true'] {
   border-color: #a7b296;

@@ -79,7 +79,7 @@ function stepOf(s: Snapshot, touch: boolean): [string, string] {
   if (!s.registered)
     return [
       '01 · Start a business',
-      'Opening a small business in Russia used to mean queues and paper. I built the country’s first online registration service. One click.',
+      'This empty lot is yours. Register a business to open the factory.',
     ]
   if (!s.sold)
     return [
@@ -177,13 +177,14 @@ export default function KonturStory({
       data-playing={state.registered ? '' : undefined}
     >
       <header className="k-intro">
-        <h2 id="project-heading">Kontur</h2>
+        <div>
+          <span>Software engineer</span>
+          <h2 id="project-heading">Kontur</h2>
+        </div>
         <p>
-          Start a business. Pay a tax. Get on with your day. Software engineer
-          at Kontur—Russia’s largest B2B reporting platform—where I built the
-          country’s first online business registration service, one tax-payment
-          API and SDKs for three major banks, and customs logging that cut
-          bug-finding time in half.
+          I built Russia’s first online business registration service, a tax
+          payment API and SDKs for three banks, and customs logging that halved
+          the time to find bugs.
         </p>
       </header>
       {failed ? (

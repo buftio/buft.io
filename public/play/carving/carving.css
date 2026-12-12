@@ -1,4 +1,17 @@
 @font-face {
+  font-family: Cormorant;
+  src: url('/fonts/cormorant.woff2') format('woff2');
+  font-weight: 500;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Manrope;
+  src: url('/fonts/manrope-regular.woff2') format('woff2');
+  font-display: swap;
+}
+
+@font-face {
   font-family: 'DM Mono';
   src: url('/fonts/dm-mono.woff2') format('woff2');
   font-display: swap;
@@ -7,10 +20,10 @@
 :root {
   color-scheme: dark;
   color: #f0eadd;
-  background: #1b211e;
-  font-family: system-ui, sans-serif;
-  --muted: #bfbfb2;
-  --brass: #e1c38f;
+  background: #170f1d;
+  font-family: Manrope, system-ui, sans-serif;
+  --muted: #ffe5d1;
+  --brass: #ffc17f;
 }
 
 * {
@@ -27,11 +40,47 @@ body {
   height: 100vh;
   height: 100dvh;
   min-height: 260px;
-  padding: max(12px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(17px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
-  background: radial-gradient(ellipse at 48% 40%, #333b32 0%, #252d26 47%, #191e1b 100%);
+  padding: max(12px, env(safe-area-inset-top))
+    max(20px, env(safe-area-inset-right)) max(17px, env(safe-area-inset-bottom))
+    max(20px, env(safe-area-inset-left));
+  isolation: isolate;
+  position: relative;
+  background:
+    linear-gradient(#160e1bcd, transparent 35%, #180e1a38 65%, #140e1bf2),
+    url('/valley.webp') 66% center / cover;
+}
+.game::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: #17122a;
+  opacity: var(--shadow, 0.68);
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .game::before {
+    transition: opacity 0.5s;
+  }
+}
+.toolbar a {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--brass);
+  border-radius: 50%;
+  border: 1px solid #ffeed658;
+}
+.toolbar a:hover {
+  background: #fff2;
+}
+.toolbar h1 {
+  margin-right: auto;
 }
 
-.toolbar, .readout {
+.toolbar,
+.readout {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -42,7 +91,10 @@ body {
 
 h1 {
   margin: 0;
-  font: 400 clamp(27px, 5vw, 42px) / 1 Georgia, serif;
+  font:
+    500 clamp(27px, 5vw, 46px) / 1 Cormorant,
+    Georgia,
+    serif;
   letter-spacing: -0.045em;
 }
 
@@ -50,8 +102,8 @@ button {
   min-height: 44px;
   padding: 0 12px;
   border: 1px solid #76776a;
-  border-radius: 4px;
-  background: #202620;
+  border-radius: 24px;
+  background: #271826aa;
   color: inherit;
   font: inherit;
   font-size: 14px;
@@ -60,9 +112,10 @@ button {
 }
 
 button:hover {
-  background: #3b4036;
+  background: #513442;
 }
 
+a:focus-visible,
 button:focus-visible {
   outline: 2px solid var(--brass);
   outline-offset: 3px;
@@ -88,7 +141,7 @@ button:focus-visible {
   z-index: -1;
   inset: 15% 0 0;
   border-radius: 34%;
-  background: #10140f;
+  background: #160d1c;
   filter: blur(22px);
   opacity: 0.86;
   transform: translate(2.5%, 4%);
@@ -109,7 +162,8 @@ canvas {
   cursor: crosshair;
 }
 
-#chips, #chisel {
+#chips,
+#chisel {
   pointer-events: none;
 }
 
@@ -119,7 +173,9 @@ canvas {
   left: 0;
   border: 1px solid #fff2cf;
   border-radius: 50%;
-  box-shadow: 0 0 0 1px #27271d80, inset 0 0 0 1px #27271d80;
+  box-shadow:
+    0 0 0 1px #27271d80,
+    inset 0 0 0 1px #27271d80;
   opacity: 0.77;
 }
 
@@ -142,7 +198,9 @@ canvas {
   align-items: center;
   gap: 10px;
   color: var(--brass);
-  font: 14px 'DM Mono', monospace;
+  font:
+    14px 'DM Mono',
+    monospace;
 }
 
 progress {
@@ -170,4 +228,20 @@ progress::-moz-progress-bar {
 
 .game[data-complete] .readout p {
   color: var(--brass);
+}
+
+@media (max-width: 460px) {
+  .toolbar,
+  .readout {
+    gap: 7px;
+  }
+  .readout p {
+    font-size: 14px;
+  }
+  .toolbar button {
+    font-size: 12px;
+  }
+  .toolbar h1 {
+    font-size: 25px;
+  }
 }

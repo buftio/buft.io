@@ -161,9 +161,15 @@ function Cactus({
   )
 }
 
-function Sun() {
+function Sun({ onSun }: { onSun: () => void }) {
   return (
-    <Billboard position={[-0.7, 2.02, -1.25]}>
+    <Billboard
+      position={[-0.7, 2.02, -1.25]}
+      onClick={(e) => {
+        e.stopPropagation()
+        onSun()
+      }}
+    >
       <Clay scale={[0.4, 0.4, 0.15]} color="#f3a02b" />
       {Array.from({ length: 10 }, (_, i) => {
         const angle = (i / 10) * Math.PI * 2
@@ -225,7 +231,9 @@ function Tumbleweed({ paused }: { paused: boolean }) {
 export function DesertEnvironment({
   show,
   paused,
+  onSun,
 }: {
+  onSun: () => void
   show: boolean
   paused: boolean
 }) {
@@ -255,7 +263,7 @@ export function DesertEnvironment({
       <Cactus position={[-1.65, 0.22, -0.75]} rotation={0.5} />
       <Cactus position={[1.8, 0.25, -0.4]} scale={0.8} rotation={0.3} />
       <Cactus position={[-1.25, 0.12, 1.15]} scale={0.35} rotation={0.3} />
-      <Sun />
+      {show && <Sun onSun={onSun} />}
       <Tumbleweed paused={paused || !show} />
     </Reveal>
   )

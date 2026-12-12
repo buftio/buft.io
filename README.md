@@ -1,6 +1,6 @@
 # buft.io
 
-Igor Ostanin's portfolio. Scroll around the seated character, open a burning project flower, and explore its story in a smaller window with an interactive 3D illustration.
+Igor Ostanin's portfolio. Scroll, drag or use the arrow keys to move between nine glowing lotuses. Each opens a playable project story. View CV lists the same work with links to each story and to the standalone Stone Shrine toy.
 
 ## Run locally
 
@@ -14,6 +14,7 @@ Use Node 26. The dependency refresh is a separate commit from the portfolio rede
 ```sh
 npm run lint
 npm run typecheck
+node --test tests/*.test.mjs
 npm run build:worker
 npm run dev:worker
 ```
@@ -22,10 +23,10 @@ The last command fills the local page cache and serves the production Worker at 
 
 ## Content and assets
 
-Project stories live in `src/lib/projects.ts`. Their factual basis and brand sources are recorded in [content-sources.md](docs/content-sources.md). The current copy uses the supplied résumé; LinkedIn requires sign-in. The vignettes illustrate the work and are not employer product screenshots. Glite's dialogue is an animated example, not a connected voice agent.
+Project summaries live in `src/lib/projects.ts`. The [content notes](docs/content-sources.md) record the résumé and brand sources. Each project has a custom illustration and controls. Glite uses example dialogue.
 
-`src/components/three` contains the camera scene's objects, flowers, flames, and project illustrations. `scripts/generate-glite-room.mjs` recreates `public/glite-room.glb` with the existing Three.js dependency.
+`src/components/three` contains the [lake scene](docs/valley.md). The sound button starts a local Web Audio soundscape. Use the moon button to switch to moonlight. On direct visits to project pages, the garden waits until the story closes. `src/components/marketdata` contains the AKTS carpet factory. The MarketData port lives in `src/components/harbor`. `scripts/generate-glite-room.mjs` recreates `public/glite-room.glb`.
 
-The original seated character and rock are retained with Meshopt and WebP compression, without mesh simplification. Together they are 1,360,040 bytes, down from 7,910,796 bytes. Their source versions remain in Git history. Original scene implementation was inspired by The Year of Greta.
+The original seated character and rock are retained with Meshopt and WebP compression, without mesh simplification. Together they are 617,256 bytes, down from 7,910,796 bytes. Their source versions remain in Git history. Original scene implementation was inspired by The Year of Greta.
 
-Use the project numbers or previous/next buttons as an alternative to scrolling. The project windows use native dialogs with focus trapping and Escape to close. Motion follows the system's reduced-motion preference. The stories remain usable if WebGL is unavailable.
+Use the project logos or previous/next buttons as an alternative to scrolling. The project windows use native dialogs with focus trapping and Escape to close. Motion follows the system's reduced-motion preference. The stories remain usable if WebGL is unavailable.

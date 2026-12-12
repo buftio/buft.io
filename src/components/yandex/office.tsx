@@ -1,9 +1,11 @@
 'use client'
 
+import { AmbientFrames } from '../three/ambient-frames'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useRef } from 'react'
 import { Group, MathUtils, Mesh, MeshBasicMaterial, Vector3 } from 'three'
 import { Clay } from '../marketdata/models/clay'
+import { City } from './city'
 import { Shopper, shopperParts } from '../marketdata/models/people'
 
 export type OfficeStage =
@@ -17,6 +19,9 @@ export type OfficeStage =
   | 'closed'
 type Props = {
   candidate: number
+  hour: number
+  lit: boolean
+  toggle: () => void
   stage: OfficeStage
   hired: number[]
   paused: boolean
@@ -33,12 +38,16 @@ const hand = new Vector3()
 const ease = (from: number, to: number, t: number) =>
   MathUtils.smootherstep(t, from, to)
 
-function Furniture() {
+function Furniture({
+  hour,
+  lit,
+  toggle,
+}: Pick<Props, 'hour' | 'lit' | 'toggle'>) {
   return (
     <group>
       <Clay color="#9da99f" size={[13, 0.2, 7]} position={[0, -0.18, 0]} />
-      <Clay color="#d6dacd" size={[13, 4.5, 0.2]} position={[0, 2, -2.7]} />
-      <group position={[-3.7, 1.2, -2.4]}>
+      <Clay color="#49817c" size={[13, 4.5, 0.2]} position={[0, 2, -2.7]} />
+      <group position={[-4.85, 1.2, -2.3]}>
         <Clay color="#50675f" size={[2, 2.3, 0.5]} />
         {[0.62, 0, -0.62].map((y) => (
           <group key={y} position={[0, y, 0.29]}>
@@ -56,29 +65,7 @@ function Furniture() {
           </group>
         ))}
       </group>
-      <group position={[0.2, 2.6, -2.47]}>
-        <Clay color="#f1eee0" size={[3.6, 1.7, 0.14]} />
-        <Clay
-          color="#a8c9c8"
-          size={[3.36, 1.49, 0.1]}
-          position={[0, 0, 0.12]}
-        />
-        <Clay
-          color="#f1eee0"
-          size={[0.075, 1.5, 0.13]}
-          position={[0, 0, 0.18]}
-        />
-        <Clay
-          color="#f1eee0"
-          size={[3.4, 0.075, 0.13]}
-          position={[0, 0, 0.18]}
-        />
-        <Clay
-          color="#f1eee0"
-          size={[3.8, 0.12, 0.42]}
-          position={[0, -0.9, 0.1]}
-        />
-      </group>
+      <City hour={hour} />
       <group position={[4.3, 0.4, -1.8]}>
         <Clay shape="cylinder" color="#ad7450" size={[0.6, 0.8, 0.6]} />
         <Clay
@@ -100,12 +87,12 @@ function Furniture() {
       </group>
       <Clay color="#65523b" size={[11, 0.24, 2.4]} position={[0, 0.65, 1.35]} />
       <Clay
-        color="#aa8858"
+        color="#b77449"
         size={[11, 0.09, 2.45]}
         position={[0, 0.81, 1.35]}
       />
       <Clay
-        color="#5d6151"
+        color="#30635e"
         size={[9.2, 0.03, 1.6]}
         position={[0, 0.875, 1.7]}
       />
@@ -145,7 +132,13 @@ function Furniture() {
           />
         ))}
       </group>
-      <group position={[3.5, 0.9, 1]}>
+      <group
+        position={[3.3, 0.9, 1]}
+        onClick={(event) => {
+          event.stopPropagation()
+          toggle()
+        }}
+      >
         <Clay
           shape="cylinder"
           color="#bd8c26"
@@ -168,7 +161,7 @@ function Furniture() {
         />
         <pointLight
           position={[0.35, 1, 0.2]}
-          intensity={3}
+          intensity={lit ? 6 : 0}
           color="#ffd58c"
           distance={4}
         />
@@ -187,6 +180,9 @@ function Furniture() {
 
 function Office({
   candidate,
+  hour,
+  lit,
+  toggle,
   stage,
   hired,
   paused,
@@ -209,8 +205,8 @@ function Office({
   }, [arrived, candidate])
   useEffect(() => {
     camera.position.set(0, 3.5, 9)
-    camera.lookAt(0, 1.3, 0)
-    camera.zoom = size.width / (size.width < 550 ? 8 : 12)
+    camera.lookAt(0, 1.54, 0)
+    camera.zoom = size.width / (size.width < 550 ? 8.6 : 12)
     camera.updateProjectionMatrix()
   }, [camera, size.width])
   useEffect(onReady, [onReady])
@@ -288,11 +284,12 @@ function Office({
   })
   return (
     <>
-      <ambientLight intensity={0.65} />
-      <hemisphereLight args={['#fff2d5', '#567463', 1.4]} />
+      <ambientLight intensity={0.55 - hour * 0.055} />
+      <hemisphereLight args={['#ffe5bd', '#695456', 1.2]} />
       <directionalLight
         position={[-6, 10, 8]}
-        intensity={2.4}
+        color={hour < 4 ? '#ffe4ba' : '#ffbd8c'}
+        intensity={2.6 - hour * 0.22}
         castShadow
         shadow-mapSize={[1024, 1024]}
         shadow-camera-left={-8}
@@ -302,7 +299,12 @@ function Office({
         shadow-normalBias={0.035}
         shadow-bias={-0.0002}
       />
-      <Furniture />
+      <directionalLight
+        position={[-5, 5, -7]}
+        color="#ffbc71"
+        intensity={2.3}
+      />
+      <Furniture hour={hour} lit={lit} toggle={toggle} />
       <group key={candidate} ref={person} position={[0, 0, -0.1]} scale={1.7}>
         <Shopper
           variant={candidate + 1}
@@ -358,12 +360,19 @@ export default function HiringOffice(props: Props) {
   return (
     <Canvas
       orthographic
+      frameloop="demand"
       shadows="percentage"
       resize={{ offsetSize: true, debounce: 0 }}
       camera={{ position: [0, 3.5, 9], zoom: 70, near: 0.1, far: 60 }}
       dpr={[1, 1.5]}
       gl={{ alpha: true, antialias: true }}
     >
+      <AmbientFrames
+        paused={
+          props.paused || props.stage === 'brief' || props.stage === 'closed'
+        }
+        keepOffscreen={!props.arrived}
+      />
       <Office {...props} />
     </Canvas>
   )

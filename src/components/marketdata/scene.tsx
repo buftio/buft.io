@@ -1,7 +1,13 @@
 'use client'
 
 import { Canvas, useThree } from '@react-three/fiber'
-import { useLayoutEffect, useMemo, useState, type RefObject } from 'react'
+import {
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useState,
+  type RefObject,
+} from 'react'
 import { Vector3 } from 'three'
 import { type Carpet, type RugDesign } from './design'
 import { type Run, type WorkshopClock } from './workshop-state'
@@ -31,6 +37,16 @@ const tilt = Math.atan2(30, 38) - Math.atan2(30, 44)
 
 function Environment(props: Props) {
   const { camera, size, gl, setDpr } = useThree()
+  const invalidate = useThree((store) => store.invalidate)
+  const busy = props.queue.length > 0
+  useLayoutEffect(() => {
+    invalidate()
+  }, [props.design, props.queue, props.guests, props.reduced, invalidate])
+  useEffect(() => {
+    if (props.reduced || busy) return
+    const id = window.setInterval(() => invalidate(), 1000 / 24)
+    return () => clearInterval(id)
+  }, [busy, props.reduced, invalidate])
   const [regions, setRegions] = useState({ route: 0, party: 0 })
   const narrow = window.matchMedia('(max-width: 650px)').matches
   const width = narrow ? 6.7 : 11
@@ -86,11 +102,11 @@ function Environment(props: Props) {
   if (!regions.route) return null
   return (
     <>
-      <ambientLight intensity={0.65} />
-      <hemisphereLight args={['#fff4dc', '#7b9288', 1.2]} />
+      <ambientLight intensity={0.34} />
+      <hemisphereLight args={['#edf2ff', '#ffa895', 1.3]} />
       <directionalLight
-        position={[-10, 50 + height, 40 + height]}
-        intensity={2.5}
+        position={[-42, 50 + height, 18 + height]}
+        intensity={3.1}
         color="#fff1d7"
         castShadow
         shadow-mapSize={[2048, 2048]}
@@ -152,6 +168,7 @@ function Environment(props: Props) {
 export default function WorkshopScene(props: Props) {
   return (
     <Canvas
+      frameloop={props.queue.length && !props.reduced ? 'always' : 'demand'}
       shadows="percentage"
       resize={{ offsetSize: true, debounce: 0 }}
       orthographic

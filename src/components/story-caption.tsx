@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUpRight } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, List } from 'lucide-react'
 import { projects } from '@/lib/projects'
 import { role } from '@/lib/site'
 import { enhance, projectPath } from './project-link'
@@ -8,10 +8,12 @@ export function StoryCaption({
   leaving = false,
   onEnter,
   onLeft,
+  onCV,
 }: {
   index: number
   leaving?: boolean
   onEnter?: () => void
+  onCV?: () => void
   onLeft?: () => void
 }) {
   const project = index >= 0 ? projects[index] : null
@@ -27,15 +29,9 @@ export function StoryCaption({
       {project ? (
         <>
           <div className="eyebrow">
-            <span className="ember-dot" />
-            {project.field}
+            {project.name} &nbsp; / &nbsp; {project.period}
           </div>
-          <span className="project-company">
-            {project.name}{' '}
-            <span>
-              {project.role} · {project.period}
-            </span>
-          </span>
+          <span className="project-company">{project.role}</span>
           <h1>{project.title}</h1>
           <p>{project.summary}</p>
           <a
@@ -43,28 +39,30 @@ export function StoryCaption({
             href={projectPath(index)}
             onClick={enhance(onEnter)}
           >
-            Step inside <ArrowUpRight size={19} />
+            Explore {project.name} <ArrowUpRight size={19} />
           </a>
         </>
       ) : (
         <>
+          <div className="eyebrow hero-role">{role}</div>
           <h1>
-            Igor
-            <br /> Ostanin<span className="hot-dot">.</span>
+            Igor <br />
+            Ostanin<span className="hot-dot">.</span>
           </h1>
-          <p className="hero-role">{role} · AI, science, games</p>
-          <p>
-            I make things people use.
-            <br /> Sometimes to learn. Sometimes to discover.
-            <br /> Sometimes just to play.
-          </p>
-          <a
-            className="enter-button"
-            href={projectPath(0)}
-            onClick={enhance(onEnter)}
-          >
-            Explore my work <ArrowDown size={18} />
-          </a>
+          <p>I build voice AI, tools for scientists, and games.</p>
+          <div className="hero-actions">
+            <a
+              className="enter-button"
+              href={projectPath(0)}
+              onClick={enhance(onEnter)}
+            >
+              Explore work <ArrowRight size={18} />
+            </a>
+            <button className="view-cv" onClick={onCV}>
+              <List size={17} />
+              View CV
+            </button>
+          </div>
         </>
       )}
     </div>

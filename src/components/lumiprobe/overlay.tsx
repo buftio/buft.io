@@ -70,7 +70,7 @@ export function Overlay({
       project(atomWorld(atom, fit), view),
     ]),
   )
-  const labelWidth = shelfSpacing(view) * view.unit - 8
+  const labelWidth = Math.min(120, shelfSpacing(view) * view.unit - 8)
   return (
     <div className="lumi-overlay">
       <nav className="lumi-shelf" aria-label="Challenge bottles">

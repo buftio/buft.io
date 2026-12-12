@@ -10,17 +10,20 @@ import {
   type RefObject,
 } from 'react'
 import * as THREE from 'three'
-import { projects, projectAngle, projectPosition } from '@/lib/projects'
+import { projects, projectAngle } from '@/lib/projects'
 import { Flower } from './three/flower'
-import { FireCircle, FireLights } from './three/fire'
+import { Embers, FireLights } from './three/fire'
 import { Rock, Samurai } from './three/samurai'
-import { GardenBloom } from './three/garden-bloom'
+import { Valley, Reflection, Leaves } from './three/valley'
+import { Reeds } from './three/reeds'
 import { GardenFrames } from './three/garden-frames'
 import { advanceRail } from './three/rail-motion'
 
 export type SceneProps = {
   progress: React.RefObject<number>
   active: number
+  covered: boolean
+  night: boolean
   selected: number | null
   reduced: boolean
   onOpen: (index: number) => void
@@ -76,19 +79,20 @@ function CameraRail({
       current.current.velocity = 0
     } else advanceRail(current.current, target, delta)
     const a = projectAngle(current.current.position)
-    const mobile = size.width < 700
+    const mobile =
+      (size.width < 700 || size.width / size.height < 0.94) && size.height > 500
     const near = (from: number, to: number) =>
       THREE.MathUtils.lerp(from, to, dive)
     const open = selected !== null
-    const distance = open
-      ? near(mobile ? 11 : 9.6, mobile ? 8.8 : 8.8)
-      : mobile
-        ? 14.8
-        : 11.8
-    const shift = mobile ? 0 : open ? near(3.6, 4.6) : -1.8
+    const distance = open ? near(mobile ? 11 : 9.6, 8.8) : mobile ? 14.7 : 12.4
+    const shift = mobile
+      ? 0.14
+      : open
+        ? near(3.6, 4.6)
+        : -Math.min(3.45, (size.width / size.height) * 1.34)
     const forward = open ? near(1.2, 0) : 1.2
-    const height = open ? near(2, 0.3) : 2.5
-    const restY = mobile ? -2 : -0.2
+    const height = open ? near(2, 0.3) : 1.55
+    const restY = mobile ? -1.24 : 0.52
     const lookY = open ? near(restY, -2.1) : restY
     const frame = framing.current
     moving.current =
@@ -106,7 +110,7 @@ function CameraRail({
     frame.lookY = settle(frame.lookY, lookY)
     frame.parallax = settle(
       frame.parallax,
-      !reduced && selected === null ? pointer.x * 0.1 : 0,
+      !reduced && selected === null ? pointer.x * 0.35 : 0,
     )
     camera.position.set(
       Math.sin(a) * frame.distance + frame.parallax,
@@ -120,45 +124,8 @@ function CameraRail({
     )
     camera.lookAt(desired.current)
     first.current = false
-  })
+  }, -1)
   return null
-}
-
-function FlowerLights({ active, reduced }: SceneProps) {
-  const lights = useRef<THREE.PointLight[]>([])
-  useFrame((_, delta) => {
-    const step = Math.min(delta, 0.05)
-    lights.current.forEach((light, i) => {
-      if (!light) return
-      const index = Math.max(0, active) + i - 1
-      const inside = index >= 0 && index < projects.length
-      const [x, y, z] = projectPosition(inside ? index : Math.max(0, active))
-      const target = inside ? (i === 1 && active >= 0 ? 4 : 1.2) : 0
-      if (reduced) {
-        light.position.set(x, y + 0.5, z)
-        light.intensity = target
-        return
-      }
-      light.position.x = THREE.MathUtils.damp(light.position.x, x, 5, step)
-      light.position.z = THREE.MathUtils.damp(light.position.z, z, 5, step)
-      light.position.y = y + 0.5
-      light.intensity = THREE.MathUtils.damp(light.intensity, target, 5, step)
-    })
-  })
-  return (
-    <>
-      {[0, 1, 2].map((i) => (
-        <pointLight
-          key={i}
-          ref={(node) => {
-            if (node) lights.current[i] = node
-          }}
-          color="#ff7b26"
-          distance={3}
-        />
-      ))}
-    </>
-  )
 }
 
 const flowerStages = Math.ceil(projects.length / 3)
@@ -170,10 +137,11 @@ export function Scene(props: SceneProps) {
   const [dprLimit, lowerDpr] = useState(1.5)
   const still = props.reduced || !live
   const moving = useRef(false)
-  const revealed = useRef(false)
-  const characterDrawn = useRef(false)
+  const drawn = useRef(false)
   const markCharacterDraw = useCallback(() => {
-    characterDrawn.current = true
+    if (drawn.current) return
+    drawn.current = true
+    setLive(true)
   }, [])
 
   useEffect(() => {
@@ -183,16 +151,10 @@ export function Scene(props: SceneProps) {
   }, [])
 
   useEffect(() => {
-    if (!visible || stage > flowerStages) return
+    if (!visible || stage >= flowerStages) return
     const frame = requestAnimationFrame(() => setStage(stage + 1))
     return () => cancelAnimationFrame(frame)
   }, [stage, visible])
-
-  const showLive = () => {
-    if (!characterDrawn.current || revealed.current) return
-    revealed.current = true
-    setLive(true)
-  }
 
   return (
     <Canvas
@@ -208,20 +170,29 @@ export function Scene(props: SceneProps) {
       }}
     >
       <color attach="background" args={['#10090b']} />
-      <fog attach="fog" args={['#10090b', 13, 34]} />
       <ambientLight intensity={0.36} color="#e5d2c9" />
       <hemisphereLight args={['#b9d6ff', '#382015', 0.7]} />
-      <directionalLight position={[-3, 6, 5]} intensity={2.2} color="#f3c59b" />
-      <directionalLight position={[4, 4, -5]} intensity={1.2} color="#8b99ba" />
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -2.15, 0]}>
-        <circleGeometry args={[35, 80]} />
-        <meshStandardMaterial
-          color="#10090b"
-          roughness={0.82}
-          metalness={0.2}
-        />
-      </mesh>
+      <directionalLight
+        position={[-3, 6, 5]}
+        intensity={props.night ? 1 : 2.2}
+        color={props.night ? '#86acff' : '#f3c59b'}
+      />
+      <directionalLight
+        position={[4, 4, -5]}
+        intensity={3.5}
+        color={props.night ? '#82c8ff' : '#ffaf78'}
+      />
       <Suspense fallback={null}>
+        <Valley reduced={still} night={props.night} />
+        <Reeds reduced={still} />
+        <mesh rotation-x={-Math.PI / 2} position-y={-1.54} renderOrder={-10}>
+          <planeGeometry args={[32, 32]} />
+          <meshBasicMaterial colorWrite={false} />
+        </mesh>
+        <group position={[-0.11, 0, -0.36]}>
+          <Reflection stone reduced={still} />
+        </group>
+        <Leaves reduced={still} />
         <group
           rotation={[0, -Math.PI / 2, 0]}
           scale={1.22}
@@ -234,7 +205,7 @@ export function Scene(props: SceneProps) {
         </group>
       </Suspense>
       <FireLights />
-      {stage > 0 && <FireCircle reduced={still} />}
+      {stage > 0 && <Embers reduced={still} />}
       {projects.slice(0, stage * 3).map((project, index) => (
         <Flower
           key={project.id}
@@ -247,16 +218,14 @@ export function Scene(props: SceneProps) {
           onOpen={() => props.onOpen(index)}
         />
       ))}
-      <FlowerLights {...props} reduced={still} />
       <CameraRail {...props} moving={moving} />
       <GardenFrames
         visible={visible}
         moving={moving}
         reduced={props.reduced}
-        behind={props.selected !== null}
+        behind={props.covered || props.selected !== null}
         lowerDpr={lowerDpr}
       />
-      <GardenBloom enabled={stage > flowerStages} onDraw={showLive} />
     </Canvas>
   )
 }

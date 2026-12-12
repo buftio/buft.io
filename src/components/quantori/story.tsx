@@ -30,13 +30,10 @@ const World = dynamic(() => import('./world'), { ssr: false })
 const steps: Record<Phase, [string, ReactNode]> = {
   dock: [
     '01 · Docking',
-    'Drag three fragments into the pocket and the docking agent checks each one: green binds here, gold fits another pocket, gray misses.',
+    'Drag a fragment into each ring. Green fits here, gold fits another ring and gray misses.',
   ],
   grail: ['01 · Docking', 'A match.'],
-  papers: [
-    '02 · Research',
-    'Then labs study it from every side. I built the workspace where 70+ researchers put their findings together. Assemble the paper.',
-  ],
+  papers: ['02 · Research', 'Assemble the paper from six pieces.'],
   roll: [
     '03 · Preclinical',
     'Before people, a medicine is tested in preclinical studies. I built software for those too.',
@@ -231,11 +228,9 @@ export default function QuantoriStory({
       <header className="q-intro">
         <h2 id="project-heading">Quantori</h2>
         <p>
-          Staff software engineer. I worked along the path a medicine takes: a
-          Claude Code–style agent (built in 2024, before tools like this were
-          popular) that ran supercomputers for docking, a research workspace
-          taken from prototype to 70+ researchers, preclinical study software,
-          and a data platform for AstraZeneca.
+          As a staff engineer, I built a docking agent for supercomputers, a
+          workspace for 70+ researchers, preclinical study software and a data
+          platform for AstraZeneca.
         </p>
       </header>
       {failed ? (
@@ -407,8 +402,8 @@ export default function QuantoriStory({
       )}
       <footer className="q-outro">
         <p>
-          The molecule, papers, pig, and viruses are made up. The work behind
-          each step was real.
+          The research tools were real. The characters and puzzles are
+          fictional.
         </p>
       </footer>
     </article>

@@ -22,6 +22,7 @@ import {
   type SceneState,
 } from './types'
 import { fans } from './fan-layout'
+import { Valley } from './valley'
 import { LooseBalls } from './loose-balls'
 
 const GameScene = dynamic(() => import('./scene'), { ssr: false })
@@ -126,11 +127,11 @@ export default function SperasoftStory({
       data-fan-pokes={JSON.stringify(game.scene.fanPokes)}
     >
       <header className="spera-intro">
+        <span>Software engineer</span>
         <h2 id="project-heading">Sperasoft</h2>
         <p>
-          Software engineer. I built Halo gameplay features, grenade editor
-          tools, and Maya/Perforce integrations that cut a typical art task from
-          4 hours to 2—plus team management systems for FIFA 2022.
+          I built gameplay and artist tools for Halo and team management systems
+          for FIFA 2022.
         </p>
       </header>
       <aside className="spera-narrative spera-halo">
@@ -152,6 +153,7 @@ export default function SperasoftStory({
             className="spera-canvas"
             aria-label="Grenade playground connected by football chutes to a stadium"
           >
+            <Valley />
             <SceneBoundary compact onFailure={onReady}>
               <GameScene state={game.scene} onReady={onReady} />
             </SceneBoundary>
@@ -159,15 +161,15 @@ export default function SperasoftStory({
           <aside className="spera-narrative spera-artists">
             <h3>For the artists</h3>
             <p>
-              Artists make the game too. My Maya and Perforce integrations cut a
-              typical art task from 4 hours to 2.
+              My Maya and Perforce integrations cut a typical art task from 4
+              hours to 2.
             </p>
           </aside>
           <aside className="spera-narrative spera-fifa">
             <h3>Over to FIFA</h3>
             <p>
-              On FIFA 2022 I worked on team management systems and the menus
-              around them, together with designers and QA.
+              On FIFA 2022 I worked with designers and QA on how players manage
+              their team.
             </p>
           </aside>
           {!released && (

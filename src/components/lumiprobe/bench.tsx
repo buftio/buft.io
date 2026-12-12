@@ -11,7 +11,7 @@ import {
   PITCH,
   TARGET_Z,
   radiusOf,
-  viewFor,
+  type View,
   type Fit,
 } from './projection'
 import { tones } from './palette'
@@ -20,6 +20,7 @@ import type { Celebration } from './use-lab'
 import type { BoardPlacement } from './board-motion'
 
 type Props = {
+  view: View
   molecule: Molecule
   selected: number
   fit: Fit
@@ -37,12 +38,11 @@ type Props = {
 
 const UP = new Vector3(0, 1, 0)
 
-function Camera() {
+function Camera({ view }: { view: View }) {
   const get = useThree((state) => state.get)
   const size = useThree((state) => state.size)
   useLayoutEffect(() => {
     const { camera, setDpr } = get()
-    const view = viewFor(size.width, size.height)
     camera.position.set(
       0,
       Math.sin(PITCH) * CAMERA_DISTANCE,
@@ -52,7 +52,7 @@ function Camera() {
     camera.zoom = view.unit
     camera.updateProjectionMatrix()
     setDpr(Math.min(window.devicePixelRatio, 1.5))
-  }, [get, size.width, size.height])
+  }, [get, size.width, size.height, view.unit])
   return null
 }
 
@@ -188,22 +188,26 @@ function MoleculeView({
 }
 
 function Stage(props: Props) {
-  const size = useThree((state) => state.size)
-  const view = useMemo(
-    () => viewFor(size.width, size.height),
-    [size.width, size.height],
-  )
+  const invalidate = useThree((state) => state.invalidate)
+  useEffect(() => {
+    if (props.reduced) return
+    const timer = window.setInterval(() => {
+      if (!document.hidden) invalidate()
+    }, 1000 / 30)
+    return () => window.clearInterval(timer)
+  }, [invalidate, props.reduced])
+  const { view } = props
   return (
     <>
-      <Camera />
-      <ambientLight intensity={0.75} />
-      <hemisphereLight args={['#fff7ec', '#b6a6cb', 0.9]} />
+      <Camera view={view} />
+      <ambientLight intensity={0.52} />
+      <hemisphereLight args={['#fff0d5', '#b6a6cb', 0.9]} />
       <directionalLight
-        position={[-6, 14, 9]}
-        intensity={2.1}
+        position={[-8, 12, 7]}
+        intensity={2.5}
         color="#fff3e2"
         castShadow
-        shadow-mapSize={[2048, 2048]}
+        shadow-mapSize={view.narrow ? [1024, 1024] : [1536, 1536]}
         shadow-camera-left={-12}
         shadow-camera-right={12}
         shadow-camera-top={12}
@@ -241,7 +245,7 @@ export default function Bench(props: Props) {
     <Canvas
       orthographic
       shadows="percentage"
-      frameloop={props.reduced ? 'demand' : 'always'}
+      frameloop="demand"
       resize={{ offsetSize: true, debounce: 0 }}
       camera={{ position: [0, 40, 40], zoom: 60, near: 0.1, far: 200 }}
       dpr={[1, 1.5]}

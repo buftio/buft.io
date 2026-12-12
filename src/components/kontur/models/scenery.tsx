@@ -9,7 +9,6 @@ const edge = toWorld(BORDER, 0)[0]
 const green = ['#83ac83', '#91b78b', '#a5c596']
 const flowers = ['#efaa9d', '#f3cf77', '#e8d9c4', '#b9a4cc']
 const trees = [
-  [-W / 2 - 2, -2, 1.1],
   [-W / 2 - 3.8, 1, 1.25],
   [-W / 2 - 5.5, -4, 1.4],
   [-W / 2 - 2.4, -H / 2 - 2.1, 1.3],
@@ -236,9 +235,9 @@ function Stall({ x, z }: { x: number; z: number }) {
   )
 }
 
-export function Scenery() {
+export function Scenery({ reduced }: { reduced: boolean }) {
   const sides = [
-    { x: -W / 2 - 3.925, color: '#cbd6ad' },
+    { x: -W / 2 - 3.925, color: '#a8ce8b' },
     { x: W / 2 + 3.925, color: '#e9d5b3' },
   ]
   const back = -H / 2 - 7.5
@@ -265,7 +264,7 @@ export function Scenery() {
         {[-1, 1].map((s) => (
           <group key={s}>
             <Clay
-              color="#cbd6ad"
+              color="#a8ce8b"
               size={[edge + W / 2 + 0.35, 0.1, 7.15]}
               position={[(edge - W / 2 - 0.35) / 2, -0.06, s * (H / 2 + 3.925)]}
             />
@@ -358,6 +357,7 @@ export function Scenery() {
       <Instanced shape="sphere" items={petals} />
       <Instanced items={stones} />
       <SceneryLife
+        reduced={reduced}
         chimneys={[
           [-W / 2 + 2.02, -H / 2 - 5.22],
           [edge - 4.28, -H / 2 - 5.22],
@@ -372,11 +372,11 @@ export function Mood() {
     <>
       <color attach="background" args={['#e8e5d8']} />
       <fog attach="fog" args={['#e8e5d8', 42, 78]} />
-      <hemisphereLight args={['#fff4de', '#b2c4b2', 1.9]} />
+      <hemisphereLight args={['#eee9ff', '#a5ced7', 1.62]} />
       <directionalLight
-        color="#fff1d5"
-        position={[-7, 14, 8]}
-        intensity={1.65}
+        color="#ffdfb9"
+        position={[-10, 14, 6]}
+        intensity={2.38}
         castShadow
         shadow-mapSize={[2048, 2048]}
         shadow-bias={-0.00015}

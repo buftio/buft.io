@@ -240,9 +240,9 @@ export default function LumiprobeStory({
           <h2 id="project-heading">Lumiprobe</h2>
         </div>
         <p>
-          I won Lumiprobe’s open-source contest with a Python parser that reads{' '}
-          <ChemistryTerm term="SMILES" />, works out how the atoms connect, and
-          writes an <ChemistryTerm term="IUPAC" /> name.
+          My Python parser won Lumiprobe’s open-source contest. It reads{' '}
+          <ChemistryTerm term="SMILES" /> notation and returns an{' '}
+          <ChemistryTerm term="IUPAC" /> name.
         </p>
       </header>
 
@@ -254,7 +254,7 @@ export default function LumiprobeStory({
         >
           <figure
             className="lumi-scene"
-            aria-label="A pale clay chemistry bench with five puzzle bottles on the back shelf, a task board on the left, and a laptop on the right. Charcoal carbon beads and a terracotta OH bead connect in the middle. Two dishes of spare beads and a tin bin sit along the front."
+            aria-label="A sunlit wooden chemistry bench with five puzzle bottles on the back shelf, a task board on the left, and a laptop on the right. Charcoal carbon beads and a terracotta OH bead connect in the middle. Two dishes of spare beads and a tin bin sit along the front."
           >
             <SceneBoundary
               key="lumi-moving-board"
@@ -266,6 +266,7 @@ export default function LumiprobeStory({
             >
               {view.width > 0 && (
                 <Bench
+                  view={view}
                   molecule={shown}
                   selected={lab.selected}
                   fit={fit}
@@ -392,9 +393,8 @@ export default function LumiprobeStory({
 
       <footer className="lumi-notes">
         <p>
-          This kit names chains, branches, and alcohols. Hydrogen fills the
-          unused bonds automatically. The model illustrates the connections; it
-          does not calculate molecular geometry.
+          The model shows bonds and fills in hydrogen automatically. Atom
+          positions are illustrative.
         </p>
         <a
           href="https://github.com/buftio/buftinom"

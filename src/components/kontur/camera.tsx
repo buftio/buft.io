@@ -16,8 +16,8 @@ function focusOf(game: Game, tall: boolean): Focus {
     const lot = sites.business
     const [x, z] = toWorld(lot.x + 0.5, lot.y + 0.5)
     return tall
-      ? { x: x + 0.6, z, zoom: 0.42, speed: 3 }
-      : { x, z: z - 1.6, zoom: 0.44, speed: 3 }
+      ? { x: x + 0.35, z, zoom: 0.55, speed: 3 }
+      : { x: x + 0.72, z: z - 1.48, zoom: 0.7, speed: 3 }
   }
   if (game.openings === 1 && game.time - game.at.opened < 3.2) {
     const [x, z] = toWorld(...GATE)
@@ -49,6 +49,8 @@ export function Rig({
     const d = distance * focus.zoom
     const base = focus.zoom === 1 ? [0, 0] : [focus.x, focus.z]
     if (tall) goal.set(base[0] + d * 0.574, d * 0.819, base[1])
+    else if (!game.current.registered)
+      goal.set(base[0] + d * 0.26, d * 0.72, base[1] + d * 0.645)
     else goal.set(base[0], d * 0.819, base[1] + d * 0.574)
     target.set(focus.x, 0, focus.z)
     if (!look.current) {

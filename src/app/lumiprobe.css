@@ -23,7 +23,7 @@
   --lumi-glow: #ffd66b;
   position: relative;
   color: var(--lumi-ink);
-  padding: 34px 40px 38px;
+  padding: 22px 40px 24px;
   overflow: clip;
   font-family: Manrope, sans-serif;
   background:
@@ -42,16 +42,18 @@
 /* Intro */
 .lumi-intro {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 28px;
-  max-width: 900px;
+  max-width: 1030px;
 }
 .lumi-intro > div {
   flex: none;
 }
 .lumi-intro h2 {
-  font-size: 34px;
-  font-weight: 800;
+  font:
+    500 48px/1 Cormorant,
+    Georgia,
+    serif;
   letter-spacing: -0.05em;
   margin: 0;
 }
@@ -82,7 +84,7 @@
   position: absolute;
   inset: 0;
   margin: 0;
-  mask-image: linear-gradient(transparent, #000 8%, #000 84%, transparent);
+  mask-image: linear-gradient(transparent, #000 5%, #000 95%, transparent);
 }
 .lumi-scene canvas {
   touch-action: pan-y;
@@ -379,9 +381,12 @@
 
 /* Notes */
 .lumi-notes {
-  margin-top: 30px;
-  padding-top: 24px;
-  border-top: 1px solid var(--lumi-rule);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 15px;
 }
 .lumi-notes p {
   margin: 0;
@@ -394,7 +399,6 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  margin-top: 18px;
   padding-bottom: 4px;
   border-bottom: 1px solid var(--lumi-accent);
   border-radius: 0;

@@ -1,13 +1,13 @@
 .project-dialog {
   position: fixed;
-  inset: 7% 3% 7% auto;
-  margin: 0;
+  inset: 5% 0 5% min(7vw, 90px);
+  margin: auto;
   width: min(900px, 82vw);
-  max-height: 86dvh;
+  max-height: 90dvh;
   max-width: none;
   padding: 0;
   border: 1px solid #775d4b;
-  border-radius: 14px;
+  border-radius: 21px;
   background: #eee6da;
   color: #252b23;
   z-index: 50;
@@ -15,7 +15,7 @@
   overflow: auto;
   overscroll-behavior: none;
   scrollbar-width: thin;
-  animation: window-in 0.75s 0.55s backwards cubic-bezier(0.2, 0.7, 0.1, 1);
+  animation: window-in 0.5s 0.18s backwards cubic-bezier(0.2, 0.7, 0.1, 1);
   --focus-offset: 3px;
 }
 .project-dialog:where(.is-wide) {
@@ -30,7 +30,7 @@
 }
 .dialog-nav {
   position: fixed;
-  left: 16px;
+  left: clamp(6px, 1.2vw, 24px);
   top: 50%;
   transform: translateY(-50%);
   display: flex;
@@ -38,13 +38,15 @@
   gap: 4px;
   padding: 6px;
   border-radius: 16px;
-  background: #10090b8c;
+  background: #140e19ad;
+  border: 1px solid #ffdfb828;
+  z-index: 24;
   backdrop-filter: blur(8px);
   --focus-ring: #ffad68;
   font-family: 'DM Mono', monospace;
   font-size: 11px;
   letter-spacing: 0.04em;
-  animation: dialog-nav-in 0.4s 1.3s backwards;
+  animation: dialog-nav-in 0.35s 0.57s backwards;
 }
 @keyframes dialog-nav-in {
   from {
@@ -94,7 +96,8 @@
   }
 }
 .project-dialog::backdrop {
-  background: #09070633;
+  background: #100a19a1;
+  backdrop-filter: blur(10px);
 }
 .project-window-bar {
   position: sticky;
@@ -102,7 +105,7 @@
   background: #181512;
   color: #c3b2a3;
   display: grid;
-  grid-template-columns: 31px minmax(0, 1fr) 31px;
+  grid-template-columns: 88px minmax(0, 1fr) 88px;
   align-items: center;
   height: 49px;
   flex-shrink: 0;
@@ -122,193 +125,6 @@
   display: grid;
   place-items: center;
   border-radius: 50%;
-}
-.project-article {
-  padding: 30px 36px 34px;
-}
-.article-meta {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  color: #5e5f53;
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-.article-meta > span:first-child {
-  font-family: Manrope, sans-serif;
-  font-weight: 800;
-  font-size: 21px;
-  letter-spacing: -0.04em;
-  text-transform: none;
-  color: #263629;
-}
-.project-article h2 {
-  font-size: clamp(34px, 4vw, 55px);
-  line-height: 1.1;
-  letter-spacing: -0.055em;
-  margin: 26px 0 16px;
-  font-weight: 800;
-}
-.article-intro {
-  font-size: 15px;
-  line-height: 1.75;
-  color: #606352;
-  max-width: 640px;
-  margin: 0 0 26px;
-}
-.vignette-placeholder {
-  height: 260px;
-  background: #d3ddc9;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 14px;
-  border-radius: 10px;
-}
-.vignette-placeholder > span:first-child {
-  font-size: 50px;
-  font-weight: 800;
-  letter-spacing: -0.06em;
-}
-.vignette-placeholder > span:last-child {
-  font-size: 13px;
-  max-width: 250px;
-  text-align: center;
-  color: #61715a;
-}
-.article-bottom {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 20px;
-  padding-top: 27px;
-}
-.article-bottom > div {
-  max-width: 450px;
-}
-.article-bottom .eyebrow {
-  color: #6a5e44;
-}
-.article-bottom h3 {
-  font-size: 17px;
-  font-weight: 800;
-  margin: 10px 0 12px;
-}
-.article-bottom p {
-  font-size: 13px;
-  line-height: 1.7;
-  color: #5c5b4f;
-  margin: 6px 0;
-}
-.visit-link {
-  border: 1px solid #b5b6a4;
-  border-radius: 100px;
-  padding: 12px 15px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 12px;
-  white-space: nowrap;
-  margin-top: 20px;
-}
-.visit-link:hover {
-  background: #d4dec7;
-}
-.project-vignette {
-  margin: 24px -12px 0;
-}
-.mini-world {
-  position: relative;
-  height: 330px;
-  overflow: hidden;
-  border-radius: 11px;
-  background: #e3ded2;
-}
-.vignette-glite .mini-world {
-  background: #dbe3d5;
-}
-.mini-world canvas {
-  touch-action: pan-y;
-  opacity: 0;
-  transition: opacity 0.7s ease;
-}
-.mini-world.is-ready canvas {
-  opacity: 1;
-}
-.world-controls {
-  position: absolute;
-  right: 13px;
-  bottom: 12px;
-  display: flex;
-  gap: 5px;
-}
-.world-controls button {
-  width: 29px;
-  height: 29px;
-  background: #fffc;
-  border: 1px solid #a4afa066;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  color: #4b624e;
-}
-.drag-hint {
-  position: absolute;
-  bottom: 18px;
-  left: 16px;
-  font-family: 'DM Mono', monospace;
-  font-size: 11px;
-  letter-spacing: 0.07em;
-  color: #56664a;
-  pointer-events: none;
-}
-.conversation-bubble {
-  position: absolute;
-  top: 20px;
-  left: 20px;
-  max-width: 220px;
-  border-radius: 15px 15px 15px 3px;
-  padding: 12px 16px;
-  background: #fffc;
-  box-shadow: 0 4px 20px #20351b0b;
-  transition: transform 0.4s;
-  pointer-events: none;
-}
-.conversation-bubble.speaker-1 {
-  left: auto;
-  right: 20px;
-  border-radius: 15px 15px 3px 15px;
-  background: #ebf7e6ed;
-}
-.conversation-bubble span {
-  font-size: 11px;
-  font-family: 'DM Mono', monospace;
-  letter-spacing: 0.06em;
-  color: #5f6e52;
-}
-.conversation-bubble p {
-  font-size: 13px;
-  line-height: 1.5;
-  margin: 4px 0 0;
-  color: #394a31;
-}
-.project-vignette figcaption {
-  font-size: 11px;
-  color: #626456;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 12px 4px;
-}
-.project-vignette figcaption button {
-  font-size: 11px;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  color: #526b44;
-  white-space: nowrap;
 }
 .vignette-loading {
   height: 330px;
@@ -343,28 +159,6 @@
   line-height: 1.7;
 }
 @media (max-width: 600px) {
-  .mini-world {
-    height: 285px;
-  }
-  .project-vignette {
-    margin: 20px -6px 0;
-  }
-  .conversation-bubble {
-    top: 13px;
-    left: 10px;
-    max-width: 180px;
-    padding: 9px 12px;
-  }
-  .conversation-bubble.speaker-1 {
-    right: 10px;
-  }
-  .conversation-bubble p {
-    font-size: 12px;
-  }
-  .project-vignette figcaption {
-    align-items: flex-start;
-    flex-direction: column;
-  }
   .scene-error {
     top: 15%;
     right: 8%;
@@ -411,4 +205,23 @@
 }
 .play-cover {
   display: none;
+}
+.project-window-bar[data-loading]::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  height: 2px;
+  inset-inline: 0;
+  background: linear-gradient(90deg, transparent, currentColor, transparent)
+    no-repeat;
+  background-size: 30% 100%;
+  animation: arrival 1.4s ease-in-out 0.25s infinite both;
+}
+@keyframes arrival {
+  from {
+    background-position: -45% 0;
+  }
+  to {
+    background-position: 145% 0;
+  }
 }

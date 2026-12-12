@@ -16,16 +16,7 @@
   overflow: hidden;
   padding: 36px 42px 30px;
   color: var(--glite-ink);
-  background:
-    radial-gradient(ellipse at 82% 15%, #fff7d9bb, transparent 43%),
-    repeating-linear-gradient(
-      2deg,
-      transparent 0 7px,
-      #795a3212 8px,
-      transparent 9px 24px
-    ),
-    linear-gradient(110deg, #d4b580, #ecdbb5 30%, #ead8b0 75%, #cfad75);
-  box-shadow: inset 0 0 45px #66492228;
+  background: linear-gradient(170deg, #fff6de, #f4dbb4 56%, #efd6ae);
   font-family: Manrope, sans-serif;
 }
 .glite-intro {
@@ -33,34 +24,16 @@
   z-index: 1;
   padding-bottom: 8px;
 }
-.glite-story::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background:
-    radial-gradient(ellipse at 80% 12%, #f8bd6166, transparent 42%),
-    repeating-radial-gradient(
-      ellipse at 90% 45%,
-      transparent 0 45px,
-      #ba87310c 46px 48px,
-      transparent 49px 95px
-    ),
-    linear-gradient(140deg, #eac69266, #e6ae5755 40%, #f4d5a044);
-  opacity: 0;
-  transition: opacity 800ms ease;
-}
-.glite-story.is-desert::before {
-  opacity: 1;
-}
 .glite-intro > div {
   display: flex;
   align-items: baseline;
   gap: 20px;
 }
 .glite-intro h2 {
-  font-size: 34px;
-  font-weight: 800;
+  font:
+    500 56px/1 Cormorant,
+    Georgia,
+    serif;
   letter-spacing: -0.05em;
   margin: 0;
 }
@@ -69,10 +42,10 @@
   color: #485344;
 }
 .glite-intro > p {
-  max-width: 620px;
+  max-width: 735px;
   font-size: 16px;
-  line-height: 1.75;
-  margin: 18px 0 0;
+  line-height: 1.55;
+  margin: 12px 0 0;
 }
 .glite-prose {
   position: relative;
@@ -86,7 +59,8 @@
 .glite-conversation {
   position: relative;
   min-height: 415px;
-  padding-top: 28px;
+  margin-top: 24px;
+  padding-top: 32px;
 }
 .conversation-copy {
   width: 39%;
@@ -107,7 +81,7 @@
 }
 .glite-transcript .tutor-line {
   align-self: flex-start;
-  background: #faf1d9;
+  background: #fffbee;
   border: 1px solid #b5ab8b;
   border-radius: 18px 18px 18px 5px;
 }
@@ -136,40 +110,43 @@
   gap: 9px;
   border: 1px solid #547761;
   padding: 10px 14px;
-  background: #f0eed1;
-  border-radius: 7px;
+  background: #23493b;
+  color: #fffcf1;
+  border-radius: 26px;
   font-size: 14px;
   box-shadow: 0 3px 0 #8a9777;
 }
 .glite-correction:hover {
-  background: #ffffe8;
+  background: #376e58;
   transform: translateY(-1px);
 }
 .glite-cafe {
   margin: 0;
   position: absolute;
   top: 0;
-  right: -52px;
-  bottom: 28px;
-  width: 68%;
+  right: 0;
+  bottom: 0;
+  width: 58%;
 }
 .glite-cafe canvas {
   touch-action: pan-y;
 }
 .glite-scene-controls {
-  position: relative;
+  position: absolute;
+  right: 0;
+  bottom: 12px;
   display: flex;
   justify-content: flex-end;
   gap: 7px;
   align-items: center;
-  margin: 19px 0 0;
+  margin: 0 16px 0 0;
   z-index: 2;
 }
 .glite-scene-controls button {
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
+  width: 44px;
+  height: 44px;
   border: 1px solid #8c9676;
   border-radius: 50%;
   background: #f5edce;
@@ -183,7 +160,7 @@
 }
 .glite-words {
   position: relative;
-  padding-top: 48px;
+  padding-top: 38px;
 }
 .glite-words > .glite-prose {
   width: 82%;
@@ -217,7 +194,8 @@
     padding: 30px;
   }
   .glite-intro > div {
-    display: block;
+    gap: 12px;
+    flex-wrap: wrap;
   }
   .glite-intro span {
     display: block;
@@ -227,8 +205,7 @@
     width: 46%;
   }
   .glite-cafe {
-    width: 61%;
-    right: -30px;
+    width: 52%;
   }
   .glite-practice {
     gap: 36px;
@@ -239,12 +216,12 @@
     padding: 24px 20px;
   }
   .glite-intro h2 {
-    font-size: 30px;
+    font-size: 42px;
   }
   .glite-intro > p,
   .glite-prose {
     font-size: 15px;
-    line-height: 1.7;
+    line-height: 1.55;
   }
   .glite-conversation {
     padding-top: 24px;
@@ -257,7 +234,7 @@
   .glite-cafe {
     position: relative;
     width: calc(100% + 40px);
-    height: 260px;
+    height: 240px;
     order: 0;
     right: auto;
     bottom: auto;
@@ -265,11 +242,16 @@
   }
   .glite-transcript {
     order: 1;
-    margin-top: 17px;
+    margin: 12px 0;
+    gap: 7px;
+  }
+  .glite-transcript p {
+    padding: 7px 13px;
+    font-size: 14px;
   }
   .glite-scene-controls {
     position: absolute;
-    top: 230px;
+    top: 200px;
     right: 0;
     margin: 0;
   }
@@ -345,14 +327,97 @@
     position: sticky;
     top: 42px;
     z-index: 3;
-    background: linear-gradient(#ead8b0 90%, #ead8b000);
+    background: #f9e8c6;
   }
   .glite-scene-controls {
     position: sticky;
-    top: 260px;
+    top: 230px;
     z-index: 4;
     align-self: flex-end;
     order: 0;
-    margin: -48px 0 8px;
+    margin: -52px 0 8px;
+  }
+}
+
+.glite-cafe {
+  isolation: isolate;
+  overflow: clip;
+  border-radius: 24px;
+  box-shadow: 0 8px 24px #6e451520;
+  background: linear-gradient(#75bcd0, #ffdf9b 56%);
+  --mesa-far: #d99060;
+  --mesa: #b76147;
+  --mesa-shade: #814242;
+  --sand: #e8a554;
+  --sand-shadow: #f6c77b;
+  --sand-front: #e6a258;
+  --cactus: #486356;
+}
+.glite-cafe:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#734869, #eb8168 30%, #ffcf88 57%);
+  opacity: 0;
+  transition: opacity 0.7s;
+}
+.is-lit .glite-cafe:before {
+  opacity: 1;
+}
+.is-lit:not(.is-desert) .glite-cafe {
+  --mesa-far: #504269;
+  --mesa: #483860;
+  --mesa-shade: #322643;
+  --sand: #32284c;
+  --sand-shadow: #423151;
+  --sand-front: #352744;
+  --cactus: #221c36;
+}
+.is-lit:not(.is-desert) .glite-cafe:before {
+  background: linear-gradient(#1e2548, #693d72 35%, #e2857f 55%);
+}
+.glite-horizon {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.glite-horizon path,
+.glite-clouds,
+.glite-stars {
+  transition:
+    fill 0.7s,
+    opacity 0.7s;
+}
+.glite-clouds {
+  opacity: 0.52;
+  animation: glite-drift 18s ease-in-out alternate infinite;
+}
+@keyframes glite-drift {
+  from {
+    transform: translateX(-24px);
+  }
+  to {
+    transform: translateX(24px);
+  }
+}
+.glite-stars,
+.is-lit:not(.is-desert) .glite-clouds {
+  opacity: 0;
+}
+.is-lit:not(.is-desert) .glite-stars {
+  opacity: 1;
+}
+@media (max-width: 650px) {
+  .glite-cafe {
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .glite-scene-controls {
+    bottom: auto;
+  }
+  .glite-story {
+    padding-top: 16px;
   }
 }
