@@ -8,6 +8,12 @@ The loading images are still frames from the live scene with reduced motion enab
 
 Each lotus has its own flame. The flowers share three draw calls across the garden, one each for petals, fire and reflections. The fire shader varies the sway by flower and stops advancing when reduced motion is enabled. The leaves move in a vertex shader. The traveler uses the original animation with 49 constant channels baked into the skeleton's resting pose. `scripts/optimize-garden.mjs` rebuilds the models from `a89b938`, removes the physical material extensions and resamples the remaining keyframes.
 
+## Revisiting the lake
+
+Visit MarketData and return home. A boat crosses from behind the rock. With reduced motion it stays at anchor. A fish breaks the surface twice per jump, sending waves from its takeoff and landing points through the same system as taps. A gust moves through the reeds and the grass at the seat, and a window on the far bank casts a little light on the water.
+
+A finished AKTS carpet appears under the café table after the spelling correction. Quantori's last solved arrangement appears on the Lumiprobe clipboard. The stone keeps the chisel depth at each pixel so you can resume carving. The lake reads a smaller relief for the engraving. Reset stone clears both. These details use local browser storage and fall back to the original scenes when it's unavailable.
+
 ## Measuring the home page
 
 With desktop Chrome installed and the production Worker running on port 8771, run the following from the repository root. Playwright is only needed for local measurement and captures.

@@ -4,6 +4,7 @@ import { OrbitControls } from '@react-three/drei'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useRef, type ComponentRef } from 'react'
 import * as THREE from 'three'
+import { Skiff, launchBoat } from '../three/skiff'
 import { City } from './city'
 import { Sea } from './sea'
 import { useTravel } from '../world-travel'
@@ -28,29 +29,6 @@ const start = view
   .setLength(view.length() + setback)
   .add(new THREE.Vector3(...target))
   .toArray()
-
-function Skiff({ offset }: { offset: number }) {
-  return (
-    <group position={[offset, -0.3, 0]}>
-      <mesh>
-        <boxGeometry args={[0.68, 0.19, 0.28]} />
-        <meshLambertMaterial color="#ec6958" />
-      </mesh>
-      <mesh position={[-0.1, 0.144, 0]}>
-        <boxGeometry args={[0.24, 0.17, 0.24]} />
-        <meshLambertMaterial color="#fff2c9" />
-      </mesh>
-      <mesh position={[-0.1, 0.18, 0]}>
-        <boxGeometry args={[0.25, 0.064, 0.25]} />
-        <meshBasicMaterial color="#fff3b0" />
-      </mesh>
-      <mesh position={[-0.58, -0.016, 0]}>
-        <boxGeometry args={[0.46, 0.01, 0.08]} />
-        <meshBasicMaterial color="#91fff8" transparent opacity={0.54} />
-      </mesh>
-    </group>
-  )
-}
 
 function Routes({ step, reduced }: { step: number; reduced: boolean }) {
   const clock = useRef(0)
@@ -225,6 +203,7 @@ function Camera({ step, reduced, onReady, reset, full }: Props) {
     )
       camera.setViewOffset(width, height, x, y, width, height)
   })
+  useEffect(launchBoat, [])
   useEffect(onReady, [onReady])
   return (
     <>

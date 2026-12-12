@@ -7,6 +7,8 @@ import { ContactShadows, useAnimations, useGLTF } from '@react-three/drei'
 import { Suspense, useEffect, useMemo, useRef } from 'react'
 import { clone } from 'three/addons/utils/SkeletonUtils.js'
 import { MathUtils } from 'three'
+import { Rug } from '../marketdata/rug'
+import { deliveredDesign } from '../marketdata/design'
 import { Garland } from './garland'
 import { Clay, type Piece } from './clay'
 import { DesertEnvironment, DesertHat, Reveal } from '../three/glite-desert'
@@ -31,6 +33,17 @@ const sand: Piece[] = [
   ['#eac38b', [-0.12, 0.11, 0.08], [0.21, 0.14, 0.19]],
   ['#eac38b', [0.16, 0.08, -0.08], [0.15, 0.1, 0.22]],
 ]
+const grains: Piece[] = Array.from({ length: 38 }, (_, i) => {
+  const u = Math.sin(i * 16.7),
+    v = Math.cos(i * 4.1)
+  const radius = 0.012 + 0.02 * (1 + Math.cos(i * 1.77)) * 0.5
+  return [
+    i % 3 ? '#e2a658' : '#f5c87c',
+    [1.57 + u * 0.19 - (i % 8) * 0.046, 0.039, 1.08 + v * 0.17 + u * 0.095],
+    [radius, 0.009, radius * 0.7],
+  ]
+})
+
 const garnish: Piece[] = [
   ['#51856b', [0, 0.16, 0], [0.066, 0.25, 0.062]],
   ['#51856b', [-0.075, 0.12, 0], [0.09, 0.035, 0.035]],
@@ -96,8 +109,13 @@ function Characters({
   onLamp,
 }: Pick<Props, 'corrected' | 'paused' | 'onReady' | 'onLamp' | 'evening'>) {
   const source = useGLTF('/glite-room.glb')
+  const rug = useMemo(() => deliveredDesign(), [])
   const scene = useMemo(() => {
     const result = clone(source.scene)
+    if (rug) {
+      result.getObjectByName('Rug')?.removeFromParent()
+      result.getObjectByName('RugInner')?.removeFromParent()
+    }
     const table = result.getObjectByName('Table')
     table?.children.forEach((item) => {
       if (/Notebook|Pencil|Cup/.test(item.name)) item.visible = false
@@ -105,7 +123,7 @@ function Characters({
     const light = result.getObjectByName('LampLight')
     light?.removeFromParent()
     return result
-  }, [source.scene])
+  }, [source.scene, rug])
   const decor = useMemo(
     () =>
       (scene.getObjectByName('Room')?.children ?? [])
@@ -153,6 +171,14 @@ function Characters({
   useEffect(onReady, [onReady])
   return (
     <>
+      <Reveal show={corrected} paused={paused}>
+        {rug && (
+          <group position={[0, 0.022, 0.04]} rotation={[0, Math.PI / 2, 0]}>
+            <Rug design={rug} width={2.53} length={3.51} />
+          </group>
+        )}
+        <Clay pieces={grains} shape="grain" />
+      </Reveal>
       <primitive
         object={scene}
         onClick={(event: {

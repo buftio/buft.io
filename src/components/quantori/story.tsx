@@ -8,6 +8,7 @@ import '@/app/quantori-responsive.css'
 import World from './world'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Heart, HeartCrack, RotateCcw, Siren, Trophy } from 'lucide-react'
+import { recordDiscovery } from './notebook'
 import { Agent } from './agent'
 import { FullscreenButton, PlayCover, useFullscreen } from '../fullscreen'
 import { SceneBoundary } from '../scene-boundary'
@@ -95,9 +96,10 @@ export default function QuantoriStory({
 
   useEffect(() => {
     if (phase !== 'dock' || !docked) return
+    recordDiscovery(dock)
     const timer = setTimeout(() => setPhase('grail'), 900)
     return () => clearTimeout(timer)
-  }, [phase, docked])
+  }, [phase, docked, dock])
   useEffect(() => {
     if (!pending) return
     const timer = setTimeout(() => {

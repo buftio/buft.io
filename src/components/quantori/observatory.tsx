@@ -32,6 +32,19 @@ const twilight = `
     float beam=abs(fract(p.x/3.)-.5);
     sky*=.4+.6*smoothstep(.012,.017,beam);
     sky+=vec3(.18,.24,.3)*smoothstep(.016,.02,beam)*(1.-smoothstep(.02,.028,beam));
+    // Three fingertip marks in the light grazing the observatory glass.
+    vec2 printUV=p-vec2(28.07,3.77);
+    if (abs(printUV.x)<.41 && abs(printUV.y)<.52) {
+      printUV.x+=.17*printUV.y;
+      float finger=clamp(floor(printUV.x/.22+.5),-1.,1.);
+      printUV-=vec2(finger*.22, .09-.14*abs(finger));
+      vec2 q=printUV*vec2(10.,5.8);
+      q.y+=.3*sin(q.x*2.3+finger);
+      float d=length(q);
+      float lines=.48+.52*cos(39.*d+sin(q.x*4.));
+      float light=pow(max(0.,dot(normalize(cameraPosition-vec3(p.x-24.,p.y,-11.)),normalize(vec3(-.22,-.14,1.)))),25.);
+      sky+=vec3(.87,.83,.67)*light*(.025+.14*lines)*(1.-smoothstep(.5,1.1,d));
+    }
     gl_FragColor=vec4(sky,1.);
   }
 `

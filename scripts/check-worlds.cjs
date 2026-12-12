@@ -119,8 +119,21 @@ async function walk(browser, width, height, reducedMotion) {
           .getByText(/4,096 poses/)
           .first()
           .waitFor()
+        await dialog.locator('.q-agent button').click()
+        await dialog.locator('.q-agent button').click()
+        await page.waitForFunction(() =>
+          localStorage.getItem('buft.docking.v1'),
+        )
+      }
+      if (i === 8) {
+        await dialog.locator('.lumi-sketch').waitFor()
+        assert.equal(await dialog.locator('.lumi-sketch g').count(), 3)
       }
       if (i === 4) {
+        assert.equal(
+          await page.evaluate(() => localStorage.getItem('buft.harbor.v1')),
+          '1',
+        )
         await dialog.getByText('Roadmap', { exact: true }).click()
         await dialog.locator('.full-toggle').click()
         await dialog.locator('[data-full]').waitFor()
@@ -155,6 +168,10 @@ async function walk(browser, width, height, reducedMotion) {
     await dialog.locator('.lake-link').click()
     await page.waitForURL(base + '/#' + order[1])
     await idle()
+    await page.locator('.project-nav [aria-label=Home]').click()
+    await page.waitForSelector('.garden-canvas.is-live')
+    await page.locator('.stone-door').hover()
+    await page.waitForTimeout(450)
     assert.deepEqual(errors, [])
     console.log(width, height, reducedMotion, 'passed')
   } catch (e) {

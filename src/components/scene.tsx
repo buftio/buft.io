@@ -16,6 +16,7 @@ import { Lotuses } from './three/lotuses'
 import { Embers, FireLights } from './three/fire'
 import { Rock, Samurai } from './three/samurai'
 import { Valley, ReflectionMaterial, Leaves } from './three/valley'
+import { LakeLife } from './three/lake-life'
 import { Reeds } from './three/reeds'
 import { GardenFrames } from './three/garden-frames'
 import { Ripples } from './three/ripples'
@@ -174,6 +175,9 @@ export function Scene(
       <Suspense fallback={null}>
         <Valley ripples={ripples} reduced={still} night={props.night} />
         <Reeds reduced={still} />
+        {live && !behind && props.active === -1 && (
+          <LakeLife reduced={props.reduced} ripples={ripples} />
+        )}
         <mesh
           position={[-0.11, waterLevel, -0.36]}
           rotation-x={-Math.PI / 2}

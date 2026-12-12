@@ -1,12 +1,46 @@
 import { useFrame, useThree } from '@react-three/fiber'
 import { useLayoutEffect, useMemo, useRef, type RefObject } from 'react'
 import * as THREE from 'three'
+import { stoneRelief } from '../../../public/play/carving/memory.js'
 
 const doorway = new THREE.Vector3(-0.79, 0.1, -1.16)
 const across = new THREE.Vector3(0.8, 0, 0.6)
 const normal = new THREE.Vector3(-0.6, 0, 0.8)
 
-function engraving(lit: boolean) {
+function chisel(
+  ctx: CanvasRenderingContext2D,
+  relief: Uint8Array,
+  lit: boolean,
+) {
+  const side = Math.sqrt(relief.length)
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = side
+  const brush = canvas.getContext('2d')!
+  const pixels = brush.createImageData(side, side)
+  for (let i = 0; i < relief.length; i++) {
+    const d = relief[i]
+    if (!d) continue
+    const slope =
+      (relief[i + side] ?? d) +
+      (relief[i + 1] ?? d) -
+      (relief[i - side] ?? d) -
+      (relief[i - 1] ?? d)
+    const light = Math.min(255, Math.max(24, 230 - d * 0.82 - slope * 1.6))
+    pixels.data.set(
+      [
+        light,
+        light * (lit ? 0.66 : 0.91),
+        light * (lit ? 0.22 : 0.8),
+        Math.min(255, d * 6),
+      ],
+      4 * i,
+    )
+  }
+  brush.putImageData(pixels, 0, 0)
+  ctx.drawImage(canvas, 40, 29, 176, 198)
+}
+
+function engraving(lit: boolean, relief: Uint8Array | null) {
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = 256
   const ctx = canvas.getContext('2d')!
@@ -30,12 +64,15 @@ function engraving(lit: boolean) {
     ctx.stroke(new Path2D(d))
   }
   stroke('M73 158V111 A55 55 0 0 1 183 111 V158', 3, '#f68932')
-  stroke('M86 158V111 A42 42 0 0 1 170 111 V158', 6)
-  ctx.fillStyle = '#fff1bd'
-  ctx.beginPath()
-  ctx.arc(128, 110, 15, 0, 2 * Math.PI)
-  ctx.fill()
-  stroke('M87 151L109 130L125 143L150 121L169 142', 5, '#ffab47')
+  if (relief) chisel(ctx, relief, lit)
+  else {
+    stroke('M86 158V111 A42 42 0 0 1 170 111 V158', 6)
+    ctx.fillStyle = '#fff1bd'
+    ctx.beginPath()
+    ctx.arc(128, 110, 15, 0, 2 * Math.PI)
+    ctx.fill()
+    stroke('M87 151L109 130L125 143L150 121L169 142', 5, '#ffab47')
+  }
   stroke('M91 159H165 M81 174H175 M68 189H188', 6)
   if (lit) {
     ctx.fill(
@@ -93,8 +130,9 @@ export function useStoneDoor(
     }
     geometry.setAttribute('uv1', uv)
     mesh.geometry = geometry
-    const texture = engraving(true)
-    const carving = engraving(false)
+    const relief = stoneRelief()
+    const texture = engraving(true, relief)
+    const carving = engraving(false, relief)
     material.lightMap = carving
     material.lightMapIntensity = 0
     material.emissiveIntensity = 0
@@ -102,7 +140,23 @@ export function useStoneDoor(
     material.emissive.set(0xffffff)
     material.needsUpdate = true
     surface.current = material
+    const restore = (event: PageTransitionEvent) => {
+      if (!event.persisted) return
+      const current = stoneRelief()
+      for (const [map, lit] of [
+        [texture, true],
+        [carving, false],
+      ] as const) {
+        const fresh = engraving(lit, current)
+        map.image = fresh.image
+        map.needsUpdate = true
+        fresh.dispose()
+      }
+      invalidate()
+    }
+    window.addEventListener('pageshow', restore)
     return () => {
+      window.removeEventListener('pageshow', restore)
       surface.current = null
       mesh.geometry = original
       material.emissiveMap = null
@@ -111,7 +165,7 @@ export function useStoneDoor(
       texture.dispose()
       geometry.dispose()
     }
-  }, [point, scene])
+  }, [point, scene, invalidate])
 
   useFrame(({ camera, size }, dt) => {
     const hit = link.current

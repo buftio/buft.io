@@ -137,7 +137,34 @@ export function City({ hour }: { hour: number }) {
           position={[0, -2.44, 0.15]}
         />
       </group>
-      <group position={[1.27, 0.91, 1.32]}>
+      <group position={[1.27, 0.892, 1.32]}>
+        {[0, 0.013].map((r, i) => (
+          <mesh
+            key={r}
+            position={[0.15, 0, 0.16]}
+            rotation={[-Math.PI / 2, 0, -0.42]}
+          >
+            <ringGeometry args={[0.178 + r, 0.188 + r, 42, 1, 0.32, 5.47]} />
+            <meshBasicMaterial
+              transparent
+              opacity={i ? 0.25 : 0.55}
+              color="#301813"
+              depthWrite={false}
+            />
+          </mesh>
+        ))}
+        <mesh position={[0.36, 0.001, 0.14]} rotation={[-Math.PI / 2, 0, 0]}>
+          <circleGeometry args={[0.025, 10]} />
+          <meshBasicMaterial color="#542019" transparent opacity={0.62} />
+        </mesh>
+      </group>
+      <group
+        position={[
+          1.27 + Math.min(hour, 3) * 0.09,
+          0.89,
+          1.32 + Math.min(hour, 3) * 0.18,
+        ]}
+      >
         <Clay
           color="#db6844"
           shape="cylinder"
