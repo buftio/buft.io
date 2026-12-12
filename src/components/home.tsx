@@ -14,6 +14,7 @@ import { projects } from '@/lib/projects'
 import { homeTitle } from '@/lib/site'
 import { ProjectMark } from './project-mark'
 import { useSpin } from './use-spin'
+import { useAnalytics } from './use-analytics'
 import { useGardenInput } from './use-garden-input'
 import { focusHeading } from './focus-heading'
 import { ContactLinks } from './story-end'
@@ -215,6 +216,7 @@ export function Home({ initial = null }: { initial?: number | null }) {
 
   const [night, setNight] = useState(false)
   const [cv, showCV] = useState(false)
+  useAnalytics(selected, cv)
   const spin = useSpin(navigate, selected === null && !cv)
   useGardenInput(navigate, selected === null && !cv)
   const isOpen = selected !== null
