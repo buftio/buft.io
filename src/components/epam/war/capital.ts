@@ -1,3 +1,4 @@
+import { courtyard } from './courtyard'
 import * as THREE from 'three'
 import { K } from './fortress-shade'
 import { gate, onion } from './keeps'
@@ -6,7 +7,6 @@ import {
   ball,
   BAR,
   box,
-  eyes,
   FAT,
   FLAG,
   folk,
@@ -265,7 +265,12 @@ function crown(parts: Parts) {
       0.14,
     )
   }
-  eyes(parts, BASE + 1.1, z + 0.34, 0.12)
+  for (const side of [-1, 1]) {
+    const x = side * 0.119
+    parts.push(part(ball(0.113, 14, 10), WHITE, [x, 1.31, z + 0.34]))
+    parts.push(part(ball(0.052, 10, 8), INK, [x * 0.92, 1.35, z + 0.431]))
+    parts.push(part(ball(0.016), WHITE, [x * 0.92 - 0.012, 1.39, z + 0.46]))
+  }
   for (const [x, dz] of [
     [-0.36, 0.1],
     [0.36, 0.1],
@@ -466,6 +471,7 @@ export function capitalGeometry() {
   terraces(parts)
   ramparts(parts)
   gatehouse(parts)
+  courtyard(parts)
   palace(parts)
   crown(parts)
   fountain(parts)

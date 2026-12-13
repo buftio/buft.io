@@ -13,6 +13,9 @@ const CAPITAL = 1250
 const PITCH = new THREE.Quaternion().setFromEuler(
   new THREE.Euler((50 * Math.PI) / 180, 0, 0),
 )
+const TURN = PITCH.clone().multiply(
+  new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -0.19),
+)
 const FLAT = new THREE.Quaternion()
 const place = new THREE.Matrix4()
 const at = new THREE.Vector3()
@@ -97,7 +100,11 @@ export function Base({
       const bob = 1 + 0.015 * Math.sin(t * 2 + k)
       mesh.setMatrixAt(
         0,
-        place.compose(at.set(c.x, -c.y, 0), PITCH, size.set(s, s * bob, s)),
+        place.compose(
+          at.set(c.x, -c.y, 0),
+          s === CAPITAL ? TURN : PITCH,
+          size.set(s, s * bob, s),
+        ),
       )
       mesh.instanceMatrix.needsUpdate = true
       if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true
@@ -106,7 +113,7 @@ export function Base({
         place.compose(
           at.set(c.x, -c.y - 0.12 * s, 0),
           FLAT,
-          size.set(1.1 * s, 0.75 * s, 1),
+          size.set(1.86 * s, 1.46 * s, 1),
         ),
       )
     })
@@ -121,11 +128,18 @@ export function Base({
         frustumCulled={false}
         renderOrder={57}
       >
-        <circleGeometry args={[1, 32]} />
-        <meshBasicMaterial
-          color="#2a1630"
+        <planeGeometry args={[2, 2]} />
+        <shaderMaterial
+          vertexShader={`varying vec2 v;
+            void main(){
+              v=position.xy;
+              gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);
+            }`}
+          fragmentShader={`varying vec2 v;
+            void main(){
+              gl_FragColor=vec4(.14,.04,.18,.56*(1.-smoothstep(.28,1.,dot(v,v))));
+            }`}
           transparent
-          opacity={0.22}
           depthTest={false}
           depthWrite={false}
         />

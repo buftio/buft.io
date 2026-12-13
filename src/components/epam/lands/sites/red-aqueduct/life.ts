@@ -222,7 +222,7 @@ export function folkFrame(s: Life, i: number, m: THREE.Matrix4, cart: THREE.Matr
       break
     }
     case 'sneezer': {
-      const a = s.time - s.sneeze
+      const a = Math.max(0, s.time - s.sneeze)
       hop = a < 0.5 ? Math.sin((a / 0.5) * Math.PI) * 14 : 0
       lift(deckAt(MILLS[1] + 30), ALONG, 0, H2 + 4 + hop, WALK, p)
       tilt = a < 0.6 ? -0.4 * Math.sin((a / 0.6) * Math.PI) : a < 1.6 ? 0 : Math.sin(t * 0.7) * 0.05

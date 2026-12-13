@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { fog } from './war/fog'
 
 export const RELIEF = true
 
@@ -16,6 +17,7 @@ export function makeRelief(width: number, height: number) {
   })
   const material = new THREE.ShaderMaterial({
     uniforms: {
+      ...fog,
       uMap: { value: target.texture },
       uTexel: { value: new THREE.Vector2(1, 1) },
       uPx: { value: 1 },
@@ -32,6 +34,9 @@ export function makeRelief(width: number, height: number) {
       }`,
     fragmentShader: /* glsl */ `
       uniform sampler2D uMap;
+      uniform sampler2D uFog;
+      uniform float uFogOn;
+      uniform vec2 uFogSize;
       uniform vec2 uTexel;
       uniform float uPx;
       uniform float uTop;
@@ -106,7 +111,19 @@ export function makeRelief(width: number, height: number) {
 
       void main() {
         vec3 base = textureLod(uMap, vUv, 0.0).rgb;
-        gl_FragColor = vec4(relief(base), 1.0);
+        vec3 color = relief(base);
+        if (uFogOn > 0.0) {
+          vec2 world = mix(uView.xy,uView.zw,vUv);
+          vec2 light = texture2D(uFog,world/uFogSize).rg;
+          float sight = smoothstep(.08,.85,max(light.x,light.y));
+          vec3 shade = mix(vec3(.095,.052,.14),vec3(.60,.50,.70),sqrt(lum(color)));
+          color = mix(color,shade,uFogOn*(1.-sight)*.82);
+          float line = min(.05, .002 / uPx);
+          float rim = 1. - smoothstep(line, line + fwidth(light.x) + .005, abs(light.x-.5));
+          color = mix(color,vec3(.96,.59,.15),uFogOn*rim*.8);
+          color += uFogOn*vec3(.20,.12,.01)*smoothstep(.12,.48,light.x)*(1.-smoothstep(.52,.89,light.x));
+        }
+        gl_FragColor = vec4(color, 1.0);
         #include <colorspace_fragment>
       }`,
     depthTest: false,

@@ -4,12 +4,13 @@ import { Canvas } from '@react-three/fiber'
 import { useCallback, useEffect, useState, type RefObject } from 'react'
 import { Controls, type ZoomCommand } from './controls'
 import { Feather } from './feather'
+import type { Land } from './lands/registry'
 import { Lands } from './lands/lands'
 import { EYE, GLASS, type SlideMeta, type View } from './slide-data'
 import { Tiles } from './tiles'
-import { Tumors } from './tumors'
 import { landOf } from './war/land'
 import type { Terrain } from './war/terrain'
+import { CASTLES } from './war/sites'
 import { War, type Status, type Tap } from './war/war'
 import { warmUp } from './war/warm'
 
@@ -23,7 +24,10 @@ export default function World({
   round,
   reduced,
   onView,
-  onLoaded,
+  opening,
+  visiting,
+  original,
+  onLand,
   onReady,
   onStatus,
   onTerrainError,
@@ -35,16 +39,27 @@ export default function World({
   round: number
   reduced: boolean
   onView: (view: View, width: number, height: number) => void
-  onLoaded: (tiles: number, bytes: number) => void
+  opening: boolean
+  original: boolean
+  visiting: Land | null
+  onLand: () => void
   onReady: () => void
   onStatus: (status: Status) => void
   onTerrainError: () => void
 }) {
   const [land, setLand] = useState<Terrain | null>(null)
   const [tap, setTap] = useState<(Tap & { round: number }) | null>(null)
-  const [hold, setHold] = useState<{ x: number; y: number } | null>(null)
+  const [hold, setHold] = useState<{
+    x: number
+    y: number
+    round: number
+  } | null>(null)
+  const [compiled, setCompiled] = useState(-1)
+  const onCompiled = useCallback(() => setCompiled(round), [round])
   const playing = scan > 0 && land !== null
 
+  const ready = playing && compiled === round
+  const active = ready && !visiting
   useEffect(() => {
     if (!prepare || land) return
     const stop = new AbortController()
@@ -65,7 +80,10 @@ export default function World({
     },
     [round],
   )
-  const onHold = useCallback((x: number, y: number) => setHold({ x, y }), [])
+  const onHold = useCallback(
+    (x: number, y: number) => setHold({ x, y, round }),
+    [round],
+  )
   const onClose = useCallback(() => setHold(null), [])
 
   return (
@@ -83,17 +101,31 @@ export default function World({
         onView={onView}
         zoom={zoom}
         reduced={reduced}
-        onTap={playing ? onTap : undefined}
-        onHold={playing ? onHold : undefined}
+        ready={ready}
+        capital={
+          land?.castles.find(
+            (c) => c.x === CASTLES[0].x && c.y === CASTLES[0].y,
+          ) ?? land?.castles[0]
+        }
+        opening={opening}
+        onLand={onLand}
+        visiting={visiting}
+        onTap={active && !opening ? onTap : undefined}
+        onHold={active && !opening ? onHold : undefined}
       />
-      <Tiles meta={meta} onLoaded={onLoaded} onReady={onReady} />
+      <Tiles meta={meta} opening={opening} onReady={onReady} />
       <Feather meta={meta} />
       {playing && (
         <War
           key={round}
           meta={meta}
           land={land}
-          scan={scan}
+          scan={ready ? scan : 0}
+          paused={opening || !!visiting}
+          visiting={!!visiting}
+          showFolk={!visiting || (visiting.id === 'villagers' && !original)}
+          onCompiled={onCompiled}
+          onTap={onTap}
           tap={tap?.round === round ? tap : null}
           reduced={reduced}
           onStatus={onStatus}
@@ -105,8 +137,17 @@ export default function World({
         color="#ffe5c7"
         intensity={3.6}
       />
-      <Lands reduced={reduced} hold={hold} onClose={onClose} />
-      <Tumors meta={meta} scan={scan} />
+      {ready && (
+        <Lands
+          key={`lands-${round}`}
+          reduced={reduced}
+          original={original}
+          visiting={visiting}
+          opening={opening}
+          hold={hold?.round === round && active ? hold : null}
+          onClose={onClose}
+        />
+      )}
     </Canvas>
   )
 }

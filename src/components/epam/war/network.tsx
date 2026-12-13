@@ -181,6 +181,8 @@ export function Network({
     }
     beams.count = k
     beams.instanceMatrix.needsUpdate = true
+    const halfW = state.size.width / 2 / camera.zoom + 220
+    const halfH = state.size.height / 2 / camera.zoom + 220
     for (const route of r.march) {
       const total = route.along[route.along.length - 1]
       const count = Math.max(2, Math.floor((total * 2) / gap))
@@ -188,7 +190,12 @@ export function Network({
         const seed = ((route.points.length * 7 + i * 13) % 97) / 97
         const u0 = (i + seed * 0.5) / count + (t * PACE) / total
         const p = walk(route, (u0 - Math.floor(u0)) * total)
-        if (p.x > dawn.current) continue
+        if (
+          p.x > dawn.current ||
+          Math.abs(p.x - camera.position.x) > halfW ||
+          Math.abs(p.y + camera.position.y) > halfH
+        )
+          continue
         const off = (i % 2 ? SIDE : -SIDE) * 0.5 + Math.sin(seed * 40) * 14
         spot.setXY(n, p.x - p.dy * off, p.y + p.dx * off)
         face.setXYZW(
@@ -225,6 +232,12 @@ export function Network({
       for (let i = 0; i < count && m < CARRIERS; i++) {
         const u0 = i / count + (t * WALK) / total
         const p = walk(route, (u0 - Math.floor(u0)) * total)
+        if (
+          p.x > dawn.current ||
+          Math.abs(p.x - camera.position.x) > halfW ||
+          Math.abs(p.y + camera.position.y) > halfH
+        )
+          continue
         const toward = Math.sign(p.dx) || 1
         const hop = Math.abs(Math.sin(t * 9 + i * 1.7)) * CARRY * 0.3
         turn

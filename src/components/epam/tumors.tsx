@@ -2,14 +2,15 @@
 
 import { Line } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
-import { useMemo, useRef } from 'react'
+import { useMemo, useRef, useEffect, type RefObject } from 'react'
 import * as THREE from 'three'
 import type { Line2, LineSegments2 } from 'three-stdlib'
+import { SWEEP } from './journey'
 import { field } from './lands/threat'
 import type { SlideMeta } from './slide-data'
 
 const COLOR = '#19c3a6'
-export const SWEEP = 1.8
+
 const BAND_PX = 520
 const FLASH = 0.7
 
@@ -45,7 +46,22 @@ type Part = {
   at: number
 }
 
-export function Tumors({ meta, scan }: { meta: SlideMeta; scan: number }) {
+export function Tumors({
+  meta,
+  sweep,
+  reduced,
+}: {
+  meta: SlideMeta
+  sweep: RefObject<{
+    scan: number
+    at: number
+    left: number
+    top: number
+    width: number
+    height: number
+  }>
+  reduced: boolean
+}) {
   const shapes = useMemo(
     () =>
       meta.tumors.map((points) => {
@@ -73,7 +89,8 @@ export function Tumors({ meta, scan }: { meta: SlideMeta; scan: number }) {
   )
   const parts = useRef<Part[]>([])
   const band = useRef<THREE.Mesh>(null)
-  const started = useRef({ scan: 0, at: 0 })
+  useEffect(() => () => material.dispose(), [material])
+  const previous = useRef(0)
   const part = (index: number) =>
     (parts.current[index] ??= {
       group: null,
@@ -83,23 +100,25 @@ export function Tumors({ meta, scan }: { meta: SlideMeta; scan: number }) {
     })
 
   useFrame((state) => {
-    if (!scan) return
+    const pass = sweep.current
+    if (!pass.scan) return
     const clock = state.clock.elapsedTime
-    if (started.current.scan !== scan) {
-      started.current = { scan, at: clock }
+    if (previous.current !== pass.scan) {
+      previous.current = pass.scan
       parts.current.forEach((p) => (p.at = -1))
     }
-    const t = (clock - started.current.at) / SWEEP
+    const t = reduced ? 2 : (clock - pass.at) / SWEEP
     const camera = state.camera as THREE.OrthographicCamera
-    const halfW = state.size.width / 2 / camera.zoom
-    const halfH = state.size.height / 2 / camera.zoom
-    const left = camera.position.x - halfW
-    const sweepX = left + 2 * halfW * Math.min(1, t)
+    const sweepX = pass.left + pass.width * Math.min(1, t)
     const width = BAND_PX / camera.zoom
     if (band.current) {
       band.current.visible = t < 1.4
-      band.current.position.set(sweepX - width / 2, camera.position.y, 0)
-      band.current.scale.set(width, halfH * 2, 1)
+      band.current.position.set(
+        sweepX - width / 2,
+        -pass.top - pass.height / 2,
+        0,
+      )
+      band.current.scale.set(width, pass.height, 1)
       const shader = band.current.material as THREE.ShaderMaterial
       shader.uniforms.uFade.value = Math.max(0, Math.min(1, (1.4 - t) * 3))
     }
@@ -111,7 +130,7 @@ export function Tumors({ meta, scan }: { meta: SlideMeta; scan: number }) {
       if (reached && p.at < 0) p.at = clock
       if (p.group) p.group.visible = reached
       if (!reached) return
-      const k = Math.min(1, (clock - p.at) / FLASH)
+      const k = reduced ? 1 : Math.min(1, (clock - p.at) / FLASH)
       const ease = 1 - (1 - k) ** 3
       if (p.edge) p.edge.material.linewidth = 7 - 5.5 * ease
       if (p.halo) {
@@ -123,7 +142,6 @@ export function Tumors({ meta, scan }: { meta: SlideMeta; scan: number }) {
     if (busy) state.invalidate()
   })
 
-  if (!scan) return null
   return (
     <group>
       {shapes.map((shape, index) => (

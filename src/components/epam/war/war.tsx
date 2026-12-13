@@ -4,25 +4,28 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type * as THREE from 'three'
 import type { SlideMeta } from '../slide-data'
-import { SWEEP } from '../tumors'
+import { Tumors } from '../tumors'
+import { SWEEP } from '../journey'
 import { Base } from './base'
 import { field } from '../lands/threat'
 import { Corruption, fieldTexture } from './corruption'
 import { Comets } from './comets'
 import { Fireworks } from './fireworks'
-import { Question, isWhy, type Ask } from './ask'
-import { build, charge, economy, MINE, POST, spotAt } from './build'
+import { DEPOSITS } from './sites'
+import { FirstMine, Question, isWhy, type Ask } from './ask'
+import { build, charge, economy, relink, MINE, POST, spotAt } from './build'
 import { aimFog, clearFog, fog, fogTexture, paintFog } from './fog'
 import { Buildings, type Ghost } from './buildings'
 import { Deposits } from './deposits'
 import { createCrowd, headcount, syncCrowd } from './crowd'
 import type { Terrain } from './terrain'
-import { CELL, reveal, step, warriors } from './sim'
+import { CELL, observe, reveal, step, warriors } from './sim'
 import { warOf } from './warm'
 import { Network } from './network'
 import { Villagers } from './villagers'
 import { Warriors } from './warriors'
 
+const well = DEPOSITS.find((site) => site.id === 'first-well')!
 const DT = 0.1
 const REPORT = 0.25
 const OPEN = 1e9
@@ -44,23 +47,39 @@ export type Status = {
   lost: number
   fat: number
   income: number
+  mines: number
+  lighthouses: number
 }
 export function War({
   meta,
   land,
   scan,
   tap,
+  onTap,
   reduced,
   onStatus,
+  paused,
+  visiting,
+  showFolk,
+  onCompiled,
 }: {
   meta: SlideMeta
   land: Terrain
   scan: number
   tap: Tap | null
+  onTap: (x: number, y: number, scale: number) => void
   reduced: boolean
+  paused: boolean
+  visiting: boolean
+  showFolk: boolean
+  onCompiled: () => void
   onStatus: (status: Status) => void
 }) {
-  const [war] = useState(() => warOf(meta, land))
+  const [war] = useState(() => {
+    const game = warOf(meta, land)
+    relink(game)
+    return game
+  })
   const [crowd] = useState(() => createCrowd())
   const texture = useMemo(() => fieldTexture(war), [war])
   const light = useMemo(() => fogTexture(war), [war])
@@ -73,7 +92,15 @@ export function War({
   })
   const version = useRef(0)
   const clock = useRef({ last: -1, debt: 0, reported: 0 })
-  const sweep = useRef({ scan: 0, at: 0, sent: true })
+  const sweep = useRef({
+    scan: 0,
+    at: 0,
+    sent: true,
+    left: 0,
+    top: 0,
+    width: 0,
+    height: 0,
+  })
 
   useEffect(() => {
     if (!tap) return
@@ -105,13 +132,14 @@ export function War({
     const group = root.current
     if (!group) return
     let live = true
-    gl.compileAsync(group, camera, scene).then(() => {
-      if (live) group.visible = true
-    })
+    const finish = () => {
+      if (live) onCompiled()
+    }
+    gl.compileAsync(group, camera, scene).then(finish, finish)
     return () => {
       live = false
     }
-  }, [gl, camera, scene])
+  }, [gl, camera, scene, onCompiled])
   useEffect(() => {
     field.war = war
     field.tumors = meta.tumors
@@ -133,6 +161,11 @@ export function War({
 
   useFrame((state, delta) => {
     const now = state.clock.elapsedTime
+    if (!scan || visiting) {
+      clock.current.last = now
+      if (visiting) fog.uFogOn.value = 0
+      return
+    }
     const q = asking.current
     const stale = q.shown && performance.now() - q.shown.at > ASK_MS
     if (q.next !== undefined || stale) {
@@ -142,7 +175,7 @@ export function War({
     }
     const c = clock.current
     if (c.last < 0) c.last = now
-    c.debt += Math.min(0.5, now - c.last)
+    if (!paused) c.debt += Math.min(0.5, now - c.last)
     c.last = now
     while (c.debt >= DT) {
       step(war, DT)
@@ -152,20 +185,27 @@ export function War({
     }
     if (sweep.current.scan !== scan) {
       const free = sweep.current.scan === 0
-      sweep.current = { scan, at: now, sent: !free && !charge(war) }
+      const camera = state.camera as THREE.OrthographicCamera
+      const width = state.size.width / camera.zoom
+      const height = state.size.height / camera.zoom
+      sweep.current = {
+        scan,
+        at: now,
+        sent: !free && !charge(war),
+        left: camera.position.x - width / 2,
+        top: -camera.position.y - height / 2,
+        width,
+        height,
+      }
     }
     for (let left = Math.min(0.5, delta); left > 1e-4; left -= 0.1)
       syncCrowd(crowd, war, Math.min(0.1, left))
-    const t = (now - sweep.current.at) / SWEEP
+    const t = reduced ? 1 : (now - sweep.current.at) / SWEEP
     if (sweep.current.scan && !sweep.current.sent) {
-      const camera = state.camera as THREE.OrthographicCamera
-      const halfW = state.size.width / 2 / camera.zoom
-      const halfH = state.size.height / 2 / camera.zoom
-      const left = camera.position.x - halfW
-      const top = -camera.position.y - halfH
-      reveal(war, left, top, left + 2 * halfW * Math.min(1, t), top + 2 * halfH)
-      if (dawn.current < OPEN)
-        dawn.current = t >= 1 ? OPEN : left + 2 * halfW * t
+      const { left, top, width, height } = sweep.current
+      reveal(war, left, top, left + width * Math.min(1, t), top + height)
+      observe(war, 0)
+      if (dawn.current < OPEN) dawn.current = t >= 1 ? OPEN : left + width * t
       field.dawn = Math.max(field.dawn, dawn.current)
       version.current++
       if (t >= 1) sweep.current.sent = true
@@ -175,7 +215,7 @@ export function War({
       paintFog(war, light)
     }
     fog.uFogOn.value = Math.min(1, fog.uFogOn.value + delta)
-    if (now - c.reported >= REPORT) {
+    if (c.reported === 0 || (!paused && now - c.reported >= REPORT)) {
       c.reported = now
       onStatus({
         contained: war.contained.filter((v) => v >= 1).length,
@@ -192,34 +232,57 @@ export function War({
         lost: war.folkLost,
         fat: war.fat,
         income: war.income,
+        mines: war.mines.length,
+        lighthouses: war.squads.length,
       })
     }
   })
 
   return (
-    <group ref={root} visible={false}>
-      <Corruption
-        war={war}
-        texture={texture}
-        version={version}
-        dawn={dawn}
-        reduced={reduced}
-      />
+    <group ref={root} visible={!!scan}>
       <Villagers
+        visible={showFolk}
         meta={meta}
         war={war}
         texture={texture}
         dawn={dawn}
         reduced={reduced}
       />
-      <Network war={war} mpp={meta.mpp} dawn={dawn} reduced={reduced} />
-      <Deposits war={war} dawn={dawn} reduced={reduced} />
-      <Buildings war={war} dawn={dawn} ghosts={ghosts} reduced={reduced} />
-      {ask && <Question key={ask.at} ask={ask} />}
-      <Warriors crowd={crowd} mpp={meta.mpp} dawn={dawn} />
-      <Base war={war} dawn={dawn} reduced={reduced} />
-      <Comets war={war} />
-      <Fireworks war={war} reduced={reduced} />
+      <group visible={!visiting}>
+        <Tumors meta={meta} sweep={sweep} reduced={reduced} />
+        <Corruption
+          war={war}
+          texture={texture}
+          version={version}
+          dawn={dawn}
+          reduced={reduced}
+        />
+        <Network war={war} mpp={meta.mpp} dawn={dawn} reduced={reduced} />
+        <Deposits war={war} dawn={dawn} reduced={reduced} />
+        <Buildings war={war} dawn={dawn} ghosts={ghosts} reduced={reduced} />
+        {scan > 0 &&
+          !paused &&
+          !ask &&
+          !war.mines.length &&
+          !war.squads.length &&
+          war.fat >= MINE &&
+          !war.won && (
+            <FirstMine
+              x={well.x}
+              y={well.y}
+              cost={MINE}
+              onBuild={() => {
+                if (!war.mines.length && !war.squads.length)
+                  onTap(well.x, well.y, camera.zoom)
+              }}
+            />
+          )}
+        {ask && !visiting && <Question key={ask.at} ask={ask} />}
+        <Warriors crowd={crowd} mpp={meta.mpp} dawn={dawn} />
+        <Base war={war} dawn={dawn} reduced={reduced} />
+        <Comets war={war} />
+        <Fireworks war={war} reduced={reduced} />
+      </group>
     </group>
   )
 }

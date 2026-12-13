@@ -32,7 +32,6 @@ const NEAR = 1.15
 const FAR = 2.5
 const WAIT = 3
 const ORDER = 45
-const SETTLE = 20
 const CHECK = 6
 const spot = new THREE.Vector3()
 
@@ -44,7 +43,15 @@ function place(
   if (innerWidth <= 700 || innerHeight <= 500)
     return [size.width / 2, size.height]
   spot.setFromMatrixPosition(el.matrixWorld).project(camera)
-  return [((spot.x + 1) * size.width) / 2, ((1 - spot.y) * size.height) / 2]
+  const pad = Math.min(190, size.width * 0.4) + 12
+  return [
+    THREE.MathUtils.clamp(
+      ((spot.x + 1) * size.width) / 2,
+      pad,
+      size.width - pad,
+    ),
+    ((1 - spot.y) * size.height) / 2,
+  ]
 }
 
 function settle(root: THREE.Object3D) {
@@ -95,7 +102,8 @@ function Ready({
     if (!group) return
     let live = true
     settle(group)
-    gl.compileAsync(group, camera, scene).then(() => live && onReady())
+    const finish = () => live && onReady()
+    gl.compileAsync(group, camera, scene).then(finish, finish)
     return () => {
       live = false
     }
@@ -135,9 +143,15 @@ function Place({
 export function Lands({
   reduced,
   hold,
+  visiting,
+  opening,
+  original,
   onClose,
 }: {
   reduced: boolean
+  visiting: Land | null
+  opening: boolean
+  original: boolean
   hold: { x: number; y: number } | null
   onClose: () => void
 }) {
@@ -151,7 +165,6 @@ export function Lands({
   const shown = useRef(new Set<string>())
   const ready = useRef(new Set<string>())
   const started = useRef(new Map<string, number>())
-  const root = useRef<THREE.Group>(null)
   const places = useRef<THREE.Group>(null)
   const frame = useRef(0)
   const camera = useThree((state) => state.camera)
@@ -184,10 +197,9 @@ export function Lands({
 
   useFrame((state) => {
     const n = frame.current++
-    landFade.value = thin(state.camera.zoom)
+    landFade.value = visiting ? (original ? 0 : 1) : thin(state.camera.zoom)
     if (places.current) places.current.visible = landFade.value > 0.01
-    if (root.current && n % SETTLE === 0) settle(root.current)
-    if (n % CHECK) return
+    if (n % CHECK || visiting) return
     const view = state.camera as THREE.OrthographicCamera
     const cx = view.position.x
     const cy = -view.position.y
@@ -217,7 +229,7 @@ export function Lands({
         !ready.current.has(id) && now - (started.current.get(id) ?? 0) < WAIT,
     )
     let next = keep
-    if (!busy && view.zoom >= MOUNT) {
+    if (!busy && !opening && view.zoom >= MOUNT) {
       const want = LANDS.filter(
         (l) =>
           shown.current.has(l.id) && !keep.includes(l.id) && inside(l, NEAR),
@@ -256,9 +268,9 @@ export function Lands({
 
   return (
     <>
-      <group ref={root}>
+      <group>
         <group ref={places}>
-          {mounted.map((id) => {
+          {(visiting ? [visiting.id] : mounted).map((id) => {
             const land = LANDS.find((l) => l.id === id)
             const Scene = scenes.get(id)
             return land && Scene ? (
@@ -300,7 +312,7 @@ export function Lands({
           </Html>
         )}
       </group>
-      <Clouds revealed={revealed} />
+      {!visiting && <Clouds revealed={revealed} />}
     </>
   )
 }

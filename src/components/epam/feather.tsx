@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo } from 'react'
+import { useMemo, useEffect } from 'react'
 import * as THREE from 'three'
 import { GLASS, type SlideMeta } from './slide-data'
 
@@ -39,6 +39,7 @@ export function Feather({ meta }: { meta: SlideMeta }) {
       }),
     [meta],
   )
+  useEffect(() => () => material.dispose(), [material])
   return (
     <mesh
       material={material}

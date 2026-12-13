@@ -1,7 +1,22 @@
 'use client'
 
 import { useFrame, useThree } from '@react-three/fiber'
-import { useEffect, useImperativeHandle, useRef, type RefObject } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  type RefObject,
+} from 'react'
+import {
+  between,
+  capitalView,
+  DURATION,
+  landmarkView,
+  openingView,
+  passage,
+} from './journey'
+import type { Land } from './lands/registry'
 import type * as THREE from 'three'
 import {
   EYE,
@@ -29,12 +44,22 @@ export function Controls({
   reduced,
   meta,
   onView,
+  capital,
+  opening,
+  ready,
+  visiting,
+  onLand,
   onTap,
   onHold,
 }: {
   meta: SlideMeta
   zoom: RefObject<ZoomCommand | null>
   reduced: boolean
+  capital: { x: number; y: number } | undefined
+  opening: boolean
+  ready: boolean
+  visiting: Land | null
+  onLand: () => void
   onView: (view: View, width: number, height: number) => void
   onTap?: (x: number, y: number, scale: number) => void
   onHold?: (x: number, y: number) => void
@@ -45,14 +70,51 @@ export function Controls({
   const target = useRef<View | null>(null)
   const current = useRef<View | null>(null)
   const fitted = useRef<View | null>(null)
+  const started = useRef<number | null>(null)
+  const returning = useRef<View | null>(null)
+  const travel = useRef<{ from: View; at: number } | null>(null)
+  const flying = useRef(false)
+  const stop = useCallback(() => {
+    if (travel.current) {
+      travel.current = null
+      if (current.current) target.current = { ...current.current }
+      return true
+    }
+    if (!flying.current) return false
+    flying.current = false
+    if (current.current) target.current = { ...current.current }
+    onLand()
+    return true
+  }, [onLand])
+  useEffect(() => {
+    flying.current = opening && !reduced
+    if (opening && reduced) onLand()
+  }, [opening, reduced, onLand])
+  useEffect(() => {
+    if (!size.width || !size.height) return
+    if ((visiting || returning.current) && current.current && !reduced)
+      travel.current = { from: { ...current.current }, at: performance.now() }
+    else travel.current = null
+    if (visiting) {
+      returning.current ??= target.current
+      target.current = landmarkView(visiting, size)
+    } else if (returning.current) {
+      target.current = returning.current
+      returning.current = null
+    }
+    invalidate()
+  }, [visiting, size, invalidate, reduced])
   useImperativeHandle(
     zoom,
     () => (action) => {
+      stop()
       const view = target.current
       if (!view || !size.width || !size.height) return
       target.current =
         action === 'fit'
-          ? fitView(meta, size.width, size.height)
+          ? visiting
+            ? landmarkView(visiting, size)
+            : fitView(meta, size.width, size.height)
           : clampView(
               meta,
               { ...view, scale: view.scale * (action === 'in' ? 2 : 0.5) },
@@ -60,7 +122,7 @@ export function Controls({
             )
       invalidate()
     },
-    [meta, size, invalidate],
+    [meta, size, invalidate, stop, visiting],
   )
   const tapped = useRef(onTap)
   const held = useRef(onHold)
@@ -127,17 +189,19 @@ export function Controls({
     }
     const onWheel = (event: WheelEvent) => {
       event.preventDefault()
+      stop()
       const p = local(event)
       const delta = event.deltaMode === 1 ? event.deltaY * 16 : event.deltaY
       zoomAt(p.x, p.y, Math.exp(-delta * (event.ctrlKey ? 0.01 : 0.0022)))
     }
     const onDown = (event: PointerEvent) => {
+      const cancelled = stop()
       element.setPointerCapture(event.pointerId)
       const p = local(event)
       pointers.set(event.pointerId, p)
       pinch = 0
       press =
-        pointers.size === 1 && event.button === 0
+        !cancelled && pointers.size === 1 && event.button === 0
           ? { ...p, at: event.timeStamp, far: 0 }
           : null
       window.clearTimeout(timer)
@@ -202,6 +266,7 @@ export function Controls({
       hold(local(event))
     }
     const onDouble = (event: MouseEvent) => {
+      if (tapped.current) return
       const p = local(event)
       zoomAt(p.x, p.y, event.shiftKey ? 0.5 : 2)
     }
@@ -222,13 +287,22 @@ export function Controls({
       element.removeEventListener('pointercancel', onUp)
       element.removeEventListener('dblclick', onDouble)
     }
-  }, [element, meta, size, invalidate])
+  }, [element, meta, size, invalidate, stop])
 
   useFrame((state, delta) => {
     const { width, height } = state.size
     if (!width || !height) return
     if (!target.current) target.current = fitView(meta, width, height)
     if (!current.current) current.current = { ...target.current }
+    if (flying.current && ready) {
+      started.current ??= state.clock.elapsedTime
+      const t = state.clock.elapsedTime - started.current
+      const fit = fitView(meta, width, height)
+      const close = capital && capitalView(capital, state.size)
+      target.current = close ? openingView(fit, close, t) : fit
+      current.current = { ...target.current }
+      if (!close || t >= DURATION) stop()
+    }
     const view = current.current
     const goal = target.current
     const camera = state.camera as THREE.OrthographicCamera
@@ -239,10 +313,12 @@ export function Controls({
     )
       return
     const k = reduced ? 1 : 1 - Math.exp(-Math.min(delta, 1 / 30) * 14)
-    const logScale = Math.log(view.scale)
-    view.scale = Math.exp(logScale + (Math.log(goal.scale) - logScale) * k)
-    view.x += (goal.x - view.x) * k
-    view.y += (goal.y - view.y) * k
+    if (travel.current) {
+      const { from, at } = travel.current
+      const progress = (performance.now() - at) / 950
+      Object.assign(view, passage(from, goal, size, progress))
+      if (progress >= 1) travel.current = null
+    } else Object.assign(view, between(view, goal, k))
     const settled =
       Math.abs(view.scale / goal.scale - 1) < 1e-4 &&
       Math.abs(view.x - goal.x) * view.scale < 0.1 &&

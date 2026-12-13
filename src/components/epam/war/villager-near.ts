@@ -163,6 +163,7 @@ export function feel(
 ) {
   const m = shape.getAttribute('iM') as THREE.InstancedBufferAttribute
   const data = m.array as Float32Array
+  let dirty = false
   const ease = Math.min(1, dt * 2.5)
   for (let i = 0; i < picks.count; i++) {
     const folk = picks.folk[picks.at[i * 2]]
@@ -174,19 +175,29 @@ export function feel(
       folk.goal.set(goal, o)
       folk.sensed[k] = war.time
     }
-    const want = folk.goal.subarray(o, o + 4)
+    const want = folk.goal
     const mood = folk.mood
     if (folk.fresh[k]) {
-      mood.set(want, o)
+      for (let j = 0; j < 4; j++) mood[o + j] = want[o + j]
       folk.fresh[k] = 0
     } else {
       for (let j = 0; j < 3; j++)
         mood[o + j] +=
-          (want[j] - mood[o + j]) *
-          (want[j] > mood[o + j] && j === 0 ? Math.min(1, dt * 8) : ease)
-      if (want[0] > 0.05) mood[o + 3] = want[3]
+          (want[o + j] - mood[o + j]) *
+          (want[o + j] > mood[o + j] && j === 0 ? Math.min(1, dt * 8) : ease)
+      if (want[o] > 0.05) mood[o + 3] = want[o + 3]
     }
-    data.set(mood.subarray(o, o + 4), i * 4)
+    for (let j = 0; j < 4; j++) {
+      const next = mood[o + j]
+      if (data[i * 4 + j] !== next) {
+        data[i * 4 + j] = next
+        dirty = true
+      }
+    }
   }
-  m.needsUpdate = true
+  if (dirty) {
+    m.clearUpdateRanges()
+    m.addUpdateRange(0, picks.count * 4)
+    m.needsUpdate = true
+  }
 }
