@@ -3,6 +3,49 @@ const assert = require('node:assert/strict')
 
 const base = process.argv[2] || 'http://localhost:8771'
 
+async function checkLockedSlide(page, mobile) {
+  const lens = page.locator('.e-stage figure canvas')
+  const box = await lens.boundingBox()
+  const x = box.x + box.width * 0.5
+  const y = box.y + box.height * 0.25
+  const clip = { x: x - 40, y: y - 10, width: 80, height: 20 }
+  const snapshot = () => page.screenshot({ clip, animations: 'disabled' })
+  const before = await snapshot()
+  await page.mouse.move(x, y)
+  await page.mouse.down()
+  await page.mouse.move(x + 52, y + 6, { steps: 4 })
+  await page.mouse.up()
+  await page.mouse.dblclick(x, y)
+  await page.mouse.wheel(0, -360)
+  if (mobile) {
+    const client = await page.context().newCDPSession(page)
+    const pinch = (type, distance) =>
+      client.send('Input.dispatchTouchEvent', {
+        type,
+        touchPoints: distance
+          ? [
+              { x: x - distance, y },
+              { x: x + distance, y },
+            ]
+          : [],
+      })
+    await pinch('touchStart', 12)
+    await pinch('touchMove', 22)
+    await pinch('touchMove', 46)
+    await pinch('touchEnd', 0)
+    await client.detach()
+  }
+  await page.evaluate(
+    () =>
+      new Promise((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+      ),
+  )
+  assert(before.equals(await snapshot()), 'Slide moved before scan')
+  assert.equal(await page.locator('.e-stage button').count(), 1)
+  assert.equal(await page.locator('.e-scan').innerText(), 'Scan for tumor')
+}
+
 async function check(browser, width, height, reducedMotion) {
   const page = await browser.newPage({
     viewport: { width, height },
@@ -54,10 +97,12 @@ async function check(browser, width, height, reducedMotion) {
     })
     await page.goto(base + '/p/epam2021')
     await page.waitForSelector('.project-window-bar:not([data-loading])')
+    await page.waitForSelector('main:not([data-crossing])')
+    await checkLockedSlide(page, width < 500)
     await click('.e-scan')
     if (reducedMotion !== 'reduce') {
       await page.waitForSelector('[data-opening]')
-      await page.keyboard.press('Escape')
+      if (width >= 500) await page.keyboard.press('Escape')
     }
     await page.waitForSelector('.e-war')
     assert.equal(
@@ -69,6 +114,18 @@ async function check(browser, width, height, reducedMotion) {
     await click('.e-mine')
     await page.waitForFunction(
       () => Number(document.querySelector('.e-meter').dataset.fat) < 270,
+    )
+    const scale = () => document.querySelector('.e-bar').style.width
+    const beforeZoom = await page.evaluate(scale)
+    await click('[aria-label="Zoom in"]')
+    await page.waitForFunction(
+      (before) => document.querySelector('.e-bar').style.width !== before,
+      beforeZoom,
+    )
+    await click('[aria-label="Fit entire slide"]')
+    await page.waitForFunction(
+      (before) => document.querySelector('.e-bar').style.width === before,
+      beforeZoom,
     )
     await click('.e-atlas')
     await page.waitForSelector('.e-guide')

@@ -38,7 +38,7 @@ export default function World({
   scan: number
   round: number
   reduced: boolean
-  onView: (view: View, width: number, height: number) => void
+  onView: (view: View) => void
   opening: boolean
   original: boolean
   visiting: Land | null

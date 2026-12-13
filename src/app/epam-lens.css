@@ -72,10 +72,12 @@
   inset: 0;
   margin: 0;
   touch-action: none;
-  cursor: grab;
   container-type: size;
 }
-.e-stage figure:active {
+.e-story[data-playing] figure {
+  cursor: grab;
+}
+.e-story[data-playing] figure:active {
   cursor: grabbing;
 }
 .e-stage figure::after {
@@ -85,7 +87,7 @@
   pointer-events: none;
   background: linear-gradient(to top, #20122e, transparent 68px);
 }
-.e-story:not([data-playing]) .e-stage:not([data-full]) {
+.e-story:not([data-playing]) .e-stage {
   --e-x: 63%;
   --e-y: 52%;
   --diameter: min(52vw, 78dvh, max(100dvh - 266px, 56dvh));
@@ -128,36 +130,6 @@
     1cqmin 3cqmin 3cqmin #120b24a8,
     2cqmin 6cqmin 10cqmin #14092575;
 }
-.e-stage[data-full] .e-lens {
-  overflow: hidden;
-  background: radial-gradient(
-    circle,
-    transparent 37cqmin,
-    #311e47c9 49cqmin,
-    #21162e 58cqmin
-  );
-  transition: opacity 0.32s;
-}
-.e-stage[data-full] .e-lens > svg {
-  display: none;
-}
-.e-stage[data-full] .e-lens::before {
-  content: '';
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  translate: -50% -50%;
-  width: 96cqmin;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  border: 1px solid #ffe4b399;
-  box-shadow:
-    0 0 0 6px #21172d66,
-    0 0 0 7px #9cdfd594;
-}
-.e-stage[data-full][data-near] .e-lens {
-  opacity: 0;
-}
 @media (max-aspect-ratio: 23/20) {
   .e-story {
     min-height: 570px;
@@ -173,7 +145,7 @@
     font-size: clamp(40px, min(12vw, 7dvh), 80px);
     margin: 1.2dvh 0;
   }
-  .e-story:not([data-playing]) .e-stage:not([data-full]) {
+  .e-story:not([data-playing]) .e-stage {
     --e-y: calc(50% - 69px);
     --e-x: 50%;
     --diameter: min(89vw, 100dvh - 416px);
@@ -182,11 +154,6 @@
     left: 6%;
     top: 35%;
     width: 85%;
-  }
-}
-@media (max-width: 700px), (max-height: 500px) {
-  .e-story:not([data-playing]) .e-stage[data-near] .e-scale {
-    bottom: 0;
   }
 }
 @media (max-height: 735px) and (max-aspect-ratio: 23/20) {
@@ -199,7 +166,7 @@
   .e-intro p {
     font-size: 13px;
   }
-  .e-story:not([data-playing]) .e-stage:not([data-full]) {
+  .e-story:not([data-playing]) .e-stage {
     --e-y: calc(50% - 45px);
     --diameter: min(87vw, max(570px, 100dvh) - 344px);
   }
@@ -219,7 +186,7 @@
   .e-intro p {
     font-size: 12px;
   }
-  .e-story:not([data-playing]) .e-stage:not([data-full]) {
+  .e-story:not([data-playing]) .e-stage {
     --diameter: min(48vw, 64dvh);
   }
 }

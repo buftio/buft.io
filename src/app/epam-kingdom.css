@@ -3,7 +3,7 @@
   --rule: 1px solid #ffdfbe45;
   --peach: #ffdda1;
 }
-.e-stage :is(.e-hint, .e-scale, .e-full),
+.e-stage :is(.e-scale, .e-full),
 .e-atlas,
 .e-pages,
 .e-page,

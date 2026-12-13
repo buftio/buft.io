@@ -119,17 +119,8 @@ export default function EpamStory({
   }, [meta, terrain])
 
   const onView = useCallback(
-    (view: View, widthPx: number, heightPx: number) => {
+    (view: View) => {
       if (!meta) return
-      if (stage.current) {
-        const near =
-          view.scale * meta.width > widthPx * 1.05 ||
-          view.scale * meta.height > heightPx * 1.05 ||
-          Math.abs(view.x - meta.width / 2) * view.scale > 10 ||
-          Math.abs(view.y - meta.height / 2) * view.scale > 10
-        if (near !== stage.current.hasAttribute('data-near'))
-          stage.current.toggleAttribute('data-near', near)
-      }
       const { px, label: text } = scaleBar(meta.mpp, view.scale)
       const width = `${px}px`
       if (bar.current && bar.current.style.width !== width)
@@ -159,19 +150,14 @@ export default function EpamStory({
     setScan(0)
   }, [])
 
-  const onExplore = () => {
-    if (!full && terrain === 'idle') setTerrain('requested')
-    onFull()
-  }
-
   const onScan = () => {
     if (opening) {
       zoom.current?.('fit')
       return
     }
-    if (!scan) setOpening(!reduced && !stage.current?.hasAttribute('data-near'))
+    if (!scan) setOpening(!reduced)
     const lens = stage.current?.querySelector('figure')
-    if (lens && !scan && !reduced && !full && stage.current) {
+    if (lens && !scan && !reduced && stage.current) {
       const { width, height, x, y } = stage.current.getBoundingClientRect()
       const box = lens.getBoundingClientRect()
       const dx = box.x - x + (box.width - width) / 2
@@ -225,7 +211,7 @@ export default function EpamStory({
           data-opening={opening && status ? '' : undefined}
           data-full={full ? '' : undefined}
         >
-          <figure aria-label="A zoomable microscope slide of a lymph node">
+          <figure aria-label="A microscope slide of a lymph node">
             <SceneBoundary
               compact
               onFailure={() => {
@@ -254,7 +240,7 @@ export default function EpamStory({
             </SceneBoundary>
             {!scan && <Eyepiece />}
           </figure>
-          {meta && (
+          {status && !opening && (
             <fieldset className="e-zoom" aria-label="Slide magnification">
               <button
                 type="button"
@@ -282,11 +268,6 @@ export default function EpamStory({
               </button>
             </fieldset>
           )}
-          {!scan && (
-            <p className="e-hint">
-              {touch ? 'Pinch' : 'Scroll'} to zoom · Drag to move
-            </p>
-          )}
           {opening && status && (
             <div className="e-title" aria-hidden="true">
               <span>The last lit castle</span>Dawnhold
@@ -311,11 +292,9 @@ export default function EpamStory({
               onReplay={onReplay}
             />
           )}
-          <FullscreenButton
-            full={full}
-            onClick={onExplore}
-            className="e-full"
-          />
+          {status && (
+            <FullscreenButton full={full} onClick={onFull} className="e-full" />
+          )}
           <div
             className="e-hud"
             hidden={!!visiting}

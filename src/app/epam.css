@@ -1,17 +1,5 @@
 @import './epam-lens.css';
 @import './epam-kingdom.css';
-.e-hint {
-  position: absolute;
-  left: var(--e-gutter);
-  top: var(--e-top);
-  margin: 0;
-  padding: 7px 11px;
-  border-radius: 999px;
-  background: rgb(255 255 255 / 0.78);
-  font-size: 13px;
-  color: var(--e-muted);
-  pointer-events: none;
-}
 .e-hud {
   position: absolute;
   left: var(--e-gutter);
@@ -364,10 +352,6 @@
 }
 
 @media (max-width: 700px), (max-height: 500px) {
-  .e-hint {
-    display: none;
-  }
-
   .e-hud {
     bottom: var(--e-bottom);
     gap: 8px;

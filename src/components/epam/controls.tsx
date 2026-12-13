@@ -60,7 +60,7 @@ export function Controls({
   ready: boolean
   visiting: Land | null
   onLand: () => void
-  onView: (view: View, width: number, height: number) => void
+  onView: (view: View) => void
   onTap?: (x: number, y: number, scale: number) => void
   onHold?: (x: number, y: number) => void
 }) {
@@ -107,6 +107,7 @@ export function Controls({
   useImperativeHandle(
     zoom,
     () => (action) => {
+      if (!ready) return
       stop()
       const view = target.current
       if (!view || !size.width || !size.height) return
@@ -122,7 +123,7 @@ export function Controls({
             )
       invalidate()
     },
-    [meta, size, invalidate, stop, visiting],
+    [meta, size, invalidate, stop, visiting, ready],
   )
   const tapped = useRef(onTap)
   const held = useRef(onHold)
@@ -149,6 +150,7 @@ export function Controls({
         invalidate()
       }
     }
+    if (!ready) return
     const pointers = new Map<number, { x: number; y: number }>()
     let pinch = 0
     let press: { x: number; y: number; at: number; far: number } | null = null
@@ -287,7 +289,7 @@ export function Controls({
       element.removeEventListener('pointercancel', onUp)
       element.removeEventListener('dblclick', onDouble)
     }
-  }, [element, meta, size, invalidate, stop])
+  }, [element, meta, size, invalidate, stop, ready])
 
   useFrame((state, delta) => {
     const { width, height } = state.size
@@ -331,7 +333,7 @@ export function Controls({
     camera.position.set(view.x, -view.y, EYE)
     camera.zoom = view.scale
     camera.updateProjectionMatrix()
-    onView(view, width, height)
+    onView(view)
     if (!settled) state.invalidate()
   }, -1)
 
