@@ -1,4 +1,9 @@
 export const LORE: Record<string, { story: string; bio: string }> = {
+  villagers: {
+    story:
+      'The children of Dawnhold have a game. Stand perfectly still when the great eye passes overhead. Someone always blinks.',
+    bio: 'Look at the slide beneath them. I used the tiny dark spots in the tissue to decide where the villagers live.',
+  },
   'rose-cliffs': {
     story:
       'The Rose Stone Co. cuts stepped benches into the pink cliff and cables the blocks east to wall the castles. Old Clod the rock-hog won’t budge, not for the PLEASE MOVE sign, not even for lard cake.',

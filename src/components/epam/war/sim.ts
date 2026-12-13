@@ -58,6 +58,7 @@ export type War = {
   folk: Uint8Array
   scar: Uint8Array
   corrupt: Float32Array
+  open: Uint8Array
   owner: Int8Array
   seen: Uint8Array
   light: Float32Array
@@ -181,6 +182,7 @@ export function createWar(
     folk,
     scar,
     corrupt,
+    open: new Uint8Array(n),
     owner,
     seen: new Uint8Array(n),
     light: new Float32Array(n),
@@ -333,6 +335,7 @@ let scratch = new Float32Array(0)
 
 function spread(war: War, dt: number) {
   const { cols, rows, tissue, corrupt, owner, guard, pace } = war
+  const offsets = [-1, 1, -cols, cols]
   const next =
     scratch.length === corrupt.length
       ? scratch
@@ -345,7 +348,8 @@ function spread(war: War, dt: number) {
       let sum = 0
       let top = 0
       let from = -1
-      for (const j of [i - 1, i + 1, i - cols, i + cols]) {
+      for (let direction = 0; direction < 4; direction++) {
+        const j = i + offsets[direction]
         if (j < 0 || j >= corrupt.length) continue
         if ((j === i - 1 && c === 0) || (j === i + 1 && c === cols - 1))
           continue
@@ -376,7 +380,9 @@ function measure(war: War) {
     root[k] === k ? k : (root[k] = find(root[k]))
   const edges = new Array(war.tumors).fill(0)
   const held = new Array(war.tumors).fill(0)
-  const open = new Uint8Array(corrupt.length)
+  const offsets = [-1, 1, -cols, cols]
+  const open = war.open
+  open.fill(0)
   let count = 0
   for (let i = 0; i < corrupt.length; i++) {
     if (corrupt[i] < 0.5) continue
@@ -384,7 +390,8 @@ function measure(war: War) {
     const c = i % cols
     const k = owner[i]
     if (k < 0) continue
-    for (const j of [i - 1, i + 1, i - cols, i + cols]) {
+    for (let direction = 0; direction < 4; direction++) {
+      const j = i + offsets[direction]
       if (j < 0 || j >= corrupt.length) continue
       if ((j === i - 1 && c === 0) || (j === i + 1 && c === cols - 1)) continue
       if (tissue[j] && corrupt[j] < 0.5) open[i] = 1
@@ -407,7 +414,7 @@ function measure(war: War) {
   if (war.won === null && war.contained.every((v) => v >= 1)) war.won = war.time
 }
 
-function dusk(war: War, dt: number) {
+export function observe(war: War, dt: number) {
   const { light, glow, seen } = war
   for (let i = 0; i < seen.length; i++) {
     if (glow[i] > 0) glow[i] = Math.max(0, glow[i] - dt / GLOW)
@@ -426,7 +433,7 @@ function dusk(war: War, dt: number) {
 
 export function step(war: War, dt: number) {
   war.time += dt
-  dusk(war, dt)
+  observe(war, dt)
   fight(war, dt)
   comets(war)
   stampGuard(war)

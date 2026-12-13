@@ -157,7 +157,7 @@ export default function Scene({ land, reduced }: SceneProps) {
         const size = 26 * (1 + 1.5 * icon) * (0.35 + a) * (a < 0.7 ? 1 : (1 - a) / 0.3) * (1 - s.alarm)
         pm.setMatrixAt(i, pose(m, v, size))
       } else {
-        const a = (s.time - s.sneeze) / 1.4
+        const a = Math.max(0, s.time - s.sneeze) / 1.4
         const ang = ((i - 15) / 7) * Math.PI * 2
         lift(deckAt(MILLS[1] + 30), ALONG, Math.cos(ang) * a * 46, H2 + 30 + Math.sin(ang) * a * 30 + a * 24, WALK + 12, v)
         pm.setMatrixAt(i, pose(m, v, a < 1 && s.flee[8] < 0.5 ? 22 * (1 - a) * Math.min(1, a * 6) : 0))

@@ -7,6 +7,7 @@ import '@/app/epam-scan.css'
 
 import { preload } from 'react-dom'
 import World from './world'
+import { Atlas, places } from './atlas'
 import {
   useCallback,
   useEffect,
@@ -16,13 +17,19 @@ import {
 } from 'react'
 import type { ZoomCommand } from './controls'
 import { Eyepiece } from './eyepiece'
-import { ChevronUp, ScanSearch, Plus, Minus, Focus } from 'lucide-react'
+import {
+  ChevronUp,
+  ScanSearch,
+  Droplet,
+  Plus,
+  Minus,
+  Focus,
+} from 'lucide-react'
 import { FullscreenButton, useFullscreen } from '../fullscreen'
 import { SceneBoundary } from '../scene-boundary'
 import {
   loadSlide,
   SLIDE_URL,
-  mb,
   scaleBar,
   type SlideMeta,
   type View,
@@ -66,12 +73,30 @@ export default function EpamStory({
   )
   const [ready, setReady] = useState(0)
   const [more, setMore] = useState(false)
+  const [opening, setOpening] = useState(false)
+  const [original, setOriginal] = useState(false)
+  const [index, visit] = useState<number | null>(null)
+  const onLand = useCallback(() => setOpening(false), [])
+  const visiting = index === null ? null : places[index]
+  useEffect(() => {
+    if (!opening && !visiting) return
+    const exit = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return
+      event.preventDefault()
+      event.stopPropagation()
+      if (visiting) {
+        setOriginal(false)
+        visit(null)
+      }
+    }
+    window.addEventListener('keydown', exit, true)
+    return () => window.removeEventListener('keydown', exit, true)
+  }, [opening, visiting])
   const stage = useRef<HTMLDivElement>(null)
   const [full, onFull] = useFullscreen(stage)
   const zoom = useRef<ZoomCommand | null>(null)
   const bar = useRef<HTMLSpanElement>(null)
   const label = useRef<HTMLSpanElement>(null)
-  const loaded = useRef<HTMLSpanElement>(null)
 
   useEffect(() => {
     loadSlide()
@@ -83,7 +108,7 @@ export default function EpamStory({
   }, [onReady])
 
   useEffect(() => {
-    if (touch || !meta || terrain !== 'idle') return
+    if (!meta || terrain !== 'idle') return
     const request = () => setTerrain('requested')
     if (!('requestIdleCallback' in window)) {
       const timer = setTimeout(request, 1500)
@@ -91,20 +116,13 @@ export default function EpamStory({
     }
     const id = requestIdleCallback(request, { timeout: 3000 })
     return () => cancelIdleCallback(id)
-  }, [touch, meta, terrain])
+  }, [meta, terrain])
 
   const onView = useCallback(
-    (view: View, widthPx: number, heightPx: number) => {
+    (view: View, shot: string) => {
+      if (stage.current && stage.current.dataset.shot !== shot)
+        stage.current.dataset.shot = shot
       if (!meta) return
-      if (stage.current) {
-        const near =
-          view.scale * meta.width > widthPx * 1.05 ||
-          view.scale * meta.height > heightPx * 1.05 ||
-          Math.abs(view.x - meta.width / 2) * view.scale > 10 ||
-          Math.abs(view.y - meta.height / 2) * view.scale > 10
-        if (near !== stage.current.hasAttribute('data-near'))
-          stage.current.toggleAttribute('data-near', near)
-      }
       const { px, label: text } = scaleBar(meta.mpp, view.scale)
       const width = `${px}px`
       if (bar.current && bar.current.style.width !== width)
@@ -121,25 +139,23 @@ export default function EpamStory({
   const preparing = scan > 0 && !status
   let scanLabel = 'Scan for tumor'
   if (terrain === 'failed') scanLabel = 'Retry scan'
-  else if (preparing) scanLabel = 'Preparing scan…'
-  else if (broke) scanLabel = `Scan needs ${SCAN} fat`
+  else if (preparing) scanLabel = 'Preparing…'
+  else if (broke) scanLabel = `Need ${SCAN} fat`
   else if (scan) scanLabel = `Scan · ${SCAN} fat`
 
   const onStatus = useCallback((next: Status) => setStatus(next), [])
 
   const onTerrainError = useCallback(() => {
+    setOpening(false)
     setTerrain('failed')
     setScan(0)
   }, [])
 
-  const onExplore = () => {
-    if (!full && terrain === 'idle') setTerrain('requested')
-    onFull()
-  }
-
   const onScan = () => {
+    if (opening) return
+    if (!scan) setOpening(!reduced)
     const lens = stage.current?.querySelector('figure')
-    if (lens && !scan && !reduced && !full && stage.current) {
+    if (lens && !scan && !reduced && stage.current) {
       const { width, height, x, y } = stage.current.getBoundingClientRect()
       const box = lens.getBoundingClientRect()
       const dx = box.x - x + (box.width - width) / 2
@@ -161,19 +177,14 @@ export default function EpamStory({
   }
 
   const onReplay = () => {
+    visit(null)
+    setMore(false)
+    zoom.current?.('fit')
     setRound((n) => n + 1)
     setStatus(null)
     setScan((n) => n + 1)
     setReady(COOLDOWN)
   }
-
-  const onLoaded = useCallback(
-    (tiles: number, bytes: number) => {
-      if (!meta || !loaded.current) return
-      loaded.current.textContent = `Loaded ${tiles.toLocaleString('en')} tiles · ${mb(bytes)} (${bytes > 0 && bytes / meta.bytes < 0.01 ? '<1' : Math.round((bytes / meta.bytes) * 100)}%)`
-    },
-    [meta],
-  )
 
   return (
     <article className="e-story" data-playing={scan ? '' : undefined}>
@@ -191,8 +202,14 @@ export default function EpamStory({
           CAMELYON16 dataset, with tumor regions outlined by pathologists.
         </p>
       ) : (
-        <div className="e-stage" ref={stage} data-full={full ? '' : undefined}>
-          <figure aria-label="A zoomable microscope slide of a lymph node">
+        <div
+          className="e-stage"
+          ref={stage}
+          data-visiting={visiting ? '' : undefined}
+          data-opening={opening && status ? '' : undefined}
+          data-full={full ? '' : undefined}
+        >
+          <figure aria-label="A microscope slide of a lymph node">
             <SceneBoundary
               compact
               onFailure={() => {
@@ -209,7 +226,10 @@ export default function EpamStory({
                   round={round}
                   reduced={reduced}
                   onView={onView}
-                  onLoaded={onLoaded}
+                  opening={opening}
+                  original={!!visiting && original}
+                  visiting={visiting}
+                  onLand={onLand}
                   onReady={onReady}
                   onStatus={onStatus}
                   onTerrainError={onTerrainError}
@@ -218,7 +238,7 @@ export default function EpamStory({
             </SceneBoundary>
             {!scan && <Eyepiece />}
           </figure>
-          {meta && (
+          {status && !opening && (
             <fieldset className="e-zoom" aria-label="Slide magnification">
               <button
                 type="button"
@@ -230,8 +250,8 @@ export default function EpamStory({
               </button>
               <button
                 type="button"
-                aria-label="Fit entire slide"
-                title="Fit entire slide"
+                aria-label={visiting ? 'Center this place' : 'Fit entire slide'}
+                title={visiting ? 'Center this place' : 'Fit entire slide'}
                 onClick={() => zoom.current?.('fit')}
               >
                 <Focus size={17} />
@@ -246,15 +266,27 @@ export default function EpamStory({
               </button>
             </fieldset>
           )}
-          <p className="e-hint">
-            {scan
-              ? touch
-                ? 'Tap lit ground to build, gold rings to mine. Hold to inspect.'
-                : 'Click inside the lit area to build a lighthouse, or a gold ring to mine fat. Right-click landmarks to inspect.'
-              : touch
-                ? 'Pinch to zoom. Drag to move.'
-                : 'Scroll or pinch to zoom. Drag to move.'}
-          </p>
+          {opening && status && (
+            <>
+              <div className="e-title e-castle" aria-hidden="true">
+                <span>The last lit castle</span>Dawnhold
+              </div>
+              <div className="e-title e-blight" aria-hidden="true">
+                <span>The spreading curse</span>The Blight
+              </div>
+            </>
+          )}
+          {status && !opening && (
+            <Atlas
+              index={index}
+              original={original}
+              toggle={() => setOriginal((v) => !v)}
+              visit={(i) => {
+                setOriginal(false)
+                visit(i)
+              }}
+            />
+          )}
           {status?.won != null && (
             <Victory
               key={round}
@@ -263,43 +295,46 @@ export default function EpamStory({
               onReplay={onReplay}
             />
           )}
-          {meta && (
-            <p className="e-stats" aria-live="off">
-              <span>
-                {meta.files.toLocaleString('en')} tiles · {mb(meta.bytes)} on
-                the server
-              </span>
-              <span ref={loaded}>Loaded 0 tiles · 0.0 MB (0%)</span>
-            </p>
+          {status && !opening && (
+            <FullscreenButton full={full} onClick={onFull} className="e-full" />
           )}
-          <FullscreenButton
-            full={full}
-            onClick={onExplore}
-            className="e-full"
-          />
-          <div className="e-hud" data-more={more ? '' : undefined}>
+          <div
+            className="e-hud"
+            hidden={!!visiting || (opening && !!status)}
+            data-more={more ? '' : undefined}
+          >
             <div className="e-command">
+              {status &&
+                !opening &&
+                !status.lighthouses &&
+                status.won == null &&
+                !more && (
+                  <p className="e-first">
+                    {!status.mines && 'Mine gold spots for fat. '}Tap inside the
+                    gold ring to build a lighthouse for {POST} fat and stop the
+                    spread.
+                  </p>
+                )}
               <button
                 type="button"
                 className="e-scan"
                 onClick={onScan}
-                disabled={preparing || cooldown > 0 || broke}
+                disabled={preparing || opening || cooldown > 0 || broke}
               >
                 <ScanSearch size={16} aria-hidden />
                 {scanLabel}
               </button>
-              {status && (
-                <p className="e-war" aria-live="polite">
+              {status && !opening && (
+                <p className="e-war">
                   <span className="e-long">
                     {status.contained} of {status.tumors} contained
                   </span>
                   <span className="e-short">
                     {status.contained}/{status.tumors}
-                  </span>{' '}
-                  · {clock(status.won ?? status.time)}
+                  </span>
                 </p>
               )}
-              {status && (
+              {status && !opening && (
                 <p
                   className="e-count"
                   data-warriors={status.warriors}
@@ -309,28 +344,35 @@ export default function EpamStory({
                   data-shown-eaten={status.shownEaten}
                   data-lost={status.lost}
                 >
+                  <span>{clock(status.won ?? status.time)}</span>
                   <span>{status.corrupted.toFixed(2)} mm² corrupted</span>
                   <span>{status.warriors} warriors</span>
                   <span>{status.fallen} fallen</span>
+                  <span>
+                    Lighthouse {POST} · Mine {MINE}
+                  </span>
+                  <span>
+                    {touch ? 'Hold' : 'Right-click'} a landmark to inspect it.
+                  </span>
                   <span>
                     {(status.villagers - status.lost).toLocaleString('en')}{' '}
                     villagers safe
                   </span>
                 </p>
               )}
-              {status && (
+              {status && !opening && (
                 <p className="e-meter" data-fat={Math.floor(status.fat)}>
-                  <span className="e-fat">{Math.floor(status.fat)} fat</span>
+                  <span className="e-fat">
+                    <Droplet size={15} fill="currentColor" />
+                    {Math.floor(status.fat)} fat
+                  </span>
                   <span>
                     {status.income >= 0 ? '+' : ''}
                     {status.income.toFixed(1)}/s
                   </span>
-                  <span>
-                    lighthouse {POST} · mine {MINE}
-                  </span>
                 </p>
               )}
-              {status && (
+              {status && !opening && (
                 <button
                   type="button"
                   className="e-more"

@@ -4,20 +4,17 @@ import { useFrame } from '@react-three/fiber'
 import { useEffect, useMemo, useRef, type RefObject } from 'react'
 import * as THREE from 'three'
 import { tileExists, tileUrl, type SlideMeta } from '../slide-data'
-import { nuclei } from './folk'
+import { population, type Tile } from './population'
 import { CELL, type War } from './sim'
 import { folkGeometry, folkShader } from './villager-body'
 import {
   feel,
-  folkOf,
   NEAR_CAP,
   pick,
   upload,
   withInstances,
-  type Folk,
   type Picks,
 } from './villager-near'
-import { traits } from './villager-scan'
 
 const NUCLEUS_UM = 6.5
 const SHOW_PX = 7
@@ -122,15 +119,15 @@ const shader = {
     }`,
 }
 
-type Tile = { state: 'loading' | 'ready'; points?: Float32Array; folk?: Folk }
-
 export function Villagers({
+  visible,
   meta,
   war,
   texture,
   dawn,
   reduced,
 }: {
+  visible: boolean
   meta: SlideMeta
   war: War
   texture: THREE.DataTexture
@@ -199,10 +196,8 @@ export function Villagers({
     () => () => [geometry, material, body, skin].forEach((d) => d.dispose()),
     [geometry, material, body, skin],
   )
-  const tiles = useRef(new Map<string, Tile>())
-  const decoded = useRef<
-    { key: string; x: number; y: number; bitmap: ImageBitmap }[]
-  >([])
+  const tiles = useMemo(() => population(), [])
+  useEffect(() => () => tiles.dispose(), [tiles])
   const shown = useRef('')
   const near = useRef('')
   const picks = useRef<Picks>({
@@ -217,7 +212,7 @@ export function Villagers({
   useFrame((state, delta) => {
     const sprites = points.current
     const folk = crowd.current
-    if (!sprites || !folk) return
+    if (!sprites || !folk || !visible) return
     const { geometry: shape } = sprites
     const u = (sprites.material as THREE.ShaderMaterial).uniforms
     const v = (folk.material as THREE.ShaderMaterial).uniforms
@@ -238,44 +233,6 @@ export function Villagers({
     sprites.visible = px >= SHOW_PX
     folk.visible = pop > 0
     if (px < SHOW_PX) return
-    const job = decoded.current.shift()
-    if (job) {
-      const canvas = new OffscreenCanvas(job.bitmap.width, job.bitmap.height)
-      const context = canvas.getContext('2d', { willReadFrequently: true })
-      if (context) {
-        context.drawImage(job.bitmap, 0, 0)
-        const data = context.getImageData(
-          0,
-          0,
-          canvas.width,
-          canvas.height,
-        ).data
-        const found = nuclei(data, canvas.width, canvas.height, meta.mpp * s)
-        const out = new Float32Array(found.length)
-        for (let k = 0; k < found.length; k += 2) {
-          out[k] = (job.x * meta.tile + found[k] + 0.5) * s
-          out[k + 1] = (job.y * meta.tile + found[k + 1] + 0.5) * s
-        }
-        const more = traits(
-          data,
-          canvas.width,
-          canvas.height,
-          found,
-          meta.mpp * s,
-          s,
-          job.x * meta.tile,
-          job.y * meta.tile,
-        )
-        tiles.current.set(job.key, {
-          state: 'ready',
-          points: out,
-          folk: folkOf(more),
-        })
-        shown.current = ''
-        near.current = ''
-      }
-      job.bitmap.close()
-    }
     const halfW = state.size.width / 2 / camera.zoom
     const halfH = state.size.height / 2 / camera.zoom
     const x0 = Math.max(0, Math.floor((camera.position.x - halfW) / span))
@@ -294,19 +251,22 @@ export function Villagers({
       for (let x = x0; x <= x1; x++) {
         if (!tileExists(meta, z, x, y)) continue
         const key = `${z}/${x}_${y}`
-        const tile = tiles.current.get(key)
-        if (tile?.points) {
+        const tile = tiles.get(key)
+        if (tile) {
           ready.push(tile)
           keys.push(key)
-        } else if (!tile) {
-          tiles.current.set(key, { state: 'loading' })
-          fetch(tileUrl(meta, z, x, y))
-            .then((response) => response.blob())
-            .then((blob) => createImageBitmap(blob))
-            .then((bitmap) => decoded.current.push({ key, x, y, bitmap }))
-            .catch(() => tiles.current.delete(key))
+        } else {
+          tiles.request({
+            key,
+            url: tileUrl(meta, z, x, y),
+            ox: x * meta.tile,
+            oy: y * meta.tile,
+            scale: s,
+            mpp: meta.mpp,
+          })
         }
       }
+    tiles.trim(keys.length)
     const signature = keys.join(',')
     if (pop > 0) {
       const cx = Math.round(camera.position.x / SNAP) * SNAP
@@ -316,7 +276,7 @@ export function Villagers({
       if (view !== near.current) {
         near.current = view
         pick(
-          ready.flatMap((t) => (t.folk ? [t.folk] : [])),
+          ready.map((t) => t.folk),
           cx,
           cy,
           halfW + SNAP,
@@ -338,7 +298,7 @@ export function Villagers({
     const seed = shape.getAttribute('aSeed') as THREE.BufferAttribute
     let n = 0
     for (const tile of ready) {
-      const list = tile.points as Float32Array
+      const list = tile.points
       for (let k = 0; k < list.length && n < CAPACITY; k += 2, n++) {
         position.setXYZ(n, list[k], -list[k + 1], 0)
         seed.setX(n, ((list[k] * 12.9898 + list[k + 1] * 78.233) % 1000) / 1000)
@@ -350,7 +310,7 @@ export function Villagers({
   })
 
   return (
-    <group>
+    <group visible={visible}>
       <points
         ref={points}
         geometry={geometry}

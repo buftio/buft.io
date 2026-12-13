@@ -3,9 +3,10 @@
 import { createPortal, useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
-import { fitRelief, makeRelief, RELIEF } from './relief'
+import { fitRelief, makeRelief } from './relief'
 import { tileExists, tileUrl, type SlideMeta } from './slide-data'
-import { fog, fogged } from './war/fog'
+import { CASTLES } from './war/sites'
+import { capitalView } from './journey'
 
 type Entry = {
   key: string
@@ -27,28 +28,23 @@ const TRIES = 4
 
 export function Tiles({
   meta,
-  onLoaded,
+  opening,
   onReady,
 }: {
   meta: SlideMeta
-  onLoaded: (tiles: number, bytes: number) => void
+  opening: boolean
   onReady: () => void
 }) {
   const group = useRef<THREE.Group>(null)
   const ready = useRef(false)
   const cache = useRef(new Map<string, Entry>())
   const plane = useMemo(() => new THREE.PlaneGeometry(1, 1), [])
-  const seen = useRef(new Set<string>())
-  const bytes = useRef(0)
   const frame = useRef(0)
   const era = useRef({ n: 0 })
   const invalidate = useThree((state) => state.invalidate)
   const gl = useThree((state) => state.gl)
   const stage = useMemo(() => new THREE.Scene(), [])
-  const relief = useMemo(
-    () => (RELIEF ? makeRelief(meta.width, meta.height) : null),
-    [meta],
-  )
+  const relief = useMemo(() => makeRelief(meta.width, meta.height), [meta])
   const buffer = useMemo(() => new THREE.Vector2(), [])
 
   const request = (z: number, x: number, y: number, frame: number) => {
@@ -89,11 +85,6 @@ export function Tiles({
           imageOrientation: 'flipY',
         })
         if (cache.current.get(key) !== entry) return bitmap.close()
-        if (!seen.current.has(key)) {
-          seen.current.add(key)
-          bytes.current += blob.size
-          onLoaded(seen.current.size, bytes.current)
-        }
         const texture = new THREE.Texture(bitmap)
         texture.flipY = false
         texture.needsUpdate = true
@@ -109,7 +100,7 @@ export function Tiles({
           transparent: true,
           opacity: ready.current ? 0 : 1,
         })
-        fogged(material)
+
         const mesh = new THREE.Mesh(plane, material)
         const w = bitmap.width * s
         const h = bitmap.height * s
@@ -147,7 +138,7 @@ export function Tiles({
     let live = 0
     const queued: Entry[] = []
     for (const entry of cache.current.values()) {
-      const fresh = entry.used >= now - STALE
+      const fresh = entry.used >= now - (entry.state === 'queued' ? 2 : STALE)
       if (entry.state === 'queued' && fresh) queued.push(entry)
       if (entry.state !== 'loading') continue
       if (fresh) live++
@@ -171,8 +162,9 @@ export function Tiles({
       epoch.n++
       for (const entry of entries.values()) dispose(entry)
       entries.clear()
+      plane.dispose()
     }
-  }, [meta])
+  }, [meta, plane])
 
   const drawn = useRef('')
   useFrame((state, delta) => {
@@ -189,6 +181,26 @@ export function Tiles({
     const top = -camera.position.y - halfH
     const bottom = -camera.position.y + halfH
     const now = ++frame.current
+    if (opening && scale < 0.04) {
+      const close = capitalView(CASTLES[0], state.size)
+      const z = Math.min(
+        meta.zmax,
+        Math.max(0, meta.zmax + Math.ceil(Math.log2(close.scale * dpr * 0.9))),
+      )
+      const span = meta.tile * 2 ** (meta.zmax - z)
+      const cx = Math.floor(close.x / span)
+      const cy = Math.floor(close.y / span)
+      for (let y = cy - 1; y <= cy + 1; y++)
+        for (let x = cx - 1; x <= cx + 1; x++)
+          if (
+            x >= 0 &&
+            y >= 0 &&
+            x * span < meta.width &&
+            y * span < meta.height &&
+            tileExists(meta, z, x, y)
+          )
+            request(z, x, y, now)
+    }
     const shown = new Set<THREE.Mesh>()
     let fading = false
     let pending = false
@@ -239,9 +251,7 @@ export function Tiles({
       ready.current = true
       onReady()
     }
-    if (!relief) return
     state.gl.getDrawingBufferSize(buffer)
-    const map = fog.uFog.value
     const key = [
       camera.position.x,
       camera.position.y,
@@ -249,11 +259,6 @@ export function Tiles({
       buffer.x,
       buffer.y,
       fading,
-      map.uuid,
-      map.version,
-      fog.uFogOn.value,
-      fog.uFogSize.value.x,
-      fog.uFogSize.value.y,
       ...[...shown].map((mesh) => mesh.id),
     ].join()
     if (key === drawn.current && !fading) return
@@ -266,13 +271,12 @@ export function Tiles({
 
   useEffect(
     () => () => {
-      relief?.target.dispose()
-      relief?.material.dispose()
+      relief.target.dispose()
+      relief.material.dispose()
     },
     [relief],
   )
 
-  if (!relief) return <group ref={group} />
   return (
     <>
       {createPortal(<group ref={group} />, stage)}

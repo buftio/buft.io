@@ -1,37 +1,5 @@
 @import './epam-lens.css';
-.e-hint {
-  position: absolute;
-  left: var(--e-gutter);
-  top: var(--e-top);
-  margin: 0;
-  padding: 7px 11px;
-  border-radius: 999px;
-  background: rgb(255 255 255 / 0.78);
-  font-size: 13px;
-  color: var(--e-muted);
-  pointer-events: none;
-}
-.e-stats {
-  position: absolute;
-  right: calc(var(--e-gutter) + 56px);
-  top: var(--e-top);
-  display: grid;
-  justify-items: end;
-  gap: 2px;
-  margin: 0;
-  padding: 7px 11px;
-  border-radius: 10px;
-  background: rgb(255 255 255 / 0.78);
-  font:
-    11px/1.4 'DM Mono',
-    monospace;
-  font-variant-numeric: tabular-nums;
-  color: var(--e-muted);
-  pointer-events: none;
-}
-.e-stats span:last-child {
-  color: var(--e-ink);
-}
+@import './epam-kingdom.css';
 .e-hud {
   position: absolute;
   left: var(--e-gutter);
@@ -103,16 +71,6 @@
   color: #36233d;
   opacity: 0.95;
   cursor: default;
-}
-.e-war {
-  margin: 0;
-  padding: 7px 11px;
-  border-radius: 999px;
-  background: rgb(255 255 255 / 0.85);
-  font:
-    700 13px Manrope,
-    sans-serif;
-  font-variant-numeric: tabular-nums;
 }
 .e-won {
   position: absolute;
@@ -222,33 +180,12 @@
     sans-serif;
   cursor: pointer;
 }
-.e-count,
-.e-meter {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 10px;
-  margin: 0;
-  padding: 6px 11px;
-  border-radius: 12px;
-  background: rgb(255 255 255 / 0.85);
-  font:
-    600 12px Manrope,
-    sans-serif;
-  font-variant-numeric: tabular-nums;
-}
-.e-meter {
-  align-items: center;
-}
-.e-fat {
-  color: #b07a12;
-  font-weight: 800;
-}
 .e-ask {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 2px;
-  padding: 5px 9px 5px 7px;
+  gap: 6px;
+  padding: 8px 12px 5px 7px;
   border-radius: 999px;
   background: rgb(43 31 51 / 0.9);
   color: #fff;
@@ -327,7 +264,7 @@
   translate: 0 calc(50% + 18px);
 }
 .e-lore h3 {
-  margin: 0 22px 6px 0;
+  margin: 0 32px 6px 0;
   font:
     800 15px Manrope,
     sans-serif;
@@ -353,8 +290,8 @@
   right: 8px;
   display: grid;
   place-items: center;
-  width: 24px;
-  height: 24px;
+  width: 36px;
+  height: 36px;
   border: 0;
   border-radius: 999px;
   background: rgb(255 255 255 / 0.12);
@@ -406,10 +343,6 @@
   min-width: 44px;
   min-height: 44px;
 }
-.e-short,
-.e-more {
-  display: none;
-}
 .e-stage[data-full] {
   background: #21162e;
   --e-top: max(14px, env(safe-area-inset-top));
@@ -419,50 +352,9 @@
 }
 
 @media (max-width: 700px), (max-height: 500px) {
-  .e-hint,
-  .e-stats {
-    display: none;
-  }
-
   .e-hud {
     bottom: var(--e-bottom);
     gap: 8px;
-  }
-  .e-command {
-    gap: 6px;
-  }
-  .e-scan {
-    min-height: 44px;
-    padding: 9px 13px;
-    font-size: 13px;
-  }
-  .e-war {
-    font-size: 12px;
-  }
-  .e-long {
-    display: none;
-  }
-  .e-short {
-    display: inline;
-  }
-  .e-hud:not([data-more]) .e-count,
-  .e-hud:not([data-more]) .e-meter > :not(.e-fat) {
-    display: none;
-  }
-  .e-more {
-    display: grid;
-    place-items: center;
-    width: 40px;
-    height: 44px;
-    border: 0;
-    border-radius: 999px;
-    background: rgb(255 255 255 / 0.85);
-    color: var(--e-ink);
-    cursor: pointer;
-    pointer-events: auto;
-  }
-  .e-hud[data-more] .e-more svg {
-    rotate: 180deg;
   }
   .e-scale {
     position: absolute;
@@ -492,16 +384,6 @@
   }
   .e-stage:has(.e-lore) .e-scale {
     visibility: hidden;
-  }
-}
-@media (max-width: 700px) and (min-height: 650px) and (pointer: coarse) {
-  .e-story[data-playing] .e-hint {
-    display: block;
-    top: calc(var(--e-top) + 63px);
-    max-width: calc(100% - 2 * var(--e-gutter));
-    color: #432b4c;
-    font-size: 11px;
-    border-radius: 10px;
   }
 }
 @media (max-height: 500px) {
@@ -556,23 +438,5 @@
   .e-zoom button {
     width: 44px;
     height: 44px;
-  }
-}
-@media (min-width: 701px) and (min-height: 501px) {
-  .e-hint,
-  .e-stats,
-  .e-scale {
-    background: #281c38d9;
-    color: #e9dcf0;
-    border: 1px solid #f0cefd44;
-  }
-  .e-stats span:last-child {
-    color: #94ffe9;
-  }
-  .e-bar {
-    border-color: currentColor;
-  }
-  .e-hint {
-    max-width: min(52%, calc(100% - 390px));
   }
 }

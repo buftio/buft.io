@@ -1,6 +1,7 @@
 import * as THREE from 'three'
+import { fog } from './war/fog'
 
-export const RELIEF = true
+import { GLASS } from './slide-data'
 
 const LIGHT = new THREE.Vector3(-0.5, 0.8, 1).normalize()
 
@@ -16,6 +17,8 @@ export function makeRelief(width: number, height: number) {
   })
   const material = new THREE.ShaderMaterial({
     uniforms: {
+      ...fog,
+      uGlass: { value: new THREE.Color(GLASS) },
       uMap: { value: target.texture },
       uTexel: { value: new THREE.Vector2(1, 1) },
       uPx: { value: 1 },
@@ -32,12 +35,16 @@ export function makeRelief(width: number, height: number) {
       }`,
     fragmentShader: /* glsl */ `
       uniform sampler2D uMap;
+      uniform sampler2D uFog;
+      uniform float uFogOn;
+      uniform vec2 uFogSize;
       uniform vec2 uTexel;
       uniform float uPx;
       uniform float uTop;
       uniform vec3 uLight;
       uniform vec4 uView;
       uniform vec2 uSlide;
+      uniform vec3 uGlass;
       varying vec2 vUv;
 
       float lum(vec3 s) {
@@ -71,9 +78,6 @@ export function makeRelief(width: number, height: number) {
       }
 
       vec3 relief(vec3 base) {
-        vec2 p = mix(uView.xy, uView.zw, vUv);
-        float edge = min(min(p.x, uSlide.x - p.x), min(p.y, uSlide.y - p.y));
-        if (edge <= 0.0) return base;
         vec3 broad = textureLod(uMap, vUv, max(0.0, lodOf(900.0))).rgb;
         float fat = smoothstep(0.68, 0.8, lum(sqrt(broad)));
         float flip = mix(1.0, -0.8, fat);
@@ -99,14 +103,30 @@ export function makeRelief(width: number, height: number) {
           shade *= 1.0 - 0.18 * smoothstep(0.04, 0.4, shadow) * shadowWeight * pale;
         }
         shade = clamp(shade, mix(0.7, 0.93, white), 1.14);
-        shade = mix(1.0, shade, smoothstep(0.0, ${FEATHER}.0, edge));
         vec3 tint = mix(vec3(0.95, 0.93, 1.0), vec3(1.0), smoothstep(0.75, 1.0, shade));
         return base * shade * tint;
       }
 
       void main() {
-        vec3 base = textureLod(uMap, vUv, 0.0).rgb;
-        gl_FragColor = vec4(relief(base), 1.0);
+        vec2 world = mix(uView.xy,uView.zw,vUv);
+        vec2 inset = min(world, uSlide - world);
+        float edge = min(inset.x, inset.y);
+        vec3 color = uGlass;
+        if (edge > 0.0) {
+          vec3 base = textureLod(uMap, vUv, 0.0).rgb;
+          color = mix(uGlass, relief(base), smoothstep(0., ${FEATHER}.0, edge));
+        }
+        if (uFogOn > 0.0) {
+          vec2 light = texture2D(uFog,world/uFogSize).rg;
+          float sight = smoothstep(.08,.85,max(light.x,light.y));
+          vec3 shade = mix(vec3(.095,.052,.14),vec3(.60,.50,.70),sqrt(lum(color)));
+          color = mix(color,shade,uFogOn*(1.-sight)*.82);
+          float line = min(.05, .002 / uPx);
+          float rim = 1. - smoothstep(line, line + fwidth(light.x) + .005, abs(light.x-.5));
+          color = mix(color,vec3(.96,.59,.15),uFogOn*rim*.8);
+          color += uFogOn*vec3(.20,.12,.01)*smoothstep(.12,.48,light.x)*(1.-smoothstep(.52,.89,light.x));
+        }
+        gl_FragColor = vec4(color, 1.0);
         #include <colorspace_fragment>
       }`,
     depthTest: false,

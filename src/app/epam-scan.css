@@ -1,4 +1,4 @@
-.e-story:not([data-playing]) .e-stage:not([data-near]) {
+.e-story:not([data-playing]) .e-stage {
   .e-hud {
     inset: 0;
   }
