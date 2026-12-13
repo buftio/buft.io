@@ -3,7 +3,7 @@
 import { createPortal, useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
-import { fitRelief, makeRelief, RELIEF } from './relief'
+import { fitRelief, makeRelief } from './relief'
 import { tileExists, tileUrl, type SlideMeta } from './slide-data'
 import { CASTLES } from './war/sites'
 import { capitalView } from './journey'
@@ -44,10 +44,7 @@ export function Tiles({
   const invalidate = useThree((state) => state.invalidate)
   const gl = useThree((state) => state.gl)
   const stage = useMemo(() => new THREE.Scene(), [])
-  const relief = useMemo(
-    () => (RELIEF ? makeRelief(meta.width, meta.height) : null),
-    [meta],
-  )
+  const relief = useMemo(() => makeRelief(meta.width, meta.height), [meta])
   const buffer = useMemo(() => new THREE.Vector2(), [])
 
   const request = (z: number, x: number, y: number, frame: number) => {
@@ -254,7 +251,6 @@ export function Tiles({
       ready.current = true
       onReady()
     }
-    if (!relief) return
     state.gl.getDrawingBufferSize(buffer)
     const key = [
       camera.position.x,
@@ -275,13 +271,12 @@ export function Tiles({
 
   useEffect(
     () => () => {
-      relief?.target.dispose()
-      relief?.material.dispose()
+      relief.target.dispose()
+      relief.material.dispose()
     },
     [relief],
   )
 
-  if (!relief) return <group ref={group} />
   return (
     <>
       {createPortal(<group ref={group} />, stage)}

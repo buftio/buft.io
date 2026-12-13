@@ -3,7 +3,6 @@
 import { Canvas } from '@react-three/fiber'
 import { useCallback, useEffect, useState, type RefObject } from 'react'
 import { Controls, type ZoomCommand } from './controls'
-import { Feather } from './feather'
 import type { Land } from './lands/registry'
 import { Lands } from './lands/lands'
 import { EYE, GLASS, type SlideMeta, type View } from './slide-data'
@@ -38,7 +37,7 @@ export default function World({
   scan: number
   round: number
   reduced: boolean
-  onView: (view: View) => void
+  onView: (view: View, shot: string) => void
   opening: boolean
   original: boolean
   visiting: Land | null
@@ -114,7 +113,6 @@ export default function World({
         onHold={active && !opening ? onHold : undefined}
       />
       <Tiles meta={meta} opening={opening} onReady={onReady} />
-      <Feather meta={meta} />
       {playing && (
         <War
           key={round}

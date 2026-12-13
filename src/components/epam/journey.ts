@@ -2,9 +2,17 @@ import type { Land } from './lands/registry'
 import type { View } from './slide-data'
 
 export const SWEEP = 1.35
-const ARRIVE = SWEEP + 1.48
-const DEPART = ARRIVE + 1.15
-export const DURATION = DEPART + 1.35
+const CASTLE = SWEEP + 1.33
+const CROSS = CASTLE + 1.1
+const MAW = CROSS + 1.5
+const RETURN = MAW + 1.2
+export const DURATION = RETURN + 1.18
+
+export function openingShot(t: number) {
+  if (t >= CASTLE - 0.38 && t < CROSS + 0.04) return 'castle'
+  if (t >= MAW - 0.34 && t < RETURN + 0.04) return 'blight'
+  return ''
+}
 
 const ease = (t: number) => t * t * (3 - 2 * t)
 
@@ -34,17 +42,54 @@ export function capitalView(
   }
 }
 
-export function openingView(fit: View, close: View, seconds: number) {
-  if (seconds <= SWEEP || seconds >= DURATION) return { ...fit }
-  const enter = Math.min(1, (seconds - SWEEP) / (ARRIVE - SWEEP))
-  const leave = Math.max(0, (seconds - DEPART) / (DURATION - DEPART))
-  const drift = (seconds - SWEEP) / (DURATION - SWEEP)
-  const focus = {
-    ...close,
-    x: close.x + 380 * (drift - 0.5),
-    scale: close.scale * (0.94 + 0.12 * drift),
+export function blightView(outline: [number, number][], size: Size): View {
+  const xs = outline.map(([x]) => x)
+  const ys = outline.map(([, y]) => y)
+  const left = Math.min(...xs),
+    right = Math.max(...xs)
+  const top = Math.min(...ys),
+    bottom = Math.max(...ys)
+  const scale = Math.min(
+    (size.width * 0.74) / (right - left),
+    (size.height * 0.59) / (bottom - top),
+    0.18,
+  )
+  return {
+    x: (left + right) / 2,
+    y: (top + bottom) / 2 + (size.height * 0.064) / scale,
+    scale,
   }
-  return between(fit, focus, ease(enter) * (1 - ease(leave)))
+}
+
+export function openingView(
+  fit: View,
+  close: View,
+  blight: View,
+  size: Size,
+  seconds: number,
+) {
+  if (seconds <= SWEEP || seconds >= DURATION) return { ...fit }
+  const drift = Math.min(1, (seconds - SWEEP) / (CROSS - SWEEP))
+  const castle = {
+    ...close,
+    x: close.x + 260 * (drift - 0.5),
+    scale: close.scale * (0.91 + 0.09 * drift),
+  }
+  if (seconds < CROSS)
+    return between(
+      fit,
+      castle,
+      ease(Math.min(1, (seconds - SWEEP) / (CASTLE - SWEEP))),
+    )
+  if (seconds < MAW)
+    return passage(castle, blight, size, (seconds - CROSS) / (MAW - CROSS))
+  const pulse = Math.min(1, (seconds - MAW) / (RETURN - MAW))
+  const maw = { ...blight, scale: blight.scale * (1 + 0.085 * ease(pulse)) }
+  return between(
+    maw,
+    fit,
+    ease(Math.max(0, (seconds - RETURN) / (DURATION - RETURN))),
+  )
 }
 
 // Frame the action within sites whose simulation radius includes long travel routes.

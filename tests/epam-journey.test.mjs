@@ -2,6 +2,8 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
   capitalView,
+  blightView,
+  openingShot,
   between,
   openingView,
   landmarkView,
@@ -23,17 +25,36 @@ const sizes = [
   { width: 840, height: 390 },
 ]
 
-test('the whole slide stays still through the sweep, then Dawnhold fills the view and returns to fit', () => {
+test('the scan visits both Dawnhold and the Maw before returning to the whole slide', () => {
+  const outline = [
+    [26006, 25512],
+    [31782, 31541],
+  ]
   for (const size of sizes) {
     const fit = fitView(meta, size.width, size.height)
     const close = capitalView(castle, size)
-    assert.deepEqual(openingView(fit, close, SWEEP), fit)
-    assert.deepEqual(openingView(fit, close, DURATION + 0.001), fit)
-    assert.ok(openingView(fit, close, 3.3).scale > fit.scale * 4)
+    const maw = blightView(outline, size)
+    const at = (t) => openingView(fit, close, maw, size, t)
+    assert.deepEqual(at(SWEEP), fit)
+    assert.deepEqual(at(DURATION), fit)
+    assert.deepEqual(at(DURATION + 1), fit)
+    assert.ok(at(3.3).scale > fit.scale * 4)
+    assert.equal(openingShot(3.3), 'castle')
+    assert.equal(openingShot(5.9), 'blight')
+    const threat = at(5.9)
+    for (const [x, y] of outline) {
+      assert.ok(Math.abs(x - threat.x) * threat.scale < size.width / 2)
+      assert.ok(Math.abs(y - threat.y) * threat.scale < size.height / 2)
+    }
     for (let t = 0; t < DURATION; t += 1 / 60) {
-      const view = openingView(fit, close, t)
-      assert.ok(Math.abs(view.x - castle.x) * view.scale < size.width / 2)
-      assert.ok(Math.abs(view.y - castle.y) * view.scale < size.height / 2)
+      const view = at(t)
+      const next = at(t + 1 / 60)
+      assert.ok(view.scale >= fit.scale * 0.99)
+      assert.ok(Math.abs(Math.log(next.scale / view.scale)) < 0.09)
+      assert.ok(
+        Math.hypot(view.x - next.x, view.y - next.y) * view.scale <
+          0.12 * Math.max(size.width, size.height),
+      )
     }
   }
 })

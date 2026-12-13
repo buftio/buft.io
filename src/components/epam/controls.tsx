@@ -5,6 +5,7 @@ import {
   useCallback,
   useEffect,
   useImperativeHandle,
+  useMemo,
   useRef,
   type RefObject,
 } from 'react'
@@ -14,8 +15,11 @@ import {
   DURATION,
   landmarkView,
   openingView,
+  openingShot,
+  blightView,
   passage,
 } from './journey'
+import { TUMORS } from './war/sites'
 import type { Land } from './lands/registry'
 import type * as THREE from 'three'
 import {
@@ -60,7 +64,7 @@ export function Controls({
   ready: boolean
   visiting: Land | null
   onLand: () => void
-  onView: (view: View) => void
+  onView: (view: View, shot: string) => void
   onTap?: (x: number, y: number, scale: number) => void
   onHold?: (x: number, y: number) => void
 }) {
@@ -73,23 +77,19 @@ export function Controls({
   const started = useRef<number | null>(null)
   const returning = useRef<View | null>(null)
   const travel = useRef<{ from: View; at: number } | null>(null)
-  const flying = useRef(false)
+  const interactive = ready && !opening
+  const maw = useMemo(() => {
+    const outline = meta.tumors[TUMORS.findIndex((t) => t.id === 'maw')]
+    return outline?.length && size.width && size.height
+      ? blightView(outline, size)
+      : null
+  }, [meta, size])
   const stop = useCallback(() => {
-    if (travel.current) {
-      travel.current = null
-      if (current.current) target.current = { ...current.current }
-      return true
-    }
-    if (!flying.current) return false
-    flying.current = false
+    if (!travel.current) return false
+    travel.current = null
     if (current.current) target.current = { ...current.current }
-    onLand()
     return true
-  }, [onLand])
-  useEffect(() => {
-    flying.current = opening && !reduced
-    if (opening && reduced) onLand()
-  }, [opening, reduced, onLand])
+  }, [])
   useEffect(() => {
     if (!size.width || !size.height) return
     if ((visiting || returning.current) && current.current && !reduced)
@@ -107,7 +107,7 @@ export function Controls({
   useImperativeHandle(
     zoom,
     () => (action) => {
-      if (!ready) return
+      if (!interactive) return
       stop()
       const view = target.current
       if (!view || !size.width || !size.height) return
@@ -123,7 +123,7 @@ export function Controls({
             )
       invalidate()
     },
-    [meta, size, invalidate, stop, visiting, ready],
+    [meta, size, invalidate, stop, visiting, interactive],
   )
   const tapped = useRef(onTap)
   const held = useRef(onHold)
@@ -150,7 +150,7 @@ export function Controls({
         invalidate()
       }
     }
-    if (!ready) return
+    if (!interactive) return
     const pointers = new Map<number, { x: number; y: number }>()
     let pinch = 0
     let press: { x: number; y: number; at: number; far: number } | null = null
@@ -289,21 +289,24 @@ export function Controls({
       element.removeEventListener('pointercancel', onUp)
       element.removeEventListener('dblclick', onDouble)
     }
-  }, [element, meta, size, invalidate, stop, ready])
+  }, [element, meta, size, invalidate, stop, interactive])
 
   useFrame((state, delta) => {
     const { width, height } = state.size
     if (!width || !height) return
     if (!target.current) target.current = fitView(meta, width, height)
     if (!current.current) current.current = { ...target.current }
-    if (flying.current && ready) {
+    let shot = ''
+    if (opening && ready) {
       started.current ??= state.clock.elapsedTime
       const t = state.clock.elapsedTime - started.current
       const fit = fitView(meta, width, height)
       const close = capital && capitalView(capital, state.size)
-      target.current = close ? openingView(fit, close, t) : fit
+      const done = reduced || !close || !maw || t >= DURATION
+      target.current = done ? fit : openingView(fit, close, maw, state.size, t)
+      shot = done ? '' : openingShot(t)
       current.current = { ...target.current }
-      if (!close || t >= DURATION) stop()
+      if (done) onLand()
     }
     const view = current.current
     const goal = target.current
@@ -333,7 +336,7 @@ export function Controls({
     camera.position.set(view.x, -view.y, EYE)
     camera.zoom = view.scale
     camera.updateProjectionMatrix()
-    onView(view)
+    onView(view, shot)
     if (!settled) state.invalidate()
   }, -1)
 

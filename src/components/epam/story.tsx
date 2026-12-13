@@ -87,7 +87,7 @@ export default function EpamStory({
       if (visiting) {
         setOriginal(false)
         visit(null)
-      } else zoom.current?.('fit')
+      }
     }
     window.addEventListener('keydown', exit, true)
     return () => window.removeEventListener('keydown', exit, true)
@@ -119,7 +119,9 @@ export default function EpamStory({
   }, [meta, terrain])
 
   const onView = useCallback(
-    (view: View) => {
+    (view: View, shot: string) => {
+      if (stage.current && stage.current.dataset.shot !== shot)
+        stage.current.dataset.shot = shot
       if (!meta) return
       const { px, label: text } = scaleBar(meta.mpp, view.scale)
       const width = `${px}px`
@@ -138,7 +140,6 @@ export default function EpamStory({
   let scanLabel = 'Scan for tumor'
   if (terrain === 'failed') scanLabel = 'Retry scan'
   else if (preparing) scanLabel = 'Preparing…'
-  else if (opening) scanLabel = 'Skip intro'
   else if (broke) scanLabel = `Need ${SCAN} fat`
   else if (scan) scanLabel = `Scan · ${SCAN} fat`
 
@@ -151,10 +152,7 @@ export default function EpamStory({
   }, [])
 
   const onScan = () => {
-    if (opening) {
-      zoom.current?.('fit')
-      return
-    }
+    if (opening) return
     if (!scan) setOpening(!reduced)
     const lens = stage.current?.querySelector('figure')
     if (lens && !scan && !reduced && stage.current) {
@@ -269,9 +267,14 @@ export default function EpamStory({
             </fieldset>
           )}
           {opening && status && (
-            <div className="e-title" aria-hidden="true">
-              <span>The last lit castle</span>Dawnhold
-            </div>
+            <>
+              <div className="e-title e-castle" aria-hidden="true">
+                <span>The last lit castle</span>Dawnhold
+              </div>
+              <div className="e-title e-blight" aria-hidden="true">
+                <span>The spreading curse</span>The Blight
+              </div>
+            </>
           )}
           {status && !opening && (
             <Atlas
@@ -292,12 +295,12 @@ export default function EpamStory({
               onReplay={onReplay}
             />
           )}
-          {status && (
+          {status && !opening && (
             <FullscreenButton full={full} onClick={onFull} className="e-full" />
           )}
           <div
             className="e-hud"
-            hidden={!!visiting}
+            hidden={!!visiting || (opening && !!status)}
             data-more={more ? '' : undefined}
           >
             <div className="e-command">
@@ -316,7 +319,7 @@ export default function EpamStory({
                 type="button"
                 className="e-scan"
                 onClick={onScan}
-                disabled={preparing || (!opening && (cooldown > 0 || broke))}
+                disabled={preparing || opening || cooldown > 0 || broke}
               >
                 <ScanSearch size={16} aria-hidden />
                 {scanLabel}

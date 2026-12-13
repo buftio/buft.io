@@ -158,18 +158,6 @@
 .e-stage:has(.e-lore, .e-won) :is(.e-atlas, .e-first, .e-count) {
   display: none;
 }
-.e-stage[data-opening] .e-hud {
-  justify-content: flex-end;
-}
-.e-stage[data-opening] .e-scan {
-  background: transparent;
-  color: white;
-  box-shadow: none;
-  font-weight: 600;
-}
-.e-stage[data-opening] .e-scan svg {
-  display: none;
-}
 .e-title {
   display: grid;
   gap: 9px;
@@ -186,7 +174,8 @@
   text-shadow:
     0 3px 18px #210c2f,
     0 1px 4px #220f34;
-  animation: e-name 5.3s ease both;
+  opacity: 0;
+  transition: opacity 0.34s ease;
 }
 .e-title span,
 .e-place small {
@@ -211,22 +200,26 @@
       #190b2cdb
     ),
     linear-gradient(transparent 65%, #1c0e2cbb);
-  animation: e-name 5.3s ease both;
+  opacity: 0;
+  transition: opacity 0.34s ease;
 }
 .e-stage[data-opening] :is(.e-hud, .e-full, .e-title, .e-credit) {
   z-index: 2;
 }
-@keyframes e-name {
-  0%,
-  34%,
-  90%,
-  100% {
-    opacity: 0;
-  }
-  51%,
-  74% {
-    opacity: 1;
-  }
+.e-stage[data-shot='castle'] .e-castle,
+.e-stage[data-shot='blight'] .e-blight,
+.e-stage[data-opening]:is([data-shot='castle'], [data-shot='blight'])
+  figure::before {
+  opacity: 1;
+}
+.e-blight {
+  color: #f3ffd7;
+}
+.e-blight span {
+  color: #d6ff86;
+}
+.e-stage[data-opening] figure {
+  cursor: default;
 }
 .e-compare {
   cursor: pointer;
@@ -430,7 +423,7 @@
   padding: 8px 13px;
   border-radius: 24px;
   position: relative;
-  translate: -19% -95%;
+  translate: -53% -95%;
   cursor: pointer;
   background: #351e32;
   border: 1px solid #ffd27a;
@@ -448,12 +441,25 @@
 .e-mine::after {
   content: '';
   position: absolute;
-  left: 69%;
-  top: 100%;
-  height: 17px;
+  left: 97%;
+  top: 88%;
+  height: 24px;
+  transform-origin: top;
+  rotate: -17deg;
   width: 1px;
   background: #662344;
 }
 .e-stage:has(.e-lore, .e-won) .e-mine {
   display: none;
+}
+
+@media (max-width: 510px) {
+  .e-mine {
+    translate: -17% -112%;
+  }
+  .e-mine::after {
+    left: 67%;
+    top: 100%;
+    rotate: 0deg;
+  }
 }

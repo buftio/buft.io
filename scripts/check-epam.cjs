@@ -10,7 +10,13 @@ async function checkLockedSlide(page, mobile) {
   const y = box.y + box.height * 0.25
   const clip = { x: x - 40, y: y - 10, width: 80, height: 20 }
   const snapshot = () => page.screenshot({ clip, animations: 'disabled' })
-  const before = await snapshot()
+  // The ready signal can arrive one compositor frame before the last slide tile.
+  let before = await snapshot()
+  for (let frame = 0; frame < 5; frame++) {
+    const next = await snapshot()
+    if (before.equals(next)) break
+    before = next
+  }
   await page.mouse.move(x, y)
   await page.mouse.down()
   await page.mouse.move(x + 52, y + 6, { steps: 4 })
@@ -102,7 +108,25 @@ async function check(browser, width, height, reducedMotion) {
     await click('.e-scan')
     if (reducedMotion !== 'reduce') {
       await page.waitForSelector('[data-opening]')
-      if (width >= 500) await page.keyboard.press('Escape')
+      assert.equal(await page.locator('.e-stage button:visible').count(), 0)
+      await page.mouse.move(width / 2, height / 2)
+      await page.mouse.wheel(0, -460)
+      await page.keyboard.press('Escape')
+      await page.waitForSelector('.e-stage[data-shot="castle"]', {
+        timeout: 6000,
+      })
+      if (width < 500) await page.touchscreen.tap(width / 2, height / 2)
+      else {
+        await page.mouse.down()
+        await page.mouse.move(width / 3, height / 3, { steps: 4 })
+        await page.mouse.up()
+      }
+      await page.waitForSelector('.e-stage[data-shot="blight"]', {
+        timeout: 6000,
+      })
+      await page.mouse.dblclick(width / 2, height / 2)
+      await page.mouse.wheel(0, 200)
+      assert.equal(await page.locator('.e-stage button:visible').count(), 0)
     }
     await page.waitForSelector('.e-war')
     assert.equal(
