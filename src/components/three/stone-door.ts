@@ -1,7 +1,8 @@
 import { useFrame, useThree } from '@react-three/fiber'
 import { useLayoutEffect, useMemo, useRef, type RefObject } from 'react'
 import * as THREE from 'three'
-import { stoneRelief } from '../../../public/play/carving/memory.js'
+import { waterLevel } from '@/lib/projects'
+import { stoneMark } from '../../../public/play/carving/memory.js'
 import type { Ripples } from './ripples'
 
 const doorway = new THREE.Vector3(-0.79, 0.1, -1.16)
@@ -12,6 +13,7 @@ function chisel(
   ctx: CanvasRenderingContext2D,
   relief: Uint8Array,
   lit: boolean,
+  spring: boolean,
 ) {
   const side = Math.sqrt(relief.length)
   const canvas = document.createElement('canvas')
@@ -21,6 +23,16 @@ function chisel(
   for (let i = 0; i < relief.length; i++) {
     const d = relief[i]
     if (!d) continue
+    if (spring) {
+      const wet = d >= 128
+      const tone = wet
+        ? lit
+          ? [106, 249, 255]
+          : [173, 255, 249]
+        : [255, 176, 86]
+      pixels.data.set([...tone, wet ? 255 : Math.min(255, d * 3)], 4 * i)
+      continue
+    }
     const slope =
       (relief[i + side] ?? d) +
       (relief[i + 1] ?? d) -
@@ -38,10 +50,16 @@ function chisel(
     )
   }
   brush.putImageData(pixels, 0, 0)
-  ctx.drawImage(canvas, 40, 29, 176, 198)
+  if (spring) {
+    ctx.save()
+    ctx.shadowColor = lit ? '#00b8db' : '#406c6c'
+    ctx.shadowBlur = lit ? 11 : 2
+    ctx.drawImage(canvas, 47, 50, 162, 135)
+    ctx.restore()
+  } else ctx.drawImage(canvas, 40, 29, 176, 198)
 }
 
-function engraving(lit: boolean, relief: Uint8Array | null) {
+function engraving(lit: boolean, mark: ReturnType<typeof stoneMark>) {
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = 256
   const ctx = canvas.getContext('2d')!
@@ -64,8 +82,10 @@ function engraving(lit: boolean, relief: Uint8Array | null) {
     ctx.strokeStyle = lit ? color : '#ffffff'
     ctx.stroke(new Path2D(d))
   }
-  stroke('M73 158V111 A55 55 0 0 1 183 111 V158', 3, '#f68932')
-  if (relief) chisel(ctx, relief, lit)
+  if (mark?.spring)
+    stroke('M55 146V106 A73 64 0 0 1 201 106 V146', 3, '#f6ba69')
+  else stroke('M73 158V111 A55 55 0 0 1 183 111 V158', 3, '#f68932')
+  if (mark) chisel(ctx, mark.relief, lit, mark.spring)
   else {
     stroke('M86 158V111 A42 42 0 0 1 170 111 V158', 6)
     ctx.fillStyle = '#fff1bd'
@@ -74,12 +94,18 @@ function engraving(lit: boolean, relief: Uint8Array | null) {
     ctx.fill()
     stroke('M87 151L109 130L125 143L150 121L169 142', 5, '#ffab47')
   }
-  stroke('M91 159H165 M81 174H175 M68 189H188', 6)
+  if (mark?.spring) stroke('M79 181H177 M65 194H191', 4, '#ffca7a')
+  else stroke('M91 159H165 M81 174H175 M68 189H188', 6)
   if (lit) {
     ctx.fill(
       new Path2D('M128 21L132 32L142 36L132 40L128 51L124 40L114 36L124 32Z'),
     )
-    stroke('M43 114H52 M204 114H213 M53 72L61 78 M195 78L203 72', 4, '#ffb352')
+    if (!mark?.spring)
+      stroke(
+        'M43 114H52 M204 114H213 M53 72L61 78 M195 78L203 72',
+        4,
+        '#ffb352',
+      )
   }
   const texture = new THREE.CanvasTexture(canvas)
   texture.colorSpace = THREE.SRGBColorSpace
@@ -98,6 +124,10 @@ export function useStoneDoor(
   const point = useMemo(() => new THREE.Vector3(), [])
   const surface = useRef<THREE.MeshStandardMaterial | null>(null)
   const invalidate = useThree((state) => state.invalidate)
+  const stage = useThree((state) => state.scene)
+  const stream = useRef(false)
+  const age = useRef(20)
+  const droplet = useRef<THREE.Mesh | null>(null)
   const warmth = useRef(0)
   const last = useRef({ x: -1, y: -1 })
 
@@ -132,7 +162,24 @@ export function useStoneDoor(
     }
     geometry.setAttribute('uv1', uv)
     mesh.geometry = geometry
-    const relief = stoneRelief()
+    const prepare = () => {
+      const mark = stoneMark()
+      stream.current = Boolean(mark?.spring)
+      if (mark?.flowing && Date.now() - mark.saved < 90_000) {
+        age.current = 0
+        if (!droplet.current) {
+          const drop = new THREE.Mesh(
+            new THREE.SphereGeometry(0.048, 12, 8),
+            new THREE.MeshBasicMaterial({ color: '#bcfbff' }),
+          )
+          drop.visible = false
+          stage.add(drop)
+          droplet.current = drop
+        }
+      }
+      return mark
+    }
+    const relief = prepare()
     const texture = engraving(true, relief)
     const carving = engraving(false, relief)
     material.lightMap = carving
@@ -144,7 +191,7 @@ export function useStoneDoor(
     surface.current = material
     const restore = (event: PageTransitionEvent) => {
       if (!event.persisted) return
-      const current = stoneRelief()
+      const current = prepare()
       for (const [map, lit] of [
         [texture, true],
         [carving, false],
@@ -160,6 +207,13 @@ export function useStoneDoor(
     return () => {
       window.removeEventListener('pageshow', restore)
       surface.current = null
+      if (droplet.current) {
+        const drop = droplet.current
+        stage.remove(drop)
+        drop.geometry.dispose()
+        ;(drop.material as THREE.Material).dispose()
+        droplet.current = null
+      }
       mesh.geometry = original
       material.emissiveMap = null
       material.lightMap = null
@@ -167,7 +221,7 @@ export function useStoneDoor(
       texture.dispose()
       geometry.dispose()
     }
-  }, [point, scene, invalidate])
+  }, [point, scene, stage, invalidate])
 
   useFrame(({ camera, size }, dt) => {
     const hit = link.current
@@ -192,11 +246,31 @@ export function useStoneDoor(
       0,
       1,
     )
-    stone.lightMapIntensity = near * 10
+    stone.lightMapIntensity = near * (stream.current ? 17 : 10)
+    const drop = droplet.current
+    if (drop && !reduced && age.current < 2.8) {
+      const before = age.current
+      age.current += Math.min(0.05, dt)
+      const t = THREE.MathUtils.clamp((age.current - 0.91) / 0.618, 0, 1)
+      drop.visible = near > 0.3 && t > 0 && t < 1
+      if (drop.visible) {
+        drop.position.set(
+          -0.91 - 0.68 * t,
+          THREE.MathUtils.lerp(-0.065, waterLevel, t * t),
+          -0.993 + 0.899 * t,
+        )
+        drop.scale.set(0.69, 0.69 + 0.98 * t, 0.69)
+      }
+      if (before < 1.528 && age.current >= 1.528)
+        ripples.add(-1.59, -0.094, 0.6)
+    }
     const wave = !reduced && near > 0 ? ripples.atShrine() : 0
     stone.emissiveIntensity =
       near *
-      (0.107 +
+      ((stream.current ? 0.43 : 0.107) +
+        (reduced
+          ? 0
+          : 0.65 * (1 - THREE.MathUtils.smoothstep(age.current, 0.57, 2.4))) +
         Math.max(
           1.443 * THREE.MathUtils.smoothstep(warmth.current, 0, 1),
           1.14 * wave,

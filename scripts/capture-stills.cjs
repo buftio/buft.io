@@ -17,27 +17,26 @@ const shots = {
   sperasoft: [1027, 345, 804],
   kontur: [945, 482, 925],
   lumiprobe: [1073, 290, 718],
-  carving: [720, 450, 1182],
+  carving: [720, 415, 1194],
 }
 
 async function capture(page, id, url) {
   await page.goto(site + url)
   if (id === 'carving') {
-    await page.evaluate(async () => {
-      const { createCarving, settle } = await import('/play/carving/carve.js')
-      const { createStoneRenderer } = await import('/play/carving/stone.js')
-      const surface = document.querySelector('#surface')
-      const stone = createCarving(surface.width, surface.height)
-      settle(stone, 1)
-      createStoneRenderer(surface, stone)(1)
-    })
+    await page.waitForSelector('#surface[data-ready]')
+    for (const channel of await page.locator('.spring-skip button').all()) {
+      await channel.focus()
+      await page.keyboard.press('Enter')
+    }
+    await page.locator('.spring[data-complete]').waitFor()
+    await page.evaluate(() => document.activeElement.blur())
   } else {
     await page.waitForSelector('.project-window-bar:not([data-loading])')
     if (id === 'glite') await page.locator('.glite-correction').click()
   }
   await page.addStyleTag({
     content: `
-    nextjs-portal, .project-window-bar, .e-scan, .full-toggle,
+    nextjs-portal, .spring header, .spring-return, .project-window-bar, .e-scan, .full-toggle,
     .spera-halo, .spera-football-link, .hiring-light, .port-controls,
     .market-stop, .harbor-notes, .spera-sign, .e-intro, .glite-scene-controls {visibility:hidden!important}
   `,
@@ -60,6 +59,22 @@ async function capture(page, id, url) {
   console.log(id, result.size, 'bytes')
 }
 
+async function poster(page, name, width, height, size) {
+  await page.setViewportSize({ width, height })
+  await page.goto(site + '/play/carving')
+  const frame = page.locator('#surface[data-ready]')
+  await frame.waitFor()
+  await page.addStyleTag({
+    content:
+      '.spring header, .spring p, .spring::after, .spring::before, nextjs-portal { visibility:hidden!important }',
+  })
+  const result = await sharp(await frame.screenshot())
+    .resize(size)
+    .webp({ quality: 60 })
+    .toFile('public/' + name + '.webp')
+  console.log(name, result.size, 'bytes')
+}
+
 async function main() {
   await mkdir('public/stills', { recursive: true })
   const browser = await chromium.launch({
@@ -74,8 +89,16 @@ async function main() {
     const errors = []
     page.on('pageerror', (e) => errors.push(e.message))
     await page.route('**/api/visit*', (route) => route.fulfill({ status: 204 }))
-    for (const { id, slug } of projects) await capture(page, id, '/p/' + slug)
-    await capture(page, 'carving', '/play/carving')
+    const targets = process.argv.slice(3)
+    const includes = (id) => targets.length === 0 || targets.includes(id)
+    for (const { id, slug } of projects)
+      if (includes(id)) await capture(page, id, '/p/' + slug)
+    if (includes('carving')) {
+      await poster(page, 'spring', 2240, 900, 1540)
+      await poster(page, 'spring-phone', 680, 1700, 480)
+      await page.setViewportSize({ width: 1440, height: 900 })
+      await capture(page, 'carving', '/play/carving')
+    }
     assert.deepEqual(errors, [])
   } finally {
     await browser.close()

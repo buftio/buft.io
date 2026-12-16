@@ -128,7 +128,7 @@ async function check(browser, touch) {
     await hit(collapse)
     await expand.waitFor()
     assert(await expand.evaluate((el) => el === document.activeElement))
-    await page.goto(site + '/play/carving')
+    await page.goto(site + '/play/carving/relief.html')
     const pct = () => at('#progress').evaluate((m) => m.value)
     const stone = at('#surface')
     await at('.game[data-guide]').waitFor()
