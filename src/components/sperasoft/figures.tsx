@@ -60,12 +60,12 @@ const kits = {
     skin: '#ffc189',
   },
   winger: {
-    shirt: red,
-    trim: ivory,
+    shirt: '#2e47c8',
+    trim: '#ffc361',
     shorts: ivory,
-    base: '#952d42',
-    hair: plum,
-    skin: '#95523c',
+    base: '#1d3473',
+    hair: '#ffd97e',
+    skin: '#ae5c3e',
   },
 }
 type Kit = keyof typeof kits
@@ -94,7 +94,7 @@ export const Base = memo(function Base({
 export const Figure = memo(function Figure({ kit }: { kit: Kit }) {
   const { shirt, trim, shorts, skin, hair } = kits[kit]
   const gloves = kit === 'keeper' || kit === 'home'
-  const home = kit === 'striker' || kit === 'home'
+  const home = kit !== 'defender' && kit !== 'keeper'
   const pieces: Item[] = []
   function oval(
     color: string,

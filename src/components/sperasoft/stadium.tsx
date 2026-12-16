@@ -1,8 +1,7 @@
 import { plum, ivory } from '../three/finishes'
-import { memo, useLayoutEffect, useRef } from 'react'
-import { useFrame, useThree } from '@react-three/fiber'
-import type { Group } from 'three'
+import { memo } from 'react'
 import type { SceneState } from './types'
+import { Floodlights } from './floodlights'
 import { Instanced, type Item, type Vec3 } from '../marketdata/models/clay'
 import { Beads } from './figures'
 import { GOAL_HALF } from './football'
@@ -39,7 +38,6 @@ const trim = batch()
 const lamps = batch()
 const turf = batch()
 const posts = batch()
-const net = batch()
 const firs = batch()
 
 function terrace(side: number) {
@@ -175,54 +173,61 @@ for (const side of [-1, 1]) {
   turf.add('#174553', 50, 221.5 + side * 26.75, -1.22, 2 * GOAL_HALF, 4.5, 0.14)
 }
 
-for (let i = 1; i < 15; i++)
-  net.add(
-    '#bbd4c1',
-    i * ((2 * GOAL_HALF) / 15) - GOAL_HALF + 50,
-    135,
-    0,
-    0.17,
-    4.46,
-    0.18,
-  )
-for (const y of [-1.12, 0, 1.12])
-  net.add('#bbd4c1', 50, 135 + y, 0, 2 * GOAL_HALF, 0.17, 0.18)
+type GoalProps = Pick<
+  SceneState,
+  'goalAge' | 'goalAt' | 'pitchLive' | 'reduced' | 'reaction'
+>
 
-type GoalProps = {
-  reaction: SceneState['reaction']
-  live: boolean
-  reduced: boolean
-}
-
-function Net({ end, reaction, live, reduced }: GoalProps & { end: number }) {
-  const mesh = useRef<Group>(null)
-  const age = useRef(Infinity)
-  const invalidate = useThree((s) => s.invalidate)
-  const scored = reaction === (end === -1 ? 'cheer' : 'slump')
-  useLayoutEffect(() => {
-    age.current = scored && !reduced ? 0 : Infinity
-    invalidate()
-  }, [scored, reduced, invalidate])
-  useFrame((_, delta) => {
-    if (!mesh.current || !live) return
-    const t = Math.min(0.55, age.current)
-    const stretch = t < 0.55 ? Math.sin(t * 21) * (1 - t / 0.55) ** 2 * 0.26 : 0
-    mesh.current.scale.y = 1 + stretch
-    mesh.current.position.y = -end * 2.23 * stretch
-    if (t < 0.55) {
-      age.current += Math.min(delta, 0.05)
-      invalidate()
-    }
-  })
+function Net({
+  end,
+  goalAt,
+  goalAge,
+  reduced,
+  reaction,
+}: GoalProps & { end: number }) {
+  const side = reaction === 'cheer' ? -1 : 1
+  const active = goalAt && end === side
+  const pull =
+    active && !reduced && goalAge < 0.58
+      ? Math.sin(goalAge * 23) * Math.pow(1 - goalAge / 0.58, 2) * 2.2
+      : 0
   return (
-    <group position={position(50, 221.5 + end * 26.75, -0.81)}>
-      <group ref={mesh}>
-        <Instanced shape="slab" items={net.items} castShadow={false} />
-      </group>
-    </group>
+    <mesh position={position(50, 221.5 + end * 26.75, -0.81)}>
+      <planeGeometry args={[2 * GOAL_HALF, 4.5, 36, 4]} />
+      <shaderMaterial
+        transparent
+        depthWrite={false}
+        uniforms={{
+          uEnd: { value: end },
+          uHit: { value: (goalAt?.x ?? 50) - 50 },
+          uPull: { value: pull },
+        }}
+        vertexShader={`
+      uniform float uEnd;
+      uniform float uHit;
+      uniform float uPull;
+      varying vec2 grid;
+      void main(){
+        grid=uv*vec2(15.,4.);
+        vec3 p=position;
+        float dx=p.x-uHit;
+        float anchored=1.-smoothstep(7.1,9.,abs(p.x));
+        float stretch=(.5-uEnd*(uv.y-.5))*anchored*exp(-.1*dx*dx);
+        p.y-=uEnd*stretch*uPull;
+        p.x-=dx*stretch*uPull*.08;
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
+      }`}
+        fragmentShader={`
+      varying vec2 grid;
+      void main(){
+        vec2 d=abs(fract(grid+.5)-.5)/max(fwidth(grid),vec2(.002));
+        float coverage=1.-smoothstep(.14,.86,min(d.x,d.y));
+        gl_FragColor=vec4(.8,.93,.87,coverage*.91);
+      }`}
+      />
+    </mesh>
   )
 }
-
 export const Stadium = memo(function Stadium(props: GoalProps) {
   return (
     <>
@@ -234,6 +239,17 @@ export const Stadium = memo(function Stadium(props: GoalProps) {
       <Beads lit items={lamps.items} />
       <Net end={-1} {...props} />
       <Net end={1} {...props} />
+      <Floodlights
+        on={props.pitchLive}
+        end={props.reaction === 'cheer' ? 1 : -1}
+        reduced={props.reduced}
+        flash={
+          props.goalAt
+            ? Math.max(0, Math.sin(props.goalAge * 7.3)) *
+              (1 - Math.min(1, props.goalAge / 0.71))
+            : 0
+        }
+      />
     </>
   )
 })

@@ -217,13 +217,6 @@
     #193545 78%
   );
 }
-.spera-frame:not([data-full]):has(.spera-ending) {
-  padding-bottom: 120px;
-}
-.spera-ending,
-.spera-ending h3 {
-  color: #ffeddc;
-}
 @media (max-width: 700px) {
   .spera-intro h1 {
     font-size: clamp(38px, 12vw, 62px);
@@ -327,22 +320,90 @@
     opacity: 0.48;
   }
 }
-.spera-frame:not([data-full]) .spera-world[data-floodlights]::before {
-  content: '';
+.spera-night {
   position: absolute;
-  inset: 55% -18% 0;
   pointer-events: none;
-  background:
-    radial-gradient(
-      ellipse 14% 15% at 19% 24%,
-      #ffec93b3,
-      #ffce6666 31%,
-      transparent
-    ),
-    radial-gradient(
-      ellipse 14% 15% at 81% 24%,
-      #ffec93b3,
-      #ffce6666 31%,
-      transparent
-    );
+  bottom: 0;
+  left: 50%;
+  translate: -50% 0;
+  width: 100vw;
+  height: 39%;
+}
+.spera-frame[data-full] .spera-night {
+  width: 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .spera-whistle {
+    animation: spera-cheer 0.19s cubic-bezier(0.22, 0.84, 0.2, 1.18) 0.14s both;
+  }
+  @keyframes spera-cheer {
+    from {
+      opacity: 0;
+      scale: 0.88;
+    }
+  }
+}
+
+.spera-cable {
+  position: absolute;
+  bottom: 16px;
+  left: -20px;
+  right: -20px;
+  height: 80px;
+  opacity: 0.82;
+  pointer-events: none;
+}
+.spera-car {
+  position: absolute;
+  left: 0;
+  top: -2px;
+  width: 100%;
+  translate: 24% 0;
+}
+.spera-car.is-away {
+  translate: 74% 0;
+}
+.spera-car svg {
+  display: block;
+  margin-left: -16px;
+  translate: 0 26px;
+}
+@media (min-width: 1000px), (max-height: 759px) {
+  .spera-cable {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .spera-car,
+  .spera-car svg {
+    animation: spera-glide 52s var(--start, -11s) linear infinite;
+    animation-play-state: var(--motion-state, paused);
+  }
+  .spera-car svg {
+    animation-name: spera-sag;
+  }
+  .spera-car.is-away {
+    --start: -36s;
+  }
+  @keyframes spera-glide {
+    from {
+      translate: 0 0;
+    }
+    to {
+      translate: 100% 0;
+    }
+  }
+  @keyframes spera-sag {
+    0% {
+      translate: 0;
+      animation-timing-function: cubic-bezier(0.333, 0.667, 0.667, 1);
+    }
+    50% {
+      translate: 0 36px;
+      animation-timing-function: cubic-bezier(0.333, 0, 0.667, 0.333);
+    }
+    100% {
+      translate: 0;
+    }
+  }
 }

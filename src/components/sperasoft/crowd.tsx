@@ -90,7 +90,11 @@ function pose(
       repaint = true
     }
     const happy = fan.home ? reaction === 'cheer' : reaction === 'slump'
-    const progress = Math.min(1, Math.max(0, time - fan.phase * 0.028) * 5)
+    const row = reaction === 'cheer' ? (fan.y - 197) / 49 : (246 - fan.y) / 49
+    const startCheer = happy
+      ? 0.07 + row * 0.43 + fan.phase * 0.009
+      : fan.phase * 0.028
+    const progress = Math.min(1, Math.max(0, time - startCheer) * 7)
     let jump = 0
     let cap = 0
     if (wave) {
@@ -106,11 +110,8 @@ function pose(
     const mood = Math.max(happy ? progress : 0, jump) * (1 - anger)
     const slump =
       !happy && reaction !== 'neutral' ? progress * (1 - anger) * (1 - jump) : 0
-    const hop = Math.min(
-      1,
-      Math.max(0, time - fan.phase * 0.03) * 1.6 * fan.rate,
-    )
-    const lift = mood * (4 * hop * (1 - hop) * 0.99 + jump * 1.6) - slump * 0.55
+    const hop = Math.min(1, Math.max(0, time - startCheer) * 2.2 * fan.rate)
+    const lift = mood * (4 * hop * (1 - hop) * 1.6 + jump * 1.6) - slump * 0.55
     const lean =
       Math.sin(fan.phase) * 0.08 + Math.sin(fidget * 15) * 0.09 * anger
     const swing = Math.sin(fan.phase) * 0.12 * (1 - mood)

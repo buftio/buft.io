@@ -145,16 +145,16 @@ export const projects: Project[] = [
     field: 'Games × creative tools',
     role: 'Software engineer',
     period: '2019–2021',
-    title: 'Building Halo & FIFA',
-    action: 'Step onto the pitch',
+    title: 'From the editor to the pitch',
+    action: 'Build the kickoff',
     summary:
       'I made tools that cut a four-hour art task in half and worked on team management in FIFA 22.',
     story:
-      'I built gameplay features and editor tools for Halo, plus team management systems and menus for FIFA 2022.',
+      'I built gameplay features and editor tools for Halo, plus team management systems and menus for FIFA 22.',
     details: [
-      'Built Halo grenade configuration tools and an in-engine testing framework to keep the editor stable.',
+      'Built tools for Halo designers and an in-engine testing framework to keep the editor stable.',
       'Cut a typical artist task from 4 hours to 2 with Maya and Perforce integrations.',
-      'Built football team management systems and menus for FIFA 2022 alongside designers and QA.',
+      'Built team management systems and menus for FIFA 22 alongside designers and QA.',
     ],
     color: '#ea9c79',
     logo: '/logos/sperasoft.png',

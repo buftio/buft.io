@@ -1,4 +1,4 @@
-import { CHANNEL, FIRST_BALL_CHANNEL, type Point } from './types.ts'
+import { CHANNEL, FIRST_BALL_CHANNEL, SPARES, type Point } from './types.ts'
 import { along, pathLength, clamp } from './game.ts'
 
 export const CHANNEL_LENGTH = pathLength(CHANNEL)
@@ -14,12 +14,14 @@ export type RollingBall = {
   id: number
   travelled: number
   speed: number
+  wait: number
   drop: FallingBall | null
 }
 export const releaseBalls = (): RollingBall[] =>
-  Array.from({ length: 24 }, (_, id) => ({
+  Array.from({ length: SPARES + 1 }, (_, id) => ({
     id,
-    travelled: -id * 3.9,
+    travelled: -Math.max(0, id - 1) * 3.9,
+    wait: id ? 0.61 : 0,
     speed: 32,
     drop: null,
   }))
@@ -135,6 +137,10 @@ export function rollBalls(
 ) {
   for (const ball of balls) {
     if (ball.drop) continue
+    if (ball.wait > 0) {
+      ball.wait -= dt
+      continue
+    }
     const path = ball.id ? CHANNEL : FIRST_BALL_CHANNEL
     const length = ball.id ? CHANNEL_LENGTH : FIRST_BALL_LENGTH
     const before = along(path, Math.max(0, ball.travelled))
@@ -164,17 +170,8 @@ export function rollBalls(
 }
 export function ballPosition(ball: RollingBall): Point {
   if (ball.drop) return { x: ball.drop.x, y: ball.drop.y }
-  if (ball.travelled < 0) {
-    const start = {
-      x: 84 + (ball.id % 4) * 2.5,
-      y: 57 - Math.floor(ball.id / 4) * 2.7,
-    }
-    const t = clamp(1 + ball.travelled / Math.max(1, ball.id * 3.9), 0, 1)
-    return {
-      x: start.x + (CHANNEL[0].x - start.x) * t,
-      y: start.y + (CHANNEL[0].y - start.y) * t,
-    }
-  }
+  if (ball.travelled < 0)
+    return { x: CHANNEL[0].x, y: CHANNEL[0].y + ball.travelled }
   return along(ball.id ? CHANNEL : FIRST_BALL_CHANNEL, ball.travelled)
 }
 

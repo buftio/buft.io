@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { fans } from './fan-layout'
-import { PASSER, WALL_BRICKS, type Point, type SceneState } from './types'
+import { PASSER, type Point, type SceneState } from './types'
 import {
   ballPosition,
   grabBall,
@@ -12,48 +12,22 @@ import {
   releaseBalls,
   rollBalls,
   type RollingBall,
+  RADIUS,
 } from './rolling'
 import { BLUE, RED, BOOT, STEP } from './football'
 import { createMatch } from './match'
-import { createCourse, TROOPER } from './course'
+import { createCourse, INITIAL_LIFT, startBall } from './course'
 
-// Most model fields are stable between ticks. The rolling balls can get a
-// fresh array of unchanged positions even after the last one comes to rest.
-function unchanged(a: unknown, b: unknown): boolean {
-  if (a === b) return true
-  if (!a || !b || typeof a !== 'object' || typeof b !== 'object') return false
-  if (Array.isArray(a))
-    return (
-      Array.isArray(b) &&
-      a.length === b.length &&
-      a.every((v, i) => unchanged(v, b[i]))
-    )
-  const prev = b as Record<string, unknown>
-  const keys = Object.keys(a)
-  return (
-    keys.length === Object.keys(b).length &&
-    keys.every((key) =>
-      unchanged((a as Record<string, unknown>)[key], prev[key]),
-    )
-  )
-}
-
-export function useGame(reduced: boolean) {
-  const [scene, setScene] = useState<SceneState>(() => ({
-    trooper: { ...TROOPER },
-    walking: false,
-    gate: 0,
-    landedAt: null,
-    cheerAt: null,
-    shake: 0,
-    wallBroken: false,
-    throwProgress: 0,
-    throwCharging: false,
-    throwStrength: 1,
-    grenade: null,
-    wallBricks: WALL_BRICKS,
-    aim: [],
-    explosion: null,
+function initial(reduced: boolean): SceneState {
+  return {
+    jump: 'waiting',
+    captain: 'striker',
+    snow: false,
+    lift: INITIAL_LIFT,
+    missed: false,
+    jumper: { ...startBall },
+    impact: 0,
+    bell: 0,
     balls: [],
     player: BLUE,
     keeper: RED,
@@ -64,50 +38,46 @@ export function useGame(reduced: boolean) {
     outcome: 'setup',
     score: [0, 0],
     reaction: 'neutral',
-    collapse: 0,
     clock: 0,
-    wallOpenedAt: null,
+    goalAge: 0,
+    goalAt: null,
+    deliveryAt: null,
     arrivedAt: null,
     reduced,
     pitchLive: false,
-  }))
+  }
+}
+
+export function useGame(reduced: boolean) {
+  const [scene, setScene] = useState(() => initial(reduced))
   const model = useRef(scene)
   const course = useRef<ReturnType<typeof createCourse> | null>(null)
   const rolling = useRef<RollingBall[]>([])
   const match = useRef<ReturnType<typeof createMatch> | null>(null)
-  const ballArrived = useRef(false)
+  const wake = useRef(() => {})
+  const settled = useRef(true)
   const [message, setMessage] = useState('')
-  const [arrived, setArrived] = useState(false)
+  const arrived = scene.arrivedAt !== null
   const setPitchLive = useCallback((live: boolean) => {
-    model.current.pitchLive = live
+    const s = model.current
+    if (s.pitchLive === live) return
+    s.pitchLive = live
+    setScene({ ...s })
+    wake.current()
   }, [])
-  const pauseMatch = useCallback(() => match.current?.pause(), [])
-  const shown = useRef<SceneState | null>(null)
-  const publishIfChanged = () => {
-    const s = model.current
-    const previous = shown.current
-    const animating =
-      (s.cheerAt !== null && s.clock - s.cheerAt < 0.8) ||
-      (s.landedAt !== null && s.clock - s.landedAt < 0.25)
-    if (!animating && previous) {
-      const keys = Object.keys(s) as (keyof SceneState)[]
-      if (
-        keys.every((key) => key === 'clock' || unchanged(s[key], previous[key]))
-      )
-        return
-    }
-    publish()
+  const pauseMatch = useCallback(() => {
+    match.current?.pause()
+    if (model.current.paused) setScene({ ...model.current })
+  }, [])
+  function publish() {
+    setScene({ ...model.current })
+    wake.current()
   }
-  const publish = () => {
-    const s = model.current
-    const next = { ...s, explosion: s.explosion ? { ...s.explosion } : null }
-    shown.current = next
-    setScene(next)
-  }
-  const openGate = () => {
-    model.current.wallOpenedAt = model.current.clock
+  function openGate() {
+    model.current.deliveryAt = model.current.clock
     rolling.current = releaseBalls()
-    setMessage('Gate open')
+    settled.current = false
+    setMessage('The match ball is on its way down.')
     updateBalls()
   }
   const stepBalls = () =>
@@ -115,138 +85,147 @@ export function useGame(reduced: boolean) {
       { ...model.current.player, radius: BOOT },
       { ...model.current.keeper, radius: BOOT },
     ])
-  const updateBalls = () => {
-    model.current.balls = rolling.current
-      .filter((ball) => !(ball.id === 0 && ballArrived.current))
-      .map((ball) => ({
-        ...ballPosition(ball),
-        id: ball.id,
-        spin: ball.drop?.spin ?? ball.travelled / 1.4,
-        loose: !!ball.drop,
-        held: !!ball.drop?.held,
-      }))
+  function updateBalls() {
+    const s = model.current
     if (
-      !ballArrived.current &&
+      s.arrivedAt === null &&
       rolling.current[0]?.travelled >= FIRST_BALL_LENGTH
     ) {
-      ballArrived.current = true
-      model.current.arrivedAt = model.current.clock
-      setArrived(true)
-      if (model.current.outcome === 'setup') model.current.football = PASSER
-      model.current.balls = model.current.balls.filter((ball) => ball.id !== 0)
+      s.arrivedAt = s.clock
+      if (s.outcome === 'setup') {
+        s.football = PASSER
+        setMessage('Ball at your feet. Drag blue to kick off.')
+      } else setMessage('The match ball is now gold.')
     }
+    s.balls = rolling.current
+      .filter((b) => b.id !== 0 || s.arrivedAt === null)
+      .map((b) => ({
+        ...ballPosition(b),
+        id: b.id,
+        spin: b.drop?.spin ?? -b.travelled / RADIUS,
+        loose: !!b.drop,
+        held: !!b.drop?.held,
+      }))
+    settled.current =
+      s.arrivedAt !== null &&
+      rolling.current
+        .slice(1)
+        .every(
+          (b) =>
+            b.drop && !b.drop.held && Math.hypot(b.drop.vx, b.drop.vy) < 1.5,
+        )
   }
   useEffect(() => {
-    if (!match.current) match.current = createMatch(() => model.current)
-    if (!course.current)
-      course.current = createCourse(() => model.current, openGate)
-    model.current.reduced = reduced
+    const s = model.current
+    match.current ??= createMatch(() => s)
+    course.current ??= createCourse(() => s, openGate)
+    s.reduced = reduced
     let raf = 0,
       last = 0,
       carry = 0,
-      matchTime = 0,
-      paused = false
+      matchTime = 0
+    const active = () =>
+      s.pitchLive &&
+      !s.paused &&
+      (s.outcome === 'playing' ||
+        s.outcome === 'goal' ||
+        (s.goalAt && s.goalAge < 1.15))
+    const moving = () =>
+      s.jump === 'rolling' ||
+      (!s.reduced && (!settled.current || s.bell > 0)) ||
+      active()
+    const request = () => {
+      if (!raf && !document.hidden && moving())
+        raf = requestAnimationFrame(tick)
+    }
     const tick = (now: number) => {
-      const dt = last && !paused ? Math.min((now - last) / 1000, 0.08) : 0
+      raf = 0
+      const dt = last ? Math.min((now - last) / 1000, 0.08) : 0
       last = now
-      if (reduced) {
-        course.current!.settle()
-        model.current.explosion = null
-      } else {
-        course.current!.step(dt)
-        model.current.clock += dt
-        const speed = model.current.collapse > 0 ? 0.25 : 1
-        model.current.collapse = Math.max(0, model.current.collapse - dt)
-        carry += dt * speed
-        while (carry >= STEP) {
-          carry -= STEP
-          if (rolling.current.length) stepBalls()
-        }
-        if (rolling.current.length) updateBalls()
-        if (model.current.explosion) {
-          model.current.explosion.age += dt * speed
-          if (model.current.explosion.age > 0.85) model.current.explosion = null
+      if (reduced && s.jump === 'rolling') course.current!.advance(10)
+      else if (!reduced) {
+        s.clock += dt
+        const testing = s.jump === 'rolling'
+        course.current!.advance(dt)
+        if (testing && s.missed)
+          setMessage('Short of the chute. Raise the lip and try again.')
+        if (!settled.current) {
+          carry += dt
+          while (carry >= STEP) {
+            stepBalls()
+            carry -= STEP
+          }
+          updateBalls()
         }
       }
-      if (model.current.pitchLive && !model.current.paused) {
+      if (active()) {
         matchTime += dt * (reduced ? 0.65 : 1)
         while (matchTime >= STEP) {
           matchTime -= STEP
           match.current!.step()
         }
       }
-      publishIfChanged()
-      raf = requestAnimationFrame(tick)
+      setScene({ ...s })
+      request()
+      if (!raf) last = 0
     }
-    if (
-      process.env.NODE_ENV === 'development' &&
-      new URLSearchParams(window.location.search).has('spera-test')
-    ) {
-      const target = window as unknown as { speraTest?: unknown }
-      target.speraTest = {
-        state: () => model.current,
-        pause: (value: boolean) => {
-          paused = value
-        },
-        step: (seconds: number) => {
-          for (let i = 0; i < seconds / STEP; i++) {
-            model.current.clock += STEP
-            const speed = model.current.collapse > 0 ? 0.25 : 1
-            model.current.collapse = Math.max(0, model.current.collapse - STEP)
-            if (rolling.current.length) rollBalls(rolling.current, STEP * speed)
-            match.current!.step()
-            updateBalls()
-          }
-          updateBalls()
-          publish()
-        },
-        throw: (aim: Point) => {
-          course.current!.aim(aim, 1)
-          course.current!.throw()
-          publish()
-        },
-        goal: (team: 0 | 1) => {
-          match.current!.forceGoal(team)
-          publish()
-        },
-      }
+    wake.current = request
+    function visibility() {
+      if (document.hidden) {
+        cancelAnimationFrame(raf)
+        raf = last = 0
+      } else request()
     }
-    publish()
-    raf = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(raf)
+    document.addEventListener('visibilitychange', visibility)
+    setScene({ ...s })
+    request()
+    return () => {
+      cancelAnimationFrame(raf)
+      document.removeEventListener('visibilitychange', visibility)
+      wake.current = () => {}
+    }
   }, [reduced])
+
   return {
     scene,
     message,
     arrived,
     setPitchLive,
-    aim(point: Point, strength = Math.hypot(point.x, point.y) / 70) {
-      course.current!.aim(point, strength)
+    changeSeason() {
+      model.current.snow = !model.current.snow
       publish()
     },
-    cancelThrow() {
-      course.current!.cancel()
+    select(captain: SceneState['captain']) {
+      model.current.captain = captain
       publish()
     },
-    throwGrenade() {
-      course.current!.throw()
+    adjust(lift: number) {
+      course.current?.adjust(lift)
+      publish()
+    },
+    reset(lift: number) {
+      course.current?.reset(lift)
+      publish()
+    },
+    release(lift?: number) {
+      course.current?.release(lift)
+      if (model.current.missed)
+        setMessage('Short of the chute. Raise the lip and try again.')
+      else if (model.current.jump === 'rolling') setMessage('')
       publish()
     },
     advance() {
-      course.current!.settle()
-      if (rolling.current.length) {
-        const target = (Math.floor(rolling.current[0].travelled / 95) + 1) * 95
-        for (let i = 0; i < 1800; i++) {
-          stepBalls()
-          if (
-            rolling.current[0].travelled >= target &&
-            target < FIRST_BALL_LENGTH
-          )
-            break
-        }
-        updateBalls()
+      if (!rolling.current.length) return
+      const target = (Math.floor(rolling.current[0].travelled / 95) + 1) * 95
+      for (let i = 0; i < 1800; i++) {
+        stepBalls()
+        if (
+          rolling.current[0].travelled >= target &&
+          target < FIRST_BALL_LENGTH
+        )
+          break
       }
-      model.current.explosion = null
+      updateBalls()
       publish()
     },
     pokeFan(id: number) {
@@ -279,10 +258,10 @@ export function useGame(reduced: boolean) {
     },
     pauseMatch,
     move(point: Point) {
-      match.current!.move(point)
+      match.current?.move(point)
     },
     steer(axis: Point) {
-      match.current!.steer(axis)
+      match.current?.steer(axis)
     },
   }
 }

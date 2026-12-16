@@ -1,3 +1,4 @@
+import { PASSER } from './types.ts'
 import type { Point, SceneState } from './types.ts'
 import {
   BLUE,
@@ -24,22 +25,28 @@ export function createMatch(get: () => SceneState) {
   function serve() {
     const s = get()
     const total = s.score[0] + s.score[1]
+    const handoff = s.outcome === 'setup' && s.football === PASSER
+    const start = handoff ? PASSER : CENTRE
     ball = {
-      ...CENTRE,
+      ...start,
       vx: serveSide * (total % 2 ? -1 : 1) * (10 + total * 2),
-      vy: 30,
+      vy: handoff ? -39 : 30,
     }
-    s.football = CENTRE
+    s.goalAge = 0
+    s.goalAt = null
+    s.football = start
     s.player = target = BLUE
     s.keeper = rival = RED
     s.reaction = 'neutral'
     s.trace = []
     s.outcome = 'playing'
-    wait = 0.45
+    wait = handoff ? 0 : 0.45
     ticks = 0
   }
   function goal(team: 0 | 1) {
     const s = get()
+    s.goalAt = { x: ball.x, y: ball.y }
+    s.goalAge = 0
     s.score = [...s.score]
     s.score[team]++
     s.reaction = team === 0 ? 'cheer' : 'slump'
@@ -59,7 +66,21 @@ export function createMatch(get: () => SceneState) {
   }
   function step() {
     const s = get()
-    if (s.paused || (s.outcome !== 'playing' && s.outcome !== 'goal')) return
+    if (s.paused) return
+    if (s.goalAt && s.goalAge < 1.15) {
+      s.goalAge = Math.min(1.15, s.goalAge + STEP)
+      const t = s.reduced ? 1 : Math.min(1, s.goalAge / 0.125)
+      const pull = 1 - (1 - t) ** 3
+      const side = s.reaction === 'cheer' ? -1 : 1
+      const recoil = s.reduced
+        ? 0
+        : Math.sin(s.goalAge * 25) * Math.max(0, 1 - s.goalAge / 0.42) ** 2
+      s.football = {
+        x: s.goalAt.x,
+        y: s.goalAt.y + side * (pull * 1.76 + recoil * 0.73),
+      }
+    }
+    if (s.outcome !== 'playing' && s.outcome !== 'goal') return
     wait -= STEP
     if (s.outcome === 'goal') {
       if (wait <= 0) serve()
