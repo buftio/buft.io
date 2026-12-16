@@ -51,17 +51,18 @@
     bottom: 0;
     display: grid;
     place-items: center;
-    padding: 34px 0 20px;
-    background: #ffffff59;
-    backdrop-filter: blur(9px);
-    mask-image: linear-gradient(transparent, #000 44%);
+    padding: 34px 0 max(20px, env(safe-area-inset-bottom));
+    background: linear-gradient(transparent, #070e205e);
   }
   .play-cover b {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    min-height: 44px;
-    padding: 0 22px;
+    min-height: 52px;
+    min-width: 52px;
+    justify-content: center;
+    padding: 0 17px;
+    border: 1px solid #bbeeffad;
     border-radius: 999px;
     background: #1f2a3d;
     color: #fff;

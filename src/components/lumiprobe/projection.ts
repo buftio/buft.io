@@ -133,11 +133,10 @@ function layoutFor(
   const clipH = px(narrow ? (span * unit < 300 ? 270 : 230) : 154)
   const sideGap = narrow ? 0.55 : 1
   const dishC = { x: -span / 2 + sideGap + dishRadius, z: dishZ }
-  /* Narrow benches stack the OH dish behind the carbon dish to keep the
-   * laptop screen wide enough for a two-line name. */
-  const dishO = narrow
-    ? { x: dishC.x, z: dishZ - dishRadius * 2 - 0.25 }
-    : { x: dishC.x + dishRadius * 2 + 0.3, z: dishZ }
+  const dishO = {
+    x: dishC.x + dishRadius * 2 + Math.max(0.3, px(12)),
+    z: dishZ,
+  }
   trash.x = span / 2 - sideGap - TRASH.radius
 
   const propEdge = narrow ? px(20) : px(24)

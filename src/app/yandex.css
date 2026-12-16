@@ -139,30 +139,6 @@
   align-items: start;
   gap: 19px;
 }
-.hiring-citations {
-  border: 0;
-  border-top: 1px solid var(--hiring-rule);
-  margin: 20px 0 0;
-  padding: 12px 0 0;
-}
-.hiring-citations legend {
-  font:
-    12px 'DM Mono',
-    monospace;
-  padding: 0 8px 0 0;
-}
-.hiring-citations label {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  min-height: 34px;
-  cursor: pointer;
-  font-size: 12px;
-}
-.hiring-citations input {
-  min-height: 0;
-  accent-color: #526c53;
-}
 .hiring-paper {
   position: relative;
   background: var(--hiring-paper);
@@ -287,20 +263,46 @@
   font-weight: 700;
 }
 .hiring-evidence {
-  border-left: 3px solid #d5b04c;
-  padding: 1px 0 1px 12px;
-  margin: 18px 0;
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  border: 1px dashed #7a856b;
+  border-radius: 5px;
+  background: #faf3df;
+  padding: 9px 11px;
+  margin: 7px 0;
+  min-height: 44px;
+  cursor: pointer;
+  font-size: 13px;
+  line-height: 1.45;
+  scroll-margin-block: calc(var(--world-top) + 65px) 112px;
   animation: hiring-paper-in 220ms ease-out;
 }
-.hiring-evidence h4 {
-  font:
-    12px 'DM Mono',
-    monospace;
-  color: #6b735c;
-  margin: 0 0 6px;
+.hiring-evidence:has(:checked) {
+  background: #fff2bb;
+  border-style: solid;
+  border-color: #ae8134;
+  box-shadow: inset 3px 0 #d7a032;
 }
-.hiring-evidence p {
+.hiring-evidence input {
   margin: 0;
+  min-height: 0;
+  width: 15px;
+  height: 15px;
+  accent-color: #255b45;
+  flex-shrink: 0;
+  translate: 0 2px;
+}
+.hiring-evidence strong {
+  display: block;
+  font:
+    500 12px/1.6 'DM Mono',
+    monospace;
+  color: #39503d;
+}
+.hiring-evidence strong + span {
+  display: block;
+  margin-top: 4px;
 }
 .hiring-tools {
   transform: rotate(1deg);
@@ -346,6 +348,7 @@
 }
 .hiring-offer input {
   width: 100%;
+  min-height: 44px;
   accent-color: #916529;
   cursor: pointer;
 }
@@ -395,6 +398,7 @@
   transform: rotate(2deg);
 }
 .hiring-decision-note {
+  margin: 0;
   flex: 1;
   font-size: 13px;
   color: #3e3f30;

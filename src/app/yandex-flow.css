@@ -84,26 +84,76 @@
 }
 .hiring-question {
   display: block;
-  padding: 10px 11px;
+  padding: 9px 11px;
 }
 .hiring-question small {
   display: flex;
   align-items: center;
   gap: 6px;
-  color: #5d6a52;
+  color: #235440;
+  font-size: 12px;
+  font-weight: 500;
 }
 .hiring-question span {
   display: block;
-  margin: 5px 0;
+  margin: 2px 0 0;
   font-size: 13px;
   line-height: 1.45;
 }
 .hiring-question.is-asked {
-  background: #dfe8d6;
-  border-style: dashed;
+  display: none;
 }
-.hiring-question.is-asked:disabled {
-  opacity: 0.75;
+.hiring-question:focus:enabled,
+#hiring-salary:focus:enabled {
+  outline: 2px solid #77612a;
+  outline-offset: 2px;
+}
+.hiring-offer .hiring-tool {
+  min-height: 44px;
+  justify-content: center;
+}
+.hiring-offer .hiring-tool:enabled {
+  background: #235440;
+  color: #fff9df;
+}
+.hiring-source {
+  color: #253d33;
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.hiring-step {
+  justify-content: space-between;
+  min-width: 150px;
+  min-height: 48px;
+}
+.hiring-stamp {
+  min-height: 44px;
+}
+.hiring-points {
+  float: right;
+  border: 3px double currentColor;
+  border-radius: 5px;
+  padding: 3px 10px;
+  color: #9b453a;
+  font:
+    500 18px 'DM Mono',
+    monospace;
+  transform: rotate(6deg);
+}
+.hiring-points[data-perfect='true'] {
+  color: #2d684a;
+}
+.hiring-receipt summary {
+  cursor: pointer;
+  font-size: 14px;
+  color: #385341;
+  font-weight: 700;
+  min-height: 44px;
+}
+.hiring-receipt details {
+  border-top: 1px dashed #baa889;
+  padding-top: 10px;
 }
 .hiring-offer.is-locked h4 {
   display: flex;
@@ -155,6 +205,7 @@
   align-items: center;
   gap: 6px;
   padding: 6px 12px;
+  min-height: 44px;
   border-radius: 4px;
   background: #31473dd9;
   color: #eef0de;
@@ -197,8 +248,8 @@
   top: calc(var(--world-top) + 12px);
   display: grid;
   place-items: center;
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   background: #1e3833;
   color: #fff1ca;

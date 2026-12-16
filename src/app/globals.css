@@ -196,6 +196,9 @@ html.is-spinning .world {
     0 8px 18px #12091e66,
     inset 0 1px #ffebce21;
 }
+.flower-label.is-active {
+  pointer-events: auto;
+}
 .flower-label.is-active::after {
   content: '';
   position: absolute;

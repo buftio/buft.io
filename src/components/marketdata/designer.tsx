@@ -1,7 +1,8 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { Shuffle } from 'lucide-react'
+import { Check, Pencil, Shuffle, Undo2 } from 'lucide-react'
+import { twin, useStitches } from './stitches'
 import { MakeCarpetButton } from './make-carpet-button'
 import {
   COLS,
@@ -60,18 +61,14 @@ export function Designer({
   const [cell, setCell] = useState(58)
   const grid = useRef<HTMLFieldSetElement>(null)
   const colors = colorsFor(design)
-  const paint = (index: number) => {
-    if (index < 0 || index >= COLS * ROWS) return
-    const reflected = mirror
-      ? Math.floor(index / COLS) * COLS + COLS - 1 - (index % COLS)
-      : index
-    if (design.pixels[index] === ink && design.pixels[reflected] === ink) return
-    const pixels = [...design.pixels]
-    pixels[index] = ink
-    pixels[reflected] = ink
-    onDesign({ ...design, pixels })
-  }
-  const paintAt = (x: number, y: number) => {
+  const [hover, setHover] = useState<number | null>(null)
+  const { paint, finish, undo, canUndo, clear } = useStitches(
+    design,
+    onDesign,
+    ink,
+    mirror,
+  )
+  const point = (x: number, y: number, down: boolean) => {
     const rect = grid.current?.getBoundingClientRect()
     if (
       !rect ||
@@ -83,7 +80,9 @@ export function Designer({
       return
     const col = Math.floor(((x - rect.left) / rect.width) * COLS)
     const row = Math.floor(((y - rect.top) / rect.height) * ROWS)
-    paint(row * COLS + col)
+    const index = row * COLS + col
+    setHover(index)
+    if (down) paint(index)
   }
   return (
     <div className="carpet-designer">
@@ -93,21 +92,54 @@ export function Designer({
       <div className="designer-workbench">
         <div className="design-swatch">
           <RugPreview design={design} />
+          {!drawing && (
+            <button
+              type="button"
+              className="draw-toggle rug-edit"
+              aria-label="Draw your own"
+              onClick={(event) => {
+                clear()
+                setHover(null)
+                setDrawing(true)
+                if (event.detail === 0)
+                  requestAnimationFrame(() =>
+                    grid.current
+                      ?.querySelector<HTMLButtonElement>('button[tabindex="0"]')
+                      ?.focus(),
+                  )
+              }}
+            >
+              <span>
+                <Pencil size={14} /> Draw
+              </span>
+            </button>
+          )}
           {drawing && (
             <fieldset
               className="rug-drawing"
               ref={grid}
               aria-label="Draw your carpet. Use arrow keys and Space to paint."
               onPointerDown={(event) => {
+                if (!event.isPrimary || event.button !== 0) return
                 event.preventDefault()
+                finish()
                 if (event.target instanceof HTMLButtonElement)
                   event.target.focus({ preventScroll: true })
                 event.currentTarget.setPointerCapture(event.pointerId)
-                paintAt(event.clientX, event.clientY)
+                point(event.clientX, event.clientY, true)
               }}
               onPointerMove={(event) => {
-                if (event.buttons === 1) paintAt(event.clientX, event.clientY)
+                if (!event.isPrimary) return
+                point(
+                  event.clientX,
+                  event.clientY,
+                  event.currentTarget.hasPointerCapture(event.pointerId),
+                )
               }}
+              onPointerUp={finish}
+              onPointerCancel={finish}
+              onLostPointerCapture={finish}
+              onPointerLeave={() => setHover(null)}
             >
               {design.pixels.map((color, i) => (
                 <button
@@ -115,12 +147,27 @@ export function Designer({
                   type="button"
                   aria-label={`Row ${Math.floor(i / COLS) + 1}, column ${(i % COLS) + 1}, yarn ${color + 1}`}
                   tabIndex={cell === i ? 0 : -1}
+                  data-needle={
+                    hover === i ||
+                    (hover !== null && mirror && twin(hover) === i) ||
+                    undefined
+                  }
                   style={{ backgroundColor: colors[color] }}
                   onFocus={() => setCell(i)}
                   onClick={(event) => {
-                    if (event.detail === 0) paint(i)
+                    if (event.detail === 0) {
+                      paint(i)
+                      finish()
+                    }
                   }}
                   onKeyDown={(event) => {
+                    if (
+                      (event.metaKey || event.ctrlKey) &&
+                      event.key.toLowerCase() === 'z'
+                    ) {
+                      event.preventDefault()
+                      undo()
+                    }
                     const offset = {
                       ArrowLeft: -1,
                       ArrowRight: 1,
@@ -155,47 +202,51 @@ export function Designer({
               </button>
             ))}
           </fieldset>
-          <fieldset className="rug-patterns" aria-label="Woven pattern">
-            {patterns.map((pattern) => (
-              <button
-                key={pattern.id}
-                aria-pressed={design.pattern === pattern.id}
-                onClick={() =>
-                  onDesign({
-                    ...design,
-                    pattern: pattern.id,
-                    pixels: patternPixels(pattern.id),
-                  })
-                }
-              >
-                <svg
-                  viewBox="0 0 20 20"
-                  width="17"
-                  height="17"
-                  aria-hidden="true"
-                  fill="currentColor"
+          {!drawing && (
+            <fieldset className="rug-patterns" aria-label="Woven pattern">
+              {patterns.map((pattern) => (
+                <button
+                  key={pattern.id}
+                  aria-pressed={design.pattern === pattern.id}
+                  onClick={() =>
+                    onDesign({
+                      ...design,
+                      pattern: pattern.id,
+                      pixels: patternPixels(pattern.id),
+                    })
+                  }
                 >
-                  <path fillRule="evenodd" d={ornaments[pattern.id]} />
-                </svg>
-                {pattern.name}
-              </button>
-            ))}
-          </fieldset>
-          <button
-            className="draw-toggle"
-            aria-pressed={drawing}
-            onClick={(event) => {
-              setDrawing(!drawing)
-              if (!drawing && event.detail === 0)
-                requestAnimationFrame(() =>
-                  grid.current
-                    ?.querySelector<HTMLButtonElement>('button[tabindex="0"]')
-                    ?.focus(),
-                )
-            }}
-          >
-            {drawing ? 'Finish drawing' : 'Draw your own'}
-          </button>
+                  <svg
+                    viewBox="0 0 20 20"
+                    width="17"
+                    height="17"
+                    aria-hidden="true"
+                    fill="currentColor"
+                  >
+                    <path fillRule="evenodd" d={ornaments[pattern.id]} />
+                  </svg>
+                  {pattern.name}
+                </button>
+              ))}
+            </fieldset>
+          )}
+          {drawing && (
+            <button
+              className="draw-toggle"
+              onClick={(event) => {
+                const root = event.currentTarget.closest('.carpet-designer')
+                setDrawing(false)
+                if (event.detail === 0)
+                  requestAnimationFrame(() =>
+                    root
+                      ?.querySelector<HTMLButtonElement>('.rug-edit')
+                      ?.focus(),
+                  )
+              }}
+            >
+              <Check size={16} /> Finish drawing
+            </button>
+          )}
           {drawing && (
             <div className="rug-brushes">
               <fieldset aria-label="Drawing yarn">
@@ -217,6 +268,14 @@ export function Designer({
                 />{' '}
                 Mirror stitches
               </label>
+              <button
+                className="rug-undo"
+                onClick={undo}
+                disabled={!canUndo}
+                aria-keyshortcuts="Control+z Meta+z"
+              >
+                <Undo2 size={15} /> Undo stroke
+              </button>
             </div>
           )}
           {!drawing && (

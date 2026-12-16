@@ -28,6 +28,7 @@ import { Poke } from './poke'
 import { RollSequence } from './syringe'
 
 type Props = {
+  controls: RefObject<HTMLFieldSetElement | null>
   full: boolean
   phase: Phase
   dock: Dock
@@ -174,6 +175,7 @@ function Ready({ onReady }: { onReady: () => void }) {
 }
 
 function Scene({
+  controls,
   full,
   phase,
   dock,
@@ -231,6 +233,7 @@ function Scene({
       {!reduced && <Air />}
       {!arena && (
         <Docking
+          controls={controls}
           dock={dock}
           phase={phase}
           reduced={reduced}

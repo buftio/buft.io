@@ -55,9 +55,10 @@ async function check(browser, width, height, reducedMotion) {
     assert.equal(clears, 0)
   }
   const hit = (l) => (phone ? l.tap() : l.click())
-  const drag = async (from, to, label) => {
+  const drag = async (from, to, label, offset = 0) => {
     const p = await from.boundingBox()
     const q = await to.boundingBox()
+    q.x += offset
     if (phone) {
       const cdp = await page.context().newCDPSession(page)
       const touch = (type, touchPoints) =>
@@ -99,6 +100,15 @@ async function check(browser, width, height, reducedMotion) {
       await snap('settle', 160)
     }
     const question = (i) => hit(at('.hiring-question').nth(i))
+    const follow = async (id) => {
+      const step = at('.hiring-step')
+      assert.equal(await step.getAttribute('aria-controls'), id)
+      const resources = await at('.hiring-daybar').textContent()
+      await hit(step)
+      assert.equal(await at(':focus').first().getAttribute('id'), id)
+      assert.equal(await at('.hiring-daybar').textContent(), resources)
+      await snap('go-' + id, phone ? 60 : 480)
+    }
     for (let i = 0; i < 6; i++) {
       if (i && (await at('.hiring-skip').isVisible()))
         await hit(at('.hiring-skip'))
@@ -118,10 +128,25 @@ async function check(browser, width, height, reducedMotion) {
         )
         await snap('seats', 150)
       }
+      if (i === 1) await follow('hiring-technical')
       if (i > 0 && i <= 3) await question(0)
+      if (i === 1) {
+        const evidence = at('.hiring-evidence input:checked')
+        assert.equal(await evidence.getAttribute('value'), 'technical')
+        await snap('evidence', 350)
+        await hit(at('.hiring-file .hiring-evidence'))
+        assert.equal(await evidence.getAttribute('value'), 'application')
+        await hit(at('.hiring-tools .hiring-evidence'))
+        await hit(at('.hiring-source'))
+        assert.equal(await evidence.getAttribute('value'), 'technical')
+        assert(await evidence.evaluate((el) => el === document.activeElement))
+      }
       if (i === 2 || i === 3) {
+        if (i === 2) await follow('hiring-project')
         await question(1)
+        if (i === 2) await follow('hiring-security')
         await question(2)
+        if (i === 3) await follow('hiring-clarify')
         if (i === 3) await question(3)
         await at('dialog').evaluate((d) =>
           d.scrollTo({ top: 0, behavior: 'instant' }),
@@ -129,6 +154,7 @@ async function check(browser, width, height, reducedMotion) {
         await snap('scan-' + i, 300)
         const offer = at('.hiring-offer button')
         if (i === 2) {
+          await follow('hiring-salary')
           await hit(offer)
           await at('dialog').evaluate((d) =>
             d.scrollTo({ top: 0, behavior: 'instant' }),
@@ -145,6 +171,12 @@ async function check(browser, width, height, reducedMotion) {
         await hit(at('.hiring-stamp.is-hire'))
       } else await hit(at('.hiring-stamp.is-reject'))
       await at('.hiring-receipt').waitFor()
+      assert.equal(await at('.hiring-points').textContent(), '3/3')
+      if (i === 1) {
+        await hit(at('.hiring-receipt summary'))
+        await snap('review', 160)
+        await hit(at('.hiring-receipt summary'))
+      }
       await at('dialog').evaluate((d) =>
         d.scrollTo({ top: 0, behavior: 'instant' }),
       )
@@ -179,12 +211,17 @@ async function check(browser, width, height, reducedMotion) {
     await at('.lumi-atom:enabled').first().waitFor()
     await page.waitForTimeout(400)
     await idle('lab')
+    assert.equal(await at('.lumi-recipe [data-filled]').count(), 1)
+    await at('.lumi-first-move').waitFor()
+    await snap('first-bead')
     await hit(at('[aria-label="Show hint"]'))
     await snap('hint')
     await hit(at('[aria-label="Hide hint"]'))
     for (let i = 0; i < 5; i++) {
       assert.equal(await at('.lumi-label.is-locked').count(), 4 - i)
       await drag(carbon, atom(0), 'connect-' + i)
+      assert.equal(await at('.lumi-first-move').count(), 0)
+      if (i > 0) assert.equal(await at('.lumi-recipe [data-filled]').count(), 2)
       if (i === 1) await hit(oxygen)
       if (i >= 2) {
         await hit(carbon)
@@ -245,6 +282,7 @@ async function check(browser, width, height, reducedMotion) {
     await at('.spera-world[data-floodlights]').waitFor()
     await page.waitForTimeout(800)
     await idle('kickoff')
+    await snap('kickoff')
     const story = at('.spera-story')
     const fan = at('[data-fan="4"]')
     await hit(fan)
@@ -268,6 +306,7 @@ async function check(browser, width, height, reducedMotion) {
     await snap('match', 520)
     await hit(match)
     assert.equal(await match.getAttribute('aria-label'), 'Resume')
+    assert.equal(await at('.spera-whistle').innerText(), 'Paused')
     const score = await at('.spera-score').textContent()
     await snap('pause', 320)
     assert.equal(await at('.spera-score').textContent(), score)
@@ -319,6 +358,20 @@ async function check(browser, width, height, reducedMotion) {
       assert(final.includes('3'))
       console.log(width, 'pointer-tracked game', final)
     }
+    await open('sperasoft2019')
+    await hit(at('.spera-to-match'))
+    await page.waitForTimeout(900)
+    const grip = at('.spera-grip')
+    await drag(grip, grip, 'direct-start', 40)
+    await at('.spera-field[data-live="true"]').waitFor()
+    assert.equal(await grip.count(), 0)
+    const player = await story.getAttribute('data-player')
+    if (player) assert(JSON.parse(player).x > 50)
+    await hit(at('.spera-field'))
+    assert(await match.evaluate((el) => document.activeElement === el))
+    await hit(match)
+    assert.equal(await match.getAttribute('aria-label'), 'Resume')
+    console.log(width, 'dragging blue started the match')
   }
 
   try {

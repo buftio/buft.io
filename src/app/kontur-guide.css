@@ -1,0 +1,120 @@
+.k-step:not(.is-intro, .is-done) {
+  min-height: 90px;
+}
+.k-receipt {
+  display: flex;
+  margin-top: 7px;
+  gap: 6px;
+}
+.k-receipt span {
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  padding: 3px 8px;
+  text-transform: none;
+  background: #e1e5eb;
+  border-radius: 5px;
+  color: #405063;
+}
+.k-receipt [data-paid] {
+  background: #c9edce;
+  color: #194334;
+}
+.k-receipt [data-paid]::before {
+  content: '✓ ';
+}
+.k-guide {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  pointer-events: none;
+  --ring: clamp(16px, 1.7vw, 28px);
+}
+.k-guide b {
+  position: absolute;
+  translate: -50% calc(-100% - 11px);
+  padding: 4px 9px;
+  border-radius: 6px;
+  background: #203649;
+  color: #fff8e0;
+  box-shadow: 0 2px 6px #15192938;
+  font:
+    700 12px Manrope,
+    sans-serif;
+  white-space: nowrap;
+}
+.k-guide b::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  translate: -50%;
+  border: 5px solid transparent;
+  border-top-color: #203649;
+}
+.k-guide i {
+  position: absolute;
+  display: block;
+  transform-origin: left center;
+  pointer-events: none;
+  height: 0;
+  color: #fff6c1;
+  filter: drop-shadow(0 1px 1.5px #15212d);
+}
+.k-guide i[hidden] {
+  display: none;
+}
+.k-guide i::before {
+  content: '';
+  position: absolute;
+  width: calc(var(--ring) * 2);
+  height: calc(var(--ring) * 2);
+  translate: -50% -50%;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+}
+.k-guide i::after {
+  content: '';
+  position: absolute;
+  top: -6px;
+  left: calc(var(--ring) + 4px);
+  right: 0;
+  height: 12px;
+  background:
+    repeating-linear-gradient(
+        to right,
+        currentColor 0 6px,
+        transparent 6px 11px
+      )
+      left center / calc(100% - 8px) 2px no-repeat,
+    linear-gradient(currentColor 0 0) right center / 8px 12px no-repeat;
+  clip-path: polygon(
+    0 0,
+    calc(100% - 8px) 0,
+    100% 50%,
+    calc(100% - 8px) 100%,
+    0 100%
+  );
+}
+
+@media (max-width: 700px) {
+  .k-guide b {
+    font-size: 11px;
+    padding: 3px 7px;
+    translate: -50% calc(-100% - 7px);
+  }
+  .k-step:not(.is-intro, .is-done) {
+    min-height: 84px;
+  }
+}
+@media (max-aspect-ratio: 4/5) {
+  .k-guide b[data-side] {
+    translate: calc(-100% - 12px) -50%;
+  }
+  .k-guide b[data-side]::after {
+    left: 100%;
+    top: 50%;
+    translate: 0 -50%;
+    border-color: transparent transparent transparent #203649;
+  }
+}

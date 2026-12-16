@@ -11,6 +11,7 @@ async function scene(browser, slug, mobile = false) {
       ? { width: 390, height: 844 }
       : { width: 1440, height: 900 },
     deviceScaleFactor: slug === 'epam2021' ? 1.5 : 1,
+    hasTouch: mobile,
     reducedMotion: mobile ? 'reduce' : 'no-preference',
   })
   const errors = []
@@ -277,6 +278,54 @@ async function town(browser) {
 
   await finish()
 }
+async function tapDelivery(browser) {
+  const { page, wait, shot, finish } = await scene(browser, 'kontur2017', true)
+  await page.locator('.k-stamp').tap()
+  await page.locator('.k-wallet').waitFor()
+  await wait(2300)
+  const guide = page.locator('.k-guide')
+  const route = () =>
+    guide.evaluate((el) => {
+      const { x, y } = el.getBoundingClientRect()
+      const line = new DOMMatrix(
+        getComputedStyle(el.firstElementChild).transform,
+      )
+      return { from: [x + line.e, y + line.f], to: [x, y + 12] }
+    })
+  const tap = (at) => page.touchscreen.tap(...at)
+  await tap((await route()).from)
+  await page.waitForFunction(
+    () => document.querySelector('.k-guide i').hidden,
+    null,
+    { timeout: 1500 },
+  )
+  await page.keyboard.press('Escape')
+  await page.waitForFunction(() => !document.querySelector('.k-guide i').hidden)
+  for (const label of [
+    'Shop',
+    'Tax office',
+    'Shop',
+    'Tax office',
+    'Tax office',
+    'Belt factory',
+  ]) {
+    await guide.getByText(label).waitFor({ timeout: 3500 })
+    await wait(500)
+    const move = await route()
+    await tap(move.from)
+    await tap(move.to)
+    await wait(380)
+    if (label === 'Shop') {
+      const receipt = page.locator('.k-receipt')
+      assert.match(await receipt.innerText(), /[01]\/2 coins/)
+      await shot('payment')
+    }
+  }
+  await guide.getByText('Extend belt').waitFor({ timeout: 2500 })
+  await page.locator('.k-tiles[aria-label="1 belt tiles"]').waitFor()
+  await shot('first-belt')
+  await finish()
+}
 async function port(browser, mobile = false) {
   const { page, wait, shot, finish } = await scene(
     browser,
@@ -300,6 +349,7 @@ async function port(browser, mobile = false) {
     return before.some((channel, i) => Math.abs(channel - after[i]) > 3)
   }
   await page.locator('.harbor-stage canvas').waitFor()
+  const orbit = page.locator('.harbor-stage canvas')
   await wait(550)
   await shot('0-audit')
   const audit = await still()
@@ -309,6 +359,35 @@ async function port(browser, mobile = false) {
     !mobile,
     'Only reduced motion should freeze the harbor',
   )
+  const landmarks = mobile
+    ? [
+        [274, 294, 'Monitoring'],
+        [160, 214, 'Roadmap'],
+        [118, 316, 'Audit'],
+      ]
+    : [
+        [1145, 463, 'Monitoring'],
+        [878, 322, 'Roadmap'],
+        [738, 535, 'Audit'],
+      ]
+  for (const [x, y, label] of landmarks) {
+    if (mobile) await page.touchscreen.tap(x, y)
+    else await page.mouse.click(x, y)
+    await page
+      .locator('.harbor-notes [aria-pressed="true"]')
+      .filter({ hasText: label })
+      .waitFor({ timeout: 1200 })
+  }
+  await wait(1700)
+  if (!mobile) {
+    await orbit.press('ArrowLeft')
+    const reset = page.getByRole('button', { name: 'Reset scene view' })
+    await reset.waitFor()
+    await wait(420)
+    await reset.press('Enter')
+    assert(await orbit.evaluate((node) => node === document.activeElement))
+    await wait(650)
+  }
 
   await select('Roadmap')
   await wait(289)
@@ -337,6 +416,10 @@ async function port(browser, mobile = false) {
   await page.mouse.move(x - (mobile ? 139 : 390), y - 60, { steps: 26 })
   await page.mouse.up()
   await wait(890)
+  assert.equal(
+    await page.locator('.harbor-notes [aria-pressed="true"]').innerText(),
+    'Monitoring',
+  )
   await shot('8-turn')
   const turned = await still()
   await page.getByRole('button', { name: 'Reset scene view' }).click()
@@ -348,6 +431,7 @@ async function port(browser, mobile = false) {
   await wait(700)
   await shot('A-full')
   await page.locator('.harbor-stage[data-full]').waitFor()
+  await select('Audit')
   await expand.click()
 
   await page.locator('.harbor-stage:not([data-full])').waitFor()
@@ -362,6 +446,7 @@ async function port(browser, mobile = false) {
     await lens(browser)
     await port(browser)
     await port(browser, true)
+    await tapDelivery(browser)
     await town(browser)
   } finally {
     await browser.close()

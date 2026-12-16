@@ -73,21 +73,41 @@ export function canCheck(game: Game, check: Check) {
   if (check === 'clarify') return file.seen.includes('security')
   return true
 }
-export function hireBlock(game: Game): string | null {
+export function hiringStep(game: Game): {
+  message: string
+  target?: Check | 'salary'
+} | null {
   const file = game.files[game.current]
-  if (file.decision || game.finished) return 'This file is already closed.'
-  if (hires(game) >= vacancy.seats) return 'Both seats are filled.'
-  if (!interviewed(file)) return 'Complete both interview rounds before hiring.'
+  if (file.decision || game.finished)
+    return { message: 'This file is already closed.' }
+  if (hires(game) >= vacancy.seats) return { message: 'Both seats are filled.' }
+  if (!interviewed(file))
+    return {
+      message: 'Complete both interview rounds before hiring.',
+      target: file.seen.includes('technical') ? 'project' : 'technical',
+    }
   if (!file.seen.includes('security'))
-    return 'Run the security check before hiring.'
+    return {
+      message: 'Run the security check before hiring.',
+      target: 'security',
+    }
   if (candidates[game.current].discrepancy && !file.seen.includes('clarify'))
-    return 'Resolve the document discrepancy before hiring.'
-  if (file.agreed === undefined) return 'Agree on a salary before hiring.'
+    return {
+      message: 'Resolve the document discrepancy before hiring.',
+      target: 'clarify',
+    }
+  if (file.agreed === undefined)
+    return file.offers.length >= 2
+      ? { message: 'No offers left for this candidate.' }
+      : { message: 'Agree on a salary before hiring.', target: 'salary' }
   if (file.agreed > vacancy.cap)
-    return `The limit for this role is ${vacancy.cap} credits.`
+    return { message: `The limit for this role is ${vacancy.cap} credits.` }
   if (salaryUsed(game) + file.agreed > vacancy.budget)
-    return 'This offer exceeds the remaining salary budget.'
+    return { message: 'This offer exceeds the remaining salary budget.' }
   return null
+}
+export function hireBlock(game: Game): string | null {
+  return hiringStep(game)?.message ?? null
 }
 export function canOffer(game: Game, salary: number) {
   const file = game.files[game.current]

@@ -4,6 +4,7 @@ import { useGameProgress } from '../use-game-progress'
 
 import '@/app/kontur.css'
 import '@/app/kontur-responsive.css'
+import '@/app/kontur-guide.css'
 
 import Inspect from './inspect'
 import World from './world'
@@ -45,6 +46,7 @@ import {
 import { cheer, chink, gate, lift, nag, thud } from './sound'
 import type { Look } from './input'
 import type { Signal } from './world'
+import { key } from './map'
 
 type Snapshot = {
   wallet: number
@@ -52,6 +54,10 @@ type Snapshot = {
   registered: boolean
   sold: boolean
   minted: boolean
+  gray: number
+  paper: number
+  pressing: boolean
+  hasCoin: boolean
   built: number
   banks: boolean
   gate: number
@@ -68,6 +74,12 @@ const snap = (game: Game): Snapshot => ({
   registered: game.registered,
   sold: game.sold,
   minted: game.minted,
+  gray: game.minted ? 0 : Math.min(game.tax.gray, 2),
+  paper: game.minted ? 0 : Math.min(game.tax.paper, 1),
+  pressing: !game.minted && game.tax.until >= 0,
+  hasCoin:
+    !game.minted &&
+    (game.held?.item.kind === 'gray' || !!game.piles.get(key(5, 3))?.length),
   built: game.built,
   banks: game.banks,
   gate: Math.max(0, Math.ceil(game.gate - game.time)),
@@ -90,36 +102,44 @@ function stepOf(s: Snapshot, touch: boolean): [string, string] {
     return ['01 · Start a business', 'Open the factory on your empty lot.']
   if (!s.sold)
     return [
-      '01 · Start a business',
-      `Your business makes paperwork now. To earn, drag goods off the belt into the shop. ${touch ? 'Long-press' : 'Right-click'} anything for a closer look.`,
+      '01 · Make your first sale',
+      `Drag goods to the shop, or tap the goods and then the shop. ${touch ? 'Hold' : 'Right-click'} to inspect.`,
     ]
   if (!s.minted)
     return [
-      '02 · Pay a tax',
-      'Hand sales pay gray coins. Drop one paperwork sheet and two gray coins at the tax office to mint a gold coin.',
+      '02 · Mint a gold coin',
+      s.pressing
+        ? 'Payment received. The tax office is minting your gold.'
+        : s.gray === 2
+          ? 'Bring a sheet from your business to the tax office.'
+          : s.hasCoin
+            ? 'Take a gray coin from the shop to the tax office.'
+            : 'Sell another item at the shop to earn a gray coin.',
     ]
   if (!s.built)
     return [
-      '02 · Pay a tax',
-      'Belt factory unlocked. Drop gold in to press a belt, drag it onto the floor, and tap a belt to rotate it.',
+      '03 · Automate deliveries',
+      s.tiles
+        ? 'Drag a tile from the belt factory to the end of your belt. Tap the tile to turn it.'
+        : 'Take a gold coin to the belt factory to make a conveyor tile.',
     ]
   if (!s.banks)
     return [
-      '02 · Pay a tax',
-      `Run belts to the shop and tax office. Spend gold on more belts, or bank ${BANKS} gold to connect the banks.`,
+      '03 · Connect the banks',
+      `Extend belts to the shop and tax office. Deposit ${BANKS} gold at the bank to speed up tax payments.`,
     ]
   if (!s.opened)
     return [
-      '03 · Banks',
-      'Three major banks plugged into one API I designed, with SDKs and docs, so their clients could pay taxes right from the bank. Next: imports wait behind customs; a gold coin in the customs booth opens the gate.',
+      '04 · Open customs',
+      'Drop one gold coin at the border booth to open the gate for six seconds.',
     ]
   if (s.rocket < FACTORY)
     return [
-      '04 · Customs',
-      'At customs I set up the log system: bugs were found twice as fast, and QA could sort them out without waiting for developers. Belt imports into the shop; they sell for diamonds. Five buy a rocket factory.',
+      `04 · Rocket factory · ${s.rocket}/${FACTORY}`,
+      'Take imports through the open gate to the shop. Bring five diamonds to the launch pad.',
     ]
   return [
-    '05 · Get on with your day',
+    '05 · Launch the rocket',
     `Feed the rocket ${ROCKET} diamonds. Keep the gate paid and let the factory run.`,
   ]
 }
@@ -161,6 +181,7 @@ export default function KonturStory({
   const [look, setLook] = useState<Look | null>(null)
   const [stamped, setStamped] = useState(false)
   const stage = useRef<HTMLDivElement>(null)
+  const guide = useRef<HTMLDivElement>(null)
   const [full, onFull] = useFullscreen(stage)
   const close = useCallback(() => setLook(null), [])
   const onSignal = useCallback((signal: Signal) => {
@@ -211,6 +232,7 @@ export default function KonturStory({
               <World
                 key={round}
                 game={game}
+                guide={guide}
                 onChange={onChange}
                 onSignal={onSignal}
                 onInspect={setLook}
@@ -220,6 +242,10 @@ export default function KonturStory({
               />
             </SceneBoundary>
           </figure>
+          <div className="k-guide" ref={guide} aria-hidden hidden>
+            <i />
+            <b />
+          </div>
           <div
             className={
               state.launched
@@ -244,6 +270,20 @@ export default function KonturStory({
               </>
             ) : (
               <p>{line}</p>
+            )}
+            {state.sold && !state.minted && (
+              <div className="k-receipt">
+                <span
+                  data-paid={state.pressing || state.gray === 2 || undefined}
+                >
+                  {state.pressing ? 2 : state.gray}/2 coins
+                </span>
+                <span
+                  data-paid={state.pressing || state.paper === 1 || undefined}
+                >
+                  {state.pressing ? 1 : state.paper}/1 sheet
+                </span>
+              </div>
             )}
             {!state.registered && (
               <>

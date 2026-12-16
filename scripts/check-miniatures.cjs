@@ -26,6 +26,27 @@ async function inspect(browser, width, height, reduced) {
   const button = (name) => page.getByRole('button', { name, exact: true })
   const tap = (x, y) =>
     phone ? page.touchscreen.tap(x, y) : page.mouse.click(x, y)
+  const center = async (element) => {
+    const box = await element.boundingBox()
+    return { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+  }
+  const stroke = async (start, end) => {
+    if (phone) {
+      const session = await page.context().newCDPSession(page)
+      for (const [type, touchPoints] of [
+        ['touchStart', [start]],
+        ['touchMove', [end]],
+        ['touchEnd', []],
+      ])
+        await session.send('Input.dispatchTouchEvent', { type, touchPoints })
+      await session.detach()
+    } else {
+      await page.mouse.move(start.x, start.y)
+      await page.mouse.down()
+      await page.mouse.move(end.x, end.y)
+      await page.mouse.up()
+    }
+  }
   const shot = async (name, ms = 0) => {
     if (ms) await page.waitForTimeout(ms)
     if (output)
@@ -56,6 +77,13 @@ async function inspect(browser, width, height, reduced) {
     await button('Turn café lamp on').click()
     await tap(...cake)
     await get('.glite-story.is-desert').waitFor()
+    const pull = get('.glite-pull')
+    await page.waitForTimeout(reduced ? 120 : 1100)
+    const grip = await center(pull)
+    await stroke(grip, { x: grip.x, y: grip.y + 45 })
+    await get('.glite-story:not(.is-lit)').waitFor()
+    await pull.press('Enter')
+    await get('.glite-story.is-lit').waitFor()
     await get('.glite-dialogue button').click()
     const word = get('.book-definition h3')
     assert.equal(await word.textContent(), 'desert')
@@ -117,6 +145,10 @@ async function inspect(browser, width, height, reduced) {
     await get('.q-stage:not([data-full])').waitFor()
     await clue.click()
     await get('.q-clue').waitFor()
+    assert.equal(
+      await button('Turn right').getAttribute('data-suggested'),
+      'true',
+    )
     await clue.click()
     await button('Turn left').click()
     await button('Turn right').click()
@@ -148,6 +180,11 @@ async function inspect(browser, width, height, reduced) {
     assert.equal(new Set(ids).size, 3)
     await shot('papers', reduced ? 200 : 1800)
     const target = await get('.q-board').boundingBox()
+    const first = await center(pieces.nth(1))
+    await tap(first.x, first.y)
+    await get('.q-slots path[data-active]').waitFor()
+    assert.equal(await pieces.nth(1).getAttribute('aria-pressed'), 'true')
+    await shot('paper-target', 120)
     for (const i of [5, 4, 3, 2, 1, 0]) {
       const piece = pieces.nth(i)
       if (i === 2) await piece.press('Space')
@@ -215,6 +252,15 @@ async function inspect(browser, width, height, reduced) {
     const grid = get('.rug-drawing button')
     const paint = get('.rug-brushes button')
     await paint.nth(3).click()
+    const row = () =>
+      grid.evaluateAll((nodes) =>
+        nodes.slice(0, 9).map((node) => node.ariaLabel),
+      )
+    const original = await row()
+    await stroke(await center(grid.first()), await center(grid.nth(8)))
+    assert((await row()).every((label) => label.endsWith('yarn 4')))
+    await button('Undo stroke').click()
+    assert.deepEqual(await row(), original)
     await grid.nth(22).press('ArrowRight')
     await page.keyboard.press('Space')
     await get('.rug-brushes input').uncheck()
@@ -262,8 +308,10 @@ async function inspect(browser, width, height, reduced) {
         await get('.workshop-status')
           .getByText(text, { exact: false })
           .waitFor({ timeout: 12000 })
-        await follow.click()
         await shot(text.split(' ')[0].toLowerCase(), 680)
+        assert.equal(await follow.getAttribute('aria-pressed'), 'true')
+        const marker = await center(get('.market-carpet-position'))
+        assert(marker.y > 0 && marker.y < height, text + ' left the viewport')
       }
     }
     await get('.workshop-status').waitFor({ state: 'hidden', timeout: 18000 })

@@ -35,11 +35,11 @@ const places: Record<Site, [string, string]> = {
   ],
   bank: [
     'Bank',
-    'Keeps your gold and lends it back as belts. Three real banks shared one API, so their clients paid taxes without leaving the vault.',
+    'Deposit six gold to connect the banks and triple the speed of your tax office. I designed the API, SDKs and documentation that let customers of three banks pay taxes directly from their bank.',
   ],
   booth: [
     'Customs',
-    'Closed unless you pay. One gold coin buys six seconds of open border, and the officer logs every crate that rolls past, so when something goes wrong the log already knows.',
+    'One gold coin opens the gate for six seconds. In the real customs project, my logging system let QA investigate bugs without waiting for a developer. They found bugs twice as fast.',
   ],
   rocket: ['', ''],
   workshop: [

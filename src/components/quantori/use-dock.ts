@@ -122,7 +122,18 @@ export function useDock(active: boolean, reduced: boolean) {
       const angle = dragAngle.current
       cancel(e)
       if (angle !== null) setDock((d) => turn(d, angle))
-      else if (Math.abs(e.clientY - held.y) < 8) rotate(1)
+      else if (Math.abs(e.clientY - held.y) < 8) {
+        const dial = e.currentTarget.parentElement
+          ?.querySelector('.q-turns')
+          ?.getBoundingClientRect()
+        rotate(
+          dial &&
+            e.clientX >= dial.left &&
+            e.clientX < dial.left + dial.width / 2
+            ? -1
+            : 1,
+        )
+      }
     },
   }
   const hint = () => {

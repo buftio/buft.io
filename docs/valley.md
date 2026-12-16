@@ -78,7 +78,7 @@ node scripts/bench-sets.cjs "$site" 390 2
 | AKTS       | Follow a rug from design through each handoff to the party. Compare takeoff and landing with the quiet terrace.                                                         |
 | MarketData | Watch crane lift, transfer, return, orbit, reset, expand and shrink.                                                                                                    |
 | EPAM       | The opening lens should keep the slide centered. Check the scan, zoom, pan, fit, atlas comparison, return and rescan.                                                   |
-| Sperasoft  | Check the stadium reveal, fan, kickoff, pause and resume. Set `FULL_MATCH=1` for goal and replay timings.                                                               |
+| Sperasoft  | Check the stadium reveal, fan, direct drag to start, kickoff, pause and resume. Set `FULL_MATCH=1` for goal and replay timings.                                         |
 | Kontur     | Compare the first stamp, camera motion, inspection, sale, payment, workshop and customs.                                                                                |
 | Lumiprobe  | Watch the board, stopper, return, next recipe and first bead. Check the pause before the clipboard moves.                                                               |
 
@@ -95,10 +95,12 @@ export NODE_PATH="$tools_dir/node_modules"
 site=http://localhost:8771
 node --test tests/*.test.mjs
 node scripts/check-search.mjs
-for scene in lake worlds miniatures port-town epam sets; do
+for scene in controls lake worlds miniatures port-town epam sets; do
   node "scripts/check-$scene.cjs" "$site" || break
 done
 ```
+
+The controls check swipes across the water and slides along the project marks with mouse and touch. A quick phone swipe moves one stop. The strip lets you cross multiple projects and lift your finger to stay on a preview. The check also follows focus into and out of full screen, carves with the keyboard and verifies that undo restores the exact stone pixels.
 
 The lake check reads the ripple uniforms sent to WebGL and carves the shrine with mouse and touch. The worlds check covers direct links before JavaScript, keyboard navigation, browser history and the trip home. The other checks play through the individual stories. Run the performance scripts separately so the other Chrome instances do not compete for frames.
 

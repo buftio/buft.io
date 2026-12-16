@@ -14,12 +14,13 @@ import {
   ClipboardCheck,
   FastForward,
   LampDesk,
+  ChevronRight,
 } from 'lucide-react'
 import { SceneBoundary } from '../scene-boundary'
 import { candidates, evidenceNames, vacancy, type Evidence } from './candidates'
 import {
   gameReducer,
-  hireBlock,
+  hiringStep,
   hires,
   initialGame,
   revealed,
@@ -32,6 +33,13 @@ import { DayReview, Receipt } from './review'
 import type { OfficeStage } from './office'
 
 type Phase = 'brief' | 'arriving' | 'file'
+const steps = {
+  technical: 'Interview',
+  project: 'Round 2',
+  security: 'Verify records',
+  clarify: 'Follow up',
+  salary: 'Talk salary',
+}
 
 export default function YandexStory({
   reduced,
@@ -65,9 +73,15 @@ export default function YandexStory({
   const hired = game.order.filter(
     (index) => game.files[index].decision?.kind === 'hire',
   )
-  const block = hireBlock(game)
+  const step = hiringStep(game)
+  const target = game.checks ? step?.target : null
   const instant = reduced || sceneFailed
   const scroll = reduced ? 'instant' : 'smooth'
+  const goTo = (selector: string) => {
+    const item = paper.current?.querySelector<HTMLElement>(selector)
+    item?.focus({ preventScroll: true })
+    item?.scrollIntoView({ block: 'center', behavior: scroll })
+  }
   const call = () => {
     setSaid(null)
     setStage('review')
@@ -95,9 +109,19 @@ export default function YandexStory({
     if (action.type === 'next' || action.type === 'restart') call()
   }
   useEffect(() => {
+    if (!said) return
+    const note = paper.current?.querySelector<HTMLInputElement>(
+      `input[value="${said}"]`,
+    )
+    note?.focus({ preventScroll: true })
+    note
+      ?.closest('label')
+      ?.scrollIntoView({ block: 'nearest', behavior: scroll })
+  }, [said, file.reply, scroll])
+  useEffect(() => {
     if (!file.decision) return
     feedback.current?.querySelector('h3')?.focus({ preventScroll: true })
-    feedback.current?.scrollIntoView({ block: 'nearest', behavior: scroll })
+    story.current?.scrollIntoView({ block: 'start', behavior: scroll })
   }, [file.decision, scroll])
   useEffect(() => {
     const heading = finished
@@ -231,6 +255,10 @@ export default function YandexStory({
           <DayReview game={game} dispatch={act} />
         ) : phase === 'brief' ? (
           <VacancyBrief onStart={call} />
+        ) : file.decision ? (
+          <div ref={feedback}>
+            <Receipt game={game} dispatch={act} />
+          </div>
         ) : (
           <>
             <div ref={paper} className="hiring-papers">
@@ -242,12 +270,7 @@ export default function YandexStory({
                     game={game}
                     dispatch={act}
                   />
-                  <DeskTools
-                    key={candidate.id}
-                    game={game}
-                    said={said}
-                    dispatch={act}
-                  />
+                  <DeskTools key={candidate.id} game={game} dispatch={act} />
                 </>
               ) : (
                 <div className="hiring-slot" aria-live="polite">
@@ -255,11 +278,26 @@ export default function YandexStory({
                 </div>
               )}
             </div>
-            {phase === 'file' && !file.decision && (
+            {phase === 'file' && (
               <div className="hiring-decisions">
                 <p className="hiring-decision-note">
-                  {block ??
-                    'The checks and offer are complete. Does the evidence support a hire?'}
+                  {step && !target ? (
+                    !game.checks && step.target ? (
+                      'No checks left today.'
+                    ) : (
+                      step.message
+                    )
+                  ) : (
+                    <>
+                      Evidence ·{' '}
+                      <button
+                        className="hiring-source"
+                        onClick={() => goTo('.hiring-evidence input:checked')}
+                      >
+                        {evidenceNames[file.cited]}
+                      </button>
+                    </>
+                  )}
                 </p>
                 <button
                   className="hiring-stamp is-reject"
@@ -267,18 +305,25 @@ export default function YandexStory({
                 >
                   Reject
                 </button>
-                <button
-                  className="hiring-stamp is-hire"
-                  onClick={() => act({ type: 'decide', kind: 'hire' })}
-                  disabled={Boolean(block)}
-                >
-                  Hire
-                </button>
+                {target ? (
+                  <button
+                    className="hiring-next hiring-step"
+                    aria-controls={`hiring-${target}`}
+                    onClick={() => goTo(`#hiring-${target}`)}
+                  >
+                    {steps[target]} <ChevronRight size={16} />
+                  </button>
+                ) : (
+                  <button
+                    className="hiring-stamp is-hire"
+                    onClick={() => act({ type: 'decide', kind: 'hire' })}
+                    disabled={Boolean(step)}
+                  >
+                    Hire
+                  </button>
+                )}
               </div>
             )}
-            <div ref={feedback}>
-              <Receipt game={game} dispatch={act} />
-            </div>
           </>
         )}
       </div>

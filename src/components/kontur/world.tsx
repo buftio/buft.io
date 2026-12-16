@@ -5,6 +5,7 @@ import { useFirstFrame } from '../three/first-frame'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { useRef, useState, type RefObject } from 'react'
 import { Rig } from './camera'
+import { DeliveryGuide } from './guide'
 import { step, type Game } from './factory'
 import { Flood } from './flood'
 import { Input, type Look } from './input'
@@ -26,6 +27,7 @@ export type Signal =
 
 type Props = {
   game: RefObject<Game>
+  guide: RefObject<HTMLDivElement | null>
   onChange: () => void
   onSignal: (signal: Signal) => void
   onInspect: (look: Look) => void
@@ -46,6 +48,7 @@ const layoutOf = (game: Game) => ({
 
 function Scene({
   game,
+  guide,
   onChange,
   onSignal,
   inspecting,
@@ -78,6 +81,7 @@ function Scene({
         keepOffscreen
       />
       <Rig game={game} reduced={reduced} />
+      <DeliveryGuide game={game} guide={guide} reduced={reduced} />
       <Mood />
       <Scenery reduced={reduced} />
       <Orchard reduced={reduced} />

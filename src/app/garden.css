@@ -342,9 +342,68 @@
   gap: 26px;
 }
 .scroll-note {
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  color: #eac6a9;
+  color: #ffd0a1;
+  gap: 10px;
+  width: 98px;
+  justify-content: center;
+}
+.scroll-note span {
+  height: 1px;
+  width: 22px;
+  background: linear-gradient(to right, currentColor, transparent);
+  opacity: 0.7;
+}
+.scroll-note span:last-child {
+  rotate: 180deg;
+}
+.scroll-note span::before {
+  content: '';
+  display: block;
+  width: 6px;
+  height: 6px;
+  rotate: -45deg;
+  translate: 0 -2.5px;
+  border: solid currentColor;
+  border-width: 1px 0 0 1px;
+}
+.scroll-note svg {
+  animation: drift-mouse 1.8s 0.8s ease-in-out;
+}
+@keyframes drift-mouse {
+  25% {
+    transform: translateX(-6px);
+  }
+  65% {
+    transform: translateX(6px);
+  }
+}
+.project-nav {
+  user-select: none;
+  touch-action: pan-y pinch-zoom;
+  -webkit-touch-callout: none;
+}
+.project-nav a > * {
+  pointer-events: none;
+}
+.project-nav[data-scrubbing] {
+  cursor: grabbing;
+}
+.project-nav[data-scrubbing] a {
+  pointer-events: none;
+}
+.project-nav:has(.is-preview) > :not(.is-preview) .nav-title {
+  opacity: 0;
+}
+.project-nav > .is-preview .nav-title {
+  opacity: 1;
+}
+.project-nav > .is-preview .project-mark {
+  opacity: 1;
+  filter: none;
+  transform: translateY(-3px);
+}
+.project-nav > .is-preview i {
+  background: linear-gradient(90deg, transparent, #ffbe7caa, transparent);
 }
 .journey-actions {
   gap: 10px;

@@ -340,13 +340,15 @@ export default function EpamStory({
             <div className="e-command">
               {status &&
                 !opening &&
-                !status.lighthouses &&
+                status.lighthouses < 2 &&
                 status.won == null &&
                 !more && (
-                  <p className="e-first">
-                    {!status.mines && 'Mine gold spots for fat. '}Tap inside the
-                    gold ring to build a lighthouse for {POST} fat and stop the
-                    spread.
+                  <p className="e-first" aria-live="polite">
+                    {!status.mines
+                      ? 'Mine the gold spots for fat to power your lighthouses.'
+                      : !status.lighthouses
+                        ? 'Build a lighthouse inside the gold ring to extend your light.'
+                        : 'Keep building inside the light to surround the dark patches.'}
                   </p>
                 )}
               <button

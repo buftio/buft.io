@@ -105,19 +105,35 @@ h1 {
 }
 
 button {
-  min-height: 44px;
-  padding: 0 12px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  color: var(--brass);
   border: 1px solid #ffdfb76e;
   border-radius: 24px;
   background: #271826aa;
-  color: inherit;
   font: inherit;
   font-size: 14px;
   white-space: nowrap;
   cursor: pointer;
 }
 
-button:hover {
+button svg {
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+button:enabled:hover {
   background: #513442;
 }
 
@@ -169,20 +185,21 @@ canvas {
 }
 
 #chips,
+#glint,
+.guide,
 #chisel {
   pointer-events: none;
 }
 
 #chisel {
   position: absolute;
-  top: 0;
-  left: 0;
+  translate: -50% -50%;
   border: 1px solid #ffecb6;
   border-radius: 50%;
   box-shadow:
     0 0 0 1px #27271d80,
     inset 0 0 0 1px #27271d80;
-  opacity: 0.88;
+  opacity: 0.94;
   background: radial-gradient(
     circle,
     #fff1c8 4%,
@@ -191,11 +208,137 @@ canvas {
   );
 }
 
+.guide {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 4 6;
+  opacity: 0;
+}
+.guide path:last-child {
+  stroke-dasharray: none;
+}
+[data-guide] .guide {
+  opacity: 0.9;
+}
+#chisel svg {
+  width: clamp(44px, 12cqw, 76px);
+  position: absolute;
+  bottom: 50%;
+  left: 50%;
+  translate: -3% 4%;
+  filter: drop-shadow(2px 3px 2px #21162173);
+  transform-origin: bottom left;
+}
+#chisel.touch svg {
+  display: none;
+}
+#chisel.touch {
+  scale: 1.45;
+  box-shadow:
+    0 0 9px #ffb866aa,
+    inset 0 0 6px #ffe099;
+}
+#surface:active ~ #chisel svg {
+  rotate: -12deg;
+}
+[data-guide] #chisel[hidden] {
+  display: block;
+  left: 64.25%;
+  top: 69%;
+  width: 12.5%;
+  height: 11.1%;
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+}
+#glint {
+  position: absolute;
+  width: clamp(20px, 5%, 32px);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background: radial-gradient(closest-side, #ffb353bd, transparent);
+}
+#glint::after {
+  content: '';
+  position: absolute;
+  inset: 5%;
+  background: #fff5cd;
+  clip-path: polygon(
+    50% 0,
+    60% 38%,
+    92% 50%,
+    60% 60%,
+    50% 100%,
+    40% 60%,
+    8% 50%,
+    40% 38%
+  );
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-guide] #chisel[hidden] {
+    animation: trace 1.7s ease-in-out both;
+  }
+  #glint {
+    animation: catch-light 0.7s ease-out both;
+  }
+}
+@keyframes trace {
+  0%,
+  20% {
+    transform: translate(-228%, 0);
+  }
+  50% {
+    transform: translate(-112%, -14%);
+  }
+  85%,
+  100% {
+    transform: translate(0, 0);
+  }
+}
+@keyframes catch-light {
+  from {
+    opacity: 0;
+    scale: 0.4;
+  }
+}
 .stone:has(#chisel:not([hidden])) #surface {
   cursor: none;
 }
 
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+}
+#surface:focus-visible {
+  outline: 1px solid #ffe9bb9c;
+  outline-offset: 4px;
+  border-radius: 10%;
+}
+.key-guide {
+  display: none;
+}
+.game:has(#surface:focus-visible):not([data-complete]) .key-guide {
+  display: flex;
+  gap: 4px;
+}
+kbd {
+  border: 1px solid #ffeed64d;
+  border-radius: 5px;
+  font:
+    12px 'DM Mono',
+    monospace;
+  padding: 4px;
+}
 .readout {
+  justify-content: center;
   min-height: 44px;
   color: var(--muted);
 }
@@ -205,8 +348,12 @@ canvas {
   font-size: 1rem;
 }
 
+.readout #status:empty {
+  display: none;
+}
 .reveal {
   display: flex;
+  flex-direction: row-reverse;
   align-items: center;
   gap: 10px;
   color: var(--brass);
@@ -217,8 +364,8 @@ canvas {
 
 progress {
   appearance: none;
-  width: clamp(32px, 10vw, 104px);
-  height: 5px;
+  width: clamp(84px, 25vw, 238px);
+  height: 3px;
   overflow: hidden;
   border: 0;
   border-radius: 2px;
@@ -250,8 +397,11 @@ progress::-moz-progress-bar {
   .readout p {
     font-size: 14px;
   }
-  .toolbar button {
-    font-size: 12px;
+  .game:has(#surface:focus-visible) progress {
+    width: 56px;
+  }
+  .game:has(#surface:focus-visible) .readout {
+    gap: 12px;
   }
   .toolbar h1 {
     font-size: 25px;

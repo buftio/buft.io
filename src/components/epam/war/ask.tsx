@@ -6,6 +6,7 @@ import {
   Ban,
   Biohazard,
   Droplet,
+  LampCeiling,
   LightbulbOff,
   Pickaxe,
   Sprout,
@@ -67,27 +68,32 @@ export function Question({ ask }: { ask: Ask }) {
   )
 }
 
-export function FirstMine({
+export function FirstBuild({
   x,
   y,
   cost,
+  post,
   onBuild,
 }: {
   x: number
   y: number
   cost: number
+  post: boolean
   onBuild: () => void
 }) {
+  const Icon = post ? LampCeiling : Pickaxe
+  const name = post ? 'Lighthouse' : 'Mine'
   return (
     <Html position={[x, -y, 0]} center zIndexRange={[2, 2]}>
+      {post && <span className="e-post-site" aria-hidden />}
       <button
         type="button"
-        className="e-mine"
+        className={post ? 'e-post' : 'e-mine'}
         onClick={onBuild}
-        aria-label={`Build first mine for ${cost} fat`}
+        aria-label={`Build first ${name.toLowerCase()} for ${cost} fat`}
       >
-        <Pickaxe size={15} />
-        Mine · {cost} fat
+        <Icon size={15} aria-hidden />
+        {name} · {cost} fat
       </button>
     </Html>
   )

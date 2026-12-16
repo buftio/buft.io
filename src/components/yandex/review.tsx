@@ -13,6 +13,7 @@ export function Receipt({
   dispatch: Dispatch<Action>
 }) {
   const file = game.files[game.current]
+  const candidate = candidates[game.current]
   const decision = file.decision
   if (!decision) return null
   return (
@@ -21,9 +22,12 @@ export function Receipt({
       aria-label="Decision review"
       aria-live="polite"
     >
+      <strong className="hiring-points" data-perfect={decision.score === 3}>
+        {decision.score}/3
+      </strong>
       <small className="hiring-meta">
         {decision.kind === 'hire' ? 'OFFER SIGNED' : 'FILE CLOSED'} /{' '}
-        {candidates[game.current].name}
+        {candidate.name}
       </small>
       <h3 tabIndex={-1}>
         {decision.score === 3
@@ -32,9 +36,22 @@ export function Receipt({
             ? 'Right call, missing evidence.'
             : 'Something slipped through.'}
       </h3>
-      <p>
-        {decision.message} {candidates[game.current].review}
-      </p>
+      <p>{candidate.review}</p>
+      <details>
+        <summary>
+          {decision.kind === 'hire'
+            ? `Hired for ${decision.salary} credits`
+            : `Rejected on ${evidenceNames[file.cited]}`}
+        </summary>
+        <p>
+          {file.cited === 'application'
+            ? candidate.intro
+            : file.cited === 'salary'
+              ? file.reply
+              : candidate.evidence[file.cited]}
+        </p>
+        <p>{decision.message}</p>
+      </details>
       <button
         className="hiring-next"
         onClick={() => dispatch({ type: 'next' })}

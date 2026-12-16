@@ -5,7 +5,14 @@ import { useTravelCamera } from '../three/travel-camera'
 import { AmbientFrames } from '../three/ambient-frames'
 import { Canvas, createPortal, useFrame, useThree } from '@react-three/fiber'
 import { useAnimations, useGLTF } from '@react-three/drei'
-import { Suspense, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
+import {
+  Suspense,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  type RefObject,
+} from 'react'
 import { clone } from 'three/addons/utils/SkeletonUtils.js'
 import { Group, MathUtils, Vector3 } from 'three'
 import { Rug } from '../marketdata/rug'
@@ -19,6 +26,7 @@ import { Clay, type Piece } from './clay'
 import { DesertEnvironment, DesertHat } from '../three/glite-desert'
 
 type Props = {
+  handle: RefObject<HTMLButtonElement | null>
   corrected: boolean
   evening: boolean
   paused: boolean
@@ -118,7 +126,11 @@ function Characters({
   onReady,
   evening,
   onLamp,
-}: Pick<Props, 'corrected' | 'paused' | 'onReady' | 'onLamp' | 'evening'>) {
+  handle,
+}: Pick<
+  Props,
+  'handle' | 'corrected' | 'paused' | 'onReady' | 'onLamp' | 'evening'
+>) {
   const source = useGLTF('/glite-room.glb')
   const rug = useMemo(() => deliveredDesign(), [])
   const { scene, salon } = useMemo(() => {
@@ -195,7 +207,7 @@ function Characters({
       lamp.position.y = -0.8 * (1 - amount)
       lamp.rotation.z = -0.5 * (1 - amount)
     }
-  })
+  }, -1)
   const { actions } = useAnimations(source.animations, scene)
   useEffect(() => {
     actions.Conversation?.play()
@@ -236,7 +248,12 @@ function Characters({
       />
       {lamp &&
         createPortal(
-          <LampLight evening={evening} paused={paused} onLamp={onLamp} />,
+          <LampLight
+            handle={handle}
+            evening={evening}
+            paused={paused}
+            onLamp={onLamp}
+          />,
           lamp,
         )}
       {head &&
@@ -370,6 +387,7 @@ export default function Cafe(props: Props) {
       />
       <Suspense fallback={null}>
         <Characters
+          handle={props.handle}
           evening={props.evening}
           corrected={props.corrected}
           paused={props.paused}
@@ -377,11 +395,21 @@ export default function Cafe(props: Props) {
           onLamp={props.onLamp}
         />
         <group
+          onPointerOver={(event) => {
+            ;(event.nativeEvent.target as HTMLCanvasElement).style.cursor =
+              'pointer'
+          }}
+          onPointerOut={(event) => {
+            ;(event.nativeEvent.target as HTMLCanvasElement).style.cursor = ''
+          }}
           onClick={(event) => {
             event.stopPropagation()
             props.onSwap()
           }}
         >
+          <mesh visible={false} position={[0, 0.91, 0]}>
+            <cylinderGeometry args={[0.48, 0.48, 0.32, 12]} />
+          </mesh>
           <Plate corrected={props.corrected} paused={props.paused} />
         </group>
         <DesertEnvironment

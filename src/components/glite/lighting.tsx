@@ -1,6 +1,6 @@
-import { useFrame, type ThreeEvent } from '@react-three/fiber'
-import { useRef } from 'react'
-import { MathUtils, type PointLight, type Group } from 'three'
+import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber'
+import { useRef, useMemo, useEffect, type RefObject } from 'react'
+import { MathUtils, Vector3, type PointLight, type Group } from 'three'
 import { StillLife } from './miniature'
 import { pullCord } from './patisserie'
 import { Practicals, type Glow } from '../three/practicals'
@@ -22,10 +22,12 @@ const lantern: Glow[] = [
   },
 ]
 export function LampLight({
+  handle,
   evening,
   paused,
   onLamp,
 }: {
+  handle: RefObject<HTMLButtonElement | null>
   evening: boolean
   paused: boolean
   onLamp: () => void
@@ -34,7 +36,42 @@ export function LampLight({
   const cord = useRef<Group>(null)
   const last = useRef(evening)
   const elapsed = useRef(1)
-  useFrame(({ invalidate }, delta) => {
+  const grip = useMemo(() => new Vector3(), [])
+  const target = useRef({ x: 0, y: 0 })
+  const extension = useRef(0)
+  const invalidate = useThree((state) => state.invalidate)
+  useEffect(() => {
+    const button = handle.current
+    if (!button) return
+    let anchor = 0
+    function grab(event: PointerEvent) {
+      if (!button || !event.isPrimary || event.button !== 0) return
+      button.setPointerCapture(event.pointerId)
+      anchor = event.clientY
+    }
+    function tug(event: PointerEvent) {
+      if (!button?.hasPointerCapture(event.pointerId)) return
+      extension.current = MathUtils.clamp(
+        (event.clientY - anchor) / 65,
+        0,
+        0.58,
+      )
+      invalidate()
+    }
+    function release() {
+      extension.current = 0
+      invalidate()
+    }
+    button.addEventListener('pointerdown', grab)
+    button.addEventListener('pointermove', tug)
+    button.addEventListener('lostpointercapture', release)
+    return () => {
+      button.removeEventListener('pointerdown', grab)
+      button.removeEventListener('pointermove', tug)
+      button.removeEventListener('lostpointercapture', release)
+    }
+  }, [handle, invalidate])
+  useFrame(({ camera, size }, delta) => {
     const dt = Math.min(delta, 0.05)
     const goal = evening ? 4.6 : 0
     if (lamp.current)
@@ -48,10 +85,28 @@ export function LampLight({
     elapsed.current = paused ? 1 : Math.min(1, elapsed.current + dt)
     const t = elapsed.current
     if (t < 1) invalidate()
-    chain.scale.y = 1 + 0.19 * Math.sin(Math.PI * Math.min(1, t / 0.21))
+    chain.scale.y =
+      1 + extension.current + 0.19 * Math.sin(Math.PI * Math.min(1, t / 0.21))
     chain.rotation.z =
       -chain.parent.rotation.z +
       Math.sin(t * Math.PI * 4) * Math.exp(-5 * t) * 0.22
+    const button = handle.current
+    if (!button) return
+    camera.updateMatrixWorld()
+    chain.localToWorld(grip.set(0, -0.465, 0)).project(camera)
+    const x = Math.round(((1 + grip.x) * size.width) / 2)
+    const y = Math.round(((1 - grip.y) * size.height) / 2)
+    // Keep the hit area steady while the bead swings or follows a drag.
+    const pin = target.current
+    const distance = Math.max(Math.abs(x - pin.x), Math.abs(y - pin.y))
+    if (distance > 48 || (distance > 8 && t === 1 && !extension.current)) {
+      pin.x = x
+      pin.y = y
+      button.style.setProperty('transform', `translate(${x}px, ${y}px)`)
+    }
+    const offset = `${x - pin.x}px ${y - pin.y}px`
+    if (button.style.getPropertyValue('--grip') !== offset)
+      button.style.setProperty('--grip', offset)
   })
   const pull = (event: ThreeEvent<MouseEvent>) => {
     event.stopPropagation()

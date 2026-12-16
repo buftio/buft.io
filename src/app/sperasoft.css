@@ -321,6 +321,52 @@
   pointer-events: auto;
   cursor: crosshair;
 }
+.spera-grip,
+.spera-whistle {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #fff6cf;
+  white-space: nowrap;
+  user-select: none;
+}
+.spera-grip {
+  width: max(92px, 25%);
+  height: max(56px, 15%);
+  pointer-events: auto;
+  touch-action: none;
+  cursor: grab;
+  z-index: 4;
+}
+.spera-grip svg {
+  width: 20%;
+  filter: drop-shadow(0 1px 2px #193545aa);
+  stroke-width: 3px;
+}
+.spera-whistle {
+  border-radius: 7px;
+  box-shadow: 0 2px 4px #14342950;
+  background: #122537ea;
+  padding: 7px 15px;
+  font:
+    700 clamp(15px, 2vw, 22px) Manrope,
+    sans-serif;
+}
+.spera-touch {
+  display: none;
+}
+@media (pointer: coarse) {
+  .spera-keys {
+    display: none;
+  }
+  .spera-touch {
+    display: inline;
+  }
+}
 .spera-match {
   --focus-ring: #ffcf88;
   position: absolute;
@@ -347,6 +393,7 @@
   justify-content: center;
   gap: 5px;
   min-height: 44px;
+  min-width: 7em;
   padding: 0 16px;
   background: #ffe6ab;
   color: #193545;

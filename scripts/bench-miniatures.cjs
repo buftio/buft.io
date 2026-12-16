@@ -247,13 +247,9 @@ async function akts({ page, section, button }) {
     ['home', 'At the door'],
     ['arrival', 'Flying to the party'],
   ]) {
-    await section(name, 0, async () => {
-      await follow.click()
-      await until(next)
-    })
+    await section(name, 0, () => until(next))
   }
   await section('terrace', 0, async () => {
-    await follow.click()
     await get('.workshop-status').waitFor({ state: 'hidden' })
     await get('dialog').evaluate((d) => (d.scrollTop = d.scrollHeight))
   })

@@ -14,6 +14,9 @@ import { AmbientFrames } from '../three/ambient-frames'
 
 type Props = {
   step: number
+  onSelect: (step: number) => void
+  onHover: (step: number | null) => void
+  onTurn: (turned: boolean) => void
   reduced: boolean
   onReady: () => void
   reset: number
@@ -171,7 +174,41 @@ function Routes({ step, reduced }: { step: number; reduced: boolean }) {
   )
 }
 
-function Camera({ step, reduced, onReady, reset, full }: Props) {
+// The skyline and quays share one baked mesh. Pick the three silhouettes
+// without testing the triangles of the whole city on every pointer move.
+const districts = [
+  new THREE.Box3(
+    new THREE.Vector3(-3.3, -0.2, 0.35),
+    new THREE.Vector3(1.34, 0.73, 2.57),
+  ),
+  new THREE.Box3(
+    new THREE.Vector3(-3.2, -0.2, -1.95),
+    new THREE.Vector3(1.05, 1.53, 0.35),
+  ),
+  new THREE.Box3(
+    new THREE.Vector3(1.48, -0.2, -1.7),
+    new THREE.Vector3(3.45, 1.17, 1.65),
+  ),
+  new THREE.Box3(
+    new THREE.Vector3(-1.57, 1.5, -1),
+    new THREE.Vector3(-0.71, 2.39, -0.2),
+  ),
+  new THREE.Box3(
+    new THREE.Vector3(1.78, 1.1, 0),
+    new THREE.Vector3(2.62, 2.21, 0.84),
+  ),
+]
+
+function Camera({
+  step,
+  reduced,
+  onReady,
+  reset,
+  full,
+  onSelect,
+  onHover,
+  onTurn,
+}: Props) {
   const travel = useTravelCamera()
   const bounds = useRef<DOMRect | null>(null)
   const lamp = useMemo(() => new THREE.Vector3(), [])
@@ -180,6 +217,95 @@ function Camera({ step, reduced, onReady, reset, full }: Props) {
   const returning = useRef<{ from: THREE.Spherical; time: number } | null>(null)
   const ref = useRef<ComponentRef<typeof OrbitControls>>(null)
   const get = useThree((s) => s.get)
+  useEffect(() => {
+    const { gl, camera } = get()
+    const canvas = gl.domElement
+    canvas.tabIndex = 0
+    canvas.setAttribute(
+      'aria-label',
+      'Drag or use the arrow keys to orbit the harbor. Select a landmark to explore a project stage.',
+    )
+    const key = (event: KeyboardEvent) => {
+      const controls = ref.current
+      if (!controls || event.altKey || event.ctrlKey || event.metaKey) return
+      const dx =
+        Number(event.key === 'ArrowRight') - Number(event.key === 'ArrowLeft')
+      const dy =
+        Number(event.key === 'ArrowDown') - Number(event.key === 'ArrowUp')
+      if (!dx && !dy) return
+      event.preventDefault()
+      event.stopPropagation()
+      returning.current = null
+      onTurn(true)
+      if (dx)
+        controls.setAzimuthalAngle(
+          controls.getAzimuthalAngle() + (dx * Math.PI) / 8,
+        )
+      if (dy) controls.setPolarAngle(controls.getPolarAngle() + dy * 0.16)
+    }
+    const ray = new THREE.Raycaster()
+    const pointer = new THREE.Vector2()
+    const hit = new THREE.Vector3()
+    const district = (e: PointerEvent) => {
+      const rect = canvas.getBoundingClientRect()
+      pointer.set(
+        (2 * (e.clientX - rect.left)) / rect.width - 1,
+        1 - (2 * (e.clientY - rect.top)) / rect.height,
+      )
+      ray.setFromCamera(pointer, camera)
+      let nearest = Infinity
+      let index: number | null = null
+      districts.forEach((box, i) => {
+        if (!ray.ray.intersectBox(box, hit)) return
+        const distance = hit.distanceToSquared(ray.ray.origin)
+        if (distance < nearest) {
+          nearest = distance
+          index = i < 3 ? i : i - 2
+        }
+      })
+      return index
+    }
+    let start: PointerEvent | null = null
+    const leave = () => onHover(null)
+    const down = (e: PointerEvent) => {
+      start = e.isPrimary && e.button === 0 ? e : null
+    }
+    const moved = (e: PointerEvent) =>
+      start &&
+      Math.hypot(e.clientX - start.clientX, e.clientY - start.clientY) > 6
+    const move = (e: PointerEvent) => {
+      if (moved(e)) {
+        onTurn(true)
+        start = null
+        leave()
+      } else if (!e.buttons && e.pointerType !== 'touch') onHover(district(e))
+    }
+    const up = (e: PointerEvent) => {
+      if (start?.pointerId === e.pointerId && !moved(e)) {
+        const step = district(e)
+        if (step !== null) onSelect(step)
+      }
+      start = null
+    }
+    const cancel = () => {
+      start = null
+      leave()
+    }
+    canvas.addEventListener('pointerdown', down)
+    canvas.addEventListener('keydown', key)
+    canvas.addEventListener('pointermove', move)
+    canvas.addEventListener('pointerleave', leave)
+    canvas.addEventListener('pointerup', up)
+    canvas.addEventListener('pointercancel', cancel)
+    return () => {
+      canvas.removeEventListener('pointerdown', down)
+      canvas.removeEventListener('keydown', key)
+      canvas.removeEventListener('pointermove', move)
+      canvas.removeEventListener('pointerleave', leave)
+      canvas.removeEventListener('pointerup', up)
+      canvas.removeEventListener('pointercancel', cancel)
+    }
+  }, [get, onHover, onSelect, onTurn])
   useEffect(() => {
     const controls = ref.current!
     const from = new THREE.Spherical().setFromVector3(

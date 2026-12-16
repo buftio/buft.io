@@ -1,12 +1,13 @@
 import { useEffect, useRef } from 'react'
 import { projects } from '@/lib/projects'
 
-const PIXELS_PER_PROJECT = 340
+const stride = () => Math.min(340, Math.max(180, window.innerWidth * 0.58))
 const clamp = (n: number) => Math.max(-1, Math.min(projects.length - 1, n))
 type Drag = {
   id: number
   x: number
   y: number
+  stride: number
   from: number
   position: number
   time: number
@@ -17,8 +18,11 @@ type Drag = {
 export function useSpin(navigate: (index: number) => void, enabled: boolean) {
   const drag = useRef<Drag | null>(null)
   useEffect(
-    () => () => document.documentElement.classList.remove('is-spinning'),
-    [],
+    () => () => {
+      drag.current = null
+      document.documentElement.classList.remove('is-spinning')
+    },
+    [enabled],
   )
   const release = (event: React.PointerEvent<HTMLElement>) => {
     const current = drag.current
@@ -27,17 +31,36 @@ export function useSpin(navigate: (index: number) => void, enabled: boolean) {
     if (!current.spinning) return
     if (event.type !== 'pointerup' || event.timeStamp - current.time > 90)
       current.speed = 0
-    navigate(Math.round(clamp(current.position + current.speed * 0.18)))
+    const distance = current.position - current.from
+    const momentum =
+      Math.abs(distance * current.stride) < 28
+        ? 0
+        : Math.max(-0.57, Math.min(0.57, current.speed * 0.15))
+    const destination = Math.round(clamp(current.position + momentum))
+    const origin = Math.round(current.from)
+    // A phone swipe advances one stop. The project strip can cross the whole lake.
+    navigate(
+      event.pointerType === 'touch'
+        ? Math.max(origin - 1, Math.min(origin + 1, destination))
+        : destination,
+    )
     document.documentElement.classList.remove('is-spinning')
   }
   return {
     onPointerDown(event: React.PointerEvent<HTMLElement>) {
-      if (!enabled || event.button !== 0 || drag.current?.spinning) return
+      if (
+        !enabled ||
+        !event.isPrimary ||
+        event.button !== 0 ||
+        drag.current?.spinning
+      )
+        return
       const from = clamp(window.scrollY / window.innerHeight - 1)
       drag.current = {
         id: event.pointerId,
         x: event.clientX,
         y: event.clientY,
+        stride: stride(),
         from,
         position: from,
         time: event.timeStamp,
@@ -64,7 +87,13 @@ export function useSpin(navigate: (index: number) => void, enabled: boolean) {
         event.currentTarget.setPointerCapture(event.pointerId)
         document.documentElement.classList.add('is-spinning')
       }
-      const position = clamp(current.from - dx / PIXELS_PER_PROJECT)
+      const travel = -dx / current.stride
+      const position = clamp(
+        current.from +
+          (event.pointerType === 'touch'
+            ? Math.max(-1, Math.min(1, travel))
+            : travel),
+      )
       const dt = Math.max(1, event.timeStamp - current.time) / 1000
       current.speed =
         current.speed * 0.6 + ((position - current.position) / dt) * 0.4
@@ -77,6 +106,10 @@ export function useSpin(navigate: (index: number) => void, enabled: boolean) {
     },
     onPointerUp: release,
     onPointerCancel: release,
-    onLostPointerCapture: release,
+    onLostPointerCapture(event: React.PointerEvent<HTMLElement>) {
+      // Touch starts with implicit capture on the canvas. Its release bubbles
+      // when the figure takes over and must not end the new drag.
+      if (event.target === event.currentTarget) release(event)
+    },
   }
 }

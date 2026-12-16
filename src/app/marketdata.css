@@ -443,3 +443,43 @@
     transition: background-color 0.5s ease;
   }
 }
+.workshop-actions button[aria-pressed='true'] {
+  color: #ffda9e;
+}
+.party-hit:not(:disabled) {
+  width: 46px;
+  height: 46px;
+  margin: 32px 27px;
+  pointer-events: auto;
+}
+.party-hit > span {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 18px);
+  translate: -50%;
+  padding: 3px 5px;
+  align-items: center;
+  gap: 5px;
+  border-radius: 16px;
+  color: #ffdc91;
+  background: #351924e6;
+  box-shadow: 0 2px 6px #27091e30;
+  display: none;
+}
+.party-hit:is(:hover, :focus-visible) > span,
+.party-hit:last-child:not(:disabled) > span {
+  display: flex;
+}
+.party-hit[aria-pressed='true'] svg {
+  rotate: 180deg;
+}
+.party-hit > span b {
+  max-width: 16ch;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 12px;
+}
+.party-hit:not(:hover, :focus-visible) b {
+  display: none;
+}

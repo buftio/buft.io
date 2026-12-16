@@ -110,27 +110,75 @@
   font-size: 16px;
   line-height: 1.7;
 }
+.glite-correction em {
+  color: #ae3228;
+  font-style: normal;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .glite-scene-controls {
-  display: flex;
-  gap: 8px;
   position: absolute;
-  right: 4.5%;
-  bottom: 26px;
+  inset: 0;
+  pointer-events: none;
   z-index: 2;
+  overflow: clip;
 }
 .glite-scene-controls button {
-  display: grid;
-  place-items: center;
-  width: 44px;
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   height: 44px;
+  padding: 0 16px;
   border: 1px solid #ffeebd77;
-  border-radius: 50%;
+  border-radius: 24px;
   color: #fff5e1;
   background: #2e1c28a6;
+  pointer-events: auto;
 }
-.glite-scene-controls button[aria-pressed='true'] {
-  background: #ffe19f;
-  color: #381f1c;
+.glite-scene-controls button:first-child {
+  right: 4.5%;
+  bottom: 26px;
+  font-weight: 700;
+  font-size: 14px;
+}
+.glite-scene-controls .glite-pull {
+  top: -24px;
+  left: -24px;
+  padding: 0;
+  width: 48px;
+  height: 48px;
+  cursor: grab;
+  touch-action: none;
+  background: transparent;
+  border: none;
+}
+.glite-pull::before,
+.glite-pull svg {
+  translate: var(--grip);
+  pointer-events: none;
+}
+.glite-pull::before {
+  content: '';
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  border: 1px solid #fff2bfc9;
+  box-shadow: 0 0 5px #51201788;
+}
+.glite-pull svg {
+  position: absolute;
+  top: 34px;
+  stroke-width: 3;
+  filter: drop-shadow(0 1px 2px #402024);
+}
+.glite-pull:is(:hover, :focus-visible)::before {
+  background: #fff0ae44;
+  box-shadow: 0 0 11px #ffcf72;
+}
+.glite-scene-controls .glite-pull:active {
+  cursor: grabbing;
 }
 .glite-words {
   position: relative;
@@ -365,7 +413,7 @@
     width: 8vw;
     box-shadow: -2.5vw 0.75vw #ffedab;
   }
-  .glite-scene-controls {
+  .glite-scene-controls button:first-child {
     bottom: 5dvh;
   }
 }
@@ -374,8 +422,8 @@
     padding-inline: 14px;
     gap: 6px;
   }
-  .glite-scene-controls {
-    gap: 4px;
+  .glite-scene-controls button span {
+    display: none;
   }
 }
 @media (max-height: 500px) {

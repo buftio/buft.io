@@ -87,7 +87,7 @@ function nearestSocket(session: Session, local: Point) {
     const at = project(atomWorld(atom, session.fit), session.view)
     const distance = Math.hypot(at.left - local.x, at.top - local.y)
     const reach = Math.max(
-      30,
+      session.source.kind === 'palette' ? 42 : 30,
       radiusOf(atom.element) * session.fit.scale * session.view.unit * 1.5,
     )
     if (distance <= reach && (!best || distance < best.distance))

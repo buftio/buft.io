@@ -270,15 +270,31 @@ function Halo() {
 }
 
 export function Docking({
+  controls,
   dock,
   phase,
   reduced,
   dragAngle,
-}: Props & { phase: Phase }) {
+}: Props & { phase: Phase; controls: RefObject<HTMLFieldSetElement | null> }) {
   const molecule = useRef<Group>(null)
   const raised = phase !== 'dock'
   const grail = useRef(new Vector3(...GRAIL))
-  useFrame(({ clock }, dt) => {
+  const point = useMemo(() => new Vector3(), [])
+  useFrame(({ clock, camera, size }, dt) => {
+    const dial = controls.current
+    if (dial && !raised) {
+      camera.updateMatrixWorld()
+      point.set(POCKET[0], POCKET[1] - 0.43, POCKET[2]).project(camera)
+      const x = Math.round(((1 + point.x) * size.width) / 2)
+      const y = Math.round(((1 - point.y) * size.height) / 2)
+      point.set(POCKET[0] + 0.99, POCKET[1] - 0.43, POCKET[2]).project(camera)
+      const diameter = Math.round((1 + point.x) * size.width - 2 * x)
+      const transform = `translate(${x}px, ${y}px)`
+      if (dial.style.transform !== transform)
+        dial.style.setProperty('transform', transform)
+      if (dial.style.width !== diameter + 'px')
+        dial.style.setProperty('width', diameter + 'px')
+    }
     const group = molecule.current
     if (!group || !raised) return
     const k = reduced ? 1 : 1 - Math.exp(-dt * 2.2)

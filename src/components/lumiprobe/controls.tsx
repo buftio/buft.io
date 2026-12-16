@@ -11,7 +11,7 @@ import {
 } from 'lucide-react'
 import { FieldSketch } from './field-sketch'
 import { challenges } from './challenges'
-import type { Element } from './molecule'
+import type { Element, Molecule } from './molecule'
 import { DISH_HEIGHT, TRASH, standingBox, type View } from './projection'
 import { keyStyle, panelStyle, propPoses } from './prop-placement'
 import type { Lab } from './use-lab'
@@ -192,6 +192,32 @@ export function Laptop({
   )
 }
 
+function Recipe({ goal, built }: { goal: Molecule; built: Molecule }) {
+  const counts = { C: 0, O: 0 }
+  const present = { C: 0, O: 0 }
+  for (const atom of built.atoms) present[atom.element]++
+  const dots = goal.atoms.map(({ element, id }) => (
+    <span
+      key={id}
+      data-oh={element === 'O' || undefined}
+      data-filled={++counts[element] <= present[element] || undefined}
+    >
+      {element === 'C' ? 'C' : 'OH'}
+    </span>
+  ))
+  return (
+    <>
+      <div className="lumi-recipe" aria-hidden="true">
+        {dots}
+      </div>
+      <span className="sr-only">
+        Beads on the mat: {present.C} of {counts.C} carbons, {present.O} of{' '}
+        {counts.O} OH groups.
+      </span>
+    </>
+  )
+}
+
 export function Clipboard({
   view,
   lab,
@@ -237,10 +263,15 @@ export function Clipboard({
   const text = complete
     ? challenge.discovery
     : intro
-      ? 'Drag beads from the dishes to build a molecule. The laptop names what you make.'
+      ? 'Build the molecule with beads from the dishes. The laptop names it as you go.'
       : hint
         ? challenge.hint
-        : challenge.prompt
+        : lab.molecule.atoms.length > challenge.goal.atoms.length
+          ? 'Too many beads. Undo or use the bin.'
+          : lab.molecule.atoms.length === challenge.goal.atoms.length &&
+              !lab.solved
+            ? 'Check the beads and their connections.'
+            : challenge.prompt
   return (
     <section
       className={`lumi-clipboard${complete ? ' is-solved' : ''}${intro || complete ? ' is-forward' : ''}`}
@@ -256,6 +287,9 @@ export function Clipboard({
       <h3 id="lumi-clipboard-title">
         {complete ? 'Made' : 'Make'} {challenge.target}
       </h3>
+      {!complete && !hint && (!intro || view.height > 410) && (
+        <Recipe goal={challenge.goal} built={lab.molecule} />
+      )}
       <p className={hint && !lab.solved ? 'is-hint' : ''} aria-live="polite">
         {complete && <Check size={12} aria-hidden="true" />}
         {text}
@@ -268,7 +302,8 @@ export function Clipboard({
             aria-label={hint ? 'Hide hint' : 'Show hint'}
             onClick={onHint}
           >
-            <Lightbulb size={12} aria-hidden="true" />
+            <Lightbulb size={15} aria-hidden="true" />
+            <span>Hint</span>
           </button>
         )}
         {(intro || complete) && (

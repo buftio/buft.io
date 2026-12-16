@@ -11,7 +11,6 @@ import {
 
 const COLS = 3
 const ROWS = 2
-const SNAP = 34
 const sideTabs = [
   [1, -1],
   [-1, 1],
@@ -140,12 +139,16 @@ export function Jigsaw({ onSolved }: { onSolved: () => void }) {
       moved: false,
     })),
   )
+  const [selected, setSelected] = useState<number | null>(null)
   const [drag, setDrag] = useState<{
     index: number
     pointerId: number
+    startX: number
+    startY: number
     dx: number
     dy: number
   } | null>(null)
+  const active = drag?.index ?? selected
   const solved = pieces.every((piece) => piece.locked)
   useEffect(() => {
     if (!solved) return
@@ -195,12 +198,21 @@ export function Jigsaw({ onSolved }: { onSolved: () => void }) {
     x: boardX + (index % COLS) * w - tab,
     y: boardY + Math.floor(index / COLS) * h - tab,
   })
-  const lock = (index: number) =>
+  const fits = (index: number, fx: number, fy: number) => {
+    const target = home(index)
+    return (
+      Math.hypot(fx * width - target.x, fy * height - target.y) <=
+      Math.max(34, Math.min(w, h) * 0.55)
+    )
+  }
+  const lock = (index: number) => {
+    setSelected(null)
     setPieces((list) =>
       list.map((piece, i) =>
         i === index ? { ...piece, locked: true } : piece,
       ),
     )
+  }
   const grab = (index: number, event: PointerEvent<HTMLButtonElement>) => {
     if (pieces[index].locked || drag || !event.isPrimary || event.button !== 0)
       return
@@ -215,6 +227,8 @@ export function Jigsaw({ onSolved }: { onSolved: () => void }) {
     setDrag({
       index,
       pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
       dx: event.clientX - rect.left - fx * width,
       dy: event.clientY - rect.top - fy * height,
     })
@@ -225,6 +239,10 @@ export function Jigsaw({ onSolved }: { onSolved: () => void }) {
   }
   const move = (event: PointerEvent<HTMLButtonElement>) => {
     if (!drag || drag.pointerId !== event.pointerId) return
+    if (
+      Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) < 6
+    )
+      return
     const rect = stage.current!.getBoundingClientRect()
     const clamp = (v: number, max: number) => Math.min(max, Math.max(0, v))
     const fx = clamp(
@@ -243,12 +261,10 @@ export function Jigsaw({ onSolved }: { onSolved: () => void }) {
     return { fx, fy }
   }
   const up = (event: PointerEvent<HTMLButtonElement>) => {
+    if (!drag || drag.pointerId !== event.pointerId) return
     const at = move(event)
-    if (!drag || !at) return
-    const { fx, fy } = at
-    const target = home(drag.index)
-    if (Math.hypot(fx * width - target.x, fy * height - target.y) < SNAP)
-      lock(drag.index)
+    if (at && fits(drag.index, at.fx, at.fy)) lock(drag.index)
+    else setSelected(!at && selected === drag.index ? null : drag.index)
     setDrag(null)
   }
   return (
@@ -259,6 +275,36 @@ export function Jigsaw({ onSolved }: { onSolved: () => void }) {
             className="q-board"
             style={{ left: boardX, top: boardY, width: boardW, height: boardH }}
           >
+            {!solved && (
+              <svg
+                className="q-slots"
+                viewBox={`0 0 ${boardW} ${boardH}`}
+                aria-hidden="true"
+              >
+                {pieces.map((piece, i) => {
+                  if (piece.locked) return null
+                  const x = i % COLS,
+                    y = Math.floor(i / COLS)
+                  return (
+                    <path
+                      key={i}
+                      d={outline(x, y, w, h, tab)}
+                      transform={`translate(${x * w - tab} ${y * h - tab})`}
+                      data-active={active === i || undefined}
+                      data-fit={
+                        (drag?.index === i &&
+                          piece.moved &&
+                          fits(i, piece.fx, piece.fy)) ||
+                        undefined
+                      }
+                      onClick={() => {
+                        if (selected === i) lock(i)
+                      }}
+                    />
+                  )
+                })}
+              </svg>
+            )}
             {solved && <Sparks count={28} reach={boardW * 0.55} />}
           </div>
           {pieces.map((piece, index) => {
@@ -284,6 +330,11 @@ export function Jigsaw({ onSolved }: { onSolved: () => void }) {
                       : `${piece.tilt}deg`,
                 }}
                 aria-label={`Paper piece ${index + 1} of 6${piece.locked ? ', placed' : '. Drag it into place, or press Enter.'}`}
+                aria-pressed={active === index}
+                aria-disabled={piece.locked}
+                onClick={(event) => {
+                  if (event.detail === 0 && !piece.locked) lock(index)
+                }}
                 onPointerDown={(event) => grab(index, event)}
                 onPointerMove={move}
                 onPointerUp={up}

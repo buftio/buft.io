@@ -112,6 +112,7 @@ export function Input({ game, reduced, onSignal, onInspect }: Props) {
     let tile: Tile | null = null
     let drag: { x: number; z: number } | null = null
     let bumped = false
+    let waiting = false
     let press = 0
     const pick = (event: { clientX: number; clientY: number }) => {
       const rect = canvas.getBoundingClientRect()
@@ -214,7 +215,8 @@ export function Input({ game, reduced, onSignal, onInspect }: Props) {
     }
     const cancel = (id?: number) => {
       clearTimeout(press)
-      if (!down || (id !== undefined && down.id !== id)) return
+      if ((!down && !waiting) || (id !== undefined && down?.id !== id)) return
+      waiting = false
       unhold(state)
       if (tile?.from) build(state, ...tile.from.cell, tile.from.dir)
       tile = null
@@ -240,6 +242,10 @@ export function Input({ game, reduced, onSignal, onInspect }: Props) {
         from: null,
       }
       bumped = false
+      if (waiting) {
+        canvas.setPointerCapture(event.pointerId)
+        return
+      }
       if (down.touch) {
         const spot = { clientX: event.clientX, clientY: event.clientY }
         press = window.setTimeout(() => {
@@ -263,6 +269,7 @@ export function Input({ game, reduced, onSignal, onInspect }: Props) {
     const onMove = (event: PointerEvent) => {
       const point = pick(event)
       if (!down) {
+        if (waiting) return
         const found = state.held ? null : nearest(event)
         lit.current = found?.id ?? null
         const cell = point ? toCell(point.x, point.z) : null
@@ -301,11 +308,18 @@ export function Input({ game, reduced, onSignal, onInspect }: Props) {
       clearTimeout(press)
       const tapped = state.held?.from ?? down.cell
       const turns = !down.moved && loose(tapped)
+      if (state.held && !turns && !down.moved && !waiting) {
+        waiting = true
+        aim('crosshair')
+        down = null
+        return
+      }
       if (state.held && turns) {
         unhold(state)
         turn(tapped)
       } else if (state.held) {
         const point = pick(event)
+        if (waiting && !down.moved && point) carry(point)
         const aimed = under(event)
         const cell =
           hand.current && !bumped && aimed && siteAt(...aimed)
@@ -325,6 +339,7 @@ export function Input({ game, reduced, onSignal, onInspect }: Props) {
         )
       } else if (tile) put(tile)
       else if (turns) turn(down.cell)
+      waiting = false
       tile = null
       drag = null
       show()
@@ -339,6 +354,12 @@ export function Input({ game, reduced, onSignal, onInspect }: Props) {
     }
     const onCancel = (event: PointerEvent) => cancel(event.pointerId)
     const onBlur = () => cancel()
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || !waiting) return
+      event.preventDefault()
+      event.stopPropagation()
+      cancel()
+    }
     canvas.addEventListener('pointerdown', onDown)
     canvas.addEventListener('lostpointercapture', onCancel)
     canvas.addEventListener('contextmenu', onMenu)
@@ -346,6 +367,7 @@ export function Input({ game, reduced, onSignal, onInspect }: Props) {
     window.addEventListener('pointerup', onUp)
     window.addEventListener('pointercancel', onCancel)
     window.addEventListener('blur', onBlur)
+    window.addEventListener('keydown', onKey, true)
     return () => {
       clearTimeout(press)
       canvas.removeEventListener('pointerdown', onDown)
@@ -355,6 +377,7 @@ export function Input({ game, reduced, onSignal, onInspect }: Props) {
       window.removeEventListener('pointerup', onUp)
       window.removeEventListener('pointercancel', onCancel)
       window.removeEventListener('blur', onBlur)
+      window.removeEventListener('keydown', onKey, true)
       unhold(state)
       if (tile?.from) build(state, ...tile.from.cell, tile.from.dir)
       lit.current = null

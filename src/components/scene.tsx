@@ -28,6 +28,8 @@ import { advanceOrbit } from './three/rail-motion'
 export type SceneProps = {
   progress: React.RefObject<number>
   active: number
+  preview: number | null
+  onPreview: (index: number | null) => void
   night: boolean
   selected: number | null
   reduced: boolean

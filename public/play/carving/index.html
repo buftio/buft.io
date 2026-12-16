@@ -34,7 +34,27 @@
             <path d="M20 12H4m7-7-7 7 7 7" /></svg
         ></a>
         <h1>Stone Shrine</h1>
-        <button type="button" id="reset">Reset stone</button>
+        <button
+          type="button"
+          id="undo"
+          aria-label="Undo"
+          title="Undo (Ctrl or ⌘ Z)"
+          disabled
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M9 5 3 11l6 6M3 11h11a6 6 0 0 1 6 6v2" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          id="reset"
+          aria-label="Reset stone"
+          title="Reset stone"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20 11a8 8 0 1 1-2.5-5.8L20 8m0-5v5h-5" />
+          </svg>
+        </button>
       </header>
       <div class="stage">
         <div class="stone" id="stone">
@@ -42,17 +62,53 @@
             id="surface"
             width="400"
             height="450"
+            tabindex="0"
             aria-label="Stone with a hidden shrine"
             aria-describedby="instructions"
           ></canvas>
           <canvas id="chips" aria-hidden="true"></canvas>
-          <div id="chisel" aria-hidden="true" hidden></div>
+          <svg class="guide" viewBox="0 0 400 450" aria-hidden="true">
+            <path
+              d="M143 309 Q187 295 257 310"
+              stroke="#26151b"
+              stroke-width="4"
+            />
+            <path
+              d="M143 310 Q187 296 257 311"
+              stroke="#ffda8b"
+              stroke-width="2"
+            />
+            <path d="m242 301 15 10-18 4" stroke="#ffe5af" stroke-width="2" />
+          </svg>
+          <div id="chisel" aria-hidden="true" hidden>
+            <svg viewBox="0 0 60 74">
+              <path fill="#322334" d="m1 71 5-15 25-34 13 10-29 32Z" />
+              <path fill="#ffe3b4" d="m1 71 6-16 7 8Z" />
+              <path fill="#edd3ae" d="m7 55 23-32 6 4-25 32Z" />
+              <path fill="#947982" d="m11 59 25-32 6 4-28 32Z" />
+              <path
+                fill="#95472c"
+                stroke="#271428"
+                d="m23 26 18-23q4-5 12 1t5 11L40 39Z"
+              />
+              <path fill="#572431" d="m34 34 21-24q2 3 1 6L40 37Z" />
+              <path fill="#f89855" d="M28 28 45 5l4 1-18 24Z" />
+              <path fill="#e9ac55" stroke="#523737" d="m22 26 4-5 17 13-4 5Z" />
+              <path fill="#fff1bf" d="m23 26 3-4 6 5-3 4Z" />
+            </svg>
+          </div>
+          <div id="glint" aria-hidden="true" hidden></div>
         </div>
       </div>
       <footer class="readout">
-        <p id="instructions" role="status">
-          Hold and drag inside the outline to carve.
+        <p id="instructions" class="visually-hidden">
+          Drag inside the gold arch or carve with the arrow keys. Hold Space to
+          deepen a spot. Follow the spark to unfinished stone.
         </p>
+        <p id="status" role="status"></p>
+        <div class="key-guide" aria-hidden="true">
+          <kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd><kbd>Space</kbd>
+        </div>
         <div class="reveal">
           <span id="percentage" aria-hidden="true">0%</span>
           <progress

@@ -1,6 +1,7 @@
 import { useEffect, useRef, type PointerEvent } from 'react'
-import { Pause, Play, RotateCcw } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw } from 'lucide-react'
 import type { useGame } from './use-game'
+import { BLUE } from './football'
 import { TO_WIN } from './match'
 import { WORLD_HEIGHT, worldPercent } from './types'
 
@@ -61,7 +62,6 @@ export function Pitch({ game }: { game: ReturnType<typeof useGame> }) {
     game.steer({ x: has('right') - has('left'), y: has('down') - has('up') })
   }
   const move = (e: PointerEvent<HTMLDivElement>) => {
-    if (!live || !e.isPrimary) return
     const rect = e.currentTarget.getBoundingClientRect()
     game.move({
       x: 20 + ((e.clientX - rect.left) / rect.width) * 60,
@@ -71,19 +71,18 @@ export function Pitch({ game }: { game: ReturnType<typeof useGame> }) {
         (e.pointerType === 'touch' ? 3 : 0),
     })
   }
-  const hint = finished
+  const notice = finished
     ? outcome === 'won'
       ? 'You win!'
       : 'Red wins'
     : paused
-      ? 'Time out'
+      ? 'Paused'
       : outcome === 'goal'
         ? reaction === 'cheer'
           ? 'Blue scores!'
           : 'Red scores!'
-        : live
-          ? 'Drag blue or use ↑ ↓ ← →'
-          : 'Drag blue · First to ' + TO_WIN
+        : null
+  const hint = notice ?? (live ? 'Aim for the top goal' : 'First to ' + TO_WIN)
   return (
     <>
       <div
@@ -95,25 +94,60 @@ export function Pitch({ game }: { game: ReturnType<typeof useGame> }) {
           height: (61 / WORLD_HEIGHT) * 100 + '%',
         }}
         onPointerDown={(e) => {
-          if (!live || !e.isPrimary) return
+          if (!e.isPrimary || e.button !== 0) return
+          if (!live && outcome !== 'setup') return
+          e.preventDefault()
           action.current?.focus({ preventScroll: true })
           e.currentTarget.setPointerCapture(e.pointerId)
+          if (!live) {
+            pressed.current.clear()
+            game.toggleMatch()
+          }
           move(e)
         }}
         onPointerMove={(e) => {
+          if (!live || !e.isPrimary) return
           if (
             e.pointerType === 'mouse' ||
             e.currentTarget.hasPointerCapture(e.pointerId)
           )
             move(e)
         }}
-      />
+      >
+        {outcome === 'setup' && (
+          <span
+            className="spera-grip"
+            style={{ top: ((BLUE.y - 191) / 61) * 100 + '%' }}
+            aria-hidden="true"
+          >
+            <ChevronLeft />
+            <ChevronRight />
+          </span>
+        )}
+        {notice && (
+          <span className="spera-whistle spera-instruction" aria-hidden="true">
+            {notice}
+          </span>
+        )}
+      </div>
       <div className="spera-match">
         <span className="spera-score" aria-hidden="true">
           <span key={'b' + score[0]}>{score[0]}</span>
           <span key={'r' + score[1]}>{score[1]}</span>
         </span>
-        <span className="spera-instruction">{hint}</span>
+        <span
+          className={notice ? undefined : 'spera-instruction'}
+          aria-hidden="true"
+        >
+          {!notice && live ? (
+            <>
+              <span className="spera-touch">Slide blue · Aim ↑</span>
+              <span className="spera-keys">Mouse or ↑ ↓ ← →</span>
+            </>
+          ) : (
+            <>Aim ↑ · First to {TO_WIN}</>
+          )}
+        </span>
         <button
           ref={action}
           aria-label={label}
@@ -147,8 +181,8 @@ export function Pitch({ game }: { game: ReturnType<typeof useGame> }) {
           {label}
         </button>
         <span className="sr-only" id="spera-help">
-          First to {TO_WIN}. Move blue in the bottom half with the arrow keys or
-          drag. Score in the top goal. Space pauses or resumes.
+          First to {TO_WIN}. Move blue in the bottom half with the arrow keys,
+          WASD, mouse or touch. Score in the top goal. Space pauses or resumes.
         </span>
       </div>
       <output className="sr-only" aria-live="polite">

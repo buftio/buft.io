@@ -13,6 +13,8 @@ const petalCount = 16
 
 export function Lotuses({
   active,
+  preview,
+  onPreview,
   selected,
   reduced,
   onOpen,
@@ -102,6 +104,8 @@ export function Lotuses({
           active={active === index}
           near={Math.abs(index - Math.max(0, active)) <= 1}
           open={selected === index}
+          preview={preview === index}
+          onPreview={onPreview}
           reduced={reduced}
           onOpen={onOpen}
           ripples={ripples}
