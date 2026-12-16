@@ -34,6 +34,7 @@ const LEAF = '#5fcf8f'
 const LOOK = { roof: ROOF, flag: FLAG, dome: 'onion' as const }
 const RING = 1.0
 const BASE = 0.2
+export const CRYSTAL: V3 = [0, BASE + 2.72, -0.28]
 
 function terraces(parts: Parts) {
   parts.push(
@@ -303,7 +304,7 @@ function crown(parts: Parts) {
   parts.push(
     part(new THREE.ConeGeometry(0.04, 0.3, 6), GOLD, [0, BASE + 2.42, z]),
   )
-  const flame: V3 = [0, BASE + 2.72, z]
+  const flame = CRYSTAL
   parts.push(
     part(new THREE.OctahedronGeometry(0.15).scale(1, 1.6, 1), FAT, flame, {
       k: K.glow,

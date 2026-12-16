@@ -6,7 +6,7 @@ import {
   ChevronRight,
   Compass,
   X,
-  Layers,
+  Columns2,
 } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { LANDS } from './lands/registry'
@@ -37,10 +37,10 @@ export const places = [
 export function Atlas({
   index,
   visit,
-  original,
+  comparing,
   toggle,
 }: {
-  original: boolean
+  comparing: boolean
   toggle: () => void
   index: number | null
   visit: (index: number | null) => void
@@ -72,11 +72,11 @@ export function Atlas({
           <button
             type="button"
             className="e-compare"
-            aria-pressed={original}
+            aria-pressed={comparing}
             onClick={toggle}
           >
-            <Layers size={16} />
-            {original ? 'Show kingdom' : 'Show slide'}
+            <Columns2 size={16} />
+            {comparing ? 'Show kingdom' : 'Compare slide'}
           </button>
           {reading && (
             <div className="e-page" ref={story}>

@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, type RefObject } from 'react'
 import * as THREE from 'three'
 import { animated, state, tick } from './fortress-shade'
 import { CELL, type Point, type War } from './sim'
+import { CRYSTAL } from './capital'
 import { CASTLES, siteAt } from './sites'
 import { castleShape, CROWN } from './warm'
 
@@ -16,6 +17,9 @@ const PITCH = new THREE.Quaternion().setFromEuler(
 const TURN = PITCH.clone().multiply(
   new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -0.19),
 )
+export const beacon = new THREE.Vector3(...CRYSTAL)
+  .multiplyScalar(CAPITAL)
+  .applyQuaternion(TURN)
 const FLAT = new THREE.Quaternion()
 const place = new THREE.Matrix4()
 const at = new THREE.Vector3()

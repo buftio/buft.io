@@ -12,7 +12,7 @@ import { Corruption, fieldTexture } from './corruption'
 import { Comets } from './comets'
 import { Fireworks } from './fireworks'
 import { DEPOSITS } from './sites'
-import { FirstBuild, Question, isWhy, type Ask } from './ask'
+import { FirstBuild, NextLight, Question, isWhy, type Ask } from './ask'
 import { build, charge, economy, relink, MINE, POST, spotAt } from './build'
 import { aimFog, clearFog, fog, fogTexture, paintFog } from './fog'
 import { Buildings, type Ghost } from './buildings'
@@ -28,6 +28,7 @@ import { Warriors } from './warriors'
 const well = DEPOSITS.find((site) => site.id === 'first-well')!
 // Just inside Dawnhold's eastern edge of light, on clear tissue facing the Maw.
 const firstLight = { x: 17728, y: 19750 }
+const secondLight = { x: 19829, y: 21891 }
 const DT = 0.1
 const REPORT = 0.25
 const OPEN = 1e9
@@ -98,6 +99,7 @@ export function War({
     scan: 0,
     at: 0,
     sent: true,
+    first: false,
     left: 0,
     top: 0,
     width: 0,
@@ -188,20 +190,23 @@ export function War({
     if (sweep.current.scan !== scan) {
       const free = sweep.current.scan === 0
       const camera = state.camera as THREE.OrthographicCamera
-      const width = state.size.width / camera.zoom
-      const height = state.size.height / camera.zoom
+      const width = free ? meta.width : state.size.width / camera.zoom
+      const height = free ? meta.height : state.size.height / camera.zoom
       sweep.current = {
         scan,
         at: now,
         sent: !free && !charge(war),
-        left: camera.position.x - width / 2,
-        top: -camera.position.y - height / 2,
+        first: free,
+        left: free ? 0 : camera.position.x - width / 2,
+        top: free ? 0 : -camera.position.y - height / 2,
         width,
         height,
       }
     }
     for (let left = Math.min(0.5, delta); left > 1e-4; left -= 0.1)
       syncCrowd(crowd, war, Math.min(0.1, left))
+    if (sweep.current.first && !paused && !sweep.current.sent)
+      sweep.current.at = now - 2 * SWEEP
     const t = reduced ? 1 : (now - sweep.current.at) / SWEEP
     if (sweep.current.scan && !sweep.current.sent) {
       const { left, top, width, height } = sweep.current
@@ -243,6 +248,8 @@ export function War({
   const post = war.mines.length > 0
   const site = post ? firstLight : well
   const price = post ? POST : MINE
+  const lead =
+    scan > 0 && !paused && !ask && war.fat >= price && war.won == null
   return (
     <group ref={root} visible={!!scan}>
       <Villagers
@@ -265,23 +272,32 @@ export function War({
         <Network war={war} mpp={meta.mpp} dawn={dawn} reduced={reduced} />
         <Deposits war={war} dawn={dawn} reduced={reduced} />
         <Buildings war={war} dawn={dawn} ghosts={ghosts} reduced={reduced} />
-        {scan > 0 &&
-          !paused &&
-          !ask &&
-          !war.squads.length &&
-          war.fat >= price &&
-          !war.won && (
-            <FirstBuild
-              x={site.x}
-              y={site.y}
-              post={post}
-              cost={price}
+        {lead &&
+          post &&
+          war.squads.length === 1 &&
+          war.squads[0].x === firstLight.x &&
+          war.squads[0].y === firstLight.y && (
+            <NextLight
+              {...secondLight}
+              cost={POST}
               onBuild={() => {
-                if (!war.squads.length && war.mines.length > 0 === post)
-                  onTap(site.x, site.y, camera.zoom)
+                if (war.squads.length === 1)
+                  onTap(secondLight.x, secondLight.y, camera.zoom)
               }}
             />
           )}
+        {lead && !war.squads.length && (
+          <FirstBuild
+            x={site.x}
+            y={site.y}
+            post={post}
+            cost={price}
+            onBuild={() => {
+              if (!war.squads.length && war.mines.length > 0 === post)
+                onTap(site.x, site.y, camera.zoom)
+            }}
+          />
+        )}
         {ask && !visiting && <Question key={ask.at} ask={ask} />}
         <Warriors crowd={crowd} mpp={meta.mpp} dawn={dawn} />
         <Base war={war} dawn={dawn} reduced={reduced} />

@@ -3,6 +3,7 @@
 import { createPortal, useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
+import { Glass, type Cut } from './comparison'
 import { fitRelief, makeRelief } from './relief'
 import { tileExists, tileUrl, type SlideMeta } from './slide-data'
 import { CASTLES } from './war/sites'
@@ -29,10 +30,12 @@ const TRIES = 4
 export function Tiles({
   meta,
   opening,
+  cut,
   onReady,
 }: {
   meta: SlideMeta
   opening: boolean
+  cut: Cut | null
   onReady: () => void
 }) {
   const group = useRef<THREE.Group>(null)
@@ -283,6 +286,7 @@ export function Tiles({
       <mesh material={relief.material} frustumCulled={false} renderOrder={-10}>
         <planeGeometry args={[2, 2]} />
       </mesh>
+      {cut && <Glass plate={relief.material} cut={cut} />}
     </>
   )
 }

@@ -9,6 +9,7 @@ import {
   LampCeiling,
   LightbulbOff,
   Pickaxe,
+  Plus,
   Sprout,
   type LucideIcon,
 } from 'lucide-react'
@@ -68,6 +69,33 @@ export function Question({ ask }: { ask: Ask }) {
   )
 }
 
+export function NextLight({
+  x,
+  y,
+  cost,
+  onBuild,
+}: {
+  x: number
+  y: number
+  cost: number
+  onBuild: () => void
+}) {
+  const title = `Extend your light · ${cost} fat`
+  return (
+    <Html position={[x, -y, 0]} center zIndexRange={[2, 2]}>
+      <button
+        type="button"
+        className="e-extend"
+        onClick={onBuild}
+        aria-label={title}
+        title={title}
+      >
+        <Plus size={15} aria-hidden />
+      </button>
+    </Html>
+  )
+}
+
 export function FirstBuild({
   x,
   y,
@@ -85,7 +113,16 @@ export function FirstBuild({
   const name = post ? 'Lighthouse' : 'Mine'
   return (
     <Html position={[x, -y, 0]} center zIndexRange={[2, 2]}>
-      {post && <span className="e-post-site" aria-hidden />}
+      {post ? (
+        <span className="e-post-site" aria-hidden />
+      ) : (
+        <svg className="e-first-well" viewBox="-36 -36 72 72" aria-hidden>
+          <path
+            d="M 1 -27 C -36 -26 -35 25 1 27 C 36 30 44 -29 1 -30 Q -11 -30 -18 -24"
+            pathLength="100"
+          />
+        </svg>
+      )}
       <button
         type="button"
         className={post ? 'e-post' : 'e-mine'}

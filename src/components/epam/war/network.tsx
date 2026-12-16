@@ -3,6 +3,8 @@
 import { useFrame } from '@react-three/fiber'
 import { useEffect, useMemo, useRef, type RefObject } from 'react'
 import * as THREE from 'three'
+import { beacon } from './base'
+import { CASTLES } from './sites'
 import { MAX_POSTS } from './build'
 import { carrierGeometry } from './castle'
 import { animated, state } from './fortress-shade'
@@ -23,6 +25,7 @@ const CARRY_GAP = 300
 const WALK = 240
 const WALKERS = 9000
 const CARRIERS = 3000
+const EMBERS = 22
 const PITCH = new THREE.Quaternion().setFromEuler(
   new THREE.Euler((50 * Math.PI) / 180, 0, 0),
 )
@@ -130,6 +133,8 @@ export function Network({
   const fine = useRef<Troop>(null)
   const rough = useRef<Troop>(null)
   const carriers = useRef<THREE.InstancedMesh>(null)
+  const fire = useRef<THREE.InstancedMesh>(null)
+  const first = useRef<number | null>(null)
   const roads = useRef({
     key: '\0',
     carry: [] as Route[],
@@ -159,6 +164,14 @@ export function Network({
     if (r.key !== war.lights) {
       r.key = war.lights
       Object.assign(r, routes(war, r.cache))
+    }
+    const plume = fire.current
+    if (plume) {
+      const road = r.carry[0]
+      if (!still && road) first.current ??= t
+      const age = first.current === null ? Infinity : t - first.current
+      if (road && age < 1.8) delivery(plume, road, age, camera.zoom)
+      else plume.visible = false
     }
     let k = 0
     let n = 0
@@ -262,6 +275,35 @@ export function Network({
 
   return (
     <group>
+      {!still && (
+        <instancedMesh
+          ref={fire}
+          args={[undefined, undefined, EMBERS]}
+          frustumCulled={false}
+          renderOrder={70}
+        >
+          <planeGeometry />
+          <shaderMaterial
+            transparent
+            depthTest={false}
+            depthWrite={false}
+            vertexShader={`
+            varying vec2 coord;
+            void main() {
+              coord=uv*2.-1.;
+              gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);
+            }`}
+            fragmentShader={`
+            varying vec2 coord;
+            void main(){
+              float d=length(coord);
+              float halo=exp(-6.*d*d);
+              float star=exp(-55.*abs(coord.x*coord.y))*(1.-smoothstep(.13,.94,d));
+              gl_FragColor=vec4(mix(vec3(1.,.67,.08),vec3(1.,1.,.96),star),halo*.76+star);
+            }`}
+          />
+        </instancedMesh>
+      )}
       <instancedMesh
         ref={light}
         args={[undefined, glow, threads]}
@@ -292,4 +334,37 @@ export function Network({
       />
     </group>
   )
+}
+
+// A single delivery traces the carriers’ route from the first mine to the crown.
+function delivery(
+  mesh: THREE.InstancedMesh,
+  route: Route,
+  age: number,
+  zoom: number,
+) {
+  const total = route.along[route.along.length - 1]
+  const gate = route.points[route.points.length - 1]
+  const crown = gate.x === CASTLES[0].x && gate.y === CASTLES[0].y
+  const px = Math.max(8, Math.min(23, zoom * 260))
+  let count = 0
+  for (let i = 0; i < EMBERS; i++) {
+    const t = age - i * 0.014
+    if (t < 0 || t > 1.46) continue
+    const p = walk(route, Math.min(1, t / 0.74) * total)
+    const v = Math.max(0, Math.min(1, (t - 0.74) / 0.43))
+    const rise = v * v * (3 - 2 * v)
+    const x = p.x + rise * (crown ? beacon.x : 0)
+    const y = -p.y + rise * (crown ? beacon.y : 960)
+    const flare = Math.max(0, 1 - Math.abs(t - 1.16) / 0.3)
+    const w =
+      (px / zoom) *
+      (1 - i / EMBERS) *
+      (i ? 1 : 2.55 + flare * 2.8) *
+      Math.min(1, (1.46 - t) * 5)
+    mesh.setMatrixAt(count++, place.makeScale(w, w, 1).setPosition(x, y, 3800))
+  }
+  mesh.visible = count > 0
+  mesh.count = count
+  mesh.instanceMatrix.needsUpdate = true
 }

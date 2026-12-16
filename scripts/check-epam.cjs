@@ -49,7 +49,7 @@ async function checkLockedSlide(page, mobile) {
   )
   assert(before.equals(await snapshot()), 'Slide moved before scan')
   assert.equal(await page.locator('.e-stage button').count(), 1)
-  assert.equal(await page.locator('.e-scan').innerText(), 'Scan for tumor')
+  assert.equal(await page.locator('.e-scan').innerText(), 'Look inside')
 }
 
 async function check(browser, width, height, reducedMotion) {
@@ -108,10 +108,14 @@ async function check(browser, width, height, reducedMotion) {
     await click('.e-scan')
     if (reducedMotion !== 'reduce') {
       await page.waitForSelector('[data-opening]')
-      assert.equal(await page.locator('.e-stage button:visible').count(), 0)
+      assert.deepEqual(
+        await page
+          .locator('.e-stage button:visible')
+          .evaluateAll((buttons) => buttons.map((b) => b.textContent.trim())),
+        ['Skip'],
+      )
       await page.mouse.move(width / 2, height / 2)
       await page.mouse.wheel(0, -460)
-      await page.keyboard.press('Escape')
       await page.waitForSelector('.e-stage[data-shot="castle"]', {
         timeout: 6000,
       })
@@ -126,7 +130,12 @@ async function check(browser, width, height, reducedMotion) {
       })
       await page.mouse.dblclick(width / 2, height / 2)
       await page.mouse.wheel(0, 200)
-      assert.equal(await page.locator('.e-stage button:visible').count(), 0)
+      assert.deepEqual(
+        await page
+          .locator('.e-stage button:visible')
+          .evaluateAll((buttons) => buttons.map((b) => b.textContent.trim())),
+        ['Skip'],
+      )
     }
     await page.waitForSelector('.e-war')
     assert.equal(
@@ -151,18 +160,46 @@ async function check(browser, width, height, reducedMotion) {
         Number(document.querySelector('.e-meter').dataset.fat) < before - 40,
       budget,
     )
-    const scale = () => document.querySelector('.e-bar').style.width
+    const scale = () =>
+      document.querySelector('.e-scale span:last-child').textContent
+    const landing = await page.evaluate(scale)
+    if (width <= 390) {
+      await page.waitForFunction(
+        (before) =>
+          document.querySelector('.e-scale span:last-child').textContent !==
+          before,
+        landing,
+      )
+      const next = page.locator('.e-extend')
+      await next.waitFor()
+      await page.waitForTimeout(540)
+      const box = await next.boundingBox()
+      assert(box.width >= 44 && box.height >= 44)
+      const price = await fat()
+      await next.tap()
+      await page.waitForFunction(
+        (b) => Number(document.querySelector('.e-meter').dataset.fat) < b - 40,
+        price,
+      )
+      await next.waitFor({ state: 'detached' })
+    }
     const beforeZoom = await page.evaluate(scale)
     await click('[aria-label="Zoom in"]')
     await page.waitForFunction(
-      (before) => document.querySelector('.e-bar').style.width !== before,
+      (before) =>
+        document.querySelector('.e-scale span:last-child').textContent !==
+        before,
       beforeZoom,
     )
     await click('[aria-label="Fit entire slide"]')
-    await page.waitForFunction(
-      (before) => document.querySelector('.e-bar').style.width === before,
-      beforeZoom,
-    )
+    await page.waitForFunction((before) => {
+      const label = document.querySelector(
+        '.e-scale span:last-child',
+      ).textContent
+      return (
+        label !== before && label.endsWith('mm') && parseFloat(label) >= 0.5
+      )
+    }, landing)
     await click('.e-atlas')
     await page.waitForSelector('.e-guide')
     const balance = await fat()
@@ -175,7 +212,20 @@ async function check(browser, width, height, reducedMotion) {
       await page.locator('.e-compare').getAttribute('aria-pressed'),
       'true',
     )
+    const seam = page.getByRole('slider', {
+      name: 'Reveal the microscope slide',
+    })
+    await page.waitForFunction(
+      () => document.querySelector('.e-divider input')?.value === '50',
+    )
+    await seam.press('End')
+    assert.equal(await seam.inputValue(), '100')
+    await seam.press('Home')
+    assert.equal(await seam.inputValue(), '0')
+    await seam.press('ArrowRight')
+    assert.equal(await seam.inputValue(), '1')
     await click('[aria-label="Next place"]')
+    assert.equal(await seam.count(), 0)
     assert.equal(
       await page.locator('.e-compare').getAttribute('aria-pressed'),
       'false',

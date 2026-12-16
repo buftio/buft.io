@@ -1,7 +1,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  capitalView,
+  startingView,
+  frontierView,
   blightView,
   openingShot,
   between,
@@ -25,23 +26,36 @@ const sizes = [
   { width: 840, height: 390 },
 ]
 
-test('the scan visits both Dawnhold and the Maw before returning to the whole slide', () => {
+test('the scan visits both Dawnhold and the Maw and settles on the first playable ring', () => {
   const outline = [
     [26006, 25512],
     [31782, 31541],
   ]
   for (const size of sizes) {
     const fit = fitView(meta, size.width, size.height)
-    const close = capitalView(castle, size)
+    const start = startingView(castle, size)
     const maw = blightView(outline, size)
-    const at = (t) => openingView(fit, close, maw, size, t)
+    const next = frontierView(castle, maw, size)
+    for (const [x, y] of [...outline, [castle.x, castle.y], [19829, 21891]]) {
+      assert.ok(Math.abs(x - next.x) * next.scale < size.width * 0.39)
+      assert.ok(Math.abs(y - next.y) * next.scale < size.height * 0.28)
+    }
+    const at = (t) => openingView(fit, castle, maw, size, t)
     assert.deepEqual(at(SWEEP), fit)
-    assert.deepEqual(at(DURATION), fit)
-    assert.deepEqual(at(DURATION + 1), fit)
-    assert.ok(at(3.3).scale > fit.scale * 4)
-    assert.equal(openingShot(3.3), 'castle')
-    assert.equal(openingShot(5.9), 'blight')
-    const threat = at(5.9)
+    assert.deepEqual(at(DURATION), start)
+    assert.deepEqual(at(DURATION + 1), start)
+    assert.ok(start.scale / fit.scale > 3.8)
+    for (const site of [
+      DEPOSITS.find((d) => d.id === 'first-well'),
+      { x: 17728, y: 19750 },
+    ]) {
+      assert.ok(Math.abs(site.x - start.x) * start.scale < 0.265 * size.width)
+      assert.ok(Math.abs(site.y - start.y) * start.scale < 0.13 * size.height)
+    }
+    assert.ok(at(2.45).scale > fit.scale * 4)
+    assert.equal(openingShot(2.45), 'castle')
+    assert.equal(openingShot(4.46), 'blight')
+    const threat = at(4.46)
     for (const [x, y] of outline) {
       assert.ok(Math.abs(x - threat.x) * threat.scale < size.width / 2)
       assert.ok(Math.abs(y - threat.y) * threat.scale < size.height / 2)

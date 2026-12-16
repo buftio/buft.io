@@ -17,11 +17,14 @@ import {
   useSyncExternalStore,
 } from 'react'
 import type { ZoomCommand } from './controls'
+import { Divider } from './comparison'
+import { Observer } from './observer'
 import { Eyepiece } from './eyepiece'
 import { Stage } from './stage'
 import {
   ChevronUp,
   ScanSearch,
+  ChevronsRight,
   Droplet,
   Plus,
   Minus,
@@ -74,7 +77,11 @@ export default function EpamStory({
   const [ready, setReady] = useState(0)
   const [more, setMore] = useState(false)
   const [opening, setOpening] = useState(false)
-  const [original, setOriginal] = useState(false)
+  const [comparing, setComparing] = useState(false)
+  const cut = useRef(0)
+  const showSlide = useCallback((x: number) => {
+    cut.current = x
+  }, [])
   const [index, visit] = useState<number | null>(null)
   const onLand = useCallback(() => setOpening(false), [])
   const visiting = index === null ? null : places[index]
@@ -85,9 +92,9 @@ export default function EpamStory({
       event.preventDefault()
       event.stopPropagation()
       if (visiting) {
-        setOriginal(false)
+        setComparing(false)
         visit(null)
-      }
+      } else setOpening(false)
     }
     window.addEventListener('keydown', exit, true)
     return () => window.removeEventListener('keydown', exit, true)
@@ -95,6 +102,12 @@ export default function EpamStory({
   const stage = useRef<HTMLDivElement>(null)
   const [full, onFull] = useFullscreen(stage)
   const zoom = useRef<ZoomCommand | null>(null)
+  const advance = status?.lighthouses === 1 && !!status.mines
+  useEffect(() => {
+    if (!advance || visiting) return
+    const timer = window.setTimeout(() => zoom.current?.('frontier'), 1050)
+    return () => window.clearTimeout(timer)
+  }, [advance, visiting])
   const bar = useRef<HTMLSpanElement>(null)
   const label = useRef<HTMLSpanElement>(null)
 
@@ -142,8 +155,8 @@ export default function EpamStory({
     status && status.time < ready ? Math.ceil(ready - status.time) : 0
   const broke = !!status && status.fat < SCAN
   const preparing = scan > 0 && !status
-  let scanLabel = 'Scan for tumor'
-  if (terrain === 'failed') scanLabel = 'Retry scan'
+  let scanLabel = 'Look inside'
+  if (terrain === 'failed') scanLabel = 'Try again'
   else if (preparing) scanLabel = 'Preparing…'
   else if (broke) scanLabel = `Need ${SCAN} fat`
   else if (scan) scanLabel = `Scan · ${SCAN} fat`
@@ -224,8 +237,9 @@ export default function EpamStory({
         <span className="world-role">Software engineer</span>
         <h1 id="project-heading">EPAM</h1>
         <p>
-          I built a viewer for 30+ scientists to search thousands of 10–30 GB
-          microscope slides and annotate them together with AI assistance.
+          I built a viewer so 30+ scientists could search and annotate thousands
+          of <span style={{ whiteSpace: 'nowrap' }}>10–30 GB</span> slides
+          together. I hid a kingdom in this one.
         </p>
       </header>
       <div
@@ -248,7 +262,7 @@ export default function EpamStory({
                 reduced={reduced}
                 onView={onView}
                 opening={opening}
-                original={!!visiting && original}
+                cut={visiting && comparing ? cut : null}
                 visiting={visiting}
                 onLand={onLand}
                 onReady={onReady}
@@ -258,6 +272,9 @@ export default function EpamStory({
             )}
           </SceneBoundary>
         </figure>
+        {visiting && comparing && (
+          <Divider onChange={showSlide} reduced={reduced} />
+        )}
         {(!scan || opening) && (
           <div className="e-objective">
             <Eyepiece active={!scan && !reduced} />
@@ -293,6 +310,9 @@ export default function EpamStory({
         )}
         {opening && status && (
           <>
+            <button className="e-skip" type="button" onClick={onLand}>
+              Skip <ChevronsRight aria-hidden size={17} />
+            </button>
             <div className="e-title e-castle" aria-hidden="true">
               <span>The last lit castle</span>Dawnhold
             </div>
@@ -304,10 +324,10 @@ export default function EpamStory({
         {status && !opening && (
           <Atlas
             index={index}
-            original={original}
-            toggle={() => setOriginal((v) => !v)}
+            comparing={comparing}
+            toggle={() => setComparing((v) => !v)}
             visit={(i) => {
-              setOriginal(false)
+              setComparing(false)
               visit(i)
             }}
           />
@@ -336,10 +356,10 @@ export default function EpamStory({
               !more && (
                 <p className="e-first" aria-live="polite">
                   {!status.mines
-                    ? 'Mine the gold spots for fat to power your lighthouses.'
+                    ? 'Mine a gold pool to fuel the lights.'
                     : !status.lighthouses
-                      ? 'Build a lighthouse inside the gold ring to extend your light.'
-                      : 'Keep building inside the light to surround the dark patches.'}
+                      ? 'Light a beacon at the edge of the ring.'
+                      : 'Surround the dark islands with light.'}
                 </p>
               )}
             <button
@@ -348,8 +368,8 @@ export default function EpamStory({
               onClick={onScan}
               disabled={preparing || opening || cooldown > 0 || broke}
             >
-              <ScanSearch size={16} aria-hidden />
-              {scanLabel}
+              {scan ? <ScanSearch size={16} aria-hidden /> : <Observer />}
+              <span>{scanLabel}</span>
             </button>
             {status && !opening && (
               <p className="e-war">

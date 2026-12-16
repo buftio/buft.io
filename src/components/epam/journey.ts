@@ -1,12 +1,12 @@
 import type { Land } from './lands/registry'
 import type { View } from './slide-data'
 
-export const SWEEP = 1.35
-const CASTLE = SWEEP + 1.33
-const CROSS = CASTLE + 1.1
-const MAW = CROSS + 1.5
-const RETURN = MAW + 1.2
-export const DURATION = RETURN + 1.18
+export const SWEEP = 0.94
+const CASTLE = SWEEP + 1.05
+const CROSS = CASTLE + 0.94
+const MAW = CROSS + 1.14
+const RETURN = MAW + 0.92
+export const DURATION = RETURN + 1.09
 
 export function openingShot(t: number) {
   if (t >= CASTLE - 0.38 && t < CROSS + 0.04) return 'castle'
@@ -42,6 +42,30 @@ export function capitalView(
   }
 }
 
+export function startingView(
+  castle: { x: number; y: number },
+  { width, height }: Size,
+): View {
+  return {
+    x: castle.x,
+    y: castle.y + 350,
+    scale: Math.min(width / 10800, height / 10300, 0.11),
+  }
+}
+
+export function frontierView(
+  capital: { x: number; y: number },
+  maw: View,
+  { width, height }: Size,
+): View {
+  const cy = maw.y - (height * 0.064) / maw.scale
+  return {
+    x: (capital.x + maw.x) / 2,
+    y: (capital.y + cy) / 2,
+    scale: Math.min(width / 27000, height / 30600),
+  }
+}
+
 export function blightView(outline: [number, number][], size: Size): View {
   const xs = outline.map(([x]) => x)
   const ys = outline.map(([, y]) => y)
@@ -63,12 +87,15 @@ export function blightView(outline: [number, number][], size: Size): View {
 
 export function openingView(
   fit: View,
-  close: View,
+  capital: { x: number; y: number },
   blight: View,
   size: Size,
   seconds: number,
 ) {
-  if (seconds <= SWEEP || seconds >= DURATION) return { ...fit }
+  if (seconds <= SWEEP) return { ...fit }
+  const start = startingView(capital, size)
+  const close = capitalView(capital, size)
+  if (seconds >= DURATION) return start
   const drift = Math.min(1, (seconds - SWEEP) / (CROSS - SWEEP))
   const castle = {
     ...close,
@@ -85,10 +112,11 @@ export function openingView(
     return passage(castle, blight, size, (seconds - CROSS) / (MAW - CROSS))
   const pulse = Math.min(1, (seconds - MAW) / (RETURN - MAW))
   const maw = { ...blight, scale: blight.scale * (1 + 0.085 * ease(pulse)) }
-  return between(
+  return passage(
     maw,
-    fit,
-    ease(Math.max(0, (seconds - RETURN) / (DURATION - RETURN))),
+    start,
+    size,
+    Math.max(0, (seconds - RETURN) / (DURATION - RETURN)),
   )
 }
 
