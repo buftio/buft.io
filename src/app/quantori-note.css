@@ -1,0 +1,181 @@
+.q-jigsaw {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+.q-jigsaw .q-piece {
+  pointer-events: auto;
+}
+.q-egg {
+  position: absolute;
+  right: var(--q-gutter);
+  top: 22px;
+  z-index: 4;
+  padding: 12px 18px;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 10px 30px #1f2a3d33;
+  font-weight: 600;
+  animation: q-egg 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+@keyframes q-egg {
+  from {
+    scale: 0.6;
+    opacity: 0;
+  }
+}
+.q-board {
+  position: absolute;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  border-radius: 4px;
+  background-color: #1023466e;
+  background-image:
+    linear-gradient(to bottom, #b3cbf92b 1px, transparent 1px),
+    linear-gradient(to right, #b3cbf92b 1px, transparent 1px),
+    linear-gradient(150deg, #d8e7ff33, #42679a59);
+  background-size:
+    15px 15px,
+    15px 15px,
+    100% 100%;
+  backdrop-filter: blur(4px);
+  box-shadow: inset 0 0 0 1px #e3edff66;
+}
+.q-board::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 3px solid #fff7e3;
+  border-radius: inherit;
+  mask:
+    linear-gradient(
+      to right,
+      black 15px,
+      transparent 15px calc(100% - 15px),
+      black 0
+    ),
+    linear-gradient(black 15px, transparent 15px calc(100% - 15px), black 0);
+  mask-composite: intersect;
+}
+.q-place {
+  pointer-events: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.q-place:focus-visible {
+  z-index: 1;
+  outline: 2px solid #fff;
+  box-shadow: inset 0 0 0 6px #183258;
+  outline-offset: -5px;
+  background: #eff6ff33;
+}
+.q-piece {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: grab;
+  filter: drop-shadow(0 6px 10px #1f2a3d40);
+  transition:
+    scale 0.2s,
+    rotate 0.2s,
+    filter 0.19s,
+    left 0.35s ease-out,
+    top 0.35s ease-out;
+  touch-action: none;
+}
+.q-piece.is-held {
+  filter: drop-shadow(0 12px 10px #15224466);
+  cursor: grabbing;
+  transition:
+    scale 0.17s,
+    rotate 0.17s,
+    filter 0.12s;
+}
+.q-jigsaw .q-piece.is-locked {
+  pointer-events: none;
+  cursor: default;
+  filter: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .q-jigsaw .q-piece {
+    transition: none;
+  }
+}
+.q-piece > span {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.q-page-frame {
+  position: absolute;
+}
+
+.q-page {
+  pointer-events: none;
+  display: block;
+  height: 100%;
+  width: 100%;
+  border-radius: 4px;
+}
+.q-jigsaw .q-piece.is-locked:focus-visible {
+  outline: none;
+}
+.q-complete {
+  position: absolute;
+  border-radius: 4px;
+  box-shadow:
+    0 14px 40px #1018324d,
+    0 0 0 1px #fff0cd;
+  z-index: 4;
+}
+.q-send {
+  position: absolute;
+  top: calc(100% + 15px);
+  left: 50%;
+  translate: -50% 0;
+  white-space: nowrap;
+  height: 46px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  pointer-events: auto;
+  padding: 0 18px;
+  border: 1px solid #ffeda1;
+  border-radius: 999px;
+  color: #2c2141;
+  background: linear-gradient(#fff2ad, #ffc457);
+  box-shadow:
+    0 3px 0 #ab5d36,
+    0 6px 16px #0b142e61;
+  font:
+    700 14px Manrope,
+    sans-serif;
+  cursor: pointer;
+  transition: translate 0.15s;
+}
+.q-send:hover {
+  translate: -50% -2px;
+}
+.q-send:active {
+  translate: -50% 2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .q-complete {
+    animation: q-seal 0.28s 0.28s both;
+  }
+  @keyframes q-seal {
+    from {
+      opacity: 0;
+    }
+  }
+}
+@media (max-height: 500px) {
+  .q-send {
+    top: calc(100% + 8px);
+    height: 42px;
+  }
+}

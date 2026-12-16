@@ -50,7 +50,7 @@ export const projects: Project[] = [
     summary:
       'I turned a prototype into a workspace that more than 70 researchers used together.',
     story:
-      'I worked along the path a medicine takes: a Claude Code–style agent running supercomputers for docking in 2024, a shared workspace for 70+ researchers, preclinical software, and a data platform for AstraZeneca.',
+      'I built a docking agent for supercomputers and turned a prototype into a shared workspace for 70+ researchers. I also worked on software for preclinical studies and a data platform for AstraZeneca.',
     details: [
       'Built an agent that ran molecular docking jobs on supercomputers in 2024.',
       'Took the shared research workspace from prototype to use by more than 70 researchers.',

@@ -36,9 +36,26 @@ const crew: {
   { angle: 1.7, action: 'peer', ideas: ['question', 'chart'] },
 ]
 
-export function Researchers({ phase }: { phase: Phase }) {
+export function Researchers({
+  phase,
+  matched,
+  reduced,
+}: {
+  phase: Phase
+  matched: number[]
+  reduced: boolean
+}) {
   const waiting = phase === 'dock'
-  const cheering = phase !== 'papers'
+  const [acknowledged, setAcknowledged] = useState(0)
+  const assembled = matched.length === crew.length
+  useEffect(() => {
+    if (!matched.length || reduced) return
+    const timer = window.setTimeout(
+      () => setAcknowledged(matched.length),
+      assembled ? 1450 : 850,
+    )
+    return () => window.clearTimeout(timer)
+  }, [matched.length, reduced, assembled])
   const [prepared, setPrepared] = useState(0)
   // Bake one figure at a time during the final bind, before the camera pulls back.
   useEffect(() => {
@@ -52,6 +69,12 @@ export function Researchers({ phase }: { phase: Phase }) {
   return (
     <group visible={!waiting}>
       {figures.map(({ angle, action, ideas }, i) => {
+        const cheering =
+          phase !== 'papers'
+            ? i !== 4
+            : !reduced &&
+              matched.length > acknowledged &&
+              (assembled || matched.at(-1) === i)
         const x = PROTEIN[0] + Math.sin(angle) * 2.6
         const z = PROTEIN[2] + Math.cos(angle) * 2.6
         return (
@@ -63,13 +86,15 @@ export function Researchers({ phase }: { phase: Phase }) {
                 rotation={[0, angle + Math.PI, 0]}
               />
             </Bake>
-            {!cheering && (
-              <Thought
-                position={[0.25, 1.55, 0]}
-                ideas={ideas}
-                offset={i * 1.7}
-              />
-            )}
+            {phase === 'papers' &&
+              (i === 1 || i === 4) &&
+              !matched.includes(i) && (
+                <Thought
+                  position={[0.25, 1.55, 0]}
+                  ideas={ideas}
+                  offset={i * 1.7}
+                />
+              )}
           </group>
         )
       })}
@@ -241,25 +266,5 @@ export function Air() {
       opacity={0.5}
       color="#9df6ff"
     />
-  )
-}
-
-/** A soft rug under the patient that marks how close the viruses may come. */
-export function Rug() {
-  return (
-    <group>
-      <mesh
-        rotation={[-Math.PI / 2, 0, 0]}
-        position={[0, 0.01, 0]}
-        receiveShadow
-      >
-        <circleGeometry args={[1.25, 48]} />
-        <meshStandardMaterial color="#cfe0f7" roughness={1} />
-      </mesh>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.015, 0]}>
-        <ringGeometry args={[1.12, 1.22, 48]} />
-        <meshStandardMaterial color="#ffffff" roughness={1} />
-      </mesh>
-    </group>
   )
 }

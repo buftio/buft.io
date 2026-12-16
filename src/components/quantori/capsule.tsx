@@ -49,7 +49,7 @@ function Pill() {
   )
 }
 
-/** A golden capsule that drops from the sky and hovers until it is clicked or fades. Clicking it arms the shotgun. */
+/** A golden capsule that drops from the sky and hovers until it is clicked or fades. It grants a fan of five notes. */
 export function Capsule({
   drop,
   game,
@@ -87,7 +87,7 @@ export function Capsule({
   })
   return (
     <>
-      <group ref={body} position={[drop.x, SKY, drop.z]}>
+      <group name="night-capsule" ref={body} position={[drop.x, SKY, drop.z]}>
         <group scale={1.5}>
           <Bake>
             <Pill />

@@ -140,13 +140,8 @@ async function walk(browser, width, height, reducedMotion) {
         })
         await page.mouse.up()
         await dialog.locator('.q-jigsaw').waitFor({ state: 'attached' })
-        const cover = dialog.locator('.q-stage .play-cover')
-        if (await cover.isVisible()) {
-          await cover.click()
-          await dialog.locator('.q-jigsaw').waitFor()
-          await page.keyboard.press('Escape')
-          await dialog.locator('[data-full]').waitFor({ state: 'detached' })
-        }
+        assert.equal(await dialog.locator('.q-stage .play-cover').count(), 0)
+        await dialog.locator('.q-piece').first().waitFor()
         assert.equal(await dialog.locator('.q-piece').count(), 6)
         const ids = await page.evaluate(() =>
           JSON.parse(localStorage.getItem('buft.docking.v1')),

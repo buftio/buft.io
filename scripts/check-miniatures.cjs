@@ -22,6 +22,15 @@ async function inspect(browser, width, height, reduced) {
   await page.addInitScript(() =>
     Object.defineProperty(document, 'fullscreenEnabled', { value: false }),
   )
+  await page.addInitScript(() => {
+    const tracker = (window.__THREE_DEVTOOLS__ = new EventTarget())
+    let scene
+    tracker.addEventListener('observe', ({ detail }) => {
+      if (detail.isScene) scene = detail
+    })
+    window.notes = () =>
+      scene?.getObjectsByProperty('name', 'night-note').length
+  })
   const get = (selector) => page.locator(selector)
   const button = (name) => page.getByRole('button', { name, exact: true })
   const tap = (x, y) =>
@@ -170,8 +179,7 @@ async function inspect(browser, width, height, reduced) {
     await get('.q-stage.is-grail').waitFor()
     await shot('molecule', reduced ? 60 : 1300)
     await get('.q-jigsaw').waitFor({ state: 'attached' })
-    const cover = get('.play-cover')
-    if (await cover.isVisible()) await cover.click()
+    assert.equal(await get('.q-stage .play-cover').count(), 0)
     const pieces = get('.q-piece')
     await pieces.first().waitFor()
     const ids = await page.evaluate(() =>
@@ -251,15 +259,42 @@ async function inspect(browser, width, height, reduced) {
       )
     }
     await get('.q-jigsaw.is-solved').waitFor()
-    await shot('assembled', 430)
-    await get('.q-stage.is-roll').waitFor()
-    await shot('rolling', 1600)
-    if (!reduced) await shot('pig-reaction', 2450)
+    await shot('assembled', 600)
+    await page.waitForTimeout(970)
+    const paper = get('.q-complete img')
+    assert.equal(
+      await paper.evaluate((img) => img.complete && img.naturalWidth > 0),
+      true,
+    )
+    assert.deepEqual(await paper.boundingBox(), target)
+    assert.equal(await get('.q-stage.is-papers').count(), 1)
+    if (phone) await get('.q-send').tap()
+    else await get('.q-send').press('Enter')
+    if (!reduced) {
+      await get('.q-stage.is-flight').waitFor()
+      await shot('folding', 580)
+      await shot('delivery', 1190)
+      await shot('pig-reaction', 690)
+    }
+    await get('.q-stage.is-ready').waitFor()
+    await shot('night-watch', reduced ? 90 : 1350)
     await button('Start').click()
     await get('.q-stage.is-play').waitFor()
-    await page.keyboard.press('ArrowRight')
-    await page.keyboard.press('ArrowLeft')
-    await page.keyboard.press('Space')
+    assert.equal(await get('.q-focus:focus').count(), 1)
+    if (phone) {
+      await page.keyboard.press('ArrowRight')
+      await page.keyboard.press('ArrowLeft')
+      await page.keyboard.down('Space')
+      await page.waitForFunction(() => notes() > 2)
+      await page.keyboard.up('Space')
+    } else {
+      await page.mouse.move(width * 0.3, height * 0.5)
+      await page.mouse.down()
+      await page.waitForFunction(() => notes() > 2)
+      await page.mouse.up()
+    }
+    await page.waitForFunction(() => notes() === 0)
+    assert.equal(await get('dialog').evaluate((el) => el.scrollTop), 0)
     await tap(width * 0.54, height * 0.37)
     await shot('patients', 1400)
     await get('.q-stage.is-lost').waitFor({ timeout: 35000 })
@@ -267,7 +302,7 @@ async function inspect(browser, width, height, reduced) {
     await button('Try again').click()
     await get('.q-stage.is-play').waitFor()
     await get('.q-stage.is-lost').waitFor({ timeout: 35000 })
-    await button('From the docking').click()
+    await button('Back to the lab').click()
     await turns.getByText('1 / 3').waitFor()
     await shot('reset', 550)
     console.log(

@@ -4,40 +4,39 @@ import type { StoryProps } from '../project-dialog'
 import { useGameProgress } from '../use-game-progress'
 
 import '@/app/quantori.css'
+import '@/app/quantori-note.css'
 import '@/app/quantori-responsive.css'
 
 import World from './world'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
-import { Heart, HeartCrack, RotateCcw, Siren, Trophy } from 'lucide-react'
+import { Heart, HeartCrack, RotateCcw, Send, Trophy } from 'lucide-react'
 import { useDock } from './use-dock'
 import { Agent, Turns } from './agent'
-import { FullscreenButton, PlayCover, useFullscreen } from '../fullscreen'
+import { FullscreenButton, useFullscreen } from '../fullscreen'
 import { SceneBoundary } from '../scene-boundary'
-import { DURATION, LIVES, collect, fireAhead, newGame } from './defense'
-import { Jigsaw, Page, Sparks } from './jigsaw'
+import { DURATION, LIVES, newGame } from './defense'
+import { Jigsaw, Sparks } from './jigsaw'
 import { isSolved } from './dock'
-import { gunAt, timeline, type Phase } from './layout'
-import { alarm, fanfare, oink, pickup, pop, sad, squeak } from './sound'
+import { timeline, type Phase } from './layout'
+import type { Launch } from './courier'
+import { fitted, fanfare, oink, pickup, pop, sad, squeak } from './sound'
 
 const steps: Record<Phase, [string, ReactNode]> = {
   dock: ['01 · Docking', 'Match the shadow to the gold outline.'],
   grail: ['01 · Docking', 'Three fragments, one molecule.'],
-  papers: ['02 · Research', 'A paper in six pieces.'],
-  roll: [
-    '03 · Preclinical',
-    'Before people, a medicine is tested in preclinical studies. I built software for those too.',
-  ],
-  ready: ['04 · Patients', 'Keep the patient safe.'],
+  papers: ['02 · Research', 'Rebuild the note.'],
+  flight: ['03 · Study team', 'I also built tools for preclinical studies.'],
+  ready: ['04 · After hours', 'Keep the patient safe until sunrise.'],
   play: [
-    '04 · Patients',
+    '04 · Night watch',
     <>
       <span className="q-mouse">Click</span>
-      <span className="q-touch">Tap</span> or hold to fire. Collect gold
+      <span className="q-touch">Tap</span> and hold to send notes. Collect gold
       capsules.
     </>,
   ],
-  won: ['04 · Patients', 'The patient stayed healthy.'],
-  lost: ['04 · Patients', 'The patient caught it.'],
+  won: ['04 · Night watch', 'The patient stayed healthy.'],
+  lost: ['04 · Night watch', 'The night shift is over.'],
 }
 
 export default function QuantoriStory({
@@ -50,7 +49,8 @@ export default function QuantoriStory({
     phase === 'dock',
     reduced,
   )
-  const [rolling, setRolling] = useState(false)
+  const [matched, setMatched] = useState<number[]>([])
+  const [launch, setLaunch] = useState<Launch | null>(null)
   const [brute, setBrute] = useState(false)
   const [hud, setHud] = useState({
     lives: LIVES,
@@ -61,7 +61,7 @@ export default function QuantoriStory({
   const game = useRef(newGame())
   const popped = useRef(0)
   const armed = useRef(-1)
-  const finished = useRef(false)
+
   const controls = useRef<HTMLFieldSetElement>(null)
   const stage = useRef<HTMLDivElement>(null)
   const [full, onFull] = useFullscreen(stage)
@@ -78,7 +78,6 @@ export default function QuantoriStory({
     return () => clearTimeout(timer)
   }, [phase, docked, reduced])
   useEffect(() => {
-    if (phase === 'ready') alarm()
     if (phase === 'won') fanfare()
     if (phase === 'lost') sad()
   }, [phase])
@@ -91,60 +90,37 @@ export default function QuantoriStory({
     return () => clearTimeout(timer)
   }, [phase, reduced])
   useEffect(() => {
-    if (phase !== 'roll') return
-    const hit = setTimeout(squeak, timeline.roll.hit * 1000)
-    const done = setTimeout(() => setPhase('ready'), timeline.roll.done * 1000)
+    if (phase !== 'flight') return
+    const hit = setTimeout(squeak, timeline.flight.leap * 1000)
+    const done = setTimeout(
+      () => setPhase('ready'),
+      timeline.flight.done * 1000,
+    )
     return () => {
       clearTimeout(hit)
       clearTimeout(done)
     }
   }, [phase])
-  useEffect(() => {
-    if (phase !== 'play') return
-    const key = (event: KeyboardEvent) => {
-      if (
-        event.defaultPrevented ||
-        (event.code === 'Space' && event.target instanceof HTMLButtonElement)
-      )
-        return
-      const turn = { ArrowLeft: 0.18, ArrowRight: -0.18 }[event.code]
-      if (turn) game.current.aim += turn
-      else if (event.code === 'Space') fireAhead(game.current, gunAt)
-      else if (event.code === 'KeyE' && game.current.drops[0])
-        collect(game.current, game.current.drops[0].id)
-      else return
-      event.preventDefault()
-    }
-    window.addEventListener('keydown', key)
-    return () => window.removeEventListener('keydown', key)
-  }, [phase])
-
-  const solved = useCallback(() => {
-    if (finished.current) return
-    finished.current = true
-    setRolling(true)
-    setTimeout(() => {
-      setRolling(false)
-      setPhase('roll')
-    }, 900)
-  }, [])
   const onPig = useCallback(
     (streak: number) => {
-      if (phase !== 'papers' || rolling || brute) return
+      if (phase !== 'papers' || matched.length === 6 || brute) return
       oink(streak)
       if (streak >= 10) setBrute(true)
     },
-    [phase, rolling, brute],
+    [phase, matched.length, brute],
   )
   useEffect(() => {
     if (!brute) return
-    const roll = setTimeout(solved, 1500)
-    const hide = setTimeout(() => setBrute(false), 3200)
-    return () => {
-      clearTimeout(roll)
-      clearTimeout(hide)
-    }
-  }, [brute, solved])
+    const timer = setTimeout(() => {
+      setMatched([0, 1, 2, 3, 4, 5])
+      setBrute(false)
+    }, 830)
+    return () => clearTimeout(timer)
+  }, [brute])
+  const send = (sheet: Launch) => {
+    setLaunch(sheet)
+    setPhase(reduced ? 'ready' : 'flight')
+  }
   const onGameChange = useCallback(() => {
     const state = game.current
     if (state.popped > popped.current) pop()
@@ -175,10 +151,20 @@ export default function QuantoriStory({
   const restart = () => {
     game.current = newGame()
     reset()
-    finished.current = false
+    setLaunch(null)
+    setMatched([])
     setPhase('dock')
   }
 
+  useEffect(() => {
+    const view = stage.current
+    if (!view || phase === 'dock') return
+    if (!full) view.closest('dialog')?.scrollTo({ top: 0, behavior: 'instant' })
+    const target = view.querySelector<HTMLElement>(
+      phase === 'play' ? '.q-focus' : '.q-result button',
+    )
+    target?.focus({ preventScroll: true })
+  }, [phase, full])
   const [eyebrow, line] = steps[phase]
   return (
     <article className="q-story">
@@ -197,6 +183,8 @@ export default function QuantoriStory({
           <SceneBoundary compact onFailure={onUnavailable}>
             <World
               controls={controls}
+              matched={matched}
+              launch={launch}
               phase={phase}
               full={full}
               dock={dock}
@@ -230,46 +218,52 @@ export default function QuantoriStory({
             <Agent dock={dock} onAsk={hint} />
           </div>
         ) : (
-          <div className="q-step" aria-live="polite">
+          <div
+            className={
+              phase === 'won' ||
+              phase === 'lost' ||
+              (phase === 'papers' && matched.length === 6)
+                ? 'sr-only'
+                : 'q-step'
+            }
+            aria-live="polite"
+          >
             <span>{eyebrow}</span>
-            <p>{line}</p>
+            <p>
+              {phase === 'papers' && matched.length === 6
+                ? 'The notes are ready.'
+                : line}
+            </p>
             {phase === 'play' && (
               <p className="sr-only">
-                Keyboard: arrows aim, Space fires, E grabs a golden capsule.
+                Use arrows to aim, hold Space to send notes and press E for a
+                golden capsule.
               </p>
             )}
           </div>
-        )}
-        {phase !== 'dock' && (
-          <PlayCover
-            full={full}
-            onClick={onFull}
-            label={
-              phase === 'grail' || phase === 'papers'
-                ? 'Continue to research'
-                : undefined
-            }
-          />
         )}
         <FullscreenButton full={full} onClick={onFull} className="q-full" />
         {phase === 'dock' && full && <Agent dock={dock} onAsk={hint} />}
         {phase === 'dock' && (
           <Turns controls={controls} dock={dock} rotate={rotate} />
         )}
-        {phase === 'papers' && !rolling && <Jigsaw onSolved={solved} />}
-        {brute && (
-          <output className="q-egg">
-            Sometimes brute force works as well.
-          </output>
+        {phase === 'papers' && (
+          <Jigsaw
+            matched={matched}
+            onMatch={(index) => {
+              fitted(matched.length)
+              setMatched((list) =>
+                list.includes(index) ? list : [...list, index],
+              )
+            }}
+            onSend={send}
+          />
         )}
-        {rolling && (
-          <div className="q-rolling" aria-hidden="true">
-            <Page />
-            <Sparks count={36} reach={340} />
-          </div>
+        {brute && (
+          <output className="q-egg">The pig found the missing pieces.</output>
         )}
         {(phase === 'play' || phase === 'won' || phase === 'lost') && (
-          <div className="q-hud">
+          <div className="q-hud q-focus" tabIndex={-1}>
             <span aria-label={`${hud.lives} of ${LIVES} hearts left`}>
               {Array.from({ length: LIVES }, (_, i) => (
                 <Heart
@@ -287,15 +281,15 @@ export default function QuantoriStory({
           </div>
         )}
         {phase === 'ready' && (
-          <div className="q-card q-result q-alarm">
+          <div className="q-card q-result q-bonus">
             <span className="q-badge" aria-hidden="true">
-              <Siren size={22} />
+              <Send size={22} />
             </span>
             <div>
-              <span className="q-verdict">Outbreak</span>
-              <strong>Viruses incoming</strong>
+              <span className="q-verdict">Bonus game</span>
+              <strong>Night watch</strong>
               <span className="q-stats">
-                Protect the patient for {DURATION}s.
+                Hold off the bugs for {DURATION}s.
               </span>
             </div>
             <div className="q-actions">
@@ -315,7 +309,7 @@ export default function QuantoriStory({
             </span>
             <div>
               <span className="q-verdict">
-                {phase === 'won' ? 'Patient saved' : 'Patient caught it'}
+                {phase === 'won' ? 'Patient saved' : 'The shift ended early'}
               </span>
               <strong>
                 {phase === 'won'
@@ -342,7 +336,7 @@ export default function QuantoriStory({
                 {phase === 'won' ? 'Play again' : 'Try again'}
               </button>
               <button className="is-quiet" onClick={restart}>
-                <RotateCcw size={14} /> From the docking
+                <RotateCcw size={14} /> Back to the lab
               </button>
             </div>
           </div>
@@ -350,13 +344,9 @@ export default function QuantoriStory({
       </div>
       <footer className="q-outro">
         <p>
-          As a staff engineer at Quantori, I also built a shared workspace for
-          70+ researchers, preclinical study software and a data platform for
-          AstraZeneca.
-        </p>
-        <p>
-          The research tools were real. The characters and puzzles are
-          fictional.
+          At Quantori, I turned a prototype into a workspace for 70+
+          researchers. I also worked on software for preclinical studies and a
+          data platform for AstraZeneca.
         </p>
       </footer>
     </article>

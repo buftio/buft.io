@@ -2,26 +2,35 @@
 
 import { useFrame } from '@react-three/fiber'
 import { useRef, type RefObject } from 'react'
-import type { Group } from 'three'
+import { MathUtils, type Group, type Vector3 } from 'three'
 import { Clay, palette, type GroupProps } from '../../marketdata/models/clay'
 
 export type PatientProps = GroupProps & {
   pose: 'stand' | 'dance' | 'recline' | 'scared'
   hurt?: RefObject<number>
+  reach?: { since: RefObject<number>; hand: RefObject<Vector3> }
 }
 
 const gown = '#9fc7e0'
 const skin = '#e9bd9c'
 
-export function Patient({ pose, hurt, ...props }: PatientProps) {
+export function Patient({ pose, hurt, reach, ...props }: PatientProps) {
   const root = useRef<Group>(null)
   const breathing = useRef<Group>(null)
   const head = useRef<Group>(null)
   const arms = useRef<(Group | null)[]>([])
   const sweat = useRef<Group>(null)
+  const palm = useRef<Group>(null)
   const scared = pose === 'scared'
   useFrame(({ clock }, dt) => {
     const t = clock.elapsedTime
+    const delivery = reach ? t - reach.since.current : 0
+    const offer =
+      MathUtils.smootherstep(delivery, 0.87, 1.48) -
+      MathUtils.smootherstep(delivery, 2.34, 2.86)
+    const lift =
+      MathUtils.smootherstep(delivery, 2.08, 2.37) -
+      MathUtils.smootherstep(delivery, 2.43, 2.9)
     const since = hurt ? t - hurt.current : 10
     const shiver =
       (since >= 0 && since < 0.5
@@ -39,17 +48,21 @@ export function Patient({ pose, hurt, ...props }: PatientProps) {
     if (breathing.current)
       breathing.current.scale.y = 1 + Math.sin(t * 2.2) * 0.012
     if (head.current) {
-      const look = scared
-        ? Math.sign(Math.sin(t * 2.3) + Math.sin(t * 3.7) * 0.6) * 0.55
-        : pose === 'stand'
-          ? Math.sin(t * 0.9) * 0.27
-          : 0
+      const look = reach
+        ? 0.38 * offer + 0.26 * lift
+        : scared
+          ? Math.sign(Math.sin(t * 2.3) + Math.sin(t * 3.7) * 0.6) * 0.55
+          : pose === 'stand'
+            ? Math.sin(t * 0.9) * 0.27
+            : 0
       head.current.rotation.y +=
         (look - head.current.rotation.y) * (scared ? 1 - Math.exp(-dt * 16) : k)
       head.current.rotation.z =
         Math.sin(t * 1.6) * (pose === 'dance' ? 0.1 : 0.025)
       head.current.rotation.x +=
-        ((scared ? -0.45 : 0) - head.current.rotation.x) * k
+        ((scared ? -0.45 : reach ? 0.17 * offer - 0.45 * lift : 0) -
+          head.current.rotation.x) *
+        k
     }
     for (let i = 0; i < arms.current.length; i++) {
       const arm = arms.current[i]
@@ -68,10 +81,13 @@ export function Patient({ pose, hurt, ...props }: PatientProps) {
           ? -0.25
           : scared
             ? -2.55 + Math.sin(t * 40 + i * 2) * 0.05
-            : Math.sin(t * 2) * 0.03) -
+            : reach && i === 1
+              ? -1.56 * offer - 1.04 * lift
+              : Math.sin(t * 2) * 0.03) -
           arm.rotation.x) *
         k
     }
+    if (reach && palm.current) palm.current.getWorldPosition(reach.hand.current)
     if (sweat.current) {
       const p = (t * 0.7) % 1
       sweat.current.position.y = 0.1 - p * 0.18
@@ -283,7 +299,11 @@ export function Patient({ pose, hurt, ...props }: PatientProps) {
                 size={[0.105, 0.25, 0.11]}
                 position={[0, -0.2, 0]}
               />
-              <group name={`patient-hand-${i}`} position={[0, -0.31, 0]}>
+              <group
+                ref={i === 1 ? palm : undefined}
+                name={`patient-hand-${i}`}
+                position={[0, -0.31, 0]}
+              >
                 <Clay shape="sphere" color={skin} size={0.11} />
                 {i === 1 && (
                   <Clay

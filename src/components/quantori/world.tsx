@@ -3,14 +3,14 @@ import { useFirstFrame } from '../three/first-frame'
 import { useTravelCamera } from '../three/travel-camera'
 
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
+import { useLayoutEffect, useMemo, useRef, type RefObject } from 'react'
 import {
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  type RefObject,
-} from 'react'
-import { MathUtils, Vector3, type PerspectiveCamera } from 'three'
+  MathUtils,
+  Vector3,
+  type Group,
+  type Fog,
+  type PerspectiveCamera,
+} from 'three'
 import { Sparkles } from '@react-three/drei'
 import { AmbientFrames } from '../three/ambient-frames'
 import { LabFloor } from './lab-floor'
@@ -20,16 +20,19 @@ import type { Game } from './defense'
 import { isSolved, type Dock } from './dock'
 import { Docking } from './docking'
 import { Confetti, Flash } from './fx'
-import { Air, Lab, Researchers, Rug } from './environment'
-import { ARENA, PIG, stations, timeline, type Phase } from './layout'
+import { NightWatch } from './night-watch'
+import { Air, Lab, Researchers } from './environment'
+import { station, ARENA, PIG, stations, timeline, type Phase } from './layout'
 import { Slim } from './bake'
 import { Patient, Pig } from './models'
 import { CuriousPig } from './curious-pig'
-import { RollSequence } from './syringe'
+import { Courier, type Launch } from './courier'
 
 type Props = {
   controls: RefObject<HTMLFieldSetElement | null>
   full: boolean
+  matched: number[]
+  launch: Launch | null
   phase: Phase
   dock: Dock
   game: RefObject<Game>
@@ -41,10 +44,12 @@ type Props = {
 }
 
 function CameraRig({
+  since,
   phase,
   reduced,
   full,
 }: {
+  since: RefObject<number>
   phase: Phase
   reduced: boolean
   full: boolean
@@ -53,92 +58,77 @@ function CameraRig({
   const get = useThree((state) => state.get)
   const { width, height } = useThree((state) => state.size)
   const aspect = width / Math.max(1, height)
-  const fov =
-    aspect < 0.75
-      ? MathUtils.radToDeg(
-          2 * Math.atan((Math.tan(MathUtils.degToRad(20)) * 0.75) / aspect),
-        )
-      : 40
   const look = useRef(new Vector3(...stations.dock.target))
   const beacon = useMemo(() => new Vector3(), [])
   const aim = useMemo(() => new Vector3(), [])
   const first = useRef(true)
-  const goal = useMemo(() => {
-    const narrow = aspect < 1.15
-    const lift = new Vector3(0, narrow && phase === 'dock' ? 0.2 : 0, 0)
-    const target = new Vector3(...stations[phase].target)
-    const position = new Vector3(...stations[phase].position)
-      .sub(target)
-      .multiplyScalar(narrow ? 1.45 : 1)
-      .add(target)
-      .add(lift)
-    return { position, target: target.add(lift) }
-  }, [phase, aspect])
+  const frame = useRef({ x: 0, y: 0, scale: 1 })
+  const goal = useMemo(
+    () => station(phase, aspect, full),
+    [phase, aspect, full],
+  )
+  const above = useMemo(() => station('ready', aspect), [aspect])
   useLayoutEffect(() => {
     if (!width || !height) return
     const lens = get().camera as PerspectiveCamera
-    lens.fov = fov
+    lens.fov = goal.fov
     lens.updateProjectionMatrix()
-  }, [aspect, get, fov, width, height])
-  useFrame(({ camera, invalidate }, dt) => {
+  }, [aspect, get, goal.fov, width, height])
+  useFrame(({ camera, invalidate, clock }, dt) => {
     const k =
       reduced || first.current
         ? 1
-        : 1 - Math.exp(-dt * (phase === 'roll' ? 3 : 1.8))
+        : 1 -
+          Math.exp(-Math.min(dt, 0.052) * (phase === 'flight' ? 2.55 : 2.25))
     first.current = false
     camera.position.lerp(goal.position, k)
     look.current.lerp(goal.target, k)
-    if (
-      phase === 'dock' &&
-      !reduced &&
-      camera.position.distanceToSquared(goal.position) > 0.001
-    )
-      invalidate()
-
+    const rise =
+      phase === 'flight'
+        ? MathUtils.smootherstep(clock.elapsedTime - since.current, 2.49, 3.29)
+        : 0
+    if (rise > 0) {
+      camera.position.lerpVectors(goal.position, above.position, rise)
+      look.current.lerpVectors(goal.target, above.target, rise)
+    }
     const lens = camera as PerspectiveCamera
     const t = travel.current.focusAmount
-    const portrait = aspect < 1.15
-    const offset = phase === 'dock' && !full
-    const scale = offset
-      ? portrait
-        ? Math.min(0.79, aspect * 1.68)
-        : Math.min(0.93, aspect / 1.96)
-      : phase === 'dock'
-        ? Math.min(0.93, Math.max(0.82, aspect / 1.42))
-        : aspect < 0.75 && phase === 'roll'
-          ? 0.85
-          : 1
-    const x =
-      offset && !portrait
-        ? -0.165
-        : phase === 'dock'
-          ? -0.04
-          : aspect < 0.75 && phase === 'papers'
-            ? 0.19
-            : aspect < 0.75 && phase === 'roll'
-              ? -0.065
-              : 0
-    const y =
-      offset && portrait
-        ? 0.18
-        : aspect < 0.75 && phase === 'papers'
-          ? -0.15
-          : 0
-    const zoom = scale * (1 + 10 * travel.current.depth ** 2)
+    const { x, y, scale } = goal
+    const view = frame.current
+    view.x = MathUtils.lerp(view.x, x, k)
+    view.y = MathUtils.lerp(view.y, y, k)
+    view.scale = MathUtils.lerp(view.scale, scale, k)
+    if (rise > 0) {
+      view.scale = MathUtils.lerp(scale, above.scale, rise)
+      view.x = x * (1 - rise)
+      view.y = MathUtils.lerp(y, above.y, rise)
+    }
+    if (
+      phase === 'play' ||
+      (!reduced &&
+        (phase === 'grail' ||
+          phase === 'flight' ||
+          camera.position.distanceToSquared(goal.position) > 0.00005 ||
+          look.current.distanceToSquared(goal.target) > 0.00005 ||
+          Math.abs(view.scale - scale) > 0.0005 ||
+          Math.abs(view.x - x) + Math.abs(view.y - y) > 0.0005))
+    )
+      invalidate()
+    const zoom = view.scale * (1 + 10 * travel.current.depth ** 2)
     if (
       t ||
       lens.zoom !== zoom ||
       lens.view?.fullWidth !== width ||
       lens.view.fullHeight !== height ||
-      lens.view.offsetX !== width * x ||
-      lens.view.offsetY !== height * y
+      lens.view.offsetX !== width * view.x ||
+      lens.view.offsetY !== height * view.y
     ) {
       lens.zoom = zoom
       lens.setViewOffset(
         width,
         height,
-        width * x * (1 - t),
-        height * y * (1 - t),
+        width * view.x * (1 - t),
+        height * view.y * (1 - t),
         width,
         height,
       )
@@ -159,7 +149,7 @@ function CameraRig({
 function usePhaseClock(phase: Phase) {
   const since = useRef(0)
   const pending = useRef(true)
-  useEffect(() => {
+  useLayoutEffect(() => {
     pending.current = true
   }, [phase])
   useFrame(({ clock }) => {
@@ -177,6 +167,8 @@ function Ready({ onReady }: { onReady: () => void }) {
 
 function Scene({
   controls,
+  matched,
+  launch,
   full,
   phase,
   dock,
@@ -188,22 +180,56 @@ function Scene({
   onPig,
 }: Props) {
   const since = usePhaseClock(phase)
+  const room = useRef<Group>(null)
+  const escape = useRef(-100)
+  const fog = useRef<Fog>(null)
+  const arena =
+    phase === 'ready' || phase === 'play' || phase === 'won' || phase === 'lost'
+  const hand = useRef(new Vector3())
   const hurt = useRef(-10)
   useFrame(({ clock }) => {
+    if (phase === 'flight') escape.current = since.current
+    if (fog.current) {
+      const lift =
+        phase === 'flight'
+          ? MathUtils.smootherstep(
+              clock.elapsedTime - since.current,
+              2.53,
+              3.23,
+            )
+          : arena
+            ? 1
+            : 0
+      fog.current.near = 9 + 14 * lift
+      fog.current.far = 27 + 13 * lift
+    }
+    if (room.current)
+      room.current.position.y =
+        phase === 'flight'
+          ? -8 *
+            MathUtils.smootherstep(
+              clock.elapsedTime - since.current,
+              2.53,
+              3.17,
+            )
+          : 0
     if (phase === 'play' && game.current.time - game.current.hurt < 0.05)
       hurt.current = clock.elapsedTime
   })
-  const arena =
-    phase === 'ready' || phase === 'play' || phase === 'won' || phase === 'lost'
   const pigHome = phase === 'dock' || phase === 'grail' || phase === 'papers'
   return (
     <>
-      <CameraRig full={full} phase={phase} reduced={reduced} />
+      <CameraRig since={since} full={full} phase={phase} reduced={reduced} />
       <Ready onReady={onReady} />
       <color attach="background" args={['#11213e']} />
-      {!arena && <Observatory reduced={reduced} />}
-      {phase === 'dock' && <AmbientFrames paused={reduced} fps={25} />}
-      <fog attach="fog" args={['#456996', 9, 27]} />
+      <Observatory reduced={reduced} game={game} />
+      <AmbientFrames
+        paused={
+          reduced || phase === 'play' || phase === 'flight' || phase === 'grail'
+        }
+        fps={25}
+      />
+      <fog ref={fog} attach="fog" args={['#456996', 9, 27]} />
       <hemisphereLight args={['#caecff', '#b38ee0', 1.32]} />
       <directionalLight
         color="#76edff"
@@ -225,30 +251,36 @@ function Scene({
       </directionalLight>
       <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
         <circleGeometry args={[40, 48]} />
-        {arena ? (
-          <meshStandardMaterial color="#5472a1" roughness={0.64} />
-        ) : (
-          <LabFloor />
-        )}
+        <LabFloor />
       </mesh>
       {!reduced && <Air />}
       {!arena && (
-        <Docking
-          controls={controls}
-          dock={dock}
-          phase={phase}
-          reduced={reduced}
-          dragAngle={dragAngle}
-        />
-      )}
-      {!arena && <Lab reduced={reduced} />}
-      {(phase === 'grail' ||
-        phase === 'papers' ||
-        (phase === 'dock' && !reduced && isSolved(dock))) && (
-        <Researchers phase={phase} />
+        <group ref={room}>
+          <Docking
+            controls={controls}
+            dock={dock}
+            phase={phase}
+            reduced={reduced}
+            dragAngle={dragAngle}
+          />
+          <Lab reduced={reduced} />
+          {(phase === 'grail' ||
+            phase === 'papers' ||
+            phase === 'flight' ||
+            (phase === 'dock' && !reduced && isSolved(dock))) && (
+            <Researchers phase={phase} matched={matched} reduced={reduced} />
+          )}
+        </group>
       )}
       <group position={ARENA}>
-        {arena && <Rug />}
+        {launch && (
+          <NightWatch
+            game={game}
+            phase={phase}
+            since={since}
+            reduced={reduced}
+          />
+        )}
         <Slim>
           <Patient
             pose={
@@ -256,10 +288,11 @@ function Scene({
                 ? 'dance'
                 : phase === 'lost'
                   ? 'recline'
-                  : phase === 'ready' || phase === 'play'
+                  : phase === 'play'
                     ? 'scared'
                     : 'stand'
             }
+            reach={phase === 'flight' ? { hand, since } : undefined}
             hurt={hurt}
           />
         </Slim>
@@ -271,12 +304,11 @@ function Scene({
             onPoke={onPig}
           />
         )}
-        {phase === 'roll' && (
+        {launch && !reduced && (
           <Slim>
-            <Pig position={PIG} since={since} delay={timeline.roll.hit} />
+            <Pig position={PIG} since={escape} delay={timeline.flight.leap} />
           </Slim>
         )}
-        {phase === 'roll' && <RollSequence since={since} />}
         {arena && (
           <Arena
             game={game}
@@ -308,6 +340,16 @@ function Scene({
           </>
         )}
       </group>
+      {launch && (
+        <Courier
+          launch={launch}
+          hand={hand}
+          phase={phase}
+          since={since}
+          game={game}
+          reduced={reduced}
+        />
+      )}
     </>
   )
 }
@@ -316,12 +358,7 @@ export default function World(props: Props) {
   return (
     <Canvas
       shadows="percentage"
-      frameloop={
-        props.phase === 'dock' ||
-        (props.reduced && props.phase !== 'play' && props.phase !== 'roll')
-          ? 'demand'
-          : 'always'
-      }
+      frameloop="demand"
       dpr={[1, 1.5]}
       resize={{ offsetSize: true, debounce: 0, scroll: false }}
       camera={{ fov: 40, near: 0.1, far: 80, position: stations.dock.position }}

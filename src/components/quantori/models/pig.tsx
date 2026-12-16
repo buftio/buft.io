@@ -35,6 +35,8 @@ export function Pig({ since, delay = 0, still, curious, ...props }: PigProps) {
     if (!group) return
     const t = still ? 1 : clock.elapsedTime
     const s = since ? t - since.current - delay : -1
+    group.visible = s < 2.6
+    if (!group.visible) return
     const hit = s >= 0 && s < 0.45
     const running = s >= 0.45
     const run = s - 0.45

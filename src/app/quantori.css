@@ -49,15 +49,11 @@
   pointer-events: none;
   z-index: 2;
 }
-.q-step > span,
-.q-page span {
+.q-step > span {
   font-family: 'DM Mono', monospace;
   font-size: 10px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--q-muted);
-}
-.q-step > span {
   color: #80ecff;
 }
 .q-step p {
@@ -93,177 +89,6 @@
   mask-image: none;
 }
 
-.q-jigsaw {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  pointer-events: none;
-}
-.q-jigsaw .q-piece {
-  pointer-events: auto;
-}
-.q-egg {
-  position: absolute;
-  right: var(--q-gutter);
-  top: 22px;
-  z-index: 4;
-  padding: 12px 18px;
-  border-radius: 14px;
-  background: #fff;
-  box-shadow: 0 10px 30px #1f2a3d33;
-  font-weight: 600;
-  animation: q-egg 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) both;
-}
-@keyframes q-egg {
-  from {
-    scale: 0.6;
-    opacity: 0;
-  }
-}
-.q-board {
-  position: absolute;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  grid-template-rows: repeat(2, 1fr);
-  border-radius: 4px;
-  background: linear-gradient(150deg, #b3cbf931, #1023464d);
-  box-shadow: inset 0 0 0 1px #e3edff66;
-}
-.q-board::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border: 2px solid #f2f5ffbf;
-  border-radius: inherit;
-  mask:
-    linear-gradient(
-      to right,
-      black 15px,
-      transparent 15px calc(100% - 15px),
-      black 0
-    ),
-    linear-gradient(black 15px, transparent 15px calc(100% - 15px), black 0);
-  mask-composite: intersect;
-}
-.q-place {
-  pointer-events: auto;
-  padding: 0;
-  border: 0;
-  background: transparent;
-}
-.q-place:focus-visible {
-  z-index: 1;
-  outline: 2px solid #fff;
-  box-shadow: inset 0 0 0 6px #183258;
-  outline-offset: -5px;
-  background: #eff6ff33;
-}
-.q-piece {
-  position: absolute;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: grab;
-  filter: drop-shadow(0 6px 10px #1f2a3d40);
-  transition:
-    scale 0.2s,
-    rotate 0.2s,
-    filter 0.19s,
-    left 0.35s ease-out,
-    top 0.35s ease-out;
-  touch-action: none;
-}
-.q-piece.is-held {
-  filter: drop-shadow(0 12px 10px #15224466);
-  cursor: grabbing;
-  transition:
-    scale 0.17s,
-    rotate 0.17s,
-    filter 0.12s;
-}
-.q-jigsaw .q-piece.is-locked {
-  pointer-events: none;
-  cursor: default;
-  filter: none;
-}
-@media (prefers-reduced-motion: reduce) {
-  .q-jigsaw .q-piece {
-    transition: none;
-  }
-}
-.q-piece > span {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-}
-.q-page-frame {
-  position: absolute;
-}
-.q-page {
-  overflow: hidden;
-  position: relative;
-  width: 100%;
-  height: 100%;
-  padding: 7% 8%;
-  box-sizing: border-box;
-  background: linear-gradient(180deg, #fffdf7, #f6efe0);
-  text-align: left;
-  color: var(--q-ink);
-}
-.q-page p {
-  margin: 0.4em 0 0.5em;
-  font-size: 1.45em;
-  font-weight: 800;
-  line-height: 1.15;
-  letter-spacing: -0.03em;
-}
-.q-page svg {
-  width: 42%;
-  fill: var(--q-gold);
-  stroke: var(--q-deep);
-  stroke-width: 2;
-}
-.q-page i {
-  display: block;
-  height: 0.35em;
-  margin-top: 0.6em;
-  width: 62%;
-  border-radius: 1em;
-  background: #d9ccb2;
-}
-.q-page i + i {
-  width: 48%;
-}
-.q-jigsaw.is-solved .q-board {
-  border-color: transparent;
-  box-shadow:
-    0 0 0 4px var(--q-gold),
-    0 0 40px #ffc94a99;
-}
-.q-rolling {
-  position: absolute;
-  left: 42%;
-  top: 50%;
-  width: min(52%, 560px);
-  aspect-ratio: 10 / 6;
-  translate: -50% -50%;
-  font-size: min(2.4cqw, 25px);
-  z-index: 3;
-}
-.q-rolling .q-page {
-  animation: q-roll 0.9s ease-in forwards;
-}
-@keyframes q-roll {
-  35% {
-    transform: translateY(-10px) scale(1.04);
-    filter: drop-shadow(0 0 24px #ffc94a) brightness(1.08);
-  }
-  100% {
-    transform: translateY(-40px) scale(0.72);
-    filter: drop-shadow(0 0 40px #ffc94a) brightness(1.7) blur(8px);
-    opacity: 0;
-  }
-}
 .q-sparks {
   position: absolute;
   inset: 0;
@@ -384,17 +209,16 @@
 .q-result {
   gap: 18px;
   padding: 16px 16px 16px 16px;
-  --q-tone: #2f9e6b;
+  --q-tone: #197852;
   --q-tint: #e6f7ee;
 }
-.q-result.is-lost,
-.q-alarm {
-  --q-tone: #e0566b;
+.q-result.is-lost {
+  --q-tone: #b33b52;
   --q-tint: #fdeaed;
 }
 .q-result.is-won,
 .q-result.is-lost,
-.q-alarm {
+.q-bonus {
   background: linear-gradient(100deg, var(--q-tint), #fff 60%);
   box-shadow:
     0 0 0 2px var(--q-tone),
@@ -415,18 +239,13 @@
     translate: calc(-50% + 8px) 0;
   }
 }
-.q-alarm {
-  animation:
-    q-egg 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) both,
-    q-alert 1s ease-in-out infinite;
+.q-bonus {
+  --q-tone: #245c83;
+  --q-tint: #c2eeff;
 }
-@keyframes q-alert {
-  50% {
-    box-shadow:
-      0 0 0 2px var(--q-tone),
-      0 0 0 10px #e0566b33,
-      0 14px 40px #1f2a3d33;
-  }
+.q-focus {
+  outline: none;
+  pointer-events: none;
 }
 .q-badge {
   display: grid;
@@ -441,10 +260,7 @@
 .q-result.is-won .q-badge {
   background: linear-gradient(#ffd36b, #f2a81d);
   color: #1f2a3d;
-  animation: q-bounce 1.2s 0.4s ease-in-out infinite;
-}
-.q-alarm .q-badge {
-  animation: q-wail 0.5s ease-in-out infinite alternate;
+  animation: q-bounce 1.2s 0.4s ease-in-out 2;
 }
 @keyframes q-bounce {
   0%,
@@ -454,14 +270,6 @@
   }
   30% {
     transform: translateY(-6px) rotate(-8deg);
-  }
-}
-@keyframes q-wail {
-  from {
-    transform: rotate(-12deg);
-  }
-  to {
-    transform: rotate(12deg) scale(1.08);
   }
 }
 .q-result > div:not(.q-actions) {
@@ -530,17 +338,6 @@
 .q-result button:active {
   translate: 0 3px;
   box-shadow: 0 1px 0 color-mix(in srgb, var(--q-tone), #000 25%);
-}
-.q-alarm button {
-  animation: q-ring 1s ease-out infinite;
-}
-@keyframes q-ring {
-  from {
-    outline: 0 solid #e0566b88;
-  }
-  to {
-    outline: 12px solid #e0566b00;
-  }
 }
 .q-card button.is-quiet {
   background: #fff;

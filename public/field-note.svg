@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 600 360">
+  <defs>
+    <linearGradient id="paper" x2=".22" y2="1">
+      <stop stop-color="#fffdf2"/><stop offset="1" stop-color="#f6e4bd"/>
+    </linearGradient>
+    <linearGradient id="dusk" x2=".1" y2="1">
+      <stop stop-color="#253566"/><stop offset=".55" stop-color="#576591"/><stop offset="1" stop-color="#ec947d"/>
+    </linearGradient>
+    <pattern id="ruled" width="10" height="10" patternUnits="userSpaceOnUse">
+      <path d="M.5 0V10M0 .5H10" stroke="#886446" stroke-width=".5" opacity=".22"/>
+    </pattern>
+    <pattern id="lit" width="13" height="16" patternUnits="userSpaceOnUse">
+      <path fill="#253450" d="M0 0H13V16H0z"/>
+      <path fill="#f5ce8d" d="M5 4h3v5H5z"/>
+    </pattern>
+    <path id="leaf" d="M0 0C-1-21-14-33-28-34Q-29-10 0 0" fill="#318680"/>
+    <g id="pot">
+      <use href="#leaf"/><use href="#leaf" transform="scale(-1 .87)"/><use href="#leaf" transform="rotate(47) scale(.67 1.2)" fill="#115051"/>
+      <path d="M-14-6H14L10 16H-10Z" fill="#e77152"/><path stroke="#fcba61" stroke-width="4" d="M-15-4H15"/>
+    </g>
+    <g id="dot">
+      <circle r="8.5" fill="#142f48"/><circle r="6.1" fill="#ffb953"/><circle cx="-1.5" cy="-2" r="2.3" fill="#fff2b4"/>
+    </g>
+  </defs>
+  <path fill="url(#paper)" d="M0 0H600V360H0z"/>
+  <path fill="url(#ruled)" d="M0 0H600V360H0z"/>
+  <g stroke="#a98256" fill="none">
+    <path d="M9 9H591V351H9z" opacity=".65"/>
+    <path d="M28 46H572" opacity=".7"/>
+  </g>
+  <g fill="#344565" font-family="monospace" letter-spacing="1.5" font-size="13" font-weight="bold">
+    <text x="29" y="35">QUANTORI</text>
+    <text x="571" text-anchor="end" y="35">FIELD NOTES · 02</text>
+  </g>
+  <g fill="#112f49" font-family="Arial, sans-serif" font-size="38" font-weight="bold" text-anchor="middle" letter-spacing="-.95">
+    <text x="300" y="93" textLength="482" lengthAdjust="spacingAndGlyphs">I built a shared workspace</text>
+    <text x="300" y="138">for 70+ researchers.</text>
+  </g>
+  <path stroke="#dc7945" stroke-width="4" fill="none" stroke-linecap="round" d="M172 149q41-6 83-1"/>
+  <rect x="28" y="167" width="544" height="165" rx="5" fill="url(#dusk)"/>
+  <circle cx="462" cy="206" r="25" fill="#ffe9ad"/>
+  <path fill="#233d64" d="M28 271l27-9 5-11 44 10 4-34h27v45h56l7-36h18v28l58-12v-17h14v30h31v-20h25v22h47v-30h14v43l30-8 11-19h20l5-26h21v59h56v-40h24v86H28z"/>
+  <path fill="url(#lit)" d="M95 276h49v-25h31v43h85v-21h35v34h35v-36h31v13h25v-23h42v43h48v28H95Z"/>
+  <g fill="#fff0cd">
+    <circle cx="157" cy="182" r="1.8"/><circle cx="184" cy="198" r="1"/><circle cx="204" cy="184" r="1.6"/>
+    <circle cx="314" cy="184" r="2"/><circle cx="397" cy="219" r="2"/><circle cx="428" cy="192" r="1.7"/>
+    <circle cx="222" cy="236" r="1"/><circle cx="358" cy="202" r="1.6"/><circle cx="287" cy="245" r="1.1"/>
+    <path d="M332 217l2.3 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>
+  </g>
+  <path d="M33 298H568V333H33z" fill="#15263b"/>
+  <path d="M28 298H572" stroke="#db9858" stroke-width="5"/>
+  <use href="#pot" transform="translate(68 284) scale(.82)"/>
+  <g>
+    <path d="M91 331q3-61 36-75l25-2 35 32 57-6 4 19-77 23-14-16-1 25z" fill="#e4e9de"/>
+    <path fill="#a2ccb9" d="M172 289l19 21-31 11-4 10h-18l5-40 10-21z"/>
+    <path fill="#ffb589" d="M124 228h26v35l-18 6-8-7zM239 283l15-9 13 3-2 10-20 7z"/>
+    <path d="M172 214c4 27-5 37-27 36s-35-17-30-36 48-30 57 0" fill="#ffc49c"/>
+    <path fill="#24344b" d="M120 241q10-3 12-11c5-20 15-8 28-15l7-8 7 8q13-20-13-29c-42-12-69 24-41 55"/>
+    <circle cx="165" cy="223" r="11" fill="none" stroke="#263249" stroke-width="3"/>
+    <path d="M155 222l-22-2" stroke="#263249" stroke-width="3"/>
+    <path stroke="#955456" stroke-width="2.4" fill="none" d="M168 239q-7 4-12-1"/>
+    <circle cx="165" cy="222" r="2.2" fill="#13263d"/>
+    <path d="M116 251l38 7-6 12-34-7z" fill="#f19149"/>
+    <path d="M238 290l-5-37h39l5 37z" fill="#e8ad60"/><path d="M242 286l-4-30h31l4 30z" fill="#fff8e9"/>
+    <path stroke="#387e84" stroke-width="2.6" d="M244 262h20m-19 6h21m-20 6h11"/>
+  </g>
+  <g>
+    <path d="M407 332l12-42 26-34 29 3q32 12 28 73z" fill="#f6f3dc"/>
+    <path d="M434 251l5 35 15-19 12 21 9-38z" fill="#f27559"/>
+    <path d="M457 258v-28" stroke="#99513e" stroke-width="16"/>
+    <circle cx="458" cy="218" r="34" fill="#142536"/><circle cx="486" cy="193" r="18" fill="#142536"/>
+    <path d="M437 203q-28 12-9 39 24 21 43-10l-6-9-24-21z" fill="#ce835d"/>
+    <path d="M421 225l12-21 16 2 11 16 9 4-4-22-29-10-12 10z" fill="#15273e"/>
+    <circle cx="433" cy="224" r="2.4" fill="#142537"/>
+    <path stroke="#662b34" stroke-width="2.4" fill="none" d="M430 239q5 2 10-2"/>
+    <circle cx="466" cy="231" r="4" fill="#fbca5b"/>
+    <path d="M446 279q20 20 19 36h-43l7-20z" fill="#afd5c7"/>
+    <path d="M349 263H426L412 309H335z" fill="#377678"/><path d="M340 308h102" stroke="#91c9be" stroke-width="6"/>
+    <circle cx="382" cy="286" r="6" fill="#a6e0c9"/>
+    <use href="#pot" transform="translate(532 288) scale(.7)"/>
+  </g>
+  <path d="M252 252l-8-37 29-19 29 16-1 33 29 17 32-17 19 16" fill="none" stroke="#ffd069" stroke-width="3.5"/>
+  <use href="#dot" x="244" y="215"/><use href="#dot" x="273" y="196"/><use href="#dot" x="302" y="212"/>
+  <use href="#dot" x="301" y="245"/><use href="#dot" x="330" y="262"/><use href="#dot" x="362" y="245"/>
+  <path stroke="#e8b067" stroke-width="3" d="M287 311h35m-29 7h23"/>
+</svg>

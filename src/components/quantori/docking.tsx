@@ -22,7 +22,7 @@ import { geo, Instanced, type Item } from '../marketdata/models/clay'
 import { Protein } from './models/specimen'
 import { distance, type Dock } from './dock'
 import { molecules, Projection } from './projection'
-import { Confetti, Flash } from './fx'
+import { Flash } from './fx'
 import { type Phase, type V3 } from './layout'
 
 const POCKET: V3 = [0, 1.6, -2.68]
@@ -265,14 +265,6 @@ function Halo() {
         color="#ffffff"
       />
       <Flash size={2.4} life={0.9} />
-      <Confetti
-        count={140}
-        speed={3.6}
-        up={4.2}
-        gravity={5}
-        life={2.6}
-        size={0.11}
-      />
       <pointLight color="#ffcf6b" intensity={6} distance={7} />
     </group>
   )
@@ -316,6 +308,27 @@ export function Docking({
   return (
     <>
       <Protein />
+      {raised && (
+        <group position={POCKET}>
+          <mesh position-z={0.034}>
+            <circleGeometry args={[0.83, 48]} />
+            <meshBasicMaterial color="#122646" toneMapped={false} />
+          </mesh>
+          <mesh position-z={0.04}>
+            <ringGeometry args={[0.68, 0.69, 48]} />
+            <meshBasicMaterial color="#417995" toneMapped={false} />
+          </mesh>
+          {dock.sequence.map((id, i) => (
+            <mesh
+              key={id}
+              geometry={molecules[id].geometry}
+              material={candy[id]}
+              position={[pockets[i].x * 0.84, pockets[i].y * 0.9, 0.11]}
+              scale={0.35}
+            />
+          ))}
+        </group>
+      )}
       <group ref={molecule} position={POCKET}>
         {!raised && (
           <Match

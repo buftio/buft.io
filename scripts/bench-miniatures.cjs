@@ -201,10 +201,11 @@ async function quantori({ page, section, button }) {
     }
     await get('.q-jigsaw.is-solved').waitFor()
   })
-  await section('solved', 0, () => get('.q-stage.is-roll').waitFor())
-  await section('roll', 0, () =>
-    get('.q-stage.is-ready').waitFor({ timeout: 9000 }),
-  )
+  await section('solved', 1200)
+  await section('flight', 0, async () => {
+    await get('.q-send').click()
+    await get('.q-stage.is-ready').waitFor({ timeout: 6000 })
+  })
   await section('patient', 920)
   await section('play', 0, async () => {
     await button('Start').click()
@@ -215,7 +216,7 @@ async function quantori({ page, section, button }) {
     await get('.q-stage.is-lost').waitFor({ timeout: 26000 })
   })
   await section('lost', 850)
-  await section('reset', 1000, () => button('From the docking').click())
+  await section('reset', 1000, () => button('Back to the lab').click())
   await page.locator('.q-turns').getByText('1 / 3').waitFor()
 }
 

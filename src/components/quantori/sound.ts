@@ -102,19 +102,17 @@ export const boop = () => {
   )
 }
 
-export const alarm = () => {
-  ;[0, 0.45].forEach((delay) =>
+export function fitted(count: number) {
+  const note = [392, 440, 493.88, 587.33, 659.25, 784][count]
+  if (note)
     tone(
       [
-        [0, 620],
-        [0.2, 900],
-        [0.4, 620],
+        [0, note],
+        [0.12, note],
       ],
-      'sawtooth',
-      0.035,
-      delay,
-    ),
-  )
+      'sine',
+      0.072,
+    )
 }
 
 export const fanfare = () => {
