@@ -180,33 +180,75 @@ async function inspect(browser, width, height, reduced) {
     assert.equal(new Set(ids).size, 3)
     await shot('papers', reduced ? 200 : 1800)
     const target = await get('.q-board').boundingBox()
-    const first = await center(pieces.nth(1))
-    await tap(first.x, first.y)
-    await get('.q-slots path[data-active]').waitFor()
-    assert.equal(await pieces.nth(1).getAttribute('aria-pressed'), 'true')
-    await shot('paper-target', 120)
-    for (const i of [5, 4, 3, 2, 1, 0]) {
+    const cell = (i) => ({
+      x: target.x + (((i % 3) + 0.5) * target.width) / 3,
+      y: target.y + ((Math.floor(i / 3) + 0.5) * target.height) / 2,
+    })
+    const point = async ({ x, y }) => tap(x, y)
+    const selected = pieces.nth(1)
+    await point(await center(selected))
+    assert.equal(await selected.getAttribute('aria-pressed'), 'true')
+    assert.equal(await get('.q-board path').count(), 0)
+    assert.equal(await get('.q-place').count(), 6)
+    assert(
+      await get('.q-place').evaluateAll((cells) =>
+        cells.every(
+          (el) => getComputedStyle(el).backgroundColor === 'rgba(0, 0, 0, 0)',
+        ),
+      ),
+    )
+    await shot('paper-selected', 120)
+    await point(cell(3))
+    assert.equal(await get('.q-piece.is-locked').count(), 0)
+    await point(cell(1))
+    await get('.q-piece.is-locked').waitFor()
+    const loose = await center(pieces.nth(5))
+    await stroke(loose, cell(0))
+    await shot('paper-return', 430)
+    const back = await center(pieces.nth(5))
+    assert(Math.hypot(back.x - loose.x, back.y - loose.y) < 2)
+    assert.equal(await get('.q-piece.is-locked').count(), 1)
+    for (const i of [5, 4, 3, 2, 0]) {
       const piece = pieces.nth(i)
-      if (i === 2) await piece.press('Space')
-      else if (i === 3) await piece.press('Enter')
-      else {
-        const box = await piece.boundingBox()
-        const cx = box.x + box.width / 2,
-          cy = box.y + box.height / 2
-        const tx = target.x + (((i % 3) + 0.5) * target.width) / 3
-        const ty = target.y + ((Math.floor(i / 3) + 0.5) * target.height) / 2
-        await page.mouse.move(cx, cy)
-        await page.mouse.down()
-        if (i === 5) {
-          await page.mouse.move((cx + tx) / 2, (cy + ty) / 2, { steps: 3 })
-          await shot('piece-lifted')
+      if (i === 2 || i === 3) {
+        const key = i === 2 ? 'Space' : 'Enter'
+        await piece.press(key)
+        await get('.q-place').first().waitFor()
+        assert.equal(
+          await get('.q-place:focus').getAttribute('aria-label'),
+          'Top left',
+        )
+        await page.keyboard.press('Enter')
+        assert.equal(await piece.getAttribute('aria-disabled'), 'false')
+        if (i === 3) {
+          await page.keyboard.press('Escape')
+          assert.equal(await get('.q-place').count(), 0)
+          await piece.press(key)
+          await page.keyboard.press('ArrowDown')
+        } else {
+          await page.keyboard.press('ArrowRight')
+          await page.keyboard.press('ArrowRight')
         }
-        await page.mouse.move(tx, ty, { steps: 5 })
+        await page.keyboard.press(key)
+      } else if (i === 5 && !phone) {
+        const start = await center(piece)
+        await page.mouse.move(start.x, start.y)
+        await page.mouse.down()
+        const end = cell(i)
+        await page.mouse.move((start.x + end.x) / 2, (start.y + end.y) / 2, {
+          steps: 3,
+        })
+        await shot('piece-lifted')
+        await page.mouse.move(end.x, end.y, { steps: 5 })
         await page.mouse.up()
+      } else {
+        await stroke(await center(piece), cell(i))
       }
-      await piece
-        .evaluate((el) => el.classList.contains('is-locked'))
-        .then((locked) => assert(locked, 'Unplaced paper ' + i))
+      assert.equal(
+        await piece.getAttribute('aria-disabled'),
+        'true',
+        'Unplaced paper ' + i,
+      )
     }
     await get('.q-jigsaw.is-solved').waitFor()
     await shot('assembled', 430)

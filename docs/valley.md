@@ -104,6 +104,8 @@ The controls check swipes across the water and slides along the project marks wi
 
 The lake check reads the ripple uniforms sent to WebGL and carves the shrine with mouse and touch. The worlds check covers direct links before JavaScript, keyboard navigation, browser history and the trip home. The other checks play through the individual stories. Run the performance scripts separately so the other Chrome instances do not compete for frames.
 
+In Quantori, assemble the paper after binding all three fragments. Selecting a piece leaves the frame blank. A wrong drag should return the piece to the tray. Try a tap on a piece followed by a tap in the frame. With a keyboard, pick up a piece with Enter or Space, use the arrows to choose a position, then confirm with Enter or Space. Escape cancels the choice. Only a matching piece should stay in the frame.
+
 ## Small discoveries
 
 Let each page sit for a moment, then try these actions with a mouse and a finger. Repeat with reduced motion. Watch for an answer in the scene and check the game state afterwards.

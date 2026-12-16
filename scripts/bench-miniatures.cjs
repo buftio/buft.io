@@ -191,8 +191,13 @@ async function quantori({ page, section, button }) {
     )
     await page.mouse.up()
     await get('.q-piece.is-locked').waitFor()
-    for (const piece of (await get('.q-piece').all()).slice(1))
-      await piece.press('Enter')
+    for (let i = 1; i < 6; i++) {
+      await get('.q-piece').nth(i).press('Enter')
+      if (i >= 3) await page.keyboard.press('ArrowDown')
+      for (let col = 0; col < i % 3; col++)
+        await page.keyboard.press('ArrowRight')
+      await page.keyboard.press('Enter')
+    }
     await get('.q-jigsaw.is-solved').waitFor()
   })
   await section('solved', 0, () => get('.q-stage.is-roll').waitFor())
