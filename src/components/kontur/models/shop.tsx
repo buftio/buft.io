@@ -13,9 +13,19 @@ import {
   pulse,
   type ModelProps,
 } from './kit'
+import { Practicals } from '../../three/practicals'
+import { ROCKET } from '../factory'
 import { Person } from './person'
 
+const lamps = [-0.62, -0.32, 0, 0.32, 0.62].map((x) => ({
+  position: [x, 1.26, 0.834] as [number, number, number],
+  color: '#ffc575',
+  radius: 0.3,
+  strength: 0.41,
+}))
+
 export function Shop({ game, reduced }: ModelProps) {
+  const bear = useRef<Group>(null)
   const keeper = useRef<Group>(null),
     arm = useRef<Group>(null),
     drawer = useRef<Group>(null)
@@ -23,6 +33,7 @@ export function Shop({ game, reduced }: ModelProps) {
     const p = reduced
       ? 0
       : pulse(game.current.time - game.current.at.sold, 0.54)
+    if (bear.current) bear.current.visible = game.current.rocket <= ROCKET * 0.5
     if (keeper.current) keeper.current.rotation.x = p * 0.052
     if (arm.current)
       arm.current.rotation.set(-1.65 - p * 0.27, 0, 0.24 + p * 0.16)
@@ -30,6 +41,7 @@ export function Shop({ game, reduced }: ModelProps) {
   })
   return (
     <Slim>
+      <Practicals lights={lamps} />
       <Bake>
         <Plinth color="#d7e5ce" />
         <Clay
@@ -129,7 +141,9 @@ export function Shop({ game, reduced }: ModelProps) {
         />
         <Goods kind="potato" position={[-0.57, 0.7, 0.62]} scale={0.52} />
         <Goods kind="tomato" position={[-0.33, 0.7, 0.61]} scale={0.52} />
-        <Goods kind="bear" position={[-0.08, 0.7, 0.58]} scale={0.48} />
+        <group ref={bear}>
+          <Goods kind="bear" position={[-0.08, 0.7, 0.58]} scale={0.48} />
+        </group>
         <Clay
           color={palette.steel}
           size={[0.28, 0.18, 0.23]}

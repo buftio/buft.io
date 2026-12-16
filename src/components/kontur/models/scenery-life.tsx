@@ -2,7 +2,12 @@
 
 import { useFrame } from '@react-three/fiber'
 import { useRef } from 'react'
-import { Object3D, type Group, type InstancedMesh } from 'three'
+import {
+  AdditiveBlending,
+  Object3D,
+  type Group,
+  type InstancedMesh,
+} from 'three'
 import type { ModelProps } from './kit'
 import { Miniatures, miniatures } from './miniatures'
 import { Practicals } from '../../three/practicals'
@@ -76,6 +81,27 @@ export function SceneryLife({ game, reduced }: ModelProps) {
           <Miniatures parts={drive} />
         </group>
         <Practicals lights={headlights} />
+        <mesh
+          position={[2.22, 0.59, 0]}
+          rotation={[0, 0, -0.17]}
+          renderOrder={3}
+        >
+          <planeGeometry args={[2.9, 1.31]} />
+          <shaderMaterial
+            transparent
+            depthWrite={false}
+            blending={AdditiveBlending}
+            toneMapped={false}
+            vertexShader={`varying vec2 v;
+         void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`}
+            fragmentShader={`varying vec2 v;
+          void main(){
+           float falloff=1.-smoothstep(.0,1.,v.x);
+           float cone=1.-smoothstep(.0,.05+v.x*.4,abs(v.y-.5));
+           gl_FragColor=vec4(vec3(1.,.74,.36),cone*falloff*.37);
+         }`}
+          />
+        </mesh>
       </group>
       <instancedMesh
         ref={steam}

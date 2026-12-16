@@ -168,14 +168,16 @@ async function harbor({ page, mobile, reduced, initial, tap, wait, save }) {
 }
 
 async function orchard({ page, mobile, reduced, initial, tap, wait, save }) {
-  const plant = mobile ? [330, 128, 40, 29] : [626, 260, 42, 32]
-  const mouth = mobile ? [214, 150, 44, 35] : [557, 344, 53, 46]
-  const [x, y] = mobile ? [229, 151] : [560, 359]
+  const plant = mobile ? [291, 183, 30, 32] : [592, 299, 45, 35]
+  const mouth = mobile ? [179, 180, 38, 32] : [548, 375, 42, 40]
+  const [x, y] = mobile ? [208, 183] : [532, 387]
+  const ripe = mobile ? 150 : 305
+  const bitten = mobile ? 125 : 295
   assert(
-    (await count(initial, plant, red)) > 180 &&
+    (await count(initial, plant, red)) > ripe &&
       (await count(initial, mouth, red)) < 50,
   )
-  if (reduced) await tap(349, 140)
+  if (reduced) await tap(307, 199)
   else await tap(x, y)
   if (!reduced) {
     await wait(450)
@@ -188,16 +190,16 @@ async function orchard({ page, mobile, reduced, initial, tap, wait, save }) {
     6400,
     'Rabbit did not bring back the tomato',
     async (image) =>
-      (await count(image, mouth, red)) > 190 &&
-      (await count(image, plant, red)) < 140,
+      (await count(image, mouth, red)) > bitten &&
+      (await count(image, plant, red)) < 95,
   )
   save('snack', snack)
   if (reduced) {
     await wait(700)
-    assert((await count(await page.screenshot(), mouth, red)) > 190)
+    assert((await count(await page.screenshot(), mouth, red)) > bitten)
     await tap(x, y)
     await wait(150)
-    assert((await count(await page.screenshot(), plant, red)) > 180)
+    assert((await count(await page.screenshot(), plant, red)) > ripe)
   }
   assert.equal(await page.locator('.k-inspect, .k-wallet').count(), 0)
   const stamp = page.locator('.k-stamp')

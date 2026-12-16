@@ -1,6 +1,6 @@
 'use client'
 
-import { useFrame } from '@react-three/fiber'
+import { useFrame, useThree } from '@react-three/fiber'
 import { useRef, type RefObject } from 'react'
 import type { Group } from 'three'
 import { FACTORY, type Game } from './factory'
@@ -68,6 +68,7 @@ export function Sites({
     launched: boolean
   }
 }) {
+  const tall = useThree(({ size }) => size.width / size.height < 0.8)
   const stage = state.launched
     ? 'launched'
     : state.rocket >= FACTORY
@@ -87,7 +88,11 @@ export function Sites({
           )
         if (name === 'workshop' && !state.minted) return null
         return (
-          <group key={name} position={[x, 0, z]}>
+          <group
+            key={name}
+            position={[x, 0, z]}
+            rotation-y={tall && name !== 'booth' ? Math.PI / 2 : 0}
+          >
             <Bounce game={game} reduced={reduced} site={name}>
               {name === 'shop' ? (
                 <Shop game={game} reduced={reduced} />
@@ -102,7 +107,12 @@ export function Sites({
               ) : name === 'workshop' ? (
                 <Workshop game={game} reduced={reduced} />
               ) : (
-                <RocketSite key={stage} game={game} stage={stage} />
+                <RocketSite
+                  key={stage === 'plot' ? 'pad' : 'gantry'}
+                  game={game}
+                  stage={stage}
+                  reduced={reduced}
+                />
               )}
             </Bounce>
             {name === 'booth' && <Toll game={game} />}

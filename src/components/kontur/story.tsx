@@ -6,6 +6,7 @@ import { useGameProgress } from '../use-game-progress'
 import '@/app/kontur.css'
 import '@/app/kontur-responsive.css'
 import '@/app/kontur-guide.css'
+import '@/app/kontur-ticket.css'
 
 import Inspect from './inspect'
 import World from './world'
@@ -18,6 +19,7 @@ import {
 } from 'react'
 import {
   Coins,
+  Plus,
   Landmark,
   Rocket,
   RotateCcw,
@@ -42,54 +44,13 @@ import {
   isOpen,
   newGame,
   register,
-  type Game,
 } from './factory'
 import { cheer, chink, gate, lift, nag, thud } from './sound'
 import type { Look } from './input'
 import type { Signal } from './world'
-import { key } from './map'
-
-type Snapshot = {
-  wallet: number
-  tiles: number
-  registered: boolean
-  sold: boolean
-  minted: boolean
-  gray: number
-  paper: number
-  pressing: boolean
-  hasCoin: boolean
-  built: number
-  banks: boolean
-  gate: number
-  opened: boolean
-  imported: boolean
-  openings: number
-  rocket: number
-  launched: boolean
-}
-
-const snap = (game: Game): Snapshot => ({
-  wallet: game.wallet,
-  tiles: game.tiles,
-  registered: game.registered,
-  sold: game.sold,
-  minted: game.minted,
-  gray: game.minted ? 0 : Math.min(game.tax.gray, 2),
-  paper: game.minted ? 0 : Math.min(game.tax.paper, 1),
-  pressing: !game.minted && game.tax.until >= 0,
-  hasCoin:
-    !game.minted &&
-    (game.held?.item.kind === 'gray' || !!game.piles.get(key(5, 3))?.length),
-  built: game.built,
-  banks: game.banks,
-  gate: Math.max(0, Math.ceil(game.gate - game.time)),
-  opened: game.opened,
-  imported: game.imported,
-  openings: game.openings,
-  rocket: game.rocket,
-  launched: game.launched,
-})
+import { snap, stepOf } from './ticket'
+import { useTurnFocus } from './use-turn-focus'
+import { nextJob, perform } from './orders'
 
 const subscribeCoarse = (onChange: () => void) => {
   const query = window.matchMedia('(pointer: coarse)')
@@ -97,53 +58,6 @@ const subscribeCoarse = (onChange: () => void) => {
   return () => query.removeEventListener('change', onChange)
 }
 const isCoarse = () => window.matchMedia('(pointer: coarse)').matches
-
-function stepOf(s: Snapshot, touch: boolean): [string, string] {
-  if (!s.registered)
-    return ['01 · Start a business', 'Open the factory on your empty lot.']
-  if (!s.sold)
-    return [
-      '01 · Make your first sale',
-      `Drag goods to the shop, or tap the goods and then the shop. ${touch ? 'Hold' : 'Right-click'} to inspect.`,
-    ]
-  if (!s.minted)
-    return [
-      '02 · Mint a gold coin',
-      s.pressing
-        ? 'Payment received. The tax office is minting your gold.'
-        : s.gray === 2
-          ? 'Bring a sheet from your business to the tax office.'
-          : s.hasCoin
-            ? 'Take a gray coin from the shop to the tax office.'
-            : 'Sell another item at the shop to earn a gray coin.',
-    ]
-  if (!s.built)
-    return [
-      '03 · Automate deliveries',
-      s.tiles
-        ? 'Drag a tile from the belt factory to the end of your belt. Tap the tile to turn it.'
-        : 'Take a gold coin to the belt factory to make a conveyor tile.',
-    ]
-  if (!s.banks)
-    return [
-      '03 · Connect the banks',
-      `Extend belts to the shop and tax office. Deposit ${BANKS} gold at the bank to speed up tax payments.`,
-    ]
-  if (!s.opened)
-    return [
-      '04 · Open customs',
-      'Drop one gold coin at the border booth to open the gate for six seconds.',
-    ]
-  if (s.rocket < FACTORY)
-    return [
-      `04 · Rocket factory · ${s.rocket}/${FACTORY}`,
-      'Take imports through the open gate to the shop. Bring five diamonds to the launch pad.',
-    ]
-  return [
-    '05 · Launch the rocket',
-    `Feed the rocket ${ROCKET} diamonds. Keep the gate paid and let the factory run.`,
-  ]
-}
 
 const sounds: Record<Signal, () => void> = {
   sold: pop,
@@ -160,8 +74,9 @@ export default function KonturStory({
   onReady,
   onUnavailable,
 }: StoryProps) {
-  const game = useRef(newGame())
-  const [state, setState] = useState(() => snap(newGame()))
+  const [first] = useState(newGame)
+  const game = useRef(first)
+  const [state, setState] = useState(() => snap(first))
   useGameProgress('kontur', state.registered, state.launched ? 'won' : null)
   const [round, setRound] = useState(0)
   const timers = useRef<number[]>([])
@@ -180,6 +95,7 @@ export default function KonturStory({
   const [stamped, setStamped] = useState(false)
   const stage = useRef<HTMLDivElement>(null)
   const guide = useRef<HTMLDivElement>(null)
+  useTurnFocus(stage)
   const [full, onFull] = useFullscreen(stage)
   const close = useCallback(() => setLook(null), [])
   const onSignal = useCallback((signal: Signal) => {
@@ -187,6 +103,23 @@ export default function KonturStory({
     else sounds[signal]()
     if (signal === 'broke') setBroke((n) => n + 1)
   }, [])
+  const stamp = useCallback(() => {
+    if (game.current.registered || timers.current.length) return
+    void prepareTones()
+    setStamped(true)
+    timers.current = [
+      window.setTimeout(thud, 260),
+      window.setTimeout(
+        () => {
+          register(game.current)
+          pickup()
+          timers.current = []
+          onChange()
+        },
+        reduced ? 350 : 1100,
+      ),
+    ]
+  }, [onChange, reduced])
   const restart = () => {
     if (full) onFull()
     game.current = newGame()
@@ -199,6 +132,7 @@ export default function KonturStory({
 
   const touch = useSyncExternalStore(subscribeCoarse, isCoarse, () => false)
   const [eyebrow, line] = stepOf(state, touch)
+  const debrief = state.imported && !state.link && !state.needsPermit
   return (
     <article
       className="k-story"
@@ -210,12 +144,16 @@ export default function KonturStory({
           <h1 id="project-heading">Kontur</h1>
         </div>
         <p>
-          I built Russia’s first online business registration service, a tax
-          payment API and SDKs for three banks, and customs logs that halved the
-          time to find bugs.
+          I built online registration for new businesses. Here you can open one
+          with a stamp.
         </p>
       </header>
-      <div className="k-stage" ref={stage} data-full={full ? '' : undefined}>
+      <div
+        className="k-stage"
+        ref={stage}
+        data-full={full ? '' : undefined}
+        data-flight={state.inFlight && !reduced ? '' : undefined}
+      >
         <figure aria-label="A small clay factory: a shop, a tax office, a border with customs, and a rocket site">
           <SceneBoundary compact onFailure={onUnavailable}>
             <World
@@ -224,6 +162,7 @@ export default function KonturStory({
               guide={guide}
               onChange={onChange}
               onSignal={onSignal}
+              onStamp={stamp}
               onInspect={setLook}
               inspecting={look !== null}
               registered={state.registered}
@@ -233,9 +172,23 @@ export default function KonturStory({
             />
           </SceneBoundary>
         </figure>
-        <div className="k-guide" ref={guide} aria-hidden hidden>
-          <i />
-          <b />
+        <div className="k-guide" ref={guide} hidden>
+          <i aria-hidden />
+          <b aria-hidden />
+          <button
+            type="button"
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={() => {
+              const g = game.current
+              const job = nextJob(g)
+              if (job && perform(g, job)) {
+                onSignal('route' in job ? 'built' : 'sold')
+                onChange()
+              }
+            }}
+          >
+            <Plus aria-hidden size={21} />
+          </button>
         </div>
         <div
           className={
@@ -246,22 +199,30 @@ export default function KonturStory({
                 : 'k-step'
           }
           aria-live="polite"
+          data-paid={state.paid || undefined}
         >
-          <span>{state.launched ? 'Liftoff' : eyebrow}</span>
+          <span>
+            {state.launched ? 'Customs · ' + ROCKET + '/' + ROCKET : eyebrow}
+          </span>
           {state.launched ? (
             <>
-              <strong>Everything runs</strong>
+              <strong className="k-paid">Cleared for orbit</strong>
               <p>
-                Useful software disappears into the task it helps you finish.
-                The factory keeps going without you.
+                I wrote Kontur’s customs logs. QA could find bugs twice as fast
+                without waiting for a developer.
               </p>
               <button onClick={restart}>
                 <RotateCcw size={14} /> Play again
               </button>
             </>
           ) : (
-            <p>{line}</p>
+            <p className={debrief ? 'k-filing' : undefined}>
+              {debrief
+                ? 'Customs cleared. The shop is sending diamonds to the launch pad.'
+                : line}
+            </p>
           )}
+          {state.paid && <strong className="k-paid">Paid</strong>}
           {state.sold && !state.minted && (
             <div className="k-receipt">
               <span data-paid={state.pressing || state.gray === 2 || undefined}>
@@ -276,32 +237,17 @@ export default function KonturStory({
           )}
           {!state.registered && (
             <>
-              <button
-                className="k-stamp"
-                disabled={stamped}
-                onClick={() => {
-                  void prepareTones()
-                  setStamped(true)
-                  timers.current = [
-                    window.setTimeout(thud, 260),
-                    window.setTimeout(() => {
-                      register(game.current)
-                      pickup()
-                      onChange()
-                    }, 1100),
-                  ]
-                }}
-              >
-                <Stamp size={18} /> Register business
+              <button className="k-stamp" disabled={stamped} onClick={stamp}>
+                <Stamp size={18} /> Open for business
               </button>
               {stamped && <i className="k-approved">Approved</i>}
             </>
           )}
         </div>
-        {state.imported && (
+        {state.imported && !debrief && !state.launched && (
           <p className="k-note">
-            The shop, the goods, and the rocket are made up. The registration
-            service, the bank API, and the customs logs were real.
+            I wrote the customs logs. QA found bugs twice as fast without
+            waiting for a developer.
           </p>
         )}
         {state.registered && (
@@ -329,10 +275,9 @@ export default function KonturStory({
                 )}
               </span>
             )}
-            {state.built > 0 && !state.banks && (
+            {state.minted && !state.banks && state.wallet >= BANKS && (
               <button
                 className="k-buy"
-                disabled={state.wallet < BANKS}
                 onClick={() => {
                   connectBanks(game.current)
                   pickup()

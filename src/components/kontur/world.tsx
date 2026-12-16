@@ -5,13 +5,15 @@ import { Canvas, useFrame } from '@react-three/fiber'
 import { useRef, useState, type RefObject } from 'react'
 import { Rig } from './camera'
 import { DeliveryGuide } from './guide'
-import { step, type Game } from './factory'
+import { LaunchSky } from './sky'
+import { step, FACTORY, type Game } from './factory'
 import { Flood } from './flood'
 import { Input, type Look } from './input'
 import { Belts } from './items'
 import { Orchard } from './models/orchard'
 import { Rabbit, rabbitState } from './models/rabbit'
-import { Mood, Scenery } from './models/scenery'
+import { Mood } from './light'
+import { Scenery } from './models/scenery'
 import type { Dir } from './map'
 import { Floor } from './board'
 import { Sites } from './sites'
@@ -30,6 +32,7 @@ type Props = {
   guide: RefObject<HTMLDivElement | null>
   onChange: () => void
   onSignal: (signal: Signal) => void
+  onStamp: () => void
   onInspect: (look: Look) => void
   onReady: () => void
   stamped: boolean
@@ -53,6 +56,7 @@ function Scene({
   guide,
   onChange,
   onSignal,
+  onStamp,
   inspecting,
   stamped,
   onInspect,
@@ -67,10 +71,9 @@ function Scene({
     if (inspecting) return
     const state = game.current
     if (reduced && !state.registered) return
-    const before = state.version
     step(state, Math.min(dt, 0.05))
     tick.current += dt
-    if (state.version !== before || tick.current > 0.25) {
+    if (state.version !== layout.version || tick.current > 0.19) {
       tick.current = 0
       if (state.version !== layout.version) setLayout(layoutOf(state))
       onChange()
@@ -80,21 +83,23 @@ function Scene({
     <>
       <Rig game={game} reduced={reduced} />
       <DeliveryGuide game={game} guide={guide} reduced={reduced} />
-      <Mood />
+      <Mood game={game} reduced={reduced} />
       <Scenery game={game} reduced={reduced} />
       <Orchard game={game} reduced={reduced} />
       <Rabbit rabbit={rabbit} reduced={reduced} />
       <Floor />
-      <Belts game={game} belts={layout.belts} />
+      <Belts game={game} belts={layout.belts} reduced={reduced} />
       <Sites game={game} state={layout} stamped={stamped} reduced={reduced} />
       <Input
         game={game}
         rabbit={rabbit}
         reduced={reduced}
         onSignal={onSignal}
+        onStamp={onStamp}
         onInspect={onInspect}
       />
-      {layout.launched && <Flood game={game} />}
+      {!reduced && layout.rocket >= FACTORY && <LaunchSky game={game} />}
+      {!reduced && layout.launched && <Flood game={game} />}
     </>
   )
 }

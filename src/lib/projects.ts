@@ -173,7 +173,7 @@ export const projects: Project[] = [
     summary:
       'I built one tax payment integration that worked with three major banks.',
     story:
-      'I built the plumbing behind everyday business chores: Russia’s first online business registration service, bank tax-payment integrations, and customs logging.',
+      'I built online business registration and a tax payment API for three banks. In customs software, my logs cut the time it took to find bugs in half.',
     details: [
       'Built APIs, client SDKs, and docs that plugged three major banks into one tax-payment integration.',
       'Set up customs service logging so bugs were found twice as fast without blocking QA on developers.',

@@ -249,11 +249,11 @@ async function town(browser) {
   await shot('open')
   await page.waitForFunction(
     () =>
-      /[123]s/i.test(
+      /\b[123]s/i.test(
         document.querySelector('.k-hud .is-open')?.textContent ?? '',
       ),
     null,
-    { timeout: 5000 },
+    { timeout: 12000 },
   )
   await shot('return')
   const gateY = await page
@@ -322,8 +322,10 @@ async function tapDelivery(browser) {
       await shot('payment')
     }
   }
-  await guide.getByText('Extend belt').waitFor({ timeout: 2500 })
-  await page.locator('.k-tiles[aria-label="1 belt tiles"]').waitFor()
+  await guide
+    .getByRole('button', { name: /Supply the shop/ })
+    .waitFor({ timeout: 2500 })
+  await page.locator('.k-tiles[aria-label="6 belt tiles"]').waitFor()
   await shot('first-belt')
   await finish()
 }

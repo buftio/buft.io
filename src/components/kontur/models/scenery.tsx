@@ -263,29 +263,3 @@ export const Scenery = memo(function Scenery({ game, reduced }: ModelProps) {
     </>
   )
 })
-
-export function Mood() {
-  return (
-    <>
-      <color attach="background" args={['#b5b3ae']} />
-      <fog attach="fog" args={['#cebbbc', 40, 78]} />
-      <hemisphereLight args={['#b0c7ff', '#d78f9e', 1.51]} />
-      <directionalLight
-        color="#ffd094"
-        position={[-14, 11, 5]}
-        intensity={3.67}
-        castShadow
-        shadow-mapSize={[1536, 1536]}
-        shadow-bias={-0.00015}
-        shadow-normalBias={0.035}
-        shadow-radius={1.35}
-        shadow-intensity={0.88}
-      >
-        <orthographicCamera
-          attach="shadow-camera"
-          args={[-17, 17, 16, -16, 1, 42]}
-        />
-      </directionalLight>
-    </>
-  )
-}

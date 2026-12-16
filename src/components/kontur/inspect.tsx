@@ -4,7 +4,7 @@ import { Canvas, useFrame } from '@react-three/fiber'
 import { X } from 'lucide-react'
 import { useEffect, useRef, type RefObject } from 'react'
 import { Box3, Vector3, type Group, type PerspectiveCamera } from 'three'
-import { FACTORY, type Game } from './factory'
+import { BANKS, FACTORY, TILES, GATE_TIME, ROCKET, type Game } from './factory'
 import type { Look } from './input'
 import type { Kind, Site } from './map'
 import { Bank } from './models/bank'
@@ -22,28 +22,34 @@ type Stage = 'plot' | 'factory' | 'launched'
 const places: Record<Site, [string, string]> = {
   shop: [
     'Shop',
-    'Buys anything with a price tag. Home-grown goods pay in gray coins, cash with no paperwork. Imports pay in diamonds, because the cashier has a soft spot for monkeys.',
+    'Sell local goods for silver coins. Imports bring in diamonds for the launch pad.',
   ],
   business: [
     'Your business',
-    'Registered in one click, which back then felt like cheating. Its only product is paperwork, printed and stamped every two seconds.',
+    'I built online registration for new businesses. Here the printer turns out a new tax form every two seconds.',
   ],
   tax: [
     'Tax office',
-    'One paper and two gray coins in, one gold coin out. Between customers the clerk sweeps up the loose change. With the banks plugged in it runs three times faster and nobody queues.',
+    'Two silver coins and one tax form earn a gold coin. Connect the banks to process payments three times faster.',
   ],
   bank: [
     'Bank',
-    'Deposit six gold to connect the banks and triple the speed of your tax office. I designed the API, SDKs and documentation that let customers of three banks pay taxes directly from their bank.',
+    'Deposit ' +
+      BANKS +
+      ' gold to connect the banks. I built the API, client libraries and documentation that let customers of three banks pay taxes from their accounts.',
   ],
   booth: [
     'Customs',
-    'One gold coin opens the gate for six seconds. In the real customs project, my logging system let QA investigate bugs without waiting for a developer. They found bugs twice as fast.',
+    'One gold coin opens the gate for ' +
+      GATE_TIME +
+      ' seconds. I wrote the logging system that let QA investigate customs bugs without waiting for a developer.',
   ],
   rocket: ['', ''],
   workshop: [
     'Belt factory',
-    'Drop a gold coin in and it presses a belt tile. Drag the tile wherever it should go; it faces the way you carried it. Drag a belt back in and the tile goes back on the shelf.',
+    'A gold coin buys ' +
+      TILES +
+      ' tiles. Drag them from here to lay a belt. Tap a tile to rotate it, or drag it back to return it.',
   ],
 }
 
@@ -54,7 +60,9 @@ const rocket: Record<Stage, [string, string]> = {
   ],
   factory: [
     'Rocket factory',
-    'Eats diamonds and stores the leftovers in a glass tank. A thousand, then it leaves.',
+    'Each delivery fills the tank a little higher. The rocket launches at ' +
+      ROCKET +
+      ' diamonds.',
   ],
   launched: [
     'Launch pad',
@@ -63,13 +71,19 @@ const rocket: Record<Stage, [string, string]> = {
 }
 
 const goods: Record<Kind, [string, string]> = {
-  potato: ['Potato', 'Home-grown and dependable. One gray coin at the shop.'],
+  potato: ['Potato', 'Fresh off the farm. The shop pays one silver coin.'],
   tomato: [
     'Tomato',
-    'A fruit by science, a vegetable by law, a gray coin by the shop.',
+    'Grown beside the tracks. Worth one silver coin at the shop.',
   ],
-  bear: ['Teddy bear', 'Stitched at home. Hugs are not included in the price.'],
-  van: ['Toy van', 'Delivers nothing, sells anyway.'],
+  bear: [
+    'Teddy bear',
+    'A locally sewn bear. Worth one silver coin at the shop.',
+  ],
+  van: [
+    'Toy van',
+    'A little delivery van from the local workshop. Worth one silver coin.',
+  ],
   banana: ['Banana', 'Came across the border. Worth one diamond.'],
   grapes: ['Grapes', 'Imported by the bunch. Two diamonds.'],
   monkey: [
@@ -79,15 +93,15 @@ const goods: Record<Kind, [string, string]> = {
   car: ['Toy car', 'The fanciest import. Eight diamonds.'],
   paper: [
     'Paperwork',
-    'Your business prints it, the tax office eats it. One sheet per gold coin.',
+    'A tax form from the blue office. Send it with two silver coins to the red office.',
   ],
   gray: [
-    'Gray coin',
-    'Real money, but off the books. Two of them plus a paper make it clean.',
+    'Silver coin',
+    'The shop pays one for each local item. Take two and a tax form to the red office.',
   ],
   gold: [
     'Gold coin',
-    'Taxed and spendable. The bank keeps it, belts cost it, customs takes it.',
+    'Use it for belt tiles, a bank deposit or a shipment through customs.',
   ],
   diamond: ['Diamond', 'What imports sell for. The rocket’s favorite food.'],
 }

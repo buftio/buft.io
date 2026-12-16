@@ -36,6 +36,7 @@ type Props = {
   rabbit: RabbitState
   game: RefObject<Game>
   onSignal: (signal: Signal) => void
+  onStamp: () => void
   onInspect: (look: Look) => void
 }
 
@@ -93,7 +94,14 @@ type Tile = { at: Cell; dir: Dir; from: { cell: Cell; dir: Dir } | null }
 const at = (cell: Cell) => cell[1] * W + cell[0]
 const same = (a: Cell, b: Cell) => a[0] === b[0] && a[1] === b[1]
 
-export function Input({ game, reduced, rabbit, onSignal, onInspect }: Props) {
+export function Input({
+  game,
+  reduced,
+  rabbit,
+  onSignal,
+  onStamp,
+  onInspect,
+}: Props) {
   const invalidate = useThree((state) => state.invalidate)
   const camera = useThree((state) => state.camera)
   const canvas = useThree((state) => state.gl.domElement)
@@ -156,14 +164,20 @@ export function Input({ game, reduced, rabbit, onSignal, onInspect }: Props) {
     const nearest = (event: { clientX: number; clientY: number }) => {
       const rect = canvas.getBoundingClientRect()
       let best: { id: number; kind: Kind; d: number } | null = null
-      eachItem(state, reduced, null, ({ item, x, y, z }) => {
-        seen.set(x, y + heightOf(item) / 2, z).project(camera)
-        const sx = rect.left + ((seen.x + 1) / 2) * rect.width
-        const sy = rect.top + ((1 - seen.y) / 2) * rect.height
-        const d = Math.hypot(sx - event.clientX, sy - event.clientY)
-        if (d < 40 && (!best || d < best.d))
-          best = { id: item.id, kind: item.kind, d }
-      })
+      eachItem(
+        state,
+        reduced,
+        null,
+        ({ item, x, y, z }) => {
+          seen.set(x, y + heightOf(item) / 2, z).project(camera)
+          const sx = rect.left + ((seen.x + 1) / 2) * rect.width
+          const sy = rect.top + ((1 - seen.y) / 2) * rect.height
+          const d = Math.hypot(sx - event.clientX, sy - event.clientY)
+          if (d < 40 && (!best || d < best.d))
+            best = { id: item.id, kind: item.kind, d }
+        },
+        rect.width / rect.height < 0.8,
+      )
       return best as { id: number; kind: Kind; d: number } | null
     }
     const inspect = (event: { clientX: number; clientY: number }) => {
@@ -176,7 +190,15 @@ export function Input({ game, reduced, rabbit, onSignal, onInspect }: Props) {
     }
     const push = (from: { x: number; z: number }, point: Vector3) => {
       const moved = slide(from, point, isOpen(state))
-      if (moved.blocked && !bumped) {
+      if (
+        moved.blocked &&
+        !bumped &&
+        !(
+          state.held?.item.kind === 'gold' &&
+          from.x < WALL &&
+          siteAt(...toCell(moved.x, moved.z)) === 'booth'
+        )
+      ) {
         bumped = true
         if (!isOpen(state)) state.denied = state.time
         onSignal('denied')
@@ -230,12 +252,21 @@ export function Input({ game, reduced, rabbit, onSignal, onInspect }: Props) {
       aim('')
       down = null
     }
+    const opens = (event: PointerEvent) => {
+      const cell = under(event)
+      const site = cell ? siteAt(...cell) : null
+      return (
+        site === 'business' ||
+        site === 'shop' ||
+        nearest(event)?.kind === 'tomato'
+      )
+    }
     const onDown = (event: PointerEvent) => {
       if (event.button > 0 || down) return
       const point = pick(event)
       if (!point) return
       const bunny = !waiting && nearRabbit(rabbit, ray.ray)
-      if (!state.registered && !bunny) return
+      if (!state.registered && !bunny && !opens(event)) return
       const cell = toCell(point.x, point.z)
       const aimed = under(event)
       down = {
@@ -278,7 +309,8 @@ export function Input({ game, reduced, rabbit, onSignal, onInspect }: Props) {
       if (!down) {
         if (waiting) return
         const bunny = nearRabbit(rabbit, ray.ray)
-        if (!state.registered) return aim(bunny ? 'pointer' : '')
+        if (!state.registered)
+          return aim(bunny || opens(event) ? 'pointer' : '')
         const found = state.held ? null : nearest(event)
         lit.current = found?.id ?? null
         const cell = point ? toCell(point.x, point.z) : null
@@ -321,6 +353,7 @@ export function Input({ game, reduced, rabbit, onSignal, onInspect }: Props) {
     const onUp = (event: PointerEvent) => {
       if (!down || down.id !== event.pointerId) return
       clearTimeout(press)
+      if (!state.registered && !down.rabbit && !down.moved) onStamp()
       const tapped = state.held?.from ?? down.cell
       const turns = !down.moved && loose(tapped)
       if (state.held && !turns && !down.moved && !waiting) {
@@ -334,10 +367,25 @@ export function Input({ game, reduced, rabbit, onSignal, onInspect }: Props) {
         turn(tapped)
       } else if (state.held) {
         const point = pick(event)
-        if (waiting && !down.moved && point) carry(point)
         const aimed = under(event)
+        if (waiting && !down.moved && point) {
+          if (aimed && siteAt(...aimed)) {
+            const [x, z] = toWorld(...aimed)
+            point.set(x, 0, z)
+          }
+          carry(point)
+        }
+        const reachingBooth =
+          aimed &&
+          siteAt(...aimed) === 'booth' &&
+          hand.current &&
+          hand.current.x < WALL &&
+          tapped[0] < BORDER
         const cell =
-          hand.current && !bumped && aimed && siteAt(...aimed)
+          hand.current &&
+          (!bumped || reachingBooth) &&
+          aimed &&
+          siteAt(...aimed)
             ? aimed
             : hand.current
               ? toCell(hand.current.x, hand.current.z)
@@ -403,7 +451,17 @@ export function Input({ game, reduced, rabbit, onSignal, onInspect }: Props) {
       lit.current = null
       aim('')
     }
-  }, [camera, canvas, game, invalidate, rabbit, onSignal, onInspect, reduced])
+  }, [
+    camera,
+    canvas,
+    game,
+    invalidate,
+    rabbit,
+    onSignal,
+    onStamp,
+    onInspect,
+    reduced,
+  ])
 
   return (
     <>
