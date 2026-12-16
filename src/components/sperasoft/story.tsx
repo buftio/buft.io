@@ -1,6 +1,7 @@
 'use client'
 
 import { useGameProgress } from '../use-game-progress'
+import { useVisibleMotion } from '../use-visible-motion'
 
 import '@/app/sperasoft.css'
 import '@/app/sperasoft-sky.css'
@@ -28,6 +29,18 @@ import { LooseBalls } from './loose-balls'
 const debugData = (value: unknown) =>
   process.env.NODE_ENV === 'development' ? JSON.stringify(value) : undefined
 
+function Pennant({ side }: { side: 'home' | 'away' }) {
+  const flag = useRef<HTMLSpanElement>(null)
+  useVisibleMotion(flag)
+  return (
+    <span
+      ref={flag}
+      className={`spera-pennant is-${side}`}
+      aria-hidden="true"
+    />
+  )
+}
+
 export default function SperasoftStory({
   reduced,
   onReady,
@@ -47,6 +60,8 @@ export default function SperasoftStory({
       : null,
   )
   const world = useRef<HTMLDivElement>(null)
+  const planet = useRef<HTMLDivElement>(null)
+  useVisibleMotion(planet, !reduced)
   const pitch = useRef<HTMLDivElement>(null)
   const { setPitchLive } = game
   useEffect(() => {
@@ -122,8 +137,10 @@ export default function SperasoftStory({
       data-fan-pokes={debugData(game.scene.fanPokes)}
     >
       <div className="spera-sky">
-        <div className="spera-planet" aria-hidden="true">
-          <i />
+        <div className="spera-planet" ref={planet} aria-hidden="true">
+          <div className="spera-orbit">
+            <i />
+          </div>
         </div>
         <header className="spera-intro">
           <span>Software engineer</span>
@@ -298,12 +315,7 @@ export default function SperasoftStory({
               }}
               onClick={() => game.pokeFan(id)}
             >
-              {fan.flag && (
-                <span
-                  className={`spera-pennant is-${fan.flag}`}
-                  aria-hidden="true"
-                />
-              )}
+              {fan.flag && <Pennant side={fan.flag} />}
             </button>
           ))}
           {(game.scene.outcome === 'won' || game.scene.outcome === 'lost') && (

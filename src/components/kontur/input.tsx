@@ -94,6 +94,7 @@ const at = (cell: Cell) => cell[1] * W + cell[0]
 const same = (a: Cell, b: Cell) => a[0] === b[0] && a[1] === b[1]
 
 export function Input({ game, reduced, rabbit, onSignal, onInspect }: Props) {
+  const invalidate = useThree((state) => state.invalidate)
   const camera = useThree((state) => state.camera)
   const canvas = useThree((state) => state.gl.domElement)
   const hand = useRef<{ x: number; z: number } | null>(null)
@@ -353,7 +354,10 @@ export function Input({ game, reduced, rabbit, onSignal, onInspect }: Props) {
         )
       } else if (tile) put(tile)
       else if (turns) turn(down.cell)
-      else if (down.rabbit && !down.moved) feed(rabbit, reduced)
+      else if (down.rabbit && !down.moved) {
+        feed(rabbit, reduced)
+        invalidate()
+      }
       waiting = false
       tile = null
       drag = null
@@ -399,7 +403,7 @@ export function Input({ game, reduced, rabbit, onSignal, onInspect }: Props) {
       lit.current = null
       aim('')
     }
-  }, [camera, canvas, game, rabbit, onSignal, onInspect, reduced])
+  }, [camera, canvas, game, invalidate, rabbit, onSignal, onInspect, reduced])
 
   return (
     <>

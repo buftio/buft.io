@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { Check, Pencil, Shuffle, Undo2 } from 'lucide-react'
+import { useVisibleMotion } from '../use-visible-motion'
 import { twin, useStitches } from './stitches'
 import { MakeCarpetButton } from './make-carpet-button'
 import { weavePreview } from './weave-preview'
@@ -73,6 +74,8 @@ export function Designer({
   const [name, setName] = useState('')
   const [cell, setCell] = useState(58)
   const grid = useRef<HTMLFieldSetElement>(null)
+  const designer = useRef<HTMLDivElement>(null)
+  useVisibleMotion(designer, !reduced && !drawing)
   const colors = colorsFor(design)
   const [hover, setHover] = useState<number | null>(null)
   const { paint, finish, undo, canUndo, clear } = useStitches(
@@ -98,9 +101,31 @@ export function Designer({
     if (down) paint(index)
   }
   return (
-    <div className="carpet-designer">
+    <div className="carpet-designer" ref={designer}>
       <div className="designer-heading">
         <h3>Make a carpet</h3>
+        <svg
+          className="designer-needle"
+          viewBox="0 0 108 36"
+          aria-hidden="true"
+        >
+          <path
+            className="designer-thread"
+            d="M1 18C17 18 38 32 35 15C32 -1 10 14 24 21Q33 26 49 18"
+            fill="none"
+            stroke={colors[design.palette === 'apricot' ? 2 : 1]}
+            strokeLinecap="round"
+            strokeWidth="2"
+          />
+          <g>
+            <path
+              fill="#ffdf9a"
+              fillRule="evenodd"
+              d="M92 8Q79 10 48 15C41 16 42 23 49 21Q81 12 92 8ZM46 19Q44 17 52 16Q56 17 46 19Z"
+            />
+            <path d="M55 15L90 8" stroke="#fff5dc" />
+          </g>
+        </svg>
       </div>
       <div className="designer-workbench">
         <div className="design-swatch">

@@ -118,12 +118,31 @@
   box-shadow: inset 0 -2px 2px #ffae4fc2;
   opacity: 0.7;
 }
-.spera-planet i {
+.spera-orbit {
   position: absolute;
-  right: -12%;
-  top: 59%;
-  width: 6%;
+  inset: 0 -56%;
+  z-index: 1;
+  pointer-events: none;
+  clip-path: polygon(
+    0 0,
+    27.6% 0,
+    27.6% 44%,
+    72.4% 44%,
+    72.4% 0,
+    100% 0,
+    100% 100%,
+    0 100%
+  );
+}
+.spera-orbit i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  width: 2.83%;
   aspect-ratio: 1;
+  transform: scaleY(0.18) rotate(52deg) translateX(1667%) rotate(-52deg)
+    scaleY(5.5556);
   border-radius: 50%;
   background: radial-gradient(
     circle at 29% 20%,
@@ -134,13 +153,24 @@
   box-shadow: 0 0 18px #ff9d5a80;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .spera-planet i {
-    animation: spera-orbit 13s ease-in-out alternate infinite;
+  .spera-orbit i {
+    animation: spera-orbit 58s linear infinite;
+    animation-play-state: var(--motion-state, paused);
+  }
+  .spera-clouds {
+    animation: spera-cloud-drift 148s -4s linear infinite;
+    animation-play-state: var(--motion-state, paused);
   }
 }
 @keyframes spera-orbit {
   to {
-    translate: -5vw 3px;
+    transform: scaleY(0.18) rotate(412deg) translateX(1667%) rotate(-412deg)
+      scaleY(5.5556);
+  }
+}
+@keyframes spera-cloud-drift {
+  to {
+    transform: translateX(-1200px);
   }
 }
 .spera-intro span,

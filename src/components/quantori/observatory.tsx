@@ -1,7 +1,12 @@
 'use client'
 
+import { useFrame } from '@react-three/fiber'
+import { useMemo, useRef } from 'react'
+import type { ShaderMaterial } from 'three'
+
 const twilight = `
   varying vec2 pane;
+  uniform float seconds;
   float hash(vec2 p) {
     return fract(sin(dot(p, vec2(37.12, 13.71))) * 827.19);
   }
@@ -10,9 +15,10 @@ const twilight = `
     float height=p.y;
     vec3 sky=mix(vec3(.23,.34,.58),vec3(.055,.055,.19),smoothstep(2.,7.5,height));
     sky=mix(sky,vec3(.94,.53,.46),.72*(1.-smoothstep(.7,4.35,height)));
-    float cloud=p.y-.1*sin(p.x*2.7)-.24*sin(p.x*.83);
+    float wind=p.x-.09*seconds;
+    float cloud=p.y-.1*sin(wind*2.7)-.24*sin(wind*.83);
     vec2 haze=vec2(1.-smoothstep(.0,.44,abs(cloud-3.9)),1.-smoothstep(.01,.25,abs(cloud-4.27)));
-    sky+=vec3(.21,.18,.2)*dot(haze,vec2(.68,.31))*(.6+.4*sin(1.6*p.x));
+    sky+=vec3(.21,.18,.2)*dot(haze,vec2(.68,.31))*(.6+.4*sin(1.6*wind));
     vec2 star=fract(p*2.)-.5;
     sky += smoothstep(.96,1.,hash(floor(p*2.))) * exp(-45.*length(star));
     vec2 lunar=p-vec2(27.8,4.7);
@@ -36,12 +42,17 @@ const twilight = `
       if (spire>.5 && edge<.19 && height>roof) {
         float beacon=length(vec2(edge,height-roof-.43));
         if(edge<.012 && height<roof+.44) sky*=.42;
-        sky+=exp(-22.*beacon)*vec3(1.,.22,.12);
+        float lamp=.28+.72*smoothstep(-.53,.8,sin(2.42*seconds+floor(city.x)*1.23));
+        sky+=exp(-22.*beacon)*lamp*vec3(1.,.22,.12);
       }
       if (height<roof) {
         vec2 windows=city*vec2(5.,7.);
         float w=hash(floor(windows));
         float lit = step(.67,w);
+        if (w>.63 && w<.71) {
+          float shift=sin((.25+w*.15)*seconds+w*376.);
+          lit=smoothstep(-.1,.1,shift+12.*(w-.67));
+        }
         vec2 inset=abs(fract(windows)-.5);
         float light = lit*(1.-smoothstep(.19,.28,max(inset.x*1.3,inset.y)));
         light+=smoothstep(.8,1.,w)*exp(-11.*dot(inset,inset));
@@ -77,11 +88,19 @@ const twilight = `
   }
 `
 
-export function Observatory() {
+export function Observatory({ reduced }: { reduced: boolean }) {
+  const sky = useRef<ShaderMaterial>(null)
+  const uniforms = useMemo(() => ({ seconds: { value: 0 } }), [])
+  useFrame((_, delta) => {
+    if (sky.current && !reduced)
+      sky.current.uniforms.seconds.value += Math.min(delta, 0.08)
+  })
   return (
-    <mesh position={[0, 9, -11]}>
+    <mesh name="night-sky" position={[0, 9, -11]}>
       <planeGeometry args={[48, 18]} />
       <shaderMaterial
+        ref={sky}
+        uniforms={uniforms}
         vertexShader={`varying vec2 pane;void main(){pane=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`}
         fragmentShader={twilight}
       />

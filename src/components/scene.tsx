@@ -220,7 +220,7 @@ export function Scene(
           />
         </group>
         <Embers reduced={still} />
-        <Lotuses {...props} ripples={ripples} reduced={still} />
+        <Lotuses {...props} sky={sky} ripples={ripples} reduced={still} />
       </Suspense>
       <FireLights />
       <CameraRail {...props} moving={moving} />

@@ -237,6 +237,8 @@ export default function KonturStory({
                 onSignal={onSignal}
                 onInspect={setLook}
                 inspecting={look !== null}
+                registered={state.registered}
+                stamped={stamped}
                 onReady={onReady}
                 reduced={reduced}
               />

@@ -269,7 +269,7 @@ export default function EpamStory({
           </figure>
           {(!scan || opening) && (
             <div className="e-objective">
-              <Eyepiece />
+              <Eyepiece active={!scan && !reduced} />
             </div>
           )}
           {status && !opening && (

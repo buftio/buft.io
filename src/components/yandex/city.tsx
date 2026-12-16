@@ -1,5 +1,6 @@
-import { useEffect, useMemo } from 'react'
-import { CanvasTexture, SRGBColorSpace } from 'three'
+import { useFrame } from '@react-three/fiber'
+import { useEffect, useMemo, type RefObject } from 'react'
+import { CanvasTexture, SRGBColorSpace, Vector3 } from 'three'
 import { clouds, rooftops, shafts } from './rooftops'
 import { Clay, Instanced, type Item } from '../marketdata/models/clay'
 
@@ -166,16 +167,42 @@ function skyline(hour: number) {
   return texture
 }
 
+const coffee = 0.348
 const cup: Item[] = [
   { position: [0, 0.17, 0], scale: [0.38, 0.34, 0.38], color: '#e25837' },
   { position: [0, 0.33, 0], scale: [0.39, 0.033, 0.39], color: '#fff1d3' },
-  { position: [0, 0.348, 0], scale: [0.326, 0.009, 0.326], color: '#502938' },
+  { position: [0, coffee, 0], scale: [0.326, 0.009, 0.326], color: '#502938' },
   { position: [0, 0.057, 0], scale: [0.383, 0.025, 0.383], color: '#ffb84d' },
 ]
 
-export function City({ hour }: { hour: number }) {
+export function City({
+  hour,
+  air,
+}: {
+  hour: number
+  air: RefObject<HTMLDivElement | null>
+}) {
   const texture = useMemo(() => skyline(hour), [hour])
   useEffect(() => () => texture.dispose(), [texture])
+  const cupX = 1.27 + Math.min(hour, 3) * 0.09
+  const cupZ = 1.32 + Math.min(hour, 3) * 0.18
+  const point = useMemo(() => new Vector3(), [])
+  useFrame(({ camera, size }) => {
+    const style = air.current?.style
+    if (!style) return
+    const place = (name: string, x: number, y: number, z: number) => {
+      point.set(x, y, z).project(camera)
+      const left = ((point.x + 1) * size.width) / 2
+      const bottom = ((point.y + 1) * size.height) / 2
+      const transform = `translate(${left.toFixed(2)}px, ${-bottom.toFixed(2)}px)`
+      if (style.getPropertyValue(name) !== transform)
+        style.setProperty(name, transform)
+    }
+    place('--coffee', cupX, 0.89 + coffee, cupZ)
+    place('--beam', 2.66, 1.17, 2.17)
+    const zoom = Math.round(camera.zoom * 100) / 100 + 'px'
+    if (style.fontSize !== zoom) style.setProperty('font-size', zoom)
+  })
   return (
     <>
       <mesh position={[0, 3.08, -2.31]}>
@@ -203,13 +230,7 @@ export function City({ hour }: { hour: number }) {
           <meshBasicMaterial color="#542019" transparent opacity={0.62} />
         </mesh>
       </group>
-      <group
-        position={[
-          1.27 + Math.min(hour, 3) * 0.09,
-          0.89,
-          1.32 + Math.min(hour, 3) * 0.18,
-        ]}
-      >
+      <group position={[cupX, 0.89, cupZ]}>
         <Instanced items={cup} shape="cylinder" />
         <Clay
           color="#db6844"

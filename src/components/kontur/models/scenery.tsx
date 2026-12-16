@@ -4,6 +4,7 @@ import { ivory } from '../../three/finishes'
 import { Practicals } from '../../three/practicals'
 import { memo } from 'react'
 import { BORDER, H, W, toWorld } from '../map'
+import type { ModelProps } from './kit'
 import { Miniatures, miniatures } from './miniatures'
 import { plantOrchard } from './orchard'
 import { railway } from './railway'
@@ -253,16 +254,12 @@ const lamps = glass.items.map(({ position, scale }) => {
   }
 })
 
-export const Scenery = memo(function Scenery({
-  reduced,
-}: {
-  reduced: boolean
-}) {
+export const Scenery = memo(function Scenery({ game, reduced }: ModelProps) {
   return (
     <>
       <Miniatures parts={town} />
       <Practicals lights={lamps} />
-      <SceneryLife reduced={reduced} />
+      <SceneryLife game={game} reduced={reduced} />
     </>
   )
 })

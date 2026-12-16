@@ -1,6 +1,5 @@
 'use client'
 
-import { AmbientFrames } from '../three/ambient-frames'
 import { Canvas, useFrame } from '@react-three/fiber'
 import { X } from 'lucide-react'
 import { useEffect, useRef, type RefObject } from 'react'
@@ -214,12 +213,11 @@ export default function Inspect({
         <div className="k-inspect-view">
           <Canvas
             shadows="percentage"
-            frameloop="demand"
+            frameloop={reduced ? 'demand' : 'always'}
             dpr={[1, 1.5]}
             resize={{ scroll: false, offsetSize: true, debounce: 0 }}
             camera={{ fov: 30, position: [3, 2.6, 4] }}
           >
-            <AmbientFrames paused={reduced} />
             <hemisphereLight args={['#fff7ec', '#b9c4d8', 1.8]} />
             <directionalLight position={[4, 8, 5]} intensity={1.4} castShadow />
             <Turntable reduced={reduced} margin={'item' in look ? 1.3 : 1.05}>

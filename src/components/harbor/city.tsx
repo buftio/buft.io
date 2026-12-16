@@ -222,18 +222,29 @@ function rigging() {
   return { cables: cables.finish(), cargo: cargo.finish() }
 }
 
+const pier = { x: -0.263, z: 2.19 }
+const reach = 0.168
+
 function keeper({ soft, oval, drum }: Clay) {
-  const x = -0.263,
-    z = 2.19
+  const { x, z } = pier
   for (const side of [-1, 1])
     soft(x + side * 0.04, 0.047, z, 0.06, 0.093, 0.085, iron)
   drum(x, 0.148, z, 0.059, 0.085, 0.163, brass, 10)
   oval(x, 0.258, z, 0.12, 0.122, 0.121, '#a25f45')
   oval(x, 0.302, z, 0.142, 0.107, 0.142, '#ea5d40')
   drum(x, 0.289, z, 0.08, 0.08, 0.03, '#ff7954', 12)
-  soft(x + 0.087, 0.17, z, 0.15, 0.061, 0.067, brass, -0.42)
-  drum(x + 0.155, 0.089, z, 0.033, 0.038, 0.08, ivory, 8)
-  drum(x + 0.155, 0.132, z, 0.026, 0.044, 0.029, iron, 8)
+  soft(x - 0.044, 0.158, z - 0.048, 0.063, 0.13, 0.059, brass, -0.31)
+}
+
+function signalLamp() {
+  const arm = clay()
+  arm.soft(reach / 2, 0, 0, reach, 0.061, 0.067, brass)
+  arm.oval(reach, 0, 0, 0.059, 0.06, 0.06, '#b97952')
+  const lantern = clay()
+  lantern.drum(0, -0.062, 0, 0.036, 0.039, 0.071, lamp, 8)
+  lantern.drum(0, -0.026, 0, 0.028, 0.046, 0.024, iron, 8)
+  lantern.drum(0, -0.1, 0, 0.044, 0.04, 0.017, iron, 8)
+  return { sleeve: arm.finish(), lamp: lantern.finish(), glow: lantern.lights }
 }
 
 function lighthouse(model: Clay) {
@@ -370,21 +381,43 @@ function waterfront() {
 export function City({ step, reduced }: { step: number; reduced: boolean }) {
   const { geometry, lights } = useMemo(() => waterfront(), [])
   const { cables, cargo } = useMemo(() => rigging(), [])
+  const signal = useMemo(() => signalLamp(), [])
+  const arm = useRef<THREE.Mesh>(null)
+  const lantern = useRef<THREE.Group>(null)
   const hoist = useRef<THREE.Group>(null)
   const lines = useRef<THREE.Mesh>(null)
   const load = useRef<THREE.Mesh>(null)
   const phase = useRef(0)
+  const elapsed = useRef(0)
   useFrame((_, delta) => {
+    const dt = Math.min(delta, 0.05)
+    elapsed.current = reduced ? 0 : (elapsed.current + dt) % 11.8
+    const t = elapsed.current
+    const { smoothstep, clamp } = THREE.MathUtils
+    const raise = smoothstep(t, 0.45, 1.37) - smoothstep(t, 3.3, 4.16)
+    const angle = -0.42 + 1.14 * raise
+    arm.current!.rotation.z = angle
+    lantern.current!.position.set(
+      reach * Math.cos(angle),
+      reach * Math.sin(angle),
+      0,
+    )
+    lantern.current!.rotation.z = 0.16 * Math.sin(t * 5) * raise
+
     const remaining = step - phase.current
-    const speed = Math.min(delta, 0.05) * 1.45
-    phase.current += reduced
-      ? remaining
-      : THREE.MathUtils.clamp(remaining, -speed, speed)
-    const lift = THREE.MathUtils.smoothstep(phase.current, 0, 1)
-    const travel = THREE.MathUtils.smoothstep(phase.current, 1, 2)
-    hoist.current!.position.x = 1.235 - 0.48 * travel
-    lines.current!.scale.y = 0.474 - 0.26 * lift
+    const speed = dt * 1.45
+    phase.current += reduced ? remaining : clamp(remaining, -speed, speed)
+    const lift = smoothstep(phase.current, 0, 1)
+    const travel = smoothstep(phase.current, 1, 2)
+    const tension = smoothstep(t, 1.35, 2.93) - smoothstep(t, 4.1, 5.69)
+    const shift = smoothstep(t, 2, 3.38) - smoothstep(t, 3.89, 5.16)
+    const sway = 0.057 * Math.sin((t - 1.93) * 4) * tension
+    hoist.current!.position.x = 1.235 - 0.48 * travel - 0.096 * shift
+    hoist.current!.rotation.z = sway
+    lines.current!.scale.y =
+      0.474 - 0.26 * lift - (0.156 - 0.124 * lift) * tension
     load.current!.position.y = -lines.current!.scale.y
+    load.current!.rotation.z = -sway
   })
   return (
     <>
@@ -393,6 +426,19 @@ export function City({ step, reduced }: { step: number; reduced: boolean }) {
         <meshBasicMaterial vertexColors toneMapped={false} />
       </mesh>
       <Practicals lights={lights} />
+      <group position={[pier.x + 0.022, 0.197, pier.z + 0.035]}>
+        <mesh ref={arm}>
+          <bufferGeometry {...signal.sleeve} />
+          <meshBasicMaterial vertexColors toneMapped={false} />
+        </mesh>
+        <group ref={lantern}>
+          <mesh>
+            <bufferGeometry {...signal.lamp} />
+            <meshBasicMaterial vertexColors toneMapped={false} />
+          </mesh>
+          <Practicals lights={signal.glow} />
+        </group>
+      </group>
       <group ref={hoist} position={[1.235, 1.07, 1.88]}>
         <mesh ref={lines}>
           <bufferGeometry {...cables} />

@@ -234,6 +234,28 @@ canvas {
   filter: drop-shadow(2px 3px 2px #21162173);
   transform-origin: bottom left;
 }
+#chisel .sheen {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-guide] #chisel[hidden] .sheen {
+    animation: steel-in-sun 9s 2s ease-in-out infinite;
+  }
+  @keyframes steel-in-sun {
+    0% {
+      transform: translate(-7px, 10px);
+      opacity: 0;
+    }
+    6% {
+      opacity: 0.65;
+    }
+    14%,
+    100% {
+      transform: translate(30px, -29px);
+      opacity: 0;
+    }
+  }
+}
 #chisel.touch svg {
   display: none;
 }

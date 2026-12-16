@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { Practicals, type Glow } from '../three/practicals'
+import { Steam } from '../three/steam'
 import { ivory, lamplight } from '../three/finishes'
 import { MeshStandardMaterial } from 'three'
 import { Sparkles } from '@react-three/drei'
@@ -107,7 +108,9 @@ const bulbs: Glow[] = [
   })),
 ]
 
-function NightShift() {
+const nightTea = [[0, 0.28, 0, 0.73]] as const
+
+function NightShift({ reduced }: { reduced: boolean }) {
   return (
     <>
       <group position={[-4.22, 3.43, -6.65]}>
@@ -151,6 +154,7 @@ function NightShift() {
       <group position={[-5, 0, -7.2]} rotation={[0, 0.35, 0]}>
         <ServerRack />
         <group position={[0.47, 1.24, 0.06]} rotation={[0, -0.54, 0]}>
+          <Steam vents={nightTea} paused={reduced} />
           <Clay
             shape="cylinder"
             color="#e18056"
@@ -198,12 +202,12 @@ const tintedClay = new MeshStandardMaterial({
   roughness: 0.92,
 })
 
-export function Lab() {
+export function Lab({ reduced }: { reduced: boolean }) {
   return (
     <>
       <Practicals lights={bulbs} />
       <Bake tint={tintedClay}>
-        <NightShift />
+        <NightShift reduced={reduced} />
         <group position={[-4.9, 0, -3.6]} rotation={[0, 1.05, 0]}>
           <Bench />
           <Monitor position={[0.35, 0.86, 0]} />

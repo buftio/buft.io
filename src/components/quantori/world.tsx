@@ -200,7 +200,7 @@ function Scene({
       <CameraRig full={full} phase={phase} reduced={reduced} />
       <Ready onReady={onReady} />
       <color attach="background" args={['#11213e']} />
-      {!arena && <Observatory />}
+      {!arena && <Observatory reduced={reduced} />}
       {phase === 'dock' && <AmbientFrames paused={reduced} fps={25} />}
       <fog attach="fog" args={['#456996', 9, 27]} />
       <hemisphereLight args={['#caecff', '#b38ee0', 1.32]} />
@@ -240,7 +240,7 @@ function Scene({
           dragAngle={dragAngle}
         />
       )}
-      {!arena && <Lab />}
+      {!arena && <Lab reduced={reduced} />}
       {(phase === 'grail' ||
         phase === 'papers' ||
         (phase === 'dock' && !reduced && isSolved(dock))) && (

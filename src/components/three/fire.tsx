@@ -3,6 +3,7 @@
 import { useFrame } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
 import * as THREE from 'three'
+import { projects } from '@/lib/projects'
 
 export function Embers({ reduced = false }: { reduced?: boolean }) {
   const ref = useRef<THREE.ShaderMaterial>(null)
@@ -77,12 +78,15 @@ export function FireLights() {
 }
 
 const flameVertex = `
+  uniform vec3 floatPose[${projects.length}];
   varying vec2 p;
   varying float seed;
   void main(){
     seed = float(gl_InstanceID) * 7.23;
     p = position.xy * 3.8 + vec2(0., .6);
-    vec4 center = modelViewMatrix * instanceMatrix[3];
+    vec4 wick = instanceMatrix[3];
+    wick.y += floatPose[gl_InstanceID].y;
+    vec4 center = modelViewMatrix * wick;
     center.xy += p * instanceMatrix[0].x;
     gl_Position = projectionMatrix * center;
   }
@@ -116,9 +120,18 @@ const flameFragment = `
   }
 `
 
-export function FlameMaterial({ reduced }: { reduced: boolean }) {
+export function FlameMaterial({
+  reduced,
+  motion,
+}: {
+  reduced: boolean
+  motion: { value: Float32Array }
+}) {
   const ref = useRef<THREE.ShaderMaterial>(null)
-  const uniforms = useMemo(() => ({ time: { value: 0 } }), [])
+  const uniforms = useMemo(
+    () => ({ time: { value: 0 }, floatPose: motion }),
+    [motion],
+  )
   useFrame((_, delta) => {
     if (ref.current && !reduced)
       ref.current.uniforms.time.value += Math.min(delta, 0.05)

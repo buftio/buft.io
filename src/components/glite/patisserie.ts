@@ -109,6 +109,13 @@ function strawberryPrint(m: Miniature) {
   }
 }
 
+const spout: [number, number, number] = [-2.04, 1.894, -0.786]
+const espresso: [number, number, number] = [1.47, 0.33, 0.45]
+export const teapotAndCoffee = [
+  [...spout, 0.66],
+  [...espresso, 0.55],
+] as const
+
 function teaShelf(m: Miniature) {
   m.oval(jam, [-2.033, 1.714, -1.085], [0.155, 0.155, 0.183])
   m.disc(ivory, [-2.033, 1.841, -1.085], 0.093, 0.053, 0.127)
@@ -119,11 +126,14 @@ function teaShelf(m: Miniature) {
     [-2.033, 1.646, -1.343],
     [-2.033, 1.655, -1.21],
   ])
-  m.stroke(jam, 0.051, [
+  m.stroke(jam, 0.047, [
     [-2.033, 1.677, -0.97],
-    [-2.033, 1.732, -0.878],
-    [-2.033, 1.811, -0.81],
+    [-2.038, 1.752, -0.823],
+    [-2.04, 1.834, -0.796],
+    spout,
   ])
+  m.disc(oak, spout, 0.044, 0.005)
+  m.rim(gold, spout, 0.047, 0.011)
   m.oval(ivory, [-1.904, 1.78, -1.042], [0.012, 0.033, 0.016], -0.52)
   for (const [i, z] of [-1.235, -0.887, -0.54].entries()) {
     m.disc(gold, [-1.987, 1.475, z], 0.019, 0.125)
@@ -157,7 +167,7 @@ function coffee(m: Miniature) {
   m.disc(mint, [1.47, 0.194, 0.45], 0.131, 0.021)
   m.disc(ivory, [1.47, 0.263, 0.45], 0.102, 0.131, 0.068)
   m.add(ivory, new TorusGeometry(0.048, 0.014, 6, 16), [1.575, 0.271, 0.45])
-  m.disc(oak, [1.47, 0.33, 0.45], 0.085, 0.005)
+  m.disc(oak, espresso, 0.085, 0.005)
   for (const s of [-1, 1]) {
     m.oval(
       ivory,

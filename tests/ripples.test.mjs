@@ -1,5 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { floatLotus } from '../src/components/three/buoyancy.ts'
 import { Ripples } from '../src/components/three/ripples.ts'
 
 test('later taps preserve older wavefronts until each fades out', () => {
@@ -113,4 +114,42 @@ test('the carved doorway catches a passing wave only on the exposed bank', () =>
   lake.advance(0.94)
   assert.equal(lake.atShrine(), 0)
   assert.equal(lake.lastTap, tap)
+})
+
+test('floating lotuses lift together and tip away from a passing crest', () => {
+  const lake = new Ripples()
+  const still = new Float32Array(6)
+  const moving = new Float32Array(6)
+  const sample = (result) => {
+    floatLotus(result, 0, 1, 4, 1, lake)
+    floatLotus(result, 1, -1, 4, 1, lake)
+  }
+  sample(still)
+  lake.tap(0, 4)
+  lake.advance(0.1)
+  sample(moving)
+  assert.deepEqual(moving, still)
+  lake.advance(1 / 1.74 - 0.1)
+  sample(moving)
+  assert.ok(moving[1] - still[1] > 0.04)
+  assert.ok(moving[4] - still[4] > 0.04)
+  lake.advance(0.1)
+  sample(moving)
+  assert.ok(moving[2] > still[2])
+  assert.ok(moving[5] < still[5])
+  lake.advance(2.5)
+  sample(moving)
+  assert.deepEqual(moving, still)
+})
+
+test('coincident waves keep the blossom near the waterline', () => {
+  const lake = new Ripples()
+  for (let i = 0; i < 50; i++) lake.tap(0, 4)
+  const pose = new Float32Array(3)
+  for (let i = 0; i < 110; i++) {
+    lake.advance(1 / 60)
+    floatLotus(pose, 0, 0.26, 4.1, i / 60, lake)
+    assert.ok(Math.abs(pose[0]) <= 0.161 && Math.abs(pose[2]) <= 0.161)
+    assert.ok(pose[1] >= -0.041 && pose[1] <= 0.076)
+  }
 })

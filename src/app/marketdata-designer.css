@@ -10,12 +10,26 @@
 }
 .designer-heading::after {
   content: '';
+  order: 1;
   flex: 1;
   height: 10px;
   background: radial-gradient(circle, #fac777 1.5px, transparent 2px) center
     right/12px 10px repeat-x;
   mask-image: linear-gradient(90deg, transparent, black);
   border-block: 1px dashed #efb77572;
+}
+.designer-needle {
+  min-width: 0;
+  flex: 0 1 108px;
+  order: 2;
+  height: 30px;
+  margin-left: -14px;
+}
+.designer-thread {
+  transform-origin: 1px 18px;
+}
+.designer-needle g {
+  transform-origin: 49px 18px;
 }
 .designer-heading h3 {
   margin: 0;
@@ -72,8 +86,43 @@
   transform: skew(-6deg);
 }
 @media (prefers-reduced-motion: no-preference) {
+  .designer-thread {
+    animation: designer-pull 8.4s ease-in-out infinite;
+    animation-play-state: var(--motion-state, paused);
+  }
+  .designer-needle g {
+    animation: designer-stitch 8.4s ease-in-out infinite;
+    animation-play-state: var(--motion-state, paused);
+  }
+  @keyframes designer-pull {
+    22%,
+    29% {
+      transform: scale(1.29, 0.3);
+    }
+    50% {
+      transform: scale(0.94, 1.08);
+    }
+    67%,
+    76% {
+      transform: scale(1.14, 0.65);
+    }
+  }
+  @keyframes designer-stitch {
+    22%,
+    29% {
+      transform: translateX(14px) rotate(19deg);
+    }
+    50% {
+      transform: translateX(-3px) rotate(-4deg);
+    }
+    67%,
+    76% {
+      transform: translateX(7px) rotate(7deg);
+    }
+  }
   .design-swatch::after {
     animation: fringe 6s ease-in-out infinite alternate;
+    animation-play-state: var(--motion-state, paused);
     transform-origin: top;
   }
   @keyframes fringe {

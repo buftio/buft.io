@@ -31,15 +31,15 @@ function Bounce({
 }) {
   const group = useRef<Group>(null)
   const born = useRef<number | null>(null)
-  useFrame(({ clock }) => {
+  useFrame(() => {
     const g = group.current
     if (!g) return
     if (reduced) {
       g.scale.setScalar(1)
       return
     }
-    born.current ??= clock.elapsedTime
-    const grow = back(Math.min(1, (clock.elapsedTime - born.current) / 0.5))
+    born.current ??= game.current.time
+    const grow = back(Math.min(1, (game.current.time - born.current) / 0.5))
     const since = game.current.time - (game.current.hit[site] ?? -9)
     const squash = since < 0.3 ? Math.sin((since / 0.3) * Math.PI) * 0.046 : 0
     g.scale.set(
@@ -54,10 +54,12 @@ function Bounce({
 export function Sites({
   game,
   state,
+  stamped,
   reduced,
 }: {
   game: RefObject<Game>
   reduced: boolean
+  stamped: boolean
   state: {
     registered: boolean
     minted: boolean
@@ -80,7 +82,7 @@ export function Sites({
         if (name === 'business' && !state.registered)
           return (
             <group key="lot" position={[x, 0, z]}>
-              <Lot game={game} reduced={reduced} />
+              <Lot game={game} stamped={stamped} reduced={reduced} />
             </group>
           )
         if (name === 'workshop' && !state.minted) return null

@@ -4,6 +4,7 @@ import { useFrame } from '@react-three/fiber'
 import { useRef } from 'react'
 import { type InstancedMesh, Object3D, DoubleSide } from 'three'
 import { W } from '../map'
+import type { ModelProps } from './kit'
 import type { SetPieces } from './miniatures'
 
 const treeX = -W / 2 - 1.65
@@ -44,12 +45,12 @@ export function plantOrchard({ round, wedge, drum }: SetPieces) {
 }
 
 const transform = new Object3D()
-export function Orchard({ reduced }: { reduced: boolean }) {
+export function Orchard({ game, reduced }: ModelProps) {
   const drifting = useRef<InstancedMesh>(null)
-  useFrame(({ clock }) => {
+  useFrame(() => {
     const mesh = drifting.current
     if (!mesh) return
-    const t = clock.elapsedTime
+    const t = game.current.time
     for (let i = 0; i < mesh.count; i++) {
       const age = (t * 0.15 + i * 0.618) % 1
       transform.position.set(

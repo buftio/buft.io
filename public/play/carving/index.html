@@ -94,15 +94,17 @@
                     fill="#312234"
                   />
                   <path d="M8 11Q15 -2 26 10Q19 7 8 11" fill="#ffd691" />
-                  <circle
-                    cx="14"
-                    cy="14"
-                    r="2.7"
-                    fill="#171322"
-                    stroke="#b66b44"
-                    stroke-width=".8"
-                  />
-                  <circle cx="13.5" cy="13.3" r="1.05" fill="#fff8d8" />
+                  <g class="eye">
+                    <circle
+                      cx="14"
+                      cy="14"
+                      r="2.7"
+                      fill="#171322"
+                      stroke="#b66b44"
+                      stroke-width=".8"
+                    />
+                    <circle cx="13.5" cy="13.3" r="1.05" fill="#fff8d8" />
+                  </g>
                 </g>
                 <g class="wing">
                   <path
@@ -140,6 +142,16 @@
               <path fill="#ffe3b4" d="m1 71 6-16 7 8Z" />
               <path fill="#edd3ae" d="m7 55 23-32 6 4-25 32Z" />
               <path fill="#947982" d="m11 59 25-32 6 4-28 32Z" />
+              <clipPath id="steel">
+                <path d="m7 55 23-32 12 8-28 32Z" />
+              </clipPath>
+              <g clip-path="url(#steel)">
+                <path
+                  class="sheen"
+                  d="m-4 44 27 9 -3 5 -25 -10Z"
+                  fill="#fff7d2"
+                />
+              </g>
               <path
                 fill="#95472c"
                 stroke="#271428"

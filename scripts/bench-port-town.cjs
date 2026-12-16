@@ -158,7 +158,7 @@ async function measure(browser, slug) {
     await click('shrink port', '.port-controls button:last-child', 650)
   }
   if (slug === 'kontur2017') {
-    await mark('lot 25')
+    await mark('lot')
     await wait(840)
     await click('stamp', '.k-stamp', 1000)
     await mark('town camera')

@@ -24,6 +24,7 @@ export type OfficeStage =
   | 'closed'
 type Props = {
   cat: RefObject<HTMLButtonElement | null>
+  air: RefObject<HTMLDivElement | null>
   cue: number
   candidate: number
   hour: number
@@ -119,6 +120,7 @@ function useDeskCamera(brief: boolean, instant: boolean) {
 
 function Office({
   cat,
+  air,
   candidate,
   cue,
   hour,
@@ -268,7 +270,7 @@ function Office({
         color={hour === 6 ? '#90b3ff' : '#ffb361'}
         intensity={3.6 - hour * 0.26}
       />
-      <City hour={hour} />
+      <City hour={hour} air={air} />
       <Furniture />
       <DeskCat
         target={cat}
@@ -277,7 +279,7 @@ function Office({
         arriving={!arrived}
       />
       <DeskLamp lit={lit} toggle={toggle} />
-      <Lamplight lit={lit} hour={hour} />
+      <Lamplight lit={lit} />
       <group key={candidate} ref={person} position={[0, 0, -0.1]} scale={1.7}>
         <Shopper
           variant={candidate + 1}

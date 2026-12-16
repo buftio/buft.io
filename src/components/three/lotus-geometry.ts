@@ -48,13 +48,32 @@ export function petalGeometry() {
   return geometry
 }
 
-export function etchPetal(shader: THREE.WebGLProgramParametersWithUniforms) {
+export const petalCount = 16
+export function etchPetal(
+  shader: THREE.WebGLProgramParametersWithUniforms,
+  motion: { value: Float32Array },
+) {
+  shader.uniforms.floatPose = motion
   shader.vertexShader =
-    'varying vec2 petal;\n' +
-    shader.vertexShader.replace(
-      '#include <begin_vertex>',
-      '#include <begin_vertex>\n petal=uv;',
-    )
+    'uniform vec3 floatPose[' +
+    motion.value.length / 3 +
+    ']; varying vec2 petal;\n' +
+    shader.vertexShader
+      .replace(
+        '#include <beginnormal_vertex>',
+        `#include <beginnormal_vertex>
+      vec3 tilt = floatPose[gl_InstanceID / ${petalCount}];
+      mat3 axes = mat3(instanceMatrix);
+      mat3 local = transpose(axes) / length(axes[0]);
+      vec3 axis = local * vec3(tilt.x, 0., tilt.z);
+      objectNormal += cross(axis, objectNormal);`,
+      )
+      .replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+      petal=uv;
+      transformed += cross(axis, position) + local[1] * tilt.y / length(axes[0]);`,
+      )
   shader.fragmentShader =
     'varying vec2 petal;\n' +
     shader.fragmentShader.replace(

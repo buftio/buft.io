@@ -1,3 +1,6 @@
+import { useRef } from 'react'
+import { useVisibleMotion } from '../use-visible-motion'
+
 function Windmill() {
   return (
     <g
@@ -26,8 +29,11 @@ function Windmill() {
 }
 
 export function Horizon() {
+  const sky = useRef<SVGSVGElement>(null)
+  useVisibleMotion(sky)
   return (
     <svg
+      ref={sky}
       className="glite-horizon"
       viewBox="0 0 800 420"
       preserveAspectRatio="none"
@@ -114,10 +120,11 @@ export function Horizon() {
         fill="var(--cactus)"
         d="M0 283q55 26 151-6 61-17 86-14-49 3-75 18-97 47-162 32zm800-17q-80 26-171 23 63 16 171 9z"
       />
-      <path
-        fill="var(--mesa-shade)"
-        d="M406 90q7-2 12 2 4-7 13-6-8 2-12 9-4-5-13-5zm-19 10q6-1 8 1 4-5 11-5-8 2-10 7-4-3-9-3zm44 2q4-2 9 0 3-4 8-4-6 2-8 6-3-3-9-2z"
-      />
+      <g className="glite-swifts" fill="var(--mesa-shade)">
+        <path d="M406 90q7-2 12 2 4-7 13-6-8 2-12 9-4-5-13-5z" />
+        <path d="M387 100q6-1 8 1 4-5 11-5-8 2-10 7-4-3-9-3z" />
+        <path d="M431 102q4-2 9 0 3-4 8-4-6 2-8 6-3-3-9-2z" />
+      </g>
     </svg>
   )
 }

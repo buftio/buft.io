@@ -175,12 +175,16 @@ for (let i = 0; i < 3; i++) {
     piece(ivory, [x, 0.698, z], [0.154, 0.027, 0.154]),
   )
 }
-// The weaver's tea is going cold beside the spools.
+// Keep the weaver's tea out of the light of the hanging lamp.
+const tea: [number, number, number] = [1.19, 0.633, 0.92]
+export const weaversTea = [[...tea, 0.49]] as const
 mill.cylinders.push(
-  piece(ivory, [1.365, 0.549, 0.893], [0.166, 0.164, 0.166]),
-  piece(walnut, [1.365, 0.633, 0.893], [0.131, 0.009, 0.131]),
+  piece(ivory, [tea[0], 0.549, tea[2]], [0.166, 0.164, 0.166]),
+  piece(walnut, tea, [0.131, 0.009, 0.131]),
 )
-mill.beads.push(piece(ivory, [1.459, 0.551, 0.893], [0.077, 0.097, 0.056]))
+mill.beads.push(
+  piece(ivory, [tea[0] + 0.094, 0.551, tea[2]], [0.077, 0.097, 0.056]),
+)
 
 const roller = [
   piece('#b96640', [0, 0, 0], [0.192, 2.031, 0.192], [0, 0, quarterTurn]),

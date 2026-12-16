@@ -1,4 +1,5 @@
-import { memo } from 'react'
+import { memo, useRef } from 'react'
+import { useVisibleMotion } from '../use-visible-motion'
 import { Strata } from './strata'
 
 const peaks =
@@ -39,6 +40,24 @@ function Atmosphere() {
         fill="url(#spera-cloud)"
         d="M0 40q18-10 46-9 20-17 39-12 4-7 17-6 35-30 71 1 32-1 52 16 14-2 29 3l46 5-137 1 64 5-134-2 16-4z"
       />
+      <g id="spera-clouds">
+        <use
+          href="#spera-cloud-bank"
+          transform="translate(8 24) scale(1 1.19)"
+        />
+        <use
+          href="#spera-cloud-bank"
+          transform="translate(660 9) scale(-1 .8)"
+        />
+        <use
+          href="#spera-cloud-bank"
+          transform="translate(672 77) scale(.68 .48)"
+        />
+        <use
+          href="#spera-cloud-bank"
+          transform="translate(1192 3) scale(-.95 1)"
+        />
+      </g>
       <path
         id="valley-pine"
         d="M0 0-4 19-2 18-8 33-5 32-11 47-7 46-14 59-3 57-3 63H2V56L13 59 7 45 10 46 5 32 8 33 2 17 4 19Z"
@@ -72,39 +91,28 @@ function Atmosphere() {
 }
 
 export const Valley = memo(function Valley() {
+  const valley = useRef<SVGSVGElement>(null)
+  useVisibleMotion(valley)
   return (
     <>
       <Strata />
       <svg
+        ref={valley}
         className="spera-valley"
         viewBox="0 0 1200 360"
         preserveAspectRatio="none"
         aria-hidden="true"
       >
         <Atmosphere />
-        <g>
-          <use
-            href="#spera-cloud-bank"
-            transform="translate(-78 24) scale(1.28 1.19)"
-          />
-          <use
-            href="#spera-cloud-bank"
-            transform="translate(660 9) scale(-1 .8)"
-          />
-          <use
-            href="#spera-cloud-bank"
-            transform="translate(672 77) scale(.68 .48)"
-          />
-          <use
-            href="#spera-cloud-bank"
-            transform="translate(1245 3) scale(-.95 1)"
-          />
-          <path
-            fill="#ffdd98"
-            opacity=".7"
-            d="M40 93 360 88 175 95ZM335 62 616 59 466 65ZM765 64 1151 49 1000 60ZM227 22 421 26 333 27Z"
-          />
+        <g className="spera-clouds">
+          <use href="#spera-clouds" />
+          <use href="#spera-clouds" x="1200" />
         </g>
+        <path
+          fill="#ffdd98"
+          opacity=".7"
+          d="M40 93 360 88 175 95ZM335 62 616 59 466 65ZM765 64 1151 49 1000 60ZM227 22 421 26 333 27Z"
+        />
         <path
           fill="#f39071"
           d="M0 174 215 129 409 129 485 116 510 129 530 122 581 154 724 125 765 129 800 102 817 106 856 79 935 102 1170 79 1200 86V300H0Z"

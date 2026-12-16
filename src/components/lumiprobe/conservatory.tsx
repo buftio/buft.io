@@ -79,6 +79,39 @@ function Glass() {
   )
 }
 
+function Flask({
+  x,
+  scale,
+  color,
+}: {
+  x: number
+  scale: number
+  color: string
+}) {
+  return (
+    <g transform={`translate(${x} 0) scale(${scale})`} color={color}>
+      <use href="#lumi-flask" />
+      <g
+        className="lumi-fizz"
+        fill="#fff3bf"
+        fillOpacity=".28"
+        stroke="#fffad0"
+        strokeWidth=".9"
+      >
+        {[-9, 6, -3].map((cx, i) => (
+          <circle
+            key={cx}
+            cx={cx}
+            cy={-8}
+            r={i === 0 ? 2.8 : 1.65}
+            style={{ animationDelay: `-${(i * 1.28 + x * 0.13) % 4}s` }}
+          />
+        ))}
+      </g>
+    </g>
+  )
+}
+
 export const Conservatory = memo(function Conservatory() {
   return (
     <svg
@@ -146,21 +179,9 @@ export const Conservatory = memo(function Conservatory() {
       <g transform="translate(0 337)">
         <path d="M0 0H800V45H0Z" fill="#261822" />
         <path stroke="#c58452" strokeWidth="3" d="M0 0H800" />
-        <use
-          href="#lumi-flask"
-          transform="translate(243 0) scale(1.15)"
-          color="#ac4c41"
-        />
-        <use
-          href="#lumi-flask"
-          transform="translate(300 0) scale(.72)"
-          color="#599a90"
-        />
-        <use
-          href="#lumi-flask"
-          transform="translate(641 0) scale(.9)"
-          color="#84425a"
-        />
+        <Flask x={243} scale={1.15} color="#ac4c41" />
+        <Flask x={300} scale={0.72} color="#599a90" />
+        <Flask x={641} scale={0.9} color="#84425a" />
         <use
           href="#lumi-sprig"
           transform="translate(771 0) rotate(-28) scale(1.35)"
@@ -183,13 +204,16 @@ export const Conservatory = memo(function Conservatory() {
         />
       </g>
       <ellipse cx="500" cy="208" rx="287" ry="186" fill="url(#lumi-halo)" />
-      <path
+      <g
+        className="lumi-motes"
         stroke="#ffebac"
         strokeWidth="3"
         strokeLinecap="round"
         fill="none"
-        d="M388 262h.6M412 220h.3M492 282h.2M390 314h.4M574 221h.3M524 249h.3M591 309h.3M486 207h.7M618 248h.3M510 328h.2"
-      />
+      >
+        <path d="M388 262h.6M492 282h.2M574 221h.3M591 309h.3M486 207h.7" />
+        <path d="M412 220h.3M390 314h.4M524 249h.3M618 248h.3M510 328h.2" />
+      </g>
     </svg>
   )
 })

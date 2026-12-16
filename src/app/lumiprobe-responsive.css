@@ -202,18 +202,78 @@
   pointer-events: auto;
   filter: drop-shadow(0 2px 2px #39162d9c);
 }
+.lumi-fizz circle {
+  opacity: 0;
+}
 @media (prefers-reduced-motion: no-preference) {
+  .lumi-fizz circle {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: lumi-bubble 4s ease-in infinite;
+    animation-play-state: var(--motion-state, paused);
+  }
+  .lumi-motes {
+    transition: transform 1.4s ease-out;
+  }
+  .lumi-intro:has(.lumi-perch[data-flying]) .lumi-motes {
+    transform: translate(5px, 10px);
+  }
+  .lumi-motes path {
+    animation: lumi-drift 9.6s ease-in-out infinite alternate;
+    animation-play-state: var(--motion-state, paused);
+  }
+  .lumi-motes path + path {
+    animation-duration: 7s;
+    animation-delay: -9s;
+  }
   .lumi-story:not(.is-reduced) .lumi-pendant {
     animation: lumi-sway 3.6s ease-in-out both;
+    animation-play-state: var(--motion-state, paused);
   }
   .lumi-story:not(.is-reduced) .lumi-wing {
     animation: lumi-stir 5.4s ease-in-out infinite;
+    animation-play-state: var(--motion-state, paused);
   }
   .lumi-story:not(.is-reduced) .lumi-perch[data-flying] .lumi-wing {
     animation: lumi-flap 145ms ease-in-out infinite alternate;
   }
   .lumi-pendant:is(:hover, :focus-visible)::after {
     background: #fff6ce;
+  }
+}
+@keyframes lumi-bubble {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  22% {
+    opacity: 0.8;
+  }
+  40% {
+    transform: translate(3px, -16px) scale(0.9);
+  }
+  66% {
+    opacity: 0.92;
+    transform: translate(0, -33px);
+  }
+  71%,
+  to {
+    opacity: 0;
+    transform: translate(0, -36px) scale(1.65, 0.2);
+  }
+}
+@keyframes lumi-drift {
+  from {
+    opacity: 0.38;
+    transform: translate(-11px, -12px);
+  }
+  43% {
+    opacity: 1;
+    transform: translate(9px, 2px);
+  }
+  to {
+    opacity: 0.65;
+    transform: translate(-3px, 15px);
   }
 }
 @keyframes lumi-stir {

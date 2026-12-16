@@ -262,6 +262,65 @@
 .hiring-light:hover {
   transform: scale(1.05);
 }
+.hiring-air {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.hiring-air svg {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+}
+.hiring-steam {
+  width: 0.58em;
+  transform: var(--coffee, translate(-100%)) translateX(-50%);
+  mask-image: linear-gradient(transparent, #0008 33%, #000d 65%, #0003);
+  filter: blur(0.005em);
+}
+.hiring-dust {
+  width: 0.97em;
+  transform: var(--beam, translate(-100%)) translateX(-50%);
+  opacity: 0.77;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hiring-steam path {
+    animation: office-steam 4.3s linear infinite;
+    animation-play-state: var(--motion-state, paused);
+  }
+  .hiring-dust g {
+    animation: office-dust 7.3s ease-in-out alternate infinite;
+    animation-play-state: var(--motion-state, paused);
+  }
+  .hiring-air svg > :nth-child(2) {
+    animation-duration: 5.2s;
+    animation-delay: -2.1s;
+  }
+  .hiring-air svg > :nth-child(3) {
+    animation-duration: 6.4s;
+    animation-delay: -4.1s;
+  }
+}
+@keyframes office-steam {
+  to {
+    transform: translateY(-100%);
+  }
+}
+@keyframes office-dust {
+  from {
+    transform: translate(-7px, 9px);
+    opacity: 0.2;
+  }
+  54% {
+    transform: translate(5px, 1px);
+    opacity: 1;
+  }
+  to {
+    transform: translate(1px, -10px);
+    opacity: 0.65;
+  }
+}
 .hiring-office-note time {
   color: #f6d477;
 }

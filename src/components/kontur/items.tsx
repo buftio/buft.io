@@ -222,10 +222,16 @@ export function BeltTile({
 
 const BELTS = 200
 
-export function Belts({ belts }: { belts: [number, Dir][] }) {
+export function Belts({
+  game,
+  belts,
+}: {
+  game: RefObject<Game>
+  belts: [number, Dir][]
+}) {
   const mesh = useRef<InstancedMesh>(null)
-  useFrame((_, dt) => {
-    beltMaterial().map!.offset.y -= dt * SPEED
+  useFrame(() => {
+    beltMaterial().map!.offset.y = -((game.current.time * SPEED) % 1)
   })
   useLayoutEffect(() => {
     const instances = mesh.current

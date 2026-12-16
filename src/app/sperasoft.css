@@ -181,6 +181,7 @@
 @media (prefers-reduced-motion: no-preference) {
   .spera-world[data-floodlights] .spera-pennant {
     animation: spera-breeze 5.5s var(--breeze, 0s) infinite;
+    animation-play-state: var(--motion-state, paused);
   }
 }
 @keyframes spera-breeze {

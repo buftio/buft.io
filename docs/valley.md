@@ -113,7 +113,7 @@ Let each page sit for a moment, then try these actions with a mouse and a finger
 | Lake         | Tap open water near the front of the rock.                 | A koi jumps toward the middle and makes two splashes. A passing wave lights the carving on the exposed bank. A landing cannot start another jump.                              |
 | Glite        | Greet either friend. Change desert to dessert.             | The other friend responds a beat later. The tutor picks up a strawberry and both follow it until the learner catches it. Tapping the cake still takes you back.                |
 | Quantori     | Wait at the dial, then tap the pig.                        | The pig comes around the instrument and sniffs, leaving your dial unchanged. It returns to the researchers after the third round.                                              |
-| Yandex       | Watch the books, pet the cat twice, then call a candidate. | The cat breathes, looks up and stretches. Purring only follows a deliberate touch. Check the remaining interview budget. The office rests between actions once the file opens. |
+| Yandex       | Watch the books, pet the cat twice, then call a candidate. | The cat breathes, looks up and stretches. Purring only follows a deliberate touch. Check the remaining interview budget. The office stops redrawing in 3D once the file opens. |
 | AKTS         | Choose different yarn. Tap the mill.                       | A shuttle crosses the new pattern. The worker tugs the cord and two steam rings rise. No carpet gets ordered until you submit.                                                 |
 | MarketData   | Tap the lighthouse, then a passing tug.                    | The other end answers twice. A tug can answer without changing chapters. Dragging still orbits.                                                                                |
 | EPAM         | Enter the kingdom and visit the villages.                  | This is the reference for the other scenes. The townspeople, animals and signals have their own rhythms.                                                                       |
@@ -123,10 +123,30 @@ Let each page sit for a moment, then try these actions with a mouse and a finger
 | Stone Shrine | Make one cut. Watch the top of the slab and the gold sill. | The redstart changes perches and a few flakes bounce and settle. Tap the bird again without carving.                                                                           |
 | Thanks       | Hover or focus a link in each section.                     | The engraved birds, die, lens and pen each move once.                                                                                                                          |
 
-For the second pass, run the following after the ordinary playthroughs. An optional second argument to each script selects a folder for captures. Run timing checks separately.
+## Idle motion
+
+Leave the controls alone for a few seconds, then play. Compare the same view on a phone and with reduced motion enabled.
+
+| Scene        | What to watch                                                                                                 |
+| ------------ | ------------------------------------------------------------------------------------------------------------- |
+| Lake         | Tap near a lotus. The petals tip as the wave reaches them. The flame rises with the flower and stays upright. |
+| Glite        | Steam curls from the red teapot’s spout and the cup below. Follow both through the café reveal.               |
+| Quantori     | Watch the mug and the lab lights while the dial waits for input.                                              |
+| Yandex       | Coffee cools through the interviews. By the fourth candidate, only dust moves in the lamplight.               |
+| AKTS         | The needle draws the loose thread, the hem lifts and steam rises past the lamp.                               |
+| MarketData   | A dockhand signals before the crane takes the weight. Advance the story while the load settles.               |
+| EPAM         | Watch the focus knob and dial marks. The slide should stay put.                                               |
+| Sperasoft    | The little moon passes behind its planet. The football waits for kickoff.                                     |
+| Kontur       | A gust catches the letter. Stamping takes it inside and lowers the flag. The train’s rods follow the wheels.  |
+| Lumiprobe    | The electron traces the laptop’s oval. Watch the bubbles and dust once the puzzle opens.                      |
+| Stone Shrine | The bird breathes and blinks between cuts. Light catches the chisel.                                          |
+
+In Kontur, open the inspector while the train is moving. The model keeps turning while the factory rests. Close the inspector and check that the train continues where it stopped. Compare `drawHz` with `rafHz` in the port benchmark during the opening, stamp and inspection. A steady browser callback rate can hide gaps in the actual animation.
+
+Run these checks after the ordinary playthroughs. An optional second argument to each script selects a folder for captures. Run timing checks separately.
 
 ```sh
-for scene in life life-miniatures life-port life-sets; do
+for scene in life life-miniatures life-port life-sets idle-miniatures idle-port idle-sets idle-kontur; do
   node "scripts/check-$scene.cjs" "$site" || break
 done
 ```

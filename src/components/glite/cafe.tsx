@@ -3,6 +3,7 @@ import { useFirstFrame } from '../three/first-frame'
 import { useTravelCamera } from '../three/travel-camera'
 
 import { AmbientFrames } from '../three/ambient-frames'
+import { Steam } from '../three/steam'
 import { Canvas, createPortal, useFrame, useThree } from '@react-three/fiber'
 import { useAnimations, useGLTF } from '@react-three/drei'
 import {
@@ -19,7 +20,7 @@ import { Rug } from '../marketdata/rug'
 import { deliveredDesign } from '../marketdata/design'
 import { dressFriends } from './friends'
 import { mountMiniatures, StillLife } from './miniature'
-import { dressCafe, shortcake, strawberry } from './patisserie'
+import { dressCafe, shortcake, strawberry, teapotAndCoffee } from './patisserie'
 import { tableRig, useTableTalk } from './table-talk'
 import { LampLight, CafeFloor } from './lighting'
 import { Garland } from './garland'
@@ -231,6 +232,7 @@ function Characters({
       {createPortal(
         <>
           <Garland lit={evening} />
+          <Steam vents={teapotAndCoffee} paused={paused || !corrected} />
           {rug && (
             <group position={[0, 0.022, 0.04]} rotation={[0, Math.PI / 2, 0]}>
               <Rug design={rug} width={2.53} length={3.51} />

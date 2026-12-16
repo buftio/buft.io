@@ -187,6 +187,55 @@
     1cqmin 3cqmin 3cqmin #0b0718b3,
     2cqmin 6cqmin 10cqmin #04061aa1;
 }
+@media (prefers-reduced-motion: no-preference) {
+  .e-focus-grip {
+    --adjust: translateX(31px);
+    --correct: translateX(-7px);
+  }
+  .e-focus-dial {
+    transform-box: fill-box;
+    transform-origin: center;
+    --adjust: rotate(3.45deg);
+    --correct: rotate(-0.78deg);
+  }
+  .e-focus-grip,
+  .e-focus-dial,
+  .e-pilot-halo {
+    animation: e-fine-focus 8.6s ease-in-out infinite;
+    animation-play-state: var(--motion-state, paused);
+  }
+  .e-pilot-halo {
+    animation-name: e-pilot-light;
+  }
+}
+@keyframes e-fine-focus {
+  0%,
+  7%,
+  63%,
+  100% {
+    transform: none;
+  }
+  25%,
+  31% {
+    transform: var(--adjust);
+  }
+  46%,
+  51% {
+    transform: var(--correct);
+  }
+}
+@keyframes e-pilot-light {
+  0%,
+  8%,
+  62%,
+  100% {
+    opacity: 1;
+  }
+  29%,
+  42% {
+    opacity: 0.38;
+  }
+}
 @media (max-aspect-ratio: 23/20) {
   .e-bench {
     mask-image: linear-gradient(black 52%, transparent 70%);

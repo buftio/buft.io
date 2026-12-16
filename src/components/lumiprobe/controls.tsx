@@ -149,7 +149,14 @@ export function Laptop({
             />
           ))}
           <circle cx="50" cy="35" r="4" fill="#ffdc8a" />
-          <circle cx="16" cy="35" r="3" fill="#fff" />
+          <circle
+            className="lumi-electron"
+            cx="50"
+            cy="35"
+            r="3"
+            fill="#fff"
+            transform="translate(-34)"
+          />
         </svg>
         <p className="lumi-name" aria-live="polite">
           <span className="sr-only">IUPAC name</span>

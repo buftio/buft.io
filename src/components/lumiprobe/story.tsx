@@ -1,6 +1,7 @@
 'use client'
 
 import { useGameProgress } from '../use-game-progress'
+import { useVisibleMotion } from '../use-visible-motion'
 
 import { Conservatory } from './conservatory'
 import { Pendant } from './pendant'
@@ -82,6 +83,8 @@ export default function LumiprobeStory({
     lab.completed.length === challenges.length ? 'won' : null,
   )
   const stage = useRef<HTMLDivElement>(null)
+  const intro = useRef<HTMLElement>(null)
+  useVisibleMotion(intro, !reduced)
   const size = useSize(stage)
   const [full, toggleFull] = useFullscreen(stage)
   const view = useMemo(
@@ -94,6 +97,7 @@ export default function LumiprobeStory({
     [size.width, size.height],
   )
   const board = useBoardMotion(view, lab.phase ?? 'intro', reduced)
+  useVisibleMotion(stage, !reduced && !view.narrow && board.prominence > 0.15)
   /* Refit only when the lab says the layout changed (add, remove, reconnect,
    * undo, new task) or the stage resizes. Plain moves keep the current fit so
    * the molecule does not slide under the pointer. */
@@ -264,7 +268,7 @@ export default function LumiprobeStory({
 
   return (
     <article className={`lumi-story${reduced ? ' is-reduced' : ''}`}>
-      <header className="lumi-intro">
+      <header className="lumi-intro" ref={intro}>
         <Conservatory />
         <Pendant reduced={reduced} />
         <span>Open-source contest</span>

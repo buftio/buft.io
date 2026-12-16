@@ -289,6 +289,26 @@
   height: 85%;
   filter: drop-shadow(0 0 5px #8ce9db88);
 }
+@supports (offset-path: ellipse(34px 12px at 50px 35px) view-box) {
+  @media (prefers-reduced-motion: no-preference) {
+    .has-board-focus .lumi-electron {
+      transform: none;
+      offset-rotate: 0deg;
+      transform-origin: center;
+      offset-path: ellipse(34px 12px at 50px 35px) view-box;
+      animation: lumi-orbit 4.8s linear infinite;
+      animation-play-state: var(--motion-state, paused);
+    }
+  }
+  @keyframes lumi-orbit {
+    from {
+      offset-distance: 50%;
+    }
+    to {
+      offset-distance: 150%;
+    }
+  }
+}
 .lumi-clipboard.is-forward {
   box-shadow:
     0 2px #c3ad8c,
