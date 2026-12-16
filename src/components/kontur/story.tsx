@@ -1,5 +1,6 @@
 'use client'
 
+import type { StoryProps } from '../project-dialog'
 import { useGameProgress } from '../use-game-progress'
 
 import '@/app/kontur.css'
@@ -157,14 +158,11 @@ const sounds: Record<Signal, () => void> = {
 export default function KonturStory({
   reduced,
   onReady,
-}: {
-  reduced: boolean
-  onReady: () => void
-}) {
+  onUnavailable,
+}: StoryProps) {
   const game = useRef(newGame())
   const [state, setState] = useState(() => snap(newGame()))
   useGameProgress('kontur', state.registered, state.launched ? 'won' : null)
-  const [failed, setFailed] = useState(false)
   const [round, setRound] = useState(0)
   const timers = useRef<number[]>([])
   useEffect(() => () => timers.current.forEach(clearTimeout), [])
@@ -217,163 +215,146 @@ export default function KonturStory({
           time to find bugs.
         </p>
       </header>
-      {failed ? (
-        <p className="k-fallback">{line}</p>
-      ) : (
-        <div className="k-stage" ref={stage} data-full={full ? '' : undefined}>
-          <figure aria-label="A small clay factory: a shop, a tax office, a border with customs, and a rocket site">
-            <SceneBoundary
-              compact
-              onFailure={() => {
-                setFailed(true)
-                onReady()
-              }}
-            >
-              <World
-                key={round}
-                game={game}
-                guide={guide}
-                onChange={onChange}
-                onSignal={onSignal}
-                onInspect={setLook}
-                inspecting={look !== null}
-                registered={state.registered}
-                stamped={stamped}
-                onReady={onReady}
-                reduced={reduced}
-              />
-            </SceneBoundary>
-          </figure>
-          <div className="k-guide" ref={guide} aria-hidden hidden>
-            <i />
-            <b />
-          </div>
-          <div
-            className={
-              state.launched
-                ? 'k-step is-done'
-                : !state.registered
-                  ? `k-step is-intro${stamped ? ' is-stamped' : ''}`
-                  : 'k-step'
-            }
-            aria-live="polite"
-          >
-            <span>{state.launched ? 'Liftoff' : eyebrow}</span>
-            {state.launched ? (
-              <>
-                <strong>Everything runs</strong>
-                <p>
-                  Useful software disappears into the task it helps you finish.
-                  The factory keeps going without you.
-                </p>
-                <button onClick={restart}>
-                  <RotateCcw size={14} /> Play again
-                </button>
-              </>
-            ) : (
-              <p>{line}</p>
-            )}
-            {state.sold && !state.minted && (
-              <div className="k-receipt">
-                <span
-                  data-paid={state.pressing || state.gray === 2 || undefined}
-                >
-                  {state.pressing ? 2 : state.gray}/2 coins
-                </span>
-                <span
-                  data-paid={state.pressing || state.paper === 1 || undefined}
-                >
-                  {state.pressing ? 1 : state.paper}/1 sheet
-                </span>
-              </div>
-            )}
-            {!state.registered && (
-              <>
-                <button
-                  className="k-stamp"
-                  disabled={stamped}
-                  onClick={() => {
-                    void prepareTones()
-                    setStamped(true)
-                    timers.current = [
-                      window.setTimeout(thud, 260),
-                      window.setTimeout(() => {
-                        register(game.current)
-                        pickup()
-                        onChange()
-                      }, 1100),
-                    ]
-                  }}
-                >
-                  <Stamp size={18} /> Register business
-                </button>
-                {stamped && <i className="k-approved">Approved</i>}
-              </>
-            )}
-          </div>
-          {state.imported && (
-            <p className="k-note">
-              The shop, the goods, and the rocket are made up. The registration
-              service, the bank API, and the customs logs were real.
-            </p>
-          )}
-          {state.registered && (
-            <FullscreenButton full={full} onClick={onFull} className="k-full" />
-          )}
-          {look && (
-            <Inspect
+      <div className="k-stage" ref={stage} data-full={full ? '' : undefined}>
+        <figure aria-label="A small clay factory: a shop, a tax office, a border with customs, and a rocket site">
+          <SceneBoundary compact onFailure={onUnavailable}>
+            <World
+              key={round}
               game={game}
-              look={look}
+              guide={guide}
+              onChange={onChange}
+              onSignal={onSignal}
+              onInspect={setLook}
+              inspecting={look !== null}
+              registered={state.registered}
+              stamped={stamped}
+              onReady={onReady}
               reduced={reduced}
-              onClose={close}
             />
+          </SceneBoundary>
+        </figure>
+        <div className="k-guide" ref={guide} aria-hidden hidden>
+          <i />
+          <b />
+        </div>
+        <div
+          className={
+            state.launched
+              ? 'k-step is-done'
+              : !state.registered
+                ? `k-step is-intro${stamped ? ' is-stamped' : ''}`
+                : 'k-step'
+          }
+          aria-live="polite"
+        >
+          <span>{state.launched ? 'Liftoff' : eyebrow}</span>
+          {state.launched ? (
+            <>
+              <strong>Everything runs</strong>
+              <p>
+                Useful software disappears into the task it helps you finish.
+                The factory keeps going without you.
+              </p>
+              <button onClick={restart}>
+                <RotateCcw size={14} /> Play again
+              </button>
+            </>
+          ) : (
+            <p>{line}</p>
           )}
-          {state.registered && (
-            <div className="k-hud">
-              <span className="k-wallet" aria-label={`${state.wallet} gold`}>
-                <Coins size={15} /> {state.wallet}
+          {state.sold && !state.minted && (
+            <div className="k-receipt">
+              <span data-paid={state.pressing || state.gray === 2 || undefined}>
+                {state.pressing ? 2 : state.gray}/2 coins
               </span>
-              {state.minted && (
-                <span
-                  key={broke}
-                  className={
-                    broke ? 'k-wallet k-tiles is-broke' : 'k-wallet k-tiles'
-                  }
-                  aria-label={`${state.tiles} belt tiles`}
-                >
-                  <SquareChevronUp size={15} /> {state.tiles}
-                  {broke > 0 && !state.tiles && (
-                    <em>Drop gold into the factory</em>
-                  )}
-                </span>
-              )}
-              {state.built > 0 && !state.banks && (
-                <button
-                  className="k-buy"
-                  disabled={state.wallet < BANKS}
-                  onClick={() => {
-                    connectBanks(game.current)
-                    pickup()
-                    onChange()
-                  }}
-                >
-                  <Landmark size={14} /> Connect banks · {BANKS}
-                </button>
-              )}
-              {state.opened && (
-                <span className={state.gate ? 'is-open' : 'is-closed'}>
-                  Gate {state.gate ? `${state.gate}s` : 'closed'}
-                </span>
-              )}
-              {state.rocket >= FACTORY && (
-                <span>
-                  <Rocket size={14} /> {state.rocket}/{ROCKET}
-                </span>
-              )}
+              <span
+                data-paid={state.pressing || state.paper === 1 || undefined}
+              >
+                {state.pressing ? 1 : state.paper}/1 sheet
+              </span>
             </div>
           )}
+          {!state.registered && (
+            <>
+              <button
+                className="k-stamp"
+                disabled={stamped}
+                onClick={() => {
+                  void prepareTones()
+                  setStamped(true)
+                  timers.current = [
+                    window.setTimeout(thud, 260),
+                    window.setTimeout(() => {
+                      register(game.current)
+                      pickup()
+                      onChange()
+                    }, 1100),
+                  ]
+                }}
+              >
+                <Stamp size={18} /> Register business
+              </button>
+              {stamped && <i className="k-approved">Approved</i>}
+            </>
+          )}
         </div>
-      )}
+        {state.imported && (
+          <p className="k-note">
+            The shop, the goods, and the rocket are made up. The registration
+            service, the bank API, and the customs logs were real.
+          </p>
+        )}
+        {state.registered && (
+          <FullscreenButton full={full} onClick={onFull} className="k-full" />
+        )}
+        {look && (
+          <Inspect game={game} look={look} reduced={reduced} onClose={close} />
+        )}
+        {state.registered && (
+          <div className="k-hud">
+            <span className="k-wallet" aria-label={`${state.wallet} gold`}>
+              <Coins size={15} /> {state.wallet}
+            </span>
+            {state.minted && (
+              <span
+                key={broke}
+                className={
+                  broke ? 'k-wallet k-tiles is-broke' : 'k-wallet k-tiles'
+                }
+                aria-label={`${state.tiles} belt tiles`}
+              >
+                <SquareChevronUp size={15} /> {state.tiles}
+                {broke > 0 && !state.tiles && (
+                  <em>Drop gold into the factory</em>
+                )}
+              </span>
+            )}
+            {state.built > 0 && !state.banks && (
+              <button
+                className="k-buy"
+                disabled={state.wallet < BANKS}
+                onClick={() => {
+                  connectBanks(game.current)
+                  pickup()
+                  onChange()
+                }}
+              >
+                <Landmark size={14} /> Connect banks · {BANKS}
+              </button>
+            )}
+            {state.opened && (
+              <span className={state.gate ? 'is-open' : 'is-closed'}>
+                Gate {state.gate ? `${state.gate}s` : 'closed'}
+              </span>
+            )}
+            {state.rocket >= FACTORY && (
+              <span>
+                <Rocket size={14} /> {state.rocket}/{ROCKET}
+              </span>
+            )}
+          </div>
+        )}
+      </div>
     </article>
   )
 }

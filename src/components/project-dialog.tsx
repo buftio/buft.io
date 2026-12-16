@@ -8,10 +8,15 @@ import { Crossing, useTravel } from './world-travel'
 import { useState, useEffect, useCallback, type Ref } from 'react'
 import { projects } from '@/lib/projects'
 import { loadSlide } from './epam/slide-data'
+import { StoryPrint } from './story-print'
 import { ProjectMark } from './project-mark'
 import { BarSteps, StoryEnd } from './story-end'
 
-type StoryProps = { reduced: boolean; onReady: () => void }
+export type StoryProps = {
+  reduced: boolean
+  onReady: () => void
+  onUnavailable: () => void
+}
 type World = {
   skin: string
   Story: React.ComponentType<StoryProps>
@@ -97,13 +102,18 @@ export function ProjectDialog({
     })
   const { Story, skin } = worlds[opened.id]
   const [loaded, markLoaded] = useState<number | null>(null)
+  const [print, setPrint] = useState<number | null>(null)
+  const onUnavailable = useCallback(() => {
+    setPrint(index)
+    markLoaded(index)
+  }, [index])
   const travel = useTravel()
   const onReady = useCallback(() => {
     markLoaded(index)
   }, [index])
   useEffect(() => {
-    if (loaded === index) travel.current.ready(index)
-  }, [index, loaded, travel])
+    if (loaded === index || print === index) travel.current.ready(index)
+  }, [index, loaded, print, travel])
   return (
     <dialog
       open
@@ -122,7 +132,7 @@ export function ProjectDialog({
     >
       <div
         className="project-window-bar"
-        data-loading={loaded !== index || undefined}
+        data-loading={(loaded !== index && print !== index) || undefined}
       >
         <button
           className="brand lake-link"
@@ -174,7 +184,21 @@ export function ProjectDialog({
         </nav>
         <BarSteps index={index} onSwitch={onSwitch} />
       </div>
-      <Story reduced={reduced} onReady={onReady} />
+      {print === index ? (
+        <StoryPrint
+          index={index}
+          retry={() => {
+            setPrint(null)
+            markLoaded(null)
+          }}
+        />
+      ) : (
+        <Story
+          reduced={reduced}
+          onReady={onReady}
+          onUnavailable={onUnavailable}
+        />
+      )}
       <StoryEnd index={index} onSwitch={onSwitch} />
       <Crossing />
     </dialog>

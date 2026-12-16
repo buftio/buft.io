@@ -1,5 +1,6 @@
 'use client'
 
+import type { StoryProps } from '../project-dialog'
 import '@/app/glite-objects.css'
 import '@/app/glite.css'
 
@@ -17,13 +18,7 @@ import { SceneBoundary } from '../scene-boundary'
 import { Horizon } from './horizon'
 import { Dictionary, QuizPhone } from './exercises'
 
-export default function GliteStory({
-  reduced,
-  onReady,
-}: {
-  reduced: boolean
-  onReady: () => void
-}) {
+export default function GliteStory({ reduced, onReady }: StoryProps) {
   const handle = useRef<HTMLButtonElement>(null)
   const [corrected, setCorrected] = useState(false)
   const [word, setWord] = useState('desert')
@@ -90,7 +85,12 @@ export default function GliteStory({
           }
         >
           <Horizon />
-          <SceneBoundary compact onFailure={onReady} onRetry={clearCafe}>
+          <SceneBoundary
+            compact
+            still={corrected ? 'glite' : 'dunes'}
+            onFailure={onReady}
+            onRetry={clearCafe}
+          >
             <Cafe
               handle={handle}
               corrected={corrected}

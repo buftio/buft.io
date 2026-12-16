@@ -1,5 +1,6 @@
 'use client'
 
+import type { StoryProps } from '../project-dialog'
 import '@/app/marketdata-designer.css'
 import '@/app/marketdata-button.css'
 import '@/app/marketdata.css'
@@ -18,10 +19,8 @@ import Collection from './collection'
 export default function CarpetFactoryStory({
   reduced,
   onReady,
-}: {
-  reduced: boolean
-  onReady: () => void
-}) {
+  onUnavailable,
+}: StoryProps) {
   const [design, setDesign] = useState(initialDesign)
   const carpetPosition = useRef<HTMLSpanElement>(null)
   const route = useRef<HTMLDivElement>(null)
@@ -90,7 +89,7 @@ export default function CarpetFactoryStory({
             className="market-canvas"
             aria-label="A clay carpet factory, delivery truck, warehouse, shop, and customers flying home to a carpet party"
           >
-            <SceneBoundary compact onFailure={onReady}>
+            <SceneBoundary compact onFailure={onUnavailable}>
               <WorkshopScene
                 design={shown}
                 queue={workshop.queue}

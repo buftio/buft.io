@@ -1,5 +1,6 @@
 'use client'
 
+import type { StoryProps } from '../project-dialog'
 import { useGameProgress } from '../use-game-progress'
 
 import '@/app/quantori.css'
@@ -42,17 +43,14 @@ const steps: Record<Phase, [string, ReactNode]> = {
 export default function QuantoriStory({
   reduced,
   onReady,
-}: {
-  reduced: boolean
-  onReady: () => void
-}) {
+  onUnavailable,
+}: StoryProps) {
   const [phase, setPhase] = useState<Phase>('dock')
   const { dock, dragAngle, rotate, handlers, hint, reset } = useDock(
     phase === 'dock',
     reduced,
   )
   const [rolling, setRolling] = useState(false)
-  const [failed, setFailed] = useState(false)
   const [brute, setBrute] = useState(false)
   const [hud, setHud] = useState({
     lives: LIVES,
@@ -184,189 +182,172 @@ export default function QuantoriStory({
   const [eyebrow, line] = steps[phase]
   return (
     <article className="q-story">
-      <header className={failed ? 'q-fallback-title' : 'sr-only'}>
+      <header className="sr-only">
         <h1 id="project-heading">Quantori</h1>
       </header>
-      {failed ? (
-        <ol className="q-fallback">
-          {(['dock', 'papers', 'roll', 'ready'] as Phase[]).map((step) => (
-            <li key={step}>
-              <strong>{steps[step][0]}</strong> {steps[step][1]}
-            </li>
-          ))}
-        </ol>
-      ) : (
-        <div
-          className={`q-stage is-${phase}`}
-          ref={stage}
-          data-full={full ? '' : undefined}
+      <div
+        className={`q-stage is-${phase}`}
+        ref={stage}
+        data-full={full ? '' : undefined}
+      >
+        <figure
+          {...handlers}
+          aria-label="A clay protein, a glowing molecule, researchers, a pig, and a patient"
         >
-          <figure
-            {...handlers}
-            aria-label="A clay protein, a glowing molecule, researchers, a pig, and a patient"
-          >
-            <SceneBoundary
-              compact
-              onFailure={() => {
-                setFailed(true)
-                onReady()
-              }}
-            >
-              <World
-                controls={controls}
-                phase={phase}
-                full={full}
-                dock={dock}
-                game={game}
-                reduced={reduced}
-                dragAngle={dragAngle}
-                onGameChange={onGameChange}
-                onReady={onReady}
-                onPig={onPig}
-              />
-            </SceneBoundary>
-          </figure>
-
-          {phase === 'dock' && !full ? (
-            <div className="q-intro">
-              <span className="world-role">Staff software engineer</span>
-              <div className="q-title" aria-hidden="true">
-                Quantori
-              </div>
-              <p>
-                I built an agent that ran molecular docking jobs on
-                supercomputers.
-              </p>
-              <p className="q-instruction">
-                Match the <b>shadow</b> to the <b>outline</b>.
-                <span className="sr-only">
-                  {' '}
-                  Drag horizontally or press the arrow keys to turn the
-                  molecule.
-                </span>
-              </p>
-              <Agent dock={dock} onAsk={hint} />
-            </div>
-          ) : (
-            <div className="q-step" aria-live="polite">
-              <span>{eyebrow}</span>
-              <p>{line}</p>
-              {phase === 'play' && (
-                <p className="sr-only">
-                  Keyboard: arrows aim, Space fires, E grabs a golden capsule.
-                </p>
-              )}
-            </div>
-          )}
-          {phase !== 'dock' && (
-            <PlayCover
+          <SceneBoundary compact onFailure={onUnavailable}>
+            <World
+              controls={controls}
+              phase={phase}
               full={full}
-              onClick={onFull}
-              label={
-                phase === 'grail' || phase === 'papers'
-                  ? 'Continue to research'
-                  : undefined
-              }
+              dock={dock}
+              game={game}
+              reduced={reduced}
+              dragAngle={dragAngle}
+              onGameChange={onGameChange}
+              onReady={onReady}
+              onPig={onPig}
             />
-          )}
-          <FullscreenButton full={full} onClick={onFull} className="q-full" />
-          {phase === 'dock' && full && <Agent dock={dock} onAsk={hint} />}
-          {phase === 'dock' && (
-            <Turns controls={controls} dock={dock} rotate={rotate} />
-          )}
-          {phase === 'papers' && !rolling && <Jigsaw onSolved={solved} />}
-          {brute && (
-            <output className="q-egg">
-              Sometimes brute force works as well.
-            </output>
-          )}
-          {rolling && (
-            <div className="q-rolling" aria-hidden="true">
-              <Page />
-              <Sparks count={36} reach={340} />
+          </SceneBoundary>
+        </figure>
+
+        {phase === 'dock' && !full ? (
+          <div className="q-intro">
+            <span className="world-role">Staff software engineer</span>
+            <div className="q-title" aria-hidden="true">
+              Quantori
             </div>
-          )}
-          {(phase === 'play' || phase === 'won' || phase === 'lost') && (
-            <div className="q-hud">
-              <span aria-label={`${hud.lives} of ${LIVES} hearts left`}>
-                {Array.from({ length: LIVES }, (_, i) => (
-                  <Heart
-                    key={i}
-                    size={16}
-                    fill={i < hud.lives ? 'currentColor' : 'none'}
-                  />
-                ))}
+            <p>
+              I built an agent that ran molecular docking jobs on
+              supercomputers.
+            </p>
+            <p className="q-instruction">
+              Match the <b>shadow</b> to the <b>outline</b>.
+              <span className="sr-only">
+                {' '}
+                Drag horizontally or press the arrow keys to turn the molecule.
               </span>
-              <span>{hud.left}s</span>
-              <span>{hud.popped} popped</span>
-              {hud.shotgun > 0 && (
-                <span className="q-shotgun">×5 {hud.shotgun}s</span>
+            </p>
+            <Agent dock={dock} onAsk={hint} />
+          </div>
+        ) : (
+          <div className="q-step" aria-live="polite">
+            <span>{eyebrow}</span>
+            <p>{line}</p>
+            {phase === 'play' && (
+              <p className="sr-only">
+                Keyboard: arrows aim, Space fires, E grabs a golden capsule.
+              </p>
+            )}
+          </div>
+        )}
+        {phase !== 'dock' && (
+          <PlayCover
+            full={full}
+            onClick={onFull}
+            label={
+              phase === 'grail' || phase === 'papers'
+                ? 'Continue to research'
+                : undefined
+            }
+          />
+        )}
+        <FullscreenButton full={full} onClick={onFull} className="q-full" />
+        {phase === 'dock' && full && <Agent dock={dock} onAsk={hint} />}
+        {phase === 'dock' && (
+          <Turns controls={controls} dock={dock} rotate={rotate} />
+        )}
+        {phase === 'papers' && !rolling && <Jigsaw onSolved={solved} />}
+        {brute && (
+          <output className="q-egg">
+            Sometimes brute force works as well.
+          </output>
+        )}
+        {rolling && (
+          <div className="q-rolling" aria-hidden="true">
+            <Page />
+            <Sparks count={36} reach={340} />
+          </div>
+        )}
+        {(phase === 'play' || phase === 'won' || phase === 'lost') && (
+          <div className="q-hud">
+            <span aria-label={`${hud.lives} of ${LIVES} hearts left`}>
+              {Array.from({ length: LIVES }, (_, i) => (
+                <Heart
+                  key={i}
+                  size={16}
+                  fill={i < hud.lives ? 'currentColor' : 'none'}
+                />
+              ))}
+            </span>
+            <span>{hud.left}s</span>
+            <span>{hud.popped} popped</span>
+            {hud.shotgun > 0 && (
+              <span className="q-shotgun">×5 {hud.shotgun}s</span>
+            )}
+          </div>
+        )}
+        {phase === 'ready' && (
+          <div className="q-card q-result q-alarm">
+            <span className="q-badge" aria-hidden="true">
+              <Siren size={22} />
+            </span>
+            <div>
+              <span className="q-verdict">Outbreak</span>
+              <strong>Viruses incoming</strong>
+              <span className="q-stats">
+                Protect the patient for {DURATION}s.
+              </span>
+            </div>
+            <div className="q-actions">
+              <button onClick={start}>Start</button>
+            </div>
+          </div>
+        )}
+        {(phase === 'won' || phase === 'lost') && (
+          <div className={`q-card q-result is-${phase}`}>
+            {phase === 'won' && <Sparks count={30} reach={260} />}
+            <span className="q-badge" aria-hidden="true">
+              {phase === 'won' ? (
+                <Trophy size={22} />
+              ) : (
+                <HeartCrack size={22} />
               )}
-            </div>
-          )}
-          {phase === 'ready' && (
-            <div className="q-card q-result q-alarm">
-              <span className="q-badge" aria-hidden="true">
-                <Siren size={22} />
+            </span>
+            <div>
+              <span className="q-verdict">
+                {phase === 'won' ? 'Patient saved' : 'Patient caught it'}
               </span>
-              <div>
-                <span className="q-verdict">Outbreak</span>
-                <strong>Viruses incoming</strong>
-                <span className="q-stats">
-                  Protect the patient for {DURATION}s.
+              <strong>
+                {phase === 'won'
+                  ? `${hud.popped} viruses popped`
+                  : `Held out ${DURATION - hud.left}s`}
+              </strong>
+              <span className="q-stats">
+                <span aria-label={`${hud.lives} of ${LIVES} hearts kept`}>
+                  {Array.from({ length: LIVES }, (_, i) => (
+                    <Heart
+                      key={i}
+                      size={13}
+                      fill={i < hud.lives ? 'currentColor' : 'none'}
+                    />
+                  ))}
                 </span>
-              </div>
-              <div className="q-actions">
-                <button onClick={start}>Start</button>
-              </div>
-            </div>
-          )}
-          {(phase === 'won' || phase === 'lost') && (
-            <div className={`q-card q-result is-${phase}`}>
-              {phase === 'won' && <Sparks count={30} reach={260} />}
-              <span className="q-badge" aria-hidden="true">
-                {phase === 'won' ? (
-                  <Trophy size={22} />
-                ) : (
-                  <HeartCrack size={22} />
-                )}
+                {phase === 'won'
+                  ? `${hud.lives} of ${LIVES} hearts kept`
+                  : `${hud.popped} popped`}
               </span>
-              <div>
-                <span className="q-verdict">
-                  {phase === 'won' ? 'Patient saved' : 'Patient caught it'}
-                </span>
-                <strong>
-                  {phase === 'won'
-                    ? `${hud.popped} viruses popped`
-                    : `Held out ${DURATION - hud.left}s`}
-                </strong>
-                <span className="q-stats">
-                  <span aria-label={`${hud.lives} of ${LIVES} hearts kept`}>
-                    {Array.from({ length: LIVES }, (_, i) => (
-                      <Heart
-                        key={i}
-                        size={13}
-                        fill={i < hud.lives ? 'currentColor' : 'none'}
-                      />
-                    ))}
-                  </span>
-                  {phase === 'won'
-                    ? `${hud.lives} of ${LIVES} hearts kept`
-                    : `${hud.popped} popped`}
-                </span>
-              </div>
-              <div className="q-actions">
-                <button onClick={start}>
-                  {phase === 'won' ? 'Play again' : 'Try again'}
-                </button>
-                <button className="is-quiet" onClick={restart}>
-                  <RotateCcw size={14} /> From the docking
-                </button>
-              </div>
             </div>
-          )}
-        </div>
-      )}
+            <div className="q-actions">
+              <button onClick={start}>
+                {phase === 'won' ? 'Play again' : 'Try again'}
+              </button>
+              <button className="is-quiet" onClick={restart}>
+                <RotateCcw size={14} /> From the docking
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
       <footer className="q-outro">
         <p>
           As a staff engineer at Quantori, I also built a shared workspace for

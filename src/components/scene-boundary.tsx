@@ -1,11 +1,15 @@
 'use client'
 
+import Image from 'next/image'
+import { RotateCcw, Mountain } from 'lucide-react'
+import { shrinePath } from '@/lib/site'
 import { Component, type ReactNode } from 'react'
 
 export class SceneBoundary extends Component<
   {
     children: ReactNode
     compact?: boolean
+    still?: string
     onFailure?: () => void
     onRetry?: () => void | Promise<void>
   },
@@ -20,23 +24,41 @@ export class SceneBoundary extends Component<
     this.props.onFailure?.()
   }
   render() {
-    if (this.state.failed)
+    if (this.state.failed) {
+      if (this.props.compact && !this.props.still) return null
       return (
-        <output
-          className={this.props.compact ? 'vignette-loading' : 'scene-error'}
-        >
-          The 3D scene could not load. You can still explore the project
-          stories.
+        <output className={this.props.still ? 'scene-still' : 'scene-error'}>
+          {this.props.still && (
+            <Image
+              fill
+              unoptimized
+              src={'/stills/' + this.props.still + '.webp'}
+              alt=""
+            />
+          )}
+
+          {!this.props.compact && (
+            <a
+              href={shrinePath}
+              aria-label="Carve a stream · Stone Shrine"
+              title="Stone Shrine"
+            >
+              <Mountain size={18} />
+            </a>
+          )}
           <button
+            aria-label="Retry 3D scene"
+            title="Retry 3D scene"
             onClick={async () => {
               await this.props.onRetry?.()
               this.setState({ failed: false })
             }}
           >
-            Try again
+            <RotateCcw size={17} aria-hidden />
           </button>
         </output>
       )
+    }
     return this.props.children
   }
 }

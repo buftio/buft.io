@@ -1,5 +1,6 @@
 'use client'
 
+import type { StoryProps } from '../project-dialog'
 import { useGameProgress } from '../use-game-progress'
 
 import '@/app/yandex.css'
@@ -42,13 +43,7 @@ const steps = {
   salary: 'Talk salary',
 }
 
-export default function YandexStory({
-  reduced,
-  onReady,
-}: {
-  reduced: boolean
-  onReady: () => void
-}) {
+export default function YandexStory({ reduced, onReady }: StoryProps) {
   const [lit, setLit] = useState(true)
   const [game, dispatch] = useReducer(gameReducer, undefined, () =>
     initialGame(),
@@ -163,6 +158,8 @@ export default function YandexStory({
         <figure aria-label="A clay recruitment office, with a candidate at your desk, a computer, files, and a waiting area">
           <SceneBoundary
             compact
+            still="yandex"
+            onRetry={() => setSceneFailed(false)}
             onFailure={() => {
               setSceneFailed(true)
               if (phase === 'arriving') setPhase('file')

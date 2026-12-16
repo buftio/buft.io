@@ -1,5 +1,6 @@
 'use client'
 
+import type { StoryProps } from '../project-dialog'
 import { useGameProgress } from '../use-game-progress'
 import { useVisibleMotion } from '../use-visible-motion'
 
@@ -44,10 +45,8 @@ function Pennant({ side }: { side: 'home' | 'away' }) {
 export default function SperasoftStory({
   reduced,
   onReady,
-}: {
-  reduced: boolean
-  onReady: () => void
-}) {
+  onUnavailable,
+}: StoryProps) {
   const game = useGame(reduced)
   useGameProgress(
     'sperasoft',
@@ -189,7 +188,7 @@ export default function SperasoftStory({
             aria-label="Grenade playground connected by football chutes to a stadium"
           >
             <Valley />
-            <SceneBoundary compact onFailure={onReady}>
+            <SceneBoundary compact onFailure={onUnavailable}>
               <GameScene state={game.scene} onReady={onReady} />
             </SceneBoundary>
           </figure>

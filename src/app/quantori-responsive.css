@@ -160,14 +160,6 @@
   font-size: 16px;
   color: #f3f7ff;
 }
-.q-fallback-title {
-  padding: calc(20px + var(--world-top)) 6% 12px;
-  color: white;
-  font: 500 52px Cormorant;
-}
-.q-fallback {
-  margin: 12px 6%;
-}
 .q-stage:not(.is-dock, [data-full]) {
   margin-top: var(--world-top);
   height: calc(100dvh - var(--world-top));

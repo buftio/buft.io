@@ -1,5 +1,6 @@
 'use client'
 
+import type { StoryProps } from '../project-dialog'
 import { useGameProgress } from '../use-game-progress'
 import { useVisibleMotion } from '../use-visible-motion'
 
@@ -69,13 +70,7 @@ function useSize(ref: RefObject<HTMLElement | null>) {
   return size
 }
 
-export default function LumiprobeStory({
-  reduced,
-  onReady,
-}: {
-  reduced: boolean
-  onReady: () => void
-}) {
+export default function LumiprobeStory({ reduced, onReady }: StoryProps) {
   const lab = useLab()
   useGameProgress(
     'lumiprobe',

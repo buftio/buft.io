@@ -1,5 +1,6 @@
 'use client'
 
+import type { StoryProps } from '../project-dialog'
 import '@/app/harbor.css'
 
 import Port from './port'
@@ -24,13 +25,7 @@ const steps = [
 ]
 const icons = [Package, Building2, RadioTower]
 
-export default function HarborStory({
-  reduced,
-  onReady,
-}: {
-  reduced: boolean
-  onReady: () => void
-}) {
+export default function HarborStory({ reduced, onReady }: StoryProps) {
   const [step, select] = useState(0)
   const [hover, point] = useState<number | null>(null)
   const [turned, setTurned] = useState(false)
@@ -47,7 +42,7 @@ export default function HarborStory({
         data-aim={hover !== null || undefined}
       >
         <figure>
-          <SceneBoundary compact onFailure={onReady}>
+          <SceneBoundary compact still="marketdata" onFailure={onReady}>
             <Port
               step={step}
               onSelect={select}

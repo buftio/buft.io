@@ -115,12 +115,6 @@
 .lumi-scene canvas {
   touch-action: pan-y;
 }
-.lumi-scene .vignette-loading {
-  height: 100%;
-  border-radius: 0;
-  background: transparent;
-  color: var(--lumi-plum);
-}
 .lumi-overlay,
 .lumi-props {
   position: absolute;
