@@ -124,6 +124,7 @@ async function check(browser, width, height, reduced = false) {
       if (hour && (await at('.hiring-skip').isVisible()))
         await hit('.hiring-skip')
       await at('.hiring-file').waitFor()
+      await at('.hiring-skip').waitFor({ state: 'hidden' })
       await wait(450)
       await at('dialog').evaluate((el) =>
         el.scrollTo({ top: 0, behavior: 'instant' }),

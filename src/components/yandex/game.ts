@@ -30,6 +30,17 @@ export type Action =
   | { type: 'next' }
   | { type: 'restart'; order: number[] }
 
+export function rankApplications(skills: string[]) {
+  const rows = candidates.map(({ tags }, index) => ({
+    index,
+    count: skills.filter((tag) => tags.includes(tag)).length,
+  }))
+  rows.sort((a, b) => b.count - a.count)
+  return {
+    order: rows.map((row) => row.index),
+    matches: rows.filter((row) => row.count === skills.length).length,
+  }
+}
 export function initialGame(order = candidates.map((_, i) => i)): Game {
   return {
     order,
@@ -96,6 +107,9 @@ export function hiringStep(game: Game): {
       message: 'Resolve the document discrepancy before hiring.',
       target: 'clarify',
     }
+  const { min, max } = offerRange(game)
+  if (min > max)
+    return { message: `Minimum ${min} · ${max} credits available.` }
   if (file.agreed === undefined)
     return file.offers.length >= 2
       ? { message: 'No offers left for this candidate.' }
@@ -109,8 +123,19 @@ export function hiringStep(game: Game): {
 export function hireBlock(game: Game): string | null {
   return hiringStep(game)?.message ?? null
 }
+export function offerRange(game: Game) {
+  const file = game.files[game.current]
+  return {
+    min:
+      file.offers.length && file.agreed === undefined
+        ? candidates[game.current].floor
+        : 80,
+    max: Math.min(vacancy.cap, vacancy.budget - salaryUsed(game)),
+  }
+}
 export function canOffer(game: Game, salary: number) {
   const file = game.files[game.current]
+  const { min, max } = offerRange(game)
   return (
     !game.finished &&
     !file.decision &&
@@ -119,9 +144,8 @@ export function canOffer(game: Game, salary: number) {
     file.offers.length < 2 &&
     file.agreed === undefined &&
     Number.isInteger(salary) &&
-    salary >= 80 &&
-    salary <= vacancy.cap &&
-    salary <= vacancy.budget - salaryUsed(game) &&
+    salary >= min &&
+    salary <= max &&
     salary % 5 === 0 &&
     !file.offers.includes(salary)
   )
@@ -174,8 +198,8 @@ export function gameReducer(game: Game, action: Action): Game {
       if (!canOffer(game, salary)) return game
       const accepted = salary >= candidate.floor
       const reply = accepted
-        ? `We have an agreement at ${salary} credits a month. I am ready for the written offer.`
-        : `Thank you. My minimum is ${candidate.floor} credits a month. ${candidate.id === 'rustam' ? 'I also need a cross-team architecture role.' : 'Can you meet that?'}`
+        ? `I’ll take ${salary} a month. Send the offer over.`
+        : `My minimum is ${candidate.floor} a month. ${candidate.id === 'rustam' ? 'I’d also need to lead several teams.' : 'Can you meet that?'}`
       return update(
         {
           ...file,

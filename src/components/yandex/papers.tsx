@@ -8,7 +8,7 @@ import {
   Paperclip,
   Send,
   Lock,
-  DoorOpen,
+  Check as Tick,
 } from 'lucide-react'
 import {
   candidates,
@@ -21,51 +21,12 @@ import {
   canCheck,
   canOffer,
   interviewed,
-  salaryUsed,
+  offerRange,
   type Action,
   type Game,
 } from './game'
 
-export function VacancyBrief({ onStart }: { onStart: () => void }) {
-  return (
-    <section
-      className="hiring-paper hiring-vacancy hiring-brief"
-      aria-label="Your task today"
-    >
-      <div>
-        <small>SIX APPLICATIONS</small>
-        <h3 tabIndex={-1}>{vacancy.role}</h3>
-        <div className="hiring-tags">
-          {vacancy.tags.map((tag) => (
-            <span className="hiring-tag" key={tag}>
-              {tag}
-            </span>
-          ))}
-        </div>
-        <p>
-          Hire {vacancy.seats} engineers with{' '}
-          <strong>{vacancy.years}+ years</strong> in production, from UI to
-          database. Each question and offer costs one check. Reject a clear
-          mismatch straight from the application.
-        </p>
-      </div>
-      <div>
-        <dl className="hiring-facts">
-          <dt>Salary ceiling</dt>
-          <dd>{vacancy.cap} credits each</dd>
-          <dt>Shared budget</dt>
-          <dd>{vacancy.budget} credits</dd>
-          <dt>Checks for the day</dt>
-          <dd>{vacancy.checks}</dd>
-        </dl>
-        <button className="hiring-next" onClick={onStart}>
-          <DoorOpen size={17} />
-          Call the first candidate
-        </button>
-      </div>
-    </section>
-  )
-}
+import { Portrait } from './inbox'
 
 export function Vacancy() {
   return (
@@ -87,8 +48,11 @@ export function Vacancy() {
         from the screen to the database.
       </p>
       <hr />
-      <p>To hire, run both interviews, verify the records and agree on pay.</p>
-      <p>To reject, mark the note that shows a mismatch.</p>
+      <p>
+        Interview twice, check references and agree on pay. Each step costs one
+        check.
+      </p>
+      <p>To reject, select the evidence that rules someone out.</p>
       <hr />
       <dl className="hiring-facts">
         <dt>Open seats</dt>
@@ -133,6 +97,8 @@ function EvidenceNote({
         <strong>
           <span className="sr-only">Base rejection on </span>
           {evidenceNames[kind]}
+          {kind === 'application' &&
+            ` / ${String(game.current + 1).padStart(2, '0')}`}
         </strong>
         {text && <span>{text}</span>}
       </span>
@@ -148,6 +114,7 @@ export function CandidateFile({
   dispatch: Dispatch<Action>
 }) {
   const candidate = candidates[game.current]
+  const extras = candidate.tags.filter((tag) => !vacancy.tags.includes(tag))
   return (
     <section
       className="hiring-paper hiring-file"
@@ -155,30 +122,36 @@ export function CandidateFile({
     >
       <div className="hiring-file-top">
         <div>
-          <small>
-            APPLICATION / {String(game.current + 1).padStart(2, '0')}
-          </small>
+          <EvidenceNote game={game} kind="application" dispatch={dispatch} />
           <h3 tabIndex={-1}>{candidate.name}</h3>
         </div>
-        <div className="hiring-initials" aria-hidden="true">
-          {candidate.name
-            .split(' ')
-            .map((word) => word[0])
-            .join('')}
-        </div>
+        <Portrait index={game.current} />
       </div>
       <p>
         <strong>{candidate.role}</strong>
+        {extras.length > 0 && (
+          <span className="hiring-extras"> · {extras.join(', ')}</span>
+        )}
       </p>
-      <div className="hiring-tags">
-        {candidate.tags.map((tag) => (
-          <span className="hiring-tag" key={tag}>
-            {tag}
-          </span>
-        ))}
+      <div
+        className="hiring-tags hiring-compare"
+        aria-label="Required skills listed"
+      >
+        {vacancy.tags.map((tag) => {
+          const listed = candidate.tags.includes(tag)
+          return (
+            <span className="hiring-tag" data-listed={listed} key={tag}>
+              {listed && <Tick size={12} aria-hidden="true" />}
+              {tag}
+              <span className="sr-only">
+                {listed ? ', listed' : ', missing'}
+              </span>
+            </span>
+          )
+        })}
       </div>
       <dl className="hiring-facts">
-        <dt>Experience claimed</dt>
+        <dt>Experience · {vacancy.years}+ required</dt>
         <dd>{candidate.years} years</dd>
         <dt>Salary requested</dt>
         <dd>{candidate.ask} credits</dd>
@@ -189,7 +162,6 @@ export function CandidateFile({
         <br />
         {candidate.project}
       </p>
-      <EvidenceNote game={game} kind="application" dispatch={dispatch} />
     </section>
   )
 }
@@ -215,7 +187,7 @@ const questions: {
   {
     check: 'security',
     label: 'Security check',
-    ask: 'Verify employers and dates.',
+    ask: 'Check employers and dates.',
     icon: ShieldCheck,
   },
   {
@@ -235,9 +207,11 @@ export function DeskTools({
 }) {
   const candidate = candidates[game.current]
   const file = game.files[game.current]
-  const [salary, setSalary] = useState(file.agreed ?? file.offers.at(-1) ?? 100)
-  const remaining = vacancy.budget - salaryUsed(game)
-  const limit = Math.min(vacancy.cap, remaining)
+  const [requested, setSalary] = useState(
+    file.agreed ?? file.offers.at(-1) ?? 100,
+  )
+  const { min, max } = offerRange(game)
+  const salary = Math.min(max, Math.max(min, requested))
   const offerEnabled = canOffer(game, salary)
   return (
     <aside
@@ -279,7 +253,7 @@ export function DeskTools({
         <div className="hiring-offer">
           <div>
             <label htmlFor="hiring-salary">
-              Monthly offer · asks {candidate.ask}
+              Asks {candidate.ask} · limit {max}
             </label>
             <output htmlFor="hiring-salary">
               {salary}
@@ -288,12 +262,13 @@ export function DeskTools({
             <input
               id="hiring-salary"
               type="range"
-              min={80}
-              max={vacancy.cap}
+              min={Math.min(max, min)}
+              max={max}
               step={5}
               value={salary}
               onChange={(event) => setSalary(Number(event.target.value))}
               disabled={
+                min > max ||
                 Boolean(file.decision) ||
                 file.agreed !== undefined ||
                 file.offers.length === 2 ||
@@ -322,9 +297,9 @@ export function DeskTools({
             {file.reply && (
               <EvidenceNote game={game} kind="salary" dispatch={dispatch} />
             )}
-            {salary > limit && (
+            {min > max && (
               <p className="hiring-meta">
-                {remaining} credits remain for both seats.
+                Minimum {min} · {max} available.
               </p>
             )}
             {!game.checks && !file.agreed && (

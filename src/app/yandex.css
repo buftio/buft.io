@@ -64,7 +64,7 @@
   background: #425854;
 }
 .hiring-story[data-brief] .hiring-office {
-  height: max(390px, 66dvh);
+  height: max(390px, min(66dvh, 100dvh - 300px));
 }
 .hiring-office figure {
   position: absolute;
@@ -143,6 +143,7 @@
   color: #f7d56c;
   font-weight: 400;
 }
+
 .hiring-daybar span {
   display: flex;
   align-items: center;
@@ -241,31 +242,9 @@
   background: #e4e8d7;
 }
 .hiring-file {
-  min-height: 410px;
   border-top: 7px solid #739184;
 }
-.hiring-file-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-  border-bottom: 1px solid var(--hiring-rule);
-  padding-bottom: 12px;
-}
-.hiring-initials {
-  background: #d7dfcb;
-  width: 49px;
-  height: 57px;
-  display: grid;
-  place-items: center;
-  border: 2px solid #fdf9ee;
-  box-shadow: 0 0 0 1px #b5bca8;
-  font:
-    19px 'DM Mono',
-    monospace;
-  transform: rotate(3deg);
-  flex-shrink: 0;
-}
+
 .hiring-facts {
   display: grid;
   grid-template-columns: 1fr auto;

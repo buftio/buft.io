@@ -91,7 +91,19 @@ async function check(browser, width, height, reducedMotion) {
     await hit(lamp)
     assert.equal(await lamp.getAttribute('aria-pressed'), 'true')
     await snap('lamp-on', 100)
+    const react = at('.hiring-sort').first()
+    await hit(react)
+    assert.equal(await react.getAttribute('aria-pressed'), 'true')
+    assert.equal(await at('.hiring-id').count(), 6)
+    assert.equal(await at('.hiring-id[data-behind]').count(), 2)
+    assert.match(await at('.hiring-next').first().innerText(), /Denis/)
+    await snap('sorted', 405)
+    await hit(react)
+    assert.match(await at('.hiring-next').first().innerText(), /Mira/)
     await hit(at('.hiring-brief .hiring-next'))
+    assert.equal(await at('.hiring-file h3').innerText(), 'Mira Solano')
+    assert.equal(await at('.hiring-file [data-listed=true]').count(), 1)
+    if (reducedMotion !== 'reduce') assert(await at('.hiring-skip').isVisible())
     if (!phone) {
       await snap('walk', 650)
       await snap('carry', 700)
@@ -103,10 +115,19 @@ async function check(browser, width, height, reducedMotion) {
     const follow = async (id) => {
       const step = at('.hiring-step')
       assert.equal(await step.getAttribute('aria-controls'), id)
-      const resources = await at('.hiring-daybar').textContent()
+      const checks = async () =>
+        parseInt(await at('.hiring-daybar > span').first().innerText())
+      const resources = await checks()
       await hit(step)
-      assert.equal(await at(':focus').first().getAttribute('id'), id)
-      assert.equal(await at('.hiring-daybar').textContent(), resources)
+      if (id === 'hiring-salary') {
+        assert.equal(await at(':focus').first().getAttribute('id'), id)
+        assert.equal(await checks(), resources)
+      } else {
+        const evidence = at('.hiring-evidence input:checked')
+        assert.equal(await evidence.getAttribute('value'), id.slice(7))
+        assert(await evidence.evaluate((el) => document.activeElement === el))
+        assert.equal(await checks(), resources - 1)
+      }
       await snap('go-' + id, phone ? 60 : 480)
     }
     for (let i = 0; i < 6; i++) {
@@ -129,7 +150,7 @@ async function check(browser, width, height, reducedMotion) {
         await snap('seats', 150)
       }
       if (i === 1) await follow('hiring-technical')
-      if (i > 0 && i <= 3) await question(0)
+      if (i === 2 || i === 3) await question(0)
       if (i === 1) {
         const evidence = at('.hiring-evidence input:checked')
         assert.equal(await evidence.getAttribute('value'), 'technical')
@@ -143,11 +164,11 @@ async function check(browser, width, height, reducedMotion) {
       }
       if (i === 2 || i === 3) {
         if (i === 2) await follow('hiring-project')
-        await question(1)
+        else await question(1)
         if (i === 2) await follow('hiring-security')
-        await question(2)
+        else await question(2)
         if (i === 3) await follow('hiring-clarify')
-        if (i === 3) await question(3)
+
         await at('dialog').evaluate((d) =>
           d.scrollTo({ top: 0, behavior: 'instant' }),
         )
@@ -162,7 +183,12 @@ async function check(browser, width, height, reducedMotion) {
           await snap('counter', 220)
         }
         await at('#hiring-salary').press('ArrowRight')
-        if (i === 2) await at('#hiring-salary').press('ArrowRight')
+        if (i === 2) {
+          assert.equal(await at('#hiring-salary').getAttribute('min'), '110')
+          await at('#hiring-salary').press('ArrowLeft')
+          assert.equal(await at('#hiring-salary').inputValue(), '110')
+        } else
+          assert.equal(await at('#hiring-salary').getAttribute('max'), '110')
         await hit(offer)
         await at('dialog').evaluate((d) =>
           d.scrollTo({ top: 0, behavior: 'instant' }),
@@ -172,6 +198,10 @@ async function check(browser, width, height, reducedMotion) {
       } else await hit(at('.hiring-stamp.is-reject'))
       await at('.hiring-receipt').waitFor()
       assert.equal(await at('.hiring-points').textContent(), '3/3')
+      assert.equal(
+        await at('.hiring-ink').innerText(),
+        i === 2 || i === 3 ? 'HIRED' : 'REJECTED',
+      )
       if (i === 1) {
         await hit(at('.hiring-receipt summary'))
         await snap('review', 160)
@@ -188,6 +218,10 @@ async function check(browser, width, height, reducedMotion) {
     assert.equal(
       await at('.hiring-result-numbers strong').first().innerText(),
       '100%',
+    )
+    assert.match(
+      await at('.hiring-results h3').innerText(),
+      /Aiko and Samuel for 215/,
     )
     await snap('hiring-day')
     await hit(at('.hiring-results .hiring-next'))

@@ -5,6 +5,7 @@ import { useGameProgress } from '../use-game-progress'
 
 import '@/app/yandex.css'
 import '@/app/yandex-flow.css'
+import '@/app/yandex-inbox.css'
 import '@/app/yandex-responsive.css'
 
 import HiringOffice from './office'
@@ -30,15 +31,16 @@ import {
   salaryUsed,
   type Action,
 } from './game'
-import { CandidateFile, DeskTools, Vacancy, VacancyBrief } from './papers'
+import { VacancyBrief } from './inbox'
+import { CandidateFile, DeskTools, Vacancy } from './papers'
 import { DayReview, Receipt } from './review'
 import type { OfficeStage } from './office'
 
 type Phase = 'brief' | 'arriving' | 'file'
 const steps = {
-  technical: 'Interview',
-  project: 'Round 2',
-  security: 'Verify records',
+  technical: 'Ask about code',
+  project: 'Ask about work',
+  security: 'Check records',
   clarify: 'Follow up',
   salary: 'Talk salary',
 }
@@ -53,6 +55,7 @@ export default function YandexStory({ reduced, onReady }: StoryProps) {
   const [said, setSaid] = useState<Evidence | null>(null)
   const [sceneFailed, setSceneFailed] = useState(false)
   const finished = game.finished
+  const inOffice = phase !== 'brief'
   useGameProgress(
     'yandex',
     phase !== 'brief',
@@ -124,12 +127,12 @@ export default function YandexStory({ reduced, onReady }: StoryProps) {
   useEffect(() => {
     const heading = finished
       ? desk.current?.querySelector<HTMLElement>('.hiring-results h3')
-      : phase === 'file'
+      : inOffice
         ? paper.current?.querySelector<HTMLElement>('.hiring-file h3')
         : null
     heading?.focus({ preventScroll: true })
     if (finished) desk.current?.scrollIntoView({ behavior: scroll })
-  }, [phase, game.current, finished, scroll])
+  }, [inOffice, game.current, finished, scroll])
   const sceneStage: OfficeStage =
     phase === 'brief'
       ? 'brief'
@@ -150,8 +153,8 @@ export default function YandexStory({ reduced, onReady }: StoryProps) {
         <span className="world-role">Senior full-stack engineer</span>
         <h1 id="project-heading">Yandex</h1>
         <p>
-          I worked on job listings, search filters and applicant tracking for
-          recruiters.
+          I worked on tools for recruiters to post jobs, filter applications and
+          track interviews.
         </p>
       </header>
       <div className="hiring-office">
@@ -207,9 +210,7 @@ export default function YandexStory({ reduced, onReady }: StoryProps) {
             ? 'VACANCY FS-03'
             : finished
               ? 'OFFICE CLOSED'
-              : phase === 'arriving'
-                ? `${first} brings a resume…`
-                : candidate.name}
+              : candidate.name}
         </div>
         {said &&
           phase === 'file' &&
@@ -217,12 +218,8 @@ export default function YandexStory({ reduced, onReady }: StoryProps) {
           revealed(file).includes(said) && (
             <div key={said} className="hiring-bubble" aria-hidden="true">
               <small>
-                {said === 'salary'
-                  ? first
-                  : said === 'security'
-                    ? 'Security desk'
-                    : 'Interview notes'}{' '}
-                · {evidenceNames[said]}
+                {said === 'security' ? 'Security desk' : first} ·{' '}
+                {evidenceNames[said]}
               </small>
               <p>
                 {said === 'salary'
@@ -231,7 +228,7 @@ export default function YandexStory({ reduced, onReady }: StoryProps) {
               </p>
             </div>
           )}
-        {phase === 'arriving' && (
+        {phase === 'arriving' && !file.decision && !finished && (
           <button className="hiring-skip" onClick={() => setPhase('file')}>
             Skip
             <FastForward size={14} />
@@ -250,22 +247,24 @@ export default function YandexStory({ reduced, onReady }: StoryProps) {
         </strong>
         <span>
           <ClipboardCheck size={15} />
-          {game.checks} checks left
+          {game.checks} {game.checks === 1 ? 'check' : 'checks'}
         </span>
         <span>
           <Users size={15} />
-          {hires(game)}/{vacancy.seats} seats
+          {hires(game)}/{vacancy.seats}
+          <em> seats</em>
         </span>
         <span>
           <Coins size={15} />
-          {vacancy.budget - salaryUsed(game)} credits left
+          {vacancy.budget - salaryUsed(game)}
+          <em> credits</em>
         </span>
       </div>
       <div ref={desk} className="hiring-desk">
         {finished ? (
           <DayReview game={game} dispatch={act} />
         ) : phase === 'brief' ? (
-          <VacancyBrief onStart={call} />
+          <VacancyBrief onStart={(order) => act({ type: 'restart', order })} />
         ) : file.decision ? (
           <div ref={feedback}>
             <Receipt game={game} dispatch={act} />
@@ -274,75 +273,74 @@ export default function YandexStory({ reduced, onReady }: StoryProps) {
           <>
             <div ref={paper} className="hiring-papers">
               <Vacancy />
-              {phase === 'file' ? (
-                <>
-                  <CandidateFile
-                    key={`file-${candidate.id}`}
-                    game={game}
-                    dispatch={act}
-                  />
-                  <DeskTools key={candidate.id} game={game} dispatch={act} />
-                </>
+              <CandidateFile
+                key={`file-${candidate.id}`}
+                game={game}
+                dispatch={act}
+              />
+              <DeskTools key={candidate.id} game={game} dispatch={act} />
+            </div>
+            <div className="hiring-decisions">
+              <p className="hiring-decision-note">
+                {step && !target ? (
+                  !game.checks && step.target ? (
+                    'No checks left today.'
+                  ) : (
+                    step.message
+                  )
+                ) : (
+                  <>
+                    Evidence ·{' '}
+                    <button
+                      className="hiring-source"
+                      onClick={() => goTo('.hiring-evidence input:checked')}
+                    >
+                      {evidenceNames[file.cited]}
+                    </button>
+                  </>
+                )}
+              </p>
+              <button
+                className="hiring-stamp is-reject"
+                onClick={() => act({ type: 'decide', kind: 'pass' })}
+              >
+                Reject
+              </button>
+              {target ? (
+                <button
+                  className="hiring-next hiring-step"
+                  aria-controls={`hiring-${target}`}
+                  onClick={() =>
+                    target === 'salary'
+                      ? goTo('#hiring-salary')
+                      : act({ type: 'check', check: target })
+                  }
+                >
+                  {steps[target]}{' '}
+                  {target === 'salary' ? (
+                    <ChevronRight size={16} />
+                  ) : (
+                    <span className="hiring-cost">
+                      <ClipboardCheck size={14} /> 1{' '}
+                      <span className="sr-only">check</span>
+                    </span>
+                  )}
+                </button>
               ) : (
-                <div className="hiring-slot" aria-live="polite">
-                  {first} is walking to your desk with a resume.
-                </div>
+                <button
+                  className="hiring-stamp is-hire"
+                  onClick={() => act({ type: 'decide', kind: 'hire' })}
+                  disabled={Boolean(step)}
+                >
+                  Hire
+                </button>
               )}
             </div>
-            {phase === 'file' && (
-              <div className="hiring-decisions">
-                <p className="hiring-decision-note">
-                  {step && !target ? (
-                    !game.checks && step.target ? (
-                      'No checks left today.'
-                    ) : (
-                      step.message
-                    )
-                  ) : (
-                    <>
-                      Evidence ·{' '}
-                      <button
-                        className="hiring-source"
-                        onClick={() => goTo('.hiring-evidence input:checked')}
-                      >
-                        {evidenceNames[file.cited]}
-                      </button>
-                    </>
-                  )}
-                </p>
-                <button
-                  className="hiring-stamp is-reject"
-                  onClick={() => act({ type: 'decide', kind: 'pass' })}
-                >
-                  Reject
-                </button>
-                {target ? (
-                  <button
-                    className="hiring-next hiring-step"
-                    aria-controls={`hiring-${target}`}
-                    onClick={() => goTo(`#hiring-${target}`)}
-                  >
-                    {steps[target]} <ChevronRight size={16} />
-                  </button>
-                ) : (
-                  <button
-                    className="hiring-stamp is-hire"
-                    onClick={() => act({ type: 'decide', kind: 'hire' })}
-                    disabled={Boolean(step)}
-                  >
-                    Hire
-                  </button>
-                )}
-              </div>
-            )}
           </>
         )}
       </div>
       <footer className="hiring-outro">
-        <p>
-          The vacancy uses my stack. These six applications and their salary
-          credits are fictional.
-        </p>
+        <p>The job uses my stack. I made up the candidates and their pay.</p>
       </footer>
     </article>
   )

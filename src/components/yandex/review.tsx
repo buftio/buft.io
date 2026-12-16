@@ -4,6 +4,7 @@ import { ArrowRight, RotateCcw } from 'lucide-react'
 import { candidates, evidenceNames, vacancy } from './candidates'
 import { results, type Action, type Game } from './game'
 import type { Dispatch } from 'react'
+import { Portrait } from './inbox'
 
 export function Receipt({
   game,
@@ -25,18 +26,19 @@ export function Receipt({
       <strong className="hiring-points" data-perfect={decision.score === 3}>
         {decision.score}/3
       </strong>
-      <small className="hiring-meta">
-        {decision.kind === 'hire' ? 'OFFER SIGNED' : 'FILE CLOSED'} /{' '}
-        {candidate.name}
-      </small>
-      <h3 tabIndex={-1}>
-        {decision.score === 3
-          ? 'That decision holds up.'
-          : decision.score === 1
-            ? 'Right call, missing evidence.'
-            : 'Something slipped through.'}
-      </h3>
+      <div className="hiring-mark">
+        <Portrait index={game.current} />
+        <div>
+          <h3 tabIndex={-1}>{candidate.name}</h3>
+          <strong className="hiring-ink" data-hired={decision.kind === 'hire'}>
+            {decision.kind === 'hire' ? 'HIRED' : 'REJECTED'}
+          </strong>
+        </div>
+      </div>
       <p>{candidate.review}</p>
+      {decision.score === 1 && (
+        <p>Select the note that proves the mismatch to get full credit.</p>
+      )}
       <details>
         <summary>
           {decision.kind === 'hire'
@@ -73,6 +75,9 @@ export function DayReview({
   dispatch: Dispatch<Action>
 }) {
   const score = results(game)
+  const names = game.order
+    .filter((i) => game.files[i].decision?.kind === 'hire')
+    .map((i) => candidates[i].name.split(' ')[0])
   const replay = () => {
     const order = candidates.map((_, i) => i)
     for (let i = order.length - 1; i > 0; i--) {
@@ -88,17 +93,14 @@ export function DayReview({
     >
       <small>END OF DAY / RECRUITMENT</small>
       <h3 tabIndex={-1}>
-        {score.perfect
-          ? 'Two seats. Two good fits.'
-          : score.goodHires === 2
-            ? 'Both seats filled. A few notes for next time.'
-            : 'A few files deserve another look.'}
+        {names.length
+          ? `Hired ${names.join(' and ')} for ${score.total} credits`
+          : 'No hires today'}
       </h3>
-      <p>
-        {score.perfect
-          ? 'You checked the experience, cleared the paperwork, and made offers the team could afford.'
-          : 'The review below shows which evidence could have changed each decision. Try another day with the candidates in a different order.'}
-      </p>
+      <button className="hiring-next" onClick={replay}>
+        <RotateCcw size={17} />
+        Another day
+      </button>
       <div className="hiring-result-numbers">
         <div>
           <strong>{score.percent}%</strong>
@@ -129,15 +131,11 @@ export function DayReview({
                 {file.decision?.score ?? 0}/3
               </small>
               <p>{candidate.review}</p>
-              <small>Cited: {evidenceNames[file.cited]}</small>
+              <small>Evidence · {evidenceNames[file.cited]}</small>
             </li>
           )
         })}
       </ol>
-      <button className="hiring-next" onClick={replay}>
-        <RotateCcw size={17} />
-        Another day
-      </button>
     </section>
   )
 }

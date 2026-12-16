@@ -155,11 +155,13 @@ export function DeskCat({
   reduced,
   waiting,
   arriving,
+  stamped,
 }: {
   target: Target
   reduced: boolean
   waiting: boolean
   arriving: boolean
+  stamped: boolean
 }) {
   const body = useRef<Group>(null)
   const head = useRef<Group>(null)
@@ -171,6 +173,7 @@ export function DeskCat({
   const [anchor] = useState(() => new Vector3())
   const action = usePet(target, reduced)
   const approach = useRef(0)
+  const thump = useRef(0)
   const turn = useRef(0)
   const alert = useRef(0)
   const reach = useRef(0)
@@ -198,6 +201,9 @@ export function DeskCat({
     const pet = Math.min(4, (performance.now() - pose.start) * 0.001)
     if (!reduced && pet < 3) invalidate()
     approach.current = arriving ? approach.current + Math.min(0.05, delta) : 0
+    thump.current =
+      stamped && !reduced ? thump.current + Math.min(0.05, delta) : 0
+    const startle = wave(thump.current, 0.16, 0.31, 0.46, 1.04)
     const listen = wave(approach.current, 0.36, 0.85, 1.43, 2.45)
     const t = reduced ? 0 : clock.elapsedTime
     const goal = reduced
@@ -209,7 +215,7 @@ export function DeskCat({
         : MathUtils.damp(value, target, 12, Math.min(delta, 0.05))
     const awake = adjust(alert.current, goal)
     alert.current = awake
-    const lift = Math.max(awake, 0.58 * listen)
+    const lift = Math.max(awake, 0.58 * listen, startle * 0.72)
     const stretch = adjust(reach.current, pose.count % 2 === 0 ? awake : 0)
     reach.current = stretch
     const sleepy = waiting ? 1 : Math.max(awake, listen)
@@ -237,10 +243,11 @@ export function DeskCat({
     )
     head.current!.rotation.set(
       -0.18 * lift,
-      turn.current * 0.38 + listen * 0.36,
+      turn.current * 0.38 + listen * 0.36 + startle * 0.29,
       turn.current * 0.24 + 0.08 * listen,
     )
-    ear.current!.rotation.z = 0.29 + twitch * 0.57 + 0.32 * lift
+    ear.current!.rotation.z =
+      0.29 + twitch * 0.57 + 0.32 * lift - startle * 0.61
     tail.current!.rotation.z =
       0.43 +
       (reduced
@@ -251,6 +258,7 @@ export function DeskCat({
       ? awake
       : Math.max(
           listen * 0.74,
+          startle,
           wave(pet, 0.08, 0.35, 0.72, 1.14),
           stretch * wave(pet, 1.18, 1.36, 1.58, 1.89),
         )

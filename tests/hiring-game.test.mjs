@@ -4,6 +4,8 @@ import { candidates, vacancy } from '../src/components/yandex/candidates.ts'
 import {
   initialGame,
   gameReducer,
+  rankApplications,
+  offerRange,
   hireBlock,
   results,
 } from '../src/components/yandex/game.ts'
@@ -134,4 +136,49 @@ test('replay clears decisions and honors the new folder order', () => {
   assert.equal(replay.current, 3)
   assert.equal(replay.checks, vacancy.checks)
   assert.ok(replay.files.every((file) => !file.decision && !file.seen.length))
+})
+
+test('the inbox sorts claims, preserving ties, false claims and all six files', () => {
+  assert.deepEqual(rankApplications([]), {
+    order: [0, 1, 2, 3, 4, 5],
+    matches: 6,
+  })
+  assert.deepEqual(rankApplications(['React']), {
+    order: [1, 2, 3, 5, 0, 4],
+    matches: 4,
+  })
+  assert.deepEqual(rankApplications(['PostgreSQL', 'React']), {
+    order: [1, 2, 3, 5, 4, 0],
+    matches: 4,
+  })
+  const { order } = rankApplications(vacancy.tags)
+  const day = initialGame(order)
+  assert.equal(day.current, 1)
+  assert.equal(day.checks, vacancy.checks)
+  assert.equal(candidates[day.current].qualified, false)
+  assert.equal(act(day, decide('pass'), { type: 'next' }).current, 2)
+})
+
+test('offers honor the revealed counter without leaking a minimum in advance', () => {
+  const day = act(initialGame(), open(2), ...interviews)
+  assert.deepEqual(offerRange(day), { min: 80, max: 120 })
+  const counter = act(day, offer(100))
+  assert.deepEqual(offerRange(counter), { min: 110, max: 120 })
+  assert.equal(act(counter, offer(105)), counter)
+  assert.equal(act(counter, offer(110)).files[2].agreed, 110)
+  const above = act(initialGame(), open(5), ...interviews, offer(110))
+  assert.equal(act(above, offer(120)), above)
+  assert.match(hireBlock(above), /135.+120/)
+  const tight = act(
+    day,
+    offer(120),
+    decide('hire'),
+    open(3),
+    ...interviews,
+    check('clarify'),
+  )
+  assert.deepEqual(offerRange(tight), { min: 80, max: 100 })
+  const blocked = act(tight, offer(100))
+  assert.deepEqual(offerRange(blocked), { min: 105, max: 100 })
+  assert.match(hireBlock(blocked), /105.+100/)
 })

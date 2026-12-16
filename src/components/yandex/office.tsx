@@ -163,11 +163,13 @@ function Office({
   useFrame((_, delta) => {
     const step = Math.min(delta, 0.05)
     actionAge.current += step
-    const t = paused ? 5 : actionAge.current
     const present = stage !== 'closed' && stage !== 'brief'
     const entering = present && !arrived && !paused
     const hiredNow = stage === 'hired'
     const leaving = stage === 'rejected'
+    const returning = entering && leaving && arrival.current < walk
+    const waiting = entering && !returning
+    const t = paused ? 5 : waiting ? 0 : actionAge.current
     const duration =
       hiredNow || leaving
         ? 1.25
@@ -178,12 +180,12 @@ function Office({
             : 0.72
     if (!paused && present && stage !== 'review' && t < duration) invalidate()
     const travel = hiredNow || leaving ? ease(0.14, 1.25, t) : 0
-    if (entering) {
-      arrival.current += step
+    if (waiting) {
+      arrival.current += step * (stage === 'review' ? 1 : 3)
       if (arrival.current < handoff) invalidate()
     }
     const a = entering ? Math.min(arrival.current, handoff) : handoff
-    if (entering && a >= handoff && !announced.current) {
+    if (waiting && a >= handoff && !announced.current) {
       announced.current = true
       onArrive()
     }
@@ -196,10 +198,14 @@ function Office({
       visitor.visible = present && travel < 1
       const destination = hiredNow ? seatX(hired.indexOf(candidate)) : -7.8
       const sit = hiredNow ? ease(0.46, 1, travel) : 0
-      const moving = approach < 1 || (travel > 0 && travel < 1)
-      const stride = moving ? Math.sin((approach + travel) * Math.PI * 5) : 0
+      const moving = (!returning && approach < 1) || (travel > 0 && travel < 1)
+      const stride = moving
+        ? Math.sin(
+            (approach + travel * (returning ? approach : 1)) * Math.PI * 5,
+          )
+        : 0
       visitor.position.set(
-        -7.8 * (1 - approach) + destination * travel,
+        MathUtils.lerp(-7.8 * (1 - approach), destination, travel),
         Math.abs(stride) * 0.048 + 0.25 * sit,
         -0.43 - 1.14 * sit,
       )
@@ -232,7 +238,7 @@ function Office({
     }
     if (paper.current) {
       const sheet = paper.current
-      sheet.visible = present
+      sheet.visible = present && (!returning || travel < 1)
       sheet.rotation.x = 0.36 * (1 - lower)
       if (a < handoff && parts.current.held) {
         parts.current.held.getWorldPosition(hand)
@@ -242,7 +248,8 @@ function Office({
       } else sheet.position.copy(desk)
     }
     if (scanner.current) {
-      scanner.current.visible = stage === 'security' && (paused || t < 1.08)
+      scanner.current.visible =
+        !waiting && stage === 'security' && (paused || t < 1.08)
       scanner.current.position.x = paused
         ? 0
         : 0.56 * (2 * ease(0, 1.08, t) - 1)
@@ -276,7 +283,8 @@ function Office({
         target={cat}
         reduced={paused}
         waiting={stage === 'brief'}
-        arriving={!arrived}
+        arriving={!arrived && stage === 'review'}
+        stamped={stage === 'hired' || stage === 'rejected'}
       />
       <DeskLamp lit={lit} toggle={toggle} />
       <Lamplight lit={lit} />
