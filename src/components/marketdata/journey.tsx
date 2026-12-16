@@ -5,6 +5,7 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { useLayoutEffect, useMemo, useRef, type RefObject } from 'react'
 import { Group, MathUtils, Vector3, type Object3D } from 'three'
 import { Warehouse, Shop } from './models/buildings'
+import { Cottage } from './models/cottage'
 import { MillDetails } from './models/mill-details'
 import { Rug } from './rug'
 import { CostSheet } from './cost-sheet'
@@ -115,8 +116,11 @@ export default function Journey({
         <Island radius={2} color="#dfad89" />
         <Shop />
       </group>
-      <group position={layout.owner} rotation={[0, -0.3, 0]}>
-        <Island radius={1.45} color="#9ec3aa" />
+      <group position={layout.owner}>
+        <Cottage narrow={narrow} />
+        <group rotation={[0, -0.3, 0]}>
+          <Island radius={1.45} color="#569889" />
+        </group>
       </group>
       {traveling.map((rug) => (
         <Delivery
@@ -138,6 +142,7 @@ export default function Journey({
       >
         <CostSheet
           design={invoice?.design ?? design}
+          name={invoice?.name}
           clock={invoiceClock}
           reduced={reduced}
         />

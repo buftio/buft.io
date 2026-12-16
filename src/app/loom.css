@@ -1,0 +1,404 @@
+.loom-ticket {
+  position: relative;
+  color: #4b2830;
+  background:
+    radial-gradient(circle at 95% 5%, #fffdf3, transparent 49%),
+    repeating-linear-gradient(0deg, #af823712 0 1px, transparent 1px 15px),
+    linear-gradient(120deg, #efcc8e, #fff5d5);
+  text-shadow: none;
+  transform: rotate(-1.5deg);
+  margin: 9px 3px 0;
+  box-shadow:
+    1px 2px #b6985b,
+    2px 4px #ffe7b2,
+    3px 6px 12px #190b18a1;
+  font:
+    12px/1.35 'DM Mono',
+    monospace;
+  border-block: 1px dashed #6e482b80;
+}
+.loom-ticket summary {
+  display: grid;
+  align-items: center;
+  list-style: none;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 4px;
+  padding: 10px 12px;
+  cursor: pointer;
+}
+.loom-ticket summary::-webkit-details-marker {
+  display: none;
+}
+.loom-ticket summary svg {
+  margin-left: 3px;
+}
+.loom-ticket[open] svg {
+  transform: rotate(180deg);
+}
+.loom-ticket dl {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  margin: 0 12px;
+  padding: 6px 0 8px;
+  gap: 3px 6px;
+  border-top: 1px dashed #9e725a;
+}
+.loom-ticket dd {
+  margin: 0;
+  text-align: right;
+}
+.loom-ticket::before {
+  pointer-events: none;
+  content: '';
+  position: absolute;
+  width: 36px;
+  height: 14px;
+  top: -6px;
+  right: 15%;
+  background: #ffc773a3;
+  transform: rotate(6deg);
+}
+.loom-stitches {
+  grid-column: span 2;
+  font-size: clamp(10px, 1vw, 12px);
+}
+.loom-amount b {
+  display: inline-block;
+  font-weight: 500;
+  font-size: 1.35em;
+  color: #194839;
+}
+.loom-swatches {
+  display: flex;
+  transform: rotate(-4deg);
+  gap: 2px;
+}
+.loom-swatches i {
+  width: clamp(4px, 0.5vw, 7px);
+  height: 15px;
+  border-radius: 1px;
+  box-shadow: inset 0 0 0 1px #5e384433;
+  background: repeating-linear-gradient(#ffffff3b 0 1px, transparent 1px 3px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .loom-amount b {
+    animation: loom-total 290ms ease-out;
+  }
+  @keyframes loom-total {
+    from {
+      transform: translateY(-2px) scale(1.11);
+      color: #b34922;
+    }
+  }
+}
+@media (max-width: 960px) {
+  .loom-ticket {
+    font-size: 11px;
+  }
+}
+@media (max-width: 389px), (min-width: 651px) and (max-width: 775px) {
+  .loom-ticket {
+    margin-inline: 0;
+  }
+  .loom-stitches {
+    font-size: 10px;
+    letter-spacing: -0.06em;
+  }
+}
+.workshop-thread {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: repeating-linear-gradient(
+    to right,
+    #ffc17488 0 3px,
+    transparent 3px 6px
+  );
+}
+.workshop-thread i {
+  position: absolute;
+  inset: 0;
+  transform-origin: left;
+  background: #ffca79;
+  transition: transform 200ms linear;
+}
+.workshop-thread b {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  top: -2px;
+  background: #462736;
+  border: 1px solid #dd994a;
+  transform: rotate(45deg);
+}
+.workshop-thread b[data-visited] {
+  background: #ffda83;
+  box-shadow: 0 0 4px #ffce68;
+}
+.rug-invitation {
+  max-width: min(94%, 560px);
+  width: fit-content;
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 48px;
+  font-size: 14px;
+  border: 1px dashed #e5b563;
+  background: linear-gradient(90deg, #532138, #662139);
+  border-radius: 6px;
+  margin: 15px auto 0;
+  color: #ffe9b1;
+  text-decoration: none;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.rug-invitation svg {
+  flex-shrink: 0;
+}
+.rug-invitation:hover {
+  background: #903442;
+}
+.market-story .workshop-actions .workshop-skip {
+  color: #ffdc94;
+}
+@media (max-width: 700px) {
+  .workshop-status .workshop-actions button {
+    min-width: 40px;
+    min-height: 40px;
+  }
+  .market-story .workshop-status .workshop-actions .workshop-skip span {
+    display: inline;
+  }
+  .workshop-status-text strong {
+    display: block;
+    max-width: 32vw;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .workshop-status-text i {
+    display: none;
+  }
+  .workshop-status-text {
+    font-size: 11px;
+  }
+}
+@media (max-width: 355px) {
+  .designer-needle {
+    flex-basis: 62px;
+  }
+  .market-story .workshop-status .workshop-actions .workshop-skip span {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .workshop-thread i {
+    transition: none;
+  }
+}
+
+.market-valley {
+  background: url('/akts-valley.svg') center / cover no-repeat;
+  position: absolute;
+  inset: auto -5% -4%;
+  width: 110%;
+  height: 29%;
+  pointer-events: none;
+  z-index: -1;
+  mask-composite: intersect;
+  mask-image:
+    linear-gradient(transparent, #000 30%, #000 74%, transparent 99%),
+    linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+  opacity: 0.92;
+}
+.sky-lantern {
+  position: absolute;
+  width: 17%;
+  aspect-ratio: 1;
+  padding: 0;
+  min-height: 0;
+  left: 83.36%;
+  top: 95%;
+  transform: translate(-50%, -116%);
+  pointer-events: auto;
+  touch-action: pan-y;
+  border-radius: 28%;
+  background: transparent;
+  cursor: pointer;
+  container-type: inline-size;
+}
+.sky-lantern > span:first-child {
+  position: absolute;
+  left: -12%;
+  top: 28%;
+  width: 25%;
+  aspect-ratio: 1;
+  opacity: 0;
+  background: radial-gradient(#ffe7a3, #ff982b66 28%, transparent 68%);
+  transition: opacity 220ms;
+}
+.sky-lantern:is(:hover, :focus-visible) > span:first-child {
+  opacity: 1;
+}
+.lantern-parade {
+  position: absolute;
+  pointer-events: none;
+  inset: 0;
+}
+.lantern-parade i {
+  --sail: -116cqw;
+  --up: -93cqw;
+  --delay: 0.04s;
+  width: 10%;
+  aspect-ratio: 0.87;
+  position: absolute;
+  left: 12%;
+  top: 15%;
+  border-radius: 24% 24% 40% 40%;
+  box-shadow:
+    inset 0 -1px #ffbc29,
+    0 0 10px #ffb32b,
+    0 0 25px #ff7327a1;
+  background: radial-gradient(
+    ellipse at 50% 83%,
+    #fff8bd 0 13%,
+    #ffb627 47%,
+    #ff5c29
+  );
+  transform: translate(var(--sail), var(--up)) scale(0.73);
+}
+.lantern-parade i:nth-child(2) {
+  --sail: -64cqw;
+  --up: -130cqw;
+  --delay: 0.8s;
+}
+.lantern-parade i:nth-child(3) {
+  --sail: -42cqw;
+  --up: -75cqw;
+  --delay: 0.38s;
+}
+.lantern-parade i:nth-child(4) {
+  --sail: -103cqw;
+  --up: -55cqw;
+  --delay: 1.34s;
+}
+.lantern-parade i:nth-child(5) {
+  --sail: 10cqw;
+  --up: -141cqw;
+  --delay: 1.7s;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lantern-parade i {
+    animation: lantern-send 4.7s var(--delay) ease-in-out both;
+  }
+  @keyframes lantern-send {
+    0% {
+      transform: translateY(0) scale(0.18);
+      opacity: 0;
+    }
+    16% {
+      transform: translate(-2cqw, -21cqw) scale(0.95);
+      opacity: 1;
+    }
+    70% {
+      opacity: 1;
+    }
+    100% {
+      transform: translate(var(--sail), var(--up)) rotate(-15deg) scale(0.54);
+      opacity: 0;
+    }
+  }
+}
+@media (max-width: 650px) {
+  .market-valley {
+    height: 25%;
+    bottom: -3%;
+    mask-image: linear-gradient(transparent, #000 27%, #000 81%, transparent);
+  }
+  .sky-lantern {
+    left: 53.27%;
+    width: 27%;
+  }
+  .sky-lantern > span:first-child {
+    left: 74%;
+  }
+  .lantern-parade i {
+    left: 65%;
+    top: 30%;
+  }
+}
+
+.party-hit:last-child:not(:disabled) > span b {
+  display: block;
+  max-width: 10ch;
+}
+@media (max-width: 1040px) {
+  .loom-ticket summary {
+    padding: 8px;
+  }
+  .loom-swatches i {
+    width: 4px;
+  }
+}
+@media (max-width: 830px) {
+  .loom-swatches i {
+    display: none;
+  }
+}
+@media (max-width: 650px) {
+  .party-hit:last-child:not(:disabled) > span b {
+    max-width: 7ch;
+    font-size: 11px;
+  }
+  .loom-ticket {
+    font-size: 12px;
+  }
+  .lantern-parade i:nth-child(2) {
+    --sail: -52cqw;
+    --up: -67cqw;
+  }
+  .lantern-parade i:nth-child(5) {
+    --sail: 8cqw;
+    --up: -109cqw;
+  }
+}
+@media (min-width: 390px) and (max-width: 650px) {
+  .loom-swatches i {
+    display: block;
+  }
+}
+@media (max-width: 440px) {
+  .loom-swatches i {
+    display: none;
+  }
+  .loom-ticket {
+    font-size: 11px;
+  }
+  .loom-ticket summary {
+    padding: 8px 6px;
+  }
+  .market-designer-position .designer-workbench {
+    gap: 10px;
+  }
+  .market-designer-position .designer-tools {
+    gap: 3px;
+  }
+}
+@media (max-width: 355px) {
+  .market-designer-position .rug-patterns button {
+    font-size: 12px;
+  }
+  .loom-stitches {
+    font-size: 9px;
+  }
+  .loom-ticket {
+    font-size: 10px;
+  }
+  .loom-swatches svg {
+    display: none;
+  }
+}

@@ -32,6 +32,7 @@
   transform-origin: 49px 18px;
 }
 .designer-heading h3 {
+  white-space: nowrap;
   margin: 0;
   font:
     500 clamp(30px, 3vw, 42px)/1 Cormorant,
@@ -282,12 +283,7 @@
   display: block;
   margin: 18px 0;
 }
-.carpet-name span {
-  display: block;
-  font-size: 12px;
-  color: #fff0d5;
-  margin-bottom: 5px;
-}
+
 .carpet-name input {
   width: 100%;
   min-width: 0;

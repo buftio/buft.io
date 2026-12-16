@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Check, Pencil, Shuffle, Undo2 } from 'lucide-react'
 import { useVisibleMotion } from '../use-visible-motion'
 import { twin, useStitches } from './stitches'
+import { PriceTag } from './ticket'
 import { MakeCarpetButton } from './make-carpet-button'
 import { weavePreview } from './weave-preview'
 import {
@@ -103,7 +104,7 @@ export function Designer({
   return (
     <div className="carpet-designer" ref={designer}>
       <div className="designer-heading">
-        <h3>Make a carpet</h3>
+        <h3>Design a rug</h3>
         <svg
           className="designer-needle"
           viewBox="0 0 108 36"
@@ -335,15 +336,16 @@ export function Designer({
               <Shuffle size={14} /> Surprise me
             </button>
           )}
+          <PriceTag design={design} />
         </div>
       </div>
       <label className="carpet-name">
-        <span>Give it a name</span>
+        <span className="sr-only">Name your carpet</span>
         <input
           value={name}
           onChange={(e) => setName(e.target.value)}
           maxLength={40}
-          placeholder="Something for the living room"
+          placeholder="Name your carpet"
         />
       </label>
       <MakeCarpetButton

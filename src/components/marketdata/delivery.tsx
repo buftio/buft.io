@@ -13,6 +13,7 @@ import { type JourneyLayout } from './journey-layout'
 const { smoothstep, lerp } = MathUtils
 const up = new Vector3(0, 1, 0)
 const truckSize = 0.65
+const truckClearance = truckSize * 1.48
 
 function stops(layout: JourneyLayout, narrow: boolean) {
   const millSize = narrow ? 0.97 : 1
@@ -37,7 +38,7 @@ function stops(layout: JourneyLayout, narrow: boolean) {
     home,
     from: stock.clone().sub(layout.roads.flight.getPointAt(0)),
     to: shelf.clone().sub(layout.roads.flight.getPointAt(1)),
-    distance: layout.roads.truck.getLength(),
+    roadLength: layout.roads.truck.getLength(),
   }
 }
 
@@ -110,7 +111,9 @@ export function Delivery({
     if (p < 0.186 || p >= 0.95) return
 
     if (van.visible) {
-      const fraction = smoothstep(p, 0.23, 0.43)
+      const travel =
+        smoothstep(p, 0.23, 0.43) * (stop.roadLength - truckClearance * 2)
+      const fraction = (travel + truckClearance) / stop.roadLength
       const scale =
         truckSize *
         smoothstep(p, 0.186, 0.204) *
@@ -120,7 +123,7 @@ export function Delivery({
       layout.roads.truck.getTangentAt(fraction, tangent)
       van.rotation.y = Math.atan2(-tangent.z, tangent.x)
       for (const wheel of wheels.current)
-        wheel.rotation.z = (-fraction * stop.distance) / (truckSize * 0.2)
+        wheel.rotation.z = -travel / (truckSize * 0.2)
       v.set(-0.4, 0.48, 0)
         .multiplyScalar(scale)
         .applyAxisAngle(up, van.rotation.y)

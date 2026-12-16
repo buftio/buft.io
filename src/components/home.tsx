@@ -104,7 +104,7 @@ export function Home({ initial = null }: { initial?: number | null }) {
   )
 
   const switchProject = useCallback(
-    (index: number) => {
+    (index: number, anchor = '') => {
       warmStory(index)
       travel.current.go(selectedRef.current, index, reduced, () => {
         focusAfterSwitch.current =
@@ -117,7 +117,7 @@ export function Home({ initial = null }: { initial?: number | null }) {
         window.history.replaceState(
           { dialog: window.history.state?.dialog },
           '',
-          projectPath(index),
+          projectPath(index) + anchor,
         )
         dialog.current?.scrollTo({ top: 0, behavior: 'instant' })
         dialog.current?.removeAttribute('data-scrolled')

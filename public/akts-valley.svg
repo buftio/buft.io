@@ -1,0 +1,190 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs>
+<radialGradient id="valley-halo">
+<stop stop-color="#ffd07a" stop-opacity=".58"/>
+<stop offset="1" stop-color="#ffc382" stop-opacity="0"/>
+</radialGradient>
+<linearGradient id="valley-twilight" x2="0" y2="1">
+<stop stop-color="#1e2041"/>
+<stop offset=".32" stop-color="#313d68"/>
+<stop offset=".54" stop-color="#ca746b"/>
+<stop offset="1" stop-color="#19313e"/>
+</linearGradient>
+<path id="valley-cedar" d="M-9 0 -4 -7 -9 -7 -4 -14 -7 -14 0 -25 7 -14 4 -14 9 -7 4 -7 9 0Z"/>
+<path id="valley-star" d="M0 -9 1.6 -1.6 8 0 1.6 1.6 0 9 -1.6 1.6 -8 0 -1.6 -1.6Z"/>
+<pattern id="valley-weave" width="4" height="4" patternUnits="userSpaceOnUse">
+<path fill="#ac98b3" opacity=".16" d="M0 0H2V2H0ZM2 2H4V4H2Z"/>
+<path fill="#0e0822" opacity=".14" d="M2 0H4V2H2ZM0 2H2V4H0Z"/>
+</pattern>
+<g id="valley-home">
+<path d="M-13 0V-15L0-24 13-15V0Z" fill="#392d4c"/>
+<path d="M-14-15L0-24 14-15" fill="none" stroke="#b75a5b" stroke-width="3"/>
+<path d="M-9-11h5v6h-5zm14 0h4v6h-4Z" />
+<use href="#valley-cedar" fill="#102638" transform="translate(-19 10) scale(1.25)"/>
+</g>
+</defs>
+<rect width="900" height="520" fill="url(#valley-twilight)"/>
+<g fill="#ffdd93">
+<use href="#valley-star" transform="translate(31 12) scale(0.28)"/>
+<use href="#valley-star" transform="translate(312 121) scale(0.38)"/>
+<use href="#valley-star" transform="translate(593 10) scale(0.19)"/>
+<use href="#valley-star" transform="translate(874 119) scale(0.15)"/>
+<use href="#valley-star" transform="translate(255 8) scale(0.51)"/>
+<use href="#valley-star" transform="translate(536 117) scale(0.28)"/>
+<use href="#valley-star" transform="translate(817 6) scale(0.38)"/>
+<use href="#valley-star" transform="translate(198 115) scale(0.19)"/>
+<use href="#valley-star" transform="translate(479 4) scale(0.15)"/>
+<use href="#valley-star" transform="translate(760 113) scale(0.51)"/>
+<use href="#valley-star" transform="translate(141 2) scale(0.28)"/>
+<use href="#valley-star" transform="translate(422 111) scale(0.38)"/>
+<use href="#valley-star" transform="translate(703 0) scale(0.19)"/>
+<use href="#valley-star" transform="translate(84 109) scale(0.15)"/>
+<use href="#valley-star" transform="translate(365 218) scale(0.51)"/>
+<use href="#valley-star" transform="translate(646 107) scale(0.28)"/>
+<use href="#valley-star" transform="translate(27 216) scale(0.38)"/>
+<use href="#valley-star" transform="translate(308 105) scale(0.19)"/>
+<use href="#valley-star" transform="translate(589 214) scale(0.15)"/>
+<use href="#valley-star" transform="translate(870 103) scale(0.51)"/>
+<use href="#valley-star" transform="translate(251 212) scale(0.28)"/>
+<use href="#valley-star" transform="translate(532 101) scale(0.38)"/>
+<use href="#valley-star" transform="translate(813 210) scale(0.19)"/>
+<use href="#valley-star" transform="translate(194 99) scale(0.15)"/>
+<use href="#valley-star" transform="translate(475 208) scale(0.51)"/>
+<use href="#valley-star" transform="translate(756 97) scale(0.28)"/>
+<use href="#valley-star" transform="translate(137 206) scale(0.38)"/>
+<use href="#valley-star" transform="translate(418 95) scale(0.19)"/>
+<use href="#valley-star" transform="translate(699 204) scale(0.15)"/>
+<use href="#valley-star" transform="translate(80 93) scale(0.51)"/>
+<use href="#valley-star" transform="translate(361 202) scale(0.28)"/>
+<use href="#valley-star" transform="translate(642 91) scale(0.38)"/>
+<use href="#valley-star" transform="translate(23 200) scale(0.19)"/>
+<use href="#valley-star" transform="translate(304 89) scale(0.15)"/>
+<use href="#valley-star" transform="translate(585 198) scale(0.51)"/>
+<use href="#valley-star" transform="translate(866 87) scale(0.28)"/>
+<use href="#valley-star" transform="translate(247 196) scale(0.38)"/>
+<use href="#valley-star" transform="translate(528 85) scale(0.19)"/>
+<use href="#valley-star" transform="translate(809 194) scale(0.15)"/>
+<use href="#valley-star" transform="translate(190 83) scale(0.51)"/>
+<use href="#valley-star" transform="translate(471 192) scale(0.28)"/>
+<use href="#valley-star" transform="translate(752 81) scale(0.38)"/>
+<use href="#valley-star" transform="translate(133 190) scale(0.19)"/>
+<use href="#valley-star" transform="translate(414 79) scale(0.15)"/>
+<use href="#valley-star" transform="translate(695 188) scale(0.51)"/>
+<use href="#valley-star" transform="translate(76 77) scale(0.28)"/>
+<use href="#valley-star" transform="translate(357 186) scale(0.38)"/>
+<use href="#valley-star" transform="translate(638 75) scale(0.19)"/>
+<use href="#valley-star" transform="translate(19 184) scale(0.15)"/>
+<use href="#valley-star" transform="translate(300 73) scale(0.51)"/>
+<use href="#valley-star" transform="translate(581 182) scale(0.28)"/>
+<use href="#valley-star" transform="translate(862 71) scale(0.38)"/>
+<use href="#valley-star" transform="translate(243 180) scale(0.19)"/>
+<use href="#valley-star" transform="translate(524 69) scale(0.15)"/>
+<use href="#valley-star" transform="translate(805 178) scale(0.51)"/>
+<use href="#valley-star" transform="translate(186 67) scale(0.28)"/>
+<use href="#valley-star" transform="translate(467 176) scale(0.38)"/>
+<use href="#valley-star" transform="translate(748 65) scale(0.19)"/>
+<use href="#valley-star" transform="translate(129 174) scale(0.15)"/>
+<use href="#valley-star" transform="translate(410 63) scale(0.51)"/>
+<use href="#valley-star" transform="translate(691 172) scale(0.28)"/>
+<use href="#valley-star" transform="translate(72 61) scale(0.38)"/>
+<use href="#valley-star" transform="translate(353 170) scale(0.19)"/>
+<use href="#valley-star" transform="translate(634 59) scale(0.15)"/>
+<use href="#valley-star" transform="translate(15 168) scale(0.51)"/>
+<use href="#valley-star" transform="translate(296 57) scale(0.28)"/>
+<use href="#valley-star" transform="translate(577 166) scale(0.38)"/>
+<use href="#valley-star" transform="translate(858 55) scale(0.19)"/>
+</g>
+<g transform="translate(317 201)">
+<circle r="130" fill="url(#valley-halo)"/>
+<circle r="50" fill="none" stroke="#ffdb7f" stroke-dasharray="1 4" stroke-width="2"/>
+<path d="M7-38A39 39 0 1 0 37 12 36 36 0 0 1 7-38Z" fill="#ffebaa"/>
+<path d="M-83 17H13M-71 23H-13M42 -19H87" fill="none" stroke="#fff0bc" opacity=".7" stroke-width="2"/>
+</g>
+<path d="M0 206 69 231 147 160 206 226 245 210 344 271 505 170 538 190 562 162 685 235 799 148 900 230V520H0Z" fill="#79517a"/>
+<path d="M147 160l59 66-36 27-33-49-17 2zM505 170l-20 57 16-10-13 57 85-28-31-41zm57-8 123 73-27 56-73-50 16-21zM799 148 900 230 779 261 808 196Z" fill="#533e68"/>
+<path d="M147 160l32 36-20-8-6 9-7-13-20 14 8-15-26 12zM505 170l30 19-21-3 5 12-20-14-31 10zM799 148l41 33-24-5 7 16-25-22-22 12 9-14-21 9z" fill="#edbfa4"/>
+<path d="M0 241 67 257 103 240 199 270 260 249 314 280 421 266 478 243 528 265 587 216 660 294 715 238 810 266 900 193V520H0Z" fill="#3a355a"/>
+<path d="M0 241 67 257 103 240 199 270 260 249 314 280 421 266 478 243 528 265 587 216 660 294 715 238 810 266 900 193" fill="none" stroke="#f7a584" stroke-width="2" stroke-dasharray="4 6"/>
+<path d="M0 257 123 299 218 267 360 325 420 298 490 309 589 270 684 306 782 241 900 278V520H0Z" fill="#1e2f47"/>
+<g fill="#28334c">
+<use href="#valley-home" transform="translate(0 328) scale(1 1.33)" fill="#e66c47"/>
+<use href="#valley-home" transform="translate(33 330.31) scale(1 0.93)" fill="#ffc46f"/>
+<g transform="translate(33 330.31)"><circle r="42" cy="-6" fill="url(#valley-halo)" opacity=".66"/></g>
+<use href="#valley-home" transform="translate(66 346.32) scale(1 0.70)" fill="#ffc46f"/>
+<use href="#valley-home" transform="translate(99 331.52) scale(1 1.20)" fill="#e66c47"/>
+<use href="#valley-home" transform="translate(132 315.09) scale(1 1.22)" fill="#ffc46f"/>
+<use href="#valley-home" transform="translate(165 306.86) scale(1 0.71)" fill="#ffc46f"/>
+<g transform="translate(165 306.86)"><circle r="42" cy="-6" fill="url(#valley-halo)" opacity=".66"/></g>
+<use href="#valley-home" transform="translate(198 294.95) scale(1 0.90)" fill="#e66c47"/>
+<use href="#valley-home" transform="translate(231 319.75) scale(1 1.33)" fill="#ffc46f"/>
+<use href="#valley-home" transform="translate(264 323.41) scale(1 0.96)" fill="#ffc46f"/>
+<use href="#valley-home" transform="translate(297 345.81) scale(1 0.69)" fill="#e66c47"/>
+<g transform="translate(297 345.81)"><circle r="42" cy="-6" fill="url(#valley-halo)" opacity=".66"/></g>
+<use href="#valley-home" transform="translate(330 336.9) scale(1 1.18)" fill="#ffc46f"/>
+<use href="#valley-home" transform="translate(363 323.85) scale(1 1.24)" fill="#ffc46f"/>
+<use href="#valley-home" transform="translate(396 312.08) scale(1 0.72)" fill="#e66c47"/>
+<use href="#valley-home" transform="translate(429 294.06) scale(1 0.88)" fill="#ffc46f"/>
+<g transform="translate(429 294.06)"><circle r="42" cy="-6" fill="url(#valley-halo)" opacity=".66"/></g>
+<use href="#valley-home" transform="translate(462 312.81) scale(1 1.33)" fill="#ffc46f"/>
+<use href="#valley-home" transform="translate(495 315.11) scale(1 0.99)" fill="#e66c47"/>
+<use href="#valley-home" transform="translate(528 342.07) scale(1 0.68)" fill="#ffc46f"/>
+<use href="#valley-home" transform="translate(561 339.41) scale(1 1.15)" fill="#ffc46f"/>
+<g transform="translate(561 339.41)"><circle r="42" cy="-6" fill="url(#valley-halo)" opacity=".66"/></g>
+<use href="#valley-home" transform="translate(594 331.99) scale(1 1.26)" fill="#e66c47"/>
+<use href="#valley-home" transform="translate(627 319.34) scale(1 0.74)" fill="#ffc46f"/>
+<use href="#valley-home" transform="translate(660 296.56) scale(1 0.85)" fill="#ffc46f"/>
+<use href="#valley-home" transform="translate(693 308.28) scale(1 1.32)" fill="#e66c47"/>
+<g transform="translate(693 308.28)"><circle r="42" cy="-6" fill="url(#valley-halo)" opacity=".66"/></g>
+<use href="#valley-home" transform="translate(726 306.71) scale(1 1.01)" fill="#ffc46f"/>
+<use href="#valley-home" transform="translate(759 335.73) scale(1 0.67)" fill="#ffc46f"/>
+<use href="#valley-home" transform="translate(792 338.58) scale(1 1.13)" fill="#e66c47"/>
+<use href="#valley-home" transform="translate(825 338.26) scale(1 1.28)" fill="#ffc46f"/>
+<g transform="translate(825 338.26)"><circle r="42" cy="-6" fill="url(#valley-halo)" opacity=".66"/></g>
+<use href="#valley-home" transform="translate(858 327.43) scale(1 0.76)" fill="#ffc46f"/>
+<use href="#valley-home" transform="translate(891 302.05) scale(1 0.83)" fill="#e66c47"/>
+<use href="#valley-home" transform="translate(924 306.88) scale(1 1.31)" fill="#ffc46f"/>
+</g>
+<path fill="#14273a" d="M0 352Q132 288 236 357T469 359Q617 328 690 353T900 300V520H0Z"/>
+<path d="M0 352Q132 288 236 357T469 359Q617 328 690 353T900 300" fill="none" stroke="#69a79b" stroke-width="2" stroke-dasharray="3 6"/>
+<g fill="#132739">
+<use href="#valley-cedar" transform="translate(0 385) scale(1)"/>
+<use href="#valley-cedar" transform="translate(25 390.98) scale(1.42)"/>
+<use href="#valley-cedar" transform="translate(50 374.18) scale(1.29)"/>
+<use href="#valley-cedar" transform="translate(75 398.58) scale(0.78)"/>
+<use href="#valley-cedar" transform="translate(100 371.27) scale(0.56)"/>
+<use href="#valley-cedar" transform="translate(125 396.25) scale(0.92)"/>
+<use href="#valley-cedar" transform="translate(150 378.39) scale(1.39)"/>
+<use href="#valley-cedar" transform="translate(175 385.71) scale(1.35)"/>
+<use href="#valley-cedar" transform="translate(200 390.34) scale(0.85)"/>
+<use href="#valley-cedar" transform="translate(225 374.64) scale(0.55)"/>
+<use href="#valley-cedar" transform="translate(250 398.39) scale(0.84)"/>
+<use href="#valley-cedar" transform="translate(275 371.15) scale(1.34)"/>
+<use href="#valley-cedar" transform="translate(300 396.66) scale(1.39)"/>
+<use href="#valley-cedar" transform="translate(325 377.77) scale(0.93)"/>
+<use href="#valley-cedar" transform="translate(350 386.41) scale(0.56)"/>
+<use href="#valley-cedar" transform="translate(375 389.68) scale(0.76)"/>
+<use href="#valley-cedar" transform="translate(400 375.13) scale(1.28)"/>
+<use href="#valley-cedar" transform="translate(425 398.17) scale(1.43)"/>
+<use href="#valley-cedar" transform="translate(450 371.06) scale(1.01)"/>
+<use href="#valley-cedar" transform="translate(475 397.03) scale(0.58)"/>
+<use href="#valley-cedar" transform="translate(500 377.18) scale(0.7)"/>
+<use href="#valley-cedar" transform="translate(525 387.11) scale(1.21)"/>
+<use href="#valley-cedar" transform="translate(550 389.01) scale(1.45)"/>
+<use href="#valley-cedar" transform="translate(575 375.64) scale(1.1)"/>
+<use href="#valley-cedar" transform="translate(600 397.91) scale(0.62)"/>
+<use href="#valley-cedar" transform="translate(625 371.01) scale(0.64)"/>
+<use href="#valley-cedar" transform="translate(650 397.38) scale(1.13)"/>
+<use href="#valley-cedar" transform="translate(675 376.6) scale(1.45)"/>
+<use href="#valley-cedar" transform="translate(700 387.81) scale(1.17)"/>
+<use href="#valley-cedar" transform="translate(725 388.33) scale(0.67)"/>
+<use href="#valley-cedar" transform="translate(750 376.18) scale(0.6)"/>
+<use href="#valley-cedar" transform="translate(775 397.62) scale(1.05)"/>
+<use href="#valley-cedar" transform="translate(800 371) scale(1.44)"/>
+<use href="#valley-cedar" transform="translate(825 397.69) scale(1.25)"/>
+<use href="#valley-cedar" transform="translate(850 376.05) scale(0.73)"/>
+<use href="#valley-cedar" transform="translate(875 388.49) scale(0.57)"/>
+<use href="#valley-cedar" transform="translate(900 387.64) scale(0.97)"/>
+<use href="#valley-cedar" transform="translate(925 376.74) scale(1.41)"/>
+</g>
+<rect width="900" height="520" fill="url(#valley-weave)"/>
+</svg>

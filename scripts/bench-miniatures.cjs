@@ -243,7 +243,8 @@ async function akts({ page, section, button }) {
     get('.workshop-status').getByText(text).waitFor({ timeout: 12000 })
   await section('weaving', 0, async () => {
     await get('.make-carpet-button').click()
-    await follow.click()
+    if ((await follow.getAttribute('aria-pressed')) !== 'true')
+      await follow.click()
     await until('Truck to the warehouse')
   })
   for (const [name, next] of [

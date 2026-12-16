@@ -116,15 +116,16 @@ async function inspect(browser, width, height, reduced = false) {
       assert(await page.evaluate(() => piece('strawberry').visible))
     } else {
       await page.waitForFunction(() => piece('strawberry').position.z < -0.35)
-      await shot('glite-serve')
-      await page.waitForFunction(() => piece('strawberry').position.y > 0.96)
-      assert(
-        await page.evaluate(
-          () => piece('LearnerHeadGesture').rotation.x < -0.25,
-        ),
+      const airborne = page.waitForFunction(
+        () =>
+          piece('strawberry').position.y > 0.96 &&
+          piece('LearnerHeadGesture').rotation.x < -0.25,
       )
-      await shot('glite-toss')
-      await page.waitForFunction(() => piece('strawberry').position.z > 0.7)
+      await Promise.all([airborne, shot('glite-serve')])
+      const caught = page.waitForFunction(
+        () => piece('strawberry').position.z > 0.7,
+      )
+      await Promise.all([caught, shot('glite-toss')])
       await shot('glite-catch')
       await page.waitForFunction(() => !piece('strawberry').visible)
     }
@@ -229,12 +230,15 @@ async function inspect(browser, width, height, reduced = false) {
       /yarn 4/,
     )
     await hit(at('.draw-toggle'))
-    if (phone)
-      await at('dialog').evaluate((d) => {
-        d.scrollTop = 570
-      })
+    await at('dialog').evaluate((d) => {
+      d.scrollTop = 0
+    })
+    const mill = await at('.market-hills-mill').evaluate((node) => {
+      const r = node.getBoundingClientRect()
+      return [r.left + r.width * 0.5, r.top + r.height * 0.51]
+    })
     await shot('akts-mill')
-    await tap(...(phone ? [160, 315] : [397, 481]))
+    await tap(...mill)
     if (!reduced) {
       await page.waitForFunction(() => piece('whistle-cord').scale.y > 1.45)
       await shot('akts-tug')
@@ -247,7 +251,7 @@ async function inspect(browser, width, height, reduced = false) {
         piece('mill-steam').count,
         piece('shopper-upper').rotation.y,
       ])
-      await tap(160, 315)
+      await tap(...mill)
     }
     await page.waitForFunction(() => piece('mill-steam').count === 6)
     assert.equal(

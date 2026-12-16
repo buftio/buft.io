@@ -12,7 +12,9 @@ import { StoryPrint } from './story-print'
 import { ProjectMark } from './project-mark'
 import { BarSteps, StoryEnd } from './story-end'
 
+type OpenProject = (index: number, anchor?: `#${string}`) => void
 export type StoryProps = {
+  onSwitch: OpenProject
   reduced: boolean
   onReady: () => void
   onUnavailable: () => void
@@ -90,7 +92,7 @@ export function ProjectDialog({
   index: number
   reduced: boolean
   onClose: () => void
-  onSwitch: (index: number) => void
+  onSwitch: OpenProject
 }) {
   const [focused, setFocused] = useState<number | null>(null)
   const opened = projects[index]
@@ -194,6 +196,7 @@ export function ProjectDialog({
         />
       ) : (
         <Story
+          onSwitch={onSwitch}
           reduced={reduced}
           onReady={onReady}
           onUnavailable={onUnavailable}

@@ -317,6 +317,15 @@ async function inspect(browser, width, height, reduced) {
     const make = get('.make-carpet-button')
     const palette = get('.rug-palettes button')
     const pattern = get('.rug-patterns button')
+    const price = async () => Number(await get('.loom-amount b').innerText())
+    await get('.loom-ticket summary').click()
+    const lines = await get('.loom-ticket dd').allInnerTexts()
+    assert.deepEqual(lines.length, 3)
+    assert.equal(
+      lines.reduce((sum, number) => sum + Math.round(Number(number) * 100), 0),
+      Math.round((await price()) * 100),
+    )
+    await get('.loom-ticket summary').click()
     await get('.rug-surprise').click()
     for (const options of [palette, pattern]) {
       for (const item of await options.all()) {
@@ -334,9 +343,12 @@ async function inspect(browser, width, height, reduced) {
         nodes.slice(0, 9).map((node) => node.ariaLabel),
       )
     const original = await row()
+    const estimate = await price()
     await stroke(await center(grid.first()), await center(grid.nth(8)))
     assert((await row()).every((label) => label.endsWith('yarn 4')))
+    assert.notEqual(await price(), estimate)
     await button('Undo stroke').click()
+    assert.equal(await price(), estimate)
     assert.deepEqual(await row(), original)
     await grid.nth(22).press('ArrowRight')
     await page.keyboard.press('Space')
@@ -349,6 +361,11 @@ async function inspect(browser, width, height, reduced) {
     await make.click()
     await get('.workshop-status').waitFor()
     assert(await make.isDisabled())
+    if (!reduced)
+      assert.equal(
+        await button('Follow my carpet').getAttribute('aria-pressed'),
+        'true',
+      )
     let saved = await workshop()
     assert.equal(saved.queue[0].design.palette, 'forest')
     assert.deepEqual(saved.queue[0].design.pixels.slice(20, 24), [2, 3, 1, 3])
@@ -399,6 +416,12 @@ async function inspect(browser, width, height, reduced) {
       ['Forest', 'Moonlight'],
     )
     assert.equal(saved.queue.length, 0)
+    const invite = get('.rug-invitation')
+    assert.match(await invite.innerText(), /Moonlight/)
+    await button('Send up lanterns from the cottage').click()
+    assert.equal(await get('.lantern-parade i').count(), 5)
+    await shot('valley', reduced ? 60 : 1650)
+    await get('dialog').evaluate((d) => (d.scrollTop = d.scrollHeight))
     const guest = button('Fly Forest')
     await shot('party', 400)
     await guest.press('Enter')
@@ -411,8 +434,10 @@ async function inspect(browser, width, height, reduced) {
     await page.reload()
     await button('Fly Moonlight').waitFor({ state: 'attached' })
     assert.equal(await guest.getAttribute('aria-pressed'), 'false')
-    await visit('glite2025')
-    await get('.glite-correction').click()
+    await invite.click()
+    await get('.glite-story:not(.is-desert)').waitFor()
+    await get('.project-window-bar:not([data-loading])').waitFor()
+    assert.match(page.url(), /glite2025#cafe$/)
     await shot('returned-rug', reduced ? 150 : 950)
     console.log(
       width,

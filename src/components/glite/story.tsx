@@ -6,7 +6,7 @@ import '@/app/glite-order.css'
 import '@/app/glite.css'
 
 import { glitePaper } from '@/lib/site'
-import { useRef, useState } from 'react'
+import { useSyncExternalStore, useRef, useState } from 'react'
 import Cafe, { clearCafe } from './cafe'
 import { ArrowUpRight, ChevronDown } from 'lucide-react'
 import { Order, useVoice } from './order'
@@ -14,15 +14,24 @@ import { SceneBoundary } from '../scene-boundary'
 import { Horizon } from './horizon'
 import { Dictionary, QuizPhone } from './exercises'
 
+function followHash(notify: () => void) {
+  window.addEventListener('hashchange', notify)
+  return () => window.removeEventListener('hashchange', notify)
+}
+const inCafe = () => window.location.hash === '#cafe'
+
 export default function GliteStory({ reduced, onReady }: StoryProps) {
   const handle = useRef<HTMLButtonElement>(null)
-  const [corrected, setCorrected] = useState(false)
-  const [word, setWord] = useState('desert')
+  const invited = useSyncExternalStore(followHash, inCafe, () => false)
+  const [order, setOrder] = useState<boolean | null>(null)
+  const corrected = order ?? invited
+  const [selection, setWord] = useState<string | null>(null)
   const [evening, setEvening] = useState(true)
   const { stop, pronounce } = useVoice()
   const current = corrected ? 'dessert' : 'desert'
+  const word = selection ?? current
   const swap = () => {
-    setCorrected((value) => !value)
+    setOrder(!corrected)
     setWord(corrected ? 'desert' : 'dessert')
     stop()
   }
