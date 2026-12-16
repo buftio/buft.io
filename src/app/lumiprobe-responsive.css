@@ -108,7 +108,10 @@
   width: clamp(115px, 14vw, 220px);
   height: 32%;
   border-radius: 48% 48% 3% 3% / 90% 90% 10% 10%;
-  pointer-events: none;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+  overflow: visible;
   background:
     linear-gradient(
       0deg,
@@ -137,6 +140,7 @@
   transform-origin: 50% -80%;
 }
 .lumi-pendant::before {
+  pointer-events: none;
   content: '';
   position: absolute;
   bottom: 99%;
@@ -160,6 +164,7 @@
   border-radius: 50%;
 }
 .lumi-pendant i {
+  pointer-events: none;
   position: absolute;
   left: 49%;
   bottom: 121%;
@@ -178,9 +183,55 @@
   clip-path: polygon(32% 0, 68% 0, 100% 100%, 0 100%);
   background: linear-gradient(#ffed9866, transparent);
 }
+.lumi-perch {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  transform: translate(-38%, 18%) rotate(-26deg);
+}
+.lumi-perch[data-side='right'] {
+  transform: translate(38%, 18%) rotate(26deg);
+}
+.lumi-moth {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  width: clamp(31px, 3.4vw, 54px);
+  pointer-events: auto;
+  filter: drop-shadow(0 2px 2px #39162d9c);
+}
 @media (prefers-reduced-motion: no-preference) {
   .lumi-story:not(.is-reduced) .lumi-pendant {
     animation: lumi-sway 3.6s ease-in-out both;
+  }
+  .lumi-story:not(.is-reduced) .lumi-wing {
+    animation: lumi-stir 5.4s ease-in-out infinite;
+  }
+  .lumi-story:not(.is-reduced) .lumi-perch[data-flying] .lumi-wing {
+    animation: lumi-flap 145ms ease-in-out infinite alternate;
+  }
+  .lumi-pendant:is(:hover, :focus-visible)::after {
+    background: #fff6ce;
+  }
+}
+@keyframes lumi-stir {
+  6%,
+  15% {
+    transform: rotateY(50deg);
+  }
+  11%,
+  23% {
+    transform: none;
+  }
+}
+@keyframes lumi-flap {
+  from {
+    transform: rotateY(8deg) skewY(-5deg);
+  }
+  to {
+    transform: rotateY(69deg) skewY(13deg);
   }
 }
 @keyframes lumi-sway {

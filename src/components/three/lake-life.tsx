@@ -67,8 +67,29 @@ function Crossing({ reduced }: { reduced: boolean }) {
 }
 
 const jumpTime = 0.62
-const smallLeap = { left: -1.37, z: 2.62, span: 1.03 }
+const smallLeap = { left: -1.37, z: 3.38, span: 1.03 }
 const wideLeap = { left: -2.83, z: 2.76, span: 1.26 }
+
+const fork = new Float32Array([
+  0.025, 0, 0, -0.137, 0.101, 0, -0.09, 0, 0.008, 0.025, 0, 0, -0.09, 0, 0.008,
+  -0.137, -0.095, 0,
+])
+
+function paintKoi(sphere: THREE.SphereGeometry) {
+  const points = sphere.getAttribute('position')
+  const colors = new Float32Array(points.count * 3)
+  const red = new THREE.Color('#ee471e')
+  const cream = new THREE.Color('#fff1c7')
+  for (let i = 0; i < points.count; i++) {
+    const x = points.getX(i),
+      y = points.getY(i)
+    const patch =
+      (x > -0.53 && x < 0.03 && y > 0.48 * Math.sin(5 * x) - 0.05) ||
+      (x > 0.34 && x < 0.78 && y > 0.38)
+    ;(patch ? red : cream).toArray(colors, i * 3)
+  }
+  sphere.setAttribute('color', new THREE.BufferAttribute(colors, 3))
+}
 
 function Spray({
   elapsed,
@@ -113,7 +134,7 @@ function Spray({
           float lift=1.1+.11*mod(i*7.,10.);
           float h=t*(lift-4.9*t);
           float radius = h > 0. ? .007 + .006*fract(i*.38) : 0.;
-          vec3 p=vec3(span*landing+t*(.47*cos(a)+.23),h,t*.56*sin(a));
+          vec3 p=vec3(span*landing+t*(.47*cos(a)+.23*sign(span)),h,t*.56*sin(a));
           glint=.5+.5*cos(a+20.*t);
           gl_Position=projectionMatrix*modelViewMatrix*vec4(p+position*radius,1.);
         }`}
@@ -132,12 +153,12 @@ export function LakeLife({
   ripples: Ripples
 }) {
   const [visited] = useState(hasBoat)
-  const clock = useRef(0)
+  const seen = useRef(ripples.lastTap)
   const bank = useRef<THREE.Group>(null)
-  const elapsed = useRef(-1)
+  const elapsed = useRef(-5.6)
   const arc = useRef(wideLeap)
   const fish = useRef<THREE.Group>(null)
-  const tail = useRef<THREE.Mesh>(null)
+  const tail = useRef<THREE.Group>(null)
   useFrame(({ size }, dt) => {
     const phone =
       (size.width < 700 || size.width / size.height <= 0.94) &&
@@ -145,12 +166,31 @@ export function LakeLife({
     const angle = projectAngle(-1) + (phone ? 0.31 : 0)
     bank.current!.rotation.y = angle
     if (reduced) return
-    const last = clock.current
-    const t = (clock.current = (last + Math.min(dt, 0.05)) % 37)
-    const start = 5.6
-    elapsed.current = t - start
-    arc.current = phone ? smallLeap : wideLeap
-    const u = elapsed.current / jumpTime
+    const step = Math.min(dt, 0.05)
+    if (elapsed.current >= 31.4) elapsed.current = -5.6
+    const tap = ripples.lastTap
+    if (tap && tap !== seen.current) {
+      seen.current = tap
+      // A fish startled by the splash breaks toward deeper water. Don't
+      // interrupt a jump, or mistake its own landing for a second tap.
+      if (elapsed.current < -0.45 || elapsed.current > 2.5) {
+        const x = tap.x * Math.cos(angle) - tap.z * Math.sin(angle)
+        const z = tap.z * Math.cos(angle) + tap.x * Math.sin(angle)
+        const limit = phone ? 1.68 : 3.65
+        if (Math.abs(x) < limit + 1 && z > 0.45 && z < 5.9) {
+          arc.current = {
+            left: THREE.MathUtils.clamp(x, -limit, limit),
+            span: (x > 0 ? -1 : 1) * (phone ? 1.1 : 1.44),
+            z: THREE.MathUtils.clamp(z, phone ? 3.32 : 2.72, 3.95),
+          }
+          elapsed.current = -0.33
+        }
+      }
+    }
+    if (elapsed.current < -0.45) arc.current = phone ? smallLeap : wideLeap
+    const last = elapsed.current
+    const t = (elapsed.current += step)
+    const u = t / jumpTime
     const trout = fish.current!
     trout.visible = u >= -0.11 && u < 1.13
     if (!trout.visible) return
@@ -160,11 +200,13 @@ export function LakeLife({
         x * Math.cos(angle) + z * Math.sin(angle),
         z * Math.cos(angle) - x * Math.sin(angle),
       )
-    if (last < start && t >= start) splash(left)
-    if (last < start + jumpTime && t >= start + jumpTime) splash(left + span)
+    if (last < 0 && t >= 0) splash(left)
+    if (last < jumpTime && t >= jumpTime) splash(left + span)
     const height = 4.9 * jumpTime * jumpTime
     trout.position.set(left + span * u, height * u * (1 - u), z)
-    trout.rotation.z = Math.atan2(height * (1 - 2 * u), span)
+    trout.scale.x = Math.sign(span)
+    trout.rotation.z =
+      Math.sign(span) * Math.atan2(height * (1 - 2 * u), Math.abs(span))
     tail.current!.rotation.y = Math.sin(u * 24) * 0.65
   }, -0.75)
   return (
@@ -173,31 +215,33 @@ export function LakeLife({
       {!reduced && <Spray elapsed={elapsed} arc={arc} />}
       {!reduced && (
         <group ref={fish} visible={false}>
-          <mesh scale={[0.145, 0.051, 0.042]}>
-            <sphereGeometry args={[1, 12, 8]} />
+          <mesh scale={[0.17, 0.068, 0.055]}>
+            <sphereGeometry args={[1, 24, 16]} onUpdate={paintKoi} />
             <meshStandardMaterial
-              color="#ffe3ac"
-              roughness={0.29}
-              metalness={0.35}
+              vertexColors
+              roughness={0.36}
+              metalness={0.18}
             />
           </mesh>
-          <mesh position={[0.087, 0.013, 0.033]}>
-            <sphereGeometry args={[0.012, 6, 4]} />
+          <mesh position={[0.114, 0.013, 0.044]}>
+            <sphereGeometry args={[0.014, 7, 5]} />
             <meshBasicMaterial color="#461812" />
           </mesh>
           <mesh position={[-0.04, 0.038, 0]} rotation-z={0.6} scale-z={0.22}>
             <coneGeometry args={[0.05, 0.084, 4]} />
             <meshLambertMaterial color="#d45822" />
           </mesh>
-          <mesh
-            ref={tail}
-            position-x={-0.165}
-            rotation-z={-Math.PI / 2}
-            scale-z={0.24}
-          >
-            <coneGeometry args={[0.064, 0.132, 5]} />
-            <meshLambertMaterial color="#fa733d" side={THREE.DoubleSide} />
-          </mesh>
+          <group ref={tail} position-x={-0.129}>
+            <mesh>
+              <bufferGeometry>
+                <bufferAttribute
+                  attach="attributes-position"
+                  args={[fork, 3]}
+                />
+              </bufferGeometry>
+              <meshBasicMaterial color="#ff8446" side={THREE.DoubleSide} />
+            </mesh>
+          </group>
         </group>
       )}
     </group>

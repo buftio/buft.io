@@ -11,6 +11,7 @@ import { Flood } from './flood'
 import { Input, type Look } from './input'
 import { Belts } from './items'
 import { Orchard } from './models/orchard'
+import { Rabbit, rabbitState } from './models/rabbit'
 import { Mood, Scenery } from './models/scenery'
 import type { Dir } from './map'
 import { Floor } from './board'
@@ -58,6 +59,7 @@ function Scene({
 }: Props) {
   const [layout, setLayout] = useState(() => layoutOf(game.current))
   const tick = useRef(0)
+  const rabbit = useRef(rabbitState())
   const invalidate = useThree((s) => s.invalidate)
   useFirstFrame(onReady)
   useFrame((_, dt) => {
@@ -85,11 +87,13 @@ function Scene({
       <Mood />
       <Scenery reduced={reduced} />
       <Orchard reduced={reduced} />
+      <Rabbit rabbit={rabbit} reduced={reduced} />
       <Floor />
       <Belts belts={layout.belts} />
       <Sites game={game} state={layout} reduced={reduced} />
       <Input
         game={game}
+        rabbit={rabbit}
         reduced={reduced}
         onSignal={onSignal}
         onInspect={onInspect}

@@ -165,3 +165,52 @@
     margin-top: 0;
   }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .thanks section:is(:hover, :focus-within) {
+    [data-plate='lake'] path:last-child {
+      animation: lake-flight 2.8s ease-in-out;
+    }
+    [data-plate='games'] {
+      animation: toss-die 0.65s ease-out;
+      transform-origin: center bottom;
+    }
+    [data-plate='lens'] circle:nth-last-child(-n + 3) {
+      transform-origin: 39px 27px;
+      animation: sample-drift 2.5s ease-in-out;
+    }
+    [data-plate='type'] path:last-child {
+      stroke-dasharray: 1;
+      animation: sign-off 1.1s ease-in-out;
+    }
+  }
+  @keyframes lake-flight {
+    50% {
+      transform: translate(12px, -6px);
+    }
+  }
+  @keyframes toss-die {
+    28% {
+      transform: translateY(-9px) rotate(5deg);
+    }
+    50% {
+      transform: scale(1.04, 0.93);
+    }
+    75% {
+      transform: translateY(-2px) rotate(-2deg);
+    }
+  }
+  @keyframes sample-drift {
+    52% {
+      transform: rotate(48deg);
+    }
+  }
+  @keyframes sign-off {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+}

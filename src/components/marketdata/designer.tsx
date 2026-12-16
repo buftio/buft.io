@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Check, Pencil, Shuffle, Undo2 } from 'lucide-react'
 import { twin, useStitches } from './stitches'
 import { MakeCarpetButton } from './make-carpet-button'
+import { weavePreview } from './weave-preview'
 import {
   COLS,
   ROWS,
@@ -24,12 +25,24 @@ const ornaments = {
     'M9 20V17L3 15 1 11 6 12 9 15V10L5 8 4 3 8 5 10 0 12 5 16 3 15 8 11 10V15L14 12 19 11 17 15 11 17V20Z',
 }
 
-export function RugPreview({ design }: { design: RugDesign }) {
+function RugPreview({
+  design,
+  animate,
+}: {
+  design: RugDesign
+  animate: boolean
+}) {
   const canvas = useRef<HTMLCanvasElement>(null)
+  const last = useRef(design)
   useEffect(() => {
     const ctx = canvas.current?.getContext('2d')
-    if (ctx) paintRug(ctx, design, 270, 390)
-  }, [design])
+    if (!ctx) return
+    const previous = last.current
+    last.current = design
+    if (animate && design !== previous)
+      return weavePreview(ctx, previous, design)
+    paintRug(ctx, design, 270, 390)
+  }, [design, animate])
   return (
     <canvas
       ref={canvas}
@@ -91,7 +104,7 @@ export function Designer({
       </div>
       <div className="designer-workbench">
         <div className="design-swatch">
-          <RugPreview design={design} />
+          <RugPreview design={design} animate={!drawing && !reduced} />
           {!drawing && (
             <button
               type="button"

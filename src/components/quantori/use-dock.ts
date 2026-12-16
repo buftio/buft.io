@@ -8,6 +8,7 @@ import {
 import { caught, isSolved, newDock, nextRound, step, turn } from './dock'
 import { recordDiscovery } from './notebook'
 import { tone } from './sound'
+import { isPoke } from './poke'
 
 export function useDock(active: boolean, reduced: boolean) {
   const [dock, setDock] = useState(newDock)
@@ -17,6 +18,7 @@ export function useDock(active: boolean, reduced: boolean) {
     x: number
     y: number
     scale: number
+    tap: boolean
   } | null>(null)
 
   const rotate = useCallback((direction: number) => {
@@ -108,8 +110,9 @@ export function useDock(active: boolean, reduced: boolean) {
         x: e.clientX,
         y: e.clientY,
         scale: 180 / Math.min(260, e.currentTarget.clientWidth * 0.52),
+        tap: !isPoke(e.nativeEvent),
       }
-      if (dock.hint) setDock((d) => ({ ...d, hint: false }))
+      if (dock.hint && drag.current.tap) setDock((d) => ({ ...d, hint: false }))
     },
     onPointerMove: follow,
     onPointerCancel: cancel,
@@ -122,7 +125,7 @@ export function useDock(active: boolean, reduced: boolean) {
       const angle = dragAngle.current
       cancel(e)
       if (angle !== null) setDock((d) => turn(d, angle))
-      else if (Math.abs(e.clientY - held.y) < 8) {
+      else if (held.tap && Math.abs(e.clientY - held.y) < 8) {
         const dial = e.currentTarget.parentElement
           ?.querySelector('.q-turns')
           ?.getBoundingClientRect()

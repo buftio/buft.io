@@ -24,7 +24,7 @@ import { Air, Lab, Researchers, Rug } from './environment'
 import { ARENA, PIG, stations, timeline, type Phase } from './layout'
 import { Slim } from './bake'
 import { Patient, Pig } from './models'
-import { Poke } from './poke'
+import { CuriousPig } from './curious-pig'
 import { RollSequence } from './syringe'
 
 type Props = {
@@ -263,16 +263,12 @@ function Scene({
           />
         </Slim>
         {pigHome && (
-          <Poke
+          <CuriousPig
+            phase={phase}
+            dock={dock}
             reduced={reduced}
-            enabled={phase === 'papers'}
-            position={PIG}
             onPoke={onPig}
-          >
-            <Slim>
-              <Pig />
-            </Slim>
-          </Poke>
+          />
         )}
         {phase === 'roll' && (
           <Slim>

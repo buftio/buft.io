@@ -157,6 +157,45 @@
   cursor: pointer;
   z-index: 2;
 }
+.spera-pennant {
+  --kit: #298ce2;
+  position: absolute;
+  left: -79%;
+  top: -89%;
+  width: 158%;
+  height: 55%;
+  background:
+    linear-gradient(76deg, #fff4, transparent 30%, #1f213e44, transparent 84%),
+    linear-gradient(var(--kit) 38%, #ffedbd 38% 62%, var(--kit) 62%);
+  clip-path: polygon(0 0, 100% 5%, 80% 49%, 100% 100%, 0 95%);
+  transform-origin: 0 50%;
+}
+.spera-pennant.is-away {
+  --kit: #ef5442;
+  left: auto;
+  right: -34%;
+  scale: -1 1;
+  translate: 100%;
+  --breeze: -2s;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .spera-world[data-floodlights] .spera-pennant {
+    animation: spera-breeze 5.5s var(--breeze, 0s) infinite;
+  }
+}
+@keyframes spera-breeze {
+  5%,
+  17% {
+    transform: skewY(-7deg) scaleX(0.9);
+  }
+  11%,
+  22% {
+    transform: skewY(4deg);
+  }
+  36% {
+    transform: none;
+  }
+}
 .spera-loose-ball:focus-visible,
 .spera-fan-hit:focus-visible {
   outline-offset: 1px;
@@ -286,10 +325,12 @@
   }
 }
 
-.spera-fan-hit:hover {
-  box-shadow:
-    0 0 0 2px #fff3ba,
-    0 0 17px #ffc957a8;
+@media (hover: hover) {
+  .spera-fan-hit:hover:not(:focus) {
+    box-shadow:
+      0 0 0 2px #fff3ba,
+      0 0 17px #ffc957a8;
+  }
 }
 .spera-world {
   width: min(100%, max(300px, calc(108dvh - 128px)));

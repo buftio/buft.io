@@ -60,6 +60,33 @@ export class Ripples {
   private readonly contacts = new Float32Array(capacity * 3)
   private readonly energy = new Float32Array(capacity)
   count = 0
+  lastTap: { x: number; z: number } | undefined
+
+  tap(x: number, z: number) {
+    if (this.count === capacity) return
+    this.lastTap = { x, z }
+    this.add(x, z)
+  }
+
+  // The foot of the carved arch is three quarters along the west-facing edge.
+  atShrine() {
+    const face = faces[14]
+    let crest = 0
+    for (let i = 0; i < this.count * 4; i += 4) {
+      const x = this.waves[i] - face.x
+      const z = this.waves[i + 1] - face.z
+      if (x * face.dz <= z * face.dx) continue
+      const d = face.length * 0.75
+      const offset =
+        this.waves[i + 2] - Math.hypot(x - d * face.dx, z - d * face.dz)
+      if (offset >= 0 && offset < 1.3)
+        crest = Math.max(
+          crest,
+          this.waves[i + 3] * Math.sin((Math.PI * offset) / 1.3),
+        )
+    }
+    return Math.min(1, 3 * crest)
+  }
 
   add(x: number, z: number, strength = 1) {
     if (this.count === capacity) return

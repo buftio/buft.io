@@ -6,6 +6,10 @@ import type { Group } from 'three'
 import type { V3 } from './layout'
 
 const STREAK = 1.5
+// The canvas listens passively. Mark the original press so the parent figure
+// can still track a drag without treating a pig tap as a dial turn.
+const pokes = new WeakSet<Event>()
+export const isPoke = (event: Event) => pokes.has(event)
 
 /** Makes whatever is inside hop when tapped, a little higher with every tap in a row. */
 export function Poke({
@@ -50,6 +54,7 @@ export function Poke({
   const poke = (event: ThreeEvent<PointerEvent>) => {
     if (!enabled) return
     event.stopPropagation()
+    pokes.add(event.nativeEvent)
     const run = taps.current
     const now = performance.now() / 1000
     run.count = now - run.at < STREAK ? run.count + 1 : 1
@@ -60,6 +65,7 @@ export function Poke({
   return (
     <group position={position}>
       <group
+        name="pig-poke"
         ref={ref}
         onPointerDown={poke}
         onPointerOver={() => {

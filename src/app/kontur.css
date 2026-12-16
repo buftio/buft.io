@@ -67,7 +67,7 @@
     linear-gradient(#1d191945, transparent 35%, transparent 79%, #28231448);
 }
 .k-story:not([data-playing]) .k-stage figure {
-  pointer-events: none;
+  touch-action: pan-y pinch-zoom;
 }
 .k-note {
   position: absolute;

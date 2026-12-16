@@ -212,7 +212,12 @@ export function Scene(
           <group scale={1.55} position={[0, -0.32, 0]}>
             <Samurai sky={sky} reduced={still} onDraw={markCharacterDraw} />
           </group>
-          <Rock sky={sky} link={props.stoneLink} reduced={still} />
+          <Rock
+            sky={sky}
+            link={props.stoneLink}
+            reduced={still}
+            ripples={ripples}
+          />
         </group>
         <Embers reduced={still} />
         <Lotuses {...props} ripples={ripples} reduced={still} />

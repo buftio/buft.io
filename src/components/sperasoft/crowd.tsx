@@ -20,7 +20,13 @@ const ARM_LENGTH = 2
 const SHOULDER = { x: 0.95, y: 2.1 }
 const CHEER_LENGTH = 1.15
 const POKE_LENGTH = 1.1
+const LAP = 1.6
+const JUMP = 0.48
+const LATE = LAP + JUMP
+const CAP_DELAY = 0.16
+const CAP_FLIGHT = 0.56
 const PARTS = 7
+type Wave = { age: number; starter: number; direction: number }
 
 const root = new Object3D()
 const part = new Object3D()
@@ -35,6 +41,11 @@ const seats = fans.map((fan) => ({
   skin: new Color(fan.skin),
 }))
 const shape = new SphereGeometry(0.5, 8, 5)
+
+function arc(elapsed: number, duration: number) {
+  const t = elapsed / duration
+  return t > 0 && t < 1 ? 4 * t * (1 - t) : 0
+}
 
 function place(
   mesh: InstancedMesh,
@@ -60,6 +71,7 @@ function pose(
   time: number,
   reaction: SceneState['reaction'],
   annoyed: number[],
+  wave: Wave | null,
   dt = 0,
 ) {
   let repaint = false
@@ -79,17 +91,30 @@ function pose(
     }
     const happy = fan.home ? reaction === 'cheer' : reaction === 'slump'
     const progress = Math.min(1, Math.max(0, time - fan.phase * 0.028) * 5)
-    const mood = happy ? progress * (1 - anger) : 0
-    const slump = !happy && reaction !== 'neutral' ? progress * (1 - anger) : 0
+    let jump = 0
+    let cap = 0
+    if (wave) {
+      if (i === wave.starter) {
+        // The instigator finally catches on after everyone else sits down.
+        jump = arc(wave.age - LATE, JUMP)
+        cap = arc(wave.age - LATE - CAP_DELAY, CAP_FLIGHT)
+      } else {
+        const distance = (fan.lap - seats[wave.starter].lap) * wave.direction
+        jump = arc(wave.age - ((1 + distance) % 1) * LAP, JUMP)
+      }
+    }
+    const mood = Math.max(happy ? progress : 0, jump) * (1 - anger)
+    const slump =
+      !happy && reaction !== 'neutral' ? progress * (1 - anger) * (1 - jump) : 0
     const hop = Math.min(
       1,
       Math.max(0, time - fan.phase * 0.03) * 1.6 * fan.rate,
     )
-    const lift = mood * 4 * hop * (1 - hop) * 0.99 - slump * 0.55
+    const lift = mood * (4 * hop * (1 - hop) * 0.99 + jump * 1.6) - slump * 0.55
     const lean =
       Math.sin(fan.phase) * 0.08 + Math.sin(fidget * 15) * 0.09 * anger
     const swing = Math.sin(fan.phase) * 0.12 * (1 - mood)
-    const wave = Math.sin(hop * Math.PI * 2) * 0.24 * mood
+    const cheer = Math.sin(hop * Math.PI * 2) * 0.24 * mood
     root.position.set(fan.base[0], fan.base[1] + lift, 0)
     root.rotation.set(slump * 0.35, 0, lean + slump * 0.09)
     root.scale.setScalar(fan.size)
@@ -101,16 +126,16 @@ function pose(
     place(
       mesh,
       start + 2,
-      shake,
-      3.49,
+      shake + fan.aisle * cap * 1.98,
+      3.49 + cap * 1.45,
       0.34,
       1.99,
       1.16,
       1.53,
-      tilt + (i % 2 ? -0.18 : 0.16),
+      tilt + (i % 2 ? -0.18 : 0.16) + cap * 0.52,
     )
     const happyAngle =
-      IDLE_ARM + slump * 0.35 + (RAISED_ARM - IDLE_ARM) * mood + swing + wave
+      IDLE_ARM + slump * 0.35 + (RAISED_ARM - IDLE_ARM) * mood + swing + cheer
     for (let side = -1; side <= 1; side += 2) {
       const offset = (side + 1) / 2
       place(
@@ -180,6 +205,7 @@ export function Crowd({
   const clock = useRef(CHEER_LENGTH)
   const previousPokes = useRef(pokes)
   const annoyed = useRef<number[]>([])
+  const wave = useRef<Wave | null>(null)
   const invalidate = useThree((state) => state.invalidate)
 
   useLayoutEffect(() => {
@@ -191,19 +217,23 @@ export function Crowd({
 
   useLayoutEffect(() => {
     clock.current = reduced || reaction === 'neutral' ? CHEER_LENGTH : 0
+    wave.current = null
   }, [reaction, reduced])
 
   useLayoutEffect(() => {
     const mesh = crowd.current!
     pokes.forEach((count, i) => {
-      if (count !== previousPokes.current[i]) annoyed.current[i] = POKE_LENGTH
+      if (count === previousPokes.current[i]) return
+      annoyed.current[i] = POKE_LENGTH
+      if (!reduced)
+        wave.current = { age: 0, starter: i, direction: count % 2 ? 1 : -1 }
     })
     previousPokes.current = pokes
-    pose(mesh, clock.current, reaction, annoyed.current)
+    pose(mesh, clock.current, reaction, annoyed.current, wave.current)
     invalidate()
     if (!reduced || !annoyed.current.some(Boolean)) return
     const timer = setTimeout(() => {
-      pose(mesh, CHEER_LENGTH, reaction, annoyed.current, POKE_LENGTH)
+      pose(mesh, CHEER_LENGTH, reaction, annoyed.current, null, POKE_LENGTH)
       invalidate()
     }, POKE_LENGTH * 1000)
     return () => clearTimeout(timer)
@@ -212,10 +242,19 @@ export function Crowd({
   useFrame((_, delta) => {
     const mesh = crowd.current
     if (!mesh || reduced || !live) return
-    if (clock.current >= CHEER_LENGTH && !annoyed.current.some(Boolean)) return
+    if (
+      !wave.current &&
+      clock.current >= CHEER_LENGTH &&
+      !annoyed.current.some(Boolean)
+    )
+      return
     const dt = Math.min(delta, 0.05)
     clock.current = Math.min(CHEER_LENGTH, clock.current + dt)
-    pose(mesh, clock.current, reaction, annoyed.current, dt)
+    if (wave.current) {
+      wave.current.age += dt
+      if (wave.current.age >= LATE + CAP_DELAY + CAP_FLIGHT) wave.current = null
+    }
+    pose(mesh, clock.current, reaction, annoyed.current, wave.current, dt)
     invalidate()
   })
 

@@ -40,7 +40,7 @@ const plates = {
     <>
       <path d="m14 50 16-22L36 7l28 28-20 6-30 9 20-20m3-21 5-5 26 26-5 5" />
       <circle cx="36" cy="28" r="3" />
-      <path d="M15 51c15 3 17 6 28 4s25-8 33-4" />
+      <path pathLength="1" d="M15 51c15 3 17 6 28 4s25-8 33-4" />
     </>
   ),
 }
@@ -48,6 +48,7 @@ const plates = {
 export function Engraving({ plate }: { plate: keyof typeof plates }) {
   return (
     <svg
+      data-plate={plate}
       viewBox="0 0 86 66"
       width="86"
       height="66"

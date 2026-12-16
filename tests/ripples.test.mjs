@@ -96,3 +96,21 @@ test('a blossom makes a quieter wave than a tap even after older waves expire', 
   }
   assert.equal(lake.count, 2)
 })
+
+test('the carved doorway catches a passing wave only on the exposed bank', () => {
+  const lake = new Ripples()
+  const x = -0.476 + 0.75 * (-1.323 + 0.476)
+  const z = -0.161 + 0.75 * (-0.971 + 0.161)
+  lake.tap(x - 0.6, z + 0.8)
+  const tap = lake.lastTap
+  lake.advance(0.52)
+  assert.equal(lake.atShrine(), 0)
+  lake.advance(0.42)
+  assert.ok(lake.atShrine() > 0.8)
+  lake.advance(0.42)
+  assert.equal(lake.atShrine(), 0)
+  lake.add(x + 0.6, z - 0.8)
+  lake.advance(0.94)
+  assert.equal(lake.atShrine(), 0)
+  assert.equal(lake.lastTap, tap)
+})

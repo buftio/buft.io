@@ -14,12 +14,13 @@ import {
   type RefObject,
 } from 'react'
 import { clone } from 'three/addons/utils/SkeletonUtils.js'
-import { Group, MathUtils, Vector3 } from 'three'
+import { Group, MathUtils, Vector3, type Object3D } from 'three'
 import { Rug } from '../marketdata/rug'
 import { deliveredDesign } from '../marketdata/design'
 import { dressFriends } from './friends'
 import { mountMiniatures, StillLife } from './miniature'
-import { dressCafe, shortcake } from './patisserie'
+import { dressCafe, shortcake, strawberry } from './patisserie'
+import { tableRig, useTableTalk } from './table-talk'
 import { LampLight, CafeFloor } from './lighting'
 import { Garland } from './garland'
 import { Clay, type Piece } from './clay'
@@ -65,7 +66,11 @@ const garnish: Piece[] = [
   ['#51856b', [0.13, 0.25, 0], [0.035, 0.075, 0.035]],
 ]
 
-function Plate({ corrected, paused }: Pick<Props, 'corrected' | 'paused'>) {
+function Plate({
+  corrected,
+  paused,
+  berry,
+}: Pick<Props, 'corrected' | 'paused'> & { berry: RefObject<Group | null> }) {
   const dune = useRef<Group>(null)
   const cake = useRef<Group>(null)
   const amount = useRef<number | null>(null)
@@ -115,6 +120,9 @@ function Plate({ corrected, paused }: Pick<Props, 'corrected' | 'paused'>) {
       </group>
       <group ref={cake}>
         <StillLife build={shortcake} />
+        <group ref={berry} name="strawberry">
+          <StillLife build={strawberry} />
+        </group>
       </group>
     </group>
   )
@@ -127,13 +135,11 @@ function Characters({
   evening,
   onLamp,
   handle,
-}: Pick<
-  Props,
-  'handle' | 'corrected' | 'paused' | 'onReady' | 'onLamp' | 'evening'
->) {
+  onSwap,
+}: Props) {
   const source = useGLTF('/glite-room.glb')
   const rug = useMemo(() => deliveredDesign(), [])
-  const { scene, salon } = useMemo(() => {
+  const { scene, salon, rig } = useMemo(() => {
     const result = clone(source.scene)
     if (rug) {
       result.getObjectByName('Rug')?.removeFromParent()
@@ -162,7 +168,7 @@ function Characters({
         if (!permanent.includes(item.name)) salon.add(item)
       room.add(salon)
     }
-    return { scene: result, salon }
+    return { scene: result, salon, rig: tableRig(result) }
   }, [source.scene, rug])
   useLayoutEffect(
     () =>
@@ -218,6 +224,7 @@ function Characters({
   useEffect(() => {
     if (actions.Conversation) actions.Conversation.paused = paused
   }, [actions, paused])
+  const { berry, greet } = useTableTalk(rig, corrected, paused)
   useFirstFrame(onReady)
   return (
     <>
@@ -236,14 +243,11 @@ function Characters({
       )}
       <primitive
         object={scene}
-        onClick={(event: {
-          object: { name: string }
-          stopPropagation: () => void
-        }) => {
+        onClick={(event: { object: Object3D; stopPropagation: () => void }) => {
           if (event.object.name.startsWith('Lamp')) {
             event.stopPropagation()
             onLamp()
-          }
+          } else if (greet(event.object)) event.stopPropagation()
         }}
       />
       {lamp &&
@@ -258,6 +262,24 @@ function Characters({
         )}
       {head &&
         createPortal(<DesertHat show={!corrected} paused={paused} />, head)}
+      <group
+        onPointerOver={(event) => {
+          ;(event.nativeEvent.target as HTMLCanvasElement).style.cursor =
+            'pointer'
+        }}
+        onPointerOut={(event) => {
+          ;(event.nativeEvent.target as HTMLCanvasElement).style.cursor = ''
+        }}
+        onClick={(event) => {
+          event.stopPropagation()
+          onSwap()
+        }}
+      >
+        <mesh visible={false} position={[0, 0.91, 0]}>
+          <cylinderGeometry args={[0.48, 0.48, 0.32, 12]} />
+        </mesh>
+        <Plate corrected={corrected} paused={paused} berry={berry} />
+      </group>
     </>
   )
 }
@@ -386,32 +408,7 @@ export default function Cafe(props: Props) {
         paused={props.paused}
       />
       <Suspense fallback={null}>
-        <Characters
-          handle={props.handle}
-          evening={props.evening}
-          corrected={props.corrected}
-          paused={props.paused}
-          onReady={props.onReady}
-          onLamp={props.onLamp}
-        />
-        <group
-          onPointerOver={(event) => {
-            ;(event.nativeEvent.target as HTMLCanvasElement).style.cursor =
-              'pointer'
-          }}
-          onPointerOut={(event) => {
-            ;(event.nativeEvent.target as HTMLCanvasElement).style.cursor = ''
-          }}
-          onClick={(event) => {
-            event.stopPropagation()
-            props.onSwap()
-          }}
-        >
-          <mesh visible={false} position={[0, 0.91, 0]}>
-            <cylinderGeometry args={[0.48, 0.48, 0.32, 12]} />
-          </mesh>
-          <Plate corrected={props.corrected} paused={props.paused} />
-        </group>
+        <Characters {...props} />
         <DesertEnvironment
           show={!props.corrected}
           paused={props.paused}

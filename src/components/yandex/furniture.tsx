@@ -5,7 +5,6 @@ const ink = '#203c48'
 const jade = '#338783'
 const coral = '#d75b46'
 const wood = '#915038'
-const ginger = '#ee863e'
 
 function part(
   color: string,
@@ -122,47 +121,6 @@ boxes.push(
   part(ivory, [-1.43, 1.15, 1.3], [1.18, 0.062, 0.75], [0, 0.05, 0]),
 )
 
-soft.push(
-  part(ginger, [-1.56, 1.38, 1.29], [0.87, 0.52, 0.63]),
-  part('#cd5e2e', [-1.78, 1.52, 1.44], [0.09, 0.22, 0.21], [0, 0, 0.37]),
-  part('#cd5e2e', [-1.61, 1.53, 1.47], [0.095, 0.23, 0.24], [0, 0, 0.32]),
-  part(ginger, [-1.89, 1.28, 1.59], [0.2, 0.29, 0.49], [-0.45, 0, 0]),
-  part(ginger, [-1.83, 1.13, 1.79], [0.18, 0.4, 0.18], [0, 0, 0.45]),
-  part(ivory, [-1.72, 1.005, 1.8], [0.23, 0.15, 0.17], [0, 0, 0.23]),
-  part(ginger, [-1.16, 1.415, 1.47], [0.56, 0.46, 0.49]),
-  part(ivory, [-1.16, 1.37, 1.688], [0.19, 0.12, 0.078]),
-  part(plum, [-1.16, 1.408, 1.736], [0.058, 0.042, 0.032]),
-)
-const ears: Item[] = []
-const eyelids: Item[] = []
-for (const side of [-1, 1]) {
-  const x = -1.16 + side * 0.16
-  const tilt: Vec3 = [0, 0, -side * 0.28]
-  ears.push(
-    part(ginger, [x, 1.62, 1.48], [0.21, 0.25, 0.21], tilt),
-    part('#fcab8b', [x, 1.62, 1.543], [0.115, 0.155, 0.09], tilt),
-  )
-  soft.push(part(ivory, [x, 1.229, 1.634], [0.18, 0.122, 0.22]))
-  for (const angle of [-0.16, 0.12]) {
-    strips.push(
-      part(
-        '#ffdf9c',
-        [x + side * 0.027, 1.384 + angle * 0.125, 1.705],
-        [0.144, 0.011, 0.012],
-        [0, 0, side * angle],
-      ),
-    )
-  }
-  eyelids.push(
-    part(
-      plum,
-      [-1.16 + side * 0.109, 1.47, 1.702],
-      [0.109, 0.079, 0.119],
-      [0, side * 0.33, Math.PI],
-    ),
-  )
-}
-
 const computer = [
   part('#c8b8a0', [0, 0.105, -0.06], [1.12, 0.2, 0.71]),
   part('#e6dbc0', [0, 0.7, 0], [1.28, 1.07, 0.86]),
@@ -213,8 +171,6 @@ export function Furniture() {
       <Instanced items={strips} shape="slab" />
       <Instanced items={soft} shape="sphere" />
       <Instanced items={round} shape="cylinder" />
-      <Instanced items={ears} shape="cone" />
-      <Instanced items={eyelids} shape="smile" castShadow={false} />
       <group position={[-3.57, 0.9, 0.78]} rotation={[0, 0.2, 0]}>
         <Instanced items={computer} />
         <Instanced items={keys} shape="slab" castShadow={false} />

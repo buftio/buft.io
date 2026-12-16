@@ -209,7 +209,7 @@ export function Valley({
         renderOrder={-10}
         onClick={({ point, delta }) => {
           if (reduced || delta > 6) return
-          ripples.add(point.x, point.z)
+          ripples.tap(point.x, point.z)
           invalidate()
         }}
       >

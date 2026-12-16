@@ -76,6 +76,24 @@
   bottom: 0;
   touch-action: pan-y;
 }
+.hiring-office .hiring-cat {
+  position: absolute;
+  inset: 0 auto auto 0;
+  transform: translate(-200%, -200%);
+  border: 0;
+  padding: 0;
+  background: transparent;
+  border-radius: 50%;
+  cursor: grab;
+  touch-action: manipulation;
+}
+.hiring-office .hiring-cat:focus-visible {
+  border-radius: 24%;
+  outline-offset: 5px;
+}
+.hiring-office .hiring-cat:active {
+  cursor: grabbing;
+}
 .hiring-office-note {
   position: absolute;
   top: calc(var(--world-top) + 12px);

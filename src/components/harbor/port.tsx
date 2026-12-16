@@ -6,7 +6,7 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useRef, type ComponentRef } from 'react'
 import * as THREE from 'three'
 import { launchBoat } from '../three/skiff'
-import { launch } from './launch'
+import { Shipping, fleetState, signal } from './shipping'
 import { City } from './city'
 import { Sea } from './sea'
 import { useTravelCamera } from '../three/travel-camera'
@@ -41,10 +41,6 @@ const home = new THREE.Spherical().setFromVector3(
 function Routes({ step, reduced }: { step: number; reduced: boolean }) {
   const clock = useRef(0)
   const pulse = useRef<THREE.Group>(null)
-  const boats = useRef<THREE.InstancedMesh>(null)
-  const hull = useMemo(() => launch(), [])
-  const boat = useMemo(() => new THREE.Object3D(), [])
-  const beacon = useRef<THREE.Group>(null)
   const arcs = useMemo(
     () =>
       destinations.slice(1).map((to, i) => {
@@ -61,33 +57,6 @@ function Routes({ step, reduced }: { step: number; reduced: boolean }) {
   useFrame((_, delta) => {
     if (!reduced) clock.current += Math.min(delta, 0.05)
     const t = clock.current
-    const fleet = boats.current!
-    for (let i = 0; i < fleet.count; i++) {
-      const a = (i === 0 ? 1.95 : i === 1 ? -1.67 : 0.57) - t * 0.14
-      const x = Math.cos(a)
-      const z = Math.sin(a)
-      boat.position.set(5.45 * x, -0.28, 3.38 * z)
-      boat.rotation.set(
-        0,
-        Math.atan2(3.38 * x, 5.45 * z),
-        0.018 * Math.sin(t * 1.9 + i),
-      )
-      boat.updateMatrix()
-      fleet.setMatrixAt(i, boat.matrix)
-    }
-    fleet.instanceMatrix.needsUpdate = true
-    beacon.current!.rotation.y = t * 0.54 - 0.21
-    const beam = step === 2 ? 1.35 : 1
-    beacon.current!.scale.setScalar(
-      reduced
-        ? beam
-        : THREE.MathUtils.damp(
-            beacon.current!.scale.x,
-            beam,
-            4,
-            Math.min(delta, 0.05),
-          ),
-    )
     pulse.current!.scale.setScalar(1 + 0.075 * Math.sin(t * 2.4))
     packets.current.forEach((packet, i) => {
       const p = (t * 0.28 + i * 0.32 + 0.34) % 1
@@ -99,14 +68,6 @@ function Routes({ step, reduced }: { step: number; reduced: boolean }) {
   })
   return (
     <>
-      <instancedMesh
-        ref={boats}
-        args={[undefined, undefined, 3]}
-        frustumCulled={false}
-      >
-        <bufferGeometry {...hull} />
-        <meshBasicMaterial vertexColors toneMapped={false} />
-      </instancedMesh>
       <group ref={pulse} position={destinations[step]}>
         {[1, 1.18].map((r) => (
           <mesh key={r} rotation-x={-Math.PI / 2}>
@@ -119,35 +80,6 @@ function Routes({ step, reduced }: { step: number; reduced: boolean }) {
             />
           </mesh>
         ))}
-      </group>
-      <group ref={beacon} position={[2.2, 1.68, 0.42]}>
-        <mesh rotation-z={Math.PI / 2} position-x={2.5}>
-          <cylinderGeometry args={[0.14, 0.76, 5, 24, 1, true]} />
-          <shaderMaterial
-            transparent
-            depthWrite={false}
-            side={THREE.DoubleSide}
-            forceSinglePass
-            blending={THREE.AdditiveBlending}
-            vertexShader={`
-              varying float distanceToTip;
-              varying float thickness;
-              void main(){
-                distanceToTip=uv.y;
-                thickness=abs((normalMatrix * normal).z);
-                gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
-              }
-            `}
-            fragmentShader={`
-              varying float distanceToTip;
-              varying float thickness;
-              void main(){
-                float shaft = distanceToTip * distanceToTip;
-                gl_FragColor=vec4(1.,.745,.329,shaft*(.29 + .23*thickness)*smoothstep(.0,.4,thickness));
-              }
-            `}
-          />
-        </mesh>
       </group>
       {arcs.map((arc, i) => (
         <group key={i}>
@@ -210,6 +142,7 @@ function Camera({
   onTurn,
 }: Props) {
   const travel = useTravelCamera()
+  const fleet = useRef(fleetState())
   const bounds = useRef<DOMRect | null>(null)
   const lamp = useMemo(() => new THREE.Vector3(), [])
   const focus = useRef(0)
@@ -246,6 +179,11 @@ function Camera({
     const ray = new THREE.Raycaster()
     const pointer = new THREE.Vector2()
     const hit = new THREE.Vector3()
+    const tug = () =>
+      fleet.current.lamps.findIndex(
+        (lamp) =>
+          ray.ray.distanceToPoint(lamp) < Math.max(0.46, 24 / camera.zoom),
+      )
     const district = (e: PointerEvent) => {
       const rect = canvas.getBoundingClientRect()
       pointer.set(
@@ -266,7 +204,10 @@ function Camera({
       return index
     }
     let start: PointerEvent | null = null
-    const leave = () => onHover(null)
+    const leave = () => {
+      canvas.style.cursor = ''
+      onHover(null)
+    }
     const down = (e: PointerEvent) => {
       start = e.isPrimary && e.button === 0 ? e : null
     }
@@ -278,12 +219,21 @@ function Camera({
         onTurn(true)
         start = null
         leave()
-      } else if (!e.buttons && e.pointerType !== 'touch') onHover(district(e))
+      } else if (!e.buttons && e.pointerType !== 'touch') {
+        const step = district(e)
+        canvas.style.cursor = step === null && tug() !== -1 ? 'pointer' : ''
+        onHover(step)
+      }
     }
     const up = (e: PointerEvent) => {
       if (start?.pointerId === e.pointerId && !moved(e)) {
         const step = district(e)
         if (step !== null) onSelect(step)
+        const boat = step === null ? tug() : -1
+        if (step === 2 || boat !== -1) {
+          signal(fleet, boat)
+          get().invalidate()
+        }
       }
       start = null
     }
@@ -427,6 +377,7 @@ function Camera({
         maxPolarAngle={1.31}
       />
       <Routes step={step} reduced={reduced} />
+      <Shipping fleet={fleet} step={step} reduced={reduced} />
     </>
   )
 }

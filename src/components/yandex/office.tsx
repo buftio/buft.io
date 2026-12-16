@@ -2,11 +2,12 @@
 import { useFirstFrame } from '../three/first-frame'
 
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { useCallback, useLayoutEffect, useRef } from 'react'
+import { useCallback, useLayoutEffect, useRef, type RefObject } from 'react'
 import { type Object3D, Group, MathUtils, Vector3 } from 'three'
 import { Clay } from '../marketdata/models/clay'
 import { City } from './city'
 import { Furniture } from './furniture'
+import { DeskCat } from './desk-cat'
 import { DeskLamp } from './lamp'
 import { Lamplight } from './lamplight'
 import { Shopper, shopperParts } from '../marketdata/models/people'
@@ -22,6 +23,7 @@ export type OfficeStage =
   | 'rejected'
   | 'closed'
 type Props = {
+  cat: RefObject<HTMLButtonElement | null>
   cue: number
   candidate: number
   hour: number
@@ -116,6 +118,7 @@ function useDeskCamera(brief: boolean, instant: boolean) {
 }
 
 function Office({
+  cat,
   candidate,
   cue,
   hour,
@@ -267,6 +270,12 @@ function Office({
       />
       <City hour={hour} />
       <Furniture />
+      <DeskCat
+        target={cat}
+        reduced={paused}
+        waiting={stage === 'brief'}
+        arriving={!arrived}
+      />
       <DeskLamp lit={lit} toggle={toggle} />
       <Lamplight lit={lit} hour={hour} />
       <group key={candidate} ref={person} position={[0, 0, -0.1]} scale={1.7}>

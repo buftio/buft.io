@@ -104,6 +104,33 @@ The controls check swipes across the water and slides along the project marks wi
 
 The lake check reads the ripple uniforms sent to WebGL and carves the shrine with mouse and touch. The worlds check covers direct links before JavaScript, keyboard navigation, browser history and the trip home. The other checks play through the individual stories. Run the performance scripts separately so the other Chrome instances do not compete for frames.
 
+## Small discoveries
+
+Let each page sit for a moment, then try these actions with a mouse and a finger. Repeat with reduced motion. Watch for an answer in the scene and check the game state afterwards.
+
+| Scene        | Where to look                                              | What should happen                                                                                                                                                             |
+| ------------ | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Lake         | Tap open water near the front of the rock.                 | A koi jumps toward the middle and makes two splashes. A passing wave lights the carving on the exposed bank. A landing cannot start another jump.                              |
+| Glite        | Greet either friend. Change desert to dessert.             | The other friend responds a beat later. The tutor picks up a strawberry and both follow it until the learner catches it. Tapping the cake still takes you back.                |
+| Quantori     | Wait at the dial, then tap the pig.                        | The pig comes around the instrument and sniffs, leaving your dial unchanged. It returns to the researchers after the third round.                                              |
+| Yandex       | Watch the books, pet the cat twice, then call a candidate. | The cat breathes, looks up and stretches. Purring only follows a deliberate touch. Check the remaining interview budget. The office rests between actions once the file opens. |
+| AKTS         | Choose different yarn. Tap the mill.                       | A shuttle crosses the new pattern. The worker tugs the cord and two steam rings rise. No carpet gets ordered until you submit.                                                 |
+| MarketData   | Tap the lighthouse, then a passing tug.                    | The other end answers twice. A tug can answer without changing chapters. Dragging still orbits.                                                                                |
+| EPAM         | Enter the kingdom and visit the villages.                  | This is the reference for the other scenes. The townspeople, animals and signals have their own rhythms.                                                                       |
+| Sperasoft    | At the pitch, tap a spectator in either stand.             | A wave reaches the opposite stand and one fan is late. Play can still start from blue.                                                                                         |
+| Kontur       | Watch the rabbit's ears. Tap the rabbit or the tomato.     | The rabbit hops out to fetch the tomato and takes it back to the orchard. The business stays unregistered.                                                                     |
+| Lumiprobe    | Disturb the moth on the shade, then tap again.             | The moth flutters through the light and changes perches. No puzzle move is spent.                                                                                              |
+| Stone Shrine | Make one cut. Watch the top of the slab and the gold sill. | The redstart changes perches and a few flakes bounce and settle. Tap the bird again without carving.                                                                           |
+| Thanks       | Hover or focus a link in each section.                     | The engraved birds, die, lens and pen each move once.                                                                                                                          |
+
+For the second pass, run the following after the ordinary playthroughs. An optional second argument to each script selects a folder for captures. Run timing checks separately.
+
+```sh
+for scene in life life-miniatures life-port life-sets; do
+  node "scripts/check-$scene.cjs" "$site" || break
+done
+```
+
 ## Image edit prompt
 
 Edit this existing panoramic sunset lake painting with a very light touch. Preserve the composition and colors almost exactly. Keep the huge low golden sun to the right of center, deep plum shadows across the left, the warm orange light, the painterly brushwork, the layered misty mountains, the waterline and long sunset reflections, and the same amount of open dark water in the foreground. Only soften the specific cultural cues. Remove all architecture including the pagoda on the right shore, replace it with a beautiful natural forested headland of dark evergreen firs, a few scattered tiny golden lights deep in the foliage and delicate corresponding glints on the lake. No buildings. Change the red Japanese maple leaves on the top right overhanging branch to smaller oval golden amber and russet autumn leaves, fewer and more delicate, slightly sparser but keep the tree canopy as framing. Replace the three cranes with tiny distant silhouettes of ordinary birds in flight. Keep the original painting's intimate atmosphere and fine detail, avoid changing anything else. Same 2:1 wide format. No text or new subjects.

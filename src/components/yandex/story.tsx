@@ -64,6 +64,7 @@ export default function YandexStory({
   )
   const hour = finished ? 6 : game.order.indexOf(game.current)
   const paper = useRef<HTMLDivElement>(null)
+  const cat = useRef<HTMLButtonElement>(null)
   const desk = useRef<HTMLDivElement>(null)
   const feedback = useRef<HTMLDivElement>(null)
   const story = useRef<HTMLElement>(null)
@@ -167,6 +168,7 @@ export default function YandexStory({
             }}
           >
             <HiringOffice
+              cat={cat}
               hour={hour}
               cue={file.seen.length + file.offers.length}
               lit={lit}
@@ -181,6 +183,14 @@ export default function YandexStory({
             />
           </SceneBoundary>
         </figure>
+        {!sceneFailed && (
+          <button
+            type="button"
+            className="hiring-cat"
+            aria-label="Pet the sleeping cat"
+            ref={cat}
+          />
+        )}
         <button
           className="hiring-light"
           onClick={() => setLit((on) => !on)}

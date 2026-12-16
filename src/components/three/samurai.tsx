@@ -6,6 +6,7 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { useLayoutEffect, useMemo } from 'react'
 import * as THREE from 'three'
 import { useStoneDoor, type StoneLink } from './stone-door'
+import type { Ripples } from './ripples'
 import { backlight, type LakeSky } from './sunset'
 import { clone } from 'three/addons/utils/SkeletonUtils.js'
 
@@ -62,10 +63,12 @@ function blockHitsBehindRock(event: ThreeEvent<MouseEvent>) {
 }
 
 export function Rock({
+  ripples,
   link,
   reduced,
   sky,
 }: {
+  ripples: Ripples
   link: StoneLink
   reduced: boolean
   sky: LakeSky
@@ -83,7 +86,7 @@ export function Rock({
     })
     return result
   }, [source.scene, sky])
-  useStoneDoor(scene, link, reduced)
+  useStoneDoor(scene, link, reduced, ripples)
   return (
     <primitive
       object={scene}

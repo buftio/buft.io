@@ -286,14 +286,25 @@ export default function SperasoftStory({
             <button
               key={id}
               className="spera-fan-hit"
-              aria-label={`Poke fan ${id + 1}`}
+              aria-label={
+                reduced
+                  ? `Poke fan ${id + 1}`
+                  : `Start a wave with fan ${id + 1}`
+              }
               data-fan={id}
               style={{
                 left: `${fan.x.toFixed(2)}%`,
                 top: `${worldPercent(fan.y - 1.6)}%`,
               }}
               onClick={() => game.pokeFan(id)}
-            />
+            >
+              {fan.flag && (
+                <span
+                  className={`spera-pennant is-${fan.flag}`}
+                  aria-hidden="true"
+                />
+              )}
+            </button>
           ))}
           {(game.scene.outcome === 'won' || game.scene.outcome === 'lost') && (
             <aside className="spera-narrative spera-ending">

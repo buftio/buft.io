@@ -1,3 +1,4 @@
+import { watchStone } from './perch.js'
 import { createGuide } from './guide.js'
 import { keepStone, forgetStone, resumeStone, restoreCuts } from './memory.js'
 import {
@@ -31,6 +32,7 @@ const width = surface.width
 const height = surface.height
 const chips = createChips(document.querySelector('#chips'), width, height)
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
+const startle = watchStone(document.querySelector('#redstart'), reducedMotion)
 let guide
 let startAmount = 0
 
@@ -140,6 +142,7 @@ function tick(time) {
         started = true
         analytics.then((client) => client?.track('start', 'carving'))
       }
+      startle()
       dirty = true
       changed = true
       if (!reducedMotion.matches) {

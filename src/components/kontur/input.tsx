@@ -14,6 +14,7 @@ import {
   type Game,
 } from './factory'
 import { BeltTile, Items, eachItem, heightOf, turnOf } from './items'
+import { feed, nearRabbit, type RabbitState } from './models/rabbit'
 import {
   BORDER,
   GATE,
@@ -32,6 +33,7 @@ export type Look = { site: Site } | { item: Kind }
 
 type Props = {
   reduced: boolean
+  rabbit: RabbitState
   game: RefObject<Game>
   onSignal: (signal: Signal) => void
   onInspect: (look: Look) => void
@@ -91,7 +93,7 @@ type Tile = { at: Cell; dir: Dir; from: { cell: Cell; dir: Dir } | null }
 const at = (cell: Cell) => cell[1] * W + cell[0]
 const same = (a: Cell, b: Cell) => a[0] === b[0] && a[1] === b[1]
 
-export function Input({ game, reduced, onSignal, onInspect }: Props) {
+export function Input({ game, reduced, rabbit, onSignal, onInspect }: Props) {
   const camera = useThree((state) => state.camera)
   const canvas = useThree((state) => state.gl.domElement)
   const hand = useRef<{ x: number; z: number } | null>(null)
@@ -107,6 +109,7 @@ export function Input({ game, reduced, onSignal, onInspect }: Props) {
       cell: Cell
       moved: boolean
       touch: boolean
+      rabbit: boolean
       from: 'workshop' | 'belt' | null
     } | null = null
     let tile: Tile | null = null
@@ -230,6 +233,8 @@ export function Input({ game, reduced, onSignal, onInspect }: Props) {
       if (event.button > 0 || down) return
       const point = pick(event)
       if (!point) return
+      const bunny = !waiting && nearRabbit(rabbit, ray.ray)
+      if (!state.registered && !bunny) return
       const cell = toCell(point.x, point.z)
       const aimed = under(event)
       down = {
@@ -239,10 +244,11 @@ export function Input({ game, reduced, onSignal, onInspect }: Props) {
         cell,
         moved: false,
         touch: event.pointerType === 'touch',
+        rabbit: bunny,
         from: null,
       }
       bumped = false
-      if (waiting) {
+      if (!state.registered || waiting) {
         canvas.setPointerCapture(event.pointerId)
         return
       }
@@ -270,11 +276,19 @@ export function Input({ game, reduced, onSignal, onInspect }: Props) {
       const point = pick(event)
       if (!down) {
         if (waiting) return
+        const bunny = nearRabbit(rabbit, ray.ray)
+        if (!state.registered) return aim(bunny ? 'pointer' : '')
         const found = state.held ? null : nearest(event)
         lit.current = found?.id ?? null
         const cell = point ? toCell(point.x, point.z) : null
         const belt = cell && loose(cell)
-        aim(found || belt || workshop(under(event)) ? 'grab' : '')
+        aim(
+          found || belt || workshop(under(event))
+            ? 'grab'
+            : bunny
+              ? 'pointer'
+              : '',
+        )
         return
       }
       if (down.id !== event.pointerId || !point) return
@@ -339,6 +353,7 @@ export function Input({ game, reduced, onSignal, onInspect }: Props) {
         )
       } else if (tile) put(tile)
       else if (turns) turn(down.cell)
+      else if (down.rabbit && !down.moved) feed(rabbit, reduced)
       waiting = false
       tile = null
       drag = null
@@ -348,6 +363,7 @@ export function Input({ game, reduced, onSignal, onInspect }: Props) {
       down = null
     }
     const onMenu = (event: MouseEvent) => {
+      if (!state.registered) return
       event.preventDefault()
       cancel()
       inspect(event)
@@ -383,7 +399,7 @@ export function Input({ game, reduced, onSignal, onInspect }: Props) {
       lit.current = null
       aim('')
     }
-  }, [camera, canvas, game, onSignal, onInspect, reduced])
+  }, [camera, canvas, game, rabbit, onSignal, onInspect, reduced])
 
   return (
     <>

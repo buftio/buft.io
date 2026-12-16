@@ -3,6 +3,7 @@
 import { useGameProgress } from '../use-game-progress'
 
 import { Conservatory } from './conservatory'
+import { Pendant } from './pendant'
 import '@/app/lumiprobe.css'
 import '@/app/lumiprobe-furniture.css'
 import '@/app/lumiprobe-glossary.css'
@@ -265,9 +266,7 @@ export default function LumiprobeStory({
     <article className={`lumi-story${reduced ? ' is-reduced' : ''}`}>
       <header className="lumi-intro">
         <Conservatory />
-        <div className="lumi-pendant" aria-hidden="true">
-          <i />
-        </div>
+        <Pendant reduced={reduced} />
         <span>Open-source contest</span>
         <h1 id="project-heading">Lumiprobe</h1>
         <p>

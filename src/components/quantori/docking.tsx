@@ -102,6 +102,7 @@ function Match({ dock, reduced, dragAngle }: Props) {
   const light = useRef<Mesh>(null)
   const angle = useRef(dock.angle)
   const elapsed = useRef(0)
+  const trial = useRef(0)
   const preview = useRef(0)
   const invalidate = useThree((s) => s.invalidate)
   const canvas = useThree((s) => s.gl.domElement)
@@ -126,10 +127,18 @@ function Match({ dock, reduced, dragAngle }: Props) {
     const group = body.current
     if (!group || !rotor.current) return
     const dt = Math.min(0.06, delta)
+    const watching =
+      !reduced && !dock.moved && !hint && dragAngle.current === null
+    trial.current = watching ? trial.current + dt : 2
+    const t = trial.current
+    const nudge =
+      18 *
+      (MathUtils.smootherstep(t, 0.62, 1.09) -
+        MathUtils.smootherstep(t, 1.18, 1.84))
     if (bound) elapsed.current += delta
     preview.current = hint ? preview.current + delta : 0
     const show = hint && (reduced || preview.current < 1.25)
-    const target = show ? 0 : (dragAngle.current ?? dock.angle)
+    const target = show ? 0 : (dragAngle.current ?? dock.angle + nudge)
     const gap = distance(target - angle.current)
     angle.current +=
       reduced || dragAngle.current !== null
@@ -169,7 +178,7 @@ function Match({ dock, reduced, dragAngle }: Props) {
   return (
     <>
       <group ref={body} position={floatAt}>
-        <group ref={rotor}>
+        <group ref={rotor} name="dock-rotor">
           <mesh geometry={molecules[index].geometry} material={candy[index]} />
         </group>
       </group>

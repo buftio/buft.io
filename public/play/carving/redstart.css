@@ -1,0 +1,83 @@
+#redstart {
+  position: absolute;
+  left: 76%;
+  top: 2.25%;
+  width: clamp(44px, 13%, 76px);
+  height: auto;
+  aspect-ratio: 1.25;
+  translate: -50% -100%;
+  background: transparent;
+  border: 0;
+  transform-origin: center bottom;
+  touch-action: manipulation;
+}
+#redstart[data-left] {
+  left: 23%;
+  top: 3.05%;
+}
+#redstart svg {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  stroke: none;
+  filter: drop-shadow(1px 2px 1.5px #2a142253);
+}
+#redstart[data-left] svg {
+  scale: -1 1;
+}
+#redstart .body {
+  transform-origin: 29px 34px;
+}
+#redstart .wing {
+  transform-origin: 25px 25px;
+}
+#redstart .feet {
+  transform-origin: 29px 34px;
+}
+#redstart .head {
+  transform-origin: 19px 19px;
+}
+#redstart .tail {
+  transform-origin: 36px 29px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #redstart:not([data-flying]) .head {
+    animation: watch-cut 8.5s ease-in-out infinite;
+  }
+  #redstart:not([data-flying]) .tail {
+    animation: shake-tail 6s ease-in-out infinite;
+  }
+  @keyframes watch-cut {
+    0%,
+    12%,
+    30%,
+    75%,
+    88%,
+    100% {
+      transform: none;
+    }
+    15%,
+    26% {
+      transform: rotate(-23deg);
+    }
+    77%,
+    85% {
+      transform: rotate(12deg);
+    }
+  }
+  @keyframes shake-tail {
+    0%,
+    57%,
+    67%,
+    100% {
+      transform: none;
+    }
+    60%,
+    65% {
+      transform: rotate(-23deg);
+    }
+    63% {
+      transform: rotate(2deg);
+    }
+  }
+}

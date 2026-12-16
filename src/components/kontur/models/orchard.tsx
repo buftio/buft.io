@@ -4,7 +4,6 @@ import { useFrame } from '@react-three/fiber'
 import { useRef } from 'react'
 import { type InstancedMesh, Object3D, DoubleSide } from 'three'
 import { W } from '../map'
-import { ivory } from '../../three/finishes'
 import type { SetPieces } from './miniatures'
 
 const treeX = -W / 2 - 1.65
@@ -14,28 +13,6 @@ const grove = [
   [3.9, 0.8, -0.5],
   [1.8, 0.52, -2.4],
 ]
-function rabbit(round: SetPieces['round'], x: number, z: number) {
-  round(ivory, [x - 0.13, 0.15, z], [0.51, 0.45, 0.38])
-  round(ivory, [x + 0.1, 0.36, z], [0.42, 0.39, 0.4])
-  round('#ffb394', [x + 0.304, 0.34, z], 0.074)
-  round(ivory, [x - 0.39, 0.19, z], 0.161)
-  for (const side of [-1, 1]) {
-    round('#312439', [x + 0.258, 0.404, z + 0.112 * side], 0.055)
-    round(
-      ivory,
-      [x + 0.06, 0.648, z + 0.098 * side],
-      [0.111, 0.381, 0.127],
-      [side * 0.24, 0, 0.26],
-    )
-    round(
-      '#ef9977',
-      [x + 0.103, 0.65, z + 0.097 * side],
-      [0.043, 0.262, 0.088],
-      [side * 0.24, 0, 0.26],
-    )
-    round(ivory, [x + 0.129, 0.009, z + 0.114 * side], [0.21, 0.126, 0.131])
-  }
-}
 
 export function plantOrchard({ round, wedge, drum }: SetPieces) {
   for (const [z, h, offset] of grove) {
@@ -51,7 +28,6 @@ export function plantOrchard({ round, wedge, drum }: SetPieces) {
       )
     }
   }
-  rabbit(round, -10.87, -0.05)
   for (let i = 0; i < 72; i++) {
     const x = treeX - 1.6 + Math.abs(Math.sin(i * 1.89)) * 2.58
     const z = -4.5 + 9 * ((i * 0.618) % 1)
