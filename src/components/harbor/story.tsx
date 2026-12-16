@@ -5,30 +5,34 @@ import '@/app/harbor.css'
 
 import Port from './port'
 import { Building2, Package, RadioTower, RotateCcw } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { FullscreenButton, useFullscreen } from '../fullscreen'
 import { SceneBoundary } from '../scene-boundary'
 
 const steps = [
   [
     'Audit',
-    'I audited a marketplace analytics product to find where the engineering team needed to focus.',
+    'MarketData helped sellers track their shops. I audited the software behind it.',
   ],
   [
     'Roadmap',
-    'I turned the audit into an engineering roadmap and introduced shared development workflows.',
+    'I laid out what to fix first and gave the engineers a shared workflow for shipping changes.',
   ],
   [
     'Monitoring',
-    'I set up monitoring and logging so the team could see how the product was running.',
+    'The team needed a view of their own service, too. I set up monitoring and shared logs.',
   ],
 ]
 const icons = [Package, Building2, RadioTower]
 
 export default function HarborStory({ reduced, onReady }: StoryProps) {
-  const [step, select] = useState(0)
-  const [hover, point] = useState<number | null>(null)
+  const [{ step, visit }, setView] = useState({ step: 0, visit: 0 })
   const [turned, setTurned] = useState(false)
+  const select = useCallback((step: number) => {
+    setTurned(false)
+    setView((prev) => ({ step, visit: prev.visit + 1 }))
+  }, [])
+  const [hover, point] = useState<number | null>(null)
   const [reset, restart] = useState(0)
   const stage = useRef<HTMLElement>(null)
   const [full, toggle] = useFullscreen(stage)
@@ -45,6 +49,7 @@ export default function HarborStory({ reduced, onReady }: StoryProps) {
           <SceneBoundary compact still="marketdata" onFailure={onReady}>
             <Port
               step={step}
+              visit={visit}
               onSelect={select}
               onHover={point}
               onTurn={setTurned}
@@ -55,7 +60,7 @@ export default function HarborStory({ reduced, onReady }: StoryProps) {
             />
           </SceneBoundary>
         </figure>
-        {!turned && !reset && !full && (
+        {!turned && !reset && !full && step === 0 && (
           <svg
             className="port-orbit"
             aria-hidden

@@ -5,6 +5,7 @@ import { useMemo, useRef, type RefObject } from 'react'
 import * as THREE from 'three'
 import { Practicals } from '../three/practicals'
 import { launch } from './launch'
+import { passingBoat, sail, tugCount } from './tug-route'
 
 const light = new THREE.Vector3(2.2, 1.68, 0.42)
 const glimmer = (color: string) => [
@@ -28,9 +29,9 @@ const green = glimmer('#53ffea')
 
 export function fleetState() {
   return {
-    lamps: Array.from({ length: 3 }, () => new THREE.Vector3()),
+    lamps: Array.from({ length: tugCount }, () => new THREE.Vector3()),
     time: 0,
-    age: 7.25,
+    age: 6,
     boat: -1,
     fromBoat: false,
   }
@@ -38,30 +39,10 @@ export function fleetState() {
 
 type Fleet = RefObject<ReturnType<typeof fleetState>>
 
-export function signal(fleet: Fleet, boat = -1) {
+export function signal(fleet: Fleet, boat = -1, delay = 0) {
   fleet.current.boat = boat
   fleet.current.fromBoat = boat !== -1
-  fleet.current.age = 0
-}
-
-function passingBoat(
-  lamps: THREE.Vector3[],
-  camera: THREE.Camera,
-  screen: THREE.Vector3,
-) {
-  let best = -Infinity
-  let chosen = 0
-  lamps.forEach((lamp, i) => {
-    screen.copy(lamp).project(camera)
-    // Leave room for the tug to keep moving while the view zooms in.
-    const visible = Math.abs(screen.x) < 0.7 && Math.abs(screen.y) < 0.91
-    const score = (visible ? 2 : 0) - screen.z
-    if (score > best) {
-      best = score
-      chosen = i
-    }
-  })
-  return chosen
+  fleet.current.age = -delay
 }
 
 const { smoothstep, damp } = THREE.MathUtils
@@ -71,15 +52,15 @@ const glow = (t: number) =>
 function advance(
   fleet: Fleet,
   dt: number,
-  camera: THREE.Camera,
+  camera: THREE.OrthographicCamera,
   temp: THREE.Vector3,
+  reduced: boolean,
 ) {
   const state = fleet.current
   state.time += dt
   state.age += dt
-  if (state.age >= 9) signal(fleet)
-  if (state.age < 2.34 && state.boat < 0)
-    state.boat = passingBoat(state.lamps, camera, temp)
+  if (state.age >= 0 && state.age < 2.34 && state.boat < 0)
+    state.boat = passingBoat(camera, state.time, temp, reduced)
 }
 
 export function Shipping({
@@ -98,22 +79,15 @@ export function Shipping({
   const tower = useRef<THREE.Group>(null)
   const reply = useRef<THREE.Group>(null)
   const temp = useMemo(() => new THREE.Vector3(), [])
-  useFrame(({ camera }, delta) => {
+  useFrame(({ camera, invalidate }, delta) => {
     const state = fleet.current
     const dt = reduced ? 0 : Math.min(delta, 0.05)
-    advance(fleet, dt, camera, temp)
+    advance(fleet, dt, camera as THREE.OrthographicCamera, temp, reduced)
     const t = state.time
     const hulls = boats.current!
     for (let i = 0; i < hulls.count; i++) {
-      const a = (i === 0 ? 1.95 : i === 1 ? -1.67 : 0.57) - t * 0.14
-      const x = Math.cos(a)
-      const z = Math.sin(a)
-      boat.position.set(5.45 * x, -0.28, 3.38 * z)
-      boat.rotation.set(
-        0,
-        Math.atan2(3.38 * x, 5.45 * z),
-        0.018 * Math.sin(t * 1.9 + i),
-      )
+      const angle = sail(boat.position, i, t)
+      boat.rotation.set(0, angle, 0.018 * Math.sin(t * 1.9 + i))
       boat.updateMatrix()
       state.lamps[i].set(-0.014, 0.3, 0).applyMatrix4(boat.matrix)
       hulls.setMatrixAt(i, boat.matrix)
@@ -121,7 +95,8 @@ export function Shipping({
     hulls.instanceMatrix.needsUpdate = true
 
     const age = state.age
-    const tracking = age < 2.34
+    const tracking = age >= 0 && age < 2.34
+    if (age < 2.34 && !reduced) invalidate()
     const beam = beacon.current!
     const size = step === 2 ? 1.35 : 1
     const ease = (a: number, b: number) => (reduced ? b : damp(a, b, 8, dt))
@@ -133,40 +108,47 @@ export function Shipping({
       const angle = Math.atan2(-direction.z, direction.x) - beam.rotation.y
       beam.rotation.y += ease(0, Math.atan2(Math.sin(angle), Math.cos(angle)))
       pitch = Math.atan2(direction.y, Math.hypot(direction.x, direction.z))
-      length = direction.length() / 4
+      length = direction.length() / 5
       reply.current!.position.copy(lamp)
     } else if (!reduced) beam.rotation.y += dt * 0.54
     beam.rotation.z = ease(beam.rotation.z, pitch)
     const width = ease(beam.scale.y, size)
     beam.scale.set(ease(beam.scale.x, length), width, width)
-    const first = glow(age)
-    const answer = glow(age - 0.71) + glow(age - 1.39)
+    const beat = age - (state.fromBoat ? 0 : 0.245)
+    const first = glow(beat)
+    const answer = glow(beat - 0.71) + glow(beat - 1.39)
     const shine = reduced && tracking
     const send = shine ? 1 : state.fromBoat ? answer : first
     const receive = shine ? 1 : state.fromBoat ? first : answer
-    tower.current!.scale.setScalar(send * 1.58)
+    tower.current!.scale.setScalar(send * (reduced ? 1.12 : 1.58))
     tower.current!.visible = send > 0
-    reply.current!.scale.setScalar(receive)
+    reply.current!.scale.setScalar(receive * 1.16)
     reply.current!.visible = receive > 0
   })
   return (
     <>
       <instancedMesh
+        name="harbor-tugs"
         ref={boats}
-        args={[undefined, undefined, 3]}
+        args={[undefined, undefined, tugCount]}
         frustumCulled={false}
       >
         <bufferGeometry {...hull} />
         <meshBasicMaterial vertexColors toneMapped={false} />
       </instancedMesh>
 
-      <group ref={tower} position={light}>
+      <group name="harbor-call" ref={tower} position={light}>
         <Practicals lights={amber} />
       </group>
-      <group ref={reply}>
+      <group name="harbor-reply" ref={reply}>
         <Practicals lights={green} />
       </group>
-      <group ref={beacon} position={light} rotation-y={-0.21}>
+      <group
+        name="harbor-beacon"
+        ref={beacon}
+        position={light}
+        rotation-y={-0.21}
+      >
         <mesh rotation-z={Math.PI / 2} position-x={2.5}>
           <cylinderGeometry args={[0.14, 0.76, 5, 24, 1, true]} />
           <shaderMaterial
@@ -188,8 +170,8 @@ export function Shipping({
               varying float distanceToTip;
               varying float thickness;
               void main(){
-                float shaft = distanceToTip * distanceToTip;
-                gl_FragColor=vec4(1.,.745,.329,shaft*(.29 + .23*thickness)*smoothstep(.0,.4,thickness));
+                float shaft = distanceToTip * (.64 + .36*distanceToTip);
+                gl_FragColor=vec4(1.,.745,.329,shaft*(.27 + .21*thickness)*smoothstep(.0,.4,thickness));
               }
             `}
           />

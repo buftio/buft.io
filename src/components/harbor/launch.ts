@@ -6,6 +6,7 @@ export function launch(wake = true) {
   const { place, soft, oval, drum, finish } = clay()
   const iron = '#2b3048'
   const foam = light('#8dd8d3')
+  if (wake) oval(0.018, -0.045, 0.046, 1.042, 0.008, 0.457, '#062339')
   place(new THREE.CylinderGeometry(1, 0.66, 1, 12))(
     0,
     0,

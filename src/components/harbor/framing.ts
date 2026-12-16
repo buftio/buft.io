@@ -1,0 +1,61 @@
+import * as THREE from 'three'
+
+export const target: [number, number, number] = [0, 0.59, 0]
+const view = new THREE.Vector3(5, 6, 10).sub(new THREE.Vector3(...target))
+export const setback = 40
+export const start = view
+  .setLength(view.length() + setback)
+  .add(new THREE.Vector3(...target))
+  .toArray()
+export const home = new THREE.Spherical().setFromVector3(
+  new THREE.Vector3(...start).sub(new THREE.Vector3(...target)),
+)
+
+export const shots = [
+  {
+    theta: home.theta,
+    phi: home.phi,
+    center: new THREE.Vector3(...target),
+    zoom: 1,
+  },
+  {
+    theta: -0.28,
+    phi: 1.11,
+    center: new THREE.Vector3(-0.63, 0.94, 1.25),
+    zoom: 1.38,
+  },
+  {
+    theta: 0.91,
+    phi: 1.27,
+    center: new THREE.Vector3(0.58, 0.58, 0.39),
+    zoom: 1.1,
+  },
+]
+
+export function framing(
+  width: number,
+  height: number,
+  tilt: number,
+  blend: number,
+  focus: number,
+) {
+  const portrait = width / height <= 1.15 || (width <= 720 && height > 500)
+  const halfHeight = 4.05 * Math.cos(tilt) + 0.95 * Math.sin(tilt) + 0.38
+  const availableWidth = portrait
+    ? 0.95
+    : THREE.MathUtils.lerp(0.6, 0.95, blend)
+  const availableHeight = THREE.MathUtils.lerp(
+    portrait ? 0.46 : 0.78,
+    0.92,
+    blend,
+  )
+  const zoom =
+    Math.min(
+      (width * availableWidth) / 8.2,
+      (height * availableHeight) / Math.max(6.1, 2 * halfHeight),
+    ) * THREE.MathUtils.lerp(focus, 1, blend * 0.68)
+  const x = portrait ? 0 : -width * 0.165 * (1 - blend)
+  const y = portrait ? height * 0.101 * (1 - blend) : 0
+
+  return { zoom, x, y }
+}

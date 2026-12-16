@@ -24,8 +24,8 @@ const red = (r, g, b) => r > 120 && r > g * 1.48 && r > b * 1.42
 const white = (r, g, b) => r > 230 && g > 220 && b > 168
 const positions = (image, phone) =>
   Promise.all([
-    center(image, phone ? [190, 325, 32, 31] : [937, 520, 82, 78], red),
-    center(image, phone ? [143, 344, 9, 16] : [838, 563, 15, 36], white),
+    center(image, phone ? [193, 386, 22, 28] : [954, 576, 54, 51], red),
+    center(image, phone ? [143, 384, 9, 16] : [834, 566, 17, 34], white),
   ])
 
 const base = process.argv[2] || 'http://localhost:8771'
