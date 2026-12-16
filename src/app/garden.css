@@ -25,6 +25,9 @@
 .garden-canvas.is-live {
   opacity: 1;
 }
+[data-crossing] .garden-canvas {
+  transition: none;
+}
 
 @media (prefers-reduced-motion: reduce) {
   .garden-canvas {

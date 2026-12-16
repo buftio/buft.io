@@ -216,7 +216,7 @@ export default function Inspect({
             shadows="percentage"
             frameloop="demand"
             dpr={[1, 1.5]}
-            resize={{ offsetSize: true, debounce: 0 }}
+            resize={{ scroll: false, offsetSize: true, debounce: 0 }}
             camera={{ fov: 30, position: [3, 2.6, 4] }}
           >
             <AmbientFrames paused={reduced} />

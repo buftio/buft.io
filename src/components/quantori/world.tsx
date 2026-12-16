@@ -17,7 +17,7 @@ import { LabFloor } from './lab-floor'
 import { Observatory } from './observatory'
 import { Arena } from './arena'
 import type { Game } from './defense'
-import type { Dock } from './dock'
+import { isSolved, type Dock } from './dock'
 import { Docking } from './docking'
 import { Confetti, Flash } from './fx'
 import { Air, Lab, Researchers, Rug } from './environment'
@@ -79,7 +79,7 @@ function CameraRig({
     lens.fov = fov
     lens.updateProjectionMatrix()
   }, [aspect, get, fov, width, height])
-  useFrame(({ camera }, dt) => {
+  useFrame(({ camera, invalidate }, dt) => {
     const k =
       reduced || first.current
         ? 1
@@ -87,6 +87,12 @@ function CameraRig({
     first.current = false
     camera.position.lerp(goal.position, k)
     look.current.lerp(goal.target, k)
+    if (
+      phase === 'dock' &&
+      !reduced &&
+      camera.position.distanceToSquared(goal.position) > 0.001
+    )
+      invalidate()
 
     const lens = camera as PerspectiveCamera
     const t = travel.current.depth
@@ -232,7 +238,9 @@ function Scene({
         />
       )}
       {!arena && <Lab />}
-      {(phase === 'grail' || phase === 'papers') && (
+      {(phase === 'grail' ||
+        phase === 'papers' ||
+        (phase === 'dock' && !reduced && isSolved(dock))) && (
         <Researchers phase={phase} />
       )}
       <group position={ARENA}>
@@ -315,7 +323,7 @@ export default function World(props: Props) {
           : 'always'
       }
       dpr={[1, 1.5]}
-      resize={{ offsetSize: true, debounce: 0 }}
+      resize={{ offsetSize: true, debounce: 0, scroll: false }}
       camera={{ fov: 40, near: 0.1, far: 80, position: stations.dock.position }}
     >
       <Scene {...props} />

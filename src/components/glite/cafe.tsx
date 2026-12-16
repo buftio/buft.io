@@ -160,12 +160,23 @@ function Characters({
       }),
     [scene, source.scene],
   )
+  const get = useThree((state) => state.get)
+  useEffect(() => {
+    const id = window.requestIdleCallback?.(() => {
+      if (salon.visible) return
+      const { gl, camera, scene } = get()
+      gl.compile(salon, camera, scene)
+    })
+    return () => {
+      if (id !== undefined) window.cancelIdleCallback(id)
+    }
+  }, [get, salon])
   const lamp = scene.getObjectByName('Lamp')
   const lampBase = scene.getObjectByName('LampBase')
   const bulb = scene.getObjectByName('LampBulb')
   const head = scene.getObjectByName('TutorHead')
   const decorAmount = useRef<number | null>(null)
-  useFrame((_, delta) => {
+  useFrame(({ invalidate }, delta) => {
     if (bulb) bulb.visible = evening
     const target = corrected ? 1 : 0
     const current = decorAmount.current
@@ -174,6 +185,7 @@ function Characters({
       paused || current === null || Math.abs(current - target) < 0.001
         ? target
         : MathUtils.damp(current, target, 7, Math.min(delta, 0.05))
+    if (amount !== target) invalidate()
     decorAmount.current = amount
     const footprint = Math.max(0.001, MathUtils.smoothstep(amount, 0, 0.24))
     salon.scale.set(footprint, Math.max(0.001, amount), footprint)
@@ -243,22 +255,31 @@ function Camera({ paused, corrected }: Pick<Props, 'paused' | 'corrected'>) {
 
     camera.updateProjectionMatrix()
   }, [camera, size])
-  useFrame(({ pointer }, delta) => {
+  useFrame(({ pointer, invalidate }, delta) => {
     if (paused) delta = 0
+    const x = 4.2 + pointer.x * 1.05
+    const y = 4.4 + pointer.y * 0.55
     camera.position.x = MathUtils.damp(
       camera.position.x,
-      4.2 + pointer.x * 1.05,
+      x,
       4,
       Math.min(delta, 0.075),
     )
     camera.position.y = MathUtils.damp(
       camera.position.y,
-      4.4 + pointer.y * 0.55,
+      y,
       4,
       Math.min(delta, 0.075),
     )
 
     const t = travel.current.depth
+    if (
+      !paused &&
+      !t &&
+      (Math.abs(camera.position.x - x) > 0.008 ||
+        Math.abs(camera.position.y - y) > 0.008)
+    )
+      invalidate()
     const target: [number, number, number] = corrected
       ? [1.65, 1.6, -1.35]
       : [-0.7, 2.02, -1.25]
@@ -271,20 +292,24 @@ function Camera({ paused, corrected }: Pick<Props, 'paused' | 'corrected'>) {
       h = size.height
     const portrait = w / h < 1.1 && h > 500
     const narrow = portrait && (h < 730 || w > 500)
-    camera.zoom =
+    const zoom =
       Math.min(
         (w * (portrait ? 1 : 0.69)) / 6.65,
         (h * (portrait ? (narrow ? 0.52 : 0.59) : 0.94)) / 4.85,
       ) *
       (1 + 3.3 * t * t)
-    camera.setViewOffset(
-      w,
-      h,
-      portrait ? 0 : -0.155 * w * (1 - t),
-      portrait ? h * (narrow ? 0.17 : 0.14) * (1 - t) : 0,
-      w,
-      h,
-    )
+    const left = portrait ? 0 : -0.155 * w * (1 - t)
+    const top = portrait ? h * (narrow ? 0.17 : 0.14) * (1 - t) : 0
+    if (
+      camera.zoom !== zoom ||
+      camera.view?.fullWidth !== w ||
+      camera.view.fullHeight !== h ||
+      camera.view.offsetX !== left ||
+      camera.view.offsetY !== top
+    ) {
+      camera.zoom = zoom
+      camera.setViewOffset(w, h, left, top, w, h)
+    }
     if (t > 0) {
       camera.updateMatrixWorld()
       const p = beacon.set(...target).project(camera)
@@ -330,7 +355,7 @@ export default function Cafe(props: Props) {
   return (
     <Canvas
       frameloop="demand"
-      resize={{ offsetSize: true, debounce: 0 }}
+      resize={{ offsetSize: true, debounce: 0, scroll: false }}
       orthographic
       camera={{ position: [4.2, 4.4, 6], zoom: 85 }}
       dpr={[1, 1.5]}

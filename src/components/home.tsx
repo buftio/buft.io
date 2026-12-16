@@ -127,9 +127,12 @@ export function Home({ initial = null }: { initial?: number | null }) {
   const closeProject = useCallback(() => {
     const here = selectedRef.current
     if (here === null) return
+    // The lake is lazy on direct project links. Fetch its module and models
+    // during the departure, before the dialog gives up its canvas.
+    if (!root.current?.querySelector('.garden-canvas'))
+      void import('./scene').catch(() => {})
     travel.current.cancel()
     travel.current.go(here, null, reduced, () => {
-      dialog.current?.close()
       setSelected(null)
       if (window.history.state?.dialog) {
         closing.current = here
@@ -247,7 +250,9 @@ export function Home({ initial = null }: { initial?: number | null }) {
   const spin = useSpin(navigate, selected === null)
   useGardenInput(navigate, selected === null)
   const isOpen = selected !== null
-  useEffect(() => {
+  // Move the dialog into the top layer in the same paint that switches
+  // the transition cover. Closing it before React removes it exposes the lake.
+  useLayoutEffect(() => {
     if (!isOpen) return
     const element = dialog.current
     const focus = previousFocus.current

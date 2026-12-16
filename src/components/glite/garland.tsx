@@ -50,7 +50,9 @@ export function Garland({ lit }: { lit: boolean }) {
           emissiveIntensity={lit ? 2 : 0}
         />
       </instancedMesh>
-      {lit && <Practicals lights={lights} />}
+      <group visible={lit}>
+        <Practicals lights={lights} />
+      </group>
     </>
   )
 }

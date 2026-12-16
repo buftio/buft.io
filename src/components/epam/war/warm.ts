@@ -11,7 +11,6 @@ export const CROWN = 'dawnhold'
 
 const shelf = new Map<string, unknown[]>()
 const wars = new WeakMap<Terrain, War>()
-const warmed = new WeakSet<Terrain>()
 
 function take<T>(key: string, make: () => T): T {
   const ready = shelf.get(key)?.pop()
@@ -38,9 +37,8 @@ const idle = (run: () => void) =>
     ? requestIdleCallback(run, { timeout: 2000 })
     : setTimeout(run, 50)
 
-export function warmUp(meta: SlideMeta, land: Terrain) {
-  if (warmed.has(land)) return
-  warmed.add(land)
+export function warmUp(meta: SlideMeta, land: Terrain, ready: () => void) {
+  let live = true
   const need = new Map<string, number>()
   const put = (key: string, make: () => unknown) => {
     need.set(key, (need.get(key) ?? 0) + 1)
@@ -62,8 +60,14 @@ export function warmUp(meta: SlideMeta, land: Terrain) {
     }),
   ]
   const next = () => {
-    jobs.shift()?.()
-    if (jobs.length) idle(next)
+    if (!live) return
+    const job = jobs.shift()
+    if (!job) return ready()
+    job()
+    idle(next)
   }
   idle(next)
+  return () => {
+    live = false
+  }
 }

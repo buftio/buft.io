@@ -46,6 +46,46 @@ The miniature sets share ivory highlights, warm brass and plum shadows from `src
 
 Run `NODE_PATH="$tools_dir/node_modules" node scripts/bench-crossings.cjs` to travel from the lake through all nine worlds and back at 1440 × 900, with a 1.5 device pixel ratio and no throttling. Pass a local production URL as the first argument to change the target. Compare browser frame rate during the whole trip with WebGL submissions per second during the moving camera segments. A static scene can have no draws after arrival. The table also reports the time covered by the transition while the next scene loads, frame gaps, and Chrome's time recalculating styles.
 
+### Checking each transition
+
+Use a local production URL. Run one browser at a time for timing. The lake route visits every project from home and returns after each one. The tour moves through adjacent projects, and reverse retraces it. The direct test opens each project in a new document before returning to the lake.
+
+```sh
+export NODE_PATH="$tools_dir/node_modules"
+site=http://localhost:8771
+for route in lake tour reverse; do
+  node scripts/bench-crossings.cjs "$site" "$route" || break
+  node scripts/check-transitions.cjs "$site" desktop "$route" || break
+done
+node scripts/check-transitions.cjs "$site" desktop direct
+for route in lake tour reverse direct; do
+  node scripts/check-transitions.cjs "$site" phone "$route" || break
+done
+for story in glite quantori akts; do
+  node scripts/bench-miniatures.cjs "$site" "$story" 1 || break
+done
+node scripts/bench-port-town.cjs "$site"
+node scripts/bench-sets.cjs "$site" 1440 1
+node scripts/bench-sets.cjs "$site" 390 2
+```
+
+| Scene      | What to watch during the run                                                                                                                                            |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Lake       | The light must cover the old scene until the new camera has rendered. Check both directions, Escape, direct links and the project arrows.                               |
+| Glite      | Watch both changes between desert and café, lamp pull, sun and plate taps, camera pan, dictionary and quiz. The lamp should stay under the finger when the reply wraps. |
+| Quantori   | Compare hint, turn, bind and drag with the first sight of the researchers. Follow the jigsaw, game and return to the dock.                                              |
+| Yandex     | The desk should stay in frame as the brief folds. Check the first arrival, next candidate, skip, interview, rejection and hire.                                         |
+| AKTS       | Follow a rug from design through each handoff to the party. Compare takeoff and landing with the quiet terrace.                                                         |
+| MarketData | Watch crane lift, transfer, return, orbit, reset, expand and shrink.                                                                                                    |
+| EPAM       | The opening lens should keep the slide centered. Check the scan, zoom, pan, fit, atlas comparison, return and rescan.                                                   |
+| Sperasoft  | Check the stadium reveal, fan, kickoff, pause and resume. Set `FULL_MATCH=1` for goal and replay timings.                                                               |
+| Kontur     | Compare the first stamp, camera motion, inspection, sale, payment, workshop and customs.                                                                                |
+| Lumiprobe  | Watch the board, stopper, return, next recipe and first bead. Check the pause before the clipboard moves.                                                               |
+
+The crossing benchmark separates gaps during departure and arrival from the full trip, which includes waiting under the opaque cover. Set `JSON_OUTPUT=1` for machine-readable results. The visual check samples Chrome's composited frames and flags a sudden change that reverses within 220 ms. Capture and timing are separate because recording can slow a scene down.
+
+Inside each story compare browser callbacks with frames containing WebGL draws. A stationary scene or CSS scroll may need zero draws. A moving 3D camera should follow the display until it settles. Idle loops, partial animations and audio startup can have different timings. The three story benchmarks accept a final file path for raw measurements.
+
 ## Playing through the scenes
 
 Start a local production build and use a separate terminal for the checks. Each script starts Chrome in a fresh browser context. Use the Playwright installation above.

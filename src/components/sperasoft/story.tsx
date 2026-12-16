@@ -52,8 +52,10 @@ export default function SperasoftStory({
   useEffect(() => {
     const zone = pitch.current
     if (!zone) return
-    const watch = new IntersectionObserver(([entry]) =>
-      setPitchLive(entry.isIntersecting),
+    // Give the stadium a head start before it crosses the bottom edge.
+    const watch = new IntersectionObserver(
+      ([entry]) => setPitchLive(entry.isIntersecting),
+      { root: zone.closest('dialog'), rootMargin: '0px 0px 650px' },
     )
     watch.observe(zone)
     return () => watch.disconnect()

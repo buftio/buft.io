@@ -101,7 +101,7 @@ export default function World(props: Props) {
       shadows="percentage"
       frameloop="demand"
       dpr={[1, 1.5]}
-      resize={{ offsetSize: true, debounce: 0 }}
+      resize={{ scroll: false, offsetSize: true, debounce: 0 }}
       camera={{ fov: 40, near: 0.1, far: 80, position: [0, 14, 10] }}
     >
       <Scene {...props} />

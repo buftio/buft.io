@@ -47,11 +47,8 @@ export function GardenStart({
         fetchPriority: 'low',
       })
   }, [landing])
-  useEffect(() => {
-    if (showScene || scene.selected !== null) return
-    const frame = requestAnimationFrame(() => setShowScene(true))
-    return () => cancelAnimationFrame(frame)
-  }, [scene.selected, showScene])
+  // Mount on the first return and keep that canvas for later crossings.
+  if (!showScene && scene.selected === null) setShowScene(true)
 
   return (
     <>

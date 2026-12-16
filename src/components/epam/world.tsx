@@ -1,7 +1,13 @@
 'use client'
 
 import { Canvas } from '@react-three/fiber'
-import { useCallback, useEffect, useState, type RefObject } from 'react'
+import {
+  startTransition,
+  useCallback,
+  useEffect,
+  useState,
+  type RefObject,
+} from 'react'
 import { Controls, type ZoomCommand } from './controls'
 import type { Land } from './lands/registry'
 import { Lands } from './lands/lands'
@@ -54,10 +60,18 @@ export default function World({
     round: number
   } | null>(null)
   const [compiled, setCompiled] = useState(-1)
+  const [prepared, setPrepared] = useState(false)
+  const [started, setStarted] = useState(-1)
   const onCompiled = useCallback(() => setCompiled(round), [round])
   const playing = scan > 0 && land !== null
 
-  const ready = playing && compiled === round
+  const ready = playing && started === round
+  useEffect(() => {
+    if (!playing || compiled !== round) return
+    // Let the lens resize before the first sweep measures its field of view.
+    const frame = requestAnimationFrame(() => setStarted(round))
+    return () => cancelAnimationFrame(frame)
+  }, [compiled, playing, round])
   const active = ready && !visiting
   useEffect(() => {
     if (!prepare || land) return
@@ -69,7 +83,8 @@ export default function World({
     return () => stop.abort()
   }, [meta, land, prepare, onTerrainError])
   useEffect(() => {
-    if (land && !playing) warmUp(meta, land)
+    if (land && !playing)
+      return warmUp(meta, land, () => startTransition(() => setPrepared(true)))
   }, [meta, land, playing])
 
   const onTap = useCallback(
@@ -89,7 +104,7 @@ export default function World({
     <Canvas
       orthographic
       frameloop={playing ? 'always' : 'demand'}
-      resize={{ offsetSize: true, debounce: 0 }}
+      resize={{ scroll: false, offsetSize: true, debounce: 0 }}
       camera={{ position: [0, 0, EYE], zoom: 0.01, near: 1, far: 2 * EYE }}
       dpr={[1, playing ? 1.5 : 2]}
       gl={{ antialias: true }}
@@ -113,7 +128,7 @@ export default function World({
         onHold={active && !opening ? onHold : undefined}
       />
       <Tiles meta={meta} opening={opening} onReady={onReady} />
-      {playing && (
+      {land && (prepared || playing) && (
         <War
           key={round}
           meta={meta}

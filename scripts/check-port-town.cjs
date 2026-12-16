@@ -10,6 +10,7 @@ async function scene(browser, slug, mobile = false) {
     viewport: mobile
       ? { width: 390, height: 844 }
       : { width: 1440, height: 900 },
+    deviceScaleFactor: slug === 'epam2021' ? 1.5 : 1,
     reducedMotion: mobile ? 'reduce' : 'no-preference',
   })
   const errors = []
@@ -32,6 +33,69 @@ async function scene(browser, slug, mobile = false) {
     console.log(slug, mobile ? 'portrait, reduced motion' : 'desktop', 'passed')
   }
   return { page, wait, shot, finish }
+}
+async function lens(browser) {
+  const { page, wait, finish } = await scene(browser, 'epam2021')
+  const client = await page.context().newCDPSession(page)
+  const frames = []
+  client.on('Page.screencastFrame', ({ sessionId, data }) => {
+    void client.send('Page.screencastFrameAck', { sessionId }).catch(() => {})
+    frames.push(Buffer.from(data, 'base64'))
+  })
+  const scan = page.locator('.e-scan')
+  await scan.hover()
+  await client.send('Page.startScreencast', {
+    format: 'jpeg',
+    quality: 83,
+    maxWidth: 560,
+    maxHeight: 350,
+  })
+  await wait(150)
+  await scan.click()
+  await wait(650)
+  await client.send('Page.stopScreencast')
+  assert(frames.length >= 8, 'Too few lens frames')
+  // The purple tissue should grow as the lens opens. A misplaced canvas
+  // can leave only the bare glass visible even at a steady 60 fps.
+  const samples = []
+  for (const image of frames) {
+    const pixels = await sharp(image)
+      .resize(280, 175)
+      .removeAlpha()
+      .raw()
+      .toBuffer()
+    let tissue = 0
+    for (let i = 0; i < pixels.length; i += 3) {
+      const r = pixels[i],
+        g = pixels[i + 1],
+        b = pixels[i + 2]
+      if (
+        r > 100 &&
+        b > 130 &&
+        r - g > 15 &&
+        b - g > 29 &&
+        b - r > 3 &&
+        g < 178
+      )
+        tissue++
+    }
+    samples.push(tissue)
+  }
+  const min = Math.min(...samples)
+  const worst = samples.indexOf(min)
+  if (dir) fs.writeFileSync(dir + '/lens-minimum.jpg', frames[worst])
+  assert(samples[0] > 1000, 'Missing slide before opening')
+  assert(
+    min > samples[0] * 0.7,
+    `Slide disappeared at frame ${worst}: ${min} / ${samples[0]}`,
+  )
+  console.log(
+    'Lens opening',
+    frames.length,
+    'frames, minimum tissue pixels',
+    min,
+  )
+  await finish()
 }
 async function town(browser) {
   const { page, wait, shot, finish } = await scene(browser, 'kontur2017')
@@ -295,6 +359,7 @@ async function port(browser, mobile = false) {
     args: ['--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
   })
   try {
+    await lens(browser)
     await port(browser)
     await port(browser, true)
     await town(browser)

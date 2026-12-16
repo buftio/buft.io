@@ -2,7 +2,7 @@
 import { useFirstFrame } from '../three/first-frame'
 
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { useLayoutEffect, useMemo, useRef } from 'react'
+import { memo, useLayoutEffect, useMemo, useRef } from 'react'
 import { Group, Quaternion, Vector3 } from 'three'
 import { Clay, clay, geo } from '../marketdata/models/clay'
 import type { Atom, Element, Molecule } from './molecule'
@@ -17,6 +17,7 @@ import {
 } from './projection'
 import { tones } from './palette'
 import { Scenery } from './scenery'
+import { Clipboard } from './furniture'
 import type { Celebration } from './use-lab'
 import type { BoardPlacement } from './board-motion'
 
@@ -128,7 +129,7 @@ function Bead({
   )
 }
 
-function MoleculeView({
+const MoleculeView = memo(function MoleculeView({
   molecule,
   selected,
   fit,
@@ -179,7 +180,7 @@ function MoleculeView({
       )}
     </group>
   )
-}
+})
 
 function Stage(props: Props) {
   const { view } = props
@@ -212,10 +213,11 @@ function Stage(props: Props) {
         solved={props.solved}
         celebration={props.celebration}
         overTrash={props.overTrash}
-        supply={props.supply}
-        board={props.board}
+        carbon={props.supply.C}
+        oxygen={props.supply.O}
         reduced={props.reduced}
       />
+      <Clipboard placement={props.board} />
       <MoleculeView
         molecule={props.molecule}
         selected={props.selected}
@@ -233,7 +235,7 @@ export default function Bench(props: Props) {
       orthographic
       shadows="percentage"
       frameloop="demand"
-      resize={{ offsetSize: true, debounce: 0 }}
+      resize={{ offsetSize: true, scroll: false }}
       camera={{ position: [0, 40, 40], zoom: 60, near: 0.1, far: 200 }}
       dpr={[1, 1.5]}
       gl={{ alpha: true, antialias: true }}

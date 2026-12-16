@@ -5,6 +5,7 @@ import {
   useCallback,
   useEffect,
   useImperativeHandle,
+  useLayoutEffect,
   useMemo,
   useRef,
   type RefObject,
@@ -78,6 +79,9 @@ export function Controls({
   const returning = useRef<View | null>(null)
   const travel = useRef<{ from: View; at: number } | null>(null)
   const interactive = ready && !opening
+  useLayoutEffect(() => {
+    element.style.removeProperty('scale')
+  }, [element, size])
   const maw = useMemo(() => {
     const outline = meta.tumors[TUMORS.findIndex((t) => t.id === 'maw')]
     return outline?.length && size.width && size.height
@@ -306,8 +310,10 @@ export function Controls({
   useFrame((state, delta) => {
     const { width, height } = state.size
     if (!width || !height) return
-    if (!target.current) target.current = fitView(meta, width, height)
-    if (!current.current) current.current = { ...target.current }
+    if (!target.current || !current.current || (opening && !ready)) {
+      target.current = fitView(meta, width, height)
+      current.current = { ...target.current }
+    }
     let shot = ''
     if (opening && ready) {
       started.current ??= state.clock.elapsedTime

@@ -41,7 +41,7 @@ export function PartyGuest({
   controls: RefObject<Map<string, HTMLButtonElement>>
   onFly: (id: string) => void
 }) {
-  const { camera, size, gl } = useThree()
+  const { camera, size, gl, invalidate } = useThree()
   const root = useRef<Group>(null)
   const person = useRef<Group>(null)
   const cloth = useRef<Group>(null)
@@ -76,6 +76,7 @@ export function PartyGuest({
           0,
           1,
         )
+    if (lift.current > 0 && lift.current < 1) invalidate()
     const height = MathUtils.smoothstep(lift.current, 0, 1)
     const sway = paused ? 0 : height * eased
     target.set(

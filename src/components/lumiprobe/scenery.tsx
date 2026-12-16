@@ -1,25 +1,24 @@
 'use client'
 
+import { memo } from 'react'
 import { ShelfProps } from './shelf-props'
 import { Desktop } from './desktop'
 import { Clay } from '../marketdata/models/clay'
-import type { Element } from './molecule'
 import { tones } from './palette'
-import { Dish, Trash, Laptop, Clipboard } from './furniture'
+import { Dish, Trash, Laptop } from './furniture'
 import { Bottle } from './bottles'
 import { bottles, type View } from './projection'
 import type { Celebration } from './use-lab'
-import type { BoardPlacement } from './board-motion'
 
-export function Scenery({
+export const Scenery = memo(function Scenery({
   view,
   task,
   completed,
   solved,
   celebration,
   overTrash,
-  supply,
-  board,
+  carbon,
+  oxygen,
   reduced,
 }: {
   view: View
@@ -28,8 +27,8 @@ export function Scenery({
   solved: boolean
   celebration: Celebration
   overTrash: boolean
-  supply: Record<Element, number>
-  board: BoardPlacement
+  carbon: number
+  oxygen: number
   reduced: boolean
 }) {
   const { layout } = view
@@ -69,19 +68,18 @@ export function Scenery({
         spot={layout.dishes.C}
         radius={layout.dishRadius}
         element="C"
-        count={supply.C}
-        dim={supply.C === 0}
+        count={carbon}
+        dim={carbon === 0}
       />
       <Dish
         spot={layout.dishes.O}
         radius={layout.dishRadius}
         element="O"
-        count={supply.O}
-        dim={supply.O === 0}
+        count={oxygen}
+        dim={oxygen === 0}
       />
       <Trash spot={layout.trash} open={overTrash} reduced={reduced} />
       <Laptop view={view} glow={solved} />
-      <Clipboard placement={board} />
     </group>
   )
-}
+})

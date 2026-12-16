@@ -34,7 +34,7 @@ export function LampLight({
   const cord = useRef<Group>(null)
   const last = useRef(evening)
   const elapsed = useRef(1)
-  useFrame((_, delta) => {
+  useFrame(({ invalidate }, delta) => {
     const dt = Math.min(delta, 0.05)
     const goal = evening ? 4.6 : 0
     if (lamp.current)
@@ -47,6 +47,7 @@ export function LampLight({
     last.current = evening
     elapsed.current = paused ? 1 : Math.min(1, elapsed.current + dt)
     const t = elapsed.current
+    if (t < 1) invalidate()
     chain.scale.y = 1 + 0.19 * Math.sin(Math.PI * Math.min(1, t / 0.21))
     chain.rotation.z =
       -chain.parent.rotation.z +
@@ -69,7 +70,9 @@ export function LampLight({
       <group ref={cord} position={[0.169, 1.679, 0.065]} onClick={pull}>
         <StillLife build={pullCord} />
       </group>
-      {evening && <Practicals lights={lantern} />}
+      <group visible={evening}>
+        <Practicals lights={lantern} />
+      </group>
     </>
   )
 }

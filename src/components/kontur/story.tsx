@@ -5,7 +5,7 @@ import { useGameProgress } from '../use-game-progress'
 import '@/app/kontur.css'
 import '@/app/kontur-responsive.css'
 
-import dynamic from 'next/dynamic'
+import Inspect from './inspect'
 import World from './world'
 import {
   useCallback,
@@ -24,7 +24,14 @@ import {
 } from 'lucide-react'
 import { FullscreenButton, useFullscreen } from '../fullscreen'
 import { SceneBoundary } from '../scene-boundary'
-import { boop, fanfare, pickup, pop, squeak } from '../quantori/sound'
+import {
+  boop,
+  fanfare,
+  pickup,
+  pop,
+  prepareTones,
+  squeak,
+} from '../quantori/sound'
 import {
   BANKS,
   FACTORY,
@@ -38,8 +45,6 @@ import {
 import { cheer, chink, gate, lift, nag, thud } from './sound'
 import type { Look } from './input'
 import type { Signal } from './world'
-
-const Inspect = dynamic(() => import('./inspect'), { ssr: false })
 
 type Snapshot = {
   wallet: number
@@ -246,6 +251,7 @@ export default function KonturStory({
                   className="k-stamp"
                   disabled={stamped}
                   onClick={() => {
+                    void prepareTones()
                     setStamped(true)
                     timers.current = [
                       window.setTimeout(thud, 260),

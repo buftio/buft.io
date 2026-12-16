@@ -79,6 +79,11 @@
   background: #dedae0;
   cursor: grab;
 }
+.e-stage figure canvas {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  translate: -50% -50%;
+}
 .e-story[data-playing] figure:active {
   cursor: grabbing;
 }

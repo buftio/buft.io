@@ -20,6 +20,7 @@
 }
 .glite-conversation {
   position: relative;
+  overflow-anchor: none;
   min-height: max(100dvh, 545px);
   display: flex;
   align-items: center;

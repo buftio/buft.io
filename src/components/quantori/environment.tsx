@@ -1,5 +1,6 @@
 'use client'
 
+import { useEffect, useState } from 'react'
 import { Practicals, type Glow } from '../three/practicals'
 import { ivory, lamplight } from '../three/finishes'
 import { MeshStandardMaterial } from 'three'
@@ -35,19 +36,32 @@ const crew: {
 ]
 
 export function Researchers({ phase }: { phase: Phase }) {
-  const cheering = phase === 'grail'
+  const waiting = phase === 'dock'
+  const cheering = phase !== 'papers'
+  const [prepared, setPrepared] = useState(0)
+  // Bake one figure at a time during the final bind, before the camera pulls back.
+  useEffect(() => {
+    if (!waiting || prepared === crew.length) return
+    const id = window.requestIdleCallback?.(() => setPrepared(prepared + 1))
+    return () => {
+      if (id !== undefined) window.cancelIdleCallback(id)
+    }
+  }, [waiting, prepared])
+  const figures = waiting ? crew.slice(0, prepared) : crew
   return (
-    <Bake>
-      {crew.map(({ angle, action, ideas }, i) => {
+    <group visible={!waiting}>
+      {figures.map(({ angle, action, ideas }, i) => {
         const x = PROTEIN[0] + Math.sin(angle) * 2.6
         const z = PROTEIN[2] + Math.cos(angle) * 2.6
         return (
           <group key={i} position={[x, 0, z]}>
-            <Scientist
-              variant={i}
-              action={cheering ? 'cheer' : action}
-              rotation={[0, angle + Math.PI, 0]}
-            />
+            <Bake tint={tintedClay}>
+              <Scientist
+                variant={i}
+                action={cheering ? 'cheer' : action}
+                rotation={[0, angle + Math.PI, 0]}
+              />
+            </Bake>
             {!cheering && (
               <Thought
                 position={[0.25, 1.55, 0]}
@@ -58,7 +72,7 @@ export function Researchers({ phase }: { phase: Phase }) {
           </group>
         )
       })}
-    </Bake>
+    </group>
   )
 }
 

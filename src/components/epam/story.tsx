@@ -177,15 +177,18 @@ export default function EpamStory({
         ],
         timing,
       )
-      lens
-        .querySelector('canvas')
-        ?.animate(
+      const canvas = lens.querySelector('canvas')
+      if (canvas) {
+        // Keep the square preview at its original size until WebGL has resized.
+        canvas.style.scale = String(1 / ratio)
+        canvas.parentElement?.animate(
           [
             { transform: `translate(${dx}px, ${dy}px) scale(${ratio})` },
             { transform: 'translate(0, 0) scale(1)' },
           ],
           timing,
         )
+      }
       stage.current.querySelector('.e-objective')?.animate(
         [
           { opacity: 1, transform: 'translate(0, 0) scale(1)' },

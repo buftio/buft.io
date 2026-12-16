@@ -31,6 +31,9 @@ const start = view
   .setLength(view.length() + setback)
   .add(new THREE.Vector3(...target))
   .toArray()
+const home = new THREE.Spherical().setFromVector3(
+  new THREE.Vector3(...start).sub(new THREE.Vector3(...target)),
+)
 
 function Routes({ step, reduced }: { step: number; reduced: boolean }) {
   const clock = useRef(0)
@@ -173,41 +176,84 @@ function Camera({ step, reduced, onReady, reset, full }: Props) {
   const bounds = useRef<DOMRect | null>(null)
   const lamp = useMemo(() => new THREE.Vector3(), [])
   const focus = useRef(0)
+  const framing = useRef(Number(full))
+  const returning = useRef<{ from: THREE.Spherical; time: number } | null>(null)
   const ref = useRef<ComponentRef<typeof OrbitControls>>(null)
   const get = useThree((s) => s.get)
   useEffect(() => {
     const controls = ref.current!
+    const from = new THREE.Spherical().setFromVector3(
+      controls.object.position.clone().sub(controls.target),
+    )
+    from.theta =
+      home.theta +
+      THREE.MathUtils.euclideanModulo(
+        from.theta - home.theta + Math.PI,
+        2 * Math.PI,
+      ) -
+      Math.PI
     const damping = controls.enableDamping
     controls.enableDamping = false
     controls.update()
     controls.enableDamping = damping
-    controls.object.position.set(...start)
     controls.target.set(...target)
+    if (reset && damping) returning.current = { from, time: 0 }
+    else controls.object.position.set(...start)
     controls.update()
     get().invalidate()
   }, [get, reset])
-  useFrame(({ camera, size, gl }, delta) => {
+  useFrame(({ camera, size, gl, invalidate }, delta) => {
     if (!ref.current || !(camera instanceof THREE.OrthographicCamera)) return
     const { width, height } = size
     if (!width || !height) return
     const portrait = width / height <= 1.15 || (width <= 720 && height > 500)
     const depth = travel.current.depth
     if (!depth) bounds.current = null
-    focus.current = reduced
-      ? step
-      : THREE.MathUtils.damp(focus.current, step, 5, Math.min(delta, 0.06))
+    const dt = Math.min(delta, 0.05)
+    const move = returning.current
+    if (move) {
+      move.time += dt
+      const k = reduced ? 1 : THREE.MathUtils.smoothstep(move.time, 0, 0.45)
+      camera.position
+        .setFromSphericalCoords(
+          home.radius,
+          THREE.MathUtils.lerp(move.from.phi, home.phi, k),
+          THREE.MathUtils.lerp(move.from.theta, home.theta, k),
+        )
+        .add(ref.current.target)
+      ref.current.update()
+      if (k === 1) returning.current = null
+    }
+    focus.current =
+      reduced || Math.abs(focus.current - step) < 0.001
+        ? step
+        : THREE.MathUtils.damp(focus.current, step, 5, dt)
+    const frame = Number(full)
+    framing.current =
+      reduced || Math.abs(framing.current - frame) < 0.001
+        ? frame
+        : THREE.MathUtils.damp(framing.current, frame, 10, dt)
+    const blend = framing.current
+    if (returning.current || blend !== frame || focus.current !== step)
+      invalidate()
     const tilt = ref.current.getPolarAngle()
     const halfHeight = 4.05 * Math.cos(tilt) + 0.95 * Math.sin(tilt) + 0.38
-    const availableWidth = full || portrait ? 0.95 : 0.6
-    const availableHeight = full ? 0.92 : portrait ? 0.46 : 0.78
+    const availableWidth = portrait
+      ? 0.95
+      : THREE.MathUtils.lerp(0.6, 0.95, blend)
+    const availableHeight = THREE.MathUtils.lerp(
+      portrait ? 0.46 : 0.78,
+      0.92,
+      blend,
+    )
     const zoom =
       Math.min(
         (width * availableWidth) / 8.2,
         (height * availableHeight) / Math.max(6.1, 2 * halfHeight),
       ) *
       (1 + 0.045 * focus.current)
-    const x = full || portrait ? 0 : -width * 0.165
-    const y = !full && portrait ? height * 0.15 : 0
+    const x = portrait ? 0 : -width * 0.165 * (1 - blend)
+    const y = portrait ? height * 0.15 * (1 - blend) : 0
     const priorZoom = camera.zoom
     camera.zoom = zoom * (1 + 5 * depth * depth)
     if (depth > 0) {
@@ -245,6 +291,9 @@ function Camera({ step, reduced, onReady, reset, full }: Props) {
       <OrbitControls
         ref={ref}
         target={target}
+        onStart={() => {
+          returning.current = null
+        }}
         enableZoom={false}
         enablePan={false}
         enableDamping={!reduced}
@@ -263,7 +312,7 @@ export default function Port(props: Props) {
       camera={{ position: start, near: 0.1, far: 80 + setback }}
       dpr={[1, 1.5]}
       frameloop="demand"
-      resize={{ offsetSize: true }}
+      resize={{ scroll: false, offsetSize: true }}
     >
       <color attach="background" args={['#11263e']} />
       <fog attach="fog" args={['#10243d', 13 + setback, 24 + setback]} />

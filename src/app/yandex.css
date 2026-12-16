@@ -72,6 +72,8 @@
   margin: 0;
 }
 .hiring-office canvas {
+  position: absolute;
+  bottom: 0;
   touch-action: pan-y;
 }
 .hiring-office-note {

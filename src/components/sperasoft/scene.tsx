@@ -139,7 +139,8 @@ function World({ state }: { state: SceneState }) {
     state.gate === 0 &&
     (state.cheerAt === null || state.clock - state.cheerAt > 0.7)
   const feeding = state.gate > 0 && state.arrivedAt === null
-  const match = state.football ?? (state.pitchLive && !feeding ? CENTRE : null)
+  const stadium = state.reduced || state.pitchLive || state.gate > 0
+  const match = state.football ?? (stadium && !feeding ? CENTRE : null)
   const live = state.pitchLive && !state.paused
   const active = !state.reduced && state.outcome === 'playing'
   const shake = state.reduced ? 0 : state.shake * 1.6
@@ -184,7 +185,7 @@ function World({ state }: { state: SceneState }) {
         <Explosion blast={state.explosion} reduced={state.reduced} />
       )}
       <Balls orbs={state.balls} open={open} match={match} />
-      {(state.pitchLive || state.gate > 0) && (
+      {stadium && (
         <>
           <Stadium
             reaction={state.reaction}
@@ -229,7 +230,7 @@ export default function Scene({
       orthographic
       shadows="percentage"
       frameloop="demand"
-      resize={{ offsetSize: true, debounce: 0 }}
+      resize={{ offsetSize: true, scroll: false }}
       camera={{ position: [0, 0, 300], zoom: 8, near: 1, far: 600 }}
       dpr={1}
       gl={{ alpha: true, antialias: true }}

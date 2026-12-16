@@ -1,9 +1,8 @@
 'use client'
 import { useFirstFrame } from '../three/first-frame'
 
-import { AmbientFrames } from '../three/ambient-frames'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { useLayoutEffect, useRef } from 'react'
+import { useCallback, useLayoutEffect, useRef } from 'react'
 import { type Object3D, Group, MathUtils, Vector3 } from 'three'
 import { Clay } from '../marketdata/models/clay'
 import { City } from './city'
@@ -54,6 +53,68 @@ const seatX = (index: number) => 1.21 + index * 0.89
 const ease = (from: number, to: number, t: number) =>
   MathUtils.smootherstep(t, from, to)
 
+function useDeskCamera(brief: boolean, instant: boolean) {
+  const { camera, gl, size, invalidate } = useThree()
+  const briefHeight = useRef(0)
+  const move = useRef<{
+    lift: number
+    zoom: number
+    fromLift: number
+    fromZoom: number
+    age: number
+  } | null>(null)
+  const frame = useCallback(
+    (lift: number, zoom: number) => {
+      camera.position.set(0, lift + 1.96, 9)
+      camera.lookAt(0, lift, 0)
+      camera.zoom = zoom
+      camera.updateProjectionMatrix()
+    },
+    [camera],
+  )
+  useLayoutEffect(() => {
+    const { width, height } = size
+    // The brief folds away before the resize observer publishes the new frame.
+    if (gl.domElement.parentElement?.clientHeight !== height) return
+    const zoom = MathUtils.clamp(
+      height / (brief ? 4.75 : 3.2),
+      width / (brief ? 15 : 14),
+      width / (brief ? 7.9 : 8.2),
+    )
+    const lift = Math.max(1.54, height / zoom / 2 - 0.11)
+    const oldHeight = briefHeight.current
+    briefHeight.current = brief ? height : 0
+    if (!brief && oldHeight && !instant) {
+      // The canvas stays bottom-aligned as the brief closes. Preserve that
+      // crop for the first frame, then settle into the interview framing.
+      const pitch = 9 / Math.hypot(9, 1.96)
+      const shift = (oldHeight - height) / (2 * camera.zoom * pitch)
+      move.current = {
+        lift,
+        zoom,
+        fromLift: camera.position.y - 1.96 - shift,
+        fromZoom: camera.zoom,
+        age: 0,
+      }
+    } else {
+      move.current = null
+      frame(lift, zoom)
+    }
+    invalidate()
+  }, [camera, frame, size, gl, brief, instant, invalidate])
+  useFrame((_, delta) => {
+    const m = move.current
+    if (!m) return
+    const t = ease(0, 0.38, m.age)
+    frame(
+      MathUtils.lerp(m.fromLift, m.lift, t),
+      MathUtils.lerp(m.fromZoom, m.zoom, t),
+    )
+    if (t === 1) move.current = null
+    else m.age += Math.min(delta, 0.05)
+  })
+}
+
 function Office({
   candidate,
   cue,
@@ -67,7 +128,8 @@ function Office({
   onArrive,
   onReady,
 }: Props) {
-  const { camera, size, invalidate } = useThree()
+  const invalidate = useThree((s) => s.invalidate)
+  useDeskCamera(stage === 'brief', paused || arrived)
   const person = useRef<Group>(null)
   const parts = useRef<{ arm?: Object3D; head?: Object3D; held?: Object3D }>({})
   useLayoutEffect(() => {
@@ -86,26 +148,12 @@ function Office({
   useLayoutEffect(() => {
     actionAge.current = 0
     invalidate()
-  }, [stage, candidate, cue, invalidate])
+  }, [stage, candidate, cue, arrived, invalidate])
   useLayoutEffect(() => {
     if (arrived) return
     arrival.current = 0
     announced.current = false
   }, [arrived, candidate])
-  useLayoutEffect(() => {
-    const { width, height } = size
-    const brief = stage === 'brief'
-    const zoom = MathUtils.clamp(
-      height / (brief ? 4.75 : 3.2),
-      width / (brief ? 15 : 14),
-      width / (brief ? 7.9 : 8.2),
-    )
-    const lift = Math.max(1.54, height / zoom / 2 - 0.11)
-    camera.position.set(0, lift + 1.96, 9)
-    camera.lookAt(0, lift, 0)
-    camera.zoom = zoom
-    camera.updateProjectionMatrix()
-  }, [camera, size, stage])
   useFirstFrame(onReady)
   useFrame((_, delta) => {
     const step = Math.min(delta, 0.05)
@@ -115,10 +163,20 @@ function Office({
     const entering = present && !arrived && !paused
     const hiredNow = stage === 'hired'
     const leaving = stage === 'rejected'
-    if (!paused && present && arrived && stage !== 'review' && t < 1.25)
-      invalidate()
+    const duration =
+      hiredNow || leaving
+        ? 1.25
+        : stage === 'security'
+          ? 1.08
+          : stage === 'offer'
+            ? 0.9
+            : 0.72
+    if (!paused && present && stage !== 'review' && t < duration) invalidate()
     const travel = hiredNow || leaving ? ease(0.14, 1.25, t) : 0
-    if (entering) arrival.current += step
+    if (entering) {
+      arrival.current += step
+      if (arrival.current < handoff) invalidate()
+    }
     const a = entering ? Math.min(arrival.current, handoff) : handoff
     if (entering && a >= handoff && !announced.current) {
       announced.current = true
@@ -262,15 +320,11 @@ export default function HiringOffice(props: Props) {
       orthographic
       frameloop="demand"
       shadows="percentage"
-      resize={{ offsetSize: true, debounce: 0 }}
+      resize={{ offsetSize: true, scroll: false }}
       camera={{ position: [0, 3.5, 9], zoom: 70, near: 0.1, far: 60 }}
       dpr={[1, 1.5]}
       gl={{ alpha: true, antialias: true }}
     >
-      <AmbientFrames
-        paused={props.paused || props.arrived || props.stage === 'closed'}
-        keepOffscreen={!props.arrived}
-      />
       <Office {...props} />
     </Canvas>
   )
