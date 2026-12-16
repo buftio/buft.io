@@ -70,7 +70,6 @@ export type View = {
 }
 
 export type Fit = { scale: number; x: number; z: number }
-export type Preview = { id: number; x: number; y: number } | null
 
 export const bottles = [
   { height: 0.95, radius: 0.36 },
@@ -288,20 +287,18 @@ export function unproject(
   top: number,
   view: View,
   fit: Fit,
-  clamp = true,
 ): Point {
   const { moleculeX, moleculeZ, safeDepth, safeWidth } = view.layout
   const sx = (left - view.width / 2) / view.unit
   const sy = (view.height / 2 - top) / view.unit
   const y = BEAD_Y * fit.scale
   const edge = Math.max(0.2, safeWidth / 2 - BEAD_Y * fit.scale)
-  const reach = safeDepth / 2
-  const x = clamp
-    ? Math.max(moleculeX - edge, Math.min(moleculeX + edge, sx))
-    : sx
-  const z = clamp
-    ? Math.max(moleculeZ - reach, Math.min(moleculeZ + reach, benchZ(sy, y)))
-    : benchZ(sy, y)
+  const reach = Math.max(0.2, safeDepth / 2 - BEAD_Y * fit.scale)
+  const x = Math.max(moleculeX - edge, Math.min(moleculeX + edge, sx))
+  const z = Math.max(
+    moleculeZ - reach,
+    Math.min(moleculeZ + reach, benchZ(sy, y)),
+  )
   return {
     x: Math.round(((x - fit.x) / fit.scale) * 100) / 100,
     y: Math.round(((z - fit.z) / fit.scale) * 100) / 100,
@@ -333,14 +330,4 @@ export function labelWorld(
     SHELF_Y + bottle.height * 0.48,
     view.layout.shelfZ + bottle.radius,
   ]
-}
-
-export function withPreview(molecule: Molecule, preview: Preview): Molecule {
-  if (!preview) return molecule
-  return {
-    ...molecule,
-    atoms: molecule.atoms.map((atom) =>
-      atom.id === preview.id ? { ...atom, x: preview.x, y: preview.y } : atom,
-    ),
-  }
 }

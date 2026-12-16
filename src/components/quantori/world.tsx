@@ -13,6 +13,7 @@ import {
 import { MathUtils, Vector3, type PerspectiveCamera } from 'three'
 import { Sparkles } from '@react-three/drei'
 import { AmbientFrames } from '../three/ambient-frames'
+import { LabFloor } from './lab-floor'
 import { Observatory } from './observatory'
 import { Arena } from './arena'
 import type { Game } from './defense'
@@ -97,9 +98,25 @@ function CameraRig({
         : Math.min(0.93, aspect / 1.96)
       : phase === 'dock'
         ? Math.min(0.93, Math.max(0.82, aspect / 1.42))
-        : 1
-    const x = offset && !portrait ? -0.165 : phase === 'dock' ? -0.04 : 0
-    const y = offset && portrait ? 0.18 : 0
+        : aspect < 0.75 && phase === 'roll'
+          ? 0.85
+          : 1
+    const x =
+      offset && !portrait
+        ? -0.165
+        : phase === 'dock'
+          ? -0.04
+          : aspect < 0.75 && phase === 'papers'
+            ? 0.19
+            : aspect < 0.75 && phase === 'roll'
+              ? -0.065
+              : 0
+    const y =
+      offset && portrait
+        ? 0.18
+        : aspect < 0.75 && phase === 'papers'
+          ? -0.15
+          : 0
     const zoom = scale * (1 + 10 * t * t)
     if (
       t ||
@@ -199,7 +216,11 @@ function Scene({
       </directionalLight>
       <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
         <circleGeometry args={[40, 48]} />
-        <meshStandardMaterial color="#5472a1" roughness={0.64} />
+        {arena ? (
+          <meshStandardMaterial color="#5472a1" roughness={0.64} />
+        ) : (
+          <LabFloor />
+        )}
       </mesh>
       {!reduced && <Air />}
       {!arena && (
@@ -231,7 +252,12 @@ function Scene({
           />
         </Slim>
         {pigHome && (
-          <Poke enabled={phase === 'papers'} position={PIG} onPoke={onPig}>
+          <Poke
+            reduced={reduced}
+            enabled={phase === 'papers'}
+            position={PIG}
+            onPoke={onPig}
+          >
             <Slim>
               <Pig />
             </Slim>
@@ -250,7 +276,7 @@ function Scene({
             onChange={onGameChange}
           />
         )}
-        {phase === 'won' && (
+        {phase === 'won' && !reduced && (
           <>
             <Confetti
               position={[0, 1.3, 0]}
@@ -282,7 +308,12 @@ export default function World(props: Props) {
   return (
     <Canvas
       shadows="percentage"
-      frameloop={props.phase === 'dock' ? 'demand' : 'always'}
+      frameloop={
+        props.phase === 'dock' ||
+        (props.reduced && props.phase !== 'play' && props.phase !== 'roll')
+          ? 'demand'
+          : 'always'
+      }
       dpr={[1, 1.5]}
       resize={{ offsetSize: true, debounce: 0 }}
       camera={{ fov: 40, near: 0.1, far: 80, position: stations.dock.position }}

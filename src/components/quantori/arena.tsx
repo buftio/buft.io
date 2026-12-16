@@ -195,13 +195,16 @@ export function Arena({
   const trigger = useRef<{ x: number; z: number } | null>(null)
   useEffect(() => {
     const release = () => (trigger.current = null)
-    window.addEventListener('pointerup', release)
-    window.addEventListener('blur', release)
+    if (!playing) return
+    const events = ['pointerup', 'pointercancel', 'blur', 'pagehide']
+    events.forEach((name) => window.addEventListener(name, release))
+    document.addEventListener('visibilitychange', release)
     return () => {
-      window.removeEventListener('pointerup', release)
-      window.removeEventListener('blur', release)
+      release()
+      events.forEach((name) => window.removeEventListener(name, release))
+      document.removeEventListener('visibilitychange', release)
     }
-  }, [])
+  }, [playing])
   useFrame((_, dt) => {
     const state = game.current
     if (playing) step(state, Math.min(dt, 0.05))

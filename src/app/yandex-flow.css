@@ -1,3 +1,21 @@
+.hiring-desk {
+  flex: 1 0 auto;
+  padding: 27px max(4vw, calc(50vw - 700px)) 32px;
+  scroll-margin-top: 70px;
+  background:
+    radial-gradient(ellipse at 79% 0, #ffbf7170, transparent 35%),
+    linear-gradient(0deg, #39102187, transparent 74%, #2e0e18a1),
+    repeating-linear-gradient(
+      0deg,
+      #ec9a5a61,
+      #35142a00 4px 85px,
+      #3c1526b5 88px
+    ),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='460' height='176'%3E%3Cg stroke='%23420d2a' stroke-opacity='.18' fill='none'%3E%3Cpath d='M0 16C70 26 134 8 239 17S372 7 460 16M0 32Q38 46 154 40T460 32M0 45C167 61 159 21 290 35S363 43 460 45M0 70C144 64 285 72 460 70M0 116C57 100 140 129 220 120S413 115 460 116M0 152C185 134 274 145 460 152M0 157C220 140 320 153 460 157'/%3E%3Cellipse cx='92' cy='121' rx='33' ry='7'/%3E%3Cellipse cx='92' cy='121' rx='22' ry='4'/%3E%3Cellipse cx='92' cy='121' rx='10' ry='2'/%3E%3C/g%3E%3C/svg%3E"),
+    repeating-linear-gradient(0deg, #611e100f 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(1deg, #48291212 0 2px, transparent 2px 14px),
+    linear-gradient(125deg, #593031, #b16a42 57%, #763c33);
+}
 .hiring-brief {
   max-width: min(1040px, 82vw);
   position: relative;
@@ -9,12 +27,35 @@
   align-items: end;
   box-shadow:
     1px 4px #ecdfbe,
-    3px 6px #735237,
+    2px 5px #846349,
+    4px 7px #e6d8b6,
+    5px 8px #5f3828,
     0 18px 45px #2b181373;
-  background: linear-gradient(127deg, #fff8e2, #f5e4c0);
+  background:
+    repeating-linear-gradient(#74552c0b 0 1px, transparent 1px 22px),
+    radial-gradient(ellipse at 82% 5%, #fffcef, transparent 57%),
+    linear-gradient(127deg, #f8e8c5, #fff7de 57%, #ebc891);
   border-radius: 2px;
   padding: 28px 30px;
   animation: hiring-paper-in 320ms ease-out;
+}
+.hiring-brief::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  inset: 8px;
+  border: 1px solid #95563742;
+  box-shadow: 0 0 0 2px #fffbd05c;
+}
+.hiring-brief small {
+  letter-spacing: 0.08em;
+  color: #84412f;
+}
+@media (min-width: 701px) {
+  .hiring-brief > div + div {
+    border-left: 1px dashed #9e482991;
+    padding-left: 22px;
+  }
 }
 .hiring-brief h3 {
   font-size: 26px;
@@ -186,7 +227,7 @@
 
 .hiring-story[data-brief] .hiring-office::after {
   background:
-    linear-gradient(90deg, #101d21f2, #202632b9 22%, transparent 62%),
+    linear-gradient(90deg, #0c1923ed, #182032be 20%, transparent 54%),
     radial-gradient(ellipse at 67% 33%, transparent 27%, #2c13145e 92%),
     linear-gradient(transparent 84%, #5c3526);
 }
@@ -217,7 +258,7 @@
       #ffd6991a 56%,
       transparent 66%
     );
-    animation: office-light 12s ease-in-out infinite alternate;
+    animation: office-light 5.4s ease-out both;
   }
   @keyframes office-light {
     from {

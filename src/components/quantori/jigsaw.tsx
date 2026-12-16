@@ -25,14 +25,6 @@ const scatter: [number, number, number][] = [
   [0.27, 0.7, 8],
   [0.4, 0.04, -5],
 ]
-const wide: [number, number][] = [
-  [0, 0.52],
-  [0.74, 0.04],
-  [0.19, 0.56],
-  [0.84, 0.54],
-  [0.74, 0.58],
-  [0.85, 0.08],
-]
 const deal = [4, 0, 5, 2, 3, 1]
 const PHONE = '(max-width: 700px), (max-height: 500px)'
 
@@ -150,6 +142,7 @@ export function Jigsaw({ onSolved }: { onSolved: () => void }) {
   )
   const [drag, setDrag] = useState<{
     index: number
+    pointerId: number
     dx: number
     dy: number
   } | null>(null)
@@ -181,12 +174,18 @@ export function Jigsaw({ onSolved }: { onSolved: () => void }) {
     const piece = pieces[index]
     if (piece.moved || !phone)
       return { fx: Math.min(piece.fx, 1 - pw), fy: Math.min(piece.fy, 1 - ph) }
-    if (!tall)
-      return {
-        fx: Math.min(wide[index][0], 1 - pw),
-        fy: Math.min(wide[index][1], 1 - ph),
-      }
     const slot = deal[index]
+    if (!tall) {
+      const col = slot % COLS
+      const x =
+        col === 2 ? (boardX + boardW + width) / 2 : ((col + 0.5) * boardX) / 2
+      const header = Math.min(height * 0.2, 78)
+      const y = header + (height - header) * (slot < COLS ? 0.25 : 0.75)
+      return {
+        fx: Math.max(0, Math.min(x / width - pw / 2, 1 - pw)),
+        fy: Math.max(0, Math.min(y / height - ph / 2, 1 - ph)),
+      }
+    }
     return {
       fx: [0.01, (1 - pw) / 2, 0.99 - pw][slot % COLS],
       fy: slot < COLS ? below : Math.max(below, 0.99 - ph),
@@ -203,7 +202,8 @@ export function Jigsaw({ onSolved }: { onSolved: () => void }) {
       ),
     )
   const grab = (index: number, event: PointerEvent<HTMLButtonElement>) => {
-    if (pieces[index].locked) return
+    if (pieces[index].locked || drag || !event.isPrimary || event.button !== 0)
+      return
     if (event.currentTarget.hasPointerCapture?.(event.pointerId) === false)
       try {
         event.currentTarget.setPointerCapture(event.pointerId)
@@ -214,6 +214,7 @@ export function Jigsaw({ onSolved }: { onSolved: () => void }) {
     const { fx, fy } = spot(index)
     setDrag({
       index,
+      pointerId: event.pointerId,
       dx: event.clientX - rect.left - fx * width,
       dy: event.clientY - rect.top - fy * height,
     })
@@ -223,7 +224,7 @@ export function Jigsaw({ onSolved }: { onSolved: () => void }) {
     )
   }
   const move = (event: PointerEvent<HTMLButtonElement>) => {
-    if (!drag) return
+    if (!drag || drag.pointerId !== event.pointerId) return
     const rect = stage.current!.getBoundingClientRect()
     const clamp = (v: number, max: number) => Math.min(max, Math.max(0, v))
     const fx = clamp(
@@ -239,10 +240,12 @@ export function Jigsaw({ onSolved }: { onSolved: () => void }) {
         i === drag.index ? { ...piece, fx, fy, moved: true } : piece,
       ),
     )
+    return { fx, fy }
   }
-  const up = () => {
-    if (!drag) return
-    const { fx, fy } = spot(drag.index)
+  const up = (event: PointerEvent<HTMLButtonElement>) => {
+    const at = move(event)
+    if (!drag || !at) return
+    const { fx, fy } = at
     const target = home(drag.index)
     if (Math.hypot(fx * width - target.x, fy * height - target.y) < SNAP)
       lock(drag.index)
@@ -268,7 +271,7 @@ export function Jigsaw({ onSolved }: { onSolved: () => void }) {
             return (
               <button
                 key={index}
-                className={`q-piece${piece.locked ? ' is-locked' : ''}`}
+                className={`q-piece${piece.locked ? ' is-locked' : drag?.index === index ? ' is-held' : ''}`}
                 style={{
                   left: at.x,
                   top: at.y,
@@ -284,7 +287,8 @@ export function Jigsaw({ onSolved }: { onSolved: () => void }) {
                 onPointerDown={(event) => grab(index, event)}
                 onPointerMove={move}
                 onPointerUp={up}
-                onPointerCancel={up}
+                onPointerCancel={() => setDrag(null)}
+                onLostPointerCapture={() => setDrag(null)}
                 onKeyDown={(event) => {
                   if (event.key === 'Enter' || event.key === ' ') {
                     event.preventDefault()

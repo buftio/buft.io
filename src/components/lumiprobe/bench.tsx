@@ -1,7 +1,6 @@
 'use client'
 import { useFirstFrame } from '../three/first-frame'
 
-import { AmbientFrames } from '../three/ambient-frames'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { useLayoutEffect, useMemo, useRef } from 'react'
 import { Group, Quaternion, Vector3 } from 'three'
@@ -32,7 +31,6 @@ type Props = {
   celebration: Celebration
   overTrash: boolean
   supply: Record<Element, number>
-  invitePiles: boolean
   board: BoardPlacement
   reduced: boolean
   onReady: () => void
@@ -92,29 +90,24 @@ function Bond({ from, to }: { from: Atom; to: Atom }) {
 function Bead({
   atom,
   away,
-  selected,
   reduced,
 }: {
   atom: Atom
   away: { x: number; y: number }
-  selected: boolean
   reduced: boolean
 }) {
   const radius = radiusOf(atom.element)
   const ref = useRef<Group>(null)
-  const grown = useRef(reduced ? 1 : 0)
-  useLayoutEffect(() => {
-    ref.current?.scale.setScalar(reduced ? 1 : grown.current || 0.01)
-    if (reduced && ref.current) ref.current.position.y = BEAD_Y
-  }, [reduced])
-  useFrame((state, delta) => {
-    const group = ref.current
-    if (!group || reduced) return
-    grown.current = Math.min(1, grown.current + delta * 4)
-    const eased = 1 - (1 - grown.current) ** 3
-    group.scale.setScalar(eased)
-    group.position.y =
-      BEAD_Y + (selected ? Math.sin(state.clock.elapsedTime * 2.2) * 0.03 : 0)
+  const age = useRef(reduced ? Infinity : 0)
+  useFrame(({ invalidate }, delta) => {
+    if (!ref.current) return
+    if (reduced) age.current = Infinity
+    const t = Math.min(1, age.current / 0.16)
+    ref.current.position.y = BEAD_Y + (1 - t * t) * 0.08
+    if (t < 1) {
+      age.current += Math.min(delta, 0.05)
+      invalidate()
+    }
   })
   return (
     <group ref={ref} position={[atom.x, BEAD_Y, atom.y]}>
@@ -166,7 +159,6 @@ function MoleculeView({
           key={atom.id}
           atom={atom}
           away={awayFrom(atom)}
-          selected={atom.id === selected}
           reduced={reduced}
         />
       ))}
@@ -193,13 +185,12 @@ function Stage(props: Props) {
   const { view } = props
   return (
     <>
-      <AmbientFrames paused={props.reduced} />
       <Camera view={view} />
-      <ambientLight color="#f2daff" intensity={0.52} />
-      <hemisphereLight args={['#ffeddc', '#996599', 1.07]} />
+      <ambientLight color="#d3dfff" intensity={0.44} />
+      <hemisphereLight args={['#ffe8db', '#82578f', 1.05]} />
       <directionalLight
-        position={[7, 14, 5]}
-        intensity={2.35}
+        position={[9, 14, 3]}
+        intensity={2.6}
         color="#ffeace"
         castShadow
         shadow-mapSize={view.narrow ? [1024, 1024] : [1536, 1536]}
@@ -222,7 +213,6 @@ function Stage(props: Props) {
         celebration={props.celebration}
         overTrash={props.overTrash}
         supply={props.supply}
-        invitePiles={props.invitePiles}
         board={props.board}
         reduced={props.reduced}
       />

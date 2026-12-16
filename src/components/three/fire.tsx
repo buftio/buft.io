@@ -32,17 +32,23 @@ export function Embers({ reduced = false }: { reduced?: boolean }) {
         depthWrite={false}
         blending={THREE.AdditiveBlending}
         uniforms={uniforms}
-        vertexShader={`uniform float uTime; varying float vLife; void main(){
+        vertexShader={`uniform float uTime; varying float vLife; varying float blur; void main(){
         vec3 p=position; p.y=mod(p.y+uTime*0.35,10.0)-2.0;
         p.x+=sin(p.y*0.7+position.z)*0.45;
         vLife=1.0-smoothstep(2.0,8.0,p.y);
         vec4 mv=modelViewMatrix*vec4(p,1.0);
-        gl_PointSize=clamp(38.0/-mv.z,1.0,4.0);
+        blur=1.-smoothstep(4.0,11.0,-mv.z);
+        float phase=position.y*17.0+1.4*uTime+position.x;
+        vLife*=.62+.38*sin(phase);
+        gl_PointSize=clamp(112.0/-mv.z,3.0,32.0)*(1.+.4*blur);
         gl_Position=projectionMatrix*mv;
       }`}
-        fragmentShader={`varying float vLife; void main(){
-        float a=1.0-smoothstep(0.05,0.5,length(gl_PointCoord-0.5));
-        gl_FragColor=vec4(1.0,0.34,0.035,a*vLife*0.85);
+        fragmentShader={`varying float vLife; varying float blur; void main(){
+        float d=length(gl_PointCoord-.5);
+        float halo=1.-smoothstep(.0,.5,d);
+        float core=1.-smoothstep(.025,.095+.19*blur,d);
+        vec3 spark=vec3(1.,.63,.22)*core*(1.-.81*blur)+vec3(.46,.14,.018)*halo*halo;
+        gl_FragColor=vec4(spark,vLife);
       }`}
       />
     </points>

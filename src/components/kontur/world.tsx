@@ -12,7 +12,8 @@ import { Belts } from './items'
 import { Orchard } from './models/orchard'
 import { Mood, Scenery } from './models/scenery'
 import type { Dir } from './map'
-import { Floor, Sites } from './sites'
+import { Floor } from './board'
+import { Sites } from './sites'
 
 export type Signal =
   | 'sold'
@@ -83,7 +84,12 @@ function Scene({
       <Floor />
       <Belts belts={layout.belts} />
       <Sites game={game} state={layout} reduced={reduced} />
-      <Input game={game} onSignal={onSignal} onInspect={onInspect} />
+      <Input
+        game={game}
+        reduced={reduced}
+        onSignal={onSignal}
+        onInspect={onInspect}
+      />
       {layout.launched && <Flood game={game} />}
     </>
   )

@@ -4,9 +4,17 @@ import { useFrame } from '@react-three/fiber'
 import { useRef } from 'react'
 import { Object3D, type Group, type InstancedMesh } from 'three'
 import { Miniatures } from './miniatures'
+import { Practicals } from '../../three/practicals'
 import { freightTrain, stacks, track } from './railway'
 
 const train = freightTrain()
+const headlights = train.glass.items.map(({ position }) => ({
+  position,
+  color: '#ffab4b',
+  radius: 1.25,
+  bias: 0.44,
+  strength: 0.72,
+}))
 const puff = new Object3D()
 const count = 5
 
@@ -42,6 +50,7 @@ export function SceneryLife({ reduced }: { reduced: boolean }) {
     <>
       <group ref={engine} position={[-6.5, 0, track]}>
         <Miniatures parts={train} />
+        <Practicals lights={headlights} />
       </group>
       <instancedMesh
         ref={steam}

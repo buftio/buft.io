@@ -37,7 +37,7 @@ function Routes({ step, reduced }: { step: number; reduced: boolean }) {
   const pulse = useRef<THREE.Group>(null)
   const boats = useRef<THREE.InstancedMesh>(null)
   const hull = useMemo(() => launch(), [])
-  const boat = useMemo(() => new THREE.Matrix4(), [])
+  const boat = useMemo(() => new THREE.Object3D(), [])
   const beacon = useRef<THREE.Group>(null)
   const arcs = useMemo(
     () =>
@@ -57,22 +57,39 @@ function Routes({ step, reduced }: { step: number; reduced: boolean }) {
     const t = clock.current
     const fleet = boats.current!
     for (let i = 0; i < fleet.count; i++) {
-      boat
-        .makeRotationZ(0.036 * Math.sin(t * 1.9 + i))
-        .setPosition(
-          ((t * 0.64 + i * 5.7 + 1.6) % 15) - 7.5,
-          -0.28,
-          i === 0 ? 2.95 : i === 1 ? -2.75 : 3.9,
-        )
-      fleet.setMatrixAt(i, boat)
+      const a = (i === 0 ? 1.95 : i === 1 ? -1.67 : 0.57) - t * 0.14
+      const x = Math.cos(a)
+      const z = Math.sin(a)
+      boat.position.set(5.45 * x, -0.28, 3.38 * z)
+      boat.rotation.set(
+        0,
+        Math.atan2(3.38 * x, 5.45 * z),
+        0.018 * Math.sin(t * 1.9 + i),
+      )
+      boat.updateMatrix()
+      fleet.setMatrixAt(i, boat.matrix)
     }
     fleet.instanceMatrix.needsUpdate = true
-    beacon.current!.rotation.y = t * 0.54 + 0.3
-    beacon.current!.scale.setScalar(step === 2 ? 1.35 : 1)
-    pulse.current!.scale.setScalar(1 + 0.075 * Math.sin(t * 2.4))
-    packets.current.forEach((packet, i) =>
-      arcs[i].getPoint((t * 0.28 + i * 0.32 + 0.34) % 1, packet.position),
+    beacon.current!.rotation.y = t * 0.54 - 0.21
+    const beam = step === 2 ? 1.35 : 1
+    beacon.current!.scale.setScalar(
+      reduced
+        ? beam
+        : THREE.MathUtils.damp(
+            beacon.current!.scale.x,
+            beam,
+            4,
+            Math.min(delta, 0.05),
+          ),
     )
+    pulse.current!.scale.setScalar(1 + 0.075 * Math.sin(t * 2.4))
+    packets.current.forEach((packet, i) => {
+      const p = (t * 0.28 + i * 0.32 + 0.34) % 1
+      arcs[i].getPoint(p, packet.position)
+      packet.scale.setScalar(
+        THREE.MathUtils.smoothstep(Math.min(p, 1 - p), 0, 0.09),
+      )
+    })
   })
   return (
     <>
@@ -98,8 +115,8 @@ function Routes({ step, reduced }: { step: number; reduced: boolean }) {
         ))}
       </group>
       <group ref={beacon} position={[2.2, 1.68, 0.42]}>
-        <mesh rotation-z={Math.PI / 2} position-x={1.9}>
-          <coneGeometry args={[0.52, 3.8, 20, 1, true]} />
+        <mesh rotation-z={Math.PI / 2} position-x={2.5}>
+          <cylinderGeometry args={[0.14, 0.76, 5, 24, 1, true]} />
           <shaderMaterial
             transparent
             depthWrite={false}
@@ -108,15 +125,19 @@ function Routes({ step, reduced }: { step: number; reduced: boolean }) {
             blending={THREE.AdditiveBlending}
             vertexShader={`
               varying float distanceToTip;
+              varying float thickness;
               void main(){
                 distanceToTip=uv.y;
+                thickness=abs((normalMatrix * normal).z);
                 gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
               }
             `}
             fragmentShader={`
               varying float distanceToTip;
+              varying float thickness;
               void main(){
-                gl_FragColor=vec4(1.,.813,.478, distanceToTip*distanceToTip*.44);
+                float shaft = distanceToTip * distanceToTip;
+                gl_FragColor=vec4(1.,.745,.329,shaft*(.29 + .23*thickness)*smoothstep(.0,.4,thickness));
               }
             `}
           />
@@ -247,7 +268,7 @@ export default function Port(props: Props) {
       <color attach="background" args={['#11263e']} />
       <fog attach="fog" args={['#10243d', 13 + setback, 24 + setback]} />
       <Sea reduced={props.reduced} />
-      <City />
+      <City step={props.step} reduced={props.reduced} />
       <AmbientFrames paused={props.reduced} />
       <Camera {...props} />
     </Canvas>

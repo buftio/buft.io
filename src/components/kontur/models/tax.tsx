@@ -7,7 +7,6 @@ import {
   Bake,
   BankLink,
   Clay,
-  Coin,
   Columns,
   Goods,
   Plinth,
@@ -18,30 +17,29 @@ import {
 } from './kit'
 import { Person } from './person'
 
-export function TaxOffice({ game, banks }: ModelProps & { banks: boolean }) {
-  const clerk = useRef<Group>(null),
-    arm = useRef<Group>(null),
+export function TaxOffice({
+  game,
+  banks,
+  reduced,
+}: ModelProps & { banks: boolean }) {
+  const arm = useRef<Group>(null),
     broom = useRef<Group>(null),
-    minted = useRef<Group>(null),
+    stamp = useRef<Group>(null),
     heap = useRef<Group>(null)
   const slots = useRef<(Group | null)[]>([])
   useFrame(() => {
-    const g = game.current,
-      busy = g.tax.until >= 0,
-      sweep = busy ? Math.sin(g.time * 8) : 0
-    if (clerk.current) clerk.current.rotation.z = sweep * 0.07
-    if (arm.current) arm.current.rotation.x = -0.9 + sweep * 0.25
-    if (broom.current) broom.current.rotation.z = sweep * 0.3
-    if (heap.current) heap.current.position.x = -0.72 + sweep * 0.025
+    const g = game.current
+    const left = g.tax.until - g.time
+    const sweep = !reduced && left > 0 ? Math.sin(left * 4 * Math.PI) : 0
+    const angle = 0.21 + sweep * 0.28
+    if (arm.current) arm.current.rotation.set(-1.12, 0, angle)
+    if (broom.current) broom.current.rotation.set(1.12, 0, -angle, 'ZYX')
+    if (heap.current) heap.current.position.x = -0.71 + sweep * 0.034
+    if (stamp.current)
+      stamp.current.position.y = reduced ? 0 : pulse(left, 0.37) * 0.145
     slots.current.forEach((node, i) => {
       if (node) node.visible = i === 0 ? g.tax.paper >= 1 : g.tax.gray >= i
     })
-    const age = g.time - g.at.minted
-    if (minted.current) {
-      minted.current.visible = age >= 0 && age < 1.15
-      minted.current.position.y = 1.9 + pulse(age, 1.15) * 0.6
-      minted.current.rotation.y = age * 5
-    }
   })
   return (
     <Slim>
@@ -109,23 +107,25 @@ export function TaxOffice({ game, banks }: ModelProps & { banks: boolean }) {
             position={[0.24, 0.125, 0.03]}
             rotation={[-Math.PI / 2, 0, 0]}
           />
-          <Clay
-            color="#743c3b"
-            size={[0.42, 0.09, 0.32]}
-            position={[-0.03, 0.14, -0.07]}
-          />
-          <Clay
-            shape="cylinder"
-            color="#743c3b"
-            size={[0.14, 0.24, 0.14]}
-            position={[-0.03, 0.29, -0.07]}
-          />
-          <Clay
-            shape="sphere"
-            color="#da7559"
-            size={[0.41, 0.2, 0.28]}
-            position={[-0.03, 0.42, -0.07]}
-          />
+          <group name="tax-stamp" ref={stamp} userData={{ live: true }}>
+            <Clay
+              color="#743c3b"
+              size={[0.42, 0.09, 0.32]}
+              position={[-0.03, 0.081, -0.07]}
+            />
+            <Clay
+              shape="cylinder"
+              color="#743c3b"
+              size={[0.14, 0.24, 0.14]}
+              position={[-0.03, 0.23, -0.07]}
+            />
+            <Clay
+              shape="sphere"
+              color="#da7559"
+              size={[0.41, 0.2, 0.28]}
+              position={[-0.03, 0.36, -0.07]}
+            />
+          </group>
         </group>
         {[-0.4, 0, 0.4].map((x, i) => (
           <group key={x} position={[x, 0.31, 0.68]}>
@@ -145,48 +145,33 @@ export function TaxOffice({ game, banks }: ModelProps & { banks: boolean }) {
             </group>
           </group>
         ))}
-        <group
-          name="minted-coin"
-          ref={minted}
-          userData={{ live: true }}
-          position={[0, 1.9, 0]}
-        >
-          <Coin scale={1.35} />
-        </group>
-        <group
-          name="tax-clerk"
-          ref={clerk}
-          userData={{ live: true }}
-          position={[-0.58, 0.15, 0.57]}
-          scale={0.62}
-        >
-          <Person outfit="#889eb7" leftArm={arm} />
-          <group
-            name="broom"
-            ref={broom}
-            userData={{ live: true }}
-            position={[-0.15, 0.63, 0.21]}
-            rotation={[0, 0, -0.3]}
-          >
-            <Clay
-              shape="cylinder"
-              color={palette.wood}
-              size={[0.045, 0.8, 0.045]}
-            />
-            <Clay
-              color="#d8b874"
-              size={[0.3, 0.17, 0.14]}
-              position={[0, -0.4, 0]}
-            />
-            {[-0.08, 0, 0.08].map((x) => (
-              <Clay
-                key={x}
-                color="#b08a4c"
-                size={[0.015, 0.1, 0.15]}
-                position={[x, -0.45, 0.005]}
-              />
-            ))}
-          </group>
+        <group name="tax-clerk" position={[-0.65, 0.248, 0.642]} scale={0.62}>
+          <Person
+            outfit="#889eb7"
+            leftArm={arm}
+            leftHand={
+              <group name="broom" ref={broom} userData={{ live: true }}>
+                <Clay
+                  shape="cylinder"
+                  color={palette.wood}
+                  size={[0.045, 0.8, 0.045]}
+                />
+                <Clay
+                  color="#d8b874"
+                  size={[0.3, 0.17, 0.14]}
+                  position={[0, -0.4, 0]}
+                />
+                {[-0.08, 0, 0.08].map((x) => (
+                  <Clay
+                    key={x}
+                    color="#b08a4c"
+                    size={[0.015, 0.1, 0.15]}
+                    position={[x, -0.45, 0.005]}
+                  />
+                ))}
+              </group>
+            }
+          />
         </group>
         <group
           name="coin-heap"

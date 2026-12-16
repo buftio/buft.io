@@ -201,9 +201,15 @@ function lampTrim() {
       a,
     )
   }
-  m.disc(oak, [0.169, 1.44, 0.065], 0.008, 0.465)
-  m.oval(jam, [0.169, 1.214, 0.065], [0.039, 0.062, 0.039])
   m.oval(honey, [0, 1.531, 0], [0.069, 0.078, 0.069])
+  return m.finish()
+}
+
+export function pullCord() {
+  const m = new Miniature()
+  m.disc(oak, [0, -0.2325, 0], 0.008, 0.465)
+  m.oval(jam, [0, -0.465, 0], [0.039, 0.062, 0.039])
+  m.rim(honey, [0, -0.432, 0], 0.033, 0.009)
   return m.finish()
 }
 

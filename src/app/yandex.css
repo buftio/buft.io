@@ -128,16 +128,6 @@
   align-items: center;
   gap: 6px;
 }
-.hiring-desk {
-  flex: 1 0 auto;
-  padding: 27px max(4vw, calc(50vw - 700px)) 32px;
-  scroll-margin-top: 70px;
-  background:
-    radial-gradient(ellipse at 79% 0, #ffbf7170, transparent 35%),
-    repeating-linear-gradient(0deg, #611e100f 0 1px, transparent 1px 4px),
-    repeating-linear-gradient(1deg, #48291212 0 2px, transparent 2px 14px),
-    linear-gradient(125deg, #79452b, #b6734b 57%, #7e4b2b);
-}
 .hiring-papers {
   display: grid;
   grid-template-columns: minmax(210px, 0.8fr) minmax(0, 1.45fr) minmax(
@@ -218,9 +208,15 @@
   width: 13px;
   height: 13px;
   border-radius: 50%;
-  background: #b7563a;
+  background: radial-gradient(
+    circle at 34% 32%,
+    #ffda97,
+    #cf582b 35%,
+    #812329 76%
+  );
   box-shadow:
-    1px 2px 2px #562d4933,
+    1px 3px 2px #562d4966,
+    2px 7px 4px #61261938,
     inset 2px 2px 2px #ffdf8566;
   position: absolute;
   top: -10px;
@@ -422,7 +418,11 @@
 .hiring-next {
   border-radius: 6px;
   padding: 11px 17px;
-  background: #344b3d;
+  background: linear-gradient(125deg, #2d584b, #163b36);
+  box-shadow:
+    0 2px #142c28,
+    0 5px 9px #50163526,
+    inset 0 1px #98b895;
   color: #f6edd6;
   display: inline-flex;
   gap: 10px;

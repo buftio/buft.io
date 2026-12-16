@@ -1,16 +1,8 @@
 import { useLayoutEffect, useMemo, useRef } from 'react'
 import { InstancedMesh, Matrix4, QuadraticBezierCurve3, Vector3 } from 'three'
-import { Reveal } from '../three/glite-desert'
+import { Practicals, type Glow } from '../three/practicals'
 
-export function Garland({
-  show,
-  lit,
-  paused,
-}: {
-  show: boolean
-  lit: boolean
-  paused: boolean
-}) {
+export function Garland({ lit }: { lit: boolean }) {
   const bulbs = useRef<InstancedMesh>(null)
   const wire = useMemo(
     () =>
@@ -21,27 +13,36 @@ export function Garland({
       ),
     [],
   )
+  const lights = useMemo<Glow[]>(
+    () =>
+      wire
+        .getSpacedPoints(15)
+        .slice(1, -1)
+        .map((p) => ({
+          position: [p.x, p.y - 0.04, p.z],
+          radius: 0.38,
+          color: '#ffae52',
+          strength: 0.64,
+        })),
+    [wire],
+  )
   useLayoutEffect(() => {
     if (!bulbs.current) return
     const spots = bulbs.current
     const matrix = new Matrix4()
-    wire
-      .getSpacedPoints(spots.count + 1)
-      .slice(1, -1)
-      .forEach((p, i) => {
-        p.y -= 0.04
-        spots.setMatrixAt(i, matrix.makeTranslation(p))
-      })
+    lights.forEach(({ position }, i) => {
+      spots.setMatrixAt(i, matrix.makeTranslation(...position))
+    })
     spots.instanceMatrix.needsUpdate = true
     spots.computeBoundingSphere()
-  }, [wire])
+  }, [lights])
   return (
-    <Reveal show={show} paused={paused}>
+    <>
       <mesh>
         <tubeGeometry args={[wire, 36, 0.011, 4, false]} />
         <meshBasicMaterial color="#554438" />
       </mesh>
-      <instancedMesh ref={bulbs} args={[undefined, undefined, 14]}>
+      <instancedMesh ref={bulbs} args={[undefined, undefined, lights.length]}>
         <sphereGeometry args={[0.058, 10, 8]} />
         <meshStandardMaterial
           color="#ffdda2"
@@ -49,6 +50,7 @@ export function Garland({
           emissiveIntensity={lit ? 2 : 0}
         />
       </instancedMesh>
-    </Reveal>
+      {lit && <Practicals lights={lights} />}
+    </>
   )
 }

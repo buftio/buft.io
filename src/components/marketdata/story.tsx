@@ -8,6 +8,7 @@ import WorkshopScene from './scene'
 import { useMemo, useRef, useState } from 'react'
 import { ArrowDown, SkipForward } from 'lucide-react'
 import { SceneBoundary } from '../scene-boundary'
+import { Embroidery } from './embroidery'
 import { Designer } from './designer'
 import { colorsFor, initialDesign } from './design'
 import { stops, stopAt, useWorkshop } from './workshop'
@@ -121,6 +122,9 @@ export default function CarpetFactoryStory({
             </SceneBoundary>
           </figure>
           <div className="market-journey" ref={route}>
+            <Embroidery stop="mill" />
+            <Embroidery stop="storage" />
+            <Embroidery stop="shop" />
             <span
               ref={carpetPosition}
               className="market-carpet-position"

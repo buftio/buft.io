@@ -1,4 +1,28 @@
+@media (min-width: 801px) and (max-width: 1300px) {
+  .lumi-window {
+    width: 59vw;
+    mask-image: linear-gradient(90deg, transparent, #0004 32%, #000 50%);
+  }
+}
 @media (max-width: 800px) {
+  .lumi-window {
+    width: 93vw;
+    right: -10%;
+    height: calc(100% + 36px);
+    mask-image: linear-gradient(90deg, transparent 15%, #0009 65%, #000 95%);
+  }
+  .lumi-intro::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 48% 0 -21px;
+    background: linear-gradient(
+      transparent,
+      #130d22d9 40%,
+      #130d2296 69%,
+      transparent
+    );
+  }
   .lumi-intro {
     padding-bottom: 18px;
   }
@@ -6,6 +30,7 @@
     font-size: clamp(39px, 11vw, 66px);
   }
   .lumi-intro p {
+    position: relative;
     max-width: 510px;
     font-size: 14px;
   }
@@ -85,7 +110,19 @@
   border-radius: 48% 48% 3% 3% / 90% 90% 10% 10%;
   pointer-events: none;
   background:
-    linear-gradient(0deg, #bc7946, #ffcb78 5%, transparent 5%),
+    linear-gradient(
+      0deg,
+      #bc7946,
+      #ffcb78 5%,
+      #643339 5.5% 9%,
+      #ffd684ab 10%,
+      transparent 11%
+    ),
+    repeating-conic-gradient(
+      from 140deg at 50% -40%,
+      #ffc18129 0 1deg,
+      transparent 1.5deg 9deg
+    ),
     linear-gradient(
       86deg,
       #502f35,
@@ -133,25 +170,31 @@
 .lumi-pendant i::after {
   content: '';
   position: absolute;
-  top: 189%;
+  top: 198%;
   left: 50%;
   translate: -50%;
   width: min(40vw, 550px);
   height: 250%;
   clip-path: polygon(32% 0, 68% 0, 100% 100%, 0 100%);
-  background: linear-gradient(#fff0a731, transparent);
+  background: linear-gradient(#ffed9866, transparent);
 }
 @media (prefers-reduced-motion: no-preference) {
   .lumi-story:not(.is-reduced) .lumi-pendant {
-    animation: lumi-sway 5s ease-in-out alternate infinite;
+    animation: lumi-sway 3.6s ease-in-out both;
   }
 }
 @keyframes lumi-sway {
   from {
-    rotate: -3deg;
+    rotate: -2deg;
+  }
+  35% {
+    rotate: 1.2deg;
+  }
+  71% {
+    rotate: -0.5deg;
   }
   to {
-    rotate: 3deg;
+    rotate: 0deg;
   }
 }
 @media (max-width: 800px) {
@@ -160,5 +203,8 @@
     right: 8%;
     height: 20%;
     top: calc(var(--world-top) + 8%);
+  }
+  .lumi-pendant i::after {
+    background: linear-gradient(#ffda8090, transparent 38%);
   }
 }

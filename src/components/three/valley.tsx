@@ -3,6 +3,8 @@
 import { useFrame, useLoader, useThree } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
 import * as THREE from 'three'
+import { Lanterns } from './lanterns'
+import { atmosphere, type LakeSky } from './sunset'
 import { breeze } from './reeds'
 import { rippleMotion, type Ripples } from './ripples'
 import { advanceSky, skyMotion, skyPosition } from './daylight'
@@ -37,6 +39,7 @@ const landscape = `
   uniform float phone;
   uniform float moon;
   ${skyMotion}
+  ${atmosphere}
   void main() {
     float width = clamp(aspect * .5, .17, .992);
     float height = min(1., 2. / aspect);
@@ -45,9 +48,11 @@ const landscape = `
     uv.y -= phone * min(.114, uv.y * .25);
     float lake = smoothstep(.0,.15,.457-uv.y);
     float shine = 0.;
+    vec2 p = vec2(0.);
+    float wave = 0.;
     if (lake > 0. && sightline.y < 0.) {
-      vec2 p = cameraPosition.xz + sightline.xz * ((${waterLevel} - cameraPosition.y) / sightline.y);
-      float wave = waveAt(p,time);
+      p = cameraPosition.xz + sightline.xz * ((${waterLevel} - cameraPosition.y) / sightline.y);
+      wave = waveAt(p,time);
       uv += lake * vec2(.0019*wave,.0012*sin(p.y*8. + time + wave));
       if (rippleCount > 0) {
         vec3 field = rippleAt(p);
@@ -66,6 +71,8 @@ const landscape = `
       float lights=smoothstep(.51,.79,value)*smoothstep(.76,.82,uv.x)*(1.-smoothstep(.58,.63,uv.y));
       color=mix(color,mix(dusk,color,lights),moon);
     }
+    color = veil(color,uv);
+    if(lake>0. && sightline.y<0.) color=mix(color,reflectedLight(color,uv,p,wave),lake);
     vec2 hut = (uv-vec2(.719,.482))*vec2(2.,1.);
     if(abs(hut.x)<.04 && abs(hut.y)<.11){
       float evening=mod(time,43.);
@@ -101,10 +108,12 @@ const warmRim = new THREE.Color('#ffaf78')
 const coolRim = new THREE.Color('#82c8ff')
 
 export function Valley({
+  sky,
   reduced,
   night,
   ripples,
 }: {
+  sky: LakeSky
   ripples: Ripples
   reduced: boolean
   night: boolean
@@ -121,14 +130,11 @@ export function Valley({
       offset: { value: new THREE.Vector2() },
       unproject: { value: new THREE.Matrix4() },
       aspect: { value: 1 },
-      moon: { value: 0 },
-      discHeight: { value: 0 },
-      daylight: { value: 1 },
       phone: { value: 0 },
-      time: { value: 0 },
+      ...sky,
       ...ripples.uniforms(),
     }),
-    [painting, ripples],
+    [painting, ripples, sky],
   )
   useFrame(({ size, pointer, camera }, delta) => {
     const dt = Math.min(delta, 0.05)
@@ -142,17 +148,17 @@ export function Valley({
       const next = reduced ? target : advanceSky(progress.current, night, delta)
       progress.current = next
       const { dusk, height, light } = skyPosition(next)
-      uniforms.moon.value = dusk
+      sky.moon.value = uniforms.moon.value = dusk
       uniforms.discHeight.value = height
-      uniforms.daylight.value = light
+      sky.daylight.value = uniforms.daylight.value = light
       keyLight.current!.color.lerpColors(sunColor, moonColor, dusk)
       keyLight.current!.intensity = (2.2 - 1.2 * dusk) * (0.64 + 0.36 * light)
       rim.current!.color.lerpColors(warmRim, coolRim, dusk)
       rim.current!.intensity = 2.4 + 1.1 * light
       if (next !== target) invalidate()
     }
-    uniforms.aspect.value = size.width / size.height
-    uniforms.phone.value = Number(
+    initial.aspect.value = uniforms.aspect.value = size.width / size.height
+    initial.phone.value = uniforms.phone.value = Number(
       (size.width < 700 || size.width / size.height <= 0.94) &&
         size.height > 500,
     )
@@ -161,6 +167,7 @@ export function Valley({
       ripples.advance(dt)
       if (ripples.count) invalidate()
     } else ripples.count = 0
+    sky.time.value = uniforms.time.value
     ripples.sync(uniforms)
     const v = uniforms.offset.value
     v.x = THREE.MathUtils.damp(
@@ -184,6 +191,7 @@ export function Valley({
         intensity={3.5}
         color="#ffaf78"
       />
+      <Lanterns frame={initial} />
       <mesh frustumCulled={false} renderOrder={-20}>
         <planeGeometry args={[2, 2]} />
         <shaderMaterial
@@ -306,32 +314,57 @@ function leafShape() {
 
 const leafVertex = `
   ${breeze}
+  ${rippleMotion}
+  varying vec2 local;
+  varying float sunward;
   uniform float time;
   void main(){
     float i = float(gl_InstanceID);
     float a = i*2.39996;
     float r = 3.+mod(i*7.79,6.);
-    float y = mod(i*4.51 + time*(.28+mod(i,5.)*.038),9.);
+    float age=mod(i*4.51 + time*(.28+mod(i,5.)*.038),10.5);
+    float waterContact=7.5 - (${waterLevel}) - .014;
+    float y=min(age,waterContact);
     vec3 center = vec3(sin(a)*r+sin(a+y*1.5)*.65,7.5-y,cos(a)*r+sin(y+a));
+    local=position.xy;
+    sunward=.5+.5*sin(a+y*2.3);
     float wind=gust(center,time);
-    center.xz+=wind*vec2(.54,-.29);
+    float landed=smoothstep(waterContact-.326,waterContact,y);
+    center.xz+=wind*vec2(.54,-.29)*(1.-.93*landed);
+    center.xz+=(age-y)*vec2(.23,-.084);
+    if (landed>0. && rippleCount>0) {
+      vec3 swell=rippleAt(center.xz);
+      center.xz-=swell.yz*.061*landed;
+      center.y+=max(-.011,swell.x*.053)*landed;
+    }
     vec3 angles = a+vec3(time*.83,sin(y*2.),time*.52+wind);
     vec3 c = cos(angles), s = sin(angles);
-    vec3 p = position*(.038+.018*mod(i,4.))*min(1.,(9.-y)*3.);
+    vec3 p=position*(.038+.018*mod(i,4.))*(1.-smoothstep(10.,10.5,age));
+    vec3 floating=vec3(mat2(cos(a+age),sin(a+age),-sin(a+age),cos(a+age))*p.xy,0.).xzy;
     p.xy = mat2(c.z,s.z,-s.z,c.z)*p.xy;
     p.xz = mat2(c.y,-s.y,s.y,c.y)*p.xz;
     p.yz = mat2(c.x,s.x,-s.x,c.x)*p.yz;
-    gl_Position = projectionMatrix*modelViewMatrix*vec4(center+p,1.);
+    gl_Position = projectionMatrix*modelViewMatrix*vec4(center+mix(p,floating,landed),1.);
   }
 `
 
-export function Leaves({ reduced }: { reduced: boolean }) {
+export function Leaves({
+  reduced,
+  ripples,
+}: {
+  reduced: boolean
+  ripples: Ripples
+}) {
   const shader = useRef<THREE.ShaderMaterial>(null)
-  const uniforms = useMemo(() => ({ time: { value: 0 } }), [])
+  const uniforms = useMemo(
+    () => ({ time: { value: 0 }, ...ripples.uniforms() }),
+    [ripples],
+  )
   const shape = useMemo(() => leafShape(), [])
   useFrame((_, dt) => {
-    if (shader.current && !reduced)
-      shader.current.uniforms.time.value += Math.min(0.05, dt)
+    const u = shader.current!.uniforms
+    ripples.sync(u)
+    if (!reduced) u.time.value += Math.min(0.05, dt)
   })
   return (
     <instancedMesh frustumCulled={false} args={[undefined, undefined, 58]}>
@@ -341,7 +374,15 @@ export function Leaves({ reduced }: { reduced: boolean }) {
         side={THREE.DoubleSide}
         uniforms={uniforms}
         vertexShader={leafVertex}
-        fragmentShader="void main(){gl_FragColor=vec4(.929,.6,.259,1.);}"
+        fragmentShader={`
+          varying vec2 local;
+          varying float sunward;
+          void main(){
+            vec3 ochre=mix(vec3(.48,.105,.045),vec3(1.,.68,.25),sunward);
+            float vein = abs(local.x-.036*local.y);
+            float hue = 1.+.22*local.y+.21*local.x+.19*(1.-smoothstep(.0,.037,vein));
+            gl_FragColor=vec4(ochre*hue,1.);
+          }`}
       />
     </instancedMesh>
   )

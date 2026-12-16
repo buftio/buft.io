@@ -1,4 +1,4 @@
-const colors = ['#e1cbad', '#b3a088', '#9a8265', '#f0d9b8']
+const colors = ['#abb0bf', '#565365', '#d09863', '#e6d7bd']
 
 export function createChips(canvas, width, height) {
   canvas.width = width

@@ -4,18 +4,19 @@ import { useTravelCamera } from '../three/travel-camera'
 
 import { AmbientFrames } from '../three/ambient-frames'
 import { Canvas, createPortal, useFrame, useThree } from '@react-three/fiber'
-import { ContactShadows, useAnimations, useGLTF } from '@react-three/drei'
+import { useAnimations, useGLTF } from '@react-three/drei'
 import { Suspense, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { clone } from 'three/addons/utils/SkeletonUtils.js'
-import { MathUtils, Vector3 } from 'three'
+import { Group, MathUtils, Vector3 } from 'three'
 import { Rug } from '../marketdata/rug'
 import { deliveredDesign } from '../marketdata/design'
 import { dressFriends } from './friends'
 import { mountMiniatures, StillLife } from './miniature'
 import { dressCafe, shortcake } from './patisserie'
+import { LampLight, CafeFloor } from './lighting'
 import { Garland } from './garland'
 import { Clay, type Piece } from './clay'
-import { DesertEnvironment, DesertHat, Reveal } from '../three/glite-desert'
+import { DesertEnvironment, DesertHat } from '../three/glite-desert'
 
 type Props = {
   corrected: boolean
@@ -57,6 +58,37 @@ const garnish: Piece[] = [
 ]
 
 function Plate({ corrected, paused }: Pick<Props, 'corrected' | 'paused'>) {
+  const dune = useRef<Group>(null)
+  const cake = useRef<Group>(null)
+  const amount = useRef<number | null>(null)
+  useFrame((_, delta) => {
+    if (!dune.current || !cake.current) return
+    const goal = corrected ? 1 : 0
+    if (amount.current === goal) return
+    amount.current =
+      paused || amount.current === null
+        ? goal
+        : MathUtils.clamp(
+            amount.current +
+              ((corrected ? 1 : -1) * Math.min(delta, 0.05)) / 0.66,
+            0,
+            1,
+          )
+    const p = amount.current
+    const sandScale = 1 - MathUtils.smootherstep(p, 0, 0.37)
+    const rise = MathUtils.smootherstep(p, 0.33, 0.68)
+    const land = MathUtils.clamp((p - 0.68) / 0.32, 0, 1)
+    const squash = 0.085 * Math.sin(Math.PI * land)
+    dune.current.visible = sandScale > 0
+    dune.current.scale.setScalar(sandScale)
+    cake.current.visible = rise > 0
+    cake.current.scale.set(
+      rise * (1 + squash * 0.5),
+      rise * (1 - squash),
+      rise * (1 + squash * 0.5),
+    )
+    cake.current.position.y = Math.sin(rise * Math.PI) * 0.115
+  })
   return (
     <group position={[0, 0.78, 0]}>
       <mesh>
@@ -67,15 +99,15 @@ function Plate({ corrected, paused }: Pick<Props, 'corrected' | 'paused'>) {
         <torusGeometry args={[0.42, 0.023, 12, 48]} />
         <meshStandardMaterial color="#4a9384" roughness={0.6} />
       </mesh>
-      <Reveal show={!corrected} paused={paused}>
+      <group ref={dune}>
         <Clay pieces={sand} shape="smooth" />
         <group position={[0.06, 0.16, -0.08]}>
           <Clay pieces={garnish} />
         </group>
-      </Reveal>
-      <Reveal show={corrected} paused={paused}>
+      </group>
+      <group ref={cake}>
         <StillLife build={shortcake} />
-      </Reveal>
+      </group>
     </group>
   )
 }
@@ -89,7 +121,7 @@ function Characters({
 }: Pick<Props, 'corrected' | 'paused' | 'onReady' | 'onLamp' | 'evening'>) {
   const source = useGLTF('/glite-room.glb')
   const rug = useMemo(() => deliveredDesign(), [])
-  const scene = useMemo(() => {
+  const { scene, salon } = useMemo(() => {
     const result = clone(source.scene)
     if (rug) {
       result.getObjectByName('Rug')?.removeFromParent()
@@ -110,7 +142,15 @@ function Characters({
     removed.forEach((item) => item.removeFromParent())
     result.getObjectByName('Learner')?.rotateY(-0.14)
     result.getObjectByName('Tutor')?.rotateY(0.1)
-    return result
+    const salon = new Group()
+    const room = result.getObjectByName('Room')
+    if (room) {
+      const permanent = ['Table', 'StoolA', 'StoolB', 'Lamp']
+      for (const item of [...room.children])
+        if (!permanent.includes(item.name)) salon.add(item)
+      room.add(salon)
+    }
+    return { scene: result, salon }
   }, [source.scene, rug])
   useLayoutEffect(
     () =>
@@ -120,15 +160,6 @@ function Characters({
       }),
     [scene, source.scene],
   )
-  const decor = useMemo(
-    () =>
-      (scene.getObjectByName('Room')?.children ?? [])
-        .filter(
-          (item) => !['Table', 'StoolA', 'StoolB', 'Lamp'].includes(item.name),
-        )
-        .map((object) => ({ object, scale: object.scale.clone() })),
-    [scene],
-  )
   const lamp = scene.getObjectByName('Lamp')
   const lampBase = scene.getObjectByName('LampBase')
   const bulb = scene.getObjectByName('LampBulb')
@@ -136,7 +167,6 @@ function Characters({
   const decorAmount = useRef<number | null>(null)
   useFrame((_, delta) => {
     if (bulb) bulb.visible = evening
-    if (lampBase) lampBase.visible = corrected
     const target = corrected ? 1 : 0
     const current = decorAmount.current
     if (current === target) return
@@ -145,10 +175,10 @@ function Characters({
         ? target
         : MathUtils.damp(current, target, 7, Math.min(delta, 0.05))
     decorAmount.current = amount
-    for (const { object, scale } of decor) {
-      object.scale.copy(scale).multiplyScalar(Math.max(amount, 0.001))
-      object.visible = amount > 0.005
-    }
+    const footprint = Math.max(0.001, MathUtils.smoothstep(amount, 0, 0.24))
+    salon.scale.set(footprint, Math.max(0.001, amount), footprint)
+    salon.visible = amount > 0.005
+    if (lampBase) lampBase.visible = amount > 0.94
     if (lamp) {
       lamp.position.y = -0.8 * (1 - amount)
       lamp.rotation.z = -0.5 * (1 - amount)
@@ -167,14 +197,19 @@ function Characters({
   useFirstFrame(onReady)
   return (
     <>
-      <Reveal show={corrected} paused={paused}>
-        {rug && (
-          <group position={[0, 0.022, 0.04]} rotation={[0, Math.PI / 2, 0]}>
-            <Rug design={rug} width={2.53} length={3.51} />
-          </group>
-        )}
-        <Clay pieces={grains} shape="grain" />
-      </Reveal>
+      {createPortal(
+        <>
+          <Garland lit={evening} />
+          {rug && (
+            <group position={[0, 0.022, 0.04]} rotation={[0, Math.PI / 2, 0]}>
+              <Rug design={rug} width={2.53} length={3.51} />
+            </group>
+          )}
+          <CafeFloor />
+          <Clay pieces={grains} shape="grain" />
+        </>,
+        salon,
+      )}
       <primitive
         object={scene}
         onClick={(event: {
@@ -187,6 +222,11 @@ function Characters({
           }
         }}
       />
+      {lamp &&
+        createPortal(
+          <LampLight evening={evening} paused={paused} onLamp={onLamp} />,
+          lamp,
+        )}
       {head &&
         createPortal(<DesertHat show={!corrected} paused={paused} />, head)}
     </>
@@ -259,41 +299,28 @@ function Lighting({
   evening,
   paused,
 }: Pick<Props, 'corrected' | 'evening' | 'paused'>) {
-  const lamp = useRef<import('three').PointLight>(null)
   const sun = useRef<import('three').DirectionalLight>(null)
   useFrame((_, delta) => {
-    if (sun.current)
-      sun.current.intensity = MathUtils.damp(
-        sun.current.intensity,
-        evening ? (corrected ? 0.9 : 2.35) : 3.25,
-        paused ? 1000 : 5,
-        Math.min(delta, 0.05),
-      )
-    if (lamp.current)
-      lamp.current.intensity = MathUtils.damp(
-        lamp.current.intensity,
-        evening ? 6 : 0,
-        paused ? 1000 : 5,
-        Math.min(delta, 0.05),
-      )
+    if (!sun.current) return
+    const goal = evening ? (corrected ? 1.24 : 2.15) : 3.25
+    sun.current.intensity = paused
+      ? goal
+      : MathUtils.damp(sun.current.intensity, goal, 5, Math.min(delta, 0.05))
   })
   return (
     <>
-      <ambientLight color="#ffe3ed" intensity={evening ? 0.54 : 0.7} />
-      <hemisphereLight args={['#fff4dc', '#996196', 1.19]} />
+      <ambientLight color="#f5d1f3" intensity={evening ? 0.38 : 0.7} />
+      <hemisphereLight args={['#d5e7ff', '#b4789a', 1.1]} />
       <directionalLight
         ref={sun}
-        position={[-3, 6, 5]}
+        position={[-4, 5, 4]}
         intensity={2.5}
         color="#ffe9c3"
       />
-      <directionalLight position={[0, 3, -4]} color="#ffd19b" intensity={2.3} />
-      <pointLight
-        ref={lamp}
-        position={corrected ? [1.65, 1.6, -1.35] : [2.4, 0.6, -1.35]}
-        color="#ffb457"
-        distance={5}
-        decay={2}
+      <directionalLight
+        position={[0, 3, -4]}
+        color={corrected ? '#8ddaff' : '#ffbf72'}
+        intensity={3.9}
       />
     </>
   )
@@ -324,11 +351,6 @@ export default function Cafe(props: Props) {
           onReady={props.onReady}
           onLamp={props.onLamp}
         />
-        <Garland
-          show={props.corrected}
-          paused={props.paused}
-          lit={props.evening}
-        />
         <group
           onClick={(event) => {
             event.stopPropagation()
@@ -341,17 +363,6 @@ export default function Cafe(props: Props) {
           show={!props.corrected}
           paused={props.paused}
           onSun={props.onSwap}
-        />
-        <ContactShadows
-          position={[0, -0.04, 0]}
-          color="#462438"
-          opacity={0.44}
-          scale={7}
-          blur={2.5}
-          far={3}
-          resolution={256}
-          key={Number(props.corrected)}
-          frames={1}
         />
       </Suspense>
     </Canvas>

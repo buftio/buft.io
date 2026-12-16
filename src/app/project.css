@@ -34,7 +34,7 @@ dialog.project-dialog {
   padding: env(safe-area-inset-top) 4.5% 0;
   color: #fff2df;
   text-shadow: 0 1px 7px #1f0f18;
-  background: linear-gradient(#110b19cf, #110b1996 69%, #110b1959);
+  background: linear-gradient(#110b19de, #110b1994 64%, #110b1959);
   z-index: 28;
   isolation: isolate;
   border: 0;
@@ -82,8 +82,20 @@ dialog.project-dialog {
 }
 .bar-steps button:has(span:not(:empty)) {
   padding-right: 12px;
-  background: #11081a40;
-  border: 1px solid #fff3;
+  background: linear-gradient(135deg, #ffebca12, #11081a61);
+  border: 1px solid #ffe5c852;
+  box-shadow:
+    inset 0 1px #ffebd10d,
+    0 5px 18px #1308201f;
+}
+.bar-steps button:enabled svg {
+  transition: transform 0.22s;
+}
+.bar-steps button:enabled:hover svg {
+  transform: translateX(2px);
+}
+.bar-steps button:enabled:first-child:hover svg {
+  transform: translateX(-2px);
 }
 .world-name {
   display: none;

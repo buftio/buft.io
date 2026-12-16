@@ -1,20 +1,18 @@
 'use client'
 import { useFirstFrame, dioramaDpr } from '../three/first-frame'
 
-import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { memo, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
-import type { Group } from 'three'
+import { Canvas, useThree } from '@react-three/fiber'
+import { memo, useEffect, useLayoutEffect, useMemo } from 'react'
 import { Explosion } from './explosion'
 import { Celebration } from './celebration'
 import { Balls } from './balls'
 import { Crowd } from './crowd'
-import { Base, Figure } from './figures'
-import { Opponent } from './opponents'
+import { Footballer } from './opponents'
 import { Stadium } from './stadium'
 import { Wall } from './wall'
 import { grenadeHand } from './throw-pose'
 import { Clay, Instanced, palette, type Item } from '../marketdata/models/clay'
-import { BOOT } from './football'
+import { CENTRE } from './football'
 import { WORLD_HEIGHT, WORLD_TOP, type Point, type SceneState } from './types'
 import { at, Ground, Rails, Cage, Surroundings, Trooper } from './stage'
 
@@ -97,57 +95,6 @@ function Aim({ points }: { points: Point[] }) {
   ) : null
 }
 
-function Player({
-  point,
-  wiggle,
-  lean,
-}: {
-  point: Point
-  wiggle: boolean
-  lean: boolean
-}) {
-  const kit = 'striker'
-  const lastX = useRef(point.x)
-  const body = useRef<Group>(null)
-  const clock = useRef(0)
-  const invalidate = useThree((s) => s.invalidate)
-  useLayoutEffect(() => {
-    if (wiggle || !body.current) return
-    body.current.rotation.z = 0
-    body.current.position.y = 0
-    body.current.scale.set(1, 1, 1)
-    invalidate()
-  }, [wiggle, lean, invalidate])
-  useFrame((_, delta) => {
-    if (!body.current) return
-    if (lean) {
-      const dx = point.x - lastX.current
-      lastX.current = point.x
-      body.current.rotation.z +=
-        (Math.max(-0.36, Math.min(0.36, -dx * 0.27)) -
-          body.current.rotation.z) *
-        Math.min(1, delta * 16)
-      return
-    }
-    if (!wiggle) return
-    clock.current += Math.min(delta, 0.05)
-    const t = clock.current
-    const beat = Math.sin(t * 5)
-    body.current.rotation.z = beat * 0.09
-    body.current.position.y = Math.max(0, Math.sin(t * 10)) * 0.24
-    body.current.scale.set(1 + beat * 0.03, 1 - beat * 0.03, 1)
-    invalidate()
-  })
-  return (
-    <group position={at(point, -1.5)}>
-      <Base kit={kit} diameter={BOOT * 2} />
-      <group ref={body}>
-        <Figure kit={kit} />
-      </group>
-    </group>
-  )
-}
-
 function Trace({ points }: { points: Point[] }) {
   const items = useMemo<Item[]>(
     () =>
@@ -162,15 +109,6 @@ function Trace({ points }: { points: Point[] }) {
       castShadow={false}
     />
   ) : null
-}
-
-function Outcome({ state }: { state: SceneState }) {
-  if (
-    state.outcome === 'won' ||
-    (state.outcome === 'goal' && state.reaction === 'cheer')
-  )
-    return <Celebration reduced={state.reduced} />
-  return null
 }
 
 const Terrain = memo(function Terrain({
@@ -200,9 +138,10 @@ function World({ state }: { state: SceneState }) {
     !state.walking &&
     state.gate === 0 &&
     (state.cheerAt === null || state.clock - state.cheerAt > 0.7)
-  const scored =
-    (state.outcome === 'goal' || state.outcome === 'won') &&
-    state.reaction === 'cheer'
+  const feeding = state.gate > 0 && state.arrivedAt === null
+  const match = state.football ?? (state.pitchLive && !feeding ? CENTRE : null)
+  const live = state.pitchLive && !state.paused
+  const active = !state.reduced && state.outcome === 'playing'
   const shake = state.reduced ? 0 : state.shake * 1.6
   return (
     <group
@@ -212,10 +151,7 @@ function World({ state }: { state: SceneState }) {
         0,
       ]}
     >
-      <Terrain
-        gate={state.gate}
-        feeding={!state.football || (open && state.arrivedAt === null)}
-      />
+      <Terrain gate={state.gate} feeding={feeding} />
       <Trooper
         body={state.trooper}
         progress={state.throwProgress}
@@ -247,34 +183,34 @@ function World({ state }: { state: SceneState }) {
       {state.explosion && (
         <Explosion blast={state.explosion} reduced={state.reduced} />
       )}
-      <Balls orbs={state.balls} open={open} match={state.football} />
+      <Balls orbs={state.balls} open={open} match={match} />
       {(state.pitchLive || state.gate > 0) && (
         <>
-          <Stadium bulge={scored} />
+          <Stadium
+            reaction={state.reaction}
+            reduced={state.reduced}
+            live={live}
+          />
           <Crowd
-            cheering={state.reaction === 'cheer'}
-            slumping={state.reaction === 'slump'}
+            reaction={state.reaction}
             reduced={state.reduced}
             pokes={state.fanPokes}
-            live={state.pitchLive && !state.paused}
+            live={state.pitchLive}
           />
-          <Player
+          <Footballer
+            kit="striker"
             point={state.player}
-            lean={
-              !state.reduced && !state.paused && state.outcome === 'playing'
-            }
-            wiggle={
-              !state.reduced && state.pitchLive && state.outcome === 'setup'
-            }
+            active={active}
+            paused={state.paused}
           />
-          <Opponent
+          <Footballer
+            kit="defender"
             point={state.keeper}
-            celebrating={state.outcome === 'lost'}
-            reduced={state.reduced}
-            live={state.pitchLive && !state.paused}
+            active={active}
+            paused={state.paused}
           />
           <Trace points={state.trace} />
-          <Outcome state={state} />
+          {state.outcome === 'won' && <Celebration reduced={state.reduced} />}
         </>
       )}
     </group>

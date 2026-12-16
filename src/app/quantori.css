@@ -135,17 +135,27 @@
   filter: drop-shadow(0 6px 10px #1f2a3d40);
   transition:
     rotate 0.2s,
+    filter 0.19s,
     left 0.35s ease-out,
     top 0.35s ease-out;
   touch-action: none;
 }
-.q-piece:active {
+.q-piece.is-held {
+  filter: drop-shadow(0 12px 10px #15224466);
   cursor: grabbing;
-  transition: rotate 0.2s;
+  transition:
+    rotate 0.17s,
+    filter 0.12s;
 }
-.q-piece.is-locked {
+.q-jigsaw .q-piece.is-locked {
+  pointer-events: none;
   cursor: default;
   filter: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .q-jigsaw .q-piece {
+    transition: none;
+  }
 }
 .q-piece > span {
   position: absolute;
@@ -156,6 +166,7 @@
   position: absolute;
 }
 .q-page {
+  overflow: hidden;
   position: relative;
   width: 100%;
   height: 100%;

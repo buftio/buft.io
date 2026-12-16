@@ -14,6 +14,15 @@ import {
   type RugDesign,
 } from './design'
 
+const ornaments = {
+  medallion:
+    'M10 0 14 4V6H16L20 10 16 14H14V16L10 20 6 16V14H4L0 10 4 6H6V4ZM10 5 5 10 10 15 15 10ZM10 8 12 10 10 12 8 10Z',
+  diamonds:
+    'M10 0 14 5 10 10 6 5ZM10 10 14 15 10 20 6 15ZM5 5 9 10 5 15 1 10ZM15 5 19 10 15 15 11 10Z',
+  garden:
+    'M9 20V17L3 15 1 11 6 12 9 15V10L5 8 4 3 8 5 10 0 12 5 16 3 15 8 11 10V15L14 12 19 11 17 15 11 17V20Z',
+}
+
 export function RugPreview({ design }: { design: RugDesign }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   useEffect(() => {
@@ -159,6 +168,15 @@ export function Designer({
                   })
                 }
               >
+                <svg
+                  viewBox="0 0 20 20"
+                  width="17"
+                  height="17"
+                  aria-hidden="true"
+                  fill="currentColor"
+                >
+                  <path fillRule="evenodd" d={ornaments[pattern.id]} />
+                </svg>
                 {pattern.name}
               </button>
             ))}

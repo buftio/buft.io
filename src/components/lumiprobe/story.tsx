@@ -2,6 +2,7 @@
 
 import { useGameProgress } from '../use-game-progress'
 
+import { Conservatory } from './conservatory'
 import '@/app/lumiprobe.css'
 import '@/app/lumiprobe-furniture.css'
 import '@/app/lumiprobe-glossary.css'
@@ -19,10 +20,17 @@ import {
   type PointerEvent,
   type RefObject,
 } from 'react'
-import { ArrowUpRight, Check } from 'lucide-react'
+import { ArrowUpRight } from 'lucide-react'
 import { SceneBoundary } from '../scene-boundary'
 import { Clipboard, Dish, Laptop, TrashButton } from './controls'
-import { attachmentError, MAX_CARBONS, type Element } from './molecule'
+import {
+  attachmentError,
+  MAX_CARBONS,
+  moveAtom,
+  removeAtom,
+  canRemoveAtom,
+  type Element,
+} from './molecule'
 import { ATOM_HELP_ID, Overlay } from './overlay'
 import {
   atomWorld,
@@ -30,7 +38,6 @@ import {
   project,
   unproject,
   viewFor,
-  withPreview,
 } from './projection'
 import { isEnd, socketsFor, useDrag, type Source } from './use-drag'
 import { useLab } from './use-lab'
@@ -113,38 +120,38 @@ export default function LumiprobeStory({
     setFlat(false)
     onReady()
   }, [onReady])
-  const [usedPile, setUsedPile] = useState(false)
   /* A local note that expires as soon as the lab changes anything. */
   const stamp = `${lab.history.length}:${lab.message}:${lab.task}:${lab.selected}`
   const [note, setNote] = useState<{ text: string; stamp: string } | null>(null)
   const say = (text: string) => setNote({ text, stamp })
-  const { drag, start, wasDrag } = useDrag(
-    lab,
-    stage,
-    view,
-    fit,
-    (source) =>
-      say(
-        (source.kind === 'palette' &&
-          attachmentError(lab.molecule, lab.selected, source.element)) ||
-          'Drop it on a carbon bead.',
-      ),
-    () => setUsedPile(true),
+  const { drag, start, wasDrag } = useDrag(lab, stage, view, fit, (source) =>
+    say(
+      (source.kind === 'palette' &&
+        attachmentError(lab.molecule, lab.selected, source.element)) ||
+        'Drop it on a carbon bead.',
+    ),
   )
 
-  const preview =
-    drag?.kind === 'atom'
-      ? { id: drag.id, x: drag.point.x, y: drag.point.y }
+  const lifted =
+    drag?.kind === 'atom' &&
+    (drag.target !== null || drag.overTrash) &&
+    canRemoveAtom(lab.molecule, drag.id)
+      ? lab.molecule.atoms.find((a) => a.id === drag.id)
       : null
-  const shown = withPreview(lab.molecule, preview)
+  const held = drag?.kind === 'palette' ? drag.element : lifted?.element
+  const shown =
+    drag?.kind === 'atom' && !lifted
+      ? moveAtom(lab.molecule, drag.id, drag.point.x, drag.point.y)
+      : lab.molecule
   const source: Source | null =
     drag ?? (linking !== null ? { kind: 'atom', id: linking } : null)
   const sockets = socketsFor(lab.molecule, source)
-  const overTrash = drag?.kind === 'atom' && drag.overTrash
+  const overTrash = Boolean(lifted && drag?.overTrash)
   const supply = {
     C: MAX_CARBONS - lab.molecule.atoms.filter((a) => a.element === 'C').length,
     O: 1 - lab.molecule.atoms.filter((a) => a.element === 'O').length,
   }
+  if (drag?.kind === 'palette') supply[drag.element]--
   const message =
     linking !== null
       ? 'Now pick the carbon it should connect to.'
@@ -208,7 +215,6 @@ export default function LumiprobeStory({
   }
   const onDishClick = (element: Element) => {
     if (wasDrag()) return
-    setUsedPile(true)
     setLinking(null)
     lab.add(element)
   }
@@ -250,7 +256,6 @@ export default function LumiprobeStory({
     overTrash && 'is-over-trash',
     linking !== null && 'is-linking',
     lab.solved && 'is-solved',
-    !usedPile && !reduced && 'is-inviting',
     board.prominence > 0.15 && 'has-board-focus',
   ]
     .filter(Boolean)
@@ -259,6 +264,7 @@ export default function LumiprobeStory({
   return (
     <article className={`lumi-story${reduced ? ' is-reduced' : ''}`}>
       <header className="lumi-intro">
+        <Conservatory />
         <div className="lumi-pendant" aria-hidden="true">
           <i />
         </div>
@@ -292,16 +298,15 @@ export default function LumiprobeStory({
               {view.width > 0 && (
                 <Bench
                   view={view}
-                  molecule={shown}
+                  molecule={lifted ? removeAtom(shown, lifted.id) : shown}
                   selected={lab.selected}
                   fit={fit}
                   task={lab.task}
                   completed={lab.completed}
                   solved={lab.solved}
                   celebration={lab.celebration}
-                  overTrash={Boolean(overTrash)}
+                  overTrash={overTrash}
                   supply={supply}
-                  invitePiles={!usedPile}
                   board={board}
                   reduced={reduced}
                   onReady={handleSceneReady}
@@ -362,7 +367,7 @@ export default function LumiprobeStory({
                 <Laptop view={view} lab={lab} message={message} />
                 <TrashButton
                   view={view}
-                  hot={Boolean(overTrash)}
+                  hot={overTrash}
                   onClick={() => {
                     setLinking(null)
                     lab.remove()
@@ -377,34 +382,13 @@ export default function LumiprobeStory({
             move the selected atom. Press R on an end atom, then choose a carbon
             to reattach it; Escape cancels. Delete discards an end atom.
           </p>
-          {lab.phase === 'complete' &&
-            board.prominence < 0.15 &&
-            lab.challenge && (
-              <output
-                className="lumi-success"
-                aria-hidden="true"
-                style={{
-                  ...project(
-                    [view.layout.moleculeX, 1.9, view.layout.moleculeZ],
-                    view,
-                  ),
-                  maxWidth: Math.min(260, view.layout.safeWidth * view.unit),
-                }}
-              >
-                <Check size={22} aria-hidden="true" />
-                <span>
-                  <strong>Made it!</strong>
-                  <span>{lab.challenge.target}</span>
-                </span>
-              </output>
-            )}
-          {drag?.kind === 'palette' && (
+          {drag && held && (
             <span
-              className={`lumi-ghost ${drag.element === 'C' ? 'is-carbon' : 'is-oxygen'}`}
+              className={`lumi-ghost ${held === 'C' ? 'is-carbon' : 'is-oxygen'}`}
               style={{ left: drag.local.x, top: drag.local.y }}
               aria-hidden="true"
             >
-              {drag.element === 'C' ? 'C' : 'OH'}
+              {held === 'C' ? 'C' : 'OH'}
             </span>
           )}
 

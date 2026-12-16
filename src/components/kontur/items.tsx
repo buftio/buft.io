@@ -13,7 +13,7 @@ import { geo } from '../marketdata/models/clay'
 import { itemMaterial } from './models/kit'
 import { itemGeometry, itemHeight } from './models/items'
 import { SPEED, type Game, type Item } from './factory'
-import { DIRS, cellOf, toWorld, type Dir, type Kind } from './map'
+import { DIRS, cellOf, sites, toWorld, type Dir, type Kind } from './map'
 
 export const tints: Record<Kind, string> = {
   potato: '#b08a5a',
@@ -30,9 +30,26 @@ export const tints: Record<Kind, string> = {
   diamond: '#7fe3ff',
 }
 const kinds = Object.keys(tints) as Kind[]
-const money: Kind[] = ['paper', 'gray', 'gold', 'diamond']
-export const itemScale = (kind: Kind) => (money.includes(kind) ? 1.25 : 1.5)
-export const heightOf = (kind: Kind) => itemHeight[kind] * itemScale(kind)
+const itemScale = ({ kind, n }: Item) => {
+  if (kind === 'van' || kind === 'car') return 1.08
+  if (kind === 'diamond') return 0.9 + n * 0.044
+  if (kind === 'gold' || kind === 'gray' || kind === 'paper') return 1.25
+  return 1.34
+}
+export const heightOf = (item: Item) => itemHeight[item.kind] * itemScale(item)
+const output = (
+  site: 'business' | 'shop' | 'tax',
+  dx: number,
+  y: number,
+  dz: number,
+) => {
+  const { x, y: row, w, h } = sites[site]
+  const [cx, cz] = toWorld(x + (w - 1) / 2, row + (h - 1) / 2)
+  return { x: cx + dx, y, z: cz + dz }
+}
+const printer = output('business', 0.43, 0.81, 0.62)
+const drawer = output('shop', 0.51, 0.76, 0.8)
+const mint = output('tax', 0, 0.55, 0.84)
 const CAP = 320
 
 export type Placed = {
@@ -46,43 +63,53 @@ export type Placed = {
 /** Where every visible item sits right now: riding a belt, waiting in a pile, or in the player's hand. */
 export function eachItem(
   game: Game,
-  t: number,
+  reduced: boolean,
   hand: { x: number; z: number } | null,
   visit: (placed: Placed) => void,
 ) {
   for (const [at, belt] of game.belts) {
     const [cx, cz] = toWorld(...cellOf(at))
     const [dx, dz] = DIRS[belt.dir]
-    for (const item of belt.items)
+    for (const item of belt.items) {
+      const [fx, fz] = DIRS[item.entry ?? belt.dir]
+      const p = item.p,
+        q = 1 - p
       visit({
         item,
-        x: cx + dx * (item.p - 0.5),
-        z: cz + dz * (item.p - 0.5),
+        x: cx + 0.5 * (dx * p * p - fx * q * q),
+        z: cz + 0.5 * (dz * p * p - fz * q * q),
         y: 0.1,
-        yaw: -belt.dir * (Math.PI / 2) + Math.sin(item.id * 7.3) * 0.25,
+        yaw: -Math.atan2(fz * q + dz * p, fx * q + dx * p),
       })
+    }
   }
   for (const [at, pile] of game.piles) {
-    if (game.belts.has(at)) continue
+    if (!pile.length || game.belts.has(at)) continue
     const [cx, cz] = toWorld(...cellOf(at))
+    const base = [0, 0, 0, 0]
     pile.forEach((item, i) => {
-      if (item.kind === 'paper') {
-        const a = item.id * 2.4 + t * 0.8
-        visit({
-          item,
-          x: cx + Math.cos(a) * 0.28,
-          z: cz + Math.sin(a) * 0.22,
-          y: 0.4 + Math.sin(t * 2 + item.id) * 0.08 + i * 0.05,
-          yaw: a,
-        })
-      } else
-        visit({
-          item,
-          x: cx + ((i % 3) - 1) * 0.12,
-          z: cz + (Math.floor(i / 3) % 2) * 0.12 - 0.06,
-          y: 0.02 + heightOf(item.kind) * Math.floor(i / 6),
-          yaw: item.id * 1.7,
-        })
+      const paper = item.kind === 'paper'
+      const split = item.kind === 'diamond'
+      const slot = split ? i % 4 : 0
+      const x = cx + (split ? (slot % 2 ? 0.22 : -0.22) : 0)
+      const z = cz + (split ? (slot > 1 ? 0.22 : -0.22) : 0)
+      const y = 0.012 + base[slot]
+      base[slot] += heightOf(item)
+      const source = paper ? printer : item.kind === 'gold' ? mint : drawer
+      const flight =
+        reduced || item.emitted === undefined
+          ? 0
+          : Math.max(0, 1 - (game.time - item.emitted) / 0.45)
+      const arc = flight * (1 - flight)
+      visit({
+        item,
+        x: x + (source.x - x) * flight,
+        z: z + (source.z - z) * flight + (paper ? 0.8 : 0.95) * arc,
+        y: y + (source.y - y) * flight + (paper ? 0.85 : 1.55) * arc,
+        yaw: paper
+          ? Math.sin(item.id * 7.3) * 0.16 + arc
+          : item.id * 1.7 + arc * 3,
+      })
     })
   }
   if (game.held && hand)
@@ -93,30 +120,28 @@ const dummy = new Object3D()
 
 export function Items({
   game,
+  reduced,
   hand,
   lit,
 }: {
   game: RefObject<Game>
+  reduced: boolean
   hand: RefObject<{ x: number; z: number } | null>
   lit: RefObject<number | null>
 }) {
   const meshes = useRef<Partial<Record<Kind, InstancedMesh | null>>>({})
   const counts = useRef<Partial<Record<Kind, number>>>({})
-  useFrame(({ clock }) => {
-    const t = clock.elapsedTime
+  useFrame(() => {
     for (const kind of kinds) counts.current[kind] = 0
-    eachItem(game.current, t, hand.current, ({ item, x, y, z, yaw }) => {
+    eachItem(game.current, reduced, hand.current, ({ item, x, y, z, yaw }) => {
       const mesh = meshes.current[item.kind]
       const n = counts.current[item.kind]!
       if (!mesh || n >= CAP) return
       const held = game.current.held?.item === item
-      const glow =
-        item.id === lit.current ? 1.3 + Math.sin(t * 12) * 0.05 : held ? 1.2 : 1
-      const gem = item.kind === 'diamond'
-      const grow = (gem ? 0.7 + item.n * 0.12 : 1) * glow * itemScale(item.kind)
-      dummy.position.set(x, y + (glow > 1 ? 0.08 : 0), z)
-      dummy.rotation.set(0, gem ? t * 2 + item.id : yaw, 0)
-      dummy.scale.setScalar(grow)
+      const glow = held ? 1.17 : item.id === lit.current ? 1.1 : 1
+      dummy.position.set(x, y + (glow > 1 ? 0.06 : 0), z)
+      dummy.rotation.set(0, yaw, 0)
+      dummy.scale.setScalar(glow * itemScale(item))
       dummy.updateMatrix()
       mesh.setMatrixAt(n, dummy.matrix)
       counts.current[item.kind] = n + 1

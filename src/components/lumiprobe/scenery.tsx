@@ -1,13 +1,12 @@
 'use client'
 
-import { useMemo } from 'react'
 import { ShelfProps } from './shelf-props'
 import { Desktop } from './desktop'
 import { Clay } from '../marketdata/models/clay'
 import type { Element } from './molecule'
 import { tones } from './palette'
 import { Dish, Trash, Laptop, Clipboard } from './furniture'
-import { Bottle, Sprinkle } from './bottles'
+import { Bottle } from './bottles'
 import { bottles, type View } from './projection'
 import type { Celebration } from './use-lab'
 import type { BoardPlacement } from './board-motion'
@@ -20,7 +19,6 @@ export function Scenery({
   celebration,
   overTrash,
   supply,
-  invitePiles,
   board,
   reduced,
 }: {
@@ -31,7 +29,6 @@ export function Scenery({
   celebration: Celebration
   overTrash: boolean
   supply: Record<Element, number>
-  invitePiles: boolean
   board: BoardPlacement
   reduced: boolean
 }) {
@@ -39,11 +36,6 @@ export function Scenery({
   const width = view.span + 3
   const depth = layout.benchFront - layout.benchBack
   const centre = (layout.benchFront + layout.benchBack) / 2
-  const glowing = reduced && solved
-  const sprinkleAt = useMemo<[number, number, number]>(
-    () => [layout.moleculeX, 1.2, layout.moleculeZ],
-    [layout.moleculeX, layout.moleculeZ],
-  )
   return (
     <group>
       <Desktop view={view} />
@@ -67,19 +59,11 @@ export function Scenery({
           view={view}
           current={index === task}
           done={completed.includes(index)}
-          glow={glowing && index === task}
+          glow={solved && index === task}
           hop={celebration?.task === index ? celebration.serial : null}
           reduced={reduced}
         />
       ))}
-      {celebration && sprinkleAt && (
-        <Sprinkle
-          key={celebration.serial}
-          origin={sprinkleAt}
-          shelfZ={layout.shelfZ}
-          reduced={reduced}
-        />
-      )}
       {!view.narrow && <ShelfProps view={view} />}
       <Dish
         spot={layout.dishes.C}
@@ -87,8 +71,6 @@ export function Scenery({
         element="C"
         count={supply.C}
         dim={supply.C === 0}
-        invite={invitePiles}
-        reduced={reduced}
       />
       <Dish
         spot={layout.dishes.O}
@@ -96,8 +78,6 @@ export function Scenery({
         element="O"
         count={supply.O}
         dim={supply.O === 0}
-        invite={invitePiles}
-        reduced={reduced}
       />
       <Trash spot={layout.trash} open={overTrash} reduced={reduced} />
       <Laptop view={view} glow={solved} />

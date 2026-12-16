@@ -149,16 +149,12 @@ export function Cart(props: GroupProps) {
         rotation: [-0.45, 0, 0],
         scale: [0.03, 0.62, 0.03],
       },
-      {
-        position: [0.24, 0.18, -0.1],
-        rotation: [0.9, 0, 0],
-        scale: [0.03, 0.3, 0.03],
-      },
-      {
-        position: [-0.24, 0.18, -0.1],
-        rotation: [0.9, 0, 0],
-        scale: [0.03, 0.3, 0.03],
-      },
+      ...[-0.22, 0.22].flatMap((x) =>
+        [-0.16, 0.16].map((z): Item => ({
+          position: [x, 0.19, z],
+          scale: [0.035, 0.25, 0.035],
+        })),
+      ),
     ],
     [],
   )

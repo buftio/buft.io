@@ -147,6 +147,14 @@
 }
 
 @media (max-width: 950px) {
+  .hiring-story[data-brief] .hiring-office::after {
+    background: linear-gradient(
+      90deg,
+      #0c1923e3,
+      #182032b8 32%,
+      transparent 63%
+    );
+  }
   .hiring-intro {
     width: 42%;
   }

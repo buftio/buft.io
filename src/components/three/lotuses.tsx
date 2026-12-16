@@ -6,7 +6,7 @@ import { Flower } from './flower'
 import type { Ripples } from './ripples'
 import { ReflectionMaterial } from './valley'
 import { FlameMaterial } from './fire'
-import { petalGeometry, petalTilt } from './lotus-geometry'
+import { etchPetal, petalGeometry, petalTilt } from './lotus-geometry'
 
 const count = projects.length
 const petalCount = 16
@@ -68,6 +68,7 @@ export function Lotuses({
         frustumCulled={false}
       >
         <meshStandardMaterial
+          onBeforeCompile={etchPetal}
           vertexColors
           metalness={0.1}
           roughness={0.4}
@@ -103,6 +104,7 @@ export function Lotuses({
           open={selected === index}
           reduced={reduced}
           onOpen={onOpen}
+          ripples={ripples}
           update={update}
         />
       ))}

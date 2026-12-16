@@ -1,5 +1,8 @@
 import { plum, ivory } from '../three/finishes'
-import { memo } from 'react'
+import { memo, useLayoutEffect, useRef } from 'react'
+import { useFrame, useThree } from '@react-three/fiber'
+import type { Group } from 'three'
+import type { SceneState } from './types'
 import { Instanced, type Item, type Vec3 } from '../marketdata/models/clay'
 import { Beads } from './figures'
 import { GOAL_HALF } from './football'
@@ -185,7 +188,42 @@ for (let i = 1; i < 15; i++)
 for (const y of [-1.12, 0, 1.12])
   net.add('#bbd4c1', 50, 135 + y, 0, 2 * GOAL_HALF, 0.17, 0.18)
 
-export const Stadium = memo(function Stadium({ bulge }: { bulge: boolean }) {
+type GoalProps = {
+  reaction: SceneState['reaction']
+  live: boolean
+  reduced: boolean
+}
+
+function Net({ end, reaction, live, reduced }: GoalProps & { end: number }) {
+  const mesh = useRef<Group>(null)
+  const age = useRef(Infinity)
+  const invalidate = useThree((s) => s.invalidate)
+  const scored = reaction === (end === -1 ? 'cheer' : 'slump')
+  useLayoutEffect(() => {
+    age.current = scored && !reduced ? 0 : Infinity
+    invalidate()
+  }, [scored, reduced, invalidate])
+  useFrame((_, delta) => {
+    if (!mesh.current || !live) return
+    const t = Math.min(0.55, age.current)
+    const stretch = t < 0.55 ? Math.sin(t * 21) * (1 - t / 0.55) ** 2 * 0.26 : 0
+    mesh.current.scale.y = 1 + stretch
+    mesh.current.position.y = -end * 2.23 * stretch
+    if (t < 0.55) {
+      age.current += Math.min(delta, 0.05)
+      invalidate()
+    }
+  })
+  return (
+    <group position={position(50, 221.5 + end * 26.75, -0.81)}>
+      <group ref={mesh}>
+        <Instanced shape="slab" items={net.items} castShadow={false} />
+      </group>
+    </group>
+  )
+}
+
+export const Stadium = memo(function Stadium(props: GoalProps) {
   return (
     <>
       <Instanced shape="box" items={plinth.items} />
@@ -194,15 +232,8 @@ export const Stadium = memo(function Stadium({ bulge }: { bulge: boolean }) {
       <Instanced shape="cone" items={firs.items} castShadow={false} />
       <Instanced shape="cylinder" items={posts.items} />
       <Beads lit items={lamps.items} />
-      <group
-        position={position(50, bulge ? 193.9 : 194.75, -0.81)}
-        scale={bulge ? [1.09, 1.38, 1] : 1}
-      >
-        <Instanced shape="slab" items={net.items} castShadow={false} />
-      </group>
-      <group position={position(50, 248.25, -0.81)}>
-        <Instanced shape="slab" items={net.items} castShadow={false} />
-      </group>
+      <Net end={-1} {...props} />
+      <Net end={1} {...props} />
     </>
   )
 })

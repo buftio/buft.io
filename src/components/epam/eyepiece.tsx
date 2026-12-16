@@ -190,7 +190,7 @@ export const Eyepiece = memo(function Eyepiece() {
           <circle r="38" fill="#211829" stroke={brass} strokeWidth="5" />
           <circle r="72" fill={`url(#${id}-halo)`} />
           <circle r="24" fill="#ffb23b" stroke="#99412a" strokeWidth="3" />
-          <circle cy="-2" r="18" fill="#ffe18c" />
+          <circle className="e-pilot" cy="-2" r="18" fill="#ffe18c" />
           <ellipse cx="-6" cy="-9" rx="8" ry="6" fill="#fffbe3" />
         </g>
       </svg>

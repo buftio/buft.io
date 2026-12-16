@@ -1,11 +1,12 @@
 'use client'
 
 import { ivory } from '../../three/finishes'
-import { useFrame } from '@react-three/fiber'
+import { useFrame, useThree } from '@react-three/fiber'
 import { useRef } from 'react'
 import type { Group } from 'three'
 import { Bake, Clay, type ModelProps } from './kit'
 import { Miniatures, miniatures } from './miniatures'
+import { Practicals } from '../../three/practicals'
 
 const plot = miniatures()
 const { box, slab, round, drum, glass } = plot
@@ -68,7 +69,15 @@ drum(gold, [-0.54, 0.42, 0.35], [0.4, 0.042, 0.46])
 round(gold, [-0.54, 0.45, 0.32], [0.352, 0.29, 0.366])
 round('#ffdb66', [-0.54, 0.47, 0.32], [0.061, 0.29, 0.375])
 
+const bulbs = glass.items.map(({ position }) => ({
+  position,
+  color: '#ff9634',
+  radius: 0.66,
+  strength: 0.66,
+}))
+
 export function Lot({ game, reduced }: ModelProps & { reduced: boolean }) {
+  const tall = useThree(({ size }) => size.width / size.height < 0.8)
   const sign = useRef<Group>(null)
   const ribbons = useRef<Group>(null)
   useFrame(() => {
@@ -78,8 +87,9 @@ export function Lot({ game, reduced }: ModelProps & { reduced: boolean }) {
       ribbons.current.rotation.x = 0.08 + Math.sin(t * 1.8) * 0.16
   })
   return (
-    <group name="business-lot">
+    <group name="business-lot" rotation-y={tall ? Math.PI / 2 : 0}>
       <Miniatures parts={plot} />
+      <Practicals lights={bulbs} />
       <group ref={ribbons} position={[0, 0.49, -0.81]}>
         <Bake>
           {Array.from({ length: 7 }, (_, i) => (

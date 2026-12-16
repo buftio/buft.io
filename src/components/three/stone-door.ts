@@ -192,7 +192,7 @@ export function useStoneDoor(
     )
     stone.lightMapIntensity = near * 10
     stone.emissiveIntensity =
-      near * 1.55 * THREE.MathUtils.smoothstep(warmth.current, 0, 1)
+      near * (0.107 + 1.443 * THREE.MathUtils.smoothstep(warmth.current, 0, 1))
     if (hit.hidden) return
     const visibility = near > 0.6 ? 'visible' : 'hidden'
     if (hit.style.visibility !== visibility) hit.style.visibility = visibility

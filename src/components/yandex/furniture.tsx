@@ -89,12 +89,26 @@ for (const [i, color] of [coral, jade, brass, '#71a99b'].entries()) {
   const x = -2.63 + i * 0.161
   const h = [0.75, 0.82, 0.69, 0.75][i]
   boxes.push(part(color, [x, 0.895 + h / 2, 1.17], [0.155, h, 0.71]))
-  strips.push(part(ivory, [x, 0.77 + h, 1.53], [0.113, 0.14, 0.018]))
+  strips.push(
+    part(ivory, [x, 0.77 + h, 1.53], [0.113, 0.14, 0.018]),
+    part(ink, [x, 0.79 + h, 1.542], [0.076, 0.015, 0.01]),
+    part(brass, [x, 0.74 + h, 1.542], [0.06, 0.012, 0.01]),
+  )
   soft.push(part(ink, [x, 1.02, 1.535], [0.063, 0.063, 0.018]))
 }
 for (const [i, color] of ['#ffc86c', '#ffe9a8', '#92dcc0'].entries()) {
   const x = -2.59 + i * 0.39
   const y = 1.42 + (i % 2) * 0.1
+  for (let line = 0; line < 3; line++) {
+    strips.push(
+      part(
+        ink,
+        [x, y + 0.05 - line * 0.045, -2.096],
+        [0.19 - line * 0.04, 0.013, 0.01],
+        [0, 0, (1 - i) * 0.14],
+      ),
+    )
+  }
   strips.push(
     part(color, [x, y, -2.11], [0.31, 0.29, 0.02], [0, 0, (1 - i) * 0.14]),
     part(ivory, [x, y + 0.14, -2.09], [0.12, 0.072, 0.021], [0, 0, -0.14]),
@@ -129,6 +143,16 @@ for (const side of [-1, 1]) {
     part('#fcab8b', [x, 1.62, 1.543], [0.115, 0.155, 0.09], tilt),
   )
   soft.push(part(ivory, [x, 1.229, 1.634], [0.18, 0.122, 0.22]))
+  for (const angle of [-0.16, 0.12]) {
+    strips.push(
+      part(
+        '#ffdf9c',
+        [x + side * 0.027, 1.384 + angle * 0.125, 1.705],
+        [0.144, 0.011, 0.012],
+        [0, 0, side * angle],
+      ),
+    )
+  }
   eyelids.push(
     part(
       plum,

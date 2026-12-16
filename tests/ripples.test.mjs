@@ -79,3 +79,20 @@ test('expiring one wave keeps the next reflection on its original side of the ro
   assert.equal(lake.count, 1)
   assert.deepEqual(contacts.slice(0, 3), second)
 })
+
+test('a blossom makes a quieter wave than a tap even after older waves expire', () => {
+  const lake = new Ripples()
+  lake.add(4, 1)
+  lake.advance(2.6)
+  lake.add(1, 4, 0.29)
+  lake.add(0, 5)
+  for (let i = 0; i < 20; i++) {
+    lake.advance(0.02)
+    const first = (lake.count - 2) * 4
+    assert.ok(
+      Math.abs(lake.waves[first + 3] / lake.waves[first + 7] - 0.29) < 0.00001,
+    )
+    assert.equal(lake.waves[first + 2], lake.waves[first + 6])
+  }
+  assert.equal(lake.count, 2)
+})

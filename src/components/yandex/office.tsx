@@ -3,19 +3,13 @@ import { useFirstFrame } from '../three/first-frame'
 
 import { AmbientFrames } from '../three/ambient-frames'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { useEffect, useLayoutEffect, useRef } from 'react'
-import {
-  type Object3D,
-  Group,
-  MathUtils,
-  Mesh,
-  MeshBasicMaterial,
-  Vector3,
-} from 'three'
+import { useLayoutEffect, useRef } from 'react'
+import { type Object3D, Group, MathUtils, Vector3 } from 'three'
 import { Clay } from '../marketdata/models/clay'
 import { City } from './city'
 import { Furniture } from './furniture'
 import { DeskLamp } from './lamp'
+import { Lamplight } from './lamplight'
 import { Shopper, shopperParts } from '../marketdata/models/people'
 
 export type OfficeStage =
@@ -24,10 +18,12 @@ export type OfficeStage =
   | 'interview'
   | 'security'
   | 'offer'
+  | 'counter'
   | 'hired'
   | 'rejected'
   | 'closed'
 type Props = {
+  cue: number
   candidate: number
   hour: number
   lit: boolean
@@ -45,11 +41,22 @@ const reach = 2
 const handoff = 2.6
 const desk = new Vector3(0, 0.9, 1.4)
 const hand = new Vector3()
+const corner = new Vector3()
+const shirts = [
+  '#45677a',
+  '#a95245',
+  '#6d7950',
+  '#bd9050',
+  '#837595',
+  '#48847d',
+]
+const seatX = (index: number) => 1.21 + index * 0.89
 const ease = (from: number, to: number, t: number) =>
   MathUtils.smootherstep(t, from, to)
 
 function Office({
   candidate,
+  cue,
   hour,
   lit,
   toggle,
@@ -60,7 +67,7 @@ function Office({
   onArrive,
   onReady,
 }: Props) {
-  const { camera, size } = useThree()
+  const { camera, size, invalidate } = useThree()
   const person = useRef<Group>(null)
   const parts = useRef<{ arm?: Object3D; head?: Object3D; held?: Object3D }>({})
   useLayoutEffect(() => {
@@ -71,12 +78,16 @@ function Office({
     }
   }, [candidate])
   const paper = useRef<Group>(null)
-  const glow = useRef<Mesh>(null)
+  const newHire = useRef<Group>(null)
   const scanner = useRef<Group>(null)
-  const time = useRef(0)
+  const actionAge = useRef(0)
   const arrival = useRef(0)
   const announced = useRef(false)
-  useEffect(() => {
+  useLayoutEffect(() => {
+    actionAge.current = 0
+    invalidate()
+  }, [stage, candidate, cue, invalidate])
+  useLayoutEffect(() => {
     if (arrived) return
     arrival.current = 0
     announced.current = false
@@ -98,84 +109,90 @@ function Office({
   useFirstFrame(onReady)
   useFrame((_, delta) => {
     const step = Math.min(delta, 0.05)
-    if (!paused) time.current += step
-    const t = time.current
+    actionAge.current += step
+    const t = paused ? 5 : actionAge.current
     const present = stage !== 'closed' && stage !== 'brief'
-    const walking = present && !arrived && !paused
-    if (walking) arrival.current += step
-    else if (present) arrival.current = Math.max(arrival.current, handoff + 2)
-    const a = arrival.current
-    if (present && a >= handoff && !announced.current) {
+    const entering = present && !arrived && !paused
+    const hiredNow = stage === 'hired'
+    const leaving = stage === 'rejected'
+    if (!paused && present && arrived && stage !== 'review' && t < 1.25)
+      invalidate()
+    const travel = hiredNow || leaving ? ease(0.14, 1.25, t) : 0
+    if (entering) arrival.current += step
+    const a = entering ? Math.min(arrival.current, handoff) : handoff
+    if (entering && a >= handoff && !announced.current) {
       announced.current = true
       onArrive()
     }
+    const approach = ease(0, walk, a)
+    const lower = ease(walk, reach, a)
+    const release = ease(reach, handoff, a)
+    if (newHire.current) newHire.current.visible = !hiredNow || travel === 1
     if (person.current) {
-      person.current.visible = present
-      const leaving = stage === 'rejected' ? -5.5 : stage === 'hired' ? 3.1 : 0
-      const { arm } = parts.current
-      if (a < handoff) {
-        const moved = ease(0, walk, a)
-        person.current.position.x = -6.2 * (1 - moved)
-        person.current.position.y =
-          a < walk ? Math.abs(Math.sin(a * 11)) * 0.06 : 0
-        if (arm)
-          arm.rotation.x =
-            -1.25 * (ease(walk, reach, a) - ease(reach, handoff, a))
-      } else {
-        person.current.position.y = 0
-        if (arm && stage !== 'hired' && stage !== 'offer') arm.rotation.x = 0
-        person.current.position.x = paused
-          ? leaving
-          : MathUtils.damp(person.current.position.x, leaving, 2.5, delta)
+      const visitor = person.current
+      visitor.visible = present && travel < 1
+      const destination = hiredNow ? seatX(hired.indexOf(candidate)) : -7.8
+      const sit = hiredNow ? ease(0.46, 1, travel) : 0
+      const moving = approach < 1 || (travel > 0 && travel < 1)
+      const stride = moving ? Math.sin((approach + travel) * Math.PI * 5) : 0
+      visitor.position.set(
+        -7.8 * (1 - approach) + destination * travel,
+        Math.abs(stride) * 0.048 + 0.25 * sit,
+        -0.43 - 1.14 * sit,
+      )
+      visitor.scale.setScalar(1.7 - (hiredNow ? 0.48 * travel : 0))
+      visitor.rotation.y =
+        0.3 * (1 - approach) +
+        (leaving ? -1.15 * ease(0, 0.55, t) : 0.52 * Math.sin(travel * Math.PI))
+      const { arm, head } = parts.current
+      const wave = hiredNow
+        ? 1 - ease(0.15, 0.8, t)
+        : stage === 'offer'
+          ? ease(0, 0.34, t)
+          : 0
+      if (arm) {
+        arm.rotation.x = (-2.02 + 0.66 * lower) * (1 - release)
+        arm.rotation.z =
+          0.25 +
+          wave * (2.1 + Math.sin(t * 10) * 0.15 * (1 - ease(0.2, 0.9, t)))
       }
-      const { head } = parts.current
-      if (head)
-        head.rotation.z = paused
-          ? 0
-          : Math.sin(t * (stage === 'interview' ? 3 : 1.2)) * 0.06
-      person.current.rotation.y =
-        stage === 'rejected'
-          ? -0.9
-          : a < walk
-            ? 0.7 * (1 - ease(0, walk, a))
+      if (head) {
+        const nod = Math.sin(Math.PI * ease(0.05, 0.68, t))
+        head.rotation.x =
+          stage === 'interview' ? nod * 0.17 : 0.16 * Math.sin(lower * Math.PI)
+        head.rotation.y =
+          stage === 'counter'
+            ? Math.sin(ease(0, 0.72, t) * Math.PI * 2) * 0.2
             : 0
+        head.rotation.z = stride * 0.025 - wave * 0.11
+      }
     }
     if (paper.current) {
-      paper.current.visible = present && a >= walk
-      const { held } = parts.current
-      if (a < reach && held) {
-        held.getWorldPosition(hand)
-        paper.current.position.copy(hand)
-        paper.current.rotation.x = -1.1
-      } else {
-        const placed = ease(reach, handoff, a)
-        if (held && a < handoff) held.getWorldPosition(hand)
-        else hand.copy(desk)
-        paper.current.position.lerpVectors(hand, desk, placed)
-        paper.current.rotation.x = -1.1 * (1 - placed)
-      }
-    }
-    if (glow.current) {
-      const shine = a - handoff
-      const material = glow.current.material as MeshBasicMaterial
-      material.opacity =
-        present && shine > -0.2 && shine < 1.6
-          ? Math.sin((Math.max(shine, 0) / 1.6) * Math.PI) * 0.7
-          : 0
+      const sheet = paper.current
+      sheet.visible = present
+      sheet.rotation.x = 0.36 * (1 - lower)
+      if (a < handoff && parts.current.held) {
+        parts.current.held.getWorldPosition(hand)
+        corner.set(-0.4, 0, 0.31).applyQuaternion(sheet.quaternion)
+        sheet.position.copy(hand).add(corner).lerp(desk, release)
+        sheet.position.y = Math.max(desk.y, sheet.position.y)
+      } else sheet.position.copy(desk)
     }
     if (scanner.current) {
-      scanner.current.visible = stage === 'security'
-      scanner.current.position.x = paused ? 0 : Math.sin(t * 4) * 0.44
+      scanner.current.visible = stage === 'security' && (paused || t < 1.08)
+      scanner.current.position.x = paused
+        ? 0
+        : 0.56 * (2 * ease(0, 1.08, t) - 1)
     }
   })
   return (
     <>
-      <ambientLight color="#f3e7ff" intensity={0.55 - hour * 0.055} />
-      <hemisphereLight args={['#ffead2', '#845975', 1.25]} />
+      <ambientLight color="#dedaff" intensity={0.43 - hour * 0.05} />
+      <hemisphereLight args={['#dee8ff', '#78558a', 1.1]} />
       <directionalLight
-        position={[-6, 10, 8]}
+        position={[-6, 10, 6]}
         color={hour < 4 ? '#ffe4ba' : '#ffbd8c'}
-        intensity={2.6 - hour * 0.22}
+        intensity={2.42 - hour * 0.22}
         castShadow
         shadow-mapSize={[1024, 1024]}
         shadow-camera-left={-8}
@@ -186,29 +203,22 @@ function Office({
         shadow-bias={-0.0002}
       />
       <directionalLight
-        position={[-5, 5, -7]}
-        color="#ffbc71"
-        intensity={2.3}
+        position={[4 - hour * 1.3, 5, -7]}
+        color={hour === 6 ? '#90b3ff' : '#ffb361'}
+        intensity={3.6 - hour * 0.26}
       />
       <City hour={hour} />
       <Furniture />
       <DeskLamp lit={lit} toggle={toggle} />
+      <Lamplight lit={lit} hour={hour} />
       <group key={candidate} ref={person} position={[0, 0, -0.1]} scale={1.7}>
         <Shopper
           variant={candidate + 1}
           pose={stage === 'hired' || stage === 'offer' ? 'wave' : 'stand'}
-          color={
-            ['#45677a', '#a95245', '#6d7950', '#bd9050', '#837595', '#48847d'][
-              candidate % 6
-            ]
-          }
+          color={shirts[candidate]}
         />
       </group>
       <group ref={paper} position={[0, 0.9, 1.4]} rotation={[0, 0.13, 0]}>
-        <mesh ref={glow} position={[0, -0.005, 0]} scale={[1.6, 1, 1.05]}>
-          <boxGeometry args={[1, 0.01, 1]} />
-          <meshBasicMaterial color="#ffd866" transparent opacity={0} />
-        </mesh>
         <Clay color="#f4eedb" size={[1.3, 0.02, 0.75]} />
         {[0, 1, 2].map((i) => (
           <Clay
@@ -229,15 +239,17 @@ function Office({
       {hired.map((variant, i) => (
         <group
           key={variant}
-          position={[2.2 + i * 0.95, 0.16, -1.75]}
-          scale={1.05}
+          visible={variant !== candidate || stage !== 'hired'}
+          ref={variant === candidate ? newHire : undefined}
+          position={[seatX(i), 0.4, -1.57]}
+          scale={1.22}
         >
           <Clay
             color="#c4973d"
-            size={[0.6, 0.2, 0.65]}
-            position={[0, -0.08, 0]}
+            size={[0.6, 0.38, 0.65]}
+            position={[0, -0.17, 0]}
           />
-          <Shopper variant={variant + 1} pose="sit" color="#7e9675" />
+          <Shopper variant={variant + 1} pose="sit" color={shirts[variant]} />
         </group>
       ))}
     </>
@@ -256,9 +268,7 @@ export default function HiringOffice(props: Props) {
       gl={{ alpha: true, antialias: true }}
     >
       <AmbientFrames
-        paused={
-          props.paused || props.stage === 'brief' || props.stage === 'closed'
-        }
+        paused={props.paused || props.arrived || props.stage === 'closed'}
         keepOffscreen={!props.arrived}
       />
       <Office {...props} />

@@ -107,10 +107,23 @@
   margin-top: 2dvh;
 }
 .harbor-notes button {
+  position: relative;
   min-height: 44px;
   font-size: clamp(13px, 1.18vw, 17px);
   color: #cae3ef;
-  border-bottom: 1px solid #ffffff42;
+  border-radius: 0;
+  border-bottom: 1px solid #b3dfe966;
+}
+.harbor-notes button::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -3px;
+  width: 5px;
+  height: 5px;
+  translate: -50%;
+  border-radius: 50%;
+  background: #54788e;
 }
 .harbor-notes button:hover {
   color: white;
@@ -119,6 +132,12 @@
   color: #9bffe9;
   border-color: currentColor;
   text-shadow: 0 0 15px #57e7df88;
+}
+.harbor-notes button[aria-pressed='true']::after {
+  background: #daffea;
+  box-shadow:
+    0 0 6px 1px #66ffed,
+    0 0 17px 3px #059dbf;
 }
 @media (max-aspect-ratio: 23/20), (max-width: 720px) and (min-height: 501px) {
   .harbor {

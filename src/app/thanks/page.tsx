@@ -1,3 +1,4 @@
+import { Engraving } from './engraving'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { ArrowLeft, ArrowUpRight } from 'lucide-react'
@@ -64,7 +65,10 @@ export default function Thanks() {
       </header>
       <article>
         <section>
-          <h2>The lake</h2>
+          <h2>
+            <Engraving plate="lake" />
+            The lake
+          </h2>
           <div>
             <h3>
               <Source href="https://theyearofgreta.com/">
@@ -86,7 +90,10 @@ export default function Thanks() {
           </div>
         </section>
         <section>
-          <h2>Games</h2>
+          <h2>
+            <Engraving plate="games" />
+            Games
+          </h2>
           <div>
             <h3>
               <Source href="https://factorio.com/">Factorio</Source>
@@ -119,7 +126,10 @@ export default function Thanks() {
           </div>
         </section>
         <section>
-          <h2>Under the lens</h2>
+          <h2>
+            <Engraving plate="lens" />
+            Under the lens
+          </h2>
           <div>
             <h3>
               <Source href="https://camelyon16.grand-challenge.org/Data/">
@@ -135,7 +145,10 @@ export default function Thanks() {
           </div>
         </section>
         <section>
-          <h2>Tools & type</h2>
+          <h2>
+            <Engraving plate="type" />
+            Tools & type
+          </h2>
           <div>
             <p>
               To the people who build and maintain{' '}

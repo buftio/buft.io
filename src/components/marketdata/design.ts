@@ -97,25 +97,24 @@ export function paintRug(
       height - width * inset * 2,
     )
   }
-  ctx.fillStyle = c[2]
   const step = width / 15
-  for (let x = step; x < width - step / 2; x += step) {
-    for (const y of [width * 0.06, height - width * 0.06]) {
-      ctx.save()
-      ctx.translate(x, y)
-      ctx.rotate(Math.PI / 4)
-      ctx.fillRect(-step * 0.2, -step * 0.2, step * 0.4, step * 0.4)
-      ctx.restore()
-    }
+  const knot = (x: number, y: number) => {
+    ctx.save()
+    ctx.translate(x, y)
+    ctx.rotate(Math.PI / 4)
+    ctx.fillStyle = c[2]
+    ctx.fillRect(-step * 0.27, -step * 0.27, step * 0.54, step * 0.54)
+    ctx.fillStyle = c[3]
+    ctx.fillRect(-step * 0.12, -step * 0.12, step * 0.24, step * 0.24)
+    ctx.restore()
   }
-  for (let y = step * 1.8; y < height - step; y += step) {
-    for (const x of [width * 0.06, width * 0.94]) {
-      ctx.save()
-      ctx.translate(x, y)
-      ctx.rotate(Math.PI / 4)
-      ctx.fillRect(-step * 0.2, -step * 0.2, step * 0.4, step * 0.4)
-      ctx.restore()
-    }
+  for (let x = step; x < width - step / 2; x += step) {
+    for (const y of [width * 0.046, height - width * 0.046]) knot(x, y)
+  }
+  const rows = Math.round((height - 2 * step) / step)
+  for (let i = 1; i < rows; i++) {
+    for (const x of [width * 0.046, width * 0.954])
+      knot(x, step + ((height - 2 * step) * i) / rows)
   }
   const cellW = (width - border * 2) / COLS
   const cellH = (height - border * 2) / ROWS
@@ -128,6 +127,31 @@ export function paintRug(
       cellH + 0.5,
     )
   })
+  // Use the same yarn detail on the preview, the loom and the finished rug.
+  ctx.beginPath()
+  for (let y = 0; y < ROWS; y++) {
+    for (let x = 0; x < COLS; x++) {
+      const u = border + (x + 0.5) * cellW,
+        v = border + (y + 0.5) * cellH
+      const a = ((x + y) % 2 ? 0.29 : 0.13) * cellW
+      ctx.moveTo(u, v - a)
+      ctx.lineTo(u + a, v)
+      ctx.lineTo(u, v + a)
+      ctx.lineTo(u - a, v)
+      ctx.closePath()
+    }
+  }
+  ctx.strokeStyle = '#fff0c780'
+  ctx.lineWidth = 1.15
+  ctx.stroke()
+  const sheen = ctx.createLinearGradient(0, 0, width, height * 0.29)
+  sheen.addColorStop(0, '#22082061')
+  sheen.addColorStop(0.22, '#fff3b824')
+  sheen.addColorStop(0.45, '#410c3311')
+  sheen.addColorStop(0.81, '#fff8c92e')
+  sheen.addColorStop(1, '#2208204d')
+  ctx.fillStyle = sheen
+  ctx.fillRect(0, 0, width, height)
   ctx.globalAlpha = 0.13
   for (let y = 0; y < height; y += 3) {
     ctx.fillStyle = y % 6 === 0 ? '#fff9db' : '#190e21'

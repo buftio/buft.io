@@ -2,7 +2,13 @@
 
 import { Sparkles } from '@react-three/drei'
 import { useFrame, useThree } from '@react-three/fiber'
-import { useEffect, useLayoutEffect, useRef, type RefObject } from 'react'
+import {
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  type RefObject,
+} from 'react'
 import {
   AdditiveBlending,
   MathUtils,
@@ -12,7 +18,7 @@ import {
   type Group,
   type Mesh,
 } from 'three'
-import { geo } from '../marketdata/models/clay'
+import { geo, Instanced, type Item } from '../marketdata/models/clay'
 import { Protein } from './models/specimen'
 import { distance, type Dock } from './dock'
 import { molecules, Projection } from './projection'
@@ -63,6 +69,7 @@ const lampMid = floatAt.clone().multiplyScalar(0.5)
 const sockets = [-0.285, 0, 0.285].map(
   (x) => new Vector3(x, -0.85 + x * x * 0.5, 0.065),
 )
+const socketFinish = new MeshBasicMaterial({ toneMapped: false })
 const pockets = [
   new Vector3(-0.4, 0.24, 0.18),
   new Vector3(0.4, 0.24, 0.18),
@@ -72,6 +79,24 @@ const pockets = [
 function Match({ dock, reduced, dragAngle }: Props) {
   const { round, sequence, bound, hint } = dock
   const index = sequence[round]
+  const indicators = useMemo(
+    () =>
+      sockets.flatMap(({ x, y, z }, i): Item[] => [
+        { position: [x, y, z], scale: 0.132, color: '#202341' },
+        {
+          position: [x, y, z + 0.035],
+          scale: 0.097,
+          color: i < round ? '#ffcd73' : '#516888',
+        },
+        {
+          position: [x - 0.014, y + 0.018, z + 0.077],
+          scale: 0.015,
+          color: '#fff6ce',
+        },
+      ]),
+    [round],
+  )
+  const catchLight = useRef<Mesh>(null)
   const rotor = useRef<Group>(null)
   const body = useRef<Group>(null)
   const light = useRef<Mesh>(null)
@@ -132,6 +157,13 @@ function Match({ dock, reduced, dragAngle }: Props) {
     group.rotation.y = lampAngle * (1 - pull)
     group.scale.setScalar((0.78 + 0.22 * pull) * (1 - park))
     if (light.current) light.current.visible = pull < 0.48
+    if (catchLight.current) {
+      const seat = MathUtils.smoothstep(park, 0.4, 0.94)
+      catchLight.current.visible = seat > 0
+      catchLight.current.scale.setScalar(
+        seat * (0.1 + 0.018 * Math.sin(Math.PI * seat)),
+      )
+    }
     if (!reduced && (bound || show || Math.abs(gap) > 0.05)) invalidate()
   }, -1)
   return (
@@ -160,21 +192,27 @@ function Match({ dock, reduced, dragAngle }: Props) {
         }`}
         />
       </mesh>
-      {sockets.map((point, i) => (
-        <group key={i} position={point}>
-          <mesh geometry={geo.sphere} scale={0.132}>
-            <meshBasicMaterial color="#202341" />
-          </mesh>
-          <mesh position-z={0.035} geometry={geo.sphere} scale={0.097}>
-            <meshBasicMaterial
-              color={
-                i < round || (bound && i === round) ? '#ffcd73' : '#516888'
-              }
-              toneMapped={false}
-            />
-          </mesh>
-        </group>
-      ))}
+      <Instanced
+        shape="sphere"
+        items={indicators}
+        finish={socketFinish}
+        castShadow={false}
+        receiveShadow={false}
+      />
+      {bound && (
+        <mesh
+          ref={catchLight}
+          position={[
+            sockets[round].x,
+            sockets[round].y,
+            sockets[round].z + 0.035,
+          ]}
+          geometry={geo.sphere}
+          visible={false}
+        >
+          <meshBasicMaterial color="#ffcd73" toneMapped={false} />
+        </mesh>
+      )}
       <Projection index={index} rotor={rotor} bound={bound} hint={hint} />
       {bound && !reduced && (
         <Flash position={[0, 0, 0.4]} at={0.38} size={1.35} life={0.46} />

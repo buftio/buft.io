@@ -7,11 +7,12 @@
     radial-gradient(
       circle at 55% 26%,
       #fffde5,
-      #fff6b6 5.25cqw,
-      #fff5ae8f 5.45cqw,
+      #fffbbb 5.25cqw,
+      #ffe497b8 5.45cqw,
       transparent 10cqw
     ),
-    linear-gradient(#bc7a79, #ffcb8d 53%, #f59865);
+    radial-gradient(ellipse 39% 41% at 55% 45%, #fff380b8, transparent),
+    linear-gradient(#b85c69, #ffad73 32%, #ffe396 60%, #f59865);
   clip-path: inset(0 0 6.4%);
   pointer-events: none;
 }
@@ -306,7 +307,7 @@
   translate: -50%;
   width: 100vw;
   height: 2.23%;
-  background: #d2c8ad;
+  background: linear-gradient(#d2c8ad 40%, #c1ad8a 92%, #a99475);
 }
 .spera-field {
   position: absolute;

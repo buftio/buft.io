@@ -71,13 +71,39 @@ function wood(ctx: Paint, width: number, depth: number) {
   }
 }
 
+function compass(ctx: Paint, w: number, d: number) {
+  ctx.save()
+  const r = Math.min(d * 0.39, w * 0.29)
+  ctx.strokeStyle = '#bff9df63'
+  ctx.lineWidth = 0.018
+  ctx.beginPath()
+  for (const size of [0.56, 0.96, 1]) {
+    ctx.moveTo(size * r, 0)
+    ctx.arc(0, 0, size * r, 0, Math.PI * 2)
+  }
+  for (let i = 0; i < 72; i++) {
+    ctx.moveTo(r, 0)
+    ctx.lineTo(r - (i % 6 ? 0.07 : 0.18), 0)
+    ctx.rotate(Math.PI / 36)
+  }
+  ctx.stroke()
+  ctx.setLineDash([0.12, 0.08])
+  ctx.beginPath()
+  ctx.moveTo(-w / 2 + 0.3, 0)
+  ctx.lineTo(w / 2 - 0.3, 0)
+  ctx.moveTo(0, -d / 2 + 0.24)
+  ctx.lineTo(0, d / 2 - 0.24)
+  ctx.stroke()
+  ctx.restore()
+}
+
 function mat(ctx: Paint, w: number, d: number) {
   ctx.beginPath()
   ctx.roundRect(-w / 2, -d / 2, w, d, 0.28)
   const teal = ctx.createLinearGradient(-w / 2, -d / 2, w / 2, d / 2)
-  teal.addColorStop(0, '#39878a')
-  teal.addColorStop(0.7, '#46a294')
-  teal.addColorStop(1, '#347680')
+  teal.addColorStop(0, '#205768')
+  teal.addColorStop(0.62, '#398d83')
+  teal.addColorStop(1, '#285963')
   ctx.fillStyle = teal
   ctx.shadowColor = '#391933b3'
   ctx.shadowBlur = 8
@@ -95,12 +121,21 @@ function mat(ctx: Paint, w: number, d: number) {
   for (let i = -Math.floor(d); i <= d; i++) {
     ctx.fillRect(-w / 2, i / 2 - 0.007, w, 0.014)
   }
+  compass(ctx, w, d)
   ctx.strokeStyle = '#e6fffda6'
   ctx.lineWidth = 0.02
   ctx.beginPath()
   ctx.roundRect(-w / 2 + 0.12, -d / 2 + 0.12, w - 0.24, d - 0.24, 0.18)
   ctx.stroke()
   ctx.fillStyle = '#e6fffdbb'
+  for (let i = 0; i < (d - 0.96) * 10; i++) {
+    ctx.fillRect(
+      -w / 2 + 0.14,
+      0.48 - d / 2 + i / 10,
+      i % 5 ? 0.09 : 0.17,
+      0.02,
+    )
+  }
   for (let i = 0; i < (w - 0.96) * 10; i++) {
     ctx.fillRect(
       0.48 - w / 2 + i / 10,
@@ -237,8 +272,15 @@ function worktop(view: View) {
     front - 0.2,
     view.span * 0.26,
     depth * 0.74,
-    '#ffc4619c',
+    '#ffd98874',
   )
+  const falloff = ctx.createLinearGradient(0, 0, 0, depth)
+  falloff.addColorStop(0, '#290e34b9')
+  falloff.addColorStop(0.19, '#4215340f')
+  falloff.addColorStop(0.68, '#34133100')
+  falloff.addColorStop(1, '#311238b2')
+  ctx.fillStyle = falloff
+  ctx.fillRect(0, 0, width, depth)
   const map = new CanvasTexture(canvas)
   map.colorSpace = SRGBColorSpace
 
@@ -280,7 +322,7 @@ export function Desktop({ view }: { view: View }) {
   )
   return (
     <mesh geometry={surface} receiveShadow>
-      <meshStandardMaterial map={map} roughness={0.86} />
+      <meshStandardMaterial map={map} roughness={0.72} />
     </mesh>
   )
 }

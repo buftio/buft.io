@@ -1,0 +1,342 @@
+const { chromium } = require('playwright')
+const assert = require('node:assert/strict')
+const { mkdirSync } = require('node:fs')
+const base = process.argv[2] || 'http://localhost:8771'
+const captures = process.argv[3]
+if (captures) mkdirSync(captures, { recursive: true })
+
+async function check(browser, width, height, reducedMotion) {
+  const phone = width < 500
+  const page = await browser.newPage({
+    viewport: { width, height },
+    reducedMotion,
+    hasTouch: phone,
+    isMobile: phone,
+  })
+  page.setDefaultTimeout(12000)
+  const problems = []
+  page.on('pageerror', (e) => problems.push(e.message))
+  await page.route('**/api/visit*', (r) => r.fulfill({ status: 204 }))
+  const at = (s) => page.locator(s)
+  const snap = async (label, delay = 0) => {
+    if (delay) await page.waitForTimeout(delay)
+    if (captures)
+      await page.screenshot({
+        path: captures + '/' + width + '-' + label + '.png',
+      })
+  }
+  const open = async (slug) => {
+    await page.goto(base + '/p/' + slug)
+    await at('dialog .project-window-bar:not([data-loading])').waitFor()
+    await at('dialog canvas').first().waitFor()
+    await page.addStyleTag({
+      content: 'nextjs-portal {display:none!important}',
+    })
+    assert(
+      await at('dialog').evaluate((d) => d.scrollWidth <= d.clientWidth + 1),
+    )
+  }
+  const idle = async (label) => {
+    const clears = await at('dialog canvas')
+      .first()
+      .evaluate(async (canvas) => {
+        const gl = canvas.getContext('webgl2')
+        const original = gl.clear
+        let count = 0
+        gl.clear = function (mask) {
+          count++
+          return original.call(this, mask)
+        }
+        await new Promise((resolve) => setTimeout(resolve, 600))
+        gl.clear = original
+        return count
+      })
+    console.log(width, label, clears, 'WebGL clears during 600 ms at rest')
+    assert.equal(clears, 0)
+  }
+  const hit = (l) => (phone ? l.tap() : l.click())
+  const drag = async (from, to, label) => {
+    const p = await from.boundingBox()
+    const q = await to.boundingBox()
+    if (phone) {
+      const cdp = await page.context().newCDPSession(page)
+      const touch = (type, touchPoints) =>
+        cdp.send('Input.dispatchTouchEvent', { type, touchPoints })
+      await touch('touchStart', [
+        { x: p.x + p.width / 2, y: p.y + p.height / 2 },
+      ])
+      await touch('touchMove', [
+        { x: q.x + q.width / 2, y: q.y + q.height / 2 },
+      ])
+      await snap(label, 220)
+      await touch('touchEnd', [])
+      await cdp.detach()
+    } else {
+      await page.mouse.move(p.x + p.width / 2, p.y + p.height / 2)
+      await page.mouse.down()
+      await page.mouse.move(q.x + q.width / 2, q.y + q.height / 2, { steps: 8 })
+      await snap(label, 220)
+      await page.mouse.up()
+    }
+  }
+
+  async function office() {
+    await open('yandex2023')
+    const lamp = at('.hiring-light')
+    if (phone) await page.touchscreen.tap(337, 372)
+    else await page.mouse.click(1070, 370)
+    await at('.hiring-light[aria-pressed="false"]').waitFor()
+    await snap('lamp-off', 100)
+    await hit(lamp)
+    assert.equal(await lamp.getAttribute('aria-pressed'), 'true')
+    await snap('lamp-on', 100)
+    await hit(at('.hiring-brief .hiring-next'))
+    if (!phone) {
+      await snap('walk', 650)
+      await snap('carry', 700)
+      await snap('reach', 310)
+      await snap('release', 260)
+      await snap('settle', 160)
+    }
+    const question = (i) => hit(at('.hiring-question').nth(i))
+    for (let i = 0; i < 6; i++) {
+      if (i && (await at('.hiring-skip').isVisible()))
+        await hit(at('.hiring-skip'))
+      await at('.hiring-file').waitFor()
+      assert.match(
+        await at('.hiring-daybar').innerText(),
+        new RegExp('CANDIDATE ' + (i + 1)),
+      )
+      if (i === 0) {
+        await snap('resume', 350)
+        await idle('office')
+      }
+      if (i === 4) {
+        await page.waitForTimeout(450)
+        await at('dialog').evaluate((d) =>
+          d.scrollTo({ top: 0, behavior: 'instant' }),
+        )
+        await snap('seats', 150)
+      }
+      if (i > 0 && i <= 3) await question(0)
+      if (i === 2 || i === 3) {
+        await question(1)
+        await question(2)
+        if (i === 3) await question(3)
+        await at('dialog').evaluate((d) =>
+          d.scrollTo({ top: 0, behavior: 'instant' }),
+        )
+        await snap('scan-' + i, 300)
+        const offer = at('.hiring-offer button')
+        if (i === 2) {
+          await hit(offer)
+          await at('dialog').evaluate((d) =>
+            d.scrollTo({ top: 0, behavior: 'instant' }),
+          )
+          await snap('counter', 220)
+        }
+        await at('#hiring-salary').press('ArrowRight')
+        if (i === 2) await at('#hiring-salary').press('ArrowRight')
+        await hit(offer)
+        await at('dialog').evaluate((d) =>
+          d.scrollTo({ top: 0, behavior: 'instant' }),
+        )
+        await snap('offer-' + i, 300)
+        await hit(at('.hiring-stamp.is-hire'))
+      } else await hit(at('.hiring-stamp.is-reject'))
+      await at('.hiring-receipt').waitFor()
+      await at('dialog').evaluate((d) =>
+        d.scrollTo({ top: 0, behavior: 'instant' }),
+      )
+      if (i === 0 || i === 2 || i === 3) await snap('exit-' + i, 550)
+      if (i === 3) await snap('settled', 910)
+      await hit(at('.hiring-receipt .hiring-next'))
+    }
+    await at('.hiring-results').waitFor()
+    assert.equal(
+      await at('.hiring-result-numbers strong').first().innerText(),
+      '100%',
+    )
+    await snap('hiring-day')
+    await hit(at('.hiring-results .hiring-next'))
+    await at('.hiring-file').waitFor()
+    assert.match(await at('.hiring-daybar').innerText(), /CANDIDATE 1 OF 6/)
+    console.log(width, 'hiring day, six applications, two hires, restart')
+  }
+
+  async function lab() {
+    await open('lumiprobe')
+    await hit(at('.lumi-term').first())
+    await at('[role="tooltip"]').waitFor()
+    await page.keyboard.press('Escape')
+    await at('[role="tooltip"]').waitFor({ state: 'detached' })
+    const atom = (i) => at('.lumi-atom').nth(i)
+    const carbon = at('.lumi-dish.is-carbon')
+    const oxygen = at('.lumi-dish.is-oxygen')
+    const primary = at('.lumi-board-primary')
+    await hit(primary)
+    if (!phone) await snap('board', 270)
+    await at('.lumi-atom:enabled').first().waitFor()
+    await page.waitForTimeout(400)
+    await idle('lab')
+    await hit(at('[aria-label="Show hint"]'))
+    await snap('hint')
+    await hit(at('[aria-label="Hide hint"]'))
+    for (let i = 0; i < 5; i++) {
+      assert.equal(await at('.lumi-label.is-locked').count(), 4 - i)
+      await drag(carbon, atom(0), 'connect-' + i)
+      if (i === 1) await hit(oxygen)
+      if (i >= 2) {
+        await hit(carbon)
+        await hit(i === 2 ? oxygen : carbon)
+        if (i === 4) {
+          await hit(atom(1))
+          await hit(oxygen)
+        }
+      }
+      await at('.lumi-clipboard.is-solved').waitFor()
+      if (i === 0 && !phone) {
+        await snap('stopper', 150)
+        await snap('fall', 165)
+        await snap('board-return', 460)
+      }
+      await at('.lumi-board-primary:enabled').waitFor()
+      assert.equal(await at('.lumi-label.is-done').count(), i + 1)
+      await snap('made-' + i)
+      await hit(primary)
+      await at('.lumi-atom:enabled').first().waitFor()
+    }
+    await page.waitForTimeout(350)
+    await drag(atom(4), at('.lumi-trash'), 'bin')
+    assert.equal(await at('.lumi-atom').count(), 4)
+    await hit(at('.lumi-key').first())
+    assert.equal(await at('.lumi-atom').count(), 5)
+    await hit(at('.lumi-key').last())
+    assert.equal(await at('.lumi-atom').count(), 1)
+    await hit(carbon)
+    const before = await atom(1).boundingBox()
+    await drag(atom(1), atom(0), 'overlap')
+    assert.deepEqual(await atom(1).boundingBox(), before)
+    await hit(atom(1))
+    await hit(carbon)
+    await hit(atom(2))
+    await hit(oxygen)
+    await drag(atom(3), atom(0), 'reattach')
+    await atom(3).press('ArrowUp')
+    await atom(3).press('r')
+    assert(await at('.lumi-atom.is-socket').count())
+    await hit(at('.lumi-atom.is-socket').first())
+    await atom(3).press('Delete')
+    assert.equal(await at('.lumi-atom').count(), 3)
+    await hit(atom(2))
+    await hit(at('.lumi-trash'))
+    assert.equal(await at('.lumi-atom').count(), 2)
+    await hit(at('.lumi-label').first())
+    await primary.waitFor()
+    console.log(
+      width,
+      'all five bottles, hint, bin, undo, reset, reconnect, keyboard',
+    )
+  }
+
+  async function football() {
+    await open('sperasoft2019')
+    await hit(at('.spera-to-match'))
+    await at('.spera-world[data-floodlights]').waitFor()
+    await page.waitForTimeout(800)
+    await idle('kickoff')
+    const story = at('.spera-story')
+    const fan = at('[data-fan="4"]')
+    await hit(fan)
+    await snap('fan', 180)
+    const pokes = await story.getAttribute('data-fan-pokes')
+    if (pokes) assert.equal(JSON.parse(pokes)[4], 1)
+    const match = at('.spera-match button')
+    await hit(match)
+    await at('.spera-field[data-live="true"]').waitFor()
+    const field = await at('.spera-field').boundingBox()
+    const center = field.x + field.width / 2
+    const baseline = field.y + field.height * 0.9
+    if (phone) await page.touchscreen.tap(center, baseline)
+    else {
+      await page.keyboard.down('ArrowRight')
+      await page.waitForTimeout(70)
+      await page.keyboard.up('ArrowRight')
+      // Return to the centre before the serve so machine speed doesn't decide the first shot.
+      await page.mouse.move(center, baseline)
+    }
+    await snap('match', 520)
+    await hit(match)
+    assert.equal(await match.getAttribute('aria-label'), 'Resume')
+    const score = await at('.spera-score').textContent()
+    await snap('pause', 320)
+    assert.equal(await at('.spera-score').textContent(), score)
+    await hit(match)
+    await page.waitForFunction(
+      (before) =>
+        document.querySelector('.spera-score')?.textContent !== before,
+      score,
+      { timeout: 75000 },
+    )
+    await snap('goal', 100)
+    await at('.spera-match button[aria-label="Play again"]').waitFor({
+      timeout: 90000,
+    })
+    const result = await at('.spera-score').textContent()
+    assert(result.includes('3'))
+    await snap('end', 300)
+    await hit(match)
+    assert.equal(await at('.spera-score').textContent(), '00')
+    console.log(
+      width,
+      'fan, movement, pause, resume, goal, final score',
+      result,
+      'replay',
+    )
+    if (!phone && (await story.getAttribute('data-ball'))) {
+      const limit = Date.now() + 180000
+      let firstGoal = false
+      while (Date.now() < limit) {
+        const { ball, outcome } = await story.evaluate((s) => s.dataset)
+        if (outcome === 'lost' || outcome === 'won') break
+        if (
+          outcome === 'goal' &&
+          !firstGoal &&
+          (await at('.spera-instruction').innerText()) === 'Blue scores!'
+        ) {
+          await snap('blue-goal', 120)
+          firstGoal = true
+        }
+        const { x } = JSON.parse(ball)
+        await page.mouse.move(
+          field.x + (field.width * (x - 20)) / 60,
+          field.y + (field.height * 48) / 61,
+        )
+        await page.waitForTimeout(98)
+      }
+      const final = await at('.spera-score').textContent()
+      await snap('tracked', 310)
+      assert(final.includes('3'))
+      console.log(width, 'pointer-tracked game', final)
+    }
+  }
+
+  try {
+    for (const run of [office, lab, football])
+      if (!process.argv[4] || process.argv[4] === run.name) await run()
+    assert.deepEqual(problems, [])
+  } finally {
+    await snap('last')
+    await page.close()
+  }
+}
+;(async () => {
+  const browser = await chromium.launch({ channel: 'chrome', headless: true })
+  try {
+    if (process.argv[5] !== 'mobile')
+      await check(browser, 1440, 900, 'no-preference')
+    if (process.argv[5] !== 'desktop') await check(browser, 390, 844, 'reduce')
+  } finally {
+    await browser.close()
+  }
+})()

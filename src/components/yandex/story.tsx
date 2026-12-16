@@ -62,8 +62,8 @@ export default function YandexStory({
   const file = game.files[game.current]
   const candidate = candidates[game.current]
   const first = candidate.name.split(' ')[0]
-  const hired = game.files.flatMap((record, index) =>
-    record.decision?.kind === 'hire' ? [index] : [],
+  const hired = game.order.filter(
+    (index) => game.files[index].decision?.kind === 'hire',
   )
   const block = hireBlock(game)
   const instant = reduced || sceneFailed
@@ -85,7 +85,7 @@ export default function YandexStory({
       setSaid(action.check)
     }
     if (action.type === 'offer') {
-      setStage('offer')
+      setStage(action.salary >= candidate.floor ? 'offer' : 'counter')
       setSaid('salary')
     }
     if (action.type === 'decide') {
@@ -144,6 +144,7 @@ export default function YandexStory({
           >
             <HiringOffice
               hour={hour}
+              cue={file.seen.length + file.offers.length}
               lit={lit}
               toggle={() => setLit((on) => !on)}
               candidate={game.current}

@@ -4,6 +4,10 @@
 }
 .market-story {
   --loom-width: 1100px;
+  --thread-light: #ffba60;
+  --thread-sun: #d46246;
+  --thread-shade: #813552;
+  --thread-pine: #382143;
   --selvedge: clamp(12px, 3.3vw, 48px);
   position: relative;
   color: #fff1de;
@@ -15,16 +19,23 @@
   background:
     repeating-conic-gradient(#fff2cb06 0 25%, #1608200e 0 50%) 0 0 / 4px 4px,
     radial-gradient(
-      ellipse 47% 510px at 29% min(48vw, 540px),
-      #eab56470,
+      ellipse 52% 550px at 27% min(44vw, 500px),
+      #f0854a66,
       transparent 80%
+    ),
+    linear-gradient(
+      125deg,
+      transparent 9%,
+      #ffdc9c13 13%,
+      #ffda7421 14%,
+      transparent 20%
     ),
     radial-gradient(ellipse 50% 23% at 80% 35%, #b34f3a66, transparent),
     radial-gradient(ellipse 50% 21% at 30% 58%, #9b426688, transparent),
     linear-gradient(
       153deg,
-      #29101ec9,
-      #53223366 20%,
+      #170c20e3,
+      #41192792 20%,
       #381a31dc 47%,
       #224044 75%,
       #19222f
@@ -137,6 +148,56 @@
 }
 .market-environment {
   position: relative;
+  isolation: isolate;
+}
+.market-hills {
+  position: absolute;
+  z-index: -1;
+  width: 56%;
+  transform: translate(-50%, -71.5%);
+  mask-image: radial-gradient(
+    ellipse 53% 55% at 50% 51%,
+    black 56%,
+    transparent 98%
+  );
+}
+.market-hills-mill {
+  top: 17.5%;
+  left: 23%;
+}
+.market-hills-storage {
+  top: 47%;
+  left: 77%;
+  width: 49%;
+  --thread-light: #ffc182;
+  --thread-sun: #d8855e;
+  --thread-shade: #8e4663;
+  --thread-pine: #302041;
+}
+.market-hills-shop {
+  top: 72.5%;
+  left: 25%;
+  width: 48%;
+  --thread-light: #ffe69f;
+  --thread-sun: #6d718c;
+  --thread-shade: #344260;
+  --thread-pine: #19223b;
+}
+@media (max-width: 650px) {
+  .market-hills-mill {
+    top: 12.5%;
+    left: 45%;
+    width: 112%;
+  }
+  .market-hills-storage {
+    left: 49%;
+    width: 91%;
+  }
+  .market-hills-shop {
+    top: 70.5%;
+    left: 32%;
+    width: 87%;
+  }
 }
 .market-designer-position {
   position: absolute;
@@ -194,7 +255,9 @@
   padding: 5px 10px;
   border: 1px solid #cbab77;
   border-radius: 2px;
-  box-shadow: 0 2px 0 #945b4138;
+  box-shadow:
+    0 2px 0 #945b4138,
+    0 6px 10px #18041947;
   font-size: 12px;
   display: flex;
   gap: 8px;

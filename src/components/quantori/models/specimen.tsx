@@ -2,6 +2,7 @@
 
 import {
   BufferAttribute,
+  BoxGeometry,
   CatmullRomCurve3,
   Color,
   CylinderGeometry,
@@ -112,9 +113,15 @@ function specimen() {
     parts.push(tint(tick, large ? '#fff5d9' : '#336d82'))
   }
 
-  const stage = (radius: number, y: number, height: number, color: string) =>
+  const stage = (
+    radius: number,
+    y: number,
+    height: number,
+    color: string,
+    band = false,
+  ) =>
     tint(
-      new CylinderGeometry(radius, radius, height, 64).translate(
+      new CylinderGeometry(radius, radius, height, 64, 1, band).translate(
         0,
         y - PROTEIN[1],
         0,
@@ -122,11 +129,28 @@ function specimen() {
       color,
     )
   parts.push(
-    stage(1.57, 0.056, 0.11, '#39345b'),
+    stage(1.57, 0.056, 0.11, '#232348'),
+    stage(1.58, 0.052, 0.015, '#58e5ff', true),
+    stage(1.53, 0.17, 0.012, '#fbc98a', true),
     stage(1.54, 0.119, 0.022, '#ffac58'),
     stage(1.52, 0.155, 0.055, '#44738a'),
-    stage(1.39, 0.185, 0.012, '#272644'),
+    stage(1.39, 0.185, 0.012, '#1b1c42'),
+    stage(1.27, 0.198, 0.015, '#79fafa'),
+    stage(1.23, 0.207, 0.012, '#162449'),
+    stage(1.13, 0.214, 0.009, '#3a7993'),
+    stage(1.11, 0.222, 0.012, '#132344'),
   )
+  const bar = new BoxGeometry()
+  for (let i = 0; i < 72; i++) {
+    const a = (Math.PI * i) / 36
+    const major = i % 6 === 0
+    const notch = bar
+      .clone()
+      .scale(major ? 0.146 : 0.06, 0.018, 0.023)
+      .rotateY(-a)
+      .translate(Math.cos(a) * 1.455, 0.183 - PROTEIN[1], Math.sin(a) * 1.455)
+    parts.push(tint(notch, major ? '#ffbc6a' : '#86dedc'))
+  }
   return mergeGeometries(parts)
 }
 
@@ -135,7 +159,7 @@ const model = specimen()
 export function Protein() {
   return (
     <mesh position={PROTEIN} geometry={model} castShadow receiveShadow>
-      <meshStandardMaterial vertexColors roughness={0.88} />
+      <meshStandardMaterial vertexColors roughness={0.53} />
     </mesh>
   )
 }

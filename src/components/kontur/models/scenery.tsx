@@ -1,6 +1,7 @@
 'use client'
 
 import { ivory } from '../../three/finishes'
+import { Practicals } from '../../three/practicals'
 import { memo } from 'react'
 import { BORDER, H, W, toWorld } from '../map'
 import { Miniatures, miniatures } from './miniatures'
@@ -13,7 +14,7 @@ const town = miniatures()
 const { box, slab, drum, round, glass, wedge } = town
 const shade = '#514157'
 const iron = '#34525b'
-const pine = ['#438a78', '#6aaa82', '#9cbd78']
+const pine = ['#27716b', '#4da181', '#9dc376']
 const apricot = '#f3a448'
 
 function frame() {
@@ -96,6 +97,28 @@ function lamp(x: number, z: number) {
   box(iron, [x, 1.99, z], [0.55, 0.11, 0.55])
   round(iron, [x, 2.05, z], [0.45, 0.26, 0.45])
   round(apricot, [x, 2.2, z], 0.14)
+}
+
+function orchardLights() {
+  const x = -11.32
+  const start = -4.4
+  const gap = (1.76 - start) / 10
+  lamp(x, start)
+  const height = (i: number) => 1.79 - 0.43 * Math.sin(i * 0.1 * Math.PI)
+  for (let i = 0; i < 10; i++) {
+    const z = start + i * gap
+    const y = height(i)
+    const dy = height(i + 1) - y
+    slab(
+      iron,
+      [x, y + dy / 2, z + gap / 2],
+      [0.027, 0.027, Math.hypot(dy, gap)],
+      [-Math.atan2(dy, gap), 0, 0],
+    )
+    if (i === 0) continue
+    drum(iron, [x, y - 0.052, z], [0.081, 0.129, 0.081])
+    glass('#ffe497', [x, y - 0.167, z], [0.12, 0.14, 0.12])
+  }
 }
 
 function reader(x: number, z: number) {
@@ -216,7 +239,19 @@ station(-1.2, -8.05, '#bb5045')
 station(4, -8.37, '#408f8d')
 grove()
 promenade()
+orchardLights()
 plantOrchard(town)
+const lamps = glass.items.map(({ position, scale }) => {
+  const window = position[2] < -6
+  const lantern = typeof scale !== 'number' && scale[1] === 0.42
+  return {
+    position,
+    radius: window ? 1.5 : lantern ? 1.7 : 0.6,
+    bias: window ? 0.11 : lantern ? 0.38 : 0.13,
+    strength: window ? 0.34 : 0.78,
+    color: '#ff8a35',
+  }
+})
 
 export const Scenery = memo(function Scenery({
   reduced,
@@ -226,6 +261,7 @@ export const Scenery = memo(function Scenery({
   return (
     <>
       <Miniatures parts={town} />
+      <Practicals lights={lamps} />
       <SceneryLife reduced={reduced} />
     </>
   )
@@ -236,20 +272,21 @@ export function Mood() {
     <>
       <color attach="background" args={['#b5b3ae']} />
       <fog attach="fog" args={['#cebbbc', 40, 78]} />
-      <hemisphereLight args={['#f4ebff', '#ad8db4', 1.54]} />
+      <hemisphereLight args={['#b0c7ff', '#d78f9e', 1.51]} />
       <directionalLight
-        color="#ffdfae"
-        position={[-10, 14, 6]}
-        intensity={2.54}
+        color="#ffd094"
+        position={[-14, 11, 5]}
+        intensity={3.67}
         castShadow
         shadow-mapSize={[1536, 1536]}
         shadow-bias={-0.00015}
         shadow-normalBias={0.035}
-        shadow-radius={3}
+        shadow-radius={1.35}
+        shadow-intensity={0.88}
       >
         <orthographicCamera
           attach="shadow-camera"
-          args={[-23, 23, 19, -19, 1, 42]}
+          args={[-17, 17, 16, -16, 1, 42]}
         />
       </directionalLight>
     </>

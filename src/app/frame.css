@@ -12,9 +12,9 @@
   justify-content: space-between;
   gap: 10px 28px;
   padding: 12px 16px 12px 28px;
-  border-top: 1px solid #665041;
-  background: #181512;
-  color: #c3b2a3;
+  border-top: 1px solid #ffc7a136;
+  background: linear-gradient(106deg, #281824, #17121f 60%, #2e1c27);
+  color: #f1dcc7;
   font-family: Manrope, sans-serif;
   --focus-ring: #ffad68;
 }
@@ -51,7 +51,8 @@
   margin-left: auto;
   padding: 0 16px 0 18px;
   border-radius: 999px;
-  background: #ffffff17;
+  border: 1px solid #ffdfbb38;
+  background: #ffca9812;
   font-size: 14px;
   transition: background 0.2s;
 }
@@ -96,33 +97,46 @@
 }
 
 .lost {
-  position: fixed;
-  inset: 0;
+  position: relative;
+  isolation: isolate;
+  min-height: 100dvh;
   overflow: hidden;
-}
-.lost .garden-poster {
-  opacity: 0.5;
-}
-.lost::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, #10090bf0, #10090b80 60%, #10090b40);
-}
-.lost .brand,
-.lost-caption {
-  position: absolute;
-  z-index: 1;
-  left: 7.4%;
+  display: grid;
+  align-items: center;
+  padding: 100px 7.4% 64px;
+  background:
+    linear-gradient(90deg, #100e1aee, #190f21ad 31%, transparent 66%),
+    linear-gradient(0deg, #120d1d, transparent 30%, transparent 79%, #140c19aa),
+    url('/valley.webp') 50% 50% / cover;
 }
 .lost .brand {
-  top: 33px;
-  left: 4.2%;
+  position: absolute;
+  top: clamp(18px, 4vh, 42px);
+  left: 5%;
+}
+.paper-boat {
+  position: absolute;
+  z-index: -1;
+  width: min(40%, 510px);
+  left: 66%;
+  top: 65%;
+  translate: -50% -50%;
+}
+.adrift {
+  transform-origin: 50% 65%;
+  animation: adrift 5.4s ease-in-out alternate infinite;
+}
+@keyframes adrift {
+  from {
+    transform: translate(-3px, 2px) rotate(-2deg);
+  }
+  to {
+    transform: translate(4px, -2px) rotate(1.7deg);
+  }
 }
 .lost-caption {
-  top: 50%;
-  translate: 0 -50%;
-  width: min(520px, 86vw);
+  max-width: min(520px, 45vw);
+  text-wrap: balance;
 }
 .lost-caption h1 {
   font-size: clamp(46px, min(6vw, 12vh), 84px);
@@ -130,23 +144,53 @@
   margin: 22px 0;
 }
 .lost-caption p {
-  max-width: 340px;
-  margin: 0;
-  font-size: 15px;
-  line-height: 1.8;
-  color: #bba9a3;
+  font-size: 16px;
+  line-height: 1.65;
+  color: #f2dece;
 }
-.lost-caption .enter-button {
-  display: inline-flex;
-}
-@media (max-width: 600px) {
-  .lost .brand {
-    top: 23px;
-    left: 6%;
-    font-size: 25px;
+@media (max-aspect-ratio: 1/1) {
+  .lost {
+    padding: 54svh 6% 38px;
+    background:
+      linear-gradient(
+        0deg,
+        #100d18 30%,
+        transparent 55%,
+        transparent 84%,
+        #140c19aa
+      ),
+      url('/valley.webp') 70% top / auto 70svh no-repeat,
+      #100d18;
   }
-  .lost::after {
-    background: linear-gradient(0deg, #10090b 30%, #10090b99);
+  .paper-boat {
+    top: 43svh;
+    left: 50%;
+    width: min(81%, 40svh);
+  }
+  .lost-caption {
+    max-width: 100%;
+  }
+  .lost-caption h1 {
+    margin: 12px 0;
+    font-size: clamp(42px, 10vw, 72px);
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .lost {
+    padding-block: 66px 18px;
+  }
+  .lost .brand {
+    top: 10px;
+  }
+  .lost-caption h1 {
+    font-size: 10dvh;
+    margin-block: 9px;
+  }
+  .lost-caption p {
+    font-size: 14px;
+  }
+  .paper-boat {
+    width: min(40%, 72dvh);
   }
 }
 

@@ -2,24 +2,40 @@
 
 import { useEffect, useMemo } from 'react'
 import { CatmullRomCurve3, TubeGeometry, Vector3 } from 'three'
+import { Practicals, type Glow } from '../three/practicals'
 import { Studio, studio, piece, plum, honey } from './models/studio'
 import { FloorCushion, TeaTray, Radio } from './models/party-props'
+import { PartyFloor } from './party-floor'
 import { Figurine } from './models/figurine'
 import { type PartyLayout } from './party-layout'
 
 export function PartyDecor({ layout }: { layout: PartyLayout }) {
   const side = layout.width / 2 - 0.65
   const z = layout.near - 0.2
-  const { wire, garland } = useMemo(() => {
+  const { wire, garland, bulbs } = useMemo(() => {
     const path = new CatmullRomCurve3([
       new Vector3(-side, 2.3, z),
       new Vector3(0, 1.85, z + 0.12),
       new Vector3(side, 2.3, z),
     ])
     const garland = studio()
+    const bulbs: Glow[] = []
     for (const x of [-side, side]) {
       garland.cylinders.push(piece(plum, [x, 1.15, z], [0.069, 2.3, 0.069]))
       garland.beads.push(piece(honey, [x, 2.337, z], 0.135))
+      garland.cylinders.push(
+        piece('#e66c43', [x, 0.14, z], [0.52, 0.33, 0.52]),
+        piece(honey, [x, 0.29, z], [0.55, 0.08, 0.55]),
+      )
+      for (const leaf of [-1, 0, 1])
+        garland.beads.push(
+          piece(
+            leaf ? '#2a7670' : '#6a9d70',
+            [x + leaf * 0.13, 0.44, z + 0.07],
+            [0.18, 0.48, 0.16],
+            [0, 0, -leaf * 0.64],
+          ),
+        )
     }
     for (let i = 0; i < 17; i++) {
       const point = path.getPoint((i + 0.5) / 17)
@@ -28,6 +44,12 @@ export function PartyDecor({ layout }: { layout: PartyLayout }) {
       garland.cylinders.push(
         piece(honey, [x, y - drop / 2, z], [0.037, drop, 0.037]),
       )
+      bulbs.push({
+        position: [x, y - drop, z],
+        radius: 0.52,
+        color: '#ffae48',
+        strength: 0.7,
+      })
       garland.lights.push(
         piece(
           i % 2 ? '#ffca6a' : '#ff995d',
@@ -41,24 +63,17 @@ export function PartyDecor({ layout }: { layout: PartyLayout }) {
         ),
       )
     }
-    return { wire: new TubeGeometry(path, 36, 0.015, 5, false), garland }
+    return { wire: new TubeGeometry(path, 36, 0.015, 5, false), garland, bulbs }
   }, [side, z])
   useEffect(() => () => wire.dispose(), [wire])
   return (
     <>
-      <mesh
-        position={[0, -0.03, (layout.near + layout.far) / 2]}
-        rotation={[-Math.PI / 2, 0, 0]}
-        scale={[layout.width * 0.48, (layout.far - layout.near) / 2 + 1, 1]}
-        receiveShadow
-      >
-        <circleGeometry args={[1, 64]} />
-        <meshStandardMaterial color="#b1c5ad" roughness={1} />
-      </mesh>
+      <PartyFloor layout={layout} />
       <mesh geometry={wire}>
         <meshStandardMaterial color="#6c3b45" roughness={1} />
       </mesh>
       <Studio model={garland} />
+      <Practicals lights={bulbs} />
       <group position={[0.15, 0.015, 0]}>
         <TeaTray cups={3} />
       </group>

@@ -36,7 +36,7 @@ export function Pig({ since, delay = 0, ...props }: PigProps) {
     const running = s >= 0.45
     const run = s - 0.45
     if (s < 0) {
-      group.position.set(0, Math.abs(Math.sin(t * 1.6)) * 0.03, 0)
+      group.position.set(0, 0, 0)
       group.rotation.set(0, Math.sin(t * 0.5) * 0.25, 0)
     } else if (hit) {
       const p = s / 0.45

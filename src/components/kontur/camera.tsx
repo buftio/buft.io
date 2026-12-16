@@ -11,17 +11,17 @@ const target = new Vector3()
 
 type Focus = { x: number; z: number; zoom: number; speed: number }
 
-function focusOf(game: Game, tall: boolean): Focus {
+function focusOf(game: Game, tall: boolean, reduced: boolean): Focus {
   if (!game.registered) {
     const lot = sites.business
     const [x, z] = toWorld(lot.x + 0.5, lot.y + 0.5)
     return tall
-      ? { x: x + 0.35, z, zoom: 0.55, speed: 3 }
+      ? { x: x + 0.15, z, zoom: 0.46, speed: 3 }
       : { x: x + 0.72, z: z - 1.48, zoom: 0.7, speed: 3 }
   }
-  if (game.openings === 1 && game.time - game.at.opened < 3.2) {
+  if (!reduced && game.openings === 1 && game.time - game.at.opened < 1.6) {
     const [x, z] = toWorld(...GATE)
-    return { x, z, zoom: 0.55, speed: 2.4 }
+    return { x, z, zoom: 0.69, speed: 3 }
   }
   return tall
     ? { x: 1.2, z: 0, zoom: 1, speed: 1.6 }
@@ -74,12 +74,14 @@ export function Rig({
     const free = playing ? Math.max(0.48, 1 - (top + bottom) / size.height) : 1
     const fitHeight = (along / 2 + 1.4) / (half * free)
     const distance = Math.max(fitWidth, fitHeight * (tall ? 0.86 : 0.83))
-    const focus = focusOf(game.current, tall)
+    const focus = focusOf(game.current, tall, reduced)
     const d = distance * focus.zoom
     const base = focus.zoom === 1 ? [0, 0] : [focus.x, focus.z]
-    if (tall) goal.set(base[0] + d * 0.574, d * 0.819, base[1])
-    else if (!game.current.registered)
-      goal.set(base[0] + d * 0.26, d * 0.72, base[1] + d * 0.645)
+    if (tall && !playing)
+      goal.set(base[0] + d * 0.72, d * 0.65, base[1] + d * 0.24)
+    else if (tall) goal.set(base[0] + d * 0.574, d * 0.819, base[1])
+    else if (!playing)
+      goal.set(base[0] + d * 0.26, d * 0.66, base[1] + d * 0.705)
     else goal.set(base[0], d * 0.819, base[1] + d * 0.574)
     target.set(focus.x, 0, focus.z)
     if (!look.current) {

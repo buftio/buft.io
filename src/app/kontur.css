@@ -59,10 +59,10 @@
   background:
     linear-gradient(
       90deg,
-      #101f1deb 0%,
-      #1b302adb 22%,
-      #243829ac 34%,
-      transparent 60%
+      #091d21f2 0%,
+      #132a29dc 22%,
+      #1e342caa 32%,
+      transparent 48%
     ),
     linear-gradient(#1d191945, transparent 35%, transparent 79%, #28231448);
 }
@@ -211,10 +211,13 @@
   border-radius: 12px;
   outline: 3px solid #c63d32;
   outline-offset: 0;
-  background: radial-gradient(circle at 30% 20%, #e8574a, #c63d32);
+  background: radial-gradient(ellipse at 35% 0, #ef664b, #c43b30 74%, #ad3028);
   font-size: 16px;
   letter-spacing: 0.01em;
-  box-shadow: 0 6px 0 #8f2a22;
+  box-shadow:
+    0 5px 0 #81231b,
+    0 10px 18px #09191580,
+    inset 0 1px 2px #ffd39091;
   rotate: -2deg;
   transition:
     rotate 0.2s,

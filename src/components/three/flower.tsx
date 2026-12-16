@@ -3,6 +3,7 @@
 import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
+import type { Ripples } from './ripples'
 import { monogram, projectPosition, type Project } from '@/lib/projects'
 
 const hitRadius = 1.35
@@ -41,6 +42,7 @@ function createLabel(project: Project, eager: boolean) {
 }
 
 export function Flower({
+  ripples,
   update,
   project,
   index,
@@ -50,6 +52,7 @@ export function Flower({
   reduced,
   onOpen,
 }: {
+  ripples: Ripples
   update: (
     index: number,
     position: THREE.Vector3,
@@ -112,6 +115,10 @@ export function Flower({
         ? target
         : THREE.MathUtils.damp(previous, target, 5, Math.min(delta, 0.05))
     if (group.current) {
+      if (!reduced && previous < 0.78 && bloom.current >= 0.78) {
+        const { x, z } = group.current.position
+        ripples.add(x, z, 0.29)
+      }
       const goal = active ? 0.55 : 0.39
       const scale = group.current.scale.x
       group.current.scale.setScalar(

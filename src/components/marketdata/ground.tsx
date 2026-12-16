@@ -42,7 +42,14 @@ export function Road({
           opacity={flight ? 0.4 : 1}
         />
       </mesh>
-      {!flight && <Instanced shape="slab" color="#fff3d5" items={marks} />}
+      {!flight && (
+        <Instanced
+          shape="slab"
+          color="#fff3d5"
+          items={marks}
+          castShadow={false}
+        />
+      )}
     </group>
   )
 }

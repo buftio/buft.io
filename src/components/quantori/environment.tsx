@@ -1,5 +1,6 @@
 'use client'
 
+import { Practicals, type Glow } from '../three/practicals'
 import { ivory, lamplight } from '../three/finishes'
 import { MeshStandardMaterial } from 'three'
 import { Sparkles } from '@react-three/drei'
@@ -61,6 +62,37 @@ export function Researchers({ phase }: { phase: Phase }) {
   )
 }
 
+const bulbs: Glow[] = [
+  {
+    position: [-4.22, 3.21, -6.65],
+    radius: 1.64,
+    bias: 0.58,
+    strength: 0.63,
+    color: '#ff9248',
+  },
+  {
+    position: [-4.22, 3.18, -6.65],
+    radius: 0.72,
+    bias: 0.58,
+    strength: 0.92,
+    color: '#ffd37a',
+  },
+  {
+    position: [0, 0.2, -2.51],
+    radius: 0.94,
+    bias: 0.37,
+    strength: 0.32,
+    color: '#4ff8ff',
+  },
+  ...[-1, 1].map((side): Glow => ({
+    position: [1.23 * side, 0.2, -3.16],
+    radius: 0.51,
+    bias: 0.29,
+    strength: 0.51,
+    color: '#58eaff',
+  })),
+]
+
 function NightShift() {
   return (
     <>
@@ -98,7 +130,7 @@ function NightShift() {
         <pointLight
           position={[0, -0.4, 0.44]}
           color="#ffae56"
-          intensity={5}
+          intensity={9}
           distance={3.25}
         />
       </group>
@@ -154,25 +186,28 @@ const tintedClay = new MeshStandardMaterial({
 
 export function Lab() {
   return (
-    <Bake tint={tintedClay}>
-      <NightShift />
-      <group position={[-4.9, 0, -3.6]} rotation={[0, 1.05, 0]}>
-        <Bench />
-        <Monitor position={[0.35, 0.86, 0]} />
-        <Flasks position={[-0.55, 0.86, 0.05]} scale={0.8} />
-        <Stool position={[0, 0, 0.75]} />
-      </group>
-      <group position={[4.9, 0, -4.4]} rotation={[0, -0.95, 0]}>
-        <Bench />
-        <Microscope position={[-0.45, 0.86, 0]} />
-        <Flasks position={[0.45, 0.86, 0]} />
-        <Stool position={[-0.3, 0, 0.75]} />
-      </group>
-      <Whiteboard position={[2.4, 0, -7.6]} rotation={[0, -0.25, 0]} />
-      <Plant position={[-6.4, 0, -1.4]} scale={1.2} />
-      <Plant position={[6.6, 0, -6.6]} scale={1.4} />
-      <Plant position={[-2.6, 0, -8]} />
-    </Bake>
+    <>
+      <Practicals lights={bulbs} />
+      <Bake tint={tintedClay}>
+        <NightShift />
+        <group position={[-4.9, 0, -3.6]} rotation={[0, 1.05, 0]}>
+          <Bench />
+          <Monitor position={[0.35, 0.86, 0]} />
+          <Flasks position={[-0.55, 0.86, 0.05]} scale={0.8} />
+          <Stool position={[0, 0, 0.75]} />
+        </group>
+        <group position={[4.9, 0, -4.4]} rotation={[0, -0.95, 0]}>
+          <Bench />
+          <Microscope position={[-0.45, 0.86, 0]} />
+          <Flasks position={[0.45, 0.86, 0]} />
+          <Stool position={[-0.3, 0, 0.75]} />
+        </group>
+        <Whiteboard position={[2.4, 0, -7.6]} rotation={[0, -0.25, 0]} />
+        <Plant position={[-6.4, 0, -1.4]} scale={1.2} />
+        <Plant position={[6.6, 0, -6.6]} scale={1.4} />
+        <Plant position={[-2.6, 0, -8]} />
+      </Bake>
+    </>
   )
 }
 

@@ -7,7 +7,7 @@ import { isOpen } from '../factory'
 import { Bake, Clay, Coin, Plinth, Slim, palette, type ModelProps } from './kit'
 import { Person } from './person'
 
-export function Customs({ game }: ModelProps) {
+export function Customs({ game, reduced }: ModelProps) {
   const officer = useRef<Group>(null),
     left = useRef<Group>(null),
     right = useRef<Group>(null),
@@ -18,57 +18,36 @@ export function Customs({ game }: ModelProps) {
     lines = useRef<(Group | null)[]>([])
   const logged = useRef(0)
   useFrame((_, dt) => {
-    const g = game.current,
-      open = isOpen(g),
-      age = g.time - g.at.opened,
-      celebrating = open && age >= 0 && age < (g.openings === 1 ? 3 : 1.4),
-      denied = !open && g.time - g.denied >= 0 && g.time - g.denied < 1.2,
-      passing = g.time - g.at.passed >= 0 && g.time - g.at.passed < 0.6
-    if (officer.current) {
-      officer.current.rotation.x = denied ? 0.22 : 0
-      officer.current.position.y =
-        0.03 +
-        (celebrating && g.openings === 1
-          ? Math.abs(Math.sin(age * 9)) * 0.1
-          : 0)
-      officer.current.position.z +=
-        ((celebrating ? 0.55 : -0.58) - officer.current.position.z) *
-        (1 - Math.exp(-dt * 9))
-      officer.current.rotation.y = celebrating ? Math.sin(age * 7) * 0.12 : 0
-    }
+    const g = game.current
+    const open = isOpen(g)
+    const age = g.time - g.at.opened
+    const denied = !open && g.time - g.denied < 1.2
+    const passing = g.time - g.at.passed < 0.6
+    const wave = !reduced && open && age < 1 ? Math.sin(age * Math.PI) : 0
+    const k = reduced ? 1 : 1 - Math.exp(-dt * 12)
+    if (officer.current) officer.current.rotation.y = 0.25 * wave
     if (right.current) {
-      right.current.rotation.z = denied
-        ? 2.5
-        : celebrating
-          ? -2.7 + Math.sin(age * 18) * 0.3
-          : 0.2
-      right.current.rotation.x = celebrating ? -0.5 : -0.35
+      const target = denied ? 3.1 : 0.2 + wave * 2.35
+      right.current.rotation.z += (target - right.current.rotation.z) * k
+      right.current.rotation.x = denied ? 0 : -0.35
     }
-    if (left.current)
-      left.current.rotation.x = passing
-        ? -1.45 + Math.sin(g.time * 35) * 0.12
-        : -0.65
-    if (stop.current) stop.current.visible = denied
-    if (red.current) red.current.visible = !isOpen(g)
-    if (green.current) {
-      green.current.visible = open
-      green.current.scale.setScalar(
-        celebrating ? 1 + Math.max(0, Math.sin(age * 22)) * 0.4 : 1,
-      )
+    if (left.current) {
+      const target = passing ? -1.38 : -0.65
+      left.current.rotation.x += (target - left.current.rotation.x) * k
     }
-    if (passing) logged.current = Math.min(1, logged.current + dt * 0.7)
+    if (stop.current)
+      stop.current.visible = denied && (right.current?.rotation.z ?? 0) > 2.8
+    if (red.current) red.current.visible = !open
+    if (green.current) green.current.visible = open
+    if (passing)
+      logged.current = Math.min(1, logged.current + (reduced ? 1 : dt * 0.7))
     const length = 0.12 + logged.current * 0.49
     if (tape.current) {
       tape.current.scale.z = length
       tape.current.position.y = 1.14 - length / 2
     }
     lines.current.forEach((line, i) => {
-      if (line) {
-        const p =
-          (((i / 5 + (passing ? g.time * 0.75 : g.at.passed * 0.75)) % 1) + 1) %
-          1
-        line.position.z = p - 0.5
-      }
+      if (line) line.position.z = ((i / 5 + logged.current) % 1) - 0.5
     })
   })
   return (
@@ -197,7 +176,7 @@ export function Customs({ game }: ModelProps) {
           name="customs-officer"
           ref={officer}
           userData={{ live: true }}
-          position={[0.6, 0.03, -0.58]}
+          position={[0.53, -0.014, 0.66]}
           scale={0.72}
         >
           <Person

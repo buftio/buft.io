@@ -36,7 +36,14 @@ const PILE: Partial<Record<Kind, number>> = {
   gold: 4,
 }
 
-export type Item = { id: number; kind: Kind; p: number; n: number }
+export type Item = {
+  id: number
+  kind: Kind
+  p: number
+  n: number
+  entry?: Dir
+  emitted?: number
+}
 export type Belt = { dir: Dir; items: Item[]; fixed: boolean }
 export type Held = { item: Item; from: Cell }
 
@@ -136,10 +143,12 @@ const make = (game: Game, kind: Kind, n = 1): Item => ({
 })
 
 const size = (kind: Kind) =>
-  native.includes(kind) || foreign.includes(kind) ? 0.62 : 0.34
+  native.includes(kind) || foreign.includes(kind) ? 0.7 : 0.54
 const space = (a: Kind, b: Kind) => Math.max(size(a), size(b))
 const roomAt = (belt: Belt, p: number, kind: Kind) =>
-  belt.items.every((item) => Math.abs(item.p - p) >= space(item.kind, kind))
+  belt.items.every(
+    (item) => Math.abs(item.p - p) + 1e-8 >= space(item.kind, kind),
+  )
 
 function emit(game: Game, site: Site, item: Item) {
   const piles = sites[site].ports
@@ -149,6 +158,7 @@ function emit(game: Game, site: Site, item: Item) {
   if (!piles.length) return false
   const turn = (game.turn[site] ?? 0) + 1
   game.turn[site] = turn
+  item.emitted = game.time
   piles[turn % piles.length].push(item)
   return true
 }
@@ -241,7 +251,7 @@ function handOff(game: Game, from: Cell, dir: Dir, item: Item, over: number) {
   if (next) {
     if ((next.dir + 2) % 4 === dir || !roomAt(next, over, item.kind))
       return false
-    const moved = { ...item, p: over }
+    const moved = { ...item, p: over, entry: dir }
     next.items.push(moved)
     handed.add(moved)
     if (gate) game.at.passed = game.time
@@ -252,7 +262,13 @@ function handOff(game: Game, from: Cell, dir: Dir, item: Item, over: number) {
 }
 
 function move(game: Game, at: number, belt: Belt, dt: number) {
+  if (!belt.items.length) return
   const cell = cellOf(at)
+  const [dx, dz] = DIRS[belt.dir]
+  const x = cell[0] + dx,
+    z = cell[1] + dz
+  const next = inside(x, z) ? game.belts.get(key(x, z)) : undefined
+  const leading = next?.items.at(-1)
   let ahead: Item | null = null
   for (let i = 0; i < belt.items.length; i++) {
     const item = belt.items[i]
@@ -260,8 +276,15 @@ function move(game: Game, at: number, belt: Belt, dt: number) {
       ahead = item
       continue
     }
-    const limit = ahead ? ahead.p - space(ahead.kind, item.kind) : Infinity
-    const target = Math.min(item.p + SPEED * dt, limit)
+    let target = item.p + SPEED * dt
+    if (ahead) target = Math.min(target, ahead.p - space(ahead.kind, item.kind))
+    else if (next && leading) {
+      const margin = belt.dir === next.dir ? 0 : 0.16
+      target = Math.min(
+        target,
+        1 + leading.p - space(leading.kind, item.kind) - margin,
+      )
+    } else if (target > 0.7 && !next && !siteAt(x, z)) target = 0.7
     if (target >= 1 && handOff(game, cell, belt.dir, item, target - 1)) {
       belt.items.shift()
       i--
@@ -334,6 +357,7 @@ export function build(game: Game, x: number, y: number, dir: Dir) {
   if (belt) {
     if (belt.dir !== dir) bump(game)
     belt.dir = dir
+    for (const item of belt.items) item.entry = dir
     return true
   }
   if (game.tiles < 1) return false
@@ -347,7 +371,8 @@ export function build(game: Game, x: number, y: number, dir: Dir) {
 function drop(game: Game, at: number, items: Item[]) {
   if (!items.length) return
   const pile = game.piles.get(at) ?? []
-  for (const item of items) pile.push({ ...item, p: 0 })
+  for (const item of items)
+    pile.push({ ...item, p: 0, entry: undefined, emitted: undefined })
   game.piles.set(at, pile)
 }
 
@@ -423,7 +448,7 @@ export function release(game: Game, x: number, y: number): Drop {
   if (site && offer(game, site, held.item)) return 'taken'
   const belt = game.belts.get(key(x, y))
   if (inside(x, y) && belt && roomAt(belt, 0.5, held.item.kind)) {
-    belt.items.push({ ...held.item, p: 0.5 })
+    belt.items.push({ ...held.item, p: 0.5, entry: belt.dir })
     belt.items.sort((a, b) => b.p - a.p)
     return 'taken'
   }

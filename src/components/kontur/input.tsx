@@ -31,6 +31,7 @@ import type { Signal } from './world'
 export type Look = { site: Site } | { item: Kind }
 
 type Props = {
+  reduced: boolean
   game: RefObject<Game>
   onSignal: (signal: Signal) => void
   onInspect: (look: Look) => void
@@ -90,7 +91,7 @@ type Tile = { at: Cell; dir: Dir; from: { cell: Cell; dir: Dir } | null }
 const at = (cell: Cell) => cell[1] * W + cell[0]
 const same = (a: Cell, b: Cell) => a[0] === b[0] && a[1] === b[1]
 
-export function Input({ game, onSignal, onInspect }: Props) {
+export function Input({ game, reduced, onSignal, onInspect }: Props) {
   const camera = useThree((state) => state.camera)
   const canvas = useThree((state) => state.gl.domElement)
   const hand = useRef<{ x: number; z: number } | null>(null)
@@ -150,8 +151,8 @@ export function Input({ game, onSignal, onInspect }: Props) {
     const nearest = (event: { clientX: number; clientY: number }) => {
       const rect = canvas.getBoundingClientRect()
       let best: { id: number; kind: Kind; d: number } | null = null
-      eachItem(state, 0, null, ({ item, x, y, z }) => {
-        seen.set(x, y + heightOf(item.kind) / 2, z).project(camera)
+      eachItem(state, reduced, null, ({ item, x, y, z }) => {
+        seen.set(x, y + heightOf(item) / 2, z).project(camera)
         const sx = rect.left + ((seen.x + 1) / 2) * rect.width
         const sy = rect.top + ((1 - seen.y) / 2) * rect.height
         const d = Math.hypot(sx - event.clientX, sy - event.clientY)
@@ -181,13 +182,18 @@ export function Input({ game, onSignal, onInspect }: Props) {
     const carry = (point: Vector3) => {
       if (!hand.current) return
       const moved = push(hand.current, point)
+      if (
+        !moved.blocked &&
+        hand.current.x > WALL &&
+        moved.x <= WALL &&
+        isOpen(state)
+      )
+        state.at.passed = state.time
       hand.current = { x: moved.x, z: moved.z }
     }
     const take = (from: 'workshop' | 'belt', cell: Cell) => {
       if (from === 'workshop') {
         if (state.tiles < 1) return onSignal('broke')
-        state.at.bought = state.time
-        state.hit.workshop = state.time
         tile = { at: cell, dir: 0, from: null }
       } else {
         const belt = state.belts.get(at(cell))
@@ -354,11 +360,11 @@ export function Input({ game, onSignal, onInspect }: Props) {
       lit.current = null
       aim('')
     }
-  }, [camera, canvas, game, onSignal, onInspect])
+  }, [camera, canvas, game, onSignal, onInspect, reduced])
 
   return (
     <>
-      <Items game={game} hand={hand} lit={lit} />
+      <Items game={game} reduced={reduced} hand={hand} lit={lit} />
       {ghost && (
         <group
           position={[

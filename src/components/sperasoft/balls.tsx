@@ -1,15 +1,17 @@
 'use client'
 
-import { useEffect, useLayoutEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import {
   Color,
   Float32BufferAttribute,
   IcosahedronGeometry,
   MeshStandardMaterial,
   Object3D,
+  Quaternion,
+  Vector3,
   type InstancedMesh,
 } from 'three'
-import { BALL_RADIUS } from './football'
+import { BALL_RADIUS, CENTRE } from './football'
 import type { Orb, Point } from './types'
 
 const resting: Orb[] = Array.from({ length: 24 }, (_, id) => ({
@@ -36,6 +38,8 @@ function stitchedBall() {
   return shape.rotateX(0.55)
 }
 const ball = new Object3D()
+const axis = new Vector3()
+const step = new Quaternion()
 const shape = stitchedBall()
 const material = new MeshStandardMaterial({
   vertexColors: true,
@@ -52,6 +56,8 @@ export function Balls({
   match: Point | null
 }) {
   const ref = useRef<InstancedMesh>(null)
+  const previous = useRef<Point | null>(null)
+  const roll = useMemo(() => new Quaternion(), [])
   useEffect(() => {
     const mesh = ref.current
     return () => mesh?.dispose()
@@ -59,9 +65,10 @@ export function Balls({
   useLayoutEffect(() => {
     const mesh = ref.current!
     let index = 0
-    function place(p: Point, spin: number, z: number) {
+    function place(p: Point, spin: number | Quaternion, z: number) {
       ball.position.set(p.x - 50, 135 - p.y, z)
-      ball.rotation.set(0, 0, spin)
+      if (typeof spin === 'number') ball.rotation.set(0, 0, spin)
+      else ball.quaternion.copy(spin)
       ball.updateMatrix()
       mesh.setMatrixAt(index++, ball.matrix)
     }
@@ -70,10 +77,24 @@ export function Balls({
         place(resting[i], i * 0.71, 0)
     for (const orb of orbs)
       place(orb, orb.spin + orb.id * 0.71, orb.held ? 6 : 0)
-    if (match) place(match, (match.x - match.y) / BALL_RADIUS, 0.25)
+    if (match) {
+      const from = previous.current
+      if (!from || match === CENTRE) roll.identity()
+      else {
+        const dx = match.x - from.x
+        const dy = match.y - from.y
+        const distance = Math.hypot(dx, dy)
+        if (distance) {
+          axis.set(dy / distance, dx / distance, 0)
+          roll.premultiply(step.setFromAxisAngle(axis, distance / BALL_RADIUS))
+        }
+      }
+      place(match, roll, 0)
+    }
+    previous.current = match
     mesh.count = index
     mesh.instanceMatrix.needsUpdate = true
-  }, [orbs, open, match])
+  }, [orbs, open, match, roll])
   return (
     <instancedMesh
       ref={ref}

@@ -11,7 +11,10 @@
 .designer-heading::after {
   content: '';
   flex: 1;
-  height: 4px;
+  height: 10px;
+  background: radial-gradient(circle, #fac777 1.5px, transparent 2px) center
+    right/12px 10px repeat-x;
+  mask-image: linear-gradient(90deg, transparent, black);
   border-block: 1px dashed #efb77572;
 }
 .designer-heading h3 {
@@ -32,7 +35,9 @@
 .design-swatch {
   position: relative;
   padding: 0;
-  box-shadow: 0 12px 24px #250a2099;
+  box-shadow:
+    0 3px 0 #4b1a25,
+    0 12px 27px #18071cd9;
   margin-block: 7px 12px;
 }
 .design-swatch::before,
@@ -40,17 +45,27 @@
   content: '';
   position: absolute;
   inset-inline: 1%;
-  height: 10px;
+  height: 13px;
   pointer-events: none;
-  background: repeating-linear-gradient(
-    90deg,
-    #f3c988 0 2px,
-    #9a553e 2px 3px,
-    transparent 3px 5px
-  );
+  background:
+    linear-gradient(
+        transparent 52%,
+        #67302877 55%,
+        #feb555 69%,
+        transparent 70%
+      )
+      center/100% 100%,
+    repeating-linear-gradient(
+      90deg,
+      #d39b56 0 1px,
+      #ffdf93 1px 3px,
+      #975138 3px 4px,
+      transparent 4px 7px
+    );
 }
 .design-swatch::before {
   bottom: 100%;
+  transform: scaleY(-1);
 }
 .design-swatch::after {
   top: 100%;
@@ -109,10 +124,12 @@
 }
 .rug-palettes button {
   display: flex;
-  height: 36px;
-  border-radius: 9px;
+  height: 40px;
+  border-radius: 5px;
+  padding: 3px;
+  background: linear-gradient(#87412f, #3d1828);
+  box-shadow: 0 4px 8px #30152480;
   overflow: hidden;
-  padding: 0;
   border: 2px solid #ffe5cc54;
 }
 .rug-palettes button[aria-pressed='true'] {
@@ -120,7 +137,17 @@
 }
 .rug-palettes i {
   flex: 1;
-  background-image: repeating-linear-gradient(#fff1 0 1px, #0002 1px 2px);
+  border-radius: 36% / 12%;
+  background-image:
+    linear-gradient(
+      90deg,
+      #1a0c2b66,
+      transparent 18%,
+      #fff8 36%,
+      transparent 60%,
+      #13082080
+    ),
+    repeating-linear-gradient(-4deg, #fff1 0 1px, #0003 1px 2px);
 }
 .rug-patterns {
   display: flex;
@@ -128,12 +155,19 @@
   gap: 4px;
 }
 .rug-patterns button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
   font-size: 13px;
   padding: 6px 10px;
   min-height: 36px;
   border-radius: 4px;
   text-align: left;
   border: 1px solid transparent;
+}
+.rug-patterns svg {
+  flex: none;
+  color: #ffc77a;
 }
 .rug-patterns button:hover,
 .rug-surprise:hover {

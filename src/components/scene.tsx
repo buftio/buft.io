@@ -17,6 +17,9 @@ import { Embers, FireLights } from './three/fire'
 import { Rock, Samurai } from './three/samurai'
 import { Valley, ReflectionMaterial, Leaves } from './three/valley'
 import { LakeLife } from './three/lake-life'
+import { lakeSky } from './three/sunset'
+import { Verge } from './three/verge'
+import { Shallows } from './three/shallows'
 import { Reeds } from './three/reeds'
 import { GardenFrames } from './three/garden-frames'
 import { Ripples } from './three/ripples'
@@ -136,6 +139,7 @@ export function Scene(
     () => typeof document === 'undefined' || !document.hidden,
   )
 
+  const [sky] = useState(lakeSky)
   const [ripples] = useState(() => new Ripples())
   const travel = useTravel()
   const [live, setLive] = useState(false)
@@ -176,7 +180,14 @@ export function Scene(
       <ambientLight intensity={0.36} color="#e5d2c9" />
       <hemisphereLight args={['#b9d6ff', '#382015', 0.7]} />
       <Suspense fallback={null}>
-        <Valley ripples={ripples} reduced={still} night={props.night} />
+        <Valley
+          sky={sky}
+          ripples={ripples}
+          reduced={still}
+          night={props.night}
+        />
+        <Verge sky={sky} />
+        <Shallows ripples={ripples} sky={sky} />
         <Reeds reduced={still} />
         {live && !behind && props.active === -1 && (
           <LakeLife reduced={props.reduced} ripples={ripples} />
@@ -190,16 +201,16 @@ export function Scene(
           <planeGeometry />
           <ReflectionMaterial ripples={ripples} stone reduced={still} />
         </mesh>
-        <Leaves reduced={still} />
+        <Leaves ripples={ripples} reduced={still} />
         <group
           rotation={[0, -Math.PI / 2, 0]}
           scale={1.22}
           position={[0, 0.46, 0]}
         >
           <group scale={1.55} position={[0, -0.32, 0]}>
-            <Samurai reduced={still} onDraw={markCharacterDraw} />
+            <Samurai sky={sky} reduced={still} onDraw={markCharacterDraw} />
           </group>
-          <Rock link={props.stoneLink} reduced={still} />
+          <Rock sky={sky} link={props.stoneLink} reduced={still} />
         </group>
         <Embers reduced={still} />
         <Lotuses {...props} ripples={ripples} reduced={still} />

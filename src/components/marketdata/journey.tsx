@@ -3,7 +3,7 @@ import { useFirstFrame } from '../three/first-frame'
 
 import { useFrame, useThree } from '@react-three/fiber'
 import { useLayoutEffect, useMemo, useRef, type RefObject } from 'react'
-import { Group, Vector3, type Object3D } from 'three'
+import { Group, MathUtils, Vector3, type Object3D } from 'three'
 import { Mill, Warehouse, Shop } from './models/buildings'
 import { MillDetails } from './models/mill-details'
 import { Rug } from './rug'
@@ -41,7 +41,7 @@ export default function Journey({
 }: Props) {
   const { camera, size } = useThree()
   const traveling = queue.filter((rug) => rug.progress >= 0)
-  const weaver = queue.find((rug) => rug.progress >= 0 && rug.progress < 0.23)
+  const weaver = queue.find((rug) => rug.progress >= 0 && rug.progress < 0.207)
   const invoice = queue.findLast((rug) => rug.progress >= 0.43) ?? queue[0]
   const focused = queue[0]?.id
   const factory = useRef<Group>(null)
@@ -56,24 +56,29 @@ export default function Journey({
   const v = useMemo(() => new Vector3(), [])
   useFirstFrame(onReady)
   useFrame(() => {
-    const t = clock.current.time
     const p =
       clock.current.runs.find((rug) => rug.id === weaver?.id)?.progress ?? 1
+    const woven = MathUtils.clamp(p / 0.186, 0, 1)
     if (shuttle.current)
-      shuttle.current.position.x =
-        !paused && p < 0.23 ? Math.sin(t * 12) * 0.65 : 0
-    if (roller.current && !paused && p < 0.23) roller.current.rotation.x = t * 3
+      shuttle.current.position.x = paused
+        ? 0
+        : Math.sin(woven * Math.PI * 16) * 0.65
+    if (roller.current && !paused)
+      roller.current.rotation.x = (-woven * 1.65) / 0.096
     if (weaving.current) {
-      weaving.current.visible = p >= 0 && p < 0.23
-      weaving.current.scale.z = 0.06 + Math.max(0, Math.min(1, p / 0.22)) * 0.94
-      if (weaver?.id === focused && marker.current && p < 0.23) {
+      const length =
+        (0.06 + woven * 0.94) * (1 - MathUtils.smoothstep(p, 0.186, 0.207))
+      weaving.current.visible = p >= 0 && p < 0.207
+      weaving.current.scale.z = length
+      weaving.current.position.z = 0.728 + (length * 1.65) / 2
+      if (weaver?.id === focused && marker.current && p < 0.207) {
         weaving.current.getWorldPosition(v).project(camera)
         marker.current.style.transform = `translate(${((v.x + 1) * size.width) / 2}px, ${((1 - v.y) * size.height) / 2}px)`
       }
     }
     invoiceClock.current.progress =
       clock.current.runs.find((rug) => rug.id === invoice?.id)?.progress ?? 0
-    invoiceClock.current.time = t
+    invoiceClock.current.time = clock.current.time
   })
   return (
     <>
@@ -88,9 +93,9 @@ export default function Journey({
       >
         <Island radius={2.2} color="#dfae79" />
         <Mill />
-        <MillDetails design={design} still={reduced} />
+        <MillDetails design={weaver?.design ?? design} still={reduced} />
         {weaver && (
-          <group ref={weaving} position={[0.2, 0.24, 1.3]}>
+          <group ref={weaving} position={[0, 0.265, 0.728]}>
             <Rug design={weaver.design} width={1.05} length={1.65} />
           </group>
         )}

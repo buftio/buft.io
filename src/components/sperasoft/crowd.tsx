@@ -12,12 +12,14 @@ import {
 import { clay } from '../marketdata/models/clay'
 import { at } from './stage'
 import { fans } from './fan-layout'
+import type { SceneState } from './types'
 
 const IDLE_ARM = Math.PI - 0.35
 const RAISED_ARM = 0.38
 const ARM_LENGTH = 2
 const SHOULDER = { x: 0.95, y: 2.1 }
-const CHEER_RATE = 4
+const CHEER_LENGTH = 1.15
+const POKE_LENGTH = 1.1
 const PARTS = 7
 
 const root = new Object3D()
@@ -28,6 +30,7 @@ const annoyedColor = new Color('#d94c3d')
 const headwear = ['#442a38', '#ffe09e', '#20334f', '#a55336']
 const seats = fans.map((fan) => ({
   ...fan,
+  home: fan.x < 50,
   base: at(fan),
   skin: new Color(fan.skin),
 }))
@@ -55,9 +58,8 @@ function place(
 function pose(
   mesh: InstancedMesh,
   time: number,
-  level: number,
+  reaction: SceneState['reaction'],
   annoyed: number[],
-  slump: boolean,
   dt = 0,
 ) {
   let repaint = false
@@ -66,7 +68,8 @@ function pose(
     const previous = annoyed[i]
     const remaining = Math.max(0, previous - dt)
     annoyed[i] = remaining
-    const anger = Math.min(1, remaining * 2)
+    const anger = Math.min(1, remaining * 2.8)
+    const fidget = POKE_LENGTH - remaining
     if (previous > 0) {
       mesh.setColorAt(
         start,
@@ -74,25 +77,26 @@ function pose(
       )
       repaint = true
     }
-    const mood = level * (1 - anger)
-    const beat = time * fan.rate + fan.phase
-    const idleBob = Math.sin(beat * 2) * 0.12
-    const jump = mood
-      ? Math.abs(Math.sin(time * 5.2 * fan.rate + fan.phase)) * 1.8
-      : 0
-    const lift = slump ? -0.65 : idleBob * (1 - mood) + jump * mood
+    const happy = fan.home ? reaction === 'cheer' : reaction === 'slump'
+    const progress = Math.min(1, Math.max(0, time - fan.phase * 0.028) * 5)
+    const mood = happy ? progress * (1 - anger) : 0
+    const slump = !happy && reaction !== 'neutral' ? progress * (1 - anger) : 0
+    const hop = Math.min(
+      1,
+      Math.max(0, time - fan.phase * 0.03) * 1.6 * fan.rate,
+    )
+    const lift = mood * 4 * hop * (1 - hop) * 0.99 - slump * 0.55
     const lean =
-      Math.sin(beat * 0.7) * 0.05 * (1 - mood) +
-      Math.sin(time * 19 + fan.phase) * 0.13 * anger
-    const swing = Math.sin(beat) * 0.12 * (1 - mood)
-    const wave = mood ? Math.sin(time * 8 + fan.phase) * 0.22 * mood : 0
+      Math.sin(fan.phase) * 0.08 + Math.sin(fidget * 15) * 0.09 * anger
+    const swing = Math.sin(fan.phase) * 0.12 * (1 - mood)
+    const wave = Math.sin(hop * Math.PI * 2) * 0.24 * mood
     root.position.set(fan.base[0], fan.base[1] + lift, 0)
-    root.rotation.set(slump ? 0.35 : 0, 0, slump ? 0.12 : lean)
+    root.rotation.set(slump * 0.35, 0, lean + slump * 0.09)
     root.scale.setScalar(fan.size)
     root.updateMatrix()
-    const shake = Math.sin(time * 22) * 0.25 * anger
-    const tilt = Math.sin(time * 18) * 0.2 * anger
-    place(mesh, start, shake, 2.94, 0.1, 1.88, slump ? 1.46 : 1.87, 1.84, tilt)
+    const shake = Math.sin(fidget * 19) * 0.23 * anger
+    const tilt = Math.sin(fidget * 16) * 0.18 * anger
+    place(mesh, start, shake, 2.94, 0.1, 1.88, 1.87 - slump * 0.4, 1.84, tilt)
     place(mesh, start + 1, 0, 1.22, 0, 2.12, 2.75, 1.82)
     place(
       mesh,
@@ -106,10 +110,7 @@ function pose(
       tilt + (i % 2 ? -0.18 : 0.16),
     )
     const happyAngle =
-      (slump ? Math.PI : IDLE_ARM) +
-      (RAISED_ARM - IDLE_ARM) * mood +
-      swing +
-      wave
+      IDLE_ARM + slump * 0.35 + (RAISED_ARM - IDLE_ARM) * mood + swing + wave
     for (let side = -1; side <= 1; side += 2) {
       const offset = (side + 1) / 2
       place(
@@ -122,7 +123,7 @@ function pose(
         0.39,
         0.31,
       )
-      const protestAngle = side === 1 ? 0.8 + Math.sin(time * 17) * 0.4 : 2.15
+      const protestAngle = side === 1 ? 0.8 + Math.sin(fidget * 17) * 0.4 : 2.15
       const angle = -side * (happyAngle * (1 - anger) + protestAngle * anger)
       place(
         mesh,
@@ -148,7 +149,13 @@ function paint(mesh: InstancedMesh) {
     mesh.setColorAt(start + 1, tint.set(fan.shirt))
     mesh.setColorAt(
       start + 2,
-      tint.set(i % 3 ? headwear[i % headwear.length] : fan.shirt),
+      tint.set(
+        i % 3
+          ? headwear[i % headwear.length]
+          : fan.home
+            ? '#228dee'
+            : '#d94940',
+      ),
     )
     mesh.setColorAt(start + 3, tint.set('#2d1d30'))
     mesh.setColorAt(start + 4, tint)
@@ -159,21 +166,18 @@ function paint(mesh: InstancedMesh) {
 }
 
 export function Crowd({
-  cheering,
-  slumping,
+  reaction,
   reduced,
   pokes,
   live,
 }: {
-  cheering: boolean
-  slumping: boolean
+  reaction: SceneState['reaction']
   reduced: boolean
   pokes: number[]
   live: boolean
 }) {
   const crowd = useRef<InstancedMesh>(null)
-  const cheer = useRef(cheering ? 1 : 0)
-  const clock = useRef(0)
+  const clock = useRef(CHEER_LENGTH)
   const previousPokes = useRef(pokes)
   const annoyed = useRef<number[]>([])
   const invalidate = useThree((state) => state.invalidate)
@@ -186,38 +190,32 @@ export function Crowd({
   }, [])
 
   useLayoutEffect(() => {
+    clock.current = reduced || reaction === 'neutral' ? CHEER_LENGTH : 0
+  }, [reaction, reduced])
+
+  useLayoutEffect(() => {
     const mesh = crowd.current!
     pokes.forEach((count, i) => {
-      if (count !== previousPokes.current[i]) annoyed.current[i] = 2.1
+      if (count !== previousPokes.current[i]) annoyed.current[i] = POKE_LENGTH
     })
     previousPokes.current = pokes
-    if (reduced) cheer.current = cheering ? 1 : 0
-    pose(
-      mesh,
-      reduced ? 0.13 : clock.current,
-      cheer.current,
-      annoyed.current,
-      slumping,
-    )
+    pose(mesh, clock.current, reaction, annoyed.current)
     invalidate()
     if (!reduced || !annoyed.current.some(Boolean)) return
     const timer = setTimeout(() => {
-      pose(mesh, 0, cheer.current, annoyed.current, slumping, 2.1)
+      pose(mesh, CHEER_LENGTH, reaction, annoyed.current, POKE_LENGTH)
       invalidate()
-    }, 2100)
+    }, POKE_LENGTH * 1000)
     return () => clearTimeout(timer)
-  }, [cheering, pokes, slumping, reduced, invalidate])
+  }, [reaction, pokes, reduced, invalidate])
 
   useFrame((_, delta) => {
     const mesh = crowd.current
     if (!mesh || reduced || !live) return
+    if (clock.current >= CHEER_LENGTH && !annoyed.current.some(Boolean)) return
     const dt = Math.min(delta, 0.05)
-    clock.current += dt
-    const target = cheering ? 1 : 0
-    cheer.current +=
-      Math.sign(target - cheer.current) *
-      Math.min(Math.abs(target - cheer.current), dt * CHEER_RATE)
-    pose(mesh, clock.current, cheer.current, annoyed.current, slumping, dt)
+    clock.current = Math.min(CHEER_LENGTH, clock.current + dt)
+    pose(mesh, clock.current, reaction, annoyed.current, dt)
     invalidate()
   })
 

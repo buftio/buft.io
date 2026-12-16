@@ -1,9 +1,10 @@
 import { useEffect, useMemo } from 'react'
 import { CanvasTexture, SRGBColorSpace } from 'three'
+import { clouds, rooftops, shafts } from './rooftops'
 import { Clay, Instanced, type Item } from '../marketdata/models/clay'
 
 const skies = [
-  ['#69acbe', '#ffc280', '#fff7c4', '#da9c82', '#986a71', '#375668'],
+  ['#21718a', '#ffac6a', '#fff8ca', '#dd8570', '#9a5265', '#243650'],
   ['#55afc4', '#ffe2ac', '#ffefa5', '#9ab4b1', '#6b8a95', '#456370'],
   ['#4c809c', '#fff1be', '#fff7c5', '#7da3a6', '#627f90', '#395d60'],
   ['#769aa9', '#ffcd85', '#fff1bc', '#c88e77', '#a16361', '#553f52'],
@@ -62,35 +63,23 @@ function skyline(hour: number) {
   g.translate(0, 200)
   const sky = g.createLinearGradient(0, -200, 0, 370)
   sky.addColorStop(0, top)
-  sky.addColorStop(0.57, horizon)
+  sky.addColorStop(0.4, horizon)
   sky.addColorStop(1, sun)
   g.fillStyle = sky
   g.fillRect(0, -200, 1440, 640)
   const x = 965 - hour * 96
   const y = hour === 6 ? 98 : 84 + Math.pow(hour - 2, 2) * 6
   const light = g.createRadialGradient(x, y, 52, x, y, 290)
-  light.addColorStop(0, sun + 'cb')
+  light.addColorStop(0, sun + 'ad')
+  light.addColorStop(0.52, sun + '45')
   light.addColorStop(1, sun + '00')
   g.fillStyle = light
   g.fillRect(0, -200, 1440, 640)
-  g.fillStyle = sun
+  g.fillStyle = hour < 4 ? '#fffdec' : sun
   g.beginPath()
   g.arc(x, y, 52, 0, Math.PI * 2)
   g.fill()
-  for (let i = 0; i < 14; i++) {
-    g.fillStyle = '#fff2d54a'
-    g.beginPath()
-    g.ellipse(
-      (i * 157 + hour * 29) % 1440,
-      -100 + ((i * 41) % 245),
-      48 + ((i * 32) % 91),
-      3 + (i % 6),
-      0,
-      0,
-      Math.PI * 2,
-    )
-    g.fill()
-  }
+  clouds(g, hour, sun)
   g.strokeStyle = '#3c2c47aa'
   g.lineCap = 'round'
   g.lineWidth = 3
@@ -121,29 +110,52 @@ function skyline(hour: number) {
       g.roundRect(x, y, w, 440 - y, [5, 5, 0, 0])
       g.fill()
       g.fillRect(x + 0.2 * w, y - 12, w * 0.41, 13)
-      if (i % 3 === 1) {
+      if (i % 4 === 1) {
         g.fillRect(x + 0.3 * w, y - 44, 3, 33)
         g.fillRect(x + 0.3 * w - 7, y - 39, 17, 2)
+        g.fillRect(x + 0.3 * w - 4, y - 33, 11, 1.5)
       }
-      g.fillStyle = '#ffda9a50'
+      g.fillStyle = '#ffda9a97'
       g.fillRect(x + 3, y, w * 0.65, 3)
       g.fillStyle = '#22153335'
       g.fillRect(x + w * 0.68, y, w * 0.32, 440 - y)
+      if (level === 2) rooftops(g, i, x, y, w, color, hour)
       for (let j = 0; j < 3; j++) {
-        for (let k = 0; k < 12; k++) {
-          const lit = (i * 7 + j * 31 + k * 19) % 9 < hour
-          g.fillStyle = lit ? '#ffe796' : '#ffdfb937'
-          g.fillRect(x + w * (0.09 + 0.19 * j), y + 9 + k * 18, w * 0.1, 9)
+        const pane = x + w * (0.09 + 0.19 * j)
+        if (level > 0) {
+          g.fillStyle = '#29153042'
+          g.fillRect(pane - 2, y + 7, w * 0.1 + 4, 433 - y)
+        }
+        for (let k = 0; y + 9 + k * 18 < 440; k++) {
+          const row = y + 9 + k * 18
+          const light = (i * 151 + j * 39 + k * 29 + j * k * 5) % 23
+          const lit = light < hour * 2 + 2
+          g.fillStyle = lit ? '#ffdc89' : light % 3 ? '#fff4c334' : '#db901741'
+          g.fillRect(pane, row, w * 0.1, 9)
+          if (level === 2) {
+            g.fillStyle = '#20163170'
+            g.fillRect(pane + 4, row, 1, 9)
+            g.fillStyle = '#ffac6f87'
+            g.fillRect(pane - 2, row + 9, w * 0.1 + 4, 1)
+          }
         }
       }
     }
     if (level === 1) spire(g, color, hour)
+    if (level < 2) {
+      const fog = g.createLinearGradient(0, 162, 0, 390)
+      fog.addColorStop(0, horizon + '00')
+      fog.addColorStop(1, horizon + '8e')
+      g.fillStyle = fog
+      g.fillRect(0, 162, 1440, 228)
+    }
   })
   const mist = g.createLinearGradient(0, 196, 0, 440)
   mist.addColorStop(0, horizon + '00')
   mist.addColorStop(1, horizon + '3b')
   g.fillStyle = mist
   g.fillRect(0, 196, 1440, 244)
+  shafts(g, x, y, sun, hour)
   g.transform(1, 0, -0.38, 1, 0, 0)
   g.fillStyle = '#fffaea12'
   g.fillRect(361, -200, 29, 640)

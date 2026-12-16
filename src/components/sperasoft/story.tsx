@@ -159,7 +159,11 @@ export default function SperasoftStory({
         ref={frame}
         data-full={full ? '' : undefined}
       >
-        <div className="spera-world" ref={world}>
+        <div
+          className="spera-world"
+          ref={world}
+          data-floodlights={game.scene.pitchLive || undefined}
+        >
           <div className="spera-pitch-zone" ref={pitch} aria-hidden="true" />
           <figure
             className="spera-canvas"

@@ -58,10 +58,12 @@ export class Ripples {
   readonly waves = new Float32Array(capacity * 4)
   // First visible face, number of faces, and distance to first contact.
   private readonly contacts = new Float32Array(capacity * 3)
+  private readonly energy = new Float32Array(capacity)
   count = 0
 
-  add(x: number, z: number) {
+  add(x: number, z: number, strength = 1) {
     if (this.count === capacity) return
+    this.energy[this.count] = strength
     this.contacts.set(shoreline(x, z), this.count * 3)
     const i = 4 * this.count++
     this.waves[i] = x
@@ -78,13 +80,15 @@ export class Ripples {
       if (radius >= range) continue
       // Circular spreading conserves energy along the widening wavefront.
       const amplitude = Math.min(1, radius / 0.14) / Math.sqrt(1 + 2 * radius)
+      const strength = this.energy[i / 4]
+      this.energy[live / 4] = strength
       const fade = Math.min(1, (range - radius) / 1.5)
       if (live !== i)
         this.contacts.copyWithin((3 * live) / 4, (3 * i) / 4, (3 * i) / 4 + 3)
       waves[live++] = waves[i]
       waves[live++] = waves[i + 1]
       waves[live++] = radius
-      waves[live++] = amplitude * fade * fade * (3 - 2 * fade)
+      waves[live++] = strength * amplitude * fade * fade * (3 - 2 * fade)
     }
     this.count = live / 4
   }

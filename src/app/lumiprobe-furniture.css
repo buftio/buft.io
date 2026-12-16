@@ -165,7 +165,10 @@
   border-color: #51406f;
 }
 .lumi-clipboard-actions button.is-primary {
-  background: #ae4633;
+  background: linear-gradient(115deg, #a03d2e, #bc4d2f);
+  box-shadow:
+    0 2px 0 #762d26,
+    0 4px 5px #51282e24;
   border-color: #ae4633;
   color: #fff4ea;
 }
@@ -199,55 +202,25 @@
   visibility: hidden;
 }
 .lumi-label.is-locked {
-  opacity: 0.88;
-  background: #f6e8d8;
+  opacity: 1;
+  background: linear-gradient(#f6e9db, #e0c6a8);
   color: #46384a;
   cursor: not-allowed;
-  box-shadow: inset 0 0 0 1px #beb0cb;
-}
-
-.lumi-success {
-  position: absolute;
-  z-index: 5;
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  padding: 10px 16px;
-  border: 2px solid #e6bc63;
-  border-radius: 16px;
-  background: #fff0bd;
-  color: #594025;
   box-shadow:
-    0 4px 0 #b88a4e,
-    0 6px 28px #ffd66b80;
-  transform: translate(-50%, -100%);
-  pointer-events: none;
-  text-align: left;
-}
-.lumi-success svg {
-  flex: none;
-}
-.lumi-success strong,
-.lumi-success span {
-  display: block;
-}
-.lumi-success strong {
-  font-size: 20px;
-  line-height: 1.2;
-}
-.lumi-success span {
-  margin-top: 2px;
-  font-size: 11px;
-  overflow-wrap: anywhere;
+    inset 0 0 0 1px #ab8063,
+    inset 0 2px 0 #fff0db,
+    0 2px 3px #210d3142;
 }
 
 .lumi-standby {
   display: none;
 }
-.has-board-focus:not(.is-stacked) .lumi-tools .lumi-screen {
+.has-board-focus .lumi-tools .lumi-screen {
   visibility: visible;
   pointer-events: none;
-  background: radial-gradient(ellipse at center, #456e79, #173c48);
+  background:
+    repeating-linear-gradient(0deg, #6fffff0c 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at center, #326274, #0b293c);
   color: #8ce9db;
   align-items: center;
   justify-content: center;
@@ -259,20 +232,18 @@
 .has-board-focus .lumi-screen .lumi-standby {
   display: block;
   height: 85%;
-  animation: lumi-orbit 16s linear infinite;
-}
-@keyframes lumi-orbit {
-  to {
-    transform: rotate(360deg);
-  }
+  filter: drop-shadow(0 0 5px #8ce9db88);
 }
 .lumi-clipboard.is-forward {
-  background: repeating-linear-gradient(
-      0deg,
-      #3a163108 0 1px,
-      transparent 1px 21px
-    )
-    #eee7d9;
+  box-shadow:
+    0 2px #c3ad8c,
+    0 4px #eadccb,
+    1px 8px 16px #250f2544,
+    inset 0 0 0 1px #fffbdd;
+  background:
+    radial-gradient(ellipse at 18% 10%, #fffbeb88, transparent 67%),
+    repeating-linear-gradient(0deg, #3a163108 0 1px, transparent 1px 21px)
+      #eee7d9;
 }
 .lumi-stage .lumi-dish:hover {
   box-shadow: 0 0 0 3px #ffeba9;

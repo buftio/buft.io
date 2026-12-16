@@ -1,12 +1,12 @@
 'use client'
 
-import { useFrame } from '@react-three/fiber'
-import { useLayoutEffect, useMemo, useRef } from 'react'
-import { Group, InstancedMesh, Mesh, Object3D } from 'three'
+import { useFrame, useThree } from '@react-three/fiber'
+import { useLayoutEffect, useRef } from 'react'
+import { Group } from 'three'
 import { glaze, join, oval, turned } from './pottery'
-import { clay, geo } from '../marketdata/models/clay'
+import { geo } from '../marketdata/models/clay'
 import { tones, glowMaterial } from './palette'
-import { SHELF_Y, SHELF_DEPTH, bottles, bottleX, type View } from './projection'
+import { SHELF_Y, bottles, bottleX, type View } from './projection'
 
 const recipes = [
   {
@@ -40,6 +40,9 @@ const recipes = [
   },
 ]
 
+const enamel = glaze.clone()
+enamel.roughness = 0.34
+
 const glassware = bottles.map(({ height, radius }, index) => {
   const { base, shoulder, width, taper, neck } = recipes[index]
   const r = radius * width
@@ -51,7 +54,9 @@ const glassware = bottles.map(({ height, radius }, index) => {
     [r * 0.72, 0, base],
     [r * 0.9, 0.045, base],
     [r, 0.17, base],
-    [r, waist - 0.13, base],
+    [r, waist - 0.15, base],
+    [r * 1.018, waist - 0.13, shoulder],
+    [r, waist - 0.1, base],
     [r * 0.97, waist, base],
     [r * 0.84, shoulderY, shoulder],
     [neck + 0.04, lip - 0.2, shoulder],
@@ -95,10 +100,6 @@ const caps = new Map(
     return [color, material] as const
   }),
 )
-const sprinkleTones = ['#c8553d', '#8f7bb8', '#ffd66b', '#88bea6']
-const BURST_DURATION = 3.4
-const dummy = new Object3D()
-
 export function Bottle({
   index,
   view,
@@ -118,178 +119,62 @@ export function Bottle({
 }) {
   const { height, radius } = bottles[index]
   const cap = useRef<Group>(null)
-  const pending = useRef<number | null>(null)
-  const started = useRef<number | null>(null)
+  const capTone = done ? tones.ring : current ? tones.oxygen : tones.carbon
+  const capY = height + radius * 0.55 + 0.32
+  const invalidate = useThree((state) => state.invalidate)
+  const age = useRef(Infinity)
   const consumed = useRef<number | null>(null)
   useLayoutEffect(() => {
     if (hop !== null && consumed.current !== hop) {
       consumed.current = hop
-      pending.current = reduced ? null : hop
+      age.current = 0
     }
-    if (reduced) {
-      pending.current = null
-      started.current = null
-      if (cap.current) {
-        cap.current.position.y = 0
-        cap.current.rotation.z = 0
-      }
+    if (reduced) age.current = Infinity
+    invalidate()
+  }, [hop, reduced, invalidate])
+  useFrame((_, delta) => {
+    if (!cap.current) return
+    const t = age.current
+    const first = t < 0.44
+    const u = first ? t / 0.44 : Math.min(1, (t - 0.44) / 0.18)
+    const arc = 4 * u * (1 - u)
+    cap.current.position.y = capY + arc * (first ? 0.21 : 0.035)
+    cap.current.rotation.z = first ? arc * (0.14 - 0.3 * u) : 0
+    if (t < 0.62) {
+      age.current += Math.min(delta, 0.05)
+      invalidate()
     }
-  }, [hop, reduced])
-  useFrame((state) => {
-    const group = cap.current
-    if (!group || reduced) return
-    if (pending.current !== null) {
-      started.current = state.clock.elapsedTime
-      pending.current = null
-    }
-    if (started.current === null) return
-    const t = state.clock.elapsedTime - started.current
-    const lift =
-      t < 0.7
-        ? Math.sin((t / 0.7) * Math.PI) * 0.34
-        : t < 1
-          ? Math.sin(((t - 0.7) / 0.3) * Math.PI) * 0.08
-          : 0
-    group.position.y = lift
-    group.rotation.z = t < 0.7 ? Math.sin((t / 0.7) * Math.PI * 2) * 0.35 : 0
-    if (t >= 1) started.current = null
   })
-  const capTone = current ? tones.oxygen : done ? tones.ring : tones.carbon
-  const capY = height + radius * 0.55 + 0.32
   return (
     <group position={[bottleX(index, view), SHELF_Y, view.layout.shelfZ]}>
       {glow && (
         <mesh
-          geometry={geo.cylinder}
+          geometry={geo.torus}
+          rotation={[-Math.PI / 2, 0, 0]}
           material={glowMaterial}
           position={[0, 0.02, 0]}
-          scale={[radius * 4.2, 0.04, radius * 4.2]}
+          scale={[radius * 2.8, radius * 2.8, 0.3]}
           receiveShadow
           dispose={null}
         />
       )}
       <mesh
         geometry={glassware[index]}
-        material={glaze}
+        material={enamel}
         castShadow
         receiveShadow
         dispose={null}
       />
-      <group ref={cap}>
+      <group ref={cap} position={[0, capY, 0]}>
         <mesh
           geometry={stopper}
           material={glow ? glowMaterial : caps.get(capTone)}
-          position={[0, capY, 0]}
           scale={index === 2 ? [1.28, 1, 1.28] : [1, 1, 1]}
           castShadow
           receiveShadow
           dispose={null}
         />
       </group>
-    </group>
-  )
-}
-
-/* A burst of clay crumbs around the finished molecule, settling on the bench. */
-export function Sprinkle({
-  origin,
-  shelfZ,
-  reduced,
-}: {
-  origin: [number, number, number]
-  shelfZ: number
-  reduced: boolean
-}) {
-  const ref = useRef<InstancedMesh>(null)
-  const ring = useRef<Mesh>(null)
-  const life = useRef(reduced ? Infinity : 0)
-  useLayoutEffect(() => {
-    if (reduced) life.current = Infinity
-    const visible = !reduced && life.current < BURST_DURATION
-    if (ref.current) ref.current.visible = visible
-    if (ring.current) ring.current.visible = visible
-  }, [reduced])
-  const crumbs = useMemo(
-    () =>
-      Array.from({ length: 64 }, (_, i) => {
-        const angle = (i / 64) * Math.PI * 2 + (i % 3) * 0.4
-        const speed = 0.7 + ((i * 37) % 13) / 8
-        return {
-          vx: Math.cos(angle) * speed,
-          vz: Math.sin(angle) * speed * 0.7,
-          vy: 3 + ((i * 53) % 10) / 8,
-          size: 0.14 + ((i * 7) % 4) * 0.04,
-          tone: sprinkleTones[i % sprinkleTones.length],
-        }
-      }),
-    [],
-  )
-  useLayoutEffect(() => {
-    const mesh = ref.current
-    /* Seed once per burst; a resize mid-flight must not replay it. */
-    if (!mesh || life.current > 0) return
-    crumbs.forEach((crumb, i) => {
-      mesh.setColorAt(i, clay(crumb.tone).color)
-      dummy.position.set(...origin)
-      dummy.scale.setScalar(0.001)
-      dummy.updateMatrix()
-      mesh.setMatrixAt(i, dummy.matrix)
-    })
-    mesh.instanceMatrix.needsUpdate = true
-    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true
-  }, [crumbs, origin])
-  useFrame((_, delta) => {
-    const mesh = ref.current
-    if (!mesh || life.current >= BURST_DURATION) return
-    life.current += Math.min(delta, 0.05)
-    const t = life.current
-    const [ox, oy, oz] = origin
-    if (ring.current) {
-      const spread = 1 + Math.min(t / 1.6, 1) * 4
-      ring.current.scale.set(spread, spread, Math.max(0.001, 1 - t / 1.6))
-      ring.current.visible = t < 1.6
-    }
-    crumbs.forEach((crumb, i) => {
-      const gravity = oy + crumb.vy * t - 4.9 * t * t
-      const drift = oz + crumb.vz * t
-      const floor = Math.abs(drift - shelfZ) < SHELF_DEPTH / 2 ? SHELF_Y : 0
-      const grounded = gravity <= floor + crumb.size / 2
-      /* Time of landing, so crumbs stop sliding once they touch down. */
-      const landing = grounded
-        ? (crumb.vy +
-            Math.sqrt(crumb.vy ** 2 + 19.6 * (oy - floor - crumb.size / 2))) /
-          9.8
-        : t
-      const x = ox + crumb.vx * landing
-      const z = oz + crumb.vz * landing
-      const y = grounded ? floor + crumb.size / 2 : gravity
-      const fade = t > 2.4 ? Math.max(0, BURST_DURATION - t) : 1
-      dummy.position.set(x, y, z)
-      dummy.rotation.set(landing * ((i % 4) + 2), landing * 3, i + landing * 2)
-      const size = Math.max(0.001, crumb.size * fade)
-      dummy.scale.set(size, size * 0.55, size)
-      dummy.updateMatrix()
-      mesh.setMatrixAt(i, dummy.matrix)
-    })
-    mesh.instanceMatrix.needsUpdate = true
-    if (life.current >= BURST_DURATION) mesh.visible = false
-  })
-  return (
-    <group>
-      <mesh
-        ref={ring}
-        geometry={geo.torus}
-        material={glowMaterial}
-        position={[origin[0], 0.04, origin[2]]}
-        rotation={[-Math.PI / 2, 0, 0]}
-        dispose={null}
-      />
-      <instancedMesh
-        ref={ref}
-        args={[geo.box, clay('#ffffff', 'sprinkle'), crumbs.length]}
-        castShadow
-        dispose={null}
-      />
     </group>
   )
 }

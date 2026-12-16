@@ -10,11 +10,15 @@ const twilight = `
     float height=p.y;
     vec3 sky=mix(vec3(.23,.34,.58),vec3(.055,.055,.19),smoothstep(2.,7.5,height));
     sky=mix(sky,vec3(.94,.53,.46),.72*(1.-smoothstep(.7,4.35,height)));
+    float cloud=p.y-.1*sin(p.x*2.7)-.24*sin(p.x*.83);
+    vec2 haze=vec2(1.-smoothstep(.0,.44,abs(cloud-3.9)),1.-smoothstep(.01,.25,abs(cloud-4.27)));
+    sky+=vec3(.21,.18,.2)*dot(haze,vec2(.68,.31))*(.6+.4*sin(1.6*p.x));
     vec2 star=fract(p*2.)-.5;
     sky += smoothstep(.96,1.,hash(floor(p*2.))) * exp(-45.*length(star));
     vec2 lunar=p-vec2(27.8,4.7);
     float moon=length(lunar);
-    sky += exp(-1.25*moon)*vec3(.58,.44,.32);
+    sky += exp(-1.15*moon)*vec3(.66,.51,.32);
+    sky += exp(-6.4*abs(moon-.56))*vec3(.38,.29,.15);
     if (moon<.6) {
       float basins = 1.-smoothstep(.105,.13,length(lunar-vec2(.25,-.16)));
       basins += 1.-smoothstep(.05,.065,length(lunar-vec2(.09,-.32)));
@@ -26,18 +30,33 @@ const twilight = `
       vec2 city=p*vec2(i==0 ? 1.65 : .97, 1.);
       float roof=(1.1+2.3*hash(vec2(floor(city.x),float(i))))*(i==0 ? 1. : .73);
       float edge=abs(fract(city.x)-.5);
+      float spire=step(2.4,roof);
+      roof+=spire*(.16*step(edge,.32)+.08*step(edge,.15));
       roof-=.09*smoothstep(.4,.5,edge);
+      if (spire>.5 && edge<.19 && height>roof) {
+        float beacon=length(vec2(edge,height-roof-.43));
+        if(edge<.012 && height<roof+.44) sky*=.42;
+        sky+=exp(-22.*beacon)*vec3(1.,.22,.12);
+      }
       if (height<roof) {
         vec2 windows=city*vec2(5.,7.);
-        float lit = step(.71,hash(floor(windows)));
+        float w=hash(floor(windows));
+        float lit = step(.67,w);
         vec2 inset=abs(fract(windows)-.5);
-        float light = lit*(1.-smoothstep(.17,.26,max(inset.x,inset.y)));
+        float light = lit*(1.-smoothstep(.19,.28,max(inset.x*1.3,inset.y)));
+        light+=smoothstep(.8,1.,w)*exp(-11.*dot(inset,inset));
         vec3 wall=i==0 ? vec3(.35,.31,.52) : vec3(.14,.15,.32);
         wall+=.06*(1.-smoothstep(0.,.075,roof-height));
         wall*=1.-.18*smoothstep(.33,.5,edge);
-        sky=wall+light*vec3(.58,.39,.17)*smoothstep(.07,.15,roof-height);
+        wall-=.023*step(.89,inset.y*2.);
+        vec3 warmth=mix(vec3(.26,.66,.88),vec3(.93,.55,.24),smoothstep(.67,.82,w));
+        sky=wall+light*warmth*smoothstep(.07,.15,roof-height)*(.3+height*.23);
+        sky+=vec3(.22,.14,.15)*(1.-smoothstep(.15,2.34,height));
       }
     }
+    float glass=fract(p.x*.4+height*.2);
+    sky+=vec3(.29,.46,.66)*.095*smoothstep(.68,.98,glass)*smoothstep(.2,4.8,height);
+    if(height<.23) sky=height>.18 ? vec3(.42,.44,.58) : vec3(.09,.135,.24);
     float beam=abs(fract(p.x/3.)-.5);
     sky*=.4+.6*smoothstep(.012,.017,beam);
     sky+=vec3(.18,.24,.3)*smoothstep(.016,.02,beam)*(1.-smoothstep(.02,.028,beam));

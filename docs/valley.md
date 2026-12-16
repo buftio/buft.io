@@ -8,6 +8,8 @@ The loading images are still frames from the live scene with reduced motion enab
 
 Each lotus has its own flame. The flowers share three draw calls across the garden, one each for petals, fire and reflections. The fire shader varies the sway by flower and stops advancing when reduced motion is enabled. The leaves move in a vertex shader. The traveler uses the original animation with 49 constant channels baked into the skeleton's resting pose. `scripts/optimize-garden.mjs` rebuilds the models from `a89b938`, removes the physical material extensions and resamples the remaining keyframes.
 
+The sky, rock, traveler, lilies and lanterns use the same time of day. The lanterns and their reflections share one draw call, and disappear together as the sun returns. Each pad and floating leaf samples the wave at its center. Use the same world coordinates when adding a new source of waves. A tap starts at full strength and a bloom starts at 29%. The fish and its two sprays share a takeoff point, range and flight time.
+
 ## Revisiting the lake
 
 Visit MarketData and return home. A boat crosses from behind the rock. With reduced motion it stays at anchor. A fish breaks the surface twice per jump, sending waves from its takeoff and landing points through the same system as taps. A gust moves through the reeds and the grass at the seat, and a window on the far bank casts a little light on the water.
@@ -24,7 +26,7 @@ npm install --prefix "$tools_dir" playwright@1.64.1
 NODE_PATH="$tools_dir/node_modules" node scripts/bench-garden.cjs
 ```
 
-After changing the lake or camera, run `NODE_PATH="$tools_dir/node_modules" node scripts/capture-garden.cjs` against the updated build. Both scripts accept a local site URL as the first argument. Rebuild after capturing to include the new posters.
+After changing the lake or camera, run `NODE_PATH="$tools_dir/node_modules" node scripts/capture-garden.cjs` against the updated build. This also captures the home share image and the night panorama on the credits page. Run `NODE_PATH="$tools_dir/node_modules" node scripts/capture-stills.cjs` after changing a project. The CV and per-project share cards use those 432 × 288 crops. The scripts accept a local site URL as the first argument. Rebuild after capturing so the share cards include the new images.
 
 The benchmark runs three cold loads at 1440 × 900 with a 1.5 device pixel ratio, 10 Mbit/s download, 60 ms latency and 4× CPU throttling. It records the largest contentful paint and the moment the traveler first renders. Then it measures six project jumps over 3.2 seconds. Resource size excludes the HTML document. Draw calls and triangles measure geometry submitted to WebGL. GPU time varies by device.
 
@@ -43,6 +45,22 @@ In the initial animated scenes at 1440 × 900, Glite's desert went from 124 to 6
 The miniature sets share ivory highlights, warm brass and plum shadows from `src/components/three/finishes.ts`. Batch small props with the same finish and keep moving parts separate. The incoming scene signals readiness after its first draw. Glite, Quantori and MarketData follow display frames while their cameras travel, then switch back to their ambient timers. The other six project views zoom with a CSS transform.
 
 Run `NODE_PATH="$tools_dir/node_modules" node scripts/bench-crossings.cjs` to travel from the lake through all nine worlds and back at 1440 × 900, with a 1.5 device pixel ratio and no throttling. Pass a local production URL as the first argument to change the target. Compare browser frame rate during the whole trip with WebGL submissions per second during the moving camera segments. A static scene can have no draws after arrival. The table also reports the time covered by the transition while the next scene loads, frame gaps, and Chrome's time recalculating styles.
+
+## Playing through the scenes
+
+Start a local production build and use a separate terminal for the checks. Each script starts Chrome in a fresh browser context. Use the Playwright installation above.
+
+```sh
+export NODE_PATH="$tools_dir/node_modules"
+site=http://localhost:8771
+node --test tests/*.test.mjs
+node scripts/check-search.mjs
+for scene in lake worlds miniatures port-town epam sets; do
+  node "scripts/check-$scene.cjs" "$site" || break
+done
+```
+
+The lake check reads the ripple uniforms sent to WebGL and carves the shrine with mouse and touch. The worlds check covers direct links before JavaScript, keyboard navigation, browser history and the trip home. The other checks play through the individual stories. Run the performance scripts separately so the other Chrome instances do not compete for frames.
 
 ## Image edit prompt
 

@@ -6,6 +6,7 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { useLayoutEffect, useMemo } from 'react'
 import * as THREE from 'three'
 import { useStoneDoor, type StoneLink } from './stone-door'
+import { backlight, type LakeSky } from './sunset'
 import { clone } from 'three/addons/utils/SkeletonUtils.js'
 
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
@@ -15,10 +16,12 @@ if (typeof window !== 'undefined') {
 }
 
 export function Samurai({
+  sky,
   reduced,
   onDraw,
 }: {
   reduced: boolean
+  sky: LakeSky
   onDraw: () => void
 }) {
   const source = useLoader(loader, '/sitting.glb')
@@ -30,11 +33,12 @@ export function Samurai({
       material.emissiveIntensity = 0.08
       material.roughness = 0.72
       material.metalness = 0.28
+      backlight(material, sky)
       object.material = material
       object.onAfterRender = onDraw
     })
     return result
-  }, [source.scene, onDraw])
+  }, [source.scene, onDraw, sky])
   const mixer = useMemo(() => new THREE.AnimationMixer(scene), [scene])
   useLayoutEffect(() => {
     const clip = source.animations[0]
@@ -57,19 +61,28 @@ function blockHitsBehindRock(event: ThreeEvent<MouseEvent>) {
   event.stopPropagation()
 }
 
-export function Rock({ link, reduced }: { link: StoneLink; reduced: boolean }) {
+export function Rock({
+  link,
+  reduced,
+  sky,
+}: {
+  link: StoneLink
+  reduced: boolean
+  sky: LakeSky
+}) {
   const source = useLoader(loader, '/rock.glb')
   const scene = useMemo(() => {
     const result = source.scene.clone(true)
     result.traverse((object) => {
       if (!(object instanceof THREE.Mesh)) return
       const material = (object.material as THREE.MeshStandardMaterial).clone()
-      material.color.set('#514341')
+      material.color.set('#989fc4')
+      backlight(material, sky, true)
       material.roughness = 0.93
       object.material = material
     })
     return result
-  }, [source.scene])
+  }, [source.scene, sky])
   useStoneDoor(scene, link, reduced)
   return (
     <primitive
