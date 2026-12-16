@@ -88,10 +88,10 @@ async function check(browser, width, height, touch) {
           ),
         tap,
       )
-      await page.waitForSelector('.flower-label.is-active')
+      await page.waitForSelector('.project-nav .current[aria-label=Glite]')
       await page.waitForTimeout(700)
       await page.mouse.move(width * 0.66, height * 0.82)
-      await page.waitForSelector('.flower-label.is-hovered')
+      await page.waitForSelector('.project-nav .is-preview[aria-label=Glite]')
       await page.keyboard.press('ArrowLeft')
       await page.waitForSelector('.stone-door')
       console.log(

@@ -52,10 +52,12 @@ export const petalCount = 16
 export function etchPetal(
   shader: THREE.WebGLProgramParametersWithUniforms,
   motion: { value: Float32Array },
+  showing: { value: Float32Array },
 ) {
   shader.uniforms.floatPose = motion
+  shader.uniforms.risen = showing
   shader.vertexShader =
-    'uniform vec3 floatPose[' +
+    `uniform float risen[${showing.value.length}]; varying float occupancy; uniform vec3 floatPose[` +
     motion.value.length / 3 +
     ']; varying vec2 petal;\n' +
     shader.vertexShader
@@ -71,11 +73,12 @@ export function etchPetal(
       .replace(
         '#include <begin_vertex>',
         `#include <begin_vertex>
+      occupancy=risen[gl_InstanceID / ${petalCount}];
       petal=uv;
       transformed += cross(axis, position) + local[1] * tilt.y / length(axes[0]);`,
       )
   shader.fragmentShader =
-    'varying vec2 petal;\n' +
+    'varying float occupancy; varying vec2 petal;\n' +
     shader.fragmentShader.replace(
       '#include <opaque_fragment>',
       `
@@ -87,6 +90,7 @@ export function etchPetal(
       outgoingLight *= mix(copper,vec3(1.2,1.,.89),smoothstep(.27,.97,t));
       outgoingLight *= .96+.10*vein;
       outgoingLight += vec3(1.,.53,.14)*(.32*wax+.051*vein)*t;
+      outgoingLight*=1.-.64*occupancy*(1.-smoothstep(.26,.91,t));
       #include <opaque_fragment>
     `,
     )

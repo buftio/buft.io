@@ -47,6 +47,7 @@ export function Home({ initial = null }: { initial?: number | null }) {
     route.root = root.current
     return () => route.cancel()
   }, [])
+  const [flat, setFlat] = useState(false)
   const [active, setActive] = useState(-1)
   const [preview, setPreview] = useState<number | null>(null)
   const [selected, setSelected] = useState<number | null>(initial)
@@ -59,6 +60,7 @@ export function Home({ initial = null }: { initial?: number | null }) {
     () => false,
   )
   const navigate = useCallback((index: number) => {
+    travel.current.cancelDeparture()
     const bounded = Math.max(-1, Math.min(projects.length - 1, index))
     pending.current = bounded
     progress.current = bounded
@@ -86,11 +88,10 @@ export function Home({ initial = null }: { initial?: number | null }) {
       warmStory(index)
       const trigger = document.activeElement
       previousFocus.current =
-        trigger instanceof HTMLElement &&
-        trigger.matches('a, button:not(.flower-label)')
+        trigger instanceof HTMLElement && trigger.matches('a, button')
           ? trigger
           : null
-      travel.current.go(null, index, reduced, () => {
+      travel.current.go(null, index, reduced || flat, () => {
         window.scrollTo({
           top: (index + 1) * window.innerHeight,
           behavior: 'instant',
@@ -99,7 +100,7 @@ export function Home({ initial = null }: { initial?: number | null }) {
         window.history.pushState({ dialog: true }, '', projectPath(index))
       })
     },
-    [reduced],
+    [reduced, flat],
   )
 
   const switchProject = useCallback(
@@ -133,7 +134,7 @@ export function Home({ initial = null }: { initial?: number | null }) {
     if (!root.current?.querySelector('.garden-canvas'))
       void import('./scene').catch(() => {})
     travel.current.cancel()
-    travel.current.go(here, null, reduced, () => {
+    travel.current.go(here, null, reduced || flat, () => {
       setSelected(null)
       if (window.history.state?.dialog) {
         closing.current = here
@@ -143,16 +144,16 @@ export function Home({ initial = null }: { initial?: number | null }) {
         window.history.replaceState(null, '', '/')
       }
     })
-  }, [navigate, reduced])
+  }, [navigate, reduced, flat])
 
   useLayoutEffect(() => {
     selectedRef.current = selected
     if (
       selected === null &&
-      root.current?.querySelector('.garden-canvas.is-live')
+      (flat || root.current?.querySelector('.garden-canvas.is-live'))
     )
       travel.current.ready(null)
-  }, [selected])
+  }, [selected, flat])
 
   useEffect(() => {
     if (!focusAfterSwitch.current || !dialog.current) return
@@ -249,7 +250,7 @@ export function Home({ initial = null }: { initial?: number | null }) {
   const [night, setNight] = useState(false)
   useAnalytics(selected === null ? 'home' : projects[selected].id)
   const spin = useSpin(navigate, selected === null)
-  useGardenInput(navigate, openProject, selected === null)
+  useGardenInput(navigate, openProject, selected === null, travel)
   const isOpen = selected !== null
   // Move the dialog into the top layer in the same paint that switches
   // the transition cover. Closing it before React removes it exposes the lake.
@@ -287,6 +288,8 @@ export function Home({ initial = null }: { initial?: number | null }) {
           aria-label="A seated traveler among glowing lotuses on a mountain lake"
         >
           <GardenStart
+            flat={flat}
+            onUnavailable={setFlat}
             preview={preview}
             onPreview={setPreview}
             night={night}
@@ -327,9 +330,10 @@ export function Home({ initial = null }: { initial?: number | null }) {
         {!isOpen && (
           <div className="story-layer">
             <StoryCaption
+              flat={flat}
               key={active}
               index={active}
-              onEnter={() => (active < 0 ? navigate(0) : openProject(active))}
+              onEnter={() => openProject(Math.max(0, active))}
             />
           </div>
         )}

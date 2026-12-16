@@ -3,6 +3,7 @@ import { useRef, useState } from 'react'
 import * as THREE from 'three'
 import { projectAngle, waterLevel } from '@/lib/projects'
 import type { Ripples } from './ripples'
+import { aboveWords, arrivalAngle, shoreRise } from './framing'
 import { hasBoat, Skiff } from './skiff'
 
 function Crossing({ reduced }: { reduced: boolean }) {
@@ -10,18 +11,24 @@ function Crossing({ reduced }: { reduced: boolean }) {
   const hull = useRef<THREE.Group>(null)
   const sheen = useRef<THREE.ShaderMaterial>(null)
   const [point] = useState(() => new THREE.Vector3())
-  const clock = useRef(0)
+  const clock = useRef(6.6)
   useFrame(({ camera, size }, delta) => {
     const aspect = size.width / size.height
-    const phone = (size.width < 700 || aspect <= 0.94) && size.height > 500
+    const phone = aboveWords(size)
     if (!reduced) clock.current += Math.min(delta, 0.05)
     const t = clock.current % 73
     const group = boat.current!
-    const x = reduced ? (phone ? 2.87 : 3.27) : t * 0.41 - 0.55
-    group.position.set(x, 0, phone ? -4.95 : -7.6)
+    const x = reduced
+      ? phone
+        ? 3.04
+        : 3.27
+      : phone
+        ? 0.193 * t + 1.59
+        : t * 0.303 + 0.215
+    group.position.set(x, 0, phone ? -5.11 : -7.6)
     group.updateWorldMatrix(true, false)
     point.setFromMatrixPosition(group.matrixWorld).project(camera)
-    const shore = 0.69 + (phone ? 0.114 : 0) - 0.233 / Math.min(1, 2 / aspect)
+    const shore = 0.69 + shoreRise(size, 1) - 0.233 / Math.min(1, 2 / aspect)
     group.visible = (point.y + 1) * 0.5 < shore && point.x < 1.4
     if (!group.visible) return
     hull.current!.position.y = 0.063 + 0.009 * Math.sin(2.5 * t)
@@ -31,11 +38,12 @@ function Crossing({ reduced }: { reduced: boolean }) {
   })
   return (
     <group ref={boat}>
-      <group ref={hull} scale={[1.12, 0.79, 1.12]}>
+      <group ref={hull} scale={[1.3, 1, 1.26]}>
         <Skiff />
       </group>
       <mesh
         position={[-0.49, 0.005, 0.18]}
+        scale={[1.12, 1.17, 1]}
         rotation-x={-Math.PI / 2}
         renderOrder={-1}
       >
@@ -160,10 +168,8 @@ export function LakeLife({
   const fish = useRef<THREE.Group>(null)
   const tail = useRef<THREE.Group>(null)
   useFrame(({ size }, dt) => {
-    const phone =
-      (size.width < 700 || size.width / size.height <= 0.94) &&
-      size.height > 500
-    const angle = projectAngle(-1) + (phone ? 0.31 : 0)
+    const phone = aboveWords(size)
+    const angle = projectAngle(-1) + arrivalAngle(size)
     bank.current!.rotation.y = angle
     if (reduced) return
     const step = Math.min(dt, 0.05)

@@ -285,6 +285,7 @@
   text-wrap: balance;
 }
 .hero-actions {
+  white-space: nowrap;
   gap: 29px;
 }
 .enter-button,
@@ -586,8 +587,7 @@
     max-width: 26em;
   }
   .project-company {
-    font-size: 13px;
-    margin-top: 9px;
+    display: none;
   }
   .hero-actions,
   .story-caption > .enter-button {
@@ -666,6 +666,20 @@
   }
 }
 
+@media (width < 359px), (min-aspect-ratio: 95/100) and (width < 800px) {
+  .hero-actions {
+    gap: 9px;
+  }
+  .hero-actions .enter-button {
+    gap: 10px;
+    padding-inline: 14px;
+  }
+  .hero-actions .view-cv {
+    padding-inline: 9px;
+    gap: 6px;
+    font-size: 13px;
+  }
+}
 .stone-door {
   visibility: hidden;
   position: absolute;
@@ -687,4 +701,23 @@
 }
 .wabi-link:hover {
   color: #fff1dc;
+}
+
+.visitor-call {
+  position: absolute;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+  padding: 0;
+  border-radius: 45%;
+  touch-action: pan-y;
+  user-select: none;
+}
+.visitor-call i {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 44px;
+  height: 41px;
+  border-radius: 50%;
 }

@@ -1,0 +1,182 @@
+const { chromium } = require('playwright')
+const { strict: assert } = require('node:assert')
+const { projects } = require('../src/lib/projects.ts')
+const site = process.argv[2] || 'http://localhost:8771'
+
+async function visit(browser, phone, { reduced = false, legacy = false } = {}) {
+  const page = await browser.newPage({
+    viewport: phone
+      ? { width: 390, height: 844 }
+      : { width: 1440, height: 900 },
+    hasTouch: phone,
+    isMobile: phone,
+    deviceScaleFactor: phone ? 2 : 1,
+    reducedMotion: reduced ? 'reduce' : 'no-preference',
+  })
+  const errors = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  page.on('console', (m) => {
+    if (m.type() === 'error') errors.push(m.text().slice(0, 300))
+  })
+  page.setDefaultTimeout(7800)
+  await page.route('**/api/visit*', (r) => r.fulfill({ status: 204 }))
+  await page.addInitScript((legacy) => {
+    if (legacy)
+      Object.defineProperty(document, 'startViewTransition', {
+        value: undefined,
+      })
+  }, legacy)
+  const watch = () =>
+    page.evaluate(() => {
+      window.journeys = []
+      new MutationObserver(() => {
+        const step = document.documentElement.dataset.passage
+        if (step && step !== window.journeys.at(-1)) window.journeys.push(step)
+      }).observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['data-passage'],
+      })
+    })
+  const locate = (selector) => page.locator(selector)
+  const enter = async (i) => {
+    await locate(
+      'dialog[data-project="' +
+        projects[i].slug +
+        '"] .project-window-bar:not([data-loading])',
+    ).waitFor()
+    await locate('main:not([data-crossing])').waitFor({ state: 'attached' })
+    assert.equal(new URL(page.url()).pathname, '/p/' + projects[i].slug)
+  }
+  const back = async (i) => {
+    if (phone) await locate('.lake-link').tap()
+    else await page.keyboard.press('Escape')
+    await locate('dialog').waitFor({ state: 'detached' })
+    await locate('main:not([data-crossing])').waitFor({ state: 'attached' })
+    await locate(
+      '.project-nav a.current[aria-label="' + projects[i].name + '"]',
+    ).waitFor()
+    assert.equal(new URL(page.url()).hash, '#' + projects[i].slug)
+    assert.equal(
+      await page.evaluate(() =>
+        document.documentElement.hasAttribute('data-passage'),
+      ),
+      false,
+    )
+  }
+  const tap = async (x, y) => {
+    if (phone) return page.touchscreen.tap(x, y)
+    await page.mouse.move(x, y)
+    await page.waitForTimeout(190)
+    await page.mouse.click(x, y)
+  }
+  try {
+    await page.goto(site)
+    await locate('.garden-canvas.is-live').waitFor()
+    await watch()
+    await page.waitForTimeout(920)
+    const call = locate('.visitor-call')
+    const redstart = call.locator('i')
+    const ledge = await redstart.boundingBox()
+    if (phone) await call.tap()
+    else if (legacy) await call.click()
+    else await call.press('Space')
+    await locate('.visitor-call[aria-pressed="true"]').waitFor()
+    await page.waitForFunction(
+      (x) =>
+        document.querySelector('.visitor-call i').getBoundingClientRect().x >
+        x + 48,
+      ledge.x,
+    )
+    await page.waitForTimeout(reduced ? 80 : 850)
+    const wrist = await redstart.boundingBox()
+    assert(wrist.y < ledge.y - 21, 'the bird should land higher on the wrist')
+    if (phone) await redstart.tap()
+    else await redstart.click()
+    await page.waitForFunction(
+      (x) =>
+        Math.abs(
+          document.querySelector('.visitor-call i').getBoundingClientRect().x -
+            x,
+        ) < 8,
+      ledge.x,
+    )
+    await locate('.visitor-call[aria-pressed="false"]').waitFor()
+    await page.evaluate(() => document.activeElement.blur())
+    if (!phone && !legacy) {
+      await page.keyboard.press('Enter')
+      await locate('main[data-crossing]').waitFor({ state: 'attached' })
+      await page.waitForTimeout(150)
+      await page.keyboard.press('Escape')
+      await page.waitForTimeout(525)
+      assert.equal(
+        await locate('dialog,main[data-crossing]').count(),
+        0,
+        'Escape during departure cancels the journey',
+      )
+    }
+    if (legacy) await page.keyboard.press('Enter')
+    else if (reduced) await locate('.enter-button').tap()
+    else if (phone) await tap(309, 456)
+    else await tap(1298, 662)
+    await enter(0)
+    await back(0)
+    const journeys = await page.evaluate(() => window.journeys)
+    if (reduced || legacy) assert.deepEqual(journeys, [])
+    else
+      assert.deepEqual(journeys, [
+        'holding',
+        'revealing',
+        'holding',
+        'revealing',
+      ])
+    if (!legacy && !reduced) {
+      for (const [i, p] of projects.entries()) {
+        if (i > 0) await page.keyboard.press('ArrowRight')
+        await page.waitForURL(site + '/#' + p.slug)
+        await page.waitForTimeout(810)
+        if (phone) await tap(186, 402)
+        else await tap(938, 664)
+        await enter(i)
+        await back(i)
+        if (!phone) await page.mouse.move(60, 275)
+      }
+    }
+    if (!phone) {
+      await locate('.project-nav a[aria-label="Quantori"]').focus()
+      await page.keyboard.press('ArrowRight')
+      await locate(
+        '.project-nav a[aria-label="Yandex"]:focus.current',
+      ).waitFor()
+      await page.keyboard.press('Enter')
+      await enter(2)
+      await back(2)
+    }
+    assert.deepEqual(errors, [])
+    console.log(
+      phone ? 'Touch' : 'Mouse',
+      reduced ? 'reduced' : legacy ? 'no view transitions' : 'all 9 models',
+      'passed',
+    )
+  } finally {
+    await page.close()
+  }
+}
+
+async function main() {
+  const browser = await chromium.launch({
+    channel: 'chrome',
+    args: ['--ignore-gpu-blocklist', '--enable-unsafe-swiftshader'],
+  })
+  try {
+    await visit(browser, false)
+    await visit(browser, true)
+    await visit(browser, false, { legacy: true })
+    await visit(browser, true, { reduced: true })
+  } finally {
+    await browser.close()
+  }
+}
+main().catch((e) => {
+  console.error(e)
+  process.exitCode = 1
+})

@@ -25,7 +25,8 @@ export const light = (color: string, halo?: Omit<Glow, 'position'>) => ({
 type Paint = string | ReturnType<typeof light>
 
 // Bake the two coastal lights into the vertices so lamps and clay share one draw.
-export function clay() {
+export function clay(withNormals = false) {
+  const directions: number[] = []
   const positions: number[] = []
   const colors: number[] = []
   const indices: number[] = []
@@ -67,8 +68,10 @@ export function clay() {
       for (let i = 0; i < position.count; i++) {
         point.fromBufferAttribute(position, i)
         color.copy(base)
-        if (!lit) {
+        if (!lit || withNormals)
           normal.fromBufferAttribute(direction, i).applyNormalMatrix(normals)
+        if (withNormals) directions.push(normal.x, normal.y, normal.z)
+        if (!lit) {
           const warm = Math.max(0, normal.dot(key))
           const cool = Math.max(0, normal.dot(rim))
           const shade =
@@ -102,15 +105,25 @@ export function clay() {
     place(shape)(x, y, z, 1, 1, 1, paint)
   }
 
-  function finish() {
+  function bake() {
     const geometry = new THREE.BufferGeometry()
     geometry.setAttribute(
       'position',
       new THREE.Float32BufferAttribute(positions, 3),
     )
     geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3))
+    if (withNormals)
+      geometry.setAttribute(
+        'normal',
+        new THREE.Float32BufferAttribute(directions, 3),
+      )
     geometry.setIndex(indices)
-    return { attributes: geometry.attributes, index: geometry.index }
+    return geometry
+  }
+
+  function finish() {
+    const { attributes, index } = bake()
+    return { attributes, index }
   }
 
   return {
@@ -123,6 +136,7 @@ export function clay() {
     tire: place(tire),
     drum,
     finish,
+    bake,
     place,
   }
 }

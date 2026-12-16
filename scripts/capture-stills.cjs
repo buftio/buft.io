@@ -32,7 +32,6 @@ async function capture(page, id, url) {
     await page.evaluate(() => document.activeElement.blur())
   } else {
     await page.waitForSelector('.project-window-bar:not([data-loading])')
-    if (id === 'glite') await page.locator('.glite-correction').click()
   }
   await page.addStyleTag({
     content: `
@@ -43,6 +42,21 @@ async function capture(page, id, url) {
   })
   await page.evaluate(() => document.fonts.ready)
   await page.waitForTimeout(450)
+  const cover = async (label, x, y, width, height) => {
+    const frame = await page.screenshot({ clip: { x, y, width, height } })
+    const result = await sharp(frame)
+      .webp({ quality: 72, effort: 6 })
+      .toFile('public/stills/' + label + '.webp')
+    console.log(label, result.size, 'bytes WebP')
+  }
+  if (id === 'glite') {
+    await cover('dunes', 484, 100, 938, 770)
+    await page.locator('.glite-correction').click()
+    await page.waitForTimeout(490)
+    await cover('glite', 484, 100, 938, 770)
+  }
+  if (id === 'yandex') await cover(id, 270, 107, 1170, 419)
+  if (id === 'marketdata') await cover(id, 525, 48, 910, 760)
   const [x, y, width] = shots[id]
   const height = Math.round((width * 2) / 3)
   const clip = {
@@ -75,6 +89,32 @@ async function poster(page, name, width, height, size) {
   console.log(name, result.size, 'bytes')
 }
 
+async function reflections() {
+  const w = 208,
+    h = 120
+  const tiles = await Promise.all(
+    projects.map(async ({ id }, i) => ({
+      input: await sharp('public/stills/' + id + '.jpg')
+        .resize(w, h)
+        .toBuffer(),
+      left: (i % 3) * w,
+      top: Math.floor(i / 3) * h,
+    })),
+  )
+  const result = await sharp({
+    create: {
+      width: w * 3,
+      height: h * Math.ceil(projects.length / 3),
+      channels: 3,
+      background: '#152232',
+    },
+  })
+    .composite(tiles)
+    .webp({ quality: 61 })
+    .toFile('public/reflections.webp')
+  console.log('reflections', result.size, 'bytes')
+}
+
 async function main() {
   await mkdir('public/stills', { recursive: true })
   const browser = await chromium.launch({
@@ -93,6 +133,8 @@ async function main() {
     const includes = (id) => targets.length === 0 || targets.includes(id)
     for (const { id, slug } of projects)
       if (includes(id)) await capture(page, id, '/p/' + slug)
+    if (includes('reflections') || projects.some(({ id }) => includes(id)))
+      await reflections()
     if (includes('carving')) {
       await poster(page, 'spring', 2240, 900, 1540)
       await poster(page, 'spring-phone', 680, 1700, 480)

@@ -4,42 +4,22 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
 import type { Ripples } from './ripples'
-import { monogram, projectPosition, type Project } from '@/lib/projects'
+import type { LakeSky } from './sunset'
+import { projectAngle, projectPosition, type Project } from '@/lib/projects'
+import { useTravel } from '../world-travel'
+import { miniature } from './miniatures/collection'
 
-const hitRadius = 1.35
-const labelSize = 7
-const labelLayers = 5
-const point = new THREE.Vector3()
-const eye = new THREE.Vector3()
-
-function createLabel(project: Project, eager: boolean) {
-  const holder = document.createElement('div')
-  holder.style.cssText =
-    'position:absolute;top:0;left:0;transform-origin:0 0;display:none;pointer-events:none'
-  const centre = holder.appendChild(document.createElement('div'))
-  centre.style.cssText = 'position:absolute;transform:translate3d(-50%,-100%,0)'
-  const button = centre.appendChild(document.createElement('button'))
-  button.tabIndex = -1
-  button.setAttribute('aria-hidden', 'true')
-  button.setAttribute('aria-label', `Open ${project.name}`)
-  button.style.setProperty('--project-color', project.color)
-  if (project.logo) {
-    const logo = button.appendChild(document.createElement('img'))
-    logo.alt = ''
-    logo.width = logo.height = 32
-    logo.decoding = 'async'
-    logo.loading = eager ? 'eager' : 'lazy'
-    logo.src = project.logo
-  } else {
-    const mark = button.appendChild(document.createElement('span'))
-    mark.className = `wordmark wordmark-${project.id}`
-    mark.textContent = monogram(project)
-  }
-  const name = button.appendChild(document.createElement('span'))
-  name.className = 'flower-name'
-  name.textContent = project.name
-  return { holder, button }
-}
+const radius = 1.35
+const follow = (
+  value: number,
+  target: number,
+  delta: number,
+  speed: number,
+  reduced: boolean,
+) =>
+  reduced || Math.abs(target - value) < 0.001
+    ? target
+    : THREE.MathUtils.damp(value, target, speed, Math.min(delta, 0.05))
 
 export function Flower({
   ripples,
@@ -49,10 +29,13 @@ export function Flower({
   active,
   preview,
   onPreview,
-  near,
+  home,
   open,
   reduced,
   onOpen,
+  sky,
+  motion,
+  showing,
 }: {
   ripples: Ripples
   update: (
@@ -66,41 +49,34 @@ export function Flower({
   active: boolean
   preview: boolean
   onPreview: (index: number | null) => void
-  near: boolean
+  home: boolean
   open: boolean
   reduced: boolean
   onOpen: (index: number) => void
+  sky: LakeSky
+  motion: Float32Array
+  showing: Float32Array
 }) {
-  const bloom = useRef(0)
+  const travel = useTravel()
+  const flower = useRef({ bloom: 0, scale: 0.39, attention: 0 })
   const hit = useRef<THREE.Mesh>(null)
-  const anchor = useRef<THREE.Group>(null)
-  const placed = useRef('')
   const group = useRef<THREE.Group>(null)
+  const holder = useRef<THREE.Group>(null)
+  const model = useRef<ReturnType<typeof miniature>>(null)
   const hoverEye = useRef(new THREE.Vector3())
   const [hovered, setHovered] = useState(false)
   const invalidate = useThree((state) => state.invalidate)
   const canvas = useThree((state) => state.gl.domElement)
-  const overlay = useThree((state) => state.events.connected) as
-    | HTMLElement
-    | undefined
-  const [label] = useState(() => createLabel(project, near))
-  useEffect(() => {
-    const parent = overlay ?? canvas.parentNode
-    parent?.appendChild(label.holder)
-    return () => label.holder.remove()
-  }, [overlay, canvas, label])
-  useEffect(() => {
-    label.button.className = `flower-label flower-label-${project.id} ${active ? 'is-active' : ''} ${hovered ? 'is-hovered' : ''}`
-    label.button.onclick = (event) => {
-      event.stopPropagation()
-      onOpen(index)
-    }
-    const logo = label.button.querySelector('img')
-    if (logo) logo.loading = near ? 'eager' : 'lazy'
-  }, [label, index, project.id, active, near, hovered, onOpen])
+  const first = home && index === 0
+  useEffect(
+    () => () => {
+      model.current?.dispose()
+    },
+    [],
+  )
   useEffect(() => {
     invalidate()
-  }, [invalidate, active, hovered, preview, open])
+  }, [invalidate, active, hovered, first, preview, open])
   useEffect(() => {
     if (hovered) canvas.style.cursor = 'pointer'
     return () => {
@@ -112,80 +88,88 @@ export function Flower({
       hoverEye.current.copy(camera.position)
       events.update?.()
     }
-    const target = open || hovered || preview ? 1 : active ? 0.84 : 0.65
-    const previous = bloom.current
-    bloom.current =
-      reduced || Math.abs(target - previous) < 0.001
-        ? target
-        : THREE.MathUtils.damp(previous, target, 5, Math.min(delta, 0.05))
-    if (group.current) {
-      if (!reduced && previous < 0.78 && bloom.current >= 0.78) {
-        const { x, z } = group.current.position
-        ripples.add(x, z, 0.29)
-      }
-      const goal = active ? 0.55 : preview ? 0.48 : 0.39
-      const scale = group.current.scale.x
-      group.current.scale.setScalar(
-        reduced || Math.abs(goal - scale) < 0.001
-          ? goal
-          : THREE.MathUtils.damp(scale, goal, 7, Math.min(delta, 0.05)),
-      )
-      if (hit.current) {
-        // Follow the shallow bloom up close, keeping distant flowers easy to tap.
-        const distance = camera.position.distanceTo(group.current.position)
-        const pixels =
-          (size.height * camera.projectionMatrix.elements[5]) / (2 * distance)
-        const radius = hitRadius * group.current.scale.x * pixels
-        hit.current.scale.y = THREE.MathUtils.clamp(23 / radius, 0.52, 1)
-      }
-      if (bloom.current !== previous || scale !== group.current.scale.x) {
-        if (!reduced && (active || hovered || preview || open)) invalidate()
-        update(
-          index,
-          group.current.position,
-          group.current.scale.x,
-          bloom.current,
-        )
-      }
+    const root = group.current,
+      area = hit.current,
+      plinth = holder.current
+    if (!root || !area || !plinth) return
+    const state = flower.current
+    const approaching =
+      travel.current.focusAmount > 0 && travel.current.lotus === index
+    const near = hovered || preview || open || approaching
+    const amount =
+      active || open || approaching ? 1 : near ? 0.82 : first ? 0.68 : 0
+    if (amount > 0 && !model.current) {
+      model.current = miniature(project.id, project.color)
+      if (model.current) plinth.add(model.current.body)
     }
-    if (!anchor.current || (!active && !hovered)) return
-    anchor.current.getWorldPosition(point)
-    const distance = point.distanceTo(camera.getWorldPosition(eye))
-    const scale =
-      camera instanceof THREE.PerspectiveCamera
-        ? labelSize /
-          (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) * distance)
-        : 1
-    const layer = Math.round(
-      (labelLayers * (camera.far - distance)) / (camera.far - camera.near),
+    const previous = state.bloom
+    const scale = state.scale
+    state.bloom = follow(
+      previous,
+      near ? 1 : active ? 0.91 : first ? 0.74 : 0.65,
+      delta,
+      6,
+      reduced,
     )
-    point.project(camera)
-    const x = ((point.x + 1) / 2) * size.width
-    const y = ((1 - point.y) / 2) * size.height
-    const margin = 58 * scale
-    if (
-      point.z >= 1 ||
-      (active && distance > 8.4) ||
-      x < size.width * (size.height <= 500 ? 0.61 : 0.5) + margin ||
-      x > size.width - margin ||
-      y > size.height - 68
-    ) {
-      if (placed.current) label.holder.style.display = 'none'
-      placed.current = ''
-      return
+    state.scale = follow(
+      scale,
+      active ? 0.55 : near ? 0.48 : first ? 0.43 : 0.39,
+      delta,
+      7,
+      reduced,
+    )
+    state.attention = follow(state.attention, near ? 1 : 0, delta, 8, reduced)
+    if (!reduced && previous < 0.78 && state.bloom >= 0.78) {
+      const { x, z } = root.position
+      ripples.add(x, z, 0.29)
     }
-    const place = `translate3d(${x}px,${y}px,0) scale(${scale})`
-    if (place === placed.current) return
-    placed.current = place
-    label.holder.style.display = 'block'
-    label.holder.style.zIndex = `${layer}`
-    label.holder.style.transform = place
+    if (state.bloom !== previous || state.scale !== scale)
+      update(index, root.position, state.scale, state.bloom)
+    const raised = Math.fround(
+      follow(showing[index], model.current ? amount : 0, delta, 8, reduced),
+    )
+    if (
+      !reduced &&
+      (state.bloom !== previous ||
+        state.scale !== scale ||
+        raised !== showing[index])
+    )
+      invalidate()
+    showing[index] = raised
+    const distance = camera.position.distanceTo(root.position)
+    const pixels =
+      (size.height * camera.projectionMatrix.elements[5]) / (2 * distance)
+    const w = radius * state.scale
+    const h = Math.max(
+      THREE.MathUtils.clamp(23 / pixels, 0.52 * w, w),
+      0.731 * raised,
+    )
+    area.scale.set(w, h, w)
+    area.position.y = 0.53 * state.scale + 0.367 * raised
+    plinth.visible = raised > 0.018
+    if (!plinth.visible || !model.current) return
+    const time = sky.time.value
+    const a = state.attention
+    plinth.position.y = motion[3 * index + 1] + 0.21 * raised + 0.014 * a
+    plinth.scale.setScalar(raised * (1 + 0.085 * a))
+    plinth.rotation.set(
+      motion[3 * index],
+      projectAngle(index) -
+        0.24 -
+        (index === 0
+          ? THREE.MathUtils.clamp(-camera.position.x * 0.074, 0, 0.55)
+          : 0) +
+        0.075 * Math.sin(0.87 * time) +
+        0.19 * a,
+      motion[3 * index + 2],
+    )
+    model.current.tick(time, a, sky.moon.value)
   })
   return (
-    <group position={projectPosition(index)} scale={0.39} ref={group}>
+    <group position={projectPosition(index)} ref={group}>
+      <group ref={holder} />
       <mesh
         ref={hit}
-        position={[0, 0.53, 0]}
         onClick={(event) => {
           if (event.delta > 7) return
           event.stopPropagation()
@@ -203,10 +187,9 @@ export function Flower({
           setHovered(false)
         }}
       >
-        <sphereGeometry args={[hitRadius, 10, 8]} />
+        <sphereGeometry args={[1, 14, 9]} />
         <meshBasicMaterial visible={false} />
       </mesh>
-      <group ref={anchor} position={[0, 1.74, 0]} />
     </group>
   )
 }

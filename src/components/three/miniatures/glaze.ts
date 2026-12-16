@@ -1,0 +1,48 @@
+import * as THREE from 'three'
+
+// Painted pieces keep the same soft shadows as the harbour. Two live glints
+// catch the sky and the wick as the camera goes around the flower.
+export function glaze(color: string) {
+  return new THREE.ShaderMaterial({
+    vertexColors: true,
+    toneMapped: false,
+    uniforms: {
+      wick: { value: new THREE.Color(color) },
+      moon: { value: 0 },
+      attention: { value: 0 },
+    },
+    vertexShader: `
+      varying vec3 paint;
+      varying vec3 axis;
+      varying vec3 eye;
+      void main() {
+        vec4 v = modelViewMatrix*vec4(position,1.);
+        eye=-v.xyz;
+        axis=normalMatrix*normal;
+        paint=color;
+        gl_Position=projectionMatrix*v;
+      }`,
+    fragmentShader: `
+      varying vec3 paint;
+      varying vec3 axis;
+      varying vec3 eye;
+      uniform vec3 wick;
+      uniform float moon;
+      uniform float attention;
+      void main() {
+        vec3 n=normalize(axis);
+        vec3 v=normalize(eye);
+        vec3 sky=mix(vec3(1.,.56,.19),vec3(.44,.74,1.),moon);
+        float edge=1.-max(0.,dot(v,n));
+        float rim=edge*edge*(.42+.37*n.y-.18*n.x);
+        float gleam=pow(max(0.,dot(n,normalize(vec3(-.57,.72,.48)+v))),44.);
+        float base=max(0.,-n.y);
+        vec3 tint=mix(vec3(1.06,.87,.75),vec3(.66,.83,1.16),moon);
+        vec3 diffuse=paint*(tint+.11*attention);
+        vec3 lamp=(.58*wick+vec3(.36,.09,.012))*base;
+        vec3 light=diffuse+(sky*rim*1.37+lamp*.19+gleam*.31)*(1.+.35*attention);
+        gl_FragColor=vec4(light,1.);
+        #include <colorspace_fragment>
+      }`,
+  })
+}

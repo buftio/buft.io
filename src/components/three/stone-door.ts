@@ -267,7 +267,7 @@ export function useStoneDoor(
     const wave = !reduced && near > 0 ? ripples.atShrine() : 0
     stone.emissiveIntensity =
       near *
-      ((stream.current ? 0.43 : 0.107) +
+      ((stream.current ? 0.49 : 0.237) +
         (reduced
           ? 0
           : 0.65 * (1 - THREE.MathUtils.smoothstep(age.current, 0.57, 2.4))) +

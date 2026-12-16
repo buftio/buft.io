@@ -37,7 +37,6 @@
     linear-gradient(127deg, #f8e8c5, #fff7de 57%, #ebc891);
   border-radius: 2px;
   padding: 28px 30px;
-  animation: hiring-paper-in 320ms ease-out;
 }
 .hiring-brief::after {
   content: '';

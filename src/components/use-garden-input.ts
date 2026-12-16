@@ -1,4 +1,5 @@
-import { useEffect } from 'react'
+import { useEffect, type RefObject } from 'react'
+import type { WorldTravel } from './world-travel'
 
 const STEP = 60
 const COOLDOWN = 450
@@ -15,6 +16,7 @@ export function useGardenInput(
   navigate: (index: number) => void,
   open: (index: number) => void,
   enabled: boolean,
+  travel: RefObject<WorldTravel>,
 ) {
   useEffect(() => {
     if (!enabled) return
@@ -49,7 +51,15 @@ export function useGardenInput(
       if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey)
         return
       if (event.defaultPrevented || isTyping(event.target)) return
-      const index = current()
+      const focused =
+        event.target instanceof HTMLElement
+          ? event.target.closest<HTMLAnchorElement>('.project-nav a')
+          : null
+      const index = focused
+        ? Array.from(document.querySelectorAll('.project-nav a')).indexOf(
+            focused,
+          ) - 1
+        : current()
       switch (event.key) {
         case 'ArrowRight':
         case 'ArrowDown':
@@ -61,10 +71,10 @@ export function useGardenInput(
           break
         case 'Enter':
           if (event.target !== document.body || event.repeat) return
-          if (index < 0) navigate(0)
-          else open(index)
+          open(Math.max(0, index))
           break
         case 'Escape':
+          if (travel.current.cancelDeparture()) break
           if (index < 0) return
           navigate(-1)
           break
@@ -80,5 +90,5 @@ export function useGardenInput(
       window.removeEventListener('wheel', onWheel)
       window.removeEventListener('keydown', onKey)
     }
-  }, [navigate, open, enabled])
+  }, [navigate, open, enabled, travel])
 }

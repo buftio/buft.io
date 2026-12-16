@@ -5,6 +5,7 @@ import { floatLotus } from './buoyancy'
 import type { LakeSky } from './sunset'
 import { projects, projectPosition } from '@/lib/projects'
 import type { SceneProps } from '../scene'
+import { ProjectReflection } from './project-reflection'
 import { Flower } from './flower'
 import type { Ripples } from './ripples'
 import { ReflectionMaterial } from './valley'
@@ -17,6 +18,11 @@ import {
 } from './lotus-geometry'
 
 const count = projects.length
+const lantern = {
+  value: new Float32Array(
+    projects.flatMap((p) => new THREE.Color(p.color).toArray()),
+  ),
+}
 const centres = projects.map((_, i) => projectPosition(i))
 
 export function Lotuses({
@@ -29,6 +35,7 @@ export function Lotuses({
   ripples,
   sky,
 }: SceneProps & { ripples: Ripples; sky: LakeSky }) {
+  const showing = useMemo(() => ({ value: new Float32Array(count) }), [])
   const motion = useMemo(() => ({ value: new Float32Array(3 * count) }), [])
   useFrame(() => {
     if (reduced) return void motion.value.fill(0)
@@ -87,7 +94,7 @@ export function Lotuses({
         frustumCulled={false}
       >
         <meshStandardMaterial
-          onBeforeCompile={(shader) => etchPetal(shader, motion)}
+          onBeforeCompile={(shader) => etchPetal(shader, motion, showing)}
           vertexColors
           metalness={0.1}
           roughness={0.4}
@@ -103,7 +110,12 @@ export function Lotuses({
         frustumCulled={false}
       >
         <planeGeometry />
-        <ReflectionMaterial ripples={ripples} reduced={reduced} />
+        <ReflectionMaterial
+          lights={lantern}
+          showing={showing}
+          ripples={ripples}
+          reduced={reduced}
+        />
       </instancedMesh>
       <instancedMesh
         ref={flames}
@@ -111,15 +123,29 @@ export function Lotuses({
         frustumCulled={false}
       >
         <planeGeometry />
-        <FlameMaterial motion={motion} reduced={reduced} />
+        <FlameMaterial
+          lantern={lantern}
+          showing={showing}
+          motion={motion}
+          reduced={reduced}
+        />
       </instancedMesh>
+      <ProjectReflection
+        active={active}
+        sky={sky}
+        reduced={reduced}
+        ripples={ripples}
+      />
       {projects.map((project, index) => (
         <Flower
           key={project.id}
           project={project}
           index={index}
           active={active === index}
-          near={Math.abs(index - Math.max(0, active)) <= 1}
+          home={active === -1}
+          showing={showing.value}
+          sky={sky}
+          motion={motion.value}
           open={selected === index}
           preview={preview === index}
           onPreview={onPreview}

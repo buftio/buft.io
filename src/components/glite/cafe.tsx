@@ -313,7 +313,7 @@ function Camera({ paused, corrected }: Pick<Props, 'paused' | 'corrected'>) {
       Math.min(delta, 0.075),
     )
 
-    const t = travel.current.depth
+    const t = travel.current.focusAmount
     if (
       !paused &&
       !t &&
@@ -323,7 +323,9 @@ function Camera({ paused, corrected }: Pick<Props, 'paused' | 'corrected'>) {
       invalidate()
     const target: [number, number, number] = corrected
       ? [1.65, 1.6, -1.35]
-      : [-0.7, 2.02, -1.25]
+      : travel.current.matching
+        ? [-1.96, 0.84, -0.32]
+        : [-0.7, 2.02, -1.25]
     camera.lookAt(
       target[0] * t,
       1.18 + (target[1] - 1.18) * t,
@@ -338,7 +340,7 @@ function Camera({ paused, corrected }: Pick<Props, 'paused' | 'corrected'>) {
         (w * (portrait ? 1 : 0.69)) / 6.65,
         (h * (portrait ? (narrow ? 0.52 : 0.59) : 0.94)) / 4.85,
       ) *
-      (1 + 3.3 * t * t)
+      (1 + 3.3 * travel.current.depth ** 2)
     const left = portrait ? 0 : -0.155 * w * (1 - t)
     const top = portrait ? h * (narrow ? 0.17 : 0.14) * (1 - t) : 0
     if (

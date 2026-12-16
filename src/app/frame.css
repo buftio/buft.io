@@ -193,30 +193,3 @@
     width: min(40%, 72dvh);
   }
 }
-
-.portfolio:has(dialog[open]) .flower-label {
-  opacity: 0;
-  pointer-events: none;
-}
-
-.flower-label-sperasoft {
-  width: 98px;
-  padding: 9px 11px;
-  border: 1px solid #e4bd8a40;
-  border-radius: 8px;
-  background: #211811f2;
-  box-shadow: 0 3px 12px #0005;
-}
-.flower-label-sperasoft img {
-  width: 76px;
-  max-width: none;
-  height: auto;
-  filter: none;
-}
-.flower-label-sperasoft .flower-name {
-  display: none;
-}
-.flower-label-sperasoft:focus-visible {
-  outline-width: 1px;
-  outline-offset: 3px;
-}

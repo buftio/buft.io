@@ -2,6 +2,7 @@ import type { MeshStandardMaterial } from 'three'
 
 export const lakeSky = () => ({
   moon: { value: 0 },
+  shore: { value: 0 },
   discHeight: { value: 0 },
   daylight: { value: 1 },
   time: { value: 0 },

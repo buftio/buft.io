@@ -283,7 +283,7 @@ function Camera({
     const { width, height } = size
     if (!width || !height) return
     const portrait = width / height <= 1.15 || (width <= 720 && height > 500)
-    const depth = travel.current.depth
+    const depth = travel.current.focusAmount
     if (!depth) bounds.current = null
     const dt = Math.min(delta, 0.05)
     const move = returning.current
@@ -331,7 +331,7 @@ function Camera({
     const x = portrait ? 0 : -width * 0.165 * (1 - blend)
     const y = portrait ? height * 0.15 * (1 - blend) : 0
     const priorZoom = camera.zoom
-    camera.zoom = zoom * (1 + 5 * depth * depth)
+    camera.zoom = zoom * (1 + 5 * travel.current.depth ** 2)
     if (depth > 0) {
       camera.updateMatrixWorld()
       lamp.set(2.2, 1.68, 0.42).applyMatrix4(camera.matrixWorldInverse)

@@ -96,7 +96,7 @@ function CameraRig({
       invalidate()
 
     const lens = camera as PerspectiveCamera
-    const t = travel.current.depth
+    const t = travel.current.focusAmount
     const portrait = aspect < 1.15
     const offset = phase === 'dock' && !full
     const scale = offset
@@ -124,7 +124,7 @@ function CameraRig({
         : aspect < 0.75 && phase === 'papers'
           ? -0.15
           : 0
-    const zoom = scale * (1 + 10 * t * t)
+    const zoom = scale * (1 + 10 * travel.current.depth ** 2)
     if (
       t ||
       lens.zoom !== zoom ||
@@ -144,7 +144,8 @@ function CameraRig({
       )
     }
     if (t > 0) {
-      if (travel.current.skyline) beacon.set(-4.6, 2.6, -11)
+      if (travel.current.matching) beacon.copy(look.current)
+      else if (travel.current.skyline) beacon.set(-4.6, 2.6, -11)
       else beacon.set(3.8, 4.7, -11)
       camera.lookAt(aim.copy(look.current).lerp(beacon, t))
       camera.updateMatrixWorld()
