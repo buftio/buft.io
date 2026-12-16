@@ -8,6 +8,8 @@ The loading images are still frames from the live scene with reduced motion enab
 
 Each lotus has its own flame. The flowers share three draw calls across the garden, one each for petals, fire and reflections. The fire shader varies the sway by flower and stops advancing when reduced motion is enabled. The leaves move in a vertex shader. The traveler uses the original animation with 49 constant channels baked into the skeleton's resting pose. `scripts/optimize-garden.mjs` rebuilds the models from `a89b938`, removes the physical material extensions and resamples the remaining keyframes.
 
+The sky, rock, traveler, lilies and lanterns use the same time of day. The lanterns and their reflections share one draw call, and disappear together as the sun returns. Each pad and floating leaf samples the wave at its center. Use the same world coordinates when adding a new source of waves. A tap starts at full strength and a bloom starts at 29%. The fish and its two sprays share a takeoff point, range and flight time.
+
 ## Revisiting the lake
 
 Visit MarketData and return home. A boat crosses from behind the rock. With reduced motion it stays at anchor. A fish breaks the surface twice per jump, sending waves from its takeoff and landing points through the same system as taps. A gust moves through the reeds and the grass at the seat, and a window on the far bank casts a little light on the water.
@@ -24,7 +26,7 @@ npm install --prefix "$tools_dir" playwright@1.64.1
 NODE_PATH="$tools_dir/node_modules" node scripts/bench-garden.cjs
 ```
 
-After changing the lake or camera, run `NODE_PATH="$tools_dir/node_modules" node scripts/capture-garden.cjs` against the updated build. Both scripts accept a local site URL as the first argument. Rebuild after capturing to include the new posters.
+After changing the lake or camera, run `NODE_PATH="$tools_dir/node_modules" node scripts/capture-garden.cjs` against the updated build. This also captures the home share image and the night panorama on the credits page. Run `NODE_PATH="$tools_dir/node_modules" node scripts/capture-stills.cjs` after changing a project. The CV and per-project share cards use those 432 × 288 crops. The scripts accept a local site URL as the first argument. Rebuild after capturing so the share cards include the new images.
 
 The benchmark runs three cold loads at 1440 × 900 with a 1.5 device pixel ratio, 10 Mbit/s download, 60 ms latency and 4× CPU throttling. It records the largest contentful paint and the moment the traveler first renders. Then it measures six project jumps over 3.2 seconds. Resource size excludes the HTML document. Draw calls and triangles measure geometry submitted to WebGL. GPU time varies by device.
 
@@ -43,6 +45,113 @@ In the initial animated scenes at 1440 × 900, Glite's desert went from 124 to 6
 The miniature sets share ivory highlights, warm brass and plum shadows from `src/components/three/finishes.ts`. Batch small props with the same finish and keep moving parts separate. The incoming scene signals readiness after its first draw. Glite, Quantori and MarketData follow display frames while their cameras travel, then switch back to their ambient timers. The other six project views zoom with a CSS transform.
 
 Run `NODE_PATH="$tools_dir/node_modules" node scripts/bench-crossings.cjs` to travel from the lake through all nine worlds and back at 1440 × 900, with a 1.5 device pixel ratio and no throttling. Pass a local production URL as the first argument to change the target. Compare browser frame rate during the whole trip with WebGL submissions per second during the moving camera segments. A static scene can have no draws after arrival. The table also reports the time covered by the transition while the next scene loads, frame gaps, and Chrome's time recalculating styles.
+
+### Checking each transition
+
+Use a local production URL. Run one browser at a time for timing. The lake route visits every project from home and returns after each one. The tour moves through adjacent projects, and reverse retraces it. The direct test opens each project in a new document before returning to the lake.
+
+```sh
+export NODE_PATH="$tools_dir/node_modules"
+site=http://localhost:8771
+for route in lake tour reverse; do
+  node scripts/bench-crossings.cjs "$site" "$route" || break
+  node scripts/check-transitions.cjs "$site" desktop "$route" || break
+done
+node scripts/check-transitions.cjs "$site" desktop direct
+for route in lake tour reverse direct; do
+  node scripts/check-transitions.cjs "$site" phone "$route" || break
+done
+for story in glite quantori akts; do
+  node scripts/bench-miniatures.cjs "$site" "$story" 1 || break
+done
+node scripts/bench-port-town.cjs "$site"
+node scripts/bench-sets.cjs "$site" 1440 1
+node scripts/bench-sets.cjs "$site" 390 2
+```
+
+| Scene      | What to watch during the run                                                                                                                                            |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Lake       | The light must cover the old scene until the new camera has rendered. Check both directions, Escape, direct links and the project arrows.                               |
+| Glite      | Watch both changes between desert and café, lamp pull, sun and plate taps, camera pan, dictionary and quiz. The lamp should stay under the finger when the reply wraps. |
+| Quantori   | Compare hint, turn, bind and drag with the first sight of the researchers. Follow the jigsaw, game and return to the dock.                                              |
+| Yandex     | The desk should stay in frame as the brief folds. Check the first arrival, next candidate, skip, interview, rejection and hire.                                         |
+| AKTS       | Follow a rug from design through each handoff to the party. Compare takeoff and landing with the quiet terrace.                                                         |
+| MarketData | Watch crane lift, transfer, return, orbit, reset, expand and shrink.                                                                                                    |
+| EPAM       | The opening lens should keep the slide centered. Check the scan, zoom, pan, fit, atlas comparison, return and rescan.                                                   |
+| Sperasoft  | Check the stadium reveal, fan, direct drag to start, kickoff, pause and resume. Set `FULL_MATCH=1` for goal and replay timings.                                         |
+| Kontur     | Compare the first stamp, camera motion, inspection, sale, payment, workshop and customs.                                                                                |
+| Lumiprobe  | Watch the board, stopper, return, next recipe and first bead. Check the pause before the clipboard moves.                                                               |
+
+The crossing benchmark separates gaps during departure and arrival from the full trip, which includes waiting under the opaque cover. Set `JSON_OUTPUT=1` for machine-readable results. The visual check samples Chrome's composited frames and flags a sudden change that reverses within 220 ms. Capture and timing are separate because recording can slow a scene down.
+
+Inside each story compare browser callbacks with frames containing WebGL draws. A stationary scene or CSS scroll may need zero draws. A moving 3D camera should follow the display until it settles. Idle loops, partial animations and audio startup can have different timings. The three story benchmarks accept a final file path for raw measurements.
+
+## Playing through the scenes
+
+Start a local production build and use a separate terminal for the checks. Each script starts Chrome in a fresh browser context. Use the Playwright installation above.
+
+```sh
+export NODE_PATH="$tools_dir/node_modules"
+site=http://localhost:8771
+node --test tests/*.test.mjs
+node scripts/check-search.mjs
+for scene in controls lake worlds miniatures port-town epam sets; do
+  node "scripts/check-$scene.cjs" "$site" || break
+done
+```
+
+The controls check swipes across the water and slides along the project marks with mouse and touch. A quick phone swipe moves one stop. The strip lets you cross multiple projects and lift your finger to stay on a preview. The check also follows focus into and out of full screen, carves with the keyboard and verifies that undo restores the exact stone pixels.
+
+The lake check reads the ripple uniforms sent to WebGL and carves the shrine with mouse and touch. The worlds check covers direct links before JavaScript, keyboard navigation, browser history and the trip home. The other checks play through the individual stories. Run the performance scripts separately so the other Chrome instances do not compete for frames.
+
+In Quantori, assemble the paper after binding all three fragments. Selecting a piece leaves the frame blank. A wrong drag should return the piece to the tray. Try a tap on a piece followed by a tap in the frame. With a keyboard, pick up a piece with Enter or Space, use the arrows to choose a position, then confirm with Enter or Space. Escape cancels the choice. Only a matching piece should stay in the frame.
+
+## Small discoveries
+
+Let each page sit for a moment, then try these actions with a mouse and a finger. Repeat with reduced motion. Watch for an answer in the scene and check the game state afterwards.
+
+| Scene        | Where to look                                              | What should happen                                                                                                                                                             |
+| ------------ | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Lake         | Tap open water near the front of the rock.                 | A koi jumps toward the middle and makes two splashes. A passing wave lights the carving on the exposed bank. A landing cannot start another jump.                              |
+| Glite        | Greet either friend. Change desert to dessert.             | The other friend responds a beat later. The tutor picks up a strawberry and both follow it until the learner catches it. Tapping the cake still takes you back.                |
+| Quantori     | Wait at the dial, then tap the pig.                        | The pig comes around the instrument and sniffs, leaving your dial unchanged. It returns to the researchers after the third round.                                              |
+| Yandex       | Watch the books, pet the cat twice, then call a candidate. | The cat breathes, looks up and stretches. Purring only follows a deliberate touch. Check the remaining interview budget. The office stops redrawing in 3D once the file opens. |
+| AKTS         | Choose different yarn. Tap the mill.                       | A shuttle crosses the new pattern. The worker tugs the cord and two steam rings rise. No carpet gets ordered until you submit.                                                 |
+| MarketData   | Tap the lighthouse, then a passing tug.                    | The other end answers twice. A tug can answer without changing chapters. Dragging still orbits.                                                                                |
+| EPAM         | Enter the kingdom and visit the villages.                  | This is the reference for the other scenes. The townspeople, animals and signals have their own rhythms.                                                                       |
+| Sperasoft    | At the pitch, tap a spectator in either stand.             | A wave reaches the opposite stand and one fan is late. Play can still start from blue.                                                                                         |
+| Kontur       | Watch the rabbit's ears. Tap the rabbit or the tomato.     | The rabbit hops out to fetch the tomato and takes it back to the orchard. The business stays unregistered.                                                                     |
+| Lumiprobe    | Disturb the moth on the shade, then tap again.             | The moth flutters through the light and changes perches. No puzzle move is spent.                                                                                              |
+| Stone Shrine | Make one cut. Watch the top of the slab and the gold sill. | The redstart changes perches and a few flakes bounce and settle. Tap the bird again without carving.                                                                           |
+| Thanks       | Hover or focus a link in each section.                     | The engraved birds, die, lens and pen each move once.                                                                                                                          |
+
+## Idle motion
+
+Leave the controls alone for a few seconds, then play. Compare the same view on a phone and with reduced motion enabled.
+
+| Scene        | What to watch                                                                                                 |
+| ------------ | ------------------------------------------------------------------------------------------------------------- |
+| Lake         | Tap near a lotus. The petals tip as the wave reaches them. The flame rises with the flower and stays upright. |
+| Glite        | Steam curls from the red teapot’s spout and the cup below. Follow both through the café reveal.               |
+| Quantori     | Watch the mug and the lab lights while the dial waits for input.                                              |
+| Yandex       | Coffee cools through the interviews. By the fourth candidate, only dust moves in the lamplight.               |
+| AKTS         | The needle draws the loose thread, the hem lifts and steam rises past the lamp.                               |
+| MarketData   | A dockhand signals before the crane takes the weight. Advance the story while the load settles.               |
+| EPAM         | Watch the focus knob and dial marks. The slide should stay put.                                               |
+| Sperasoft    | The little moon passes behind its planet. The football waits for kickoff.                                     |
+| Kontur       | A gust catches the letter. Stamping takes it inside and lowers the flag. The train’s rods follow the wheels.  |
+| Lumiprobe    | The electron traces the laptop’s oval. Watch the bubbles and dust once the puzzle opens.                      |
+| Stone Shrine | The bird breathes and blinks between cuts. Light catches the chisel.                                          |
+
+In Kontur, open the inspector while the train is moving. The model keeps turning while the factory rests. Close the inspector and check that the train continues where it stopped. Compare `drawHz` with `rafHz` in the port benchmark during the opening, stamp and inspection. A steady browser callback rate can hide gaps in the actual animation.
+
+Run these checks after the ordinary playthroughs. An optional second argument to each script selects a folder for captures. Run timing checks separately.
+
+```sh
+for scene in life life-miniatures life-port life-sets idle-miniatures idle-port idle-sets idle-kontur; do
+  node "scripts/check-$scene.cjs" "$site" || break
+done
+```
 
 ## Image edit prompt
 

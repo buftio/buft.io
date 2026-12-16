@@ -1,6 +1,6 @@
 'use client'
 
-import { useFrame } from '@react-three/fiber'
+import { useFrame, useThree } from '@react-three/fiber'
 import { useMemo, useLayoutEffect, useRef, type ReactNode } from 'react'
 import {
   Float32BufferAttribute,
@@ -36,11 +36,11 @@ import type { BoardPlacement } from './board-motion'
 
 const SIN = Math.sin(PITCH)
 const COS = Math.cos(PITCH)
-/* Deterministic scatter for beads resting in a dish, in units of dish radius. */
-const PILE: [number, number, number][] = Array.from({ length: 8 }, (_, i) => {
-  const angle = i * 2.4 + 0.6
-  const reach = i === 0 ? 0 : 0.36 + (i % 3) * 0.14
-  return [Math.cos(angle) * reach, (i % 2) * 0.02, Math.sin(angle) * reach]
+/* One bead in the middle and six around it, in units of dish radius. */
+const PILE = Array.from({ length: 7 }, (_, i) => {
+  const angle = (i * Math.PI) / 3 + 0.4
+  const reach = i ? 0.56 : 0
+  return [Math.cos(angle) * reach, Math.sin(angle) * reach]
 })
 
 /* Offset from a camera-facing panel's centre toward the camera. */
@@ -73,37 +73,15 @@ export function Dish({
   element,
   count,
   dim,
-  invite,
-  reduced,
 }: {
   spot: Spot
   radius: number
   element: Element
   count: number
   dim: boolean
-  invite: boolean
-  reduced: boolean
 }) {
-  const bead = element === 'C' ? 0.17 : 0.15
+  const bead = Math.min(radius * 0.27, element === 'C' ? 0.17 : 0.15)
   const tone = element === 'C' ? tones.carbon : tones.oxygen
-  const pile = useRef<Group>(null)
-  useLayoutEffect(() => {
-    if (!pile.current || (invite && !reduced)) return
-    pile.current.children.forEach((item, i) => {
-      item.position.y = DISH_HEIGHT + bead + PILE[i][1]
-      item.scale.setScalar(1)
-    })
-  }, [invite, reduced, bead, count])
-  useFrame(({ clock }) => {
-    if (!pile.current || !invite || reduced) return
-    pile.current.children.forEach((item, i) => {
-      const phase =
-        (clock.elapsedTime + i * 0.15 + (element === 'O' ? 1.3 : 0)) % 3
-      const hop = phase < 0.85 ? Math.sin((phase / 0.85) * Math.PI) : 0
-      item.position.y = DISH_HEIGHT + bead + PILE[i][1] + hop * 0.3
-      item.scale.set(1 - hop * 0.08, 1 + hop * 0.12, 1 - hop * 0.08)
-    })
-  })
   return (
     <group position={[spot.x, 0, spot.z]}>
       <mesh
@@ -114,11 +92,11 @@ export function Dish({
         receiveShadow
         dispose={null}
       />
-      <group ref={pile}>
-        {PILE.slice(0, count).map(([px, py, pz], i) => (
+      <group>
+        {PILE.slice(0, count).map(([px, pz], i) => (
           <group
             key={i}
-            position={[px * radius, DISH_HEIGHT + bead + py, pz * radius]}
+            position={[px * radius, DISH_HEIGHT + bead, pz * radius]}
           >
             <Clay shape="sphere" color={tone} size={bead * 2} />
             {element === 'O' && (
@@ -161,14 +139,21 @@ export function Trash({
   reduced: boolean
 }) {
   const lid = useRef<Group>(null)
-  const target = open ? -1.1 : 0
+  const target = open ? -1.35 : 0
+  const invalidate = useThree((state) => state.invalidate)
   useLayoutEffect(() => {
     if (reduced && lid.current) lid.current.rotation.x = target
-  }, [reduced, target])
+    invalidate()
+  }, [reduced, target, invalidate])
   useFrame((_, delta) => {
     const group = lid.current
     if (!group || reduced) return
-    group.rotation.x += (target - group.rotation.x) * Math.min(1, delta * 10)
+    const gap = target - group.rotation.x
+    if (Math.abs(gap) < 0.001) group.rotation.x = target
+    else {
+      group.rotation.x += gap * (1 - Math.exp(-Math.min(delta, 0.05) * 16))
+      invalidate()
+    }
   })
   const { radius, height } = TRASH
   return (

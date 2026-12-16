@@ -1,11 +1,12 @@
 'use client'
 
 import { ivory } from '../../three/finishes'
-import { useFrame } from '@react-three/fiber'
-import { useRef } from 'react'
-import type { Group } from 'three'
+import { useFrame, useThree } from '@react-three/fiber'
+import { useLayoutEffect, useRef } from 'react'
+import { MathUtils, type Group } from 'three'
 import { Bake, Clay, type ModelProps } from './kit'
 import { Miniatures, miniatures } from './miniatures'
+import { Practicals } from '../../three/practicals'
 
 const plot = miniatures()
 const { box, slab, round, drum, glass } = plot
@@ -40,9 +41,7 @@ drum('#94573d', [0.56, 0.35, -0.35], [0.08, 0.46, 0.08])
 box(teal, [0.56, 0.61, -0.35], [0.31, 0.25, 0.38])
 round('#5faca0', [0.56, 0.72, -0.35], [0.31, 0.22, 0.38])
 slab(dark, [0.56, 0.64, -0.15], [0.23, 0.049, 0.018])
-slab(ivory, [0.56, 0.65, -0.1], [0.19, 0.018, 0.18], [-0.23, 0, 0])
-slab(red, [0.728, 0.76, -0.36], [0.033, 0.27, 0.04])
-box(red, [0.734, 0.886, -0.308], [0.043, 0.088, 0.14])
+round(gold, [0.737, 0.63, -0.36], 0.061)
 
 for (let i = 0; i < 6; i++) {
   const row = Math.floor(i / 2)
@@ -68,18 +67,71 @@ drum(gold, [-0.54, 0.42, 0.35], [0.4, 0.042, 0.46])
 round(gold, [-0.54, 0.45, 0.32], [0.352, 0.29, 0.366])
 round('#ffdb66', [-0.54, 0.47, 0.32], [0.061, 0.29, 0.375])
 
-export function Lot({ game, reduced }: ModelProps & { reduced: boolean }) {
+const bulbs = glass.items.map(({ position }) => ({
+  position,
+  color: '#ff9634',
+  radius: 0.66,
+  strength: 0.66,
+}))
+
+const letter = miniatures()
+letter.slab(ivory, [0, 0, 0.107], [0.221, 0.016, 0.25])
+letter.slab(red, [0.061, 0.011, 0.173], [0.048, 0.005, 0.04])
+for (const z of [0.081, 0.107])
+  letter.slab('#bd8d69', [-0.035, 0.009, z], [0.085, 0.005, 0.008])
+const flag = miniatures()
+flag.slab(red, [0, 0.131, 0], [0.034, 0.27, 0.04])
+flag.box(red, [0, 0.245, 0.051], [0.042, 0.101, 0.14])
+
+export function Lot({
+  game,
+  reduced,
+  stamped,
+}: ModelProps & { stamped: boolean }) {
+  const envelope = useRef<Group>(null)
+  const signal = useRef<Group>(null)
+  const approval = useRef(0)
+  const invalidate = useThree((state) => state.invalidate)
+  useLayoutEffect(() => {
+    if (stamped) invalidate()
+  }, [stamped, invalidate])
+  const tall = useThree(({ size }) => size.width / size.height < 0.8)
   const sign = useRef<Group>(null)
   const ribbons = useRef<Group>(null)
-  useFrame(() => {
+  useFrame((_, dt) => {
     const t = reduced ? 0 : game.current.time
-    if (sign.current) sign.current.rotation.z = Math.sin(t * 0.75) * 0.025
+    const gust = Math.max(0, Math.sin(t * 0.87 - 0.64)) ** 4
+    if (stamped) approval.current += Math.min(dt, 0.05)
+    const accepted = reduced
+      ? Number(stamped)
+      : MathUtils.smootherstep(approval.current, 0.23, 0.61)
+    if (envelope.current) {
+      envelope.current.rotation.x =
+        (0.21 - gust * (0.54 + 0.18 * Math.sin(15 * t))) * (1 - accepted)
+      envelope.current.position.z = -0.153 - accepted * 0.265
+    }
+    if (signal.current)
+      signal.current.rotation.x =
+        accepted * 1.52 + gust * 0.058 * (1 - accepted)
+    if (sign.current)
+      sign.current.rotation.z = Math.sin(t * 0.75) * 0.022 + gust * 0.038
     if (ribbons.current)
-      ribbons.current.rotation.x = 0.08 + Math.sin(t * 1.8) * 0.16
+      ribbons.current.rotation.x = 0.08 + Math.sin(t * 1.8) * 0.16 + gust * 0.4
   })
   return (
-    <group name="business-lot">
+    <group name="business-lot" rotation-y={tall ? Math.PI / 2 : 0}>
       <Miniatures parts={plot} />
+      <Practicals lights={bulbs} />
+      <group
+        name="registration-letter"
+        ref={envelope}
+        position={[0.56, 0.64, -0.153]}
+      >
+        <Miniatures parts={letter} />
+      </group>
+      <group name="mailbox-flag" ref={signal} position={[0.741, 0.63, -0.36]}>
+        <Miniatures parts={flag} />
+      </group>
       <group ref={ribbons} position={[0, 0.49, -0.81]}>
         <Bake>
           {Array.from({ length: 7 }, (_, i) => (

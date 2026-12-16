@@ -2,7 +2,6 @@
 
 import { Fragment, useState, type Dispatch } from 'react'
 import {
-  Check as CheckIcon,
   MessagesSquare,
   FileSearch,
   ShieldCheck,
@@ -22,7 +21,6 @@ import {
   canCheck,
   canOffer,
   interviewed,
-  revealed,
   salaryUsed,
   type Action,
   type Game,
@@ -47,19 +45,17 @@ export function VacancyBrief({ onStart }: { onStart: () => void }) {
         <p>
           Hire {vacancy.seats} engineers with{' '}
           <strong>{vacancy.years}+ years</strong> in production, from UI to
-          database. Interview candidates, check documents and negotiate
-          salaries.
+          database. Each question and offer costs one check. Reject a clear
+          mismatch straight from the application.
         </p>
       </div>
       <div>
         <dl className="hiring-facts">
-          <dt>Open seats</dt>
-          <dd>{vacancy.seats}</dd>
           <dt>Salary ceiling</dt>
           <dd>{vacancy.cap} credits each</dd>
           <dt>Shared budget</dt>
           <dd>{vacancy.budget} credits</dd>
-          <dt>Checks you can run today</dt>
+          <dt>Checks for the day</dt>
           <dd>{vacancy.checks}</dd>
         </dl>
         <button className="hiring-next" onClick={onStart}>
@@ -91,11 +87,8 @@ export function Vacancy() {
         from the screen to the database.
       </p>
       <hr />
-      <p>
-        Two interviews. A security check. Resolve any document mismatch, then
-        agree on a salary.
-      </p>
-      <p>For a rejection, select the document that supports your decision.</p>
+      <p>To hire, run both interviews, verify the records and agree on pay.</p>
+      <p>To reject, mark the note that shows a mismatch.</p>
       <hr />
       <dl className="hiring-facts">
         <dt>Open seats</dt>
@@ -105,8 +98,45 @@ export function Vacancy() {
         <dt>Shared budget</dt>
         <dd>{vacancy.budget}</dd>
       </dl>
-      <small>Monthly pay in game credits.</small>
     </aside>
+  )
+}
+
+function EvidenceNote({
+  game,
+  kind,
+  dispatch,
+}: {
+  game: Game
+  kind: Evidence
+  dispatch: Dispatch<Action>
+}) {
+  const candidate = candidates[game.current]
+  const file = game.files[game.current]
+  const text =
+    kind === 'application'
+      ? null
+      : kind === 'salary'
+        ? file.reply
+        : candidate.evidence[kind]
+  return (
+    <label className="hiring-evidence">
+      <input
+        type="radio"
+        name={`evidence-${candidate.id}`}
+        value={kind}
+        checked={file.cited === kind}
+        disabled={Boolean(file.decision)}
+        onChange={() => dispatch({ type: 'cite', evidence: kind })}
+      />
+      <span>
+        <strong>
+          <span className="sr-only">Base rejection on </span>
+          {evidenceNames[kind]}
+        </strong>
+        {text && <span>{text}</span>}
+      </span>
+    </label>
   )
 }
 
@@ -118,9 +148,6 @@ export function CandidateFile({
   dispatch: Dispatch<Action>
 }) {
   const candidate = candidates[game.current]
-  const file = game.files[game.current]
-  const evidence = revealed(file)
-  const cite = (kind: Evidence) => dispatch({ type: 'cite', evidence: kind })
   return (
     <section
       className="hiring-paper hiring-file"
@@ -162,35 +189,7 @@ export function CandidateFile({
         <br />
         {candidate.project}
       </p>
-      {file.seen.map((check) => (
-        <div className="hiring-evidence" key={check}>
-          <h4>{evidenceNames[check]}</h4>
-          <p>{candidate.evidence[check]}</p>
-        </div>
-      ))}
-      {file.reply && (
-        <div className="hiring-evidence">
-          <h4>Salary conversation</h4>
-          <p>{file.reply}</p>
-        </div>
-      )}
-      {!file.decision && (
-        <fieldset className="hiring-citations">
-          <legend>Base your decision on</legend>
-          {evidence.map((kind) => (
-            <label key={kind}>
-              <input
-                type="radio"
-                name={`evidence-${candidate.id}`}
-                value={kind}
-                checked={file.cited === kind}
-                onChange={() => cite(kind)}
-              />
-              <span>{evidenceNames[kind]}</span>
-            </label>
-          ))}
-        </fieldset>
-      )}
+      <EvidenceNote game={game} kind="application" dispatch={dispatch} />
     </section>
   )
 }
@@ -199,46 +198,39 @@ const questions: {
   check: Check
   label: string
   ask: string
-  reveals: string
   icon: typeof MessagesSquare
 }[] = [
   {
     check: 'technical',
     label: 'Round 1 · Stack',
-    ask: '“Walk me through a React form that saves to PostgreSQL. Where do the types and validation live?”',
-    reveals: 'Have they shipped this stack?',
+    ask: '“How do you save a React form to PostgreSQL?”',
     icon: MessagesSquare,
   },
   {
     check: 'project',
     label: 'Round 2 · Project',
-    ask: '“In your recent project, which part did you build yourself?”',
-    reveals: 'Is the resume project really theirs?',
+    ask: '“What did you build yourself?”',
     icon: FileSearch,
   },
   {
     check: 'security',
     label: 'Security check',
-    ask: 'Do identity, employers, and dates match the resume?',
-    reveals: 'Are the claimed years real?',
+    ask: 'Verify employers and dates.',
     icon: ShieldCheck,
   },
   {
     check: 'clarify',
     label: 'Follow-up',
-    ask: '“Is there anything in your file you can clarify or document?”',
-    reveals: 'Can a flagged document be explained?',
+    ask: '“Can you explain these records?”',
     icon: Paperclip,
   },
 ]
 
 export function DeskTools({
   game,
-  said,
   dispatch,
 }: {
   game: Game
-  said: Evidence | null
   dispatch: Dispatch<Action>
 }) {
   const candidate = candidates[game.current]
@@ -252,10 +244,9 @@ export function DeskTools({
       className="hiring-paper hiring-tools"
       aria-label="Interview and offer tools"
     >
-      <small>YOUR DESK · 1 CHECK EACH</small>
-      <h4>Ask a question</h4>
+      <small>INTERVIEW · 1 CHECK EACH</small>
       <div className="hiring-tools-list">
-        {questions.map(({ check, label, ask, reveals, icon: Icon }) => {
+        {questions.map(({ check, label, ask, icon: Icon }) => {
           const seen = file.seen.includes(check)
           const prerequisite =
             check === 'project' && !file.seen.includes('technical')
@@ -267,24 +258,18 @@ export function DeskTools({
             <Fragment key={check}>
               <button
                 className={`hiring-tool hiring-question${seen ? ' is-asked' : ''}`}
+                id={`hiring-${check}`}
                 onClick={() => dispatch({ type: 'check', check })}
                 disabled={!canCheck(game, check)}
               >
                 <small>
-                  {seen ? <CheckIcon size={13} /> : <Icon size={13} />}
+                  {prerequisite ? <Lock size={14} /> : <Icon size={14} />}
                   {label}
                 </small>
-                <span>{ask}</span>
-                <small>
-                  {seen
-                    ? 'Answer added to the file'
-                    : (prerequisite ?? reveals)}
-                </small>
+                <span>{prerequisite ?? ask}</span>
               </button>
-              {said === check && seen && (
-                <p className="hiring-answer" aria-hidden="true">
-                  {candidate.evidence[check]}
-                </p>
+              {seen && (
+                <EvidenceNote game={game} kind={check} dispatch={dispatch} />
               )}
             </Fragment>
           )
@@ -293,8 +278,9 @@ export function DeskTools({
       {interviewed(file) ? (
         <div className="hiring-offer">
           <div>
-            <h4>Talk salary</h4>
-            <label htmlFor="hiring-salary">Your offer per month</label>
+            <label htmlFor="hiring-salary">
+              Monthly offer · asks {candidate.ask}
+            </label>
             <output htmlFor="hiring-salary">
               {salary}
               <small> credits</small>
@@ -303,18 +289,27 @@ export function DeskTools({
               id="hiring-salary"
               type="range"
               min={80}
-              max={120}
+              max={vacancy.cap}
               step={5}
               value={salary}
               onChange={(event) => setSalary(Number(event.target.value))}
-              disabled={Boolean(file.decision) || file.agreed !== undefined}
+              disabled={
+                Boolean(file.decision) ||
+                file.agreed !== undefined ||
+                file.offers.length === 2 ||
+                !game.checks
+              }
             />
           </div>
           <div>
             <p className="hiring-meta">
               {file.agreed !== undefined
-                ? `Agreed: ${file.agreed} credits`
-                : `${2 - file.offers.length} offers left · 1 check each`}
+                ? 'Offer accepted'
+                : file.offers.length === 2
+                  ? 'No offers left'
+                  : file.offers.length
+                    ? 'Last offer · 1 check'
+                    : '2 offers left · 1 check each'}
             </p>
             <button
               className="hiring-tool"
@@ -324,10 +319,8 @@ export function DeskTools({
               <Send size={16} />
               Make offer
             </button>
-            {said === 'salary' && file.reply && (
-              <p className="hiring-answer" aria-hidden="true">
-                {file.reply}
-              </p>
+            {file.reply && (
+              <EvidenceNote game={game} kind="salary" dispatch={dispatch} />
             )}
             {salary > limit && (
               <p className="hiring-meta">
@@ -346,7 +339,7 @@ export function DeskTools({
           <h4>
             <Lock size={15} /> Talk salary
           </h4>
-          <p className="hiring-meta">Opens after both interview rounds.</p>
+          <p className="hiring-meta">After both rounds</p>
         </div>
       )}
     </aside>

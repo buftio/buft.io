@@ -50,7 +50,7 @@ export default function CVPage() {
       />
       <CVAnalytics />
       <article className="cv-sheet">
-        <div className="cv-intro">
+        <header className="cv-intro">
           <Link
             prefetch={false}
             href="/"
@@ -66,7 +66,7 @@ export default function CVPage() {
           <div className="cv-contact">
             <ContactLinks />
           </div>
-        </div>
+        </header>
         <h2>Experience</h2>
         <WorkHistory />
         <h2>Research</h2>

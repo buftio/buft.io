@@ -19,26 +19,20 @@ import { gunAt, timeline, type Phase } from './layout'
 import { alarm, fanfare, oink, pickup, pop, sad, squeak } from './sound'
 
 const steps: Record<Phase, [string, ReactNode]> = {
-  dock: [
-    '01 · Docking',
-    'Drag or use the arrows to fit the shadow into the gold outline.',
-  ],
+  dock: ['01 · Docking', 'Match the shadow to the gold outline.'],
   grail: ['01 · Docking', 'Three fragments, one molecule.'],
-  papers: ['02 · Research', 'Assemble the paper from six pieces.'],
+  papers: ['02 · Research', 'A paper in six pieces.'],
   roll: [
     '03 · Preclinical',
     'Before people, a medicine is tested in preclinical studies. I built software for those too.',
   ],
-  ready: [
-    '04 · Patients',
-    'Viruses are coming. Keep them away from the patient.',
-  ],
+  ready: ['04 · Patients', 'Keep the patient safe.'],
   play: [
     '04 · Patients',
     <>
       <span className="q-mouse">Click</span>
-      <span className="q-touch">Tap</span> anywhere to fire a syringe. Hold to
-      spray. Grab golden capsules.
+      <span className="q-touch">Tap</span> or hold to fire. Collect gold
+      capsules.
     </>,
   ],
   won: ['04 · Patients', 'The patient stayed healthy.'],
@@ -70,6 +64,7 @@ export default function QuantoriStory({
   const popped = useRef(0)
   const armed = useRef(-1)
   const finished = useRef(false)
+  const controls = useRef<HTMLFieldSetElement>(null)
   const stage = useRef<HTMLDivElement>(null)
   const [full, onFull] = useFullscreen(stage)
   const docked = isSolved(dock)
@@ -218,6 +213,7 @@ export default function QuantoriStory({
               }}
             >
               <World
+                controls={controls}
                 phase={phase}
                 full={full}
                 dock={dock}
@@ -241,7 +237,14 @@ export default function QuantoriStory({
                 I built an agent that ran molecular docking jobs on
                 supercomputers.
               </p>
-              <p className="q-instruction">{line}</p>
+              <p className="q-instruction">
+                Match the <b>shadow</b> to the <b>outline</b>.
+                <span className="sr-only">
+                  {' '}
+                  Drag horizontally or press the arrow keys to turn the
+                  molecule.
+                </span>
+              </p>
               <Agent dock={dock} onAsk={hint} />
             </div>
           ) : (
@@ -268,7 +271,9 @@ export default function QuantoriStory({
           )}
           <FullscreenButton full={full} onClick={onFull} className="q-full" />
           {phase === 'dock' && full && <Agent dock={dock} onAsk={hint} />}
-          {phase === 'dock' && <Turns dock={dock} rotate={rotate} />}
+          {phase === 'dock' && (
+            <Turns controls={controls} dock={dock} rotate={rotate} />
+          )}
           {phase === 'papers' && !rolling && <Jigsaw onSolved={solved} />}
           {brute && (
             <output className="q-egg">
@@ -308,7 +313,7 @@ export default function QuantoriStory({
                 <span className="q-verdict">Outbreak</span>
                 <strong>Viruses incoming</strong>
                 <span className="q-stats">
-                  The syringe is loaded. Hold them off for {DURATION}s.
+                  Protect the patient for {DURATION}s.
                 </span>
               </div>
               <div className="q-actions">

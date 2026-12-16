@@ -1,27 +1,24 @@
 'use client'
 
-import { useMemo } from 'react'
+import { memo } from 'react'
 import { ShelfProps } from './shelf-props'
 import { Desktop } from './desktop'
 import { Clay } from '../marketdata/models/clay'
-import type { Element } from './molecule'
 import { tones } from './palette'
-import { Dish, Trash, Laptop, Clipboard } from './furniture'
-import { Bottle, Sprinkle } from './bottles'
+import { Dish, Trash, Laptop } from './furniture'
+import { Bottle } from './bottles'
 import { bottles, type View } from './projection'
 import type { Celebration } from './use-lab'
-import type { BoardPlacement } from './board-motion'
 
-export function Scenery({
+export const Scenery = memo(function Scenery({
   view,
   task,
   completed,
   solved,
   celebration,
   overTrash,
-  supply,
-  invitePiles,
-  board,
+  carbon,
+  oxygen,
   reduced,
 }: {
   view: View
@@ -30,20 +27,14 @@ export function Scenery({
   solved: boolean
   celebration: Celebration
   overTrash: boolean
-  supply: Record<Element, number>
-  invitePiles: boolean
-  board: BoardPlacement
+  carbon: number
+  oxygen: number
   reduced: boolean
 }) {
   const { layout } = view
   const width = view.span + 3
   const depth = layout.benchFront - layout.benchBack
   const centre = (layout.benchFront + layout.benchBack) / 2
-  const glowing = reduced && solved
-  const sprinkleAt = useMemo<[number, number, number]>(
-    () => [layout.moleculeX, 1.2, layout.moleculeZ],
-    [layout.moleculeX, layout.moleculeZ],
-  )
   return (
     <group>
       <Desktop view={view} />
@@ -67,41 +58,28 @@ export function Scenery({
           view={view}
           current={index === task}
           done={completed.includes(index)}
-          glow={glowing && index === task}
+          glow={solved && index === task}
           hop={celebration?.task === index ? celebration.serial : null}
           reduced={reduced}
         />
       ))}
-      {celebration && sprinkleAt && (
-        <Sprinkle
-          key={celebration.serial}
-          origin={sprinkleAt}
-          shelfZ={layout.shelfZ}
-          reduced={reduced}
-        />
-      )}
       {!view.narrow && <ShelfProps view={view} />}
       <Dish
         spot={layout.dishes.C}
         radius={layout.dishRadius}
         element="C"
-        count={supply.C}
-        dim={supply.C === 0}
-        invite={invitePiles}
-        reduced={reduced}
+        count={carbon}
+        dim={carbon === 0}
       />
       <Dish
         spot={layout.dishes.O}
         radius={layout.dishRadius}
         element="O"
-        count={supply.O}
-        dim={supply.O === 0}
-        invite={invitePiles}
-        reduced={reduced}
+        count={oxygen}
+        dim={oxygen === 0}
       />
       <Trash spot={layout.trash} open={overTrash} reduced={reduced} />
       <Laptop view={view} glow={solved} />
-      <Clipboard placement={board} />
     </group>
   )
-}
+})

@@ -139,6 +139,18 @@ async function check(browser, width, height, reducedMotion) {
     await page.waitForFunction(
       () => Number(document.querySelector('.e-meter').dataset.fat) < 270,
     )
+    const firstPost = page.getByRole('button', {
+      name: 'Build first lighthouse for 80 fat',
+    })
+    const budget = await fat()
+    if (width < 500) await firstPost.tap()
+    else await firstPost.press('Enter')
+    await firstPost.waitFor({ state: 'detached' })
+    await page.waitForFunction(
+      (before) =>
+        Number(document.querySelector('.e-meter').dataset.fat) < before - 40,
+      budget,
+    )
     const scale = () => document.querySelector('.e-bar').style.width
     const beforeZoom = await page.evaluate(scale)
     await click('[aria-label="Zoom in"]')

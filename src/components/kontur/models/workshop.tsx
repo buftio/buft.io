@@ -13,22 +13,22 @@ import {
   type ModelProps,
 } from './kit'
 
-export function Workshop({ game }: ModelProps) {
+export function Workshop({ game, reduced }: ModelProps) {
   const press = useRef<Group>(null),
     tile = useRef<Group>(null),
     gear = useRef<Group>(null)
   useFrame(() => {
-    const since = game.current.time - game.current.at.bought,
+    const since = reduced
+        ? Infinity
+        : game.current.time - game.current.at.bought,
       stamp = pulse(since, 0.3),
-      pop = pulse(since - 0.18, 0.42)
-    if (press.current) press.current.position.y = 0.66 - stamp * 0.17
+      feed = Math.max(0, Math.min(1, (since - 0.18) / 0.3))
+    if (press.current) press.current.position.y = 0.66 - stamp * 0.086
     if (tile.current) {
       tile.current.visible = game.current.tiles > 0
-      tile.current.position.y = 0.39 + pop * 0.16
-      tile.current.position.z = 0.64 + pop * 0.09
-      tile.current.rotation.x = -pop * 0.18
+      tile.current.position.z = 0.46 + feed * (2 - feed) * 0.23
     }
-    if (gear.current) gear.current.rotation.z = -game.current.time * 0.55
+    if (gear.current) gear.current.rotation.z = -0.5 * Math.PI * feed
   })
   return (
     <Slim>

@@ -5,6 +5,7 @@ import {
   useCallback,
   useEffect,
   useImperativeHandle,
+  useLayoutEffect,
   useMemo,
   useRef,
   type RefObject,
@@ -78,6 +79,9 @@ export function Controls({
   const returning = useRef<View | null>(null)
   const travel = useRef<{ from: View; at: number } | null>(null)
   const interactive = ready && !opening
+  useLayoutEffect(() => {
+    element.style.removeProperty('scale')
+  }, [element, size])
   const maw = useMemo(() => {
     const outline = meta.tumors[TUMORS.findIndex((t) => t.id === 'maw')]
     return outline?.length && size.width && size.height
@@ -152,7 +156,6 @@ export function Controls({
     }
     if (!interactive) return
     const pointers = new Map<number, { x: number; y: number }>()
-    let pinch = 0
     let press: { x: number; y: number; at: number; far: number } | null = null
     let last = { x: 0, y: 0, at: -Infinity }
     let timer = 0
@@ -172,7 +175,13 @@ export function Controls({
       const rect = element.getBoundingClientRect()
       return { x: event.clientX - rect.left, y: event.clientY - rect.top }
     }
-    const zoomAt = (px: number, py: number, factor: number) => {
+    const zoomAt = (
+      px: number,
+      py: number,
+      factor: number,
+      endX = px,
+      endY = py,
+    ) => {
       const view = target.current
       if (!view) return
       const scale = Math.min(MAX_SCALE, Math.max(min(), view.scale * factor))
@@ -182,8 +191,8 @@ export function Controls({
         meta,
         {
           scale,
-          x: wx - (px - size.width / 2) / scale,
-          y: wy - (py - size.height / 2) / scale,
+          x: wx - (endX - size.width / 2) / scale,
+          y: wy - (endY - size.height / 2) / scale,
         },
         min(),
       )
@@ -201,7 +210,6 @@ export function Controls({
       element.setPointerCapture(event.pointerId)
       const p = local(event)
       pointers.set(event.pointerId, p)
-      pinch = 0
       press =
         !cancelled && pointers.size === 1 && event.button === 0
           ? { ...p, at: event.timeStamp, far: 0 }
@@ -238,14 +246,22 @@ export function Controls({
         invalidate()
         return
       }
-      const [a, b] = [...pointers.values()]
-      const distance = Math.hypot(a.x - b.x, a.y - b.y)
-      if (pinch) zoomAt((a.x + b.x) / 2, (a.y + b.y) / 2, distance / pinch)
-      pinch = distance
+      if (pointers.size !== 2) return
+      const [a, b] = pointers.values()
+      const other = a === now ? b : a
+      const span = Math.hypot(before.x - other.x, before.y - other.y)
+      if (span < 1) return
+      zoomAt(
+        (before.x + other.x) / 2,
+        (before.y + other.y) / 2,
+        Math.hypot(now.x - other.x, now.y - other.y) / span,
+        (now.x + other.x) / 2,
+        (now.y + other.y) / 2,
+      )
+      if (current.current) Object.assign(current.current, target.current)
     }
     const onUp = (event: PointerEvent) => {
       pointers.delete(event.pointerId)
-      pinch = 0
       window.clearTimeout(timer)
       const view = current.current
       const tap = press
@@ -294,8 +310,10 @@ export function Controls({
   useFrame((state, delta) => {
     const { width, height } = state.size
     if (!width || !height) return
-    if (!target.current) target.current = fitView(meta, width, height)
-    if (!current.current) current.current = { ...target.current }
+    if (!target.current || !current.current || (opening && !ready)) {
+      target.current = fitView(meta, width, height)
+      current.current = { ...target.current }
+    }
     let shot = ''
     if (opening && ready) {
       started.current ??= state.clock.elapsedTime

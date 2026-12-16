@@ -1,7 +1,6 @@
 'use client'
 
-import Link from 'next/link'
-import { Mouse, ArrowLeft, ArrowRight, House, Moon, Sun } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Moon, Sun } from 'lucide-react'
 import {
   useCallback,
   useEffect,
@@ -12,7 +11,7 @@ import {
 } from 'react'
 import { projects } from '@/lib/projects'
 import { homeTitle } from '@/lib/site'
-import { ProjectMark } from './project-mark'
+import { ProjectTrail } from './project-trail'
 import { useSpin } from './use-spin'
 import { useAnalytics } from './use-analytics'
 import { useGardenInput } from './use-garden-input'
@@ -21,7 +20,7 @@ import { ContactLinks } from './story-end'
 import { StoryCaption } from './story-caption'
 import { Crossing, TravelContext, WorldTravel } from './world-travel'
 import { ProjectDialog, warmStory } from './project-dialog'
-import { enhance, projectPath } from './project-link'
+import { projectPath } from './project-link'
 import { GardenStart } from './three/garden-start'
 import { Soundscape } from './soundscape'
 import { Brand } from './brand'
@@ -49,6 +48,7 @@ export function Home({ initial = null }: { initial?: number | null }) {
     return () => route.cancel()
   }, [])
   const [active, setActive] = useState(-1)
+  const [preview, setPreview] = useState<number | null>(null)
   const [selected, setSelected] = useState<number | null>(initial)
   const selectedRef = useRef(selected)
   const focusAfterSwitch = useRef(false)
@@ -82,6 +82,7 @@ export function Home({ initial = null }: { initial?: number | null }) {
 
   const openProject = useCallback(
     (index: number) => {
+      setPreview(null)
       warmStory(index)
       const trigger = document.activeElement
       previousFocus.current =
@@ -127,9 +128,12 @@ export function Home({ initial = null }: { initial?: number | null }) {
   const closeProject = useCallback(() => {
     const here = selectedRef.current
     if (here === null) return
+    // The lake is lazy on direct project links. Fetch its module and models
+    // during the departure, before the dialog gives up its canvas.
+    if (!root.current?.querySelector('.garden-canvas'))
+      void import('./scene').catch(() => {})
     travel.current.cancel()
     travel.current.go(here, null, reduced, () => {
-      dialog.current?.close()
       setSelected(null)
       if (window.history.state?.dialog) {
         closing.current = here
@@ -245,9 +249,11 @@ export function Home({ initial = null }: { initial?: number | null }) {
   const [night, setNight] = useState(false)
   useAnalytics(selected === null ? 'home' : projects[selected].id)
   const spin = useSpin(navigate, selected === null)
-  useGardenInput(navigate, selected === null)
+  useGardenInput(navigate, openProject, selected === null)
   const isOpen = selected !== null
-  useEffect(() => {
+  // Move the dialog into the top layer in the same paint that switches
+  // the transition cover. Closing it before React removes it exposes the lake.
+  useLayoutEffect(() => {
     if (!isOpen) return
     const element = dialog.current
     const focus = previousFocus.current
@@ -281,6 +287,8 @@ export function Home({ initial = null }: { initial?: number | null }) {
           aria-label="A seated traveler among glowing lotuses on a mountain lake"
         >
           <GardenStart
+            preview={preview}
+            onPreview={setPreview}
             night={night}
             landing={initial === null}
             progress={progress}
@@ -333,46 +341,13 @@ export function Home({ initial = null }: { initial?: number | null }) {
         <footer
           className={`journey-footer ${selected !== null ? 'is-hidden' : ''}`}
         >
-          <div className="scroll-note">
-            <Mouse size={18} strokeWidth={1.4} />
-            <span>Scroll or drag</span>
-          </div>
-          <nav className="project-nav project-tabs" aria-label="Projects">
-            <Link
-              href="/"
-              prefetch={false}
-              onClick={(event) => enhance(() => navigate(-1))(event)}
-              className={active === -1 ? 'current' : ''}
-              aria-label="Home"
-              aria-current={active === -1 ? 'step' : undefined}
-            >
-              <span className="nav-title">Home</span>
-              <House
-                className="project-mark home-mark"
-                size={19}
-                strokeWidth={1.6}
-              />
-              <i />
-            </Link>
-            {projects.map((item, index) => (
-              <a
-                key={item.id}
-                href={projectPath(index)}
-                onClick={(event) =>
-                  enhance(() =>
-                    active === index ? openProject(index) : navigate(index),
-                  )(event)
-                }
-                className={active === index ? 'current' : ''}
-                aria-label={item.name}
-                aria-current={active === index ? 'step' : undefined}
-              >
-                <span className="nav-title">{item.name}</span>
-                <ProjectMark project={item} />
-                <i />
-              </a>
-            ))}
-          </nav>
+          <ProjectTrail
+            active={active}
+            preview={preview}
+            onPreview={setPreview}
+            navigate={navigate}
+            open={openProject}
+          />
           <div className="journey-actions">
             <button
               aria-label="Previous project"

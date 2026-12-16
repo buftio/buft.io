@@ -15,15 +15,18 @@ import {
 } from './kit'
 import { Person } from './person'
 
-export function Shop({ game }: ModelProps) {
+export function Shop({ game, reduced }: ModelProps) {
   const keeper = useRef<Group>(null),
     arm = useRef<Group>(null),
     drawer = useRef<Group>(null)
   useFrame(() => {
-    const p = pulse(game.current.time - game.current.at.sold, 0.65)
-    if (keeper.current) keeper.current.position.y = 0.16 + p * 0.09
-    if (arm.current) arm.current.rotation.z = 0.18 + p * 2.5
-    if (drawer.current) drawer.current.position.z = 0.68 + p * 0.14
+    const p = reduced
+      ? 0
+      : pulse(game.current.time - game.current.at.sold, 0.54)
+    if (keeper.current) keeper.current.rotation.x = p * 0.052
+    if (arm.current)
+      arm.current.rotation.set(-1.65 - p * 0.27, 0, 0.24 + p * 0.16)
+    if (drawer.current) drawer.current.position.z = 0.65 + p * 0.15
   })
   return (
     <Slim>
@@ -116,13 +119,13 @@ export function Shop({ game }: ModelProps) {
         />
         <Clay
           color={palette.wood}
-          size={[1.53, 0.48, 0.45]}
-          position={[0, 0.37, 0.56]}
+          size={[1.53, 0.48, 0.37]}
+          position={[0, 0.37, 0.6]}
         />
         <Clay
           color="#fff9ef"
-          size={[1.65, 0.09, 0.52]}
-          position={[0, 0.65, 0.58]}
+          size={[1.65, 0.09, 0.44]}
+          position={[0, 0.65, 0.62]}
         />
         <Goods kind="potato" position={[-0.57, 0.7, 0.62]} scale={0.52} />
         <Goods kind="tomato" position={[-0.33, 0.7, 0.61]} scale={0.52} />
@@ -141,7 +144,7 @@ export function Shop({ game }: ModelProps) {
           name="cash-drawer"
           ref={drawer}
           userData={{ live: true }}
-          position={[0.51, 0.705, 0.68]}
+          position={[0.51, 0.726, 0.65]}
         >
           <Clay color={palette.ink} size={[0.26, 0.06, 0.23]} />
           <Clay
@@ -150,26 +153,31 @@ export function Shop({ game }: ModelProps) {
             position={[0, 0, 0.12]}
           />
         </group>
+        <Clay
+          color={palette.wood}
+          size={[0.49, 0.14, 0.3]}
+          position={[0.2, 0.19, 0.27]}
+        />
         <group
           name="shopkeeper"
           ref={keeper}
           userData={{ live: true }}
-          position={[0.14, 0.16, 0.5]}
-          scale={0.72}
+          position={[0.2, 0.245, 0.265]}
+          scale={0.78}
         >
           <Person outfit="#a9c7a0" rightArm={arm} />
         </group>
         {Array.from({ length: 9 }, (_, i) => (
-          <group key={i} position={[-0.72 + i * 0.18, 1.24, 0.37]}>
+          <group key={i} position={[-0.72 + i * 0.18, 1.28, 0.188]}>
             <Clay
               color={i % 2 ? '#fff9ef' : palette.terracotta}
-              size={[0.18, 0.07, 0.38]}
+              size={[0.18, 0.07, 0.32]}
               rotation={[-0.18, 0, 0]}
             />
             <Clay
               color={i % 2 ? '#fff9ef' : palette.terracotta}
               size={[0.18, 0.16, 0.06]}
-              position={[0, -0.095, 0.18]}
+              position={[0, -0.095, 0.146]}
             />
           </group>
         ))}

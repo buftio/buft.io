@@ -109,6 +109,13 @@ function strawberryPrint(m: Miniature) {
   }
 }
 
+const spout: [number, number, number] = [-2.04, 1.894, -0.786]
+const espresso: [number, number, number] = [1.47, 0.33, 0.45]
+export const teapotAndCoffee = [
+  [...spout, 0.66],
+  [...espresso, 0.55],
+] as const
+
 function teaShelf(m: Miniature) {
   m.oval(jam, [-2.033, 1.714, -1.085], [0.155, 0.155, 0.183])
   m.disc(ivory, [-2.033, 1.841, -1.085], 0.093, 0.053, 0.127)
@@ -119,11 +126,14 @@ function teaShelf(m: Miniature) {
     [-2.033, 1.646, -1.343],
     [-2.033, 1.655, -1.21],
   ])
-  m.stroke(jam, 0.051, [
+  m.stroke(jam, 0.047, [
     [-2.033, 1.677, -0.97],
-    [-2.033, 1.732, -0.878],
-    [-2.033, 1.811, -0.81],
+    [-2.038, 1.752, -0.823],
+    [-2.04, 1.834, -0.796],
+    spout,
   ])
+  m.disc(oak, spout, 0.044, 0.005)
+  m.rim(gold, spout, 0.047, 0.011)
   m.oval(ivory, [-1.904, 1.78, -1.042], [0.012, 0.033, 0.016], -0.52)
   for (const [i, z] of [-1.235, -0.887, -0.54].entries()) {
     m.disc(gold, [-1.987, 1.475, z], 0.019, 0.125)
@@ -157,7 +167,7 @@ function coffee(m: Miniature) {
   m.disc(mint, [1.47, 0.194, 0.45], 0.131, 0.021)
   m.disc(ivory, [1.47, 0.263, 0.45], 0.102, 0.131, 0.068)
   m.add(ivory, new TorusGeometry(0.048, 0.014, 6, 16), [1.575, 0.271, 0.45])
-  m.disc(oak, [1.47, 0.33, 0.45], 0.085, 0.005)
+  m.disc(oak, espresso, 0.085, 0.005)
   for (const s of [-1, 1]) {
     m.oval(
       ivory,
@@ -201,9 +211,15 @@ function lampTrim() {
       a,
     )
   }
-  m.disc(oak, [0.169, 1.44, 0.065], 0.008, 0.465)
-  m.oval(jam, [0.169, 1.214, 0.065], [0.039, 0.062, 0.039])
   m.oval(honey, [0, 1.531, 0], [0.069, 0.078, 0.069])
+  return m.finish()
+}
+
+export function pullCord() {
+  const m = new Miniature()
+  m.disc(oak, [0, -0.2325, 0], 0.008, 0.465)
+  m.oval(jam, [0, -0.465, 0], [0.039, 0.062, 0.039])
+  m.rim(honey, [0, -0.432, 0], 0.033, 0.009)
   return m.finish()
 }
 
@@ -254,12 +270,23 @@ export function shortcake() {
   for (const [x, z] of [
     [-0.095, 0.042],
     [0.092, 0.061],
-    [0.011, -0.092],
   ]) {
     m.oval('#eb3049', [x, 0.396, z], [0.097, 0.124, 0.09], x * 2)
     m.oval(ivory, [x + 0.02, 0.445, z + 0.079], [0.019, 0.022, 0.012])
     m.oval(pine, [x + 0.012, 0.508, z], [0.095, 0.021, 0.047], 0.34, x * 5)
     m.oval('#6fab60', [x - 0.021, 0.508, z], [0.07, 0.02, 0.053], -0.42)
   }
+  return m.finish()
+}
+
+export function strawberry() {
+  const m = new Miniature()
+  m.oval('#ed2546', [0, 0, 0], [0.114, 0.132, 0.109])
+  m.oval(ivory, [0.026, 0.05, 0.094], [0.02, 0.025, 0.012])
+  for (const x of [-0.055, 0, 0.055])
+    m.oval(honey, [x, -0.033, x ? 0.092 : 0.105], [0.008, 0.013, 0.007])
+  for (const s of [-1, 1])
+    m.oval('#4baf6b', [s * 0.047, 0.125, 0], [0.083, 0.024, 0.049], s * 0.45)
+  m.oval(pine, [0, 0.129, 0], [0.022, 0.06, 0.022], -0.28)
   return m.finish()
 }

@@ -156,7 +156,7 @@ export default function WorkshopScene(props: Props) {
     <Canvas
       frameloop={props.queue.length && !props.reduced ? 'always' : 'demand'}
       shadows="percentage"
-      resize={{ offsetSize: true, debounce: 0 }}
+      resize={{ offsetSize: true, debounce: 0, scroll: false }}
       orthographic
       camera={{ position: [0, 100, 150], zoom: 70, near: 0.1, far: 2000 }}
       dpr={1}

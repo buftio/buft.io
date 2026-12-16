@@ -17,6 +17,7 @@ import {
 } from 'react'
 import type { ZoomCommand } from './controls'
 import { Eyepiece } from './eyepiece'
+import { Stage } from './stage'
 import {
   ChevronUp,
   ScanSearch,
@@ -28,6 +29,7 @@ import {
 import { FullscreenButton, useFullscreen } from '../fullscreen'
 import { SceneBoundary } from '../scene-boundary'
 import {
+  fitView,
   loadSlide,
   SLIDE_URL,
   scaleBar,
@@ -155,20 +157,47 @@ export default function EpamStory({
     if (opening) return
     if (!scan) setOpening(!reduced)
     const lens = stage.current?.querySelector('figure')
-    if (lens && !scan && !reduced && stage.current) {
+    if (lens && !scan && !reduced && stage.current && meta) {
       const { width, height, x, y } = stage.current.getBoundingClientRect()
       const box = lens.getBoundingClientRect()
       const dx = box.x - x + (box.width - width) / 2
       const dy = box.y - y + (box.height - height) / 2
+      const ratio =
+        fitView(meta, box.width, box.height).scale /
+        fitView(meta, width, height).scale
+      const aperture = box.width * 0.48
+      const radius = Math.max(width, height) * 0.74
+      const timing = { duration: 540, easing: 'cubic-bezier(.4,0,.2,1)' }
       lens.animate(
         [
           {
-            clipPath: `circle(${box.width * 0.48}px)`,
-            transform: `translate(${dx}px, ${dy}px)`,
+            clipPath: `circle(${aperture}px at ${width / 2 + dx}px ${height / 2 + dy}px)`,
           },
-          { clipPath: 'circle(74vmax)', transform: 'translate(0, 0)' },
+          { clipPath: `circle(${radius}px at 50% 50%)` },
         ],
-        { duration: 520, easing: 'cubic-bezier(.2,.75,.2,1)' },
+        timing,
+      )
+      const canvas = lens.querySelector('canvas')
+      if (canvas) {
+        // Keep the square preview at its original size until WebGL has resized.
+        canvas.style.scale = String(1 / ratio)
+        canvas.parentElement?.animate(
+          [
+            { transform: `translate(${dx}px, ${dy}px) scale(${ratio})` },
+            { transform: 'translate(0, 0) scale(1)' },
+          ],
+          timing,
+        )
+      }
+      stage.current.querySelector('.e-objective')?.animate(
+        [
+          { opacity: 1, transform: 'translate(0, 0) scale(1)' },
+          {
+            opacity: 0,
+            transform: `translate(${-dx}px, ${-dy}px) scale(${radius / aperture})`,
+          },
+        ],
+        { ...timing, fill: 'forwards' },
       )
     }
     setTerrain('requested')
@@ -209,6 +238,7 @@ export default function EpamStory({
           data-opening={opening && status ? '' : undefined}
           data-full={full ? '' : undefined}
         >
+          {(!scan || opening) && <Stage />}
           <figure aria-label="A microscope slide of a lymph node">
             <SceneBoundary
               compact
@@ -236,8 +266,12 @@ export default function EpamStory({
                 />
               )}
             </SceneBoundary>
-            {!scan && <Eyepiece />}
           </figure>
+          {(!scan || opening) && (
+            <div className="e-objective">
+              <Eyepiece active={!scan && !reduced} />
+            </div>
+          )}
           {status && !opening && (
             <fieldset className="e-zoom" aria-label="Slide magnification">
               <button
@@ -306,13 +340,15 @@ export default function EpamStory({
             <div className="e-command">
               {status &&
                 !opening &&
-                !status.lighthouses &&
+                status.lighthouses < 2 &&
                 status.won == null &&
                 !more && (
-                  <p className="e-first">
-                    {!status.mines && 'Mine gold spots for fat. '}Tap inside the
-                    gold ring to build a lighthouse for {POST} fat and stop the
-                    spread.
+                  <p className="e-first" aria-live="polite">
+                    {!status.mines
+                      ? 'Mine the gold spots for fat to power your lighthouses.'
+                      : !status.lighthouses
+                        ? 'Build a lighthouse inside the gold ring to extend your light.'
+                        : 'Keep building inside the light to surround the dark patches.'}
                   </p>
                 )}
               <button

@@ -1,6 +1,7 @@
 'use client'
 
 import { useGameProgress } from '../use-game-progress'
+import { useVisibleMotion } from '../use-visible-motion'
 
 import '@/app/sperasoft.css'
 import '@/app/sperasoft-sky.css'
@@ -28,6 +29,18 @@ import { LooseBalls } from './loose-balls'
 const debugData = (value: unknown) =>
   process.env.NODE_ENV === 'development' ? JSON.stringify(value) : undefined
 
+function Pennant({ side }: { side: 'home' | 'away' }) {
+  const flag = useRef<HTMLSpanElement>(null)
+  useVisibleMotion(flag)
+  return (
+    <span
+      ref={flag}
+      className={`spera-pennant is-${side}`}
+      aria-hidden="true"
+    />
+  )
+}
+
 export default function SperasoftStory({
   reduced,
   onReady,
@@ -47,13 +60,17 @@ export default function SperasoftStory({
       : null,
   )
   const world = useRef<HTMLDivElement>(null)
+  const planet = useRef<HTMLDivElement>(null)
+  useVisibleMotion(planet, !reduced)
   const pitch = useRef<HTMLDivElement>(null)
   const { setPitchLive } = game
   useEffect(() => {
     const zone = pitch.current
     if (!zone) return
-    const watch = new IntersectionObserver(([entry]) =>
-      setPitchLive(entry.isIntersecting),
+    // Give the stadium a head start before it crosses the bottom edge.
+    const watch = new IntersectionObserver(
+      ([entry]) => setPitchLive(entry.isIntersecting),
+      { root: zone.closest('dialog'), rootMargin: '0px 0px 650px' },
     )
     watch.observe(zone)
     return () => watch.disconnect()
@@ -120,8 +137,10 @@ export default function SperasoftStory({
       data-fan-pokes={debugData(game.scene.fanPokes)}
     >
       <div className="spera-sky">
-        <div className="spera-planet" aria-hidden="true">
-          <i />
+        <div className="spera-planet" ref={planet} aria-hidden="true">
+          <div className="spera-orbit">
+            <i />
+          </div>
         </div>
         <header className="spera-intro">
           <span>Software engineer</span>
@@ -159,7 +178,11 @@ export default function SperasoftStory({
         ref={frame}
         data-full={full ? '' : undefined}
       >
-        <div className="spera-world" ref={world}>
+        <div
+          className="spera-world"
+          ref={world}
+          data-floodlights={game.scene.pitchLive || undefined}
+        >
           <div className="spera-pitch-zone" ref={pitch} aria-hidden="true" />
           <figure
             className="spera-canvas"
@@ -280,14 +303,20 @@ export default function SperasoftStory({
             <button
               key={id}
               className="spera-fan-hit"
-              aria-label={`Poke fan ${id + 1}`}
+              aria-label={
+                reduced
+                  ? `Poke fan ${id + 1}`
+                  : `Start a wave with fan ${id + 1}`
+              }
               data-fan={id}
               style={{
                 left: `${fan.x.toFixed(2)}%`,
                 top: `${worldPercent(fan.y - 1.6)}%`,
               }}
               onClick={() => game.pokeFan(id)}
-            />
+            >
+              {fan.flag && <Pennant side={fan.flag} />}
+            </button>
           ))}
           {(game.scene.outcome === 'won' || game.scene.outcome === 'lost') && (
             <aside className="spera-narrative spera-ending">

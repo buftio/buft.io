@@ -27,6 +27,7 @@ function Crossing({ reduced }: { reduced: boolean }) {
     hull.current!.position.y = 0.063 + 0.009 * Math.sin(2.5 * t)
     hull.current!.rotation.z = 0.025 * Math.sin(1.95 * t)
     sheen.current!.uniforms.time.value = t
+    sheen.current!.uniforms.moving.value = Number(!reduced)
   })
   return (
     <group ref={boat}>
@@ -34,33 +35,113 @@ function Crossing({ reduced }: { reduced: boolean }) {
         <Skiff />
       </group>
       <mesh
-        position={[-0.42, 0.005, 0.44]}
+        position={[-0.49, 0.005, 0.18]}
         rotation-x={-Math.PI / 2}
         renderOrder={-1}
       >
-        <planeGeometry args={[2, 1.55]} />
+        <planeGeometry args={[2.4, 1.85]} />
         <shaderMaterial
           ref={sheen}
           transparent
           depthWrite={false}
-          uniforms={{ time: { value: 0 } }}
+          uniforms={{ time: { value: 0 }, moving: { value: 0 } }}
           vertexShader={`varying vec2 p;
         void main(){p=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`}
           fragmentShader={`varying vec2 p;
           uniform float time;
+          uniform float moving;
           void main(){
-            vec2 q=vec2(p.x-.42,.44-p.y);
-            float wake=1.-smoothstep(.018,.072,abs(abs(q.y)-(.10-.19*q.x)));
+            vec2 q=vec2(p.x-.49,.18-p.y);
+            float wake=1.-smoothstep(.008,.063,abs(abs(q.y)-(.13-.29*q.x+.015*sin(q.x*25.+time*3.))));
             float wave=sin(q.y*57.-time*3.+q.x*3.);
             float light=exp(-abs(q.x+.11+.044*wave)*11.-abs(q.y)*3.);
-            float trail=wake*smoothstep(-1.35,-.46,q.x)*(1.-smoothstep(-.4,.25,q.x));
+            float trail=moving*wake*smoothstep(-1.63,-.46,q.x)*(1.-smoothstep(-.27,.27,q.x));
             float shade=1.-smoothstep(.28,.57,length(q*vec2(1.,2.)));
             vec3 color=mix(vec3(.16,.035,.048),vec3(1.,.63,.22),min(1.,trail+light*(1.+wave)));
-            gl_FragColor=vec4(color,.64*shade+.45*trail+.62*light);
+            gl_FragColor=vec4(color,.64*shade+.66*trail+.62*light);
           }`}
         />
       </mesh>
     </group>
+  )
+}
+
+const jumpTime = 0.62
+const smallLeap = { left: -1.37, z: 3.38, span: 1.03 }
+const wideLeap = { left: -2.83, z: 2.76, span: 1.26 }
+
+const fork = new Float32Array([
+  0.025, 0, 0, -0.137, 0.101, 0, -0.09, 0, 0.008, 0.025, 0, 0, -0.09, 0, 0.008,
+  -0.137, -0.095, 0,
+])
+
+function paintKoi(sphere: THREE.SphereGeometry) {
+  const points = sphere.getAttribute('position')
+  const colors = new Float32Array(points.count * 3)
+  const red = new THREE.Color('#ee471e')
+  const cream = new THREE.Color('#fff1c7')
+  for (let i = 0; i < points.count; i++) {
+    const x = points.getX(i),
+      y = points.getY(i)
+    const patch =
+      (x > -0.53 && x < 0.03 && y > 0.48 * Math.sin(5 * x) - 0.05) ||
+      (x > 0.34 && x < 0.78 && y > 0.38)
+    ;(patch ? red : cream).toArray(colors, i * 3)
+  }
+  sphere.setAttribute('color', new THREE.BufferAttribute(colors, 3))
+}
+
+function Spray({
+  elapsed,
+  arc,
+}: {
+  elapsed: React.RefObject<number>
+  arc: React.RefObject<typeof smallLeap>
+}) {
+  const spray =
+    useRef<THREE.InstancedMesh<THREE.SphereGeometry, THREE.ShaderMaterial>>(
+      null,
+    )
+  useFrame(() => {
+    const mesh = spray.current!
+    const t = elapsed.current
+    mesh.visible = t >= 0 && t < jumpTime + 0.45
+    if (!mesh.visible) return
+    const u = mesh.material.uniforms
+    u.elapsed.value = t
+    const { left, span, z } = arc.current
+    u.span.value = span
+    mesh.position.set(left, 0, z)
+  })
+  return (
+    <instancedMesh
+      ref={spray}
+      args={[undefined, undefined, 20]}
+      visible={false}
+      frustumCulled={false}
+    >
+      <sphereGeometry args={[1, 5, 4]} />
+      <shaderMaterial
+        uniforms={{ elapsed: { value: 0 }, span: { value: 0 } }}
+        vertexShader={`
+        uniform float elapsed, span;
+        varying float glint;
+        void main(){
+          float i=float(gl_InstanceID);
+          float landing=step(10.,i);
+          float t=elapsed-landing*${jumpTime}-.008*mod(i,4.);
+          float a=i*2.39996;
+          float lift=1.1+.11*mod(i*7.,10.);
+          float h=t*(lift-4.9*t);
+          float radius = h > 0. ? .007 + .006*fract(i*.38) : 0.;
+          vec3 p=vec3(span*landing+t*(.47*cos(a)+.23*sign(span)),h,t*.56*sin(a));
+          glint=.5+.5*cos(a+20.*t);
+          gl_Position=projectionMatrix*modelViewMatrix*vec4(p+position*radius,1.);
+        }`}
+        fragmentShader={`varying float glint;
+        void main(){gl_FragColor=vec4(mix(vec3(.78,.51,.26),vec3(1.,.94,.8),glint),1.);}`}
+      />
+    </instancedMesh>
   )
 }
 
@@ -72,10 +153,12 @@ export function LakeLife({
   ripples: Ripples
 }) {
   const [visited] = useState(hasBoat)
-  const clock = useRef(0)
+  const seen = useRef(ripples.lastTap)
   const bank = useRef<THREE.Group>(null)
+  const elapsed = useRef(-5.6)
+  const arc = useRef(wideLeap)
   const fish = useRef<THREE.Group>(null)
-  const tail = useRef<THREE.Mesh>(null)
+  const tail = useRef<THREE.Group>(null)
   useFrame(({ size }, dt) => {
     const phone =
       (size.width < 700 || size.width / size.height <= 0.94) &&
@@ -83,61 +166,82 @@ export function LakeLife({
     const angle = projectAngle(-1) + (phone ? 0.31 : 0)
     bank.current!.rotation.y = angle
     if (reduced) return
-    const last = clock.current
-    const t = (clock.current = (last + Math.min(dt, 0.05)) % 37)
-    const start = 5.6,
-      duration = 0.62
-    const u = (t - start) / duration
+    const step = Math.min(dt, 0.05)
+    if (elapsed.current >= 31.4) elapsed.current = -5.6
+    const tap = ripples.lastTap
+    if (tap && tap !== seen.current) {
+      seen.current = tap
+      // A fish startled by the splash breaks toward deeper water. Don't
+      // interrupt a jump, or mistake its own landing for a second tap.
+      if (elapsed.current < -0.45 || elapsed.current > 2.5) {
+        const x = tap.x * Math.cos(angle) - tap.z * Math.sin(angle)
+        const z = tap.z * Math.cos(angle) + tap.x * Math.sin(angle)
+        const limit = phone ? 1.68 : 3.65
+        if (Math.abs(x) < limit + 1 && z > 0.45 && z < 5.9) {
+          arc.current = {
+            left: THREE.MathUtils.clamp(x, -limit, limit),
+            span: (x > 0 ? -1 : 1) * (phone ? 1.1 : 1.44),
+            z: THREE.MathUtils.clamp(z, phone ? 3.32 : 2.72, 3.95),
+          }
+          elapsed.current = -0.33
+        }
+      }
+    }
+    if (elapsed.current < -0.45) arc.current = phone ? smallLeap : wideLeap
+    const last = elapsed.current
+    const t = (elapsed.current += step)
+    const u = t / jumpTime
     const trout = fish.current!
-    trout.visible = u >= 0 && u < 1
-    const landed = last < start + duration && t >= start + duration
-    if (!trout.visible && !landed) return
-    const z = phone ? 2.62 : 2.76
-    const left = phone ? -1.37 : -2.83
-    const span = phone ? 1.03 : 1.26
+    trout.visible = u >= -0.11 && u < 1.13
+    if (!trout.visible) return
+    const { left, z, span } = arc.current
     const splash = (x: number) =>
       ripples.add(
         x * Math.cos(angle) + z * Math.sin(angle),
         z * Math.cos(angle) - x * Math.sin(angle),
       )
-    if (last < start && t >= start) splash(left)
-    if (landed) return splash(left + span)
-    const height = 4.9 * duration * duration
+    if (last < 0 && t >= 0) splash(left)
+    if (last < jumpTime && t >= jumpTime) splash(left + span)
+    const height = 4.9 * jumpTime * jumpTime
     trout.position.set(left + span * u, height * u * (1 - u), z)
-    trout.rotation.z = Math.atan2(height * (1 - 2 * u), span)
-    trout.scale.setScalar(Math.min(1, u * 14, (1 - u) * 14))
+    trout.scale.x = Math.sign(span)
+    trout.rotation.z =
+      Math.sign(span) * Math.atan2(height * (1 - 2 * u), Math.abs(span))
     tail.current!.rotation.y = Math.sin(u * 24) * 0.65
   }, -0.75)
   return (
     <group ref={bank} position-y={waterLevel}>
       {visited && <Crossing reduced={reduced} />}
+      {!reduced && <Spray elapsed={elapsed} arc={arc} />}
       {!reduced && (
         <group ref={fish} visible={false}>
-          <mesh scale={[0.145, 0.051, 0.042]}>
-            <sphereGeometry args={[1, 12, 8]} />
+          <mesh scale={[0.17, 0.068, 0.055]}>
+            <sphereGeometry args={[1, 24, 16]} onUpdate={paintKoi} />
             <meshStandardMaterial
-              color="#ffe3ac"
-              roughness={0.29}
-              metalness={0.35}
+              vertexColors
+              roughness={0.36}
+              metalness={0.18}
             />
           </mesh>
-          <mesh position={[0.087, 0.013, 0.033]}>
-            <sphereGeometry args={[0.012, 6, 4]} />
+          <mesh position={[0.114, 0.013, 0.044]}>
+            <sphereGeometry args={[0.014, 7, 5]} />
             <meshBasicMaterial color="#461812" />
           </mesh>
           <mesh position={[-0.04, 0.038, 0]} rotation-z={0.6} scale-z={0.22}>
             <coneGeometry args={[0.05, 0.084, 4]} />
             <meshLambertMaterial color="#d45822" />
           </mesh>
-          <mesh
-            ref={tail}
-            position-x={-0.165}
-            rotation-z={-Math.PI / 2}
-            scale-z={0.24}
-          >
-            <coneGeometry args={[0.064, 0.132, 5]} />
-            <meshLambertMaterial color="#fa733d" side={THREE.DoubleSide} />
-          </mesh>
+          <group ref={tail} position-x={-0.129}>
+            <mesh>
+              <bufferGeometry>
+                <bufferAttribute
+                  attach="attributes-position"
+                  args={[fork, 3]}
+                />
+              </bufferGeometry>
+              <meshBasicMaterial color="#ff8446" side={THREE.DoubleSide} />
+            </mesh>
+          </group>
         </group>
       )}
     </group>

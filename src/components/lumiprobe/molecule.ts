@@ -65,6 +65,12 @@ export function moveAtom(
   x: number,
   y: number,
 ): Molecule {
+  if (
+    molecule.atoms.some(
+      (a) => a.id !== id && Math.hypot(a.x - x, a.y - y) < 0.86,
+    )
+  )
+    return molecule
   return {
     ...molecule,
     atoms: molecule.atoms.map((a) => (a.id === id ? { ...a, x, y } : a)),

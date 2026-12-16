@@ -7,11 +7,12 @@
     radial-gradient(
       circle at 55% 26%,
       #fffde5,
-      #fff6b6 5.25cqw,
-      #fff5ae8f 5.45cqw,
+      #fffbbb 5.25cqw,
+      #ffe497b8 5.45cqw,
       transparent 10cqw
     ),
-    linear-gradient(#bc7a79, #ffcb8d 53%, #f59865);
+    radial-gradient(ellipse 39% 41% at 55% 45%, #fff380b8, transparent),
+    linear-gradient(#b85c69, #ffad73 32%, #ffe396 60%, #f59865);
   clip-path: inset(0 0 6.4%);
   pointer-events: none;
 }
@@ -156,6 +157,46 @@
   cursor: pointer;
   z-index: 2;
 }
+.spera-pennant {
+  --kit: #298ce2;
+  position: absolute;
+  left: -79%;
+  top: -89%;
+  width: 158%;
+  height: 55%;
+  background:
+    linear-gradient(76deg, #fff4, transparent 30%, #1f213e44, transparent 84%),
+    linear-gradient(var(--kit) 38%, #ffedbd 38% 62%, var(--kit) 62%);
+  clip-path: polygon(0 0, 100% 5%, 80% 49%, 100% 100%, 0 95%);
+  transform-origin: 0 50%;
+}
+.spera-pennant.is-away {
+  --kit: #ef5442;
+  left: auto;
+  right: -34%;
+  scale: -1 1;
+  translate: 100%;
+  --breeze: -2s;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .spera-world[data-floodlights] .spera-pennant {
+    animation: spera-breeze 5.5s var(--breeze, 0s) infinite;
+    animation-play-state: var(--motion-state, paused);
+  }
+}
+@keyframes spera-breeze {
+  5%,
+  17% {
+    transform: skewY(-7deg) scaleX(0.9);
+  }
+  11%,
+  22% {
+    transform: skewY(4deg);
+  }
+  36% {
+    transform: none;
+  }
+}
 .spera-loose-ball:focus-visible,
 .spera-fan-hit:focus-visible {
   outline-offset: 1px;
@@ -285,10 +326,12 @@
   }
 }
 
-.spera-fan-hit:hover {
-  box-shadow:
-    0 0 0 2px #fff3ba,
-    0 0 17px #ffc957a8;
+@media (hover: hover) {
+  .spera-fan-hit:hover:not(:focus) {
+    box-shadow:
+      0 0 0 2px #fff3ba,
+      0 0 17px #ffc957a8;
+  }
 }
 .spera-world {
   width: min(100%, max(300px, calc(108dvh - 128px)));
@@ -306,7 +349,7 @@
   translate: -50%;
   width: 100vw;
   height: 2.23%;
-  background: #d2c8ad;
+  background: linear-gradient(#d2c8ad 40%, #c1ad8a 92%, #a99475);
 }
 .spera-field {
   position: absolute;
@@ -319,6 +362,52 @@
   touch-action: none;
   pointer-events: auto;
   cursor: crosshair;
+}
+.spera-grip,
+.spera-whistle {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #fff6cf;
+  white-space: nowrap;
+  user-select: none;
+}
+.spera-grip {
+  width: max(92px, 25%);
+  height: max(56px, 15%);
+  pointer-events: auto;
+  touch-action: none;
+  cursor: grab;
+  z-index: 4;
+}
+.spera-grip svg {
+  width: 20%;
+  filter: drop-shadow(0 1px 2px #193545aa);
+  stroke-width: 3px;
+}
+.spera-whistle {
+  border-radius: 7px;
+  box-shadow: 0 2px 4px #14342950;
+  background: #122537ea;
+  padding: 7px 15px;
+  font:
+    700 clamp(15px, 2vw, 22px) Manrope,
+    sans-serif;
+}
+.spera-touch {
+  display: none;
+}
+@media (pointer: coarse) {
+  .spera-keys {
+    display: none;
+  }
+  .spera-touch {
+    display: inline;
+  }
 }
 .spera-match {
   --focus-ring: #ffcf88;
@@ -346,6 +435,7 @@
   justify-content: center;
   gap: 5px;
   min-height: 44px;
+  min-width: 7em;
   padding: 0 16px;
   background: #ffe6ab;
   color: #193545;

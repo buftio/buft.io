@@ -6,7 +6,7 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useRef, type ComponentRef } from 'react'
 import * as THREE from 'three'
 import { launchBoat } from '../three/skiff'
-import { launch } from './launch'
+import { Shipping, fleetState, signal } from './shipping'
 import { City } from './city'
 import { Sea } from './sea'
 import { useTravelCamera } from '../three/travel-camera'
@@ -14,6 +14,9 @@ import { AmbientFrames } from '../three/ambient-frames'
 
 type Props = {
   step: number
+  onSelect: (step: number) => void
+  onHover: (step: number | null) => void
+  onTurn: (turned: boolean) => void
   reduced: boolean
   onReady: () => void
   reset: number
@@ -31,14 +34,13 @@ const start = view
   .setLength(view.length() + setback)
   .add(new THREE.Vector3(...target))
   .toArray()
+const home = new THREE.Spherical().setFromVector3(
+  new THREE.Vector3(...start).sub(new THREE.Vector3(...target)),
+)
 
 function Routes({ step, reduced }: { step: number; reduced: boolean }) {
   const clock = useRef(0)
   const pulse = useRef<THREE.Group>(null)
-  const boats = useRef<THREE.InstancedMesh>(null)
-  const hull = useMemo(() => launch(), [])
-  const boat = useMemo(() => new THREE.Matrix4(), [])
-  const beacon = useRef<THREE.Group>(null)
   const arcs = useMemo(
     () =>
       destinations.slice(1).map((to, i) => {
@@ -55,35 +57,17 @@ function Routes({ step, reduced }: { step: number; reduced: boolean }) {
   useFrame((_, delta) => {
     if (!reduced) clock.current += Math.min(delta, 0.05)
     const t = clock.current
-    const fleet = boats.current!
-    for (let i = 0; i < fleet.count; i++) {
-      boat
-        .makeRotationZ(0.036 * Math.sin(t * 1.9 + i))
-        .setPosition(
-          ((t * 0.64 + i * 5.7 + 1.6) % 15) - 7.5,
-          -0.28,
-          i === 0 ? 2.95 : i === 1 ? -2.75 : 3.9,
-        )
-      fleet.setMatrixAt(i, boat)
-    }
-    fleet.instanceMatrix.needsUpdate = true
-    beacon.current!.rotation.y = t * 0.54 + 0.3
-    beacon.current!.scale.setScalar(step === 2 ? 1.35 : 1)
     pulse.current!.scale.setScalar(1 + 0.075 * Math.sin(t * 2.4))
-    packets.current.forEach((packet, i) =>
-      arcs[i].getPoint((t * 0.28 + i * 0.32 + 0.34) % 1, packet.position),
-    )
+    packets.current.forEach((packet, i) => {
+      const p = (t * 0.28 + i * 0.32 + 0.34) % 1
+      arcs[i].getPoint(p, packet.position)
+      packet.scale.setScalar(
+        THREE.MathUtils.smoothstep(Math.min(p, 1 - p), 0, 0.09),
+      )
+    })
   })
   return (
     <>
-      <instancedMesh
-        ref={boats}
-        args={[undefined, undefined, 3]}
-        frustumCulled={false}
-      >
-        <bufferGeometry {...hull} />
-        <meshBasicMaterial vertexColors toneMapped={false} />
-      </instancedMesh>
       <group ref={pulse} position={destinations[step]}>
         {[1, 1.18].map((r) => (
           <mesh key={r} rotation-x={-Math.PI / 2}>
@@ -96,31 +80,6 @@ function Routes({ step, reduced }: { step: number; reduced: boolean }) {
             />
           </mesh>
         ))}
-      </group>
-      <group ref={beacon} position={[2.2, 1.68, 0.42]}>
-        <mesh rotation-z={Math.PI / 2} position-x={1.9}>
-          <coneGeometry args={[0.52, 3.8, 20, 1, true]} />
-          <shaderMaterial
-            transparent
-            depthWrite={false}
-            side={THREE.DoubleSide}
-            forceSinglePass
-            blending={THREE.AdditiveBlending}
-            vertexShader={`
-              varying float distanceToTip;
-              void main(){
-                distanceToTip=uv.y;
-                gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
-              }
-            `}
-            fragmentShader={`
-              varying float distanceToTip;
-              void main(){
-                gl_FragColor=vec4(1.,.813,.478, distanceToTip*distanceToTip*.44);
-              }
-            `}
-          />
-        </mesh>
       </group>
       {arcs.map((arc, i) => (
         <group key={i}>
@@ -147,46 +106,230 @@ function Routes({ step, reduced }: { step: number; reduced: boolean }) {
   )
 }
 
-function Camera({ step, reduced, onReady, reset, full }: Props) {
+// The skyline and quays share one baked mesh. Pick the three silhouettes
+// without testing the triangles of the whole city on every pointer move.
+const districts = [
+  new THREE.Box3(
+    new THREE.Vector3(-3.3, -0.2, 0.35),
+    new THREE.Vector3(1.34, 0.73, 2.57),
+  ),
+  new THREE.Box3(
+    new THREE.Vector3(-3.2, -0.2, -1.95),
+    new THREE.Vector3(1.05, 1.53, 0.35),
+  ),
+  new THREE.Box3(
+    new THREE.Vector3(1.48, -0.2, -1.7),
+    new THREE.Vector3(3.45, 1.17, 1.65),
+  ),
+  new THREE.Box3(
+    new THREE.Vector3(-1.57, 1.5, -1),
+    new THREE.Vector3(-0.71, 2.39, -0.2),
+  ),
+  new THREE.Box3(
+    new THREE.Vector3(1.78, 1.1, 0),
+    new THREE.Vector3(2.62, 2.21, 0.84),
+  ),
+]
+
+function Camera({
+  step,
+  reduced,
+  onReady,
+  reset,
+  full,
+  onSelect,
+  onHover,
+  onTurn,
+}: Props) {
   const travel = useTravelCamera()
+  const fleet = useRef(fleetState())
   const bounds = useRef<DOMRect | null>(null)
   const lamp = useMemo(() => new THREE.Vector3(), [])
   const focus = useRef(0)
+  const framing = useRef(Number(full))
+  const returning = useRef<{ from: THREE.Spherical; time: number } | null>(null)
   const ref = useRef<ComponentRef<typeof OrbitControls>>(null)
   const get = useThree((s) => s.get)
   useEffect(() => {
+    const { gl, camera } = get()
+    const canvas = gl.domElement
+    canvas.tabIndex = 0
+    canvas.setAttribute(
+      'aria-label',
+      'Drag or use the arrow keys to orbit the harbor. Select a landmark to explore a project stage.',
+    )
+    const key = (event: KeyboardEvent) => {
+      const controls = ref.current
+      if (!controls || event.altKey || event.ctrlKey || event.metaKey) return
+      const dx =
+        Number(event.key === 'ArrowRight') - Number(event.key === 'ArrowLeft')
+      const dy =
+        Number(event.key === 'ArrowDown') - Number(event.key === 'ArrowUp')
+      if (!dx && !dy) return
+      event.preventDefault()
+      event.stopPropagation()
+      returning.current = null
+      onTurn(true)
+      if (dx)
+        controls.setAzimuthalAngle(
+          controls.getAzimuthalAngle() + (dx * Math.PI) / 8,
+        )
+      if (dy) controls.setPolarAngle(controls.getPolarAngle() + dy * 0.16)
+    }
+    const ray = new THREE.Raycaster()
+    const pointer = new THREE.Vector2()
+    const hit = new THREE.Vector3()
+    const tug = () =>
+      fleet.current.lamps.findIndex(
+        (lamp) =>
+          ray.ray.distanceToPoint(lamp) < Math.max(0.46, 24 / camera.zoom),
+      )
+    const district = (e: PointerEvent) => {
+      const rect = canvas.getBoundingClientRect()
+      pointer.set(
+        (2 * (e.clientX - rect.left)) / rect.width - 1,
+        1 - (2 * (e.clientY - rect.top)) / rect.height,
+      )
+      ray.setFromCamera(pointer, camera)
+      let nearest = Infinity
+      let index: number | null = null
+      districts.forEach((box, i) => {
+        if (!ray.ray.intersectBox(box, hit)) return
+        const distance = hit.distanceToSquared(ray.ray.origin)
+        if (distance < nearest) {
+          nearest = distance
+          index = i < 3 ? i : i - 2
+        }
+      })
+      return index
+    }
+    let start: PointerEvent | null = null
+    const leave = () => {
+      canvas.style.cursor = ''
+      onHover(null)
+    }
+    const down = (e: PointerEvent) => {
+      start = e.isPrimary && e.button === 0 ? e : null
+    }
+    const moved = (e: PointerEvent) =>
+      start &&
+      Math.hypot(e.clientX - start.clientX, e.clientY - start.clientY) > 6
+    const move = (e: PointerEvent) => {
+      if (moved(e)) {
+        onTurn(true)
+        start = null
+        leave()
+      } else if (!e.buttons && e.pointerType !== 'touch') {
+        const step = district(e)
+        canvas.style.cursor = step === null && tug() !== -1 ? 'pointer' : ''
+        onHover(step)
+      }
+    }
+    const up = (e: PointerEvent) => {
+      if (start?.pointerId === e.pointerId && !moved(e)) {
+        const step = district(e)
+        if (step !== null) onSelect(step)
+        const boat = step === null ? tug() : -1
+        if (step === 2 || boat !== -1) {
+          signal(fleet, boat)
+          get().invalidate()
+        }
+      }
+      start = null
+    }
+    const cancel = () => {
+      start = null
+      leave()
+    }
+    canvas.addEventListener('pointerdown', down)
+    canvas.addEventListener('keydown', key)
+    canvas.addEventListener('pointermove', move)
+    canvas.addEventListener('pointerleave', leave)
+    canvas.addEventListener('pointerup', up)
+    canvas.addEventListener('pointercancel', cancel)
+    return () => {
+      canvas.removeEventListener('pointerdown', down)
+      canvas.removeEventListener('keydown', key)
+      canvas.removeEventListener('pointermove', move)
+      canvas.removeEventListener('pointerleave', leave)
+      canvas.removeEventListener('pointerup', up)
+      canvas.removeEventListener('pointercancel', cancel)
+    }
+  }, [get, onHover, onSelect, onTurn])
+  useEffect(() => {
     const controls = ref.current!
+    const from = new THREE.Spherical().setFromVector3(
+      controls.object.position.clone().sub(controls.target),
+    )
+    from.theta =
+      home.theta +
+      THREE.MathUtils.euclideanModulo(
+        from.theta - home.theta + Math.PI,
+        2 * Math.PI,
+      ) -
+      Math.PI
     const damping = controls.enableDamping
     controls.enableDamping = false
     controls.update()
     controls.enableDamping = damping
-    controls.object.position.set(...start)
     controls.target.set(...target)
+    if (reset && damping) returning.current = { from, time: 0 }
+    else controls.object.position.set(...start)
     controls.update()
     get().invalidate()
   }, [get, reset])
-  useFrame(({ camera, size, gl }, delta) => {
+  useFrame(({ camera, size, gl, invalidate }, delta) => {
     if (!ref.current || !(camera instanceof THREE.OrthographicCamera)) return
     const { width, height } = size
     if (!width || !height) return
     const portrait = width / height <= 1.15 || (width <= 720 && height > 500)
     const depth = travel.current.depth
     if (!depth) bounds.current = null
-    focus.current = reduced
-      ? step
-      : THREE.MathUtils.damp(focus.current, step, 5, Math.min(delta, 0.06))
+    const dt = Math.min(delta, 0.05)
+    const move = returning.current
+    if (move) {
+      move.time += dt
+      const k = reduced ? 1 : THREE.MathUtils.smoothstep(move.time, 0, 0.45)
+      camera.position
+        .setFromSphericalCoords(
+          home.radius,
+          THREE.MathUtils.lerp(move.from.phi, home.phi, k),
+          THREE.MathUtils.lerp(move.from.theta, home.theta, k),
+        )
+        .add(ref.current.target)
+      ref.current.update()
+      if (k === 1) returning.current = null
+    }
+    focus.current =
+      reduced || Math.abs(focus.current - step) < 0.001
+        ? step
+        : THREE.MathUtils.damp(focus.current, step, 5, dt)
+    const frame = Number(full)
+    framing.current =
+      reduced || Math.abs(framing.current - frame) < 0.001
+        ? frame
+        : THREE.MathUtils.damp(framing.current, frame, 10, dt)
+    const blend = framing.current
+    if (returning.current || blend !== frame || focus.current !== step)
+      invalidate()
     const tilt = ref.current.getPolarAngle()
     const halfHeight = 4.05 * Math.cos(tilt) + 0.95 * Math.sin(tilt) + 0.38
-    const availableWidth = full || portrait ? 0.95 : 0.6
-    const availableHeight = full ? 0.92 : portrait ? 0.46 : 0.78
+    const availableWidth = portrait
+      ? 0.95
+      : THREE.MathUtils.lerp(0.6, 0.95, blend)
+    const availableHeight = THREE.MathUtils.lerp(
+      portrait ? 0.46 : 0.78,
+      0.92,
+      blend,
+    )
     const zoom =
       Math.min(
         (width * availableWidth) / 8.2,
         (height * availableHeight) / Math.max(6.1, 2 * halfHeight),
       ) *
       (1 + 0.045 * focus.current)
-    const x = full || portrait ? 0 : -width * 0.165
-    const y = !full && portrait ? height * 0.15 : 0
+    const x = portrait ? 0 : -width * 0.165 * (1 - blend)
+    const y = portrait ? height * 0.15 * (1 - blend) : 0
     const priorZoom = camera.zoom
     camera.zoom = zoom * (1 + 5 * depth * depth)
     if (depth > 0) {
@@ -224,6 +367,9 @@ function Camera({ step, reduced, onReady, reset, full }: Props) {
       <OrbitControls
         ref={ref}
         target={target}
+        onStart={() => {
+          returning.current = null
+        }}
         enableZoom={false}
         enablePan={false}
         enableDamping={!reduced}
@@ -231,6 +377,7 @@ function Camera({ step, reduced, onReady, reset, full }: Props) {
         maxPolarAngle={1.31}
       />
       <Routes step={step} reduced={reduced} />
+      <Shipping fleet={fleet} step={step} reduced={reduced} />
     </>
   )
 }
@@ -242,12 +389,12 @@ export default function Port(props: Props) {
       camera={{ position: start, near: 0.1, far: 80 + setback }}
       dpr={[1, 1.5]}
       frameloop="demand"
-      resize={{ offsetSize: true }}
+      resize={{ scroll: false, offsetSize: true }}
     >
       <color attach="background" args={['#11263e']} />
       <fog attach="fog" args={['#10243d', 13 + setback, 24 + setback]} />
       <Sea reduced={props.reduced} />
-      <City />
+      <City step={props.step} reduced={props.reduced} />
       <AmbientFrames paused={props.reduced} />
       <Camera {...props} />
     </Canvas>

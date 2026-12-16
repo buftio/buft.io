@@ -1,6 +1,8 @@
 # Stone Shrine
 
-Hold and drag across the outline to uncover the shrine. Try sweeping from the top of the arch to the bottom. Reset stone gives you a fresh block. The toy is silent.
+Drag inside the arch to uncover the shrine. A gold glint marks stone that still needs a pass when you pause near the end or carve outside the arch. With the stone focused, the arrow keys carve a path and holding Space deepens a spot.
+
+Undo restores up to six strokes, including a reset. Use the curved back arrow or ⌘/Ctrl Z. Leaving the page preserves the current carving. Undo history lasts until you leave. The toy is silent.
 
 From the `buft.io` repository, run the build-free preview with:
 

@@ -122,9 +122,41 @@
 }
 .q-board {
   position: absolute;
-  border: 2px dashed #8fa6c9;
-  border-radius: 6px;
-  background: #ffffff55;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  border-radius: 4px;
+  background: linear-gradient(150deg, #b3cbf931, #1023464d);
+  box-shadow: inset 0 0 0 1px #e3edff66;
+}
+.q-board::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 2px solid #f2f5ffbf;
+  border-radius: inherit;
+  mask:
+    linear-gradient(
+      to right,
+      black 15px,
+      transparent 15px calc(100% - 15px),
+      black 0
+    ),
+    linear-gradient(black 15px, transparent 15px calc(100% - 15px), black 0);
+  mask-composite: intersect;
+}
+.q-place {
+  pointer-events: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.q-place:focus-visible {
+  z-index: 1;
+  outline: 2px solid #fff;
+  box-shadow: inset 0 0 0 6px #183258;
+  outline-offset: -5px;
+  background: #eff6ff33;
 }
 .q-piece {
   position: absolute;
@@ -134,18 +166,30 @@
   cursor: grab;
   filter: drop-shadow(0 6px 10px #1f2a3d40);
   transition:
+    scale 0.2s,
     rotate 0.2s,
+    filter 0.19s,
     left 0.35s ease-out,
     top 0.35s ease-out;
   touch-action: none;
 }
-.q-piece:active {
+.q-piece.is-held {
+  filter: drop-shadow(0 12px 10px #15224466);
   cursor: grabbing;
-  transition: rotate 0.2s;
+  transition:
+    scale 0.17s,
+    rotate 0.17s,
+    filter 0.12s;
 }
-.q-piece.is-locked {
+.q-jigsaw .q-piece.is-locked {
+  pointer-events: none;
   cursor: default;
   filter: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .q-jigsaw .q-piece {
+    transition: none;
+  }
 }
 .q-piece > span {
   position: absolute;
@@ -156,6 +200,7 @@
   position: absolute;
 }
 .q-page {
+  overflow: hidden;
   position: relative;
   width: 100%;
   height: 100%;

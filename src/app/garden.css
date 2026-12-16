@@ -25,6 +25,9 @@
 .garden-canvas.is-live {
   opacity: 1;
 }
+[data-crossing] .garden-canvas {
+  transition: none;
+}
 
 @media (prefers-reduced-motion: reduce) {
   .garden-canvas {
@@ -38,7 +41,7 @@
   pointer-events: none;
   z-index: 6;
   background:
-    linear-gradient(90deg, #110c17e6, #170e1bb8 26%, transparent 54%),
+    linear-gradient(90deg, #100d1bf2, #170e1bbe 26%, transparent 52%),
     linear-gradient(
       0deg,
       #120d19f7,
@@ -160,7 +163,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #20121e38;
+  background: linear-gradient(160deg, #64403636, #180f1f70);
+  box-shadow:
+    inset 0 1px #ffdec81a,
+    0 3px 15px #19091624;
   color: #ffe7ca;
   transition: background 0.25s;
 }
@@ -241,9 +247,22 @@
 }
 .eyebrow:before {
   content: '';
-  width: 37px;
-  height: 1px;
+  width: 44px;
+  height: 12px;
   background: currentColor;
+  clip-path: polygon(
+    0 46%,
+    70% 46%,
+    79% 35%,
+    83% 0,
+    87% 35%,
+    100% 50%,
+    87% 65%,
+    83% 100%,
+    79% 65%,
+    70% 54%,
+    0 54%
+  );
 }
 .story-caption h1,
 .lost-caption h1 {
@@ -251,7 +270,8 @@
     500 clamp(82px, min(10.5vw, 16dvh), 190px)/0.945 Cormorant,
     Georgia,
     serif;
-  letter-spacing: -0.055em;
+  text-shadow: 0 6px 26px #2c111f40;
+  letter-spacing: -0.041em;
   margin: 0.14em 0 0.18em -0.044em;
 }
 .hot-dot {
@@ -283,7 +303,11 @@
   min-height: 51px;
   padding: 0 22px 0 25px;
   color: #351d1a;
-  background: #ffe3c3;
+  background: linear-gradient(145deg, #fff0d5, #ffcf9e);
+  box-shadow:
+    inset 0 1px 0 #fff7e8,
+    0 3px 22px #ff773323,
+    0 5px 15px #270f1f44;
   border-radius: 999px;
   transition:
     background 0.25s,
@@ -318,9 +342,68 @@
   gap: 26px;
 }
 .scroll-note {
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  color: #eac6a9;
+  color: #ffd0a1;
+  gap: 10px;
+  width: 98px;
+  justify-content: center;
+}
+.scroll-note span {
+  height: 1px;
+  width: 22px;
+  background: linear-gradient(to right, currentColor, transparent);
+  opacity: 0.7;
+}
+.scroll-note span:last-child {
+  rotate: 180deg;
+}
+.scroll-note span::before {
+  content: '';
+  display: block;
+  width: 6px;
+  height: 6px;
+  rotate: -45deg;
+  translate: 0 -2.5px;
+  border: solid currentColor;
+  border-width: 1px 0 0 1px;
+}
+.scroll-note svg {
+  animation: drift-mouse 1.8s 0.8s ease-in-out;
+}
+@keyframes drift-mouse {
+  25% {
+    transform: translateX(-6px);
+  }
+  65% {
+    transform: translateX(6px);
+  }
+}
+.project-nav {
+  user-select: none;
+  touch-action: pan-y pinch-zoom;
+  -webkit-touch-callout: none;
+}
+.project-nav a > * {
+  pointer-events: none;
+}
+.project-nav[data-scrubbing] {
+  cursor: grabbing;
+}
+.project-nav[data-scrubbing] a {
+  pointer-events: none;
+}
+.project-nav:has(.is-preview) > :not(.is-preview) .nav-title {
+  opacity: 0;
+}
+.project-nav > .is-preview .nav-title {
+  opacity: 1;
+}
+.project-nav > .is-preview .project-mark {
+  opacity: 1;
+  filter: none;
+  transform: translateY(-3px);
+}
+.project-nav > .is-preview i {
+  background: linear-gradient(90deg, transparent, #ffbe7caa, transparent);
 }
 .journey-actions {
   gap: 10px;
@@ -348,13 +431,38 @@
   background: #ffebd529;
 }
 .project-tabs > .current i {
-  background: #ffae70;
-  box-shadow: 0 0 9px #ff843f;
+  background: linear-gradient(90deg, transparent, #ffb571 30% 70%, transparent);
+  box-shadow: 0 0 12px #ff843f9c;
+}
+.project-tabs > .current i::before {
+  content: '';
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  rotate: 45deg;
+  background: #ffdaa1;
+  box-shadow: 0 0 8px 1px #ff883e;
+}
+.project-tabs > .current {
+  background: radial-gradient(
+    ellipse at center bottom,
+    #ff944d23,
+    transparent 70%
+  );
+}
+.project-tabs .project-mark {
+  transition:
+    transform 0.26s ease-out,
+    filter 0.18s,
+    opacity 0.18s;
 }
 .home-mark {
   color: #ffb989;
 }
-.project-tabs > :hover .project-mark {
+.project-tabs > :is(:hover, :focus-visible) .project-mark {
   transform: translate(var(--hover-x, 0), var(--hover-y, -2px));
 }
 .project-tabs .nav-title {
@@ -471,7 +579,7 @@
     gap: 9px;
   }
   .eyebrow:before {
-    width: 22px;
+    width: 30px;
   }
   .story-caption p {
     font-size: 14px;

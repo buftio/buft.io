@@ -124,7 +124,7 @@ html.is-spinning .world {
   height: 20px;
   object-fit: contain;
   filter: grayscale(1) brightness(1.2);
-  opacity: 0.6;
+  opacity: 0.74;
   transition:
     opacity 0.2s,
     filter 0.2s;
@@ -190,7 +190,22 @@ html.is-spinning .world {
     transform 0.22s;
   opacity: 1;
   transform: scale(1);
-  background: #281420dc;
+  border: 1px solid #ffd1a355;
+  background: linear-gradient(155deg, #4b2930e6, #1f111cf5);
+  box-shadow:
+    0 8px 18px #12091e66,
+    inset 0 1px #ffebce21;
+}
+.flower-label.is-active {
+  pointer-events: auto;
+}
+.flower-label.is-active::after {
+  content: '';
+  position: absolute;
+  bottom: -17px;
+  width: 1px;
+  height: 16px;
+  background: linear-gradient(#ffdda49c, transparent);
 }
 .flower-label:not(.is-active) {
   pointer-events: none;

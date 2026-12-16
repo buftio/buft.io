@@ -58,10 +58,39 @@ export class Ripples {
   readonly waves = new Float32Array(capacity * 4)
   // First visible face, number of faces, and distance to first contact.
   private readonly contacts = new Float32Array(capacity * 3)
+  private readonly energy = new Float32Array(capacity)
   count = 0
+  lastTap: { x: number; z: number } | undefined
 
-  add(x: number, z: number) {
+  tap(x: number, z: number) {
     if (this.count === capacity) return
+    this.lastTap = { x, z }
+    this.add(x, z)
+  }
+
+  // The foot of the carved arch is three quarters along the west-facing edge.
+  atShrine() {
+    const face = faces[14]
+    let crest = 0
+    for (let i = 0; i < this.count * 4; i += 4) {
+      const x = this.waves[i] - face.x
+      const z = this.waves[i + 1] - face.z
+      if (x * face.dz <= z * face.dx) continue
+      const d = face.length * 0.75
+      const offset =
+        this.waves[i + 2] - Math.hypot(x - d * face.dx, z - d * face.dz)
+      if (offset >= 0 && offset < 1.3)
+        crest = Math.max(
+          crest,
+          this.waves[i + 3] * Math.sin((Math.PI * offset) / 1.3),
+        )
+    }
+    return Math.min(1, 3 * crest)
+  }
+
+  add(x: number, z: number, strength = 1) {
+    if (this.count === capacity) return
+    this.energy[this.count] = strength
     this.contacts.set(shoreline(x, z), this.count * 3)
     const i = 4 * this.count++
     this.waves[i] = x
@@ -78,13 +107,15 @@ export class Ripples {
       if (radius >= range) continue
       // Circular spreading conserves energy along the widening wavefront.
       const amplitude = Math.min(1, radius / 0.14) / Math.sqrt(1 + 2 * radius)
+      const strength = this.energy[i / 4]
+      this.energy[live / 4] = strength
       const fade = Math.min(1, (range - radius) / 1.5)
       if (live !== i)
         this.contacts.copyWithin((3 * live) / 4, (3 * i) / 4, (3 * i) / 4 + 3)
       waves[live++] = waves[i]
       waves[live++] = waves[i + 1]
       waves[live++] = radius
-      waves[live++] = amplitude * fade * fade * (3 - 2 * fade)
+      waves[live++] = strength * amplitude * fade * fade * (3 - 2 * fade)
     }
     this.count = live / 4
   }

@@ -1,6 +1,11 @@
 const { chromium } = require('playwright')
 const assert = require('node:assert/strict')
+const { projects } = require('../src/lib/projects.ts')
 const site = process.argv[2] || 'http://localhost:8771'
+
+const route = process.argv[3] || 'tour'
+const phone = process.argv[4] === 'phone'
+assert(['tour', 'reverse', 'lake'].includes(route))
 
 function instrument() {
   const stats = (window.travelStats = { frames: [], stages: [] })
@@ -53,6 +58,14 @@ function sample({ frames, stages }) {
     )
     return Math.round((renders.length * 1000) / (stop.time - start.time))
   }
+  const gapsDuring = (start, stop) => {
+    const times = frames.filter(
+      (f) => f.time >= start.time && f.time < stop.time,
+    )
+    return Math.round(
+      Math.max(0, ...times.slice(1).map((f, i) => f.time - times[i].time)),
+    )
+  }
   const active = frames.filter((f) => f.time >= from.time && f.time < end.time)
   const gaps = active.slice(1).map((f, i) => f.time - active[i].time)
   const settled = frames
@@ -60,11 +73,14 @@ function sample({ frames, stages }) {
     .map((f) => f.draws)
     .sort((a, b) => a - b)
   return {
+    origin: from.scene,
     destination: to.scene,
     browserHz: Math.round((active.length * 1000) / (end.time - from.time)),
     settledDraws: settled[Math.floor(settled.length / 2)],
     departureHz: camera(from, swap),
     arrivalHz: camera(to, end),
+    outGap: gapsDuring(from, swap),
+    inGap: gapsDuring(to, end),
     swapMs: Math.round(to.time - swap.time),
     worstGapMs: Math.round(Math.max(0, ...gaps)),
     over25ms: gaps.filter((g) => g > 25).length,
@@ -82,20 +98,32 @@ async function measure(page) {
     const { metrics } = await cdp.send('Performance.getMetrics')
     return metrics.find((m) => m.name === 'RecalcStyleDuration').value
   }
-  await page.goto(site + '/#glite2025')
+  const order = route === 'reverse' ? projects.toReversed() : projects
+  await page.goto(site + '/#' + order[0].slug)
   await page.waitForSelector('.garden-canvas.is-live')
   await page.waitForTimeout(1250)
   const count = (await page.locator('.project-nav a').count()) - 1
-  assert(count > 0)
+  assert.equal(count, order.length)
   const results = []
-  for (let i = 0; i <= count; i++) {
+  const enter = 'a.enter-button',
+    leave = '.lake-link'
+  const step =
+    route === 'reverse'
+      ? '.bar-steps button:first-child'
+      : '.bar-steps button:last-child'
+  const path =
+    route === 'lake'
+      ? Array(count).fill([enter, leave]).flat()
+      : [enter, ...Array(count - 1).fill(step), leave]
+  for (const [i, control] of path.entries()) {
+    if (route === 'lake' && i > 0 && i % 2 === 0) {
+      await page
+        .locator('.project-nav a')
+        .nth(i / 2 + 1)
+        .click()
+      await page.waitForTimeout(780)
+    }
     const before = await styleTime()
-    const control =
-      i === 0
-        ? 'a.enter-button'
-        : i === count
-          ? '.lake-link'
-          : '.bar-steps button:last-child'
     await page.evaluate((selector) => {
       window.travelStats.stages = []
       window.travelStats.frames = []
@@ -107,10 +135,17 @@ async function measure(page) {
     const styleMs = Math.round(1000 * ((await styleTime()) - before))
     await page.waitForTimeout(380)
     const stats = await page.evaluate(() => window.travelStats)
-    results.push({ ...sample(stats), styleMs })
+    const result = { ...sample(stats), styleMs }
+    results.push(result)
+    const destination = route === 'lake' ? i / 2 : i
+    assert.equal(
+      result.destination,
+      control === leave ? 'lake' : order[destination].id,
+    )
   }
   assert.deepEqual(errors, [])
-  console.table(results)
+  if (process.env.JSON_OUTPUT) console.log(JSON.stringify(results))
+  else console.table(results)
 }
 
 ;(async () => {
@@ -121,7 +156,11 @@ async function measure(page) {
   try {
     await measure(
       await browser.newPage({
-        viewport: { width: 1440, height: 900 },
+        viewport: phone
+          ? { width: 390, height: 844 }
+          : { width: 1440, height: 900 },
+        isMobile: phone,
+        hasTouch: phone,
         deviceScaleFactor: 1.5,
         reducedMotion: 'no-preference',
       }),

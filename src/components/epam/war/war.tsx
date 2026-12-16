@@ -12,7 +12,7 @@ import { Corruption, fieldTexture } from './corruption'
 import { Comets } from './comets'
 import { Fireworks } from './fireworks'
 import { DEPOSITS } from './sites'
-import { FirstMine, Question, isWhy, type Ask } from './ask'
+import { FirstBuild, Question, isWhy, type Ask } from './ask'
 import { build, charge, economy, relink, MINE, POST, spotAt } from './build'
 import { aimFog, clearFog, fog, fogTexture, paintFog } from './fog'
 import { Buildings, type Ghost } from './buildings'
@@ -26,6 +26,8 @@ import { Villagers } from './villagers'
 import { Warriors } from './warriors'
 
 const well = DEPOSITS.find((site) => site.id === 'first-well')!
+// Just inside Dawnhold's eastern edge of light, on clear tissue facing the Maw.
+const firstLight = { x: 17728, y: 19750 }
 const DT = 0.1
 const REPORT = 0.25
 const OPEN = 1e9
@@ -238,6 +240,9 @@ export function War({
     }
   })
 
+  const post = war.mines.length > 0
+  const site = post ? firstLight : well
+  const price = post ? POST : MINE
   return (
     <group ref={root} visible={!!scan}>
       <Villagers
@@ -263,17 +268,17 @@ export function War({
         {scan > 0 &&
           !paused &&
           !ask &&
-          !war.mines.length &&
           !war.squads.length &&
-          war.fat >= MINE &&
+          war.fat >= price &&
           !war.won && (
-            <FirstMine
-              x={well.x}
-              y={well.y}
-              cost={MINE}
+            <FirstBuild
+              x={site.x}
+              y={site.y}
+              post={post}
+              cost={price}
               onBuild={() => {
-                if (!war.mines.length && !war.squads.length)
-                  onTap(well.x, well.y, camera.zoom)
+                if (!war.squads.length && war.mines.length > 0 === post)
+                  onTap(site.x, site.y, camera.zoom)
               }}
             />
           )}

@@ -4,9 +4,15 @@ import '@/app/glite-objects.css'
 import '@/app/glite.css'
 
 import { glitePaper } from '@/lib/site'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import Cafe, { clearCafe } from './cafe'
-import { ArrowUpRight, RotateCcw, LampDesk, BookOpen } from 'lucide-react'
+import {
+  ArrowUpRight,
+  RotateCcw,
+  ChevronDown,
+  BookOpen,
+  CakeSlice,
+} from 'lucide-react'
 import { SceneBoundary } from '../scene-boundary'
 import { Horizon } from './horizon'
 import { Dictionary, QuizPhone } from './exercises'
@@ -18,6 +24,7 @@ export default function GliteStory({
   reduced: boolean
   onReady: () => void
 }) {
+  const handle = useRef<HTMLButtonElement>(null)
   const [corrected, setCorrected] = useState(false)
   const [word, setWord] = useState('desert')
   const [evening, setEvening] = useState(true)
@@ -62,11 +69,14 @@ export default function GliteStory({
           <button className="glite-correction" onClick={swap}>
             {corrected ? (
               <>
-                Try again <RotateCcw size={15} />
+                Back to the desert <RotateCcw size={15} />
               </>
             ) : (
               <>
-                I meant dessert <ArrowUpRight size={16} />
+                <CakeSlice size={17} />
+                <span>
+                  I meant des<em>s</em>ert
+                </span>
               </>
             )}
           </button>
@@ -82,6 +92,7 @@ export default function GliteStory({
           <Horizon />
           <SceneBoundary compact onFailure={onReady} onRetry={clearCafe}>
             <Cafe
+              handle={handle}
               corrected={corrected}
               evening={evening}
               paused={reduced}
@@ -97,13 +108,26 @@ export default function GliteStory({
             aria-label="Open dictionary"
           >
             <BookOpen size={17} />
+            <span>{corrected ? 'dessert' : 'desert'}</span>
           </button>
           <button
-            onClick={() => setEvening((value) => !value)}
+            ref={handle}
+            className="glite-pull"
+            onPointerUp={(event) => {
+              if (
+                event.isPrimary &&
+                event.button === 0 &&
+                event.currentTarget.hasPointerCapture(event.pointerId)
+              )
+                setEvening((value) => !value)
+            }}
+            onClick={(event) => {
+              if (event.detail === 0) setEvening((value) => !value)
+            }}
             aria-label={evening ? 'Turn café lamp off' : 'Turn café lamp on'}
             aria-pressed={evening}
           >
-            <LampDesk size={17} />
+            <ChevronDown size={14} />
           </button>
         </div>
       </section>

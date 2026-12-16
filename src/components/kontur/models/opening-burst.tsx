@@ -8,7 +8,7 @@ import { isOpen } from '../factory'
 import type { ModelProps } from './kit'
 
 const colors = ['#f2bf63', '#ed8073', '#8bd4b1', '#9ebee7', '#fff1c9']
-const count = 84
+const count = 21
 
 export function OpeningBurst({ game }: ModelProps) {
   const mesh = useRef<InstancedMesh>(null)
@@ -31,15 +31,14 @@ export function OpeningBurst({ game }: ModelProps) {
     const g = game.current
     const age = g.time - g.at.opened
     const first = g.openings === 1
-    const duration = first ? 3 : 1.5
-    m.visible = isOpen(g) && age >= 0 && age < duration && g.openings > 0
+    const duration = 1.6
+    m.visible = isOpen(g) && age >= 0 && age < duration && first
     if (!m.visible) return
-    m.count = first ? count : 22
     for (let i = 0; i < m.count; i++) {
       const a = i * 2.399
       const t = Math.max(0, age - (i % 7) * 0.018)
-      const speed = (first ? 1.15 : 0.58) * (0.5 + (i % 11) / 15)
-      const y = 1.1 + (first ? 3.5 : 2) * t - 1.8 * t * t
+      const speed = 0.83 * (0.5 + (i % 11) / 15)
+      const y = 1.1 + 1.65 * t - 1.8 * t * t
       const fade = Math.max(0, Math.min(1, (duration - age) * 3, (y - 0.1) * 4))
       const d = dummy.current
       d.position.set(
@@ -50,7 +49,7 @@ export function OpeningBurst({ game }: ModelProps) {
       d.rotation.set(t * (3 + (i % 4)), a + t * 4, a - t * 3)
       d.scale.set(
         0.045 * fade,
-        (i % 4 === 0 ? 0.28 : 0.09) * fade,
+        (i % 4 === 0 ? 0.15 : 0.09) * fade,
         0.015 * fade,
       )
       d.updateMatrix()

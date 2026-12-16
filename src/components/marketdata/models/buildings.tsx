@@ -1,5 +1,6 @@
 'use client'
 
+import { Practicals, type Glow } from '../../three/practicals'
 import { Instanced, type GroupProps, type Item } from './clay'
 import {
   Beads,
@@ -174,12 +175,16 @@ for (let i = 0; i < 3; i++) {
     piece(ivory, [x, 0.698, z], [0.154, 0.027, 0.154]),
   )
 }
-// The weaver's tea is going cold beside the spools.
+// Keep the weaver's tea out of the light of the hanging lamp.
+const tea: [number, number, number] = [1.19, 0.633, 0.92]
+export const weaversTea = [[...tea, 0.49]] as const
 mill.cylinders.push(
-  piece(ivory, [1.365, 0.549, 0.893], [0.166, 0.164, 0.166]),
-  piece(walnut, [1.365, 0.633, 0.893], [0.131, 0.009, 0.131]),
+  piece(ivory, [tea[0], 0.549, tea[2]], [0.166, 0.164, 0.166]),
+  piece(walnut, tea, [0.131, 0.009, 0.131]),
 )
-mill.beads.push(piece(ivory, [1.459, 0.551, 0.893], [0.077, 0.097, 0.056]))
+mill.beads.push(
+  piece(ivory, [tea[0] + 0.094, 0.551, tea[2]], [0.077, 0.097, 0.056]),
+)
 
 const roller = [
   piece('#b96640', [0, 0, 0], [0.192, 2.031, 0.192], [0, 0, quarterTurn]),
@@ -199,10 +204,54 @@ const shuttle = [
   piece(ivory, [-0.065, 0.054, 0.08], [0.057, 0.041, 0.043]),
 ]
 
+const millLights: Glow[] = [
+  ...sides.map((s): Glow => ({
+    position: [s * 1.49, 1.05, 1.076],
+    radius: 0.82,
+    color: '#ff8736',
+    strength: 0.86,
+  })),
+  ...[-0.55, 0, 0.55].map((z): Glow => ({
+    position: [1.85, 0.88, z],
+    radius: 0.63,
+    color: '#ffa139',
+    strength: 0.48,
+  })),
+]
+const shopLights: Glow[] = [
+  {
+    position: [-1.357, 1.268, 0.952],
+    radius: 0.9,
+    color: '#ff993e',
+    strength: 0.95,
+  },
+  {
+    position: [0.55, 1.15, 0.86],
+    radius: 1.36,
+    color: '#ff8428',
+    strength: 0.48,
+  },
+]
+const storageLights: Glow[] = [
+  {
+    position: [0, 1.39, 0.917],
+    radius: 0.87,
+    color: '#ff9d37',
+    strength: 0.97,
+  },
+  ...sides.map((s): Glow => ({
+    position: [s * 1.066, 1.254, 0.77],
+    radius: 0.67,
+    color: '#ffa139',
+    strength: 0.48,
+  })),
+]
+
 export function Mill(props: GroupProps) {
   return (
     <group {...props} name="mill">
       <Studio model={mill} />
+      <Practicals lights={millLights} />
       <Instanced shape="wedge" items={roof} />
       <group name="loom-roller" position={[0, 0.364, 0.728]}>
         <Instanced shape="cylinder" items={roller} />
@@ -274,6 +323,7 @@ export function Warehouse(props: GroupProps) {
   return (
     <group {...props} name="warehouse">
       <Studio model={warehouse} />
+      <Practicals lights={storageLights} />
     </group>
   )
 }
@@ -328,6 +378,7 @@ export function Shop(props: GroupProps) {
   return (
     <group {...props} name="shop">
       <Studio model={shop} />
+      <Practicals lights={shopLights} />
     </group>
   )
 }

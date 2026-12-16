@@ -18,7 +18,7 @@ export function Toll({ game }: ModelProps) {
     const bubble = element.appendChild(document.createElement('div'))
     bubble.className = 'k-toll'
     bubble.setAttribute('aria-hidden', 'true')
-    bubble.textContent = '💰 Pay up!'
+    bubble.textContent = '1 gold · 6 seconds'
     return element
   }, [])
 

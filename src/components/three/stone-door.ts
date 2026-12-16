@@ -2,6 +2,7 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { useLayoutEffect, useMemo, useRef, type RefObject } from 'react'
 import * as THREE from 'three'
 import { stoneRelief } from '../../../public/play/carving/memory.js'
+import type { Ripples } from './ripples'
 
 const doorway = new THREE.Vector3(-0.79, 0.1, -1.16)
 const across = new THREE.Vector3(0.8, 0, 0.6)
@@ -92,6 +93,7 @@ export function useStoneDoor(
   scene: THREE.Group,
   link: StoneLink,
   reduced: boolean,
+  ripples: Ripples,
 ) {
   const point = useMemo(() => new THREE.Vector3(), [])
   const surface = useRef<THREE.MeshStandardMaterial | null>(null)
@@ -191,8 +193,14 @@ export function useStoneDoor(
       1,
     )
     stone.lightMapIntensity = near * 10
+    const wave = !reduced && near > 0 ? ripples.atShrine() : 0
     stone.emissiveIntensity =
-      near * 1.55 * THREE.MathUtils.smoothstep(warmth.current, 0, 1)
+      near *
+      (0.107 +
+        Math.max(
+          1.443 * THREE.MathUtils.smoothstep(warmth.current, 0, 1),
+          1.14 * wave,
+        ))
     if (hit.hidden) return
     const visibility = near > 0.6 ? 'visible' : 'hidden'
     if (hit.style.visibility !== visibility) hit.style.visibility = visibility

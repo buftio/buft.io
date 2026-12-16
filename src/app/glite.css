@@ -20,6 +20,7 @@
 }
 .glite-conversation {
   position: relative;
+  overflow-anchor: none;
   min-height: max(100dvh, 545px);
   display: flex;
   align-items: center;
@@ -81,7 +82,11 @@
   padding: 10px 21px;
   font-size: 14px;
   font-weight: 800;
-  background: #ffe5c2;
+  background: linear-gradient(170deg, #fff4d9, #ffc783);
+  box-shadow:
+    inset 0 1px 0 #fff5e5,
+    0 3px #b65f3d,
+    0 8px 20px #310d2066;
   color: #30191b;
   border-radius: 50px;
 }
@@ -105,27 +110,75 @@
   font-size: 16px;
   line-height: 1.7;
 }
+.glite-correction em {
+  color: #ae3228;
+  font-style: normal;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .glite-scene-controls {
-  display: flex;
-  gap: 8px;
   position: absolute;
-  right: 4.5%;
-  bottom: 26px;
+  inset: 0;
+  pointer-events: none;
   z-index: 2;
+  overflow: clip;
 }
 .glite-scene-controls button {
-  display: grid;
-  place-items: center;
-  width: 44px;
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   height: 44px;
+  padding: 0 16px;
   border: 1px solid #ffeebd77;
-  border-radius: 50%;
+  border-radius: 24px;
   color: #fff5e1;
   background: #2e1c28a6;
+  pointer-events: auto;
 }
-.glite-scene-controls button[aria-pressed='true'] {
-  background: #ffe19f;
-  color: #381f1c;
+.glite-scene-controls button:first-child {
+  right: 4.5%;
+  bottom: 26px;
+  font-weight: 700;
+  font-size: 14px;
+}
+.glite-scene-controls .glite-pull {
+  top: -24px;
+  left: -24px;
+  padding: 0;
+  width: 48px;
+  height: 48px;
+  cursor: grab;
+  touch-action: none;
+  background: transparent;
+  border: none;
+}
+.glite-pull::before,
+.glite-pull svg {
+  translate: var(--grip);
+  pointer-events: none;
+}
+.glite-pull::before {
+  content: '';
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  border: 1px solid #fff2bfc9;
+  box-shadow: 0 0 5px #51201788;
+}
+.glite-pull svg {
+  position: absolute;
+  top: 34px;
+  stroke-width: 3;
+  filter: drop-shadow(0 1px 2px #402024);
+}
+.glite-pull:is(:hover, :focus-visible)::before {
+  background: #fff0ae44;
+  box-shadow: 0 0 11px #ffcf72;
+}
+.glite-scene-controls .glite-pull:active {
+  cursor: grabbing;
 }
 .glite-words {
   position: relative;
@@ -220,19 +273,27 @@
   overflow: clip;
 
   background: linear-gradient(#75bcd0, #ffdf9b 56%);
-  --mesa-far: #d99060;
-  --mesa: #b76147;
-  --mesa-shade: #814242;
+  --mesa-far: #d9805a;
+  --mesa: #ad4644;
+  --mesa-shade: #793052;
   --sand: #e8a554;
-  --sand-shadow: #f6c77b;
-  --sand-front: #e6a258;
-  --cactus: #486356;
+  --sand-shadow: #c76948;
+  --sand-front: #8c414a;
+  --cactus: #602f46;
 }
 .glite-cafe:before {
+  z-index: -2;
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(#734869, #eb8168 30%, #ffcf88 57%);
+  background:
+    radial-gradient(
+      ellipse 35% 45% at 66% 32%,
+      #ffcd6b88,
+      #ffa04c22 62%,
+      transparent
+    ),
+    linear-gradient(#372753, #d65f61 27%, #ffb04c 48%, #ffdf89 57%);
   opacity: 0;
   transition: opacity 0.7s;
 }
@@ -249,9 +310,12 @@
   --cactus: #221c36;
 }
 .is-lit:not(.is-desert) .glite-cafe:before {
-  background: linear-gradient(#1e2548, #693d72 35%, #e2857f 55%);
+  background:
+    radial-gradient(circle at 84% 16%, #ffdb9666, transparent 15%),
+    linear-gradient(#111836, #493976 35%, #d67973 55%);
 }
 .glite-horizon {
+  z-index: -1;
   position: absolute;
   inset: 0;
   width: 100%;
@@ -266,8 +330,7 @@
     opacity 0.7s;
 }
 .glite-clouds {
-  opacity: 0.52;
-  animation: glite-drift 18s ease-in-out alternate infinite;
+  opacity: 0.72;
 }
 @keyframes glite-drift {
   from {
@@ -284,10 +347,70 @@
 .is-lit:not(.is-desert) .glite-stars {
   opacity: 1;
 }
-.glite-stars path {
-  display: none;
+.glite-mill {
+  color: var(--mesa-shade);
+}
+.glite-swifts {
+  transition: opacity 0.45s;
+}
+.glite-story:not(.is-desert) .glite-swifts {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .is-desert .glite-swifts {
+    animation: glite-thermal 13s ease-in-out infinite alternate;
+    animation-play-state: var(--motion-state, paused);
+    transform-origin: 418px 93px;
+  }
+  .is-desert .glite-swifts path {
+    transform-box: fill-box;
+    transform-origin: 50% 80%;
+    animation: glite-wingbeat 5.7s ease-in-out infinite;
+    animation-play-state: var(--motion-state, paused);
+  }
+  .glite-swifts path:nth-child(2) {
+    animation-delay: -4.9s;
+  }
+  .glite-swifts path:nth-child(3) {
+    animation-delay: -2.15s;
+  }
+  @keyframes glite-thermal {
+    48% {
+      transform: translate(-35px, -13px) rotate(7deg);
+    }
+    to {
+      transform: translate(-82px, 4px) rotate(-8deg);
+    }
+  }
+  @keyframes glite-wingbeat {
+    0%,
+    12%,
+    24%,
+    100% {
+      transform: scaleY(1);
+    }
+    6%,
+    18% {
+      transform: scale(1.05, 0.34);
+    }
+  }
+  .is-desert .glite-clouds,
+  .glite-story:not(.is-lit) .glite-clouds {
+    animation: glite-drift 18s ease-in-out alternate infinite;
+    animation-play-state: var(--motion-state, paused);
+  }
+  .glite-mill > g {
+    animation: glite-vanes 17s linear infinite;
+    animation-play-state: var(--motion-state, paused);
+  }
+  @keyframes glite-vanes {
+    to {
+      transform: rotate(360deg);
+    }
+  }
 }
 .glite-cafe:after {
+  z-index: -1;
   content: '';
   position: absolute;
   pointer-events: none;
@@ -304,13 +427,19 @@
   opacity: 1;
 }
 @media (max-aspect-ratio: 11/10) and (min-height: 501px) {
+  .glite-horizon {
+    height: 70%;
+  }
+  .glite-mill {
+    display: none;
+  }
   .glite-conversation {
     align-items: end;
     min-height: max(100dvh, 552px);
     padding-bottom: 5dvh;
   }
   .glite-conversation::after {
-    background: linear-gradient(transparent 42%, #13091a99 55%, #130b1afc 77%);
+    background: linear-gradient(transparent 42%, #13091a99 55%, #130b1a 67%);
   }
   .glite-intro {
     width: min(100%, 530px);
@@ -332,7 +461,7 @@
     width: 8vw;
     box-shadow: -2.5vw 0.75vw #ffedab;
   }
-  .glite-scene-controls {
+  .glite-scene-controls button:first-child {
     bottom: 5dvh;
   }
 }
@@ -341,8 +470,8 @@
     padding-inline: 14px;
     gap: 6px;
   }
-  .glite-scene-controls {
-    gap: 4px;
+  .glite-scene-controls button span {
+    display: none;
   }
 }
 @media (max-height: 500px) {

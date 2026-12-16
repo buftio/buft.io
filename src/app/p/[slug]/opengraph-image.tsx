@@ -19,11 +19,12 @@ export default async function Image({
   const { slug } = await params
   const project = projects.find((item) => item.slug === slug)!
   const root = process.cwd()
-  const [heading, body, mono, icon] = await Promise.all([
+  const [heading, body, mono, icon, still] = await Promise.all([
     readFile(join(root, 'public/fonts/manrope-extrabold.ttf')),
     readFile(join(root, 'public/fonts/manrope-regular.ttf')),
     readFile(join(root, 'public/fonts/dm-mono.ttf')),
     readFile(join(root, 'src/app/icon.svg'), 'utf8'),
+    readFile(join(root, 'public/stills', project.id + '.jpg')),
   ])
   const iconSrc = `data:image/svg+xml;base64,${Buffer.from(icon).toString('base64')}`
   return new ImageResponse(
@@ -34,7 +35,7 @@ export default async function Image({
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',
-        padding: 72,
+        padding: 60,
         background:
           'radial-gradient(circle at 85% 80%, rgba(255,110,40,0.35), transparent 45%), #10090b',
         color: '#f3e9e2',
@@ -62,21 +63,47 @@ export default async function Image({
         />
         {project.name.toUpperCase()} · {project.period.toUpperCase()}
       </div>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
-        <div style={{ fontSize: 96, fontWeight: 800, lineHeight: 1 }}>
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 22,
+          width: 580,
+        }}
+      >
+        <div
+          style={{
+            fontSize: project.title.length > 24 ? 62 : 72,
+            fontWeight: 800,
+            lineHeight: 1,
+          }}
+        >
           {project.title}
         </div>
         <div
           style={{
-            fontSize: 34,
+            fontSize: 28,
             lineHeight: 1.35,
             color: '#c9b8ad',
-            maxWidth: 960,
           }}
         >
           {project.summary}
         </div>
       </div>
+      <div
+        style={{
+          position: 'absolute',
+          right: 42,
+          top: 155,
+          width: 480,
+          height: 320,
+          backgroundImage:
+            'url(data:image/jpeg;base64,' + still.toString('base64') + ')',
+          backgroundSize: '480px 320px',
+          backgroundRepeat: 'no-repeat',
+          borderRadius: 24,
+        }}
+      />
       <div
         style={{
           display: 'flex',

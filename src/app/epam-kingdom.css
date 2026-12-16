@@ -415,7 +415,8 @@
     right: var(--e-gutter);
   }
 }
-.e-mine {
+.e-mine,
+.e-post {
   display: flex;
   gap: 6px;
   align-items: center;
@@ -434,7 +435,8 @@
     700 12px Manrope,
     sans-serif;
 }
-.e-mine:hover {
+.e-mine:hover,
+.e-post:hover {
   background: #542141;
   color: white;
 }
@@ -449,11 +451,47 @@
   width: 1px;
   background: #662344;
 }
-.e-stage:has(.e-lore, .e-won) .e-mine {
+.e-post {
+  translate: 54% -119%;
+  border-color: var(--e-teal);
+  color: var(--e-teal);
+}
+.e-post::after {
+  content: '';
+  position: absolute;
+  left: 6px;
+  top: 94%;
+  height: 31px;
+  width: 2px;
+  transform-origin: top;
+  rotate: 22deg;
+  background: #342238;
+}
+.e-post-site {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  width: 13px;
+  height: 13px;
+  background: var(--e-teal);
+  border-radius: 50%;
+  border: 3px solid #35203a;
+  box-shadow: 0 0 0 3px #d4fff5aa;
+  pointer-events: none;
+}
+.e-stage:has(.e-lore, .e-won) :is(.e-mine, .e-post, .e-post-site) {
   display: none;
 }
 
 @media (max-width: 510px) {
+  .e-post {
+    translate: 24% -119%;
+  }
+  .e-post::after {
+    left: 26%;
+    rotate: 0deg;
+  }
   .e-mine {
     translate: -17% -112%;
   }

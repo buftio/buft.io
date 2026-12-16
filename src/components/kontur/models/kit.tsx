@@ -14,7 +14,7 @@ import type { Kind } from '../map'
 import { itemGeometry } from './items'
 
 export { Clay, palette, Slim }
-export type ModelProps = { game: RefObject<Game> }
+export type ModelProps = { game: RefObject<Game>; reduced?: boolean }
 export const itemMaterial = clay('#ffffff', 'kontur-vertex')
 itemMaterial.vertexColors = true
 

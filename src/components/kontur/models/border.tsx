@@ -8,7 +8,7 @@ import { isOpen } from '../factory'
 import { Bake, Clay, Slim, palette, type ModelProps } from './kit'
 import { OpeningBurst } from './opening-burst'
 
-export function Border({ game }: ModelProps) {
+export function Border({ game, reduced }: ModelProps) {
   const arm = useRef<Group>(null)
   const flags = useRef<Group>(null)
   const lamps = useRef<(Group | null)[]>([])
@@ -18,9 +18,10 @@ export function Border({ game }: ModelProps) {
     const age = g.time - g.at.opened
     if (arm.current) {
       const target = -Math.PI * 0.48
-      if (open && age >= 0 && age < 2)
+      if (reduced) arm.current.rotation.x = open ? target : 0
+      else if (open && age >= 0 && age < 2)
         arm.current.rotation.x =
-          target * (1 - Math.exp(-age * 5.8) * Math.cos(age * 10))
+          target * (1 - Math.exp(-age * 8) * Math.cos(age * 8))
       else
         arm.current.rotation.x +=
           ((open ? target : 0) - arm.current.rotation.x) *
@@ -28,18 +29,15 @@ export function Border({ game }: ModelProps) {
     }
     if (flags.current) {
       flags.current.visible = g.openings > 0
-      const pop = g.openings === 1 && age >= 0 ? Math.min(1, age * 3) : 1
+      const pop =
+        !reduced && g.openings === 1 && age >= 0 ? Math.min(1, age * 3) : 1
       flags.current.scale.setScalar(
         Math.max(0.001, pop + Math.sin(pop * Math.PI) * 0.18),
       )
     }
     lamps.current.forEach((lamp, i) => {
       if (!lamp) return
-      const flash = open && age >= 0 && age < (g.openings === 1 ? 3 : 1.4)
       lamp.visible = i % 2 === 0 ? !open : open
-      lamp.scale.setScalar(
-        flash ? 1 + Math.max(0, Math.sin(age * 22)) * 0.35 : 1,
-      )
     })
   })
   const [gx, gz] = toWorld(...GATE)
@@ -170,7 +168,7 @@ export function Border({ game }: ModelProps) {
         </group>
       </Bake>
       <group position={[gx, 0, gz]}>
-        <OpeningBurst game={game} />
+        {!reduced && <OpeningBurst game={game} />}
       </group>
     </Slim>
   )

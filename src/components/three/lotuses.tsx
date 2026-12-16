@@ -1,23 +1,42 @@
 import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
-import { projects } from '@/lib/projects'
+import { useFrame } from '@react-three/fiber'
+import { floatLotus } from './buoyancy'
+import type { LakeSky } from './sunset'
+import { projects, projectPosition } from '@/lib/projects'
 import type { SceneProps } from '../scene'
 import { Flower } from './flower'
 import type { Ripples } from './ripples'
 import { ReflectionMaterial } from './valley'
 import { FlameMaterial } from './fire'
-import { petalGeometry, petalTilt } from './lotus-geometry'
+import {
+  petalCount,
+  etchPetal,
+  petalGeometry,
+  petalTilt,
+} from './lotus-geometry'
 
 const count = projects.length
-const petalCount = 16
+const centres = projects.map((_, i) => projectPosition(i))
 
 export function Lotuses({
   active,
+  preview,
+  onPreview,
   selected,
   reduced,
   onOpen,
   ripples,
-}: SceneProps & { ripples: Ripples }) {
+  sky,
+}: SceneProps & { ripples: Ripples; sky: LakeSky }) {
+  const motion = useMemo(() => ({ value: new Float32Array(3 * count) }), [])
+  useFrame(() => {
+    if (reduced) return void motion.value.fill(0)
+    for (let i = 0; i < count; i++) {
+      const [x, , z] = centres[i]
+      floatLotus(motion.value, i, x, z, sky.time.value, ripples)
+    }
+  })
   const petals = useRef<THREE.InstancedMesh>(null)
   const flames = useRef<THREE.InstancedMesh>(null)
   const water = useRef<THREE.InstancedMesh>(null)
@@ -68,6 +87,7 @@ export function Lotuses({
         frustumCulled={false}
       >
         <meshStandardMaterial
+          onBeforeCompile={(shader) => etchPetal(shader, motion)}
           vertexColors
           metalness={0.1}
           roughness={0.4}
@@ -91,7 +111,7 @@ export function Lotuses({
         frustumCulled={false}
       >
         <planeGeometry />
-        <FlameMaterial reduced={reduced} />
+        <FlameMaterial motion={motion} reduced={reduced} />
       </instancedMesh>
       {projects.map((project, index) => (
         <Flower
@@ -101,8 +121,11 @@ export function Lotuses({
           active={active === index}
           near={Math.abs(index - Math.max(0, active)) <= 1}
           open={selected === index}
+          preview={preview === index}
+          onPreview={onPreview}
           reduced={reduced}
           onOpen={onOpen}
+          ripples={ripples}
           update={update}
         />
       ))}

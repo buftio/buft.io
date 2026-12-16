@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import type { Glow } from '../three/practicals'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js'
 
@@ -14,17 +15,21 @@ const beveled = roundedBox(0.055)
 const ball = new THREE.SphereGeometry(0.5, 10, 7)
 const pane = new THREE.PlaneGeometry()
 const tire = new THREE.TorusGeometry(0.37, 0.13, 6, 12)
-const key = new THREE.Vector3(-0.45, 0.74, 0.5).normalize()
-const rim = new THREE.Vector3(0.75, 0.55, -0.65).normalize()
-const plum = new THREE.Color('#422c50')
-type Paint = string | { light: string }
-export const light = (color: string) => ({ light: color })
+const key = new THREE.Vector3(-0.74, 0.72, 0.35).normalize()
+const rim = new THREE.Vector3(0.54, 0.68, -0.74).normalize()
+const plum = new THREE.Color('#201e48')
+export const light = (color: string, halo?: Omit<Glow, 'position'>) => ({
+  light: color,
+  halo,
+})
+type Paint = string | ReturnType<typeof light>
 
 // Bake the two coastal lights into the vertices so lamps and clay share one draw.
 export function clay() {
   const positions: number[] = []
   const colors: number[] = []
   const indices: number[] = []
+  const lights: Glow[] = []
   const transform = new THREE.Object3D()
   const normals = new THREE.Matrix3()
   const point = new THREE.Vector3()
@@ -54,6 +59,11 @@ export function clay() {
       const { position, normal: direction } = shape.attributes
       const lit = typeof paint !== 'string'
       base.set(lit ? paint.light : paint)
+      if (lit && paint.halo)
+        lights.push({
+          position: [x, y, z],
+          ...paint.halo,
+        })
       for (let i = 0; i < position.count; i++) {
         point.fromBufferAttribute(position, i)
         color.copy(base)
@@ -62,11 +72,11 @@ export function clay() {
           const warm = Math.max(0, normal.dot(key))
           const cool = Math.max(0, normal.dot(rim))
           const shade =
-            0.78 + 0.22 * THREE.MathUtils.smoothstep(point.y, -0.5, 0.25)
-          color.r *= (0.38 + 0.94 * warm + 0.27 * cool) * shade
-          color.g *= (0.29 + 0.77 * warm + 0.69 * cool) * shade
-          color.b *= (0.49 + 0.51 * warm + 0.74 * cool) * shade
-          color.lerp(plum, 0.22 * (1 - warm))
+            0.52 + 0.48 * THREE.MathUtils.smoothstep(point.y, -0.5, 0.25)
+          color.r *= (0.23 + 1.23 * warm + 0.16 * cool) * shade
+          color.g *= (0.23 + 0.88 * warm + 0.63 * cool) * shade
+          color.b *= (0.42 + 0.53 * warm + 1.09 * cool) * shade
+          color.lerp(plum, 0.24 * (1 - warm))
         }
         point.applyMatrix4(transform.matrix)
         positions.push(point.x, point.y, point.z)
@@ -104,6 +114,7 @@ export function clay() {
   }
 
   return {
+    lights,
     box: place(cube),
     soft: place(rounded),
     slab: place(beveled),

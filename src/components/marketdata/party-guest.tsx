@@ -2,7 +2,7 @@
 
 import { useFrame, useThree } from '@react-three/fiber'
 import { useMemo, useRef, type RefObject } from 'react'
-import { Group, MathUtils, Vector3 } from 'three'
+import { Group, MathUtils, Vector3, type MeshBasicMaterial } from 'three'
 import { Figurine, joints } from './models/figurine'
 import { FloorCushion, TeaTray } from './models/party-props'
 import { Rug } from './rug'
@@ -41,28 +41,20 @@ export function PartyGuest({
   controls: RefObject<Map<string, HTMLButtonElement>>
   onFly: (id: string) => void
 }) {
-  const { camera, size, gl } = useThree()
+  const { camera, size, gl, invalidate } = useThree()
   const root = useRef<Group>(null)
   const person = useRef<Group>(null)
+  const cloth = useRef<Group>(null)
   const shadow = useRef<Group>(null)
+  const shade = useRef<MeshBasicMaterial>(null)
   const time = useRef(index * 1.7)
   const flying = carpet.flying ?? index % 3 === 2
-  const lift = useRef(flying ? 1.8 : 0.045)
+  const lift = useRef(flying ? 1 : 0)
   const v = useMemo(() => new Vector3(), [])
   const target = useMemo(() => new Vector3(), [])
   const colors = colorsFor(carpet.design)
   const activity = index % 4
-  const pose = run
-    ? 'sit'
-    : flying
-      ? 'fly'
-      : activity === 0
-        ? 'sit'
-        : activity === 1
-          ? 'dance'
-          : activity === 2
-            ? 'recline'
-            : 'wave'
+  const pose = (['sit', 'dance', 'recline', 'wave'] as const)[activity]
   useFrame((_, delta) => {
     if (!root.current) return
     if (!paused) time.current += Math.min(delta, 0.05)
@@ -70,21 +62,27 @@ export function PartyGuest({
     const progress =
       clock.current.runs.find((r) => r.id === carpet.id)?.progress ??
       ARRIVAL_END
-    const arriving = progress < ARRIVAL_END
+    root.current.visible = progress >= 0.95
+    if (!root.current.visible) return
+    const spread = paused ? 1 : MathUtils.smoothstep(progress, 0.95, 0.97)
+    if (cloth.current) cloth.current.scale.z = 0.16 + 0.84 * spread
     const flight = MathUtils.clamp((progress - 1) / (ARRIVAL_END - 1), 0, 1)
     const eased =
       paused && progress >= 1 ? 1 : MathUtils.smoothstep(flight, 0, 1)
-    root.current.visible = progress >= 0.95
-    if (shadow.current) shadow.current.visible = !arriving
     lift.current = paused
-      ? flying
-        ? 1.8
-        : 0.045
-      : MathUtils.damp(lift.current, flying ? 1.8 : 0.045, 4, delta)
+      ? Number(flying)
+      : MathUtils.clamp(
+          lift.current + (flying ? 1 : -1) * Math.min(delta, 0.05) * 1.25,
+          0,
+          1,
+        )
+    if (lift.current > 0 && lift.current < 1) invalidate()
+    const height = MathUtils.smoothstep(lift.current, 0, 1)
+    const sway = paused ? 0 : height * eased
     target.set(
-      place.x + (flying && !paused ? Math.sin(t * 0.65) * 0.22 : 0),
-      lift.current + (flying && !paused ? Math.sin(t * 1.5) * 0.14 : 0),
-      place.z + (flying && !paused ? Math.cos(t * 0.6) * 0.16 : 0),
+      place.x + Math.sin(t * 0.65) * 0.15 * sway,
+      MathUtils.lerp(0.045, 1.8, height) + Math.sin(t * 1.5) * 0.085 * sway,
+      place.z + Math.cos(t * 0.6) * 0.11 * sway,
     )
     root.current.position.lerpVectors(origin, target, eased)
     root.current.position.y += Math.sin(eased * Math.PI) * 2.4
@@ -92,26 +90,33 @@ export function PartyGuest({
       Math.sin(eased * Math.PI) * (place.x - origin.x > 0 ? 0.8 : -0.8)
     root.current.scale.setScalar(MathUtils.lerp(originScale, 1, eased))
     root.current.rotation.set(
-      originTilt * (1 - eased) +
-        (flying && !paused ? Math.sin(t * 1.3) * 0.035 * eased : 0),
+      originTilt * (1 - eased) + Math.sin(t * 1.3) * 0.035 * sway,
       MathUtils.lerp(-0.3, place.angle, eased),
-      Math.sin(eased * Math.PI) * 0.12 +
-        (flying && !paused ? Math.sin(t) * 0.07 * eased : 0),
+      Math.sin(eased * Math.PI) * 0.12 + Math.sin(t) * 0.06 * sway,
     )
+    if (shadow.current && shade.current) {
+      const touchdown = MathUtils.smoothstep(eased, 0.81, 1)
+      shadow.current.visible = touchdown > 0
+      shadow.current.position.set(
+        root.current.position.x,
+        -0.012,
+        root.current.position.z,
+      )
+      shadow.current.scale.setScalar(1 - 0.22 * height)
+      shade.current.opacity = touchdown * (0.21 - height * 0.125)
+    }
     if (person.current) {
+      const dance = !paused && activity === 1 ? (1 - height) * eased : 0
+      person.current.scale.setScalar(0.8 * spread)
       person.current.position.y =
-        0.025 +
-        (!flying && activity === 1 && !paused
-          ? Math.abs(Math.sin(t * 3)) * 0.1
-          : 0)
-      person.current.position.z = activity === 0 && !flying ? -0.43 * eased : 0
+        0.025 + Math.abs(Math.sin(t * 3)) * 0.1 * dance
+      person.current.position.z = activity === 0 ? -0.43 * eased : 0
       const upper = person.current.getObjectByName(joints.upper)
       if (upper)
         upper.rotation.z =
-          !flying && activity === 1 && !paused ? Math.sin(t * 3) * 0.16 : 0
-      const arm = person.current.getObjectByName(joints.armR)
-      if (arm && !flying && activity === 3)
-        arm.rotation.z = 2.35 + (paused ? 0 : Math.sin(t * 5) * 0.3)
+          Math.sin(t * 3) * 0.16 * dance - root.current.rotation.z * 0.75
+      const arm = activity === 3 && person.current.getObjectByName(joints.armR)
+      if (arm) arm.rotation.z = 2.35 + (paused ? 0 : Math.sin(t * 5) * 0.27)
     }
     root.current.updateWorldMatrix(true, false)
     const control = controls.current.get(carpet.id)
@@ -128,13 +133,10 @@ export function PartyGuest({
   return (
     <group>
       <group ref={shadow} visible={!run}>
-        <mesh
-          position={[place.x, -0.012, place.z]}
-          rotation={[-Math.PI / 2, 0, place.angle]}
-          scale={[0.7, 1, 1]}
-        >
+        <mesh rotation={[-Math.PI / 2, 0, place.angle]} scale={[0.7, 1, 1]}>
           <circleGeometry args={[1, 32]} />
           <meshBasicMaterial
+            ref={shade}
             color="#632744"
             opacity={0.12}
             transparent
@@ -149,11 +151,12 @@ export function PartyGuest({
         position={[place.x, flying ? 1.8 : 0.045, place.z]}
         rotation={[0, place.angle, 0]}
         onClick={(event) => {
-          event.stopPropagation()
           if (run) return
+          event.stopPropagation()
           onFly(carpet.id)
         }}
         onPointerOver={(event) => {
+          if (run) return
           event.stopPropagation()
           gl.domElement.style.cursor = 'pointer'
         }}
@@ -161,15 +164,17 @@ export function PartyGuest({
           gl.domElement.style.cursor = ''
         }}
       >
-        <Rug design={carpet.design} width={1.35} length={1.85} />
+        <group ref={cloth}>
+          <Rug design={carpet.design} width={1.35} length={1.85} />
+        </group>
         <group
           ref={person}
-          position={[0, 0.025, activity === 0 && !flying ? -0.43 : 0]}
+          position={[0, 0.025, activity === 0 ? -0.43 : 0]}
           scale={0.8}
         >
           <Figurine pose={pose} color={colors[2]} variant={index} />
         </group>
-        {!run && !flying && activity === 0 && (
+        {!run && activity === 0 && (
           <>
             <group
               position={[0, 0.025, 0.55]}
@@ -183,7 +188,7 @@ export function PartyGuest({
             </group>
           </>
         )}
-        {!run && !flying && activity === 2 && (
+        {!run && activity === 2 && (
           <group position={[0, 0.025, -0.48]} scale={[0.75, 0.4, 0.75]}>
             <FloorCushion color={colors[1]} />
           </group>

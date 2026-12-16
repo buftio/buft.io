@@ -5,7 +5,6 @@ const ink = '#203c48'
 const jade = '#338783'
 const coral = '#d75b46'
 const wood = '#915038'
-const ginger = '#ee863e'
 
 function part(
   color: string,
@@ -89,12 +88,26 @@ for (const [i, color] of [coral, jade, brass, '#71a99b'].entries()) {
   const x = -2.63 + i * 0.161
   const h = [0.75, 0.82, 0.69, 0.75][i]
   boxes.push(part(color, [x, 0.895 + h / 2, 1.17], [0.155, h, 0.71]))
-  strips.push(part(ivory, [x, 0.77 + h, 1.53], [0.113, 0.14, 0.018]))
+  strips.push(
+    part(ivory, [x, 0.77 + h, 1.53], [0.113, 0.14, 0.018]),
+    part(ink, [x, 0.79 + h, 1.542], [0.076, 0.015, 0.01]),
+    part(brass, [x, 0.74 + h, 1.542], [0.06, 0.012, 0.01]),
+  )
   soft.push(part(ink, [x, 1.02, 1.535], [0.063, 0.063, 0.018]))
 }
 for (const [i, color] of ['#ffc86c', '#ffe9a8', '#92dcc0'].entries()) {
   const x = -2.59 + i * 0.39
   const y = 1.42 + (i % 2) * 0.1
+  for (let line = 0; line < 3; line++) {
+    strips.push(
+      part(
+        ink,
+        [x, y + 0.05 - line * 0.045, -2.096],
+        [0.19 - line * 0.04, 0.013, 0.01],
+        [0, 0, (1 - i) * 0.14],
+      ),
+    )
+  }
   strips.push(
     part(color, [x, y, -2.11], [0.31, 0.29, 0.02], [0, 0, (1 - i) * 0.14]),
     part(ivory, [x, y + 0.14, -2.09], [0.12, 0.072, 0.021], [0, 0, -0.14]),
@@ -107,37 +120,6 @@ boxes.push(
   part(coral, [-1.38, 1.1, 1.34], [1.18, 0.045, 0.82], [0, -0.05, 0]),
   part(ivory, [-1.43, 1.15, 1.3], [1.18, 0.062, 0.75], [0, 0.05, 0]),
 )
-
-soft.push(
-  part(ginger, [-1.56, 1.38, 1.29], [0.87, 0.52, 0.63]),
-  part('#cd5e2e', [-1.78, 1.52, 1.44], [0.09, 0.22, 0.21], [0, 0, 0.37]),
-  part('#cd5e2e', [-1.61, 1.53, 1.47], [0.095, 0.23, 0.24], [0, 0, 0.32]),
-  part(ginger, [-1.89, 1.28, 1.59], [0.2, 0.29, 0.49], [-0.45, 0, 0]),
-  part(ginger, [-1.83, 1.13, 1.79], [0.18, 0.4, 0.18], [0, 0, 0.45]),
-  part(ivory, [-1.72, 1.005, 1.8], [0.23, 0.15, 0.17], [0, 0, 0.23]),
-  part(ginger, [-1.16, 1.415, 1.47], [0.56, 0.46, 0.49]),
-  part(ivory, [-1.16, 1.37, 1.688], [0.19, 0.12, 0.078]),
-  part(plum, [-1.16, 1.408, 1.736], [0.058, 0.042, 0.032]),
-)
-const ears: Item[] = []
-const eyelids: Item[] = []
-for (const side of [-1, 1]) {
-  const x = -1.16 + side * 0.16
-  const tilt: Vec3 = [0, 0, -side * 0.28]
-  ears.push(
-    part(ginger, [x, 1.62, 1.48], [0.21, 0.25, 0.21], tilt),
-    part('#fcab8b', [x, 1.62, 1.543], [0.115, 0.155, 0.09], tilt),
-  )
-  soft.push(part(ivory, [x, 1.229, 1.634], [0.18, 0.122, 0.22]))
-  eyelids.push(
-    part(
-      plum,
-      [-1.16 + side * 0.109, 1.47, 1.702],
-      [0.109, 0.079, 0.119],
-      [0, side * 0.33, Math.PI],
-    ),
-  )
-}
 
 const computer = [
   part('#c8b8a0', [0, 0.105, -0.06], [1.12, 0.2, 0.71]),
@@ -189,8 +171,6 @@ export function Furniture() {
       <Instanced items={strips} shape="slab" />
       <Instanced items={soft} shape="sphere" />
       <Instanced items={round} shape="cylinder" />
-      <Instanced items={ears} shape="cone" />
-      <Instanced items={eyelids} shape="smile" castShadow={false} />
       <group position={[-3.57, 0.9, 0.78]} rotation={[0, 0.2, 0]}>
         <Instanced items={computer} />
         <Instanced items={keys} shape="slab" castShadow={false} />

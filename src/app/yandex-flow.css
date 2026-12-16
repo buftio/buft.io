@@ -1,3 +1,21 @@
+.hiring-desk {
+  flex: 1 0 auto;
+  padding: 27px max(4vw, calc(50vw - 700px)) 32px;
+  scroll-margin-top: 70px;
+  background:
+    radial-gradient(ellipse at 79% 0, #ffbf7170, transparent 35%),
+    linear-gradient(0deg, #39102187, transparent 74%, #2e0e18a1),
+    repeating-linear-gradient(
+      0deg,
+      #ec9a5a61,
+      #35142a00 4px 85px,
+      #3c1526b5 88px
+    ),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='460' height='176'%3E%3Cg stroke='%23420d2a' stroke-opacity='.18' fill='none'%3E%3Cpath d='M0 16C70 26 134 8 239 17S372 7 460 16M0 32Q38 46 154 40T460 32M0 45C167 61 159 21 290 35S363 43 460 45M0 70C144 64 285 72 460 70M0 116C57 100 140 129 220 120S413 115 460 116M0 152C185 134 274 145 460 152M0 157C220 140 320 153 460 157'/%3E%3Cellipse cx='92' cy='121' rx='33' ry='7'/%3E%3Cellipse cx='92' cy='121' rx='22' ry='4'/%3E%3Cellipse cx='92' cy='121' rx='10' ry='2'/%3E%3C/g%3E%3C/svg%3E"),
+    repeating-linear-gradient(0deg, #611e100f 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(1deg, #48291212 0 2px, transparent 2px 14px),
+    linear-gradient(125deg, #593031, #b16a42 57%, #763c33);
+}
 .hiring-brief {
   max-width: min(1040px, 82vw);
   position: relative;
@@ -9,12 +27,35 @@
   align-items: end;
   box-shadow:
     1px 4px #ecdfbe,
-    3px 6px #735237,
+    2px 5px #846349,
+    4px 7px #e6d8b6,
+    5px 8px #5f3828,
     0 18px 45px #2b181373;
-  background: linear-gradient(127deg, #fff8e2, #f5e4c0);
+  background:
+    repeating-linear-gradient(#74552c0b 0 1px, transparent 1px 22px),
+    radial-gradient(ellipse at 82% 5%, #fffcef, transparent 57%),
+    linear-gradient(127deg, #f8e8c5, #fff7de 57%, #ebc891);
   border-radius: 2px;
   padding: 28px 30px;
   animation: hiring-paper-in 320ms ease-out;
+}
+.hiring-brief::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  inset: 8px;
+  border: 1px solid #95563742;
+  box-shadow: 0 0 0 2px #fffbd05c;
+}
+.hiring-brief small {
+  letter-spacing: 0.08em;
+  color: #84412f;
+}
+@media (min-width: 701px) {
+  .hiring-brief > div + div {
+    border-left: 1px dashed #9e482991;
+    padding-left: 22px;
+  }
 }
 .hiring-brief h3 {
   font-size: 26px;
@@ -43,26 +84,76 @@
 }
 .hiring-question {
   display: block;
-  padding: 10px 11px;
+  padding: 9px 11px;
 }
 .hiring-question small {
   display: flex;
   align-items: center;
   gap: 6px;
-  color: #5d6a52;
+  color: #235440;
+  font-size: 12px;
+  font-weight: 500;
 }
 .hiring-question span {
   display: block;
-  margin: 5px 0;
+  margin: 2px 0 0;
   font-size: 13px;
   line-height: 1.45;
 }
 .hiring-question.is-asked {
-  background: #dfe8d6;
-  border-style: dashed;
+  display: none;
 }
-.hiring-question.is-asked:disabled {
-  opacity: 0.75;
+.hiring-question:focus:enabled,
+#hiring-salary:focus:enabled {
+  outline: 2px solid #77612a;
+  outline-offset: 2px;
+}
+.hiring-offer .hiring-tool {
+  min-height: 44px;
+  justify-content: center;
+}
+.hiring-offer .hiring-tool:enabled {
+  background: #235440;
+  color: #fff9df;
+}
+.hiring-source {
+  color: #253d33;
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.hiring-step {
+  justify-content: space-between;
+  min-width: 150px;
+  min-height: 48px;
+}
+.hiring-stamp {
+  min-height: 44px;
+}
+.hiring-points {
+  float: right;
+  border: 3px double currentColor;
+  border-radius: 5px;
+  padding: 3px 10px;
+  color: #9b453a;
+  font:
+    500 18px 'DM Mono',
+    monospace;
+  transform: rotate(6deg);
+}
+.hiring-points[data-perfect='true'] {
+  color: #2d684a;
+}
+.hiring-receipt summary {
+  cursor: pointer;
+  font-size: 14px;
+  color: #385341;
+  font-weight: 700;
+  min-height: 44px;
+}
+.hiring-receipt details {
+  border-top: 1px dashed #baa889;
+  padding-top: 10px;
 }
 .hiring-offer.is-locked h4 {
   display: flex;
@@ -114,6 +205,7 @@
   align-items: center;
   gap: 6px;
   padding: 6px 12px;
+  min-height: 44px;
   border-radius: 4px;
   background: #31473dd9;
   color: #eef0de;
@@ -156,8 +248,8 @@
   top: calc(var(--world-top) + 12px);
   display: grid;
   place-items: center;
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   background: #1e3833;
   color: #fff1ca;
@@ -169,6 +261,65 @@
 }
 .hiring-light:hover {
   transform: scale(1.05);
+}
+.hiring-air {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.hiring-air svg {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+}
+.hiring-steam {
+  width: 0.58em;
+  transform: var(--coffee, translate(-100%)) translateX(-50%);
+  mask-image: linear-gradient(transparent, #0008 33%, #000d 65%, #0003);
+  filter: blur(0.005em);
+}
+.hiring-dust {
+  width: 0.97em;
+  transform: var(--beam, translate(-100%)) translateX(-50%);
+  opacity: 0.77;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hiring-steam path {
+    animation: office-steam 4.3s linear infinite;
+    animation-play-state: var(--motion-state, paused);
+  }
+  .hiring-dust g {
+    animation: office-dust 7.3s ease-in-out alternate infinite;
+    animation-play-state: var(--motion-state, paused);
+  }
+  .hiring-air svg > :nth-child(2) {
+    animation-duration: 5.2s;
+    animation-delay: -2.1s;
+  }
+  .hiring-air svg > :nth-child(3) {
+    animation-duration: 6.4s;
+    animation-delay: -4.1s;
+  }
+}
+@keyframes office-steam {
+  to {
+    transform: translateY(-100%);
+  }
+}
+@keyframes office-dust {
+  from {
+    transform: translate(-7px, 9px);
+    opacity: 0.2;
+  }
+  54% {
+    transform: translate(5px, 1px);
+    opacity: 1;
+  }
+  to {
+    transform: translate(1px, -10px);
+    opacity: 0.65;
+  }
 }
 .hiring-office-note time {
   color: #f6d477;
@@ -186,7 +337,7 @@
 
 .hiring-story[data-brief] .hiring-office::after {
   background:
-    linear-gradient(90deg, #101d21f2, #202632b9 22%, transparent 62%),
+    linear-gradient(90deg, #0c1923ed, #182032be 20%, transparent 54%),
     radial-gradient(ellipse at 67% 33%, transparent 27%, #2c13145e 92%),
     linear-gradient(transparent 84%, #5c3526);
 }
@@ -217,7 +368,7 @@
       #ffd6991a 56%,
       transparent 66%
     );
-    animation: office-light 12s ease-in-out infinite alternate;
+    animation: office-light 5.4s ease-out both;
   }
   @keyframes office-light {
     from {

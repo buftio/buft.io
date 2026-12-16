@@ -1,13 +1,22 @@
-let context: AudioContext | undefined
+import { openAudioOutput } from '../audio-output'
 
-export function tone(
+let output: Promise<AudioContext | null> | undefined
+export function prepareTones() {
+  return (output ??= openAudioOutput().catch(() => {
+    output = undefined
+    return null
+  }))
+}
+
+export async function tone(
   points: [number, number][],
   type: OscillatorType,
   volume: number,
   delay = 0,
 ) {
   try {
-    context ??= new AudioContext()
+    const context = await prepareTones()
+    if (!context) return
     const now = context.currentTime + delay
     const oscillator = context.createOscillator()
     const gain = context.createGain()

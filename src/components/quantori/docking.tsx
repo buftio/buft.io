@@ -2,7 +2,13 @@
 
 import { Sparkles } from '@react-three/drei'
 import { useFrame, useThree } from '@react-three/fiber'
-import { useEffect, useLayoutEffect, useRef, type RefObject } from 'react'
+import {
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  type RefObject,
+} from 'react'
 import {
   AdditiveBlending,
   MathUtils,
@@ -12,7 +18,7 @@ import {
   type Group,
   type Mesh,
 } from 'three'
-import { geo } from '../marketdata/models/clay'
+import { geo, Instanced, type Item } from '../marketdata/models/clay'
 import { Protein } from './models/specimen'
 import { distance, type Dock } from './dock'
 import { molecules, Projection } from './projection'
@@ -63,6 +69,7 @@ const lampMid = floatAt.clone().multiplyScalar(0.5)
 const sockets = [-0.285, 0, 0.285].map(
   (x) => new Vector3(x, -0.85 + x * x * 0.5, 0.065),
 )
+const socketFinish = new MeshBasicMaterial({ toneMapped: false })
 const pockets = [
   new Vector3(-0.4, 0.24, 0.18),
   new Vector3(0.4, 0.24, 0.18),
@@ -72,11 +79,30 @@ const pockets = [
 function Match({ dock, reduced, dragAngle }: Props) {
   const { round, sequence, bound, hint } = dock
   const index = sequence[round]
+  const indicators = useMemo(
+    () =>
+      sockets.flatMap(({ x, y, z }, i): Item[] => [
+        { position: [x, y, z], scale: 0.132, color: '#202341' },
+        {
+          position: [x, y, z + 0.035],
+          scale: 0.097,
+          color: i < round ? '#ffcd73' : '#516888',
+        },
+        {
+          position: [x - 0.014, y + 0.018, z + 0.077],
+          scale: 0.015,
+          color: '#fff6ce',
+        },
+      ]),
+    [round],
+  )
+  const catchLight = useRef<Mesh>(null)
   const rotor = useRef<Group>(null)
   const body = useRef<Group>(null)
   const light = useRef<Mesh>(null)
   const angle = useRef(dock.angle)
   const elapsed = useRef(0)
+  const trial = useRef(0)
   const preview = useRef(0)
   const invalidate = useThree((s) => s.invalidate)
   const canvas = useThree((s) => s.gl.domElement)
@@ -101,10 +127,18 @@ function Match({ dock, reduced, dragAngle }: Props) {
     const group = body.current
     if (!group || !rotor.current) return
     const dt = Math.min(0.06, delta)
+    const watching =
+      !reduced && !dock.moved && !hint && dragAngle.current === null
+    trial.current = watching ? trial.current + dt : 2
+    const t = trial.current
+    const nudge =
+      18 *
+      (MathUtils.smootherstep(t, 0.62, 1.09) -
+        MathUtils.smootherstep(t, 1.18, 1.84))
     if (bound) elapsed.current += delta
     preview.current = hint ? preview.current + delta : 0
     const show = hint && (reduced || preview.current < 1.25)
-    const target = show ? 0 : (dragAngle.current ?? dock.angle)
+    const target = show ? 0 : (dragAngle.current ?? dock.angle + nudge)
     const gap = distance(target - angle.current)
     angle.current +=
       reduced || dragAngle.current !== null
@@ -132,12 +166,19 @@ function Match({ dock, reduced, dragAngle }: Props) {
     group.rotation.y = lampAngle * (1 - pull)
     group.scale.setScalar((0.78 + 0.22 * pull) * (1 - park))
     if (light.current) light.current.visible = pull < 0.48
+    if (catchLight.current) {
+      const seat = MathUtils.smoothstep(park, 0.4, 0.94)
+      catchLight.current.visible = seat > 0
+      catchLight.current.scale.setScalar(
+        seat * (0.1 + 0.018 * Math.sin(Math.PI * seat)),
+      )
+    }
     if (!reduced && (bound || show || Math.abs(gap) > 0.05)) invalidate()
   }, -1)
   return (
     <>
       <group ref={body} position={floatAt}>
-        <group ref={rotor}>
+        <group ref={rotor} name="dock-rotor">
           <mesh geometry={molecules[index].geometry} material={candy[index]} />
         </group>
       </group>
@@ -160,21 +201,27 @@ function Match({ dock, reduced, dragAngle }: Props) {
         }`}
         />
       </mesh>
-      {sockets.map((point, i) => (
-        <group key={i} position={point}>
-          <mesh geometry={geo.sphere} scale={0.132}>
-            <meshBasicMaterial color="#202341" />
-          </mesh>
-          <mesh position-z={0.035} geometry={geo.sphere} scale={0.097}>
-            <meshBasicMaterial
-              color={
-                i < round || (bound && i === round) ? '#ffcd73' : '#516888'
-              }
-              toneMapped={false}
-            />
-          </mesh>
-        </group>
-      ))}
+      <Instanced
+        shape="sphere"
+        items={indicators}
+        finish={socketFinish}
+        castShadow={false}
+        receiveShadow={false}
+      />
+      {bound && (
+        <mesh
+          ref={catchLight}
+          position={[
+            sockets[round].x,
+            sockets[round].y,
+            sockets[round].z + 0.035,
+          ]}
+          geometry={geo.sphere}
+          visible={false}
+        >
+          <meshBasicMaterial color="#ffcd73" toneMapped={false} />
+        </mesh>
+      )}
       <Projection index={index} rotor={rotor} bound={bound} hint={hint} />
       {bound && !reduced && (
         <Flash position={[0, 0, 0.4]} at={0.38} size={1.35} life={0.46} />
@@ -232,15 +279,31 @@ function Halo() {
 }
 
 export function Docking({
+  controls,
   dock,
   phase,
   reduced,
   dragAngle,
-}: Props & { phase: Phase }) {
+}: Props & { phase: Phase; controls: RefObject<HTMLFieldSetElement | null> }) {
   const molecule = useRef<Group>(null)
   const raised = phase !== 'dock'
   const grail = useRef(new Vector3(...GRAIL))
-  useFrame(({ clock }, dt) => {
+  const point = useMemo(() => new Vector3(), [])
+  useFrame(({ clock, camera, size }, dt) => {
+    const dial = controls.current
+    if (dial && !raised) {
+      camera.updateMatrixWorld()
+      point.set(POCKET[0], POCKET[1] - 0.43, POCKET[2]).project(camera)
+      const x = Math.round(((1 + point.x) * size.width) / 2)
+      const y = Math.round(((1 - point.y) * size.height) / 2)
+      point.set(POCKET[0] + 0.99, POCKET[1] - 0.43, POCKET[2]).project(camera)
+      const diameter = Math.round((1 + point.x) * size.width - 2 * x)
+      const transform = `translate(${x}px, ${y}px)`
+      if (dial.style.transform !== transform)
+        dial.style.setProperty('transform', transform)
+      if (dial.style.width !== diameter + 'px')
+        dial.style.setProperty('width', diameter + 'px')
+    }
     const group = molecule.current
     if (!group || !raised) return
     const k = reduced ? 1 : 1 - Math.exp(-dt * 2.2)

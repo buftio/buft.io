@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 
-function valleySound() {
-  const audio = new AudioContext()
+import { openAudioOutput } from './audio-output'
+
+function valleySound(audio: AudioContext) {
   const master = audio.createGain()
   master.gain.value = 0
   master.connect(audio.destination)
@@ -73,20 +74,40 @@ export function Soundscape({
   active: number
   paused: boolean
 }) {
-  const sound = useRef<ReturnType<typeof valleySound> | null>(null)
+  const sound = useRef<Promise<ReturnType<typeof valleySound> | null> | null>(
+    null,
+  )
   const [enabled, toggle] = useState(false)
   useEffect(() => {
-    const update = () =>
-      sound.current?.setAudible(enabled && !paused && !document.hidden)
+    let live = true
+    const update = () => {
+      void sound.current?.then((s) => {
+        if (live) s?.setAudible(enabled && !paused && !document.hidden)
+      })
+    }
     update()
     document.addEventListener('visibilitychange', update)
-    return () => document.removeEventListener('visibilitychange', update)
+    return () => {
+      live = false
+      document.removeEventListener('visibilitychange', update)
+    }
   }, [paused, enabled])
   useEffect(() => {
-    if (active >= 0 && enabled && !paused && !document.hidden)
-      sound.current?.chime(active)
+    let live = true
+    if (active >= 0 && enabled && !paused)
+      void sound.current?.then((s) => {
+        if (live && !document.hidden) s?.chime(active)
+      })
+    return () => {
+      live = false
+    }
   }, [active, enabled, paused])
-  useEffect(() => () => sound.current?.stop(), [])
+  useEffect(
+    () => () => {
+      void sound.current?.then((s) => s?.stop())
+    },
+    [],
+  )
   return (
     <button
       className="ambience"
@@ -94,7 +115,13 @@ export function Soundscape({
       title={enabled ? 'Mute ambient sound' : 'Play ambient sound'}
       aria-pressed={enabled}
       onClick={() => {
-        sound.current ??= valleySound()
+        sound.current ??= openAudioOutput()
+          .then(valleySound)
+          .catch(() => {
+            sound.current = null
+            toggle(false)
+            return null
+          })
         toggle(!enabled)
       }}
     >

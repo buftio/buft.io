@@ -5,16 +5,15 @@ import '@/app/marketdata-button.css'
 import '@/app/marketdata.css'
 
 import WorkshopScene from './scene'
-import { useMemo, useRef, useState } from 'react'
-import { ArrowDown, SkipForward } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
+import { Scan, Pause, SkipForward } from 'lucide-react'
 import { SceneBoundary } from '../scene-boundary'
+import { Embroidery } from './embroidery'
 import { Designer } from './designer'
 import { colorsFor, initialDesign } from './design'
 import { stops, stopAt, useWorkshop } from './workshop'
 import { partyLayout } from './party-layout'
 import Collection from './collection'
-
-const phone = '(max-width: 700px), (max-height: 500px)'
 
 export default function CarpetFactoryStory({
   reduced,
@@ -63,22 +62,11 @@ export default function CarpetFactoryStory({
             </span>
           </div>
           <div className="workshop-actions">
-            <button
-              onClick={() => {
-                const marker = carpetPosition.current
-                if (!marker) return
-                if (!reduced && matchMedia(phone).matches) follow(marker)
-                else
-                  marker.scrollIntoView({
-                    block: 'center',
-                    behavior: reduced ? 'instant' : 'smooth',
-                  })
-              }}
-              aria-label="Follow my carpet"
-            >
-              <ArrowDown size={16} />
-              <span>Follow carpet</span>
-            </button>
+            <FollowCarpet
+              key={workshop.active.id}
+              marker={carpetPosition}
+              reduced={reduced}
+            />
             {reduced && (
               <button onClick={workshop.advance}>
                 <SkipForward size={16} /> Next stop
@@ -121,6 +109,9 @@ export default function CarpetFactoryStory({
             </SceneBoundary>
           </figure>
           <div className="market-journey" ref={route}>
+            <Embroidery stop="mill" />
+            <Embroidery stop="storage" />
+            <Embroidery stop="shop" />
             <span
               ref={carpetPosition}
               className="market-carpet-position"
@@ -192,27 +183,63 @@ export default function CarpetFactoryStory({
   )
 }
 
-function follow(marker: HTMLElement) {
-  const dialog = marker.closest('dialog')
-  if (!dialog) return
-  const end = performance.now() + 2500
-  let frame = 0
-  const stop = () => {
-    cancelAnimationFrame(frame)
-    dialog.removeEventListener('touchstart', stop)
-    dialog.removeEventListener('wheel', stop)
-  }
-  const step = () => {
-    const box = dialog.getBoundingClientRect()
-    const gap =
-      marker.getBoundingClientRect().top - (box.top + box.bottom) / 2 - 40
-    dialog.scrollTop += gap * 0.15
-    if (performance.now() < end) frame = requestAnimationFrame(step)
-    else stop()
-  }
-  dialog.addEventListener('touchstart', stop, { passive: true })
-  dialog.addEventListener('wheel', stop, { passive: true })
-  step()
+function FollowCarpet({
+  marker,
+  reduced,
+}: {
+  marker: RefObject<HTMLSpanElement | null>
+  reduced: boolean
+}) {
+  const [following, setFollowing] = useState(false)
+  useEffect(() => {
+    const carpet = marker.current
+    const dialog = carpet?.closest('dialog')
+    if (!following || !carpet || !dialog || reduced) return
+    let frame = 0
+    const stop = () => setFollowing(false)
+    const interrupt = (event: Event) => {
+      if (
+        event.target instanceof Element &&
+        event.target.closest('.workshop-actions')
+      )
+        return
+      stop()
+    }
+    const step = () => {
+      const box = dialog.getBoundingClientRect()
+      const gap =
+        carpet.getBoundingClientRect().top - (box.top + box.bottom) / 2 - 40
+      if (Math.abs(gap) > 3) dialog.scrollTop += gap * 0.15
+      frame = requestAnimationFrame(step)
+    }
+    dialog.addEventListener('pointerdown', interrupt)
+    dialog.addEventListener('keydown', interrupt)
+    dialog.addEventListener('wheel', stop, { passive: true })
+    step()
+    return () => {
+      cancelAnimationFrame(frame)
+      dialog.removeEventListener('pointerdown', interrupt)
+      dialog.removeEventListener('keydown', interrupt)
+      dialog.removeEventListener('wheel', stop)
+    }
+  }, [following, marker, reduced])
+  return (
+    <button
+      aria-label="Follow my carpet"
+      aria-pressed={reduced ? undefined : following}
+      onClick={() => {
+        if (reduced)
+          marker.current?.scrollIntoView({
+            block: 'center',
+            behavior: 'instant',
+          })
+        else setFollowing(!following)
+      }}
+    >
+      {following ? <Pause size={16} /> : <Scan size={17} />}
+      <span>{following ? 'Following' : 'Follow carpet'}</span>
+    </button>
+  )
 }
 
 function storageErrorMessage(failed: boolean) {

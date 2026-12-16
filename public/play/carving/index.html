@@ -14,6 +14,7 @@
     <title>Stone Shrine</title>
     <link rel="icon" href="/icon.svg" />
     <link rel="stylesheet" href="/play/carving/carving.css" />
+    <link rel="stylesheet" href="/play/carving/redstart.css" />
     <script type="module" src="/play/carving/game.js"></script>
   </head>
   <body>
@@ -34,7 +35,27 @@
             <path d="M20 12H4m7-7-7 7 7 7" /></svg
         ></a>
         <h1>Stone Shrine</h1>
-        <button type="button" id="reset">Reset stone</button>
+        <button
+          type="button"
+          id="undo"
+          aria-label="Undo"
+          title="Undo (Ctrl or ⌘ Z)"
+          disabled
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M9 5 3 11l6 6M3 11h11a6 6 0 0 1 6 6v2" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          id="reset"
+          aria-label="Reset stone"
+          title="Reset stone"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20 11a8 8 0 1 1-2.5-5.8L20 8m0-5v5h-5" />
+          </svg>
+        </button>
       </header>
       <div class="stage">
         <div class="stone" id="stone">
@@ -42,17 +63,118 @@
             id="surface"
             width="400"
             height="450"
+            tabindex="0"
             aria-label="Stone with a hidden shrine"
             aria-describedby="instructions"
           ></canvas>
           <canvas id="chips" aria-hidden="true"></canvas>
-          <div id="chisel" aria-hidden="true" hidden></div>
+          <button
+            type="button"
+            id="redstart"
+            aria-label="Send the redstart across the stone"
+          >
+            <svg viewBox="0 0 55 44" aria-hidden="true" fill="none">
+              <g class="feet" stroke="#512638" stroke-width="1.55">
+                <path d="M25 32l-1 9-5 2m5-2 3 1m5-9 1 8-4 1.5m4-1.5 3 1" />
+              </g>
+              <g class="body">
+                <g class="tail">
+                  <path
+                    d="M31 25Q46 33 55 31L51 37 55 40Q35 37 30 31"
+                    fill="#d06137"
+                  />
+                  <path d="M35 28Q43 34 52 34L50 36 33 31" fill="#723339" />
+                </g>
+                <path d="M10 17Q12 43 35 36L43 30Q39 19 25 14" fill="#f39146" />
+                <path d="M15 29Q22 36 35 32L37 35Q22 43 15 29" fill="#ffdf9d" />
+                <g class="head">
+                  <path d="M0 15L12 12 12 18Z" fill="#ffc064" />
+                  <path
+                    d="M7 15Q8 5 16 4Q27 2 29 17L21 24Q7 25 7 15"
+                    fill="#312234"
+                  />
+                  <path d="M8 11Q15 -2 26 10Q19 7 8 11" fill="#ffd691" />
+                  <g class="eye">
+                    <circle
+                      cx="14"
+                      cy="14"
+                      r="2.7"
+                      fill="#171322"
+                      stroke="#b66b44"
+                      stroke-width=".8"
+                    />
+                    <circle cx="13.5" cy="13.3" r="1.05" fill="#fff8d8" />
+                  </g>
+                </g>
+                <g class="wing">
+                  <path
+                    d="M21 21Q29 10 42 24L48 32 40 31Q20 34 21 21"
+                    fill="#3c3044"
+                    stroke="#251e31"
+                    stroke-width=".85"
+                  />
+                  <path
+                    d="M23 21Q30 14 39 23L44 29Q33 28 23 21"
+                    fill="#76505a"
+                  />
+                  <path d="M23 21Q30 16 37 22Q29 20 23 23" fill="#ffcf87" />
+                  <path d="M27 26L41 30 33 30" fill="#af6e55" />
+                </g>
+              </g>
+            </svg>
+          </button>
+          <svg class="guide" viewBox="0 0 400 450" aria-hidden="true">
+            <path
+              d="M143 309 Q187 295 257 310"
+              stroke="#26151b"
+              stroke-width="4"
+            />
+            <path
+              d="M143 310 Q187 296 257 311"
+              stroke="#ffda8b"
+              stroke-width="2"
+            />
+            <path d="m242 301 15 10-18 4" stroke="#ffe5af" stroke-width="2" />
+          </svg>
+          <div id="chisel" aria-hidden="true" hidden>
+            <svg viewBox="0 0 60 74">
+              <path fill="#322334" d="m1 71 5-15 25-34 13 10-29 32Z" />
+              <path fill="#ffe3b4" d="m1 71 6-16 7 8Z" />
+              <path fill="#edd3ae" d="m7 55 23-32 6 4-25 32Z" />
+              <path fill="#947982" d="m11 59 25-32 6 4-28 32Z" />
+              <clipPath id="steel">
+                <path d="m7 55 23-32 12 8-28 32Z" />
+              </clipPath>
+              <g clip-path="url(#steel)">
+                <path
+                  class="sheen"
+                  d="m-4 44 27 9 -3 5 -25 -10Z"
+                  fill="#fff7d2"
+                />
+              </g>
+              <path
+                fill="#95472c"
+                stroke="#271428"
+                d="m23 26 18-23q4-5 12 1t5 11L40 39Z"
+              />
+              <path fill="#572431" d="m34 34 21-24q2 3 1 6L40 37Z" />
+              <path fill="#f89855" d="M28 28 45 5l4 1-18 24Z" />
+              <path fill="#e9ac55" stroke="#523737" d="m22 26 4-5 17 13-4 5Z" />
+              <path fill="#fff1bf" d="m23 26 3-4 6 5-3 4Z" />
+            </svg>
+          </div>
+          <div id="glint" aria-hidden="true" hidden></div>
         </div>
       </div>
       <footer class="readout">
-        <p id="instructions" role="status">
-          Hold and drag inside the outline to carve.
+        <p id="instructions" class="visually-hidden">
+          Drag inside the gold arch or carve with the arrow keys. Hold Space to
+          deepen a spot. Follow the spark to unfinished stone.
         </p>
+        <p id="status" role="status"></p>
+        <div class="key-guide" aria-hidden="true">
+          <kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd><kbd>Space</kbd>
+        </div>
         <div class="reveal">
           <span id="percentage" aria-hidden="true">0%</span>
           <progress

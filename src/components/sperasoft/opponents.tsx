@@ -1,43 +1,41 @@
 'use client'
 
-import { useFrame, useThree } from '@react-three/fiber'
+import { useFrame } from '@react-three/fiber'
 import { useRef } from 'react'
-import type { Group } from 'three'
+import { MathUtils, type Group } from 'three'
 import { Base, Figure } from './figures'
 import { BOOT } from './football'
 import { at } from './stage'
 import type { Point } from './types'
 
-export function Opponent({
+export function Footballer({
   point,
-  reduced,
-  celebrating,
-  live,
+  kit,
+  paused,
+  active,
 }: {
   point: Point
-  reduced: boolean
-  celebrating: boolean
-  live: boolean
+  kit: 'striker' | 'defender'
+  paused: boolean
+  active: boolean
 }) {
   const body = useRef<Group>(null)
-  const clock = useRef(0)
-  const invalidate = useThree((s) => s.invalidate)
+  const lastX = useRef(point.x)
   useFrame((_, delta) => {
-    const group = body.current
-    if (!group || !live || reduced) return
-    clock.current += Math.min(delta, 0.05)
-    const t = clock.current
-    group.rotation.z = celebrating
-      ? Math.sin(t * 8) * 0.3
-      : Math.sin(t * 2.6) * 0.06
-    group.position.y = celebrating ? Math.abs(Math.sin(t * 8)) * 2 : 0
-    invalidate()
+    if (!body.current || paused) return
+    const speed = (point.x - lastX.current) / Math.max(delta, 1 / 120)
+    lastX.current = point.x
+    const direction = kit === 'striker' ? -1 : 1
+    const tilt = direction * MathUtils.clamp(speed * 0.005, -0.29, 0.29)
+    body.current.rotation.z = active
+      ? MathUtils.damp(body.current.rotation.z, tilt, 18, delta)
+      : 0
   })
   return (
     <group position={at(point, -1.5)}>
-      <Base kit="defender" diameter={BOOT * 2} />
+      <Base kit={kit} diameter={BOOT * 2} />
       <group ref={body}>
-        <Figure kit="defender" />
+        <Figure kit={kit} />
       </group>
     </group>
   )

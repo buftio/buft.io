@@ -16,7 +16,7 @@ export const challenges = [
   {
     title: 'Make a connection',
     target: 'ethane',
-    prompt: 'Drag beads from the dishes to build the molecule.',
+    prompt: 'Tap C or drag it to the ring.',
     hint: 'Drop a carbon onto the bead. For taps, select a bead, then tap a dish.',
     goal: structure('CC', [[0, 1]]),
     discovery: 'One extra carbon turns methane into ethane.',
@@ -24,7 +24,7 @@ export const challenges = [
   {
     title: 'A little oxygen',
     target: 'ethanol',
-    prompt: '',
+    prompt: 'Add an OH group.',
     hint: 'Connect two carbons, then attach OH to either end.',
     goal: structure('CCO', [
       [0, 1],
@@ -35,7 +35,7 @@ export const challenges = [
   {
     title: 'The middle matters',
     target: 'propan-2-ol',
-    prompt: '',
+    prompt: 'Where does OH go?',
     hint: 'Build three carbons in a line. Attach OH to the middle one.',
     goal: structure('CCCO', [
       [0, 1],
@@ -48,7 +48,7 @@ export const challenges = [
   {
     title: 'Take a side road',
     target: '2-methylpropane',
-    prompt: '',
+    prompt: 'Build a branch.',
     hint: 'Attach three carbons to one central carbon.',
     goal: structure('CCCC', [
       [0, 1],
@@ -61,7 +61,7 @@ export const challenges = [
   {
     title: 'Put it together',
     target: '2-methylpropan-1-ol',
-    prompt: '',
+    prompt: 'A branch and an OH.',
     hint: 'Join three carbons to one center. Add OH to a tip.',
     goal: structure('CCCCO', [
       [0, 1],

@@ -1,6 +1,7 @@
 'use client'
 
 import { type RefObject } from 'react'
+import { ChevronsUp } from 'lucide-react'
 import { type Carpet } from './design'
 import { type PartyLayout } from './party-layout'
 
@@ -41,7 +42,12 @@ export default function Collection({
           onClick={() => onFly(carpet.id)}
           aria-label={`Fly ${carpet.name}`}
           aria-pressed={carpet.flying ?? i % 3 === 2}
-        />
+        >
+          <span aria-hidden="true">
+            <ChevronsUp size={16} />
+            <b>{carpet.name}</b>
+          </span>
+        </button>
       ))}
     </div>
   )

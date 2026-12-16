@@ -6,10 +6,12 @@ import { challenges, isUnlocked } from './challenges'
 import type { Molecule } from './molecule'
 import {
   atomWorld,
+  DISH_HEIGHT,
   labelWorld,
   project,
   radiusOf,
   shelfSpacing,
+  standingBox,
   type Fit,
   type View,
 } from './projection'
@@ -34,6 +36,35 @@ type Props = {
 }
 
 export const ATOM_HELP_ID = 'lumi-atom-help'
+
+function FirstMove({
+  view,
+  target,
+}: {
+  view: View
+  target: { left: number; top: number }
+}) {
+  const { dishes, dishRadius } = view.layout
+  const dish = standingBox(dishes.C, dishRadius, DISH_HEIGHT + 0.5, view)
+  const x = dish.left
+  const y = dish.top - dish.height / 2 - 6
+  const end = target.left - Math.max(34, view.unit * 0.78)
+  if (end - x < 50 || target.top > y) return null
+  return (
+    <svg
+      className="lumi-first-move"
+      aria-hidden="true"
+      width={view.width}
+      height={view.height}
+    >
+      <path
+        d={`M${x} ${y} C${x + 10} ${y - 25}, ${end - (end - x) / 2} ${target.top}, ${end} ${target.top}`}
+        strokeDasharray="4 6"
+      />
+      <path d={`M${end - 8} ${target.top - 6} l8 6 -8 6`} />
+    </svg>
+  )
+}
 
 export function describeAtom(molecule: Molecule, id: number) {
   const index = molecule.atoms.findIndex((a) => a.id === id)
@@ -73,6 +104,12 @@ export function Overlay({
   const labelWidth = Math.min(120, shelfSpacing(view) * view.unit - 8)
   return (
     <div className="lumi-overlay">
+      {!blocked &&
+        !completed.length &&
+        task === 0 &&
+        molecule.atoms.length === 1 &&
+        dragging === null &&
+        !sockets.length && <FirstMove view={view} target={at.get(selected)!} />}
       <nav className="lumi-shelf" aria-label="Challenge bottles">
         {challenges.map((challenge, index) => {
           const point = project(labelWorld(index, view), view)
@@ -122,7 +159,7 @@ export function Overlay({
         {molecule.atoms.map((atom) => {
           const point = at.get(atom.id)!
           const size = Math.max(
-            36,
+            44,
             radiusOf(atom.element) * 2 * fit.scale * view.unit * 1.3,
           )
           const classes = [

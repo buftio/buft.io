@@ -13,6 +13,7 @@ const isTyping = (target: EventTarget | null) =>
 /** One wheel gesture (until a pause or a turn) or arrow press moves exactly one project; touch and page keys stay native. */
 export function useGardenInput(
   navigate: (index: number) => void,
+  open: (index: number) => void,
   enabled: boolean,
 ) {
   useEffect(() => {
@@ -47,10 +48,30 @@ export function useGardenInput(
     const onKey = (event: KeyboardEvent) => {
       if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey)
         return
-      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
-      if (isTyping(event.target)) return
+      if (event.defaultPrevented || isTyping(event.target)) return
+      const index = current()
+      switch (event.key) {
+        case 'ArrowRight':
+        case 'ArrowDown':
+          navigate(index + 1)
+          break
+        case 'ArrowLeft':
+        case 'ArrowUp':
+          navigate(index - 1)
+          break
+        case 'Enter':
+          if (event.target !== document.body || event.repeat) return
+          if (index < 0) navigate(0)
+          else open(index)
+          break
+        case 'Escape':
+          if (index < 0) return
+          navigate(-1)
+          break
+        default:
+          return
+      }
       event.preventDefault()
-      navigate(current() + (event.key === 'ArrowRight' ? 1 : -1))
     }
 
     window.addEventListener('wheel', onWheel, { passive: false })
@@ -59,5 +80,5 @@ export function useGardenInput(
       window.removeEventListener('wheel', onWheel)
       window.removeEventListener('keydown', onKey)
     }
-  }, [navigate, enabled])
+  }, [navigate, open, enabled])
 }

@@ -8,6 +8,8 @@ import { Clay, palette, type GroupProps } from '../../marketdata/models/clay'
 export type PigProps = GroupProps & {
   since?: RefObject<number>
   delay?: number
+  still?: boolean
+  curious?: RefObject<{ step: number; stride: number; sniff: number }>
 }
 
 const pink = '#f5b0be'
@@ -19,8 +21,9 @@ const feet: [number, number][] = [
   [-0.24, -0.19],
 ]
 
-export function Pig({ since, delay = 0, ...props }: PigProps) {
+export function Pig({ since, delay = 0, still, curious, ...props }: PigProps) {
   const body = useRef<Group>(null)
+  const head = useRef<Group>(null)
   const limbs = useRef<(Group | null)[]>([])
   const ears = useRef<(Group | null)[]>([])
   const eyes = useRef<Group>(null)
@@ -30,13 +33,16 @@ export function Pig({ since, delay = 0, ...props }: PigProps) {
   useFrame(({ clock }) => {
     const group = body.current
     if (!group) return
-    const t = clock.elapsedTime
+    const t = still ? 1 : clock.elapsedTime
     const s = since ? t - since.current - delay : -1
     const hit = s >= 0 && s < 0.45
     const running = s >= 0.45
     const run = s - 0.45
+    const sniff = curious?.current.sniff ?? 0
+    const stride = curious?.current.stride ?? 0
+    if (head.current) head.current.rotation.z = sniff * 0.71
     if (s < 0) {
-      group.position.set(0, Math.abs(Math.sin(t * 1.6)) * 0.03, 0)
+      group.position.set(0, 0, 0)
       group.rotation.set(0, Math.sin(t * 0.5) * 0.25, 0)
     } else if (hit) {
       const p = s / 0.45
@@ -59,7 +65,9 @@ export function Pig({ since, delay = 0, ...props }: PigProps) {
       if (leg)
         leg.rotation.z = running
           ? Math.sin(run * 22 + (i % 2) * Math.PI) * 0.8
-          : 0
+          : Math.sin(curious?.current.step ?? 0) *
+            stride *
+            (i === 1 || i === 2 ? 0.62 : -0.62)
     }
     for (let i = 0; i < ears.current.length; i++) {
       const ear = ears.current[i]
@@ -70,7 +78,7 @@ export function Pig({ since, delay = 0, ...props }: PigProps) {
             ? Math.sin(s * 35) * 0.55
             : running
               ? Math.sin(run * 22 + i) * 0.25
-              : Math.sin(t * 2 + i) * 0.07)
+              : Math.sin(t * 2 + i) * 0.07 + sniff * 0.65)
     }
     const blink = Math.pow(Math.max(0, Math.cos(t * 1.1)), 48)
     if (eyes.current) eyes.current.scale.y = hit ? 1.45 : 1 - blink * 0.9
@@ -94,7 +102,7 @@ export function Pig({ since, delay = 0, ...props }: PigProps) {
           size={[0.66, 0.3, 0.51]}
           position={[-0.02, 0.32, 0]}
         />
-        <group name="pig-head" position={[0.38, 0.58, 0]}>
+        <group ref={head} name="pig-head" position={[0.38, 0.58, 0]}>
           <Clay shape="sphere" color={pink} size={[0.49, 0.47, 0.46]} />
           <Clay
             shape="sphere"

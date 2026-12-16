@@ -3,6 +3,7 @@
 import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
+import type { Ripples } from './ripples'
 import { monogram, projectPosition, type Project } from '@/lib/projects'
 
 const hitRadius = 1.35
@@ -14,7 +15,7 @@ const eye = new THREE.Vector3()
 function createLabel(project: Project, eager: boolean) {
   const holder = document.createElement('div')
   holder.style.cssText =
-    'position:absolute;top:0;left:0;transform-origin:0 0;display:none'
+    'position:absolute;top:0;left:0;transform-origin:0 0;display:none;pointer-events:none'
   const centre = holder.appendChild(document.createElement('div'))
   centre.style.cssText = 'position:absolute;transform:translate3d(-50%,-100%,0)'
   const button = centre.appendChild(document.createElement('button'))
@@ -41,15 +42,19 @@ function createLabel(project: Project, eager: boolean) {
 }
 
 export function Flower({
+  ripples,
   update,
   project,
   index,
   active,
+  preview,
+  onPreview,
   near,
   open,
   reduced,
   onOpen,
 }: {
+  ripples: Ripples
   update: (
     index: number,
     position: THREE.Vector3,
@@ -59,6 +64,8 @@ export function Flower({
   project: Project
   index: number
   active: boolean
+  preview: boolean
+  onPreview: (index: number | null) => void
   near: boolean
   open: boolean
   reduced: boolean
@@ -93,7 +100,7 @@ export function Flower({
   }, [label, index, project.id, active, near, hovered, onOpen])
   useEffect(() => {
     invalidate()
-  }, [invalidate, active, hovered, open])
+  }, [invalidate, active, hovered, preview, open])
   useEffect(() => {
     if (hovered) canvas.style.cursor = 'pointer'
     return () => {
@@ -105,14 +112,18 @@ export function Flower({
       hoverEye.current.copy(camera.position)
       events.update?.()
     }
-    const target = open || hovered ? 1 : active ? 0.84 : 0.65
+    const target = open || hovered || preview ? 1 : active ? 0.84 : 0.65
     const previous = bloom.current
     bloom.current =
       reduced || Math.abs(target - previous) < 0.001
         ? target
         : THREE.MathUtils.damp(previous, target, 5, Math.min(delta, 0.05))
     if (group.current) {
-      const goal = active ? 0.55 : 0.39
+      if (!reduced && previous < 0.78 && bloom.current >= 0.78) {
+        const { x, z } = group.current.position
+        ripples.add(x, z, 0.29)
+      }
+      const goal = active ? 0.55 : preview ? 0.48 : 0.39
       const scale = group.current.scale.x
       group.current.scale.setScalar(
         reduced || Math.abs(goal - scale) < 0.001
@@ -128,7 +139,7 @@ export function Flower({
         hit.current.scale.y = THREE.MathUtils.clamp(23 / radius, 0.52, 1)
       }
       if (bloom.current !== previous || scale !== group.current.scale.x) {
-        if (!reduced && (active || hovered || open)) invalidate()
+        if (!reduced && (active || hovered || preview || open)) invalidate()
         update(
           index,
           group.current.position,
@@ -182,10 +193,13 @@ export function Flower({
         }}
         onPointerOver={(event) => {
           event.stopPropagation()
+          if (event.pointerType === 'touch') return
+          onPreview(index)
           hoverEye.current.copy(event.camera.position)
           setHovered(true)
         }}
         onPointerOut={() => {
+          if (hovered) onPreview(null)
           setHovered(false)
         }}
       >

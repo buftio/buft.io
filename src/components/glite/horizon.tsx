@@ -1,64 +1,129 @@
+import { useRef } from 'react'
+import { useVisibleMotion } from '../use-visible-motion'
+
+function Windmill() {
+  return (
+    <g
+      className="glite-mill"
+      transform="translate(672 160)"
+      fill="currentColor"
+    >
+      <path d="M-9 61-1 0h2l9 61H7L0 6l-6 55zm-2-53h22v2h-22z" />
+      <path
+        d="M-7 58 5 42l-9-12 7-12-5-7m10 47L-5 42l9-12-7-12 5-7"
+        fill="none"
+        stroke="currentColor"
+      />
+      <g>
+        <circle r="14" fill="none" stroke="currentColor" strokeWidth=".6" />
+        {Array.from({ length: 12 }, (_, i) => (
+          <path
+            key={i}
+            d="M-.6 0h1.2l3 17H-1Z"
+            transform={`rotate(${i * 30})`}
+          />
+        ))}
+      </g>
+    </g>
+  )
+}
+
 export function Horizon() {
+  const sky = useRef<SVGSVGElement>(null)
+  useVisibleMotion(sky)
   return (
     <svg
+      ref={sky}
       className="glite-horizon"
       viewBox="0 0 800 420"
       preserveAspectRatio="none"
       aria-hidden="true"
     >
+      <defs>
+        <linearGradient id="mesa" x2="0" y2="1">
+          <stop stopColor="var(--mesa)" />
+          <stop offset="1" stopColor="var(--sand)" />
+        </linearGradient>
+        <linearGradient id="glite-cloud" x2="0" y2="1">
+          <stop stopColor="#fff0d9" stopOpacity=".1" />
+          <stop offset="1" stopColor="#ffdfb8" stopOpacity=".86" />
+        </linearGradient>
+        <linearGradient id="dune" x2=".4" y2="1">
+          <stop stopColor="var(--sand)" />
+          <stop offset=".7" stopColor="var(--sand-shadow)" />
+        </linearGradient>
+      </defs>
       <g className="glite-stars">
-        {Array.from({ length: 55 }, (_, i) => (
+        {Array.from({ length: 74 }, (_, i) => (
           <circle
             key={i}
             cx={13 + ((i * 239) % 780)}
             cy={7 + ((i * 79) % 214)}
-            r={i % 4 === 0 ? 1.8 : 0.9}
+            r={i % 4 === 0 ? 1.1 : 0.52}
             fill="#fff9d2"
           />
         ))}
-        <path d="M740 32a28 28 0 1 0 29 42A31 31 0 0 1 740 32" fill="#ffefa9" />
       </g>
-      <g className="glite-clouds" fill="#fff0d9">
-        <path d="M46 88h189q-16-14-46-10c-2-18-38-21-54-11C123 38 64 52 69 75q-18 0-23 13" />
-        <path d="M574 66h194q-4-9-36-10c-3-15-29-27-62-12-13-6-26-2-33 8q-45 3-63 14" />
-        <path d="M365 134h136q-19-9-41-8c-8-17-55-17-57-2q-15-1-38 10" />
+      <g className="glite-clouds" fill="url(#glite-cloud)">
+        <path d="M45 88q18-7 51-8c16-12 57-10 65-7 26-22 78-8 89 0q26-4 46 4l98 5-126 6zM328 91l-84 2 31 3z" />
+        <path d="M560 81q56-4 80-14c24-3 33-2 47-10 38-16 87 7 97 14l56 3zM627 88l84-5 77 3z" />
+        <path d="M-7 64l136-18 73 5zM363 119q41-9 59-6 20-9 57 0l37 2zM520 46l137-13-31 6z" />
       </g>
       <path
         fill="var(--mesa-far)"
-        d="M0 210l82-38 11-30 22-8 5-31h40l6 28 13 1 12 36 28 7 6 29 71 18 85-47 59 16 17-26 32-9 5-11h31l4 26 30 33 58-11 33-27 36-4 26-18 45 6 43-30v228H0Z"
+        d="M0 210l82-38 11-30 22-8 5-31h40l6 28 13 1 12 36 28 7 6 29 71 18 51-37 17-4 9-16 24-1 5 15 12 4 7-6 26 4 16-26 9-3 4-19 21-2 4 21 11 3 22 24 33 5 14-9 20 4 32-16 27-4 7-20 20-1 3 13 42 28 34-35 45 6 43-30v228H0Z"
       />
       <path
-        fill="var(--mesa)"
-        d="M0 162l45-20 9-35h23l5 23 19 4 13 35 59 33 37 4 20 8 76 40 42-20 114 7 32-18 99 1 31-19 28-7 24-33 19-1 11-44 28-4 15 2 5 43 13 2 8 21 25 9v140H0Z"
+        fill="url(#mesa)"
+        d="M0 162l45-20 9-35h23l5 23 19 4 13 35 59 33 37 4 20 8 76 40 42-20 114 7 32-18 99 1 31-19 28-7 24-15 18-5 5-15 7-2 3-23 10-3 3-18 12-2 15 2 5 43 13 2 8 21 25 9v140H0Z"
       />
       <path
         fill="var(--mesa-shade)"
-        d="M53 107l-8 35-45 20v48l108 20-48-33 3-36-9-1 6-53zm673 11-20 2-11 44-19 1-24 33-28 7-31 19 78 2 17-35 15-5 10-36z"
+        d="M53 107l-8 35-45 20v48l108 20-48-33 3-36-9-1 6-53zm690 10 6 29-4 12 5 27-8-8-3-28-8-6-1-26-4 29 3 26-6 12-15 4-31 29 123 30v-58l-22-9-8-21-11-2-4-41z"
       />
       <path
         fill="var(--sand)"
+        opacity=".52"
+        d="M722 117h11l-9 2-3 18-8 6 3 1-6 16-4 1 3-23 10-3zm-15 44 9 3 3-8 3-3-1 12-24 7 2-9zm-54 37 44-17-14 9-2-2zm-206-17 16-26 9-3 4-19h7l-5 2-1 24z"
+      />
+      <Windmill />
+      <path
+        fill="url(#dune)"
         d="M0 208q113-23 234 32t301 8q174-54 265-41v213H0Z"
       />
       <path
         fill="var(--sand-shadow)"
-        d="M0 212q206 58 284 67t276 28q96 8 240-54v167H0Z"
+        d="M0 205q137 27 234 44t326 47q96 4 240-54v178H0Z"
       />
-      <path fill="var(--sand-front)" d="M0 327q152-46 327-7t473 1v99H0Z" />
+      <path fill="var(--sand-front)" d="M0 320q152-46 327-7t473 1v125H0Z" />
+      <path
+        fill="var(--mesa-shade)"
+        opacity=".52"
+        d="M0 342Q128 295 303 314T693 331Q421 362 263 337T0 363Z"
+      />
       <g fill="none" stroke="var(--cactus)" strokeLinecap="round">
         {[
-          [73, 292, 0.9],
-          [113, 286, 0.5],
-          [716, 294, 1],
-          [750, 280, 0.46],
+          [47, 287, 0.8],
+          [82, 285, 0.52],
+          [777, 281, 0.61],
         ].map(([x, y, s]) => (
           <g key={x} transform={`translate(${x} ${y}) scale(${s})`}>
-            <path d="M0 0v-81" strokeWidth={13} />
+            <path d="M0 0v-81" strokeWidth="9" />
             <path
-              d="M-24-57v13q0 15 24 14m19-36v8q0 16-19 16"
-              strokeWidth={8}
+              d="M-20-57v13q0 15 20 14m17-36v8q0 16-17 16"
+              strokeWidth="6"
             />
           </g>
         ))}
+      </g>
+      <path
+        fill="var(--cactus)"
+        d="M0 283q55 26 151-6 61-17 86-14-49 3-75 18-97 47-162 32zm800-17q-80 26-171 23 63 16 171 9z"
+      />
+      <g className="glite-swifts" fill="var(--mesa-shade)">
+        <path d="M406 90q7-2 12 2 4-7 13-6-8 2-12 9-4-5-13-5z" />
+        <path d="M387 100q6-1 8 1 4-5 11-5-8 2-10 7-4-3-9-3z" />
+        <path d="M431 102q4-2 9 0 3-4 8-4-6 2-8 6-3-3-9-2z" />
       </g>
     </svg>
   )

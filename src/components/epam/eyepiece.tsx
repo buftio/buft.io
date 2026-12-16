@@ -1,17 +1,27 @@
 import { ivory } from '../three/finishes'
-import { memo, useId } from 'react'
+import { useVisibleMotion } from '../use-visible-motion'
+import { memo, useId, useRef } from 'react'
 
-export const Eyepiece = memo(function Eyepiece() {
+export const Eyepiece = memo(function Eyepiece({
+  active,
+}: {
+  active: boolean
+}) {
   const id = useId()
+  const lens = useRef<HTMLDivElement>(null)
+  useVisibleMotion(lens, active)
   const enamel = `url(#${id}-enamel)`
   const brass = `url(#${id}-brass)`
   const barrel = `url(#${id}-barrel)`
   const screw = `#${id}-screw`
 
   return (
-    <div className="e-lens" aria-hidden="true">
+    <div ref={lens} className="e-lens" aria-hidden="true">
       <svg viewBox="-540 -540 1080 1080" fill="none" focusable="false">
         <defs>
+          <clipPath id={`${id}-grip`}>
+            <rect x="-79" y="-633" width="158" height="45" rx="4" />
+          </clipPath>
           <linearGradient id={`${id}-enamel`} x2=".84" y2="1">
             <stop stopColor="#8cccc0" />
             <stop offset=".22" stopColor="#4b8e89" />
@@ -88,13 +98,23 @@ export const Eyepiece = memo(function Eyepiece() {
             rx="17"
             fill={barrel}
           />
-          <path
-            d="M-79-611H79"
-            stroke="#512537"
-            strokeOpacity=".62"
-            strokeWidth="45"
-            strokeDasharray="4 7"
-          />
+          <g clipPath={`url(#${id}-grip)`}>
+            <g className="e-focus-grip">
+              <path
+                d="M-123-611H112"
+                stroke="#512537"
+                strokeOpacity=".62"
+                strokeWidth="45"
+                strokeDasharray="4 7"
+              />
+              <path
+                d="M-22-625v29"
+                stroke={ivory}
+                strokeWidth="6"
+                strokeLinecap="round"
+              />
+            </g>
+          </g>
           <path
             d="M-49-639h34m11 0h7"
             stroke={ivory}
@@ -146,22 +166,24 @@ export const Eyepiece = memo(function Eyepiece() {
         <circle r="536" stroke="#beedda" strokeOpacity=".5" strokeWidth="3" />
         <circle r="531" stroke="#183046" strokeOpacity=".58" strokeWidth="3" />
         <circle r="513" stroke="#173346" strokeWidth="30" />
-        <circle
-          r="514"
-          pathLength="1200"
-          stroke="#b3ece1"
-          strokeWidth="11"
-          strokeDasharray="1.5 8.5"
-          strokeOpacity=".76"
-        />
-        <circle
-          r="514"
-          pathLength="1200"
-          stroke="#ffe6ab"
-          strokeWidth="23"
-          strokeDasharray="3 47"
-          strokeDashoffset=".75"
-        />
+        <g className="e-focus-dial">
+          <circle
+            r="514"
+            pathLength="1200"
+            stroke="#b3ece1"
+            strokeWidth="11"
+            strokeDasharray="1.5 8.5"
+            strokeOpacity=".76"
+          />
+          <circle
+            r="514"
+            pathLength="1200"
+            stroke="#ffe6ab"
+            strokeWidth="23"
+            strokeDasharray="3 47"
+            strokeDashoffset=".75"
+          />
+        </g>
         <circle r="495" stroke={brass} strokeWidth="10" />
         <circle r="481" stroke="#f7d4be" strokeWidth="2" />
         <path
@@ -188,9 +210,9 @@ export const Eyepiece = memo(function Eyepiece() {
 
         <g transform="translate(392 392)">
           <circle r="38" fill="#211829" stroke={brass} strokeWidth="5" />
-          <circle r="72" fill={`url(#${id}-halo)`} />
+          <circle className="e-pilot-halo" r="72" fill={`url(#${id}-halo)`} />
           <circle r="24" fill="#ffb23b" stroke="#99412a" strokeWidth="3" />
-          <circle cy="-2" r="18" fill="#ffe18c" />
+          <circle className="e-pilot" cy="-2" r="18" fill="#ffe18c" />
           <ellipse cx="-6" cy="-9" rx="8" ry="6" fill="#fffbe3" />
         </g>
       </svg>

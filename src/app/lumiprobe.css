@@ -19,8 +19,14 @@
   overflow: clip;
   font-family: Manrope, sans-serif;
   background:
-    radial-gradient(ellipse 44% 36% at 77% 17%, #f8b96685, transparent),
-    linear-gradient(#190f22, #523750 30%, #24182a 72%);
+    radial-gradient(ellipse 44% 36% at 77% 17%, #ec995953, transparent),
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 54px,
+      #c2b4ff08 55px,
+      #0d0a1a33 56px 58px
+    ),
+    linear-gradient(#100f22, #302340 30%, #24182a 72%);
 }
 .lumi-eyebrow {
   display: block;
@@ -33,9 +39,20 @@
 
 .lumi-intro {
   position: relative;
+  isolation: isolate;
   padding: calc(var(--world-top) + 18px) var(--lumi-gutter) 28px;
   color: #fff1db;
   --focus-ring: #ffd492;
+}
+.lumi-window {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  width: min(65vw, 1150px);
+  height: calc(100% + 58px);
+  top: 0;
+  right: 0;
+  mask-image: linear-gradient(90deg, transparent, #0003 20%, #000 44%);
 }
 .lumi-intro > span {
   font:
@@ -57,6 +74,9 @@
   margin: 0;
   font-size: clamp(15px, 1.3vw, 20px);
   line-height: 1.55;
+  text-shadow:
+    0 2px 5px #12091c,
+    0 1px 8px #170c20;
   max-width: min(58vw, 660px);
   text-wrap: pretty;
 }
@@ -148,6 +168,11 @@
   pointer-events: auto;
   transition: background 0.2s;
 }
+.lumi-label::after {
+  content: '';
+  position: absolute;
+  inset: -28px 0 -3px;
+}
 .lumi-label span {
   display: flex;
   align-items: center;
@@ -209,14 +234,15 @@
     background 0.15s;
 }
 .lumi-atom.is-socket::after {
-  border-color: var(--lumi-accent);
-  background: #8f7bb822;
+  border-color: #fff3be;
+  background: #ffec951a;
 }
 .lumi-atom.is-hot::after {
   inset: -10px;
   border-style: solid;
-  border-color: var(--lumi-terracotta);
-  background: #c8553d2a;
+  border-color: #ffe186;
+  background: #ffe18633;
+  box-shadow: 0 0 0 4px #27403855;
 }
 .lumi-atom.is-linking::after {
   border-style: solid;
@@ -271,14 +297,12 @@
   box-shadow: 0 1px 0 #cbbfa9;
   transition: background 0.2s;
 }
-/* Stacked benches have a laptop right beside the dishes, so the caption
- * rides on the dish's front rim instead of hanging below it. */
+/* On short benches keep the caption on the front rim. */
 .lumi-stage.is-stacked .lumi-dish span {
   top: auto;
-  bottom: -3px;
+  bottom: -7px;
   transform: translate(-50%, 0);
-  padding: 0 5px;
-  font-size: 9px;
+  padding: 1px 5px;
 }
 .lumi-dish:hover span {
   background: #fff;
@@ -300,7 +324,9 @@
   transition: box-shadow 0.15s;
 }
 .lumi-trash svg {
-  visibility: hidden;
+  color: #fff2d4;
+  translate: 0 5px;
+  filter: drop-shadow(0 1px 1px #20142888);
 }
 .lumi-trash.is-hot {
   box-shadow: 0 0 0 2px var(--lumi-terracotta);
@@ -427,14 +453,15 @@
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  transform: translate(-50%, -50%);
+  transform: translate(-50%, -86%);
   font-style: normal;
   font-weight: 800;
   font-size: 12px;
   color: var(--lumi-cream);
   box-shadow:
-    inset -4px -5px 0 #0002,
-    0 8px 18px #3b354040;
+    inset 5px 7px 9px #fff2,
+    inset -5px -8px 9px #0007,
+    0 14px 12px #3b354045;
   pointer-events: none;
 }
 .lumi-ghost.is-carbon {

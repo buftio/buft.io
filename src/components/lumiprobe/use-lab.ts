@@ -60,7 +60,11 @@ export function useLab() {
       if (molecule === current.molecule)
         return {
           ...current,
-          message: message || 'Try an atom with a free connection.',
+          message:
+            message ||
+            (refit
+              ? 'Try an atom with a free connection.'
+              : 'Leave some space between beads.'),
         }
       const solved =
         current.task >= 0 &&

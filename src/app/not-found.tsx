@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { GardenPoster } from '@/components/three/garden-poster'
+import { PaperBoat } from '@/components/paper-boat'
 import { Brand } from '@/components/brand'
 import Link from 'next/link'
 import { ArrowUpRight } from 'lucide-react'
@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: 'Page not found' }
 export default function NotFound() {
   return (
     <main className="lost">
-      <GardenPoster />
+      <PaperBoat />
       <Link className="brand" href="/" aria-label="buft.io, home">
         <Brand />
       </Link>

@@ -1,6 +1,5 @@
 'use client'
 
-import { AmbientFrames } from '../three/ambient-frames'
 import { Canvas, useFrame } from '@react-three/fiber'
 import { X } from 'lucide-react'
 import { useEffect, useRef, type RefObject } from 'react'
@@ -35,11 +34,11 @@ const places: Record<Site, [string, string]> = {
   ],
   bank: [
     'Bank',
-    'Keeps your gold and lends it back as belts. Three real banks shared one API, so their clients paid taxes without leaving the vault.',
+    'Deposit six gold to connect the banks and triple the speed of your tax office. I designed the API, SDKs and documentation that let customers of three banks pay taxes directly from their bank.',
   ],
   booth: [
     'Customs',
-    'Closed unless you pay. One gold coin buys six seconds of open border, and the officer logs every crate that rolls past, so when something goes wrong the log already knows.',
+    'One gold coin opens the gate for six seconds. In the real customs project, my logging system let QA investigate bugs without waiting for a developer. They found bugs twice as fast.',
   ],
   rocket: ['', ''],
   workshop: [
@@ -214,12 +213,11 @@ export default function Inspect({
         <div className="k-inspect-view">
           <Canvas
             shadows="percentage"
-            frameloop="demand"
+            frameloop={reduced ? 'demand' : 'always'}
             dpr={[1, 1.5]}
-            resize={{ offsetSize: true, debounce: 0 }}
+            resize={{ scroll: false, offsetSize: true, debounce: 0 }}
             camera={{ fov: 30, position: [3, 2.6, 4] }}
           >
-            <AmbientFrames paused={reduced} />
             <hemisphereLight args={['#fff7ec', '#b9c4d8', 1.8]} />
             <directionalLight position={[4, 8, 5]} intensity={1.4} castShadow />
             <Turntable reduced={reduced} margin={'item' in look ? 1.3 : 1.05}>

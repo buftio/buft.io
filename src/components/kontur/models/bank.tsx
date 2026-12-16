@@ -16,16 +16,21 @@ import {
   type ModelProps,
 } from './kit'
 
-export function Bank({ game, connected }: ModelProps & { connected: boolean }) {
+export function Bank({
+  game,
+  connected,
+  reduced,
+}: ModelProps & { connected: boolean }) {
   const deposit = useRef<Group>(null),
     stack = useRef<Group>(null)
   useFrame(() => {
     const g = game.current,
-      age = g.time - g.at.deposited
+      age = reduced ? Infinity : g.time - g.at.deposited
     if (deposit.current) {
-      deposit.current.visible = age >= 0 && age < 0.65
-      deposit.current.position.y = 0.91 + Math.max(0, 1 - age / 0.65) * 0.75
-      deposit.current.scale.setScalar(Math.max(0.05, 1 - age / 0.65))
+      const fall = Math.min(1, age / 0.46)
+      deposit.current.visible = age >= 0 && fall < 1
+      deposit.current.position.y = 1.47 - fall * fall * 0.67
+      deposit.current.scale.setScalar(Math.min(1, (1 - fall) * 5))
     }
     if (stack.current) {
       stack.current.visible = g.wallet > 0

@@ -87,7 +87,7 @@ function nearestSocket(session: Session, local: Point) {
     const at = project(atomWorld(atom, session.fit), session.view)
     const distance = Math.hypot(at.left - local.x, at.top - local.y)
     const reach = Math.max(
-      30,
+      session.source.kind === 'palette' ? 42 : 30,
       radiusOf(atom.element) * session.fit.scale * session.view.unit * 1.5,
     )
     if (distance <= reach && (!best || distance < best.distance))
@@ -102,7 +102,6 @@ export function useDrag(
   view: View,
   fit: Fit,
   onMiss: (source: Source) => void,
-  onPileDrag: () => void,
 ) {
   const [drag, setDrag] = useState<Drag | null>(null)
   const session = useRef<Session | null>(null)
@@ -141,7 +140,6 @@ export function useDrag(
         )
         if (travelled < DRAG_THRESHOLD) return
         current.moved = true
-        if (current.source.kind === 'palette') onPileDrag()
       }
       const local = {
         x: e.clientX - current.rect.left,
@@ -163,7 +161,7 @@ export function useDrag(
         ...current.source,
         client: { x: e.clientX, y: e.clientY },
         local,
-        point: unproject(local.x, local.y, current.view, current.fit, false),
+        point: current.point,
         target: current.target,
         overTrash: current.overTrash,
       })

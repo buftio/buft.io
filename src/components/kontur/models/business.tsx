@@ -6,7 +6,6 @@ import type { Group } from 'three'
 import {
   Bake,
   Clay,
-  Goods,
   Plinth,
   Slim,
   palette,
@@ -15,15 +14,13 @@ import {
 } from './kit'
 import { Person } from './person'
 
-export function Business({ game }: ModelProps) {
+export function Business({ game, reduced }: ModelProps) {
   const stamp = useRef<Group>(null),
-    sheet = useRef<Group>(null),
     arm = useRef<Group>(null)
   useFrame(() => {
     const age = game.current.time - game.current.at.paper,
-      p = pulse(age, 0.5)
-    if (stamp.current) stamp.current.position.y = 0.94 - p * 0.12
-    if (sheet.current) sheet.current.position.z = 0.37 + p * 0.28
+      p = reduced ? 0 : pulse(age, 0.38)
+    if (stamp.current) stamp.current.position.y = 1.028 - p * 0.053
     if (arm.current) arm.current.rotation.x = -1.2 - p * 0.45
   })
   return (
@@ -122,22 +119,20 @@ export function Business({ game }: ModelProps) {
         />
         <Clay
           color={palette.ink}
-          size={[0.31, 0.035, 0.04]}
+          size={[0.385, 0.055, 0.04]}
           position={[0.43, 0.83, 0.565]}
         />
-        <group
-          name="printed-paper"
-          ref={sheet}
-          userData={{ live: true }}
-          position={[0.43, 0.733, 0.37]}
-        >
-          <Goods kind="paper" scale={0.85} />
-        </group>
+        <Clay
+          shape="cylinder"
+          color={palette.steel}
+          size={[0.06, 0.085, 0.06]}
+          position={[0.43, 0.968, 0.36]}
+        />
         <group
           name="stamp"
           ref={stamp}
           userData={{ live: true }}
-          position={[0.43, 0.94, 0.36]}
+          position={[0.43, 1.028, 0.36]}
         >
           <Clay color={palette.teal} size={[0.25, 0.07, 0.19]} />
           <Clay

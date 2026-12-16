@@ -1,5 +1,6 @@
 'use client'
 
+import { ArrowLeft } from 'lucide-react'
 import { preload } from 'react-dom'
 import dynamic from 'next/dynamic'
 import { Brand } from './brand'
@@ -86,6 +87,7 @@ export function ProjectDialog({
   onClose: () => void
   onSwitch: (index: number) => void
 }) {
+  const [focused, setFocused] = useState<number | null>(null)
   const opened = projects[index]
   if (opened.id === 'glite')
     preload('/glite-room.glb', {
@@ -127,6 +129,7 @@ export function ProjectDialog({
           onClick={onClose}
           aria-label="Close project, return to lake"
         >
+          <ArrowLeft className="back-arrow" size={18} aria-hidden="true" />
           <Brand />
         </button>
         <span className="world-name">
@@ -138,21 +141,24 @@ export function ProjectDialog({
             <button
               key={item.id}
               onClick={() => onSwitch(at)}
+              tabIndex={(focused ?? index) === at ? 0 : -1}
+              onFocus={() => setFocused(at)}
+              onBlur={() => setFocused(null)}
               onKeyDown={(event) => {
-                const step =
-                  event.key === 'ArrowRight'
-                    ? 1
-                    : event.key === 'ArrowLeft'
-                      ? -1
-                      : 0
-                if (!step || event.altKey || event.metaKey || event.ctrlKey)
-                  return
+                if (event.altKey || event.metaKey || event.ctrlKey) return
+                const count = projects.length
+                const next = new Map([
+                  ['Home', 0],
+                  ['End', count - 1],
+                  ['ArrowRight', (at + 1) % count],
+                  ['ArrowLeft', (at + count - 1) % count],
+                ]).get(event.key)
+                if (next === undefined) return
                 event.preventDefault()
-                const buttons =
-                  event.currentTarget.parentElement!.querySelectorAll('button')
-                buttons[(at + step + buttons.length) % buttons.length].focus({
-                  preventScroll: true,
-                })
+                event.stopPropagation()
+                event.currentTarget
+                  .parentElement!.querySelectorAll('button')
+                  [next].focus({ preventScroll: true })
               }}
               className={index === at ? 'current' : ''}
               aria-label={item.name}

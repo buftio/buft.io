@@ -10,6 +10,7 @@ import {
   attachmentError,
   initialMolecule,
   molecularFormula,
+  moveAtom,
   reconnectAtom,
   removeAtom,
   structureKey,
@@ -26,6 +27,15 @@ const butane = molecule('CCCC', [
   [1, 2],
   [2, 3],
 ])
+
+test('dragged beads stop short of their neighbors while clear drops keep their bonds', () => {
+  assert.equal(moveAtom(butane, 0, 1, 0), butane)
+  assert.equal(moveAtom(butane, 0, 1.4, 0.45), butane)
+  const moved = moveAtom(butane, 0, 0.1, 0.3)
+  assert.deepEqual(moved.atoms[0], { id: 0, element: 'C', x: 0.1, y: 0.3 })
+  assert.equal(moved.bonds, butane.bonds)
+  assert.equal(butane.atoms[0].x, 0)
+})
 
 test('bottles unlock in order, and replay never skips an unfinished puzzle', () => {
   assert.deepEqual(

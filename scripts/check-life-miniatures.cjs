@@ -1,0 +1,237 @@
+const assert = require('node:assert/strict')
+const { mkdirSync } = require('node:fs')
+const { chromium } = require('playwright')
+
+const base = process.argv[2] || 'http://localhost:8771'
+const output = process.argv[3]
+if (output) mkdirSync(output, { recursive: true })
+
+async function inspect(browser, width, height, reduced = false) {
+  const phone = width < 500
+  const id = width + (reduced ? '-still' : '')
+  const page = await browser.newPage({
+    viewport: { width, height },
+    isMobile: phone,
+    hasTouch: phone,
+    reducedMotion: reduced ? 'reduce' : 'no-preference',
+  })
+  const errors = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  page.on('response', (r) => {
+    if (r.status() >= 400 && r.url().startsWith(base)) errors.push(r.url())
+  })
+  await page.route('**/api/visit*', (r) => r.fulfill({ status: 204 }))
+  page.setDefaultTimeout(12500)
+  // Observe the rendered scene. All input still goes through the browser.
+  await page.addInitScript(() => {
+    const scenes = []
+    window.__THREE_DEVTOOLS__ = new EventTarget()
+    window.__THREE_DEVTOOLS__.addEventListener('observe', ({ detail }) => {
+      if (detail.isScene) scenes.push(detail)
+    })
+    window.piece = (name) =>
+      scenes.find((scene) => scene.getObjectByName(name))?.getObjectByName(name)
+    window.yarn = () => {
+      const canvas = document.querySelector('.rug-preview').getContext('2d')
+      return [45, 345].map((y) => canvas.getImageData(45, y, 1, 1).data.join())
+    }
+  })
+
+  const at = (selector) => page.locator(selector)
+  const hit = (node) => (phone ? node.tap() : node.click())
+  const tap = (x, y) =>
+    phone ? page.touchscreen.tap(x, y) : page.mouse.click(x, y)
+  const shot = async (name) => {
+    if (output)
+      await page.screenshot({ path: output + '/' + id + '-' + name + '.png' })
+  }
+  const visit = async (slug) => {
+    await page.goto(base + '/p/' + slug)
+    await at('.project-window-bar:not([data-loading])').waitFor()
+    await at('main:not([data-crossing])').waitFor()
+    assert(
+      await at('dialog').evaluate((d) => d.scrollWidth <= d.clientWidth + 1),
+    )
+  }
+  const hold = async (pose) => {
+    const before = await page.evaluate(pose)
+    await page.waitForTimeout(460)
+    assert.deepEqual(
+      await page.evaluate(pose),
+      before,
+      'Reduced-motion pose drifted',
+    )
+  }
+  try {
+    await visit('glite2025')
+    await shot('glite-before')
+    await tap(...(phone ? [133, 314] : [788, 480]))
+    await page.waitForFunction(
+      () => piece('LearnerHeadGesture')?.rotation.y < -0.65,
+    )
+    await page.waitForFunction(
+      () => piece('TutorHeadGesture')?.rotation.y > 0.52,
+    )
+    await shot('glite-hello')
+    if (reduced)
+      await hold(() => [
+        piece('LearnerHeadGesture').rotation.y,
+        piece('TutorArmRGesture').rotation.x,
+      ])
+    await hit(at('.glite-correction'))
+    await at('.glite-story:not(.is-desert)').waitFor()
+    if (reduced) {
+      await hold(() => piece('strawberry').position.toArray())
+      assert(await page.evaluate(() => piece('strawberry').visible))
+    } else {
+      await page.waitForFunction(() => piece('strawberry').position.z < -0.35)
+      await shot('glite-serve')
+      await page.waitForFunction(() => piece('strawberry').position.y > 0.96)
+      assert(
+        await page.evaluate(
+          () => piece('LearnerHeadGesture').rotation.x < -0.25,
+        ),
+      )
+      await shot('glite-toss')
+      await page.waitForFunction(() => piece('strawberry').position.z > 0.7)
+      await shot('glite-catch')
+      await page.waitForFunction(() => !piece('strawberry').visible)
+    }
+    await shot('glite-cake')
+    await tap(...(phone ? [190, 317] : [935, 490]))
+    await at('.glite-story.is-desert').waitFor()
+    console.log(id, 'Glite greeting, correction and cake reset passed')
+
+    await visit('quantori2024')
+    const instructions = () => at('.q-turns output').textContent()
+    const initial = await instructions()
+    await shot('quantori-before')
+    if (!reduced) {
+      await page.waitForFunction(
+        () => piece('dock-rotor')?.quaternion.w > 0.918,
+      )
+      await shot('quantori-trial')
+      await page.waitForFunction(() => piece('dock-rotor').quaternion.w < 0.867)
+      await page.waitForFunction(() => piece('pig-walk').rotation.y < -2.69)
+    }
+    assert.equal(await instructions(), initial)
+    await shot('quantori-peek')
+    await tap(...(phone ? [343, 366] : [1320, 660]))
+    if (!reduced)
+      await page.waitForFunction(() => piece('pig-poke').position.y > 0.1)
+    await page.waitForFunction(() => piece('pig-head').rotation.z > 0.28)
+    if (reduced)
+      await hold(() => [
+        piece('pig-head').rotation.z,
+        piece('dock-rotor').quaternion.w,
+      ])
+    await shot('quantori-poke')
+    if (reduced) {
+      await tap(...(phone ? [343, 366] : [1320, 660]))
+      await page.waitForFunction(() => piece('pig-head').rotation.z === 0)
+    }
+    assert.equal(await instructions(), initial, 'Pig tap turned the dial')
+    await hit(at('.q-agent button'))
+    assert.match(await instructions(), /right twice/)
+    await hit(at('[aria-label="Turn right"]'))
+    assert.match(await instructions(), /right once/)
+    if (!reduced)
+      await page.waitForFunction(() => piece('pig-head').rotation.z > 0.28)
+    await shot('quantori-sniff')
+    await hit(at('[aria-label="Turn right"]'))
+    await at('.q-turns').getByText('2 / 3').waitFor()
+    for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowLeft')
+    await at('.q-turns').getByText('3 / 3').waitFor()
+    for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowRight')
+    await at('.q-stage.is-grail').waitFor()
+    await at('.q-stage.is-papers').waitFor()
+    assert.deepEqual(
+      await page.evaluate(() => piece('pig-walk').position.toArray()),
+      [0, 0, 0],
+    )
+    await shot('quantori-home')
+    console.log(
+      id,
+      'Quantori pig, trial, hint, three rounds and return to research passed',
+    )
+
+    await visit('akts2022')
+    const colors = () => page.evaluate(() => yarn())
+    const ruby = await colors()
+    await shot('akts-before')
+    await hit(at('.rug-palettes button').nth(1))
+    if (!reduced) {
+      await page.waitForFunction(
+        ([a, b]) => yarn()[0] !== a && yarn()[1] === b,
+        ruby,
+      )
+      await page.waitForTimeout(125)
+      await shot('akts-weaving')
+    }
+    await page.waitForFunction(([, b]) => yarn()[1] !== b, ruby)
+    if (reduced) await hold(() => yarn())
+    await hit(at('.rug-surprise'))
+    await hit(at('.draw-toggle'))
+    await hit(at('.rug-brushes button').nth(3))
+    await hit(at('.rug-drawing button').first())
+    assert.match(
+      await at('.rug-drawing button').first().getAttribute('aria-label'),
+      /yarn 4/,
+    )
+    await hit(at('.draw-toggle'))
+    if (phone)
+      await at('dialog').evaluate((d) => {
+        d.scrollTop = 570
+      })
+    await shot('akts-mill')
+    await tap(...(phone ? [160, 315] : [397, 481]))
+    if (!reduced) {
+      await page.waitForFunction(() => piece('whistle-cord').scale.y > 1.45)
+      await shot('akts-tug')
+    }
+    await page.waitForFunction(() => piece('mill-steam').count > 30)
+    if (!reduced) await page.waitForTimeout(275)
+    await shot('akts-rings')
+    if (reduced) {
+      await hold(() => [
+        piece('mill-steam').count,
+        piece('shopper-upper').rotation.y,
+      ])
+      await tap(160, 315)
+    }
+    await page.waitForFunction(() => piece('mill-steam').count === 6)
+    assert.equal(
+      await at('.workshop-status').count(),
+      0,
+      'A tap placed an order',
+    )
+    await hit(at('.make-carpet-button'))
+    await at('.workshop-status').waitFor()
+    assert.equal(
+      await page.evaluate(
+        () =>
+          JSON.parse(localStorage.getItem('buft.marketdata.workshop.v1'))
+            .queue[0].design.pixels[0],
+      ),
+      3,
+    )
+    console.log(id, 'AKTS weaving, drawing, mill and submitted pattern passed')
+    assert.deepEqual(errors, [])
+  } catch (error) {
+    await shot('failure')
+    throw error
+  } finally {
+    await page.close()
+  }
+}
+
+;(async () => {
+  const browser = await chromium.launch({ channel: 'chrome' })
+  try {
+    await inspect(browser, 1440, 900)
+    await inspect(browser, 390, 844)
+    await inspect(browser, 390, 844, true)
+  } finally {
+    await browser.close()
+  }
+})()

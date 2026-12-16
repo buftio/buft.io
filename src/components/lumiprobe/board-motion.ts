@@ -62,7 +62,8 @@ export function useBoardMotion(view: View, phase: Phase, reduced: boolean) {
     const from = current.current
     if (from === target) return
     let frame = 0
-    const begin = performance.now() + (phase === 'complete' ? 700 : 0)
+    const delay = phase === 'complete' ? 700 : 0
+    const begin = performance.now() + delay
     const tick = (now: number) => {
       const t = Math.min(1, Math.max(0, (now - begin) / 650))
       const eased = t * t * (3 - 2 * t)
@@ -70,8 +71,15 @@ export function useBoardMotion(view: View, phase: Phase, reduced: boolean) {
       setProgress(current.current)
       if (t < 1) frame = requestAnimationFrame(tick)
     }
-    frame = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(frame)
+    const start = () => {
+      frame = requestAnimationFrame(tick)
+    }
+    const timer = delay ? window.setTimeout(start, delay) : undefined
+    if (!delay) start()
+    return () => {
+      window.clearTimeout(timer)
+      cancelAnimationFrame(frame)
+    }
   }, [phase, target, reduced])
   return {
     ...placement(view, reduced ? target : progress),
