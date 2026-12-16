@@ -141,19 +141,25 @@ const floor = `
     float join=fract(.53*wood.x+slat*.36);
     float grout=min(min(gap,1.-gap), 6.*min(join,1.-join));
     float grain=sin(wood.y*51.+4.*sin(wood.x*4.+slat));
-    float oak=.135+.06*cos(slat*3.7)+.017*grain + .3*(1.-smoothstep(0.,.037,grout));
+    float width=max(.038,.85*fwidth(wood.y));
+    float ink=.013*(1.-smoothstep(0.,width,grout))/width;
+    float oak=.134+.052*cos(slat*3.7)+.012*grain+ink;
     oak *= smoothstep(1.24,1.27,length(p));
-    float ambient=.58*exp(-1.55*dot(p,p));
+    float ambient=.39*exp(-1.12*dot(p,p));
+    vec2 canopy=p-vec2(-.18,.18);
+    ambient+=.44*exp(-3.3*dot(canopy,canopy));
     vec2 stool=p*(p.y>0.?1.:-1.)-vec2(-.5,.82);
-    ambient+=.6*exp(-11.*dot(stool,stool));
-    ambient+=.59*exp(-16.*dot(p,p));
+    ambient+=.83*exp(-12.*dot(stool,stool));
+    vec2 pool=stool-vec2(-.17,.27);
+    ambient+=.3*exp(-4.2*dot(pool,pool));
+    ambient+=.71*exp(-13.*dot(p,p));
     vec2 lamp=p-vec2(1.65,-1.35);
-    ambient+=.82*exp(-12.*dot(lamp,lamp));
+    ambient+=.9*exp(-9.*dot(lamp,lamp));
     vec2 books=p-vec2(1.47,.45);
     ambient+=.59*exp(-14.*dot(books,books));
     float wall=min(p.x+2.14,p.y+1.84);
     ambient+=.6*exp(-3.*max(0.,wall));
-    gl_FragColor=vec4(.23,.054,.08,min(.71,ambient+oak));
+    gl_FragColor=vec4(.194,.045,.135,min(.8,ambient+oak));
   }`
 export function CafeFloor() {
   return (
@@ -167,6 +173,68 @@ export function CafeFloor() {
         gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
       }`}
         fragmentShader={floor}
+      />
+    </mesh>
+  )
+}
+
+// A single wrap of translucent paint tucked behind the mouldings.
+// The two walls share their corner and the arched light stays open.
+const plaster = `
+  varying vec3 pos;
+  float sq(float x){return x*x;}
+  float shade(vec2 d,vec2 span,float blur) {
+    vec2 excess=max(abs(d)-span,0.);
+    return exp(-dot(excess,excess)/sq(blur));
+  }
+  void main(){
+    bool side=pos.x < -2.18;
+    float u=side?pos.z:pos.x;
+    float v=pos.y;
+    vec2 p=vec2(u,v);
+    float c=u+(side?1.88:2.20);
+    float ao=.49*exp(-4.*c)+.25*exp(-9.*max(0.,v-.70));
+    if(side){
+      vec2 frame=p-vec2(.70,1.376);
+      ao+=.64*shade(frame,vec2(.433,.517),.064);
+      ao+=.28*shade(frame,vec2(.424,.51),.193);
+      ao+=.46*shade(p-vec2(-.875,1.502),vec2(.548,.04),.056);
+      ao+=.35*shade(p-vec2(-.808,1.374),vec2(.526,.12),.221);
+      ao+=.29*shade(p-vec2(-1.036,1.693),vec2(.146,.083),.131);
+    }else{
+      float arch=length(vec2(u,max(v-1.25,0.)));
+      if(arch<.632) discard;
+      ao+=.33*exp(-8.*(arch-.631));
+      ao+=.37*shade(p-vec2(-.017,2.326),vec2(.94,.084),.135);
+      ao+=.21*shade(p-vec2(-.064,2.203),vec2(.92,.12),.20);
+      ao+=.23*shade(p-vec2(-1.55,.947),vec2(.442,.183),.231);
+    }
+    float check=cos(24.*u+17.*v)*cos(24.*u-17.*v);
+    float petal=smoothstep(.5,.97,check);
+    float weave=.015*check+.025*petal+.006*cos(u*48.);
+    gl_FragColor=vec4(.117,.082,.216,clamp(.045+ao+weave,0.,.68));
+  }
+`
+const walls = new Float32Array([
+  -2.19, 0.695, 1.551, -2.19, 0.695, -1.868, -2.19, 2.66, -1.868, -2.19, 2.66,
+  1.551, 2.28, 0.695, -1.868, 2.28, 2.66, -1.868,
+])
+const triangles = new Uint16Array([0, 1, 2, 0, 2, 3, 1, 4, 5, 1, 5, 2])
+export function CafeShadows() {
+  return (
+    <mesh raycast={() => {}}>
+      <bufferGeometry>
+        <bufferAttribute attach="attributes-position" args={[walls, 3]} />
+        <bufferAttribute attach="index" args={[triangles, 1]} />
+      </bufferGeometry>
+      <shaderMaterial
+        transparent
+        depthWrite={false}
+        vertexShader={`varying vec3 pos;void main(){
+          pos=position;
+          gl_Position=projectionMatrix*modelViewMatrix*vec4(pos,1.);
+        }`}
+        fragmentShader={plaster}
       />
     </mesh>
   )

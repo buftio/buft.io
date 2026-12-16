@@ -2,18 +2,14 @@
 
 import type { StoryProps } from '../project-dialog'
 import '@/app/glite-objects.css'
+import '@/app/glite-order.css'
 import '@/app/glite.css'
 
 import { glitePaper } from '@/lib/site'
 import { useRef, useState } from 'react'
 import Cafe, { clearCafe } from './cafe'
-import {
-  ArrowUpRight,
-  RotateCcw,
-  ChevronDown,
-  BookOpen,
-  CakeSlice,
-} from 'lucide-react'
+import { ArrowUpRight, ChevronDown } from 'lucide-react'
+import { Order, useVoice } from './order'
 import { SceneBoundary } from '../scene-boundary'
 import { Horizon } from './horizon'
 import { Dictionary, QuizPhone } from './exercises'
@@ -23,9 +19,12 @@ export default function GliteStory({ reduced, onReady }: StoryProps) {
   const [corrected, setCorrected] = useState(false)
   const [word, setWord] = useState('desert')
   const [evening, setEvening] = useState(true)
+  const { stop, pronounce } = useVoice()
+  const current = corrected ? 'dessert' : 'desert'
   const swap = () => {
     setCorrected((value) => !value)
     setWord(corrected ? 'desert' : 'dessert')
+    stop()
   }
   const lookup = (value: string) => {
     setWord(value)
@@ -48,33 +47,17 @@ export default function GliteStory({ reduced, onReady }: StoryProps) {
           <span className="world-role">Lead full-stack engineer</span>
           <h1 id="project-heading">Glite</h1>
           <p>
-            I built speech evaluation and the Image Test for an English tutor
-            that shows you what it heard.
+            I built speech evaluation for an English tutor. In our Image Test
+            you could see what the tutor heard.
           </p>
-          <div className="glite-dialogue" aria-live="polite">
-            {corrected ? (
-              <>“Much better. I was getting sand in my circuits.”</>
-            ) : (
-              <>
-                “I would like a{' '}
-                <button onClick={() => lookup('desert')}>desert</button>.”
-              </>
-            )}
-          </div>
-          <button className="glite-correction" onClick={swap}>
-            {corrected ? (
-              <>
-                Back to the desert <RotateCcw size={15} />
-              </>
-            ) : (
-              <>
-                <CakeSlice size={17} />
-                <span>
-                  I meant des<em>s</em>ert
-                </span>
-              </>
-            )}
-          </button>
+          <Order
+            current={current}
+            lookup={lookup}
+            onOrder={(word) => {
+              if (current !== word) swap()
+              pronounce(word)
+            }}
+          />
         </header>
         <figure
           className="glite-cafe"
@@ -84,6 +67,7 @@ export default function GliteStory({ reduced, onReady }: StoryProps) {
               : 'The entire café is buried in desert dunes. Giant cacti surround the table, a tumbleweed rolls past, and even the sun wears sunglasses. The tutor has put on a safari hat. The lamp is half buried in sand.'
           }
         >
+          <span className="glite-twilight" aria-hidden />
           <Horizon />
           <SceneBoundary
             compact
@@ -103,13 +87,6 @@ export default function GliteStory({ reduced, onReady }: StoryProps) {
           </SceneBoundary>
         </figure>
         <div className="glite-scene-controls">
-          <button
-            onClick={() => lookup(corrected ? 'dessert' : 'desert')}
-            aria-label="Open dictionary"
-          >
-            <BookOpen size={17} />
-            <span>{corrected ? 'dessert' : 'desert'}</span>
-          </button>
           <button
             ref={handle}
             className="glite-pull"
@@ -136,11 +113,11 @@ export default function GliteStory({ reduced, onReady }: StoryProps) {
         <section className="glite-words" aria-label="Dictionary">
           <div className="glite-prose">
             <p>
-              Learners could save a word, practice it in their feed, then use it
-              in conversation.
+              In Glite you could save a word from a lesson. It would turn up in
+              your practice feed, ready to try in your next conversation.
             </p>
           </div>
-          <Dictionary word={word} onWord={setWord} />
+          <Dictionary word={word} onWord={setWord} pronounce={pronounce} />
         </section>
 
         <section className="glite-practice" aria-label="Idiom practice">
@@ -148,21 +125,22 @@ export default function GliteStory({ reduced, onReady }: StoryProps) {
           <div className="glite-prose practice-copy">
             <p className="glite-test-scale">
               <strong>Hundreds of thousands</strong>
-              <span>of people took our acquisition tests each month</span>
+              <span>of people took an English test with us each month</span>
             </p>
             <p>
-              I scaled the tests and ran PostHog experiments to see which
-              changes helped learners go from taking a test to using the app.
+              I scaled those tests and ran experiments in PostHog to see what
+              brought people back for a first lesson.
             </p>
           </div>
         </section>
 
         <footer className="glite-outro">
           <p>
-            I led three developers and ran the production voice pipeline for the
-            AI tutor. I also co-authored our{' '}
-            <a href={glitePaper.url}>Glite ARF paper</a> on running coding
-            agents in parallel.
+            I led three developers and ran the tutor’s voice pipeline. I also
+            co-authored the <a href={glitePaper.url}>Glite ARF paper</a>. We
+            used parallel coding agents to study which words learners find hard.
+            Our system placed first in the closed track for Spanish, German and
+            Mandarin at BEA 2026.
           </p>
           <a href="https://glite.ai" target="_blank" rel="noreferrer">
             Visit Glite <ArrowUpRight size={16} />

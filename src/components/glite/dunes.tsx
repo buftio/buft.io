@@ -35,8 +35,9 @@ function sand() {
   const colors = new Float32Array(positions.count * 3)
   const ochre = new Color('#dc8745')
   const cream = new Color('#ffdb86')
-  const violet = new Color('#6c3246')
+  const violet = new Color('#532343')
   const tint = new Color()
+  const glow = new Color('#ffb355')
   for (let i = 0; i < positions.count; i++) {
     const angle = (i % (steps + 1)) * ((-2 * Math.PI) / steps)
     const r = Math.floor(i / (steps + 1)) / rings
@@ -47,19 +48,28 @@ function sand() {
     const edge = MathUtils.smoothstep(r, 0.93, 1)
     const y = dune(x, z) - 0.19 * edge
     const lines = Math.sin(29 * z + x * 8 + 2 * Math.sin(x * 3 + z))
-    positions.setXYZ(i, x, y, z)
+    positions.setXYZ(i, x, y + lines * 0.003, z)
     let shade = 0
     for (const [cx, cz, radius, strength] of shadows) {
       const a = (x - cx) / radius
       const b = (z - cz) / radius
       shade +=
         strength * Math.exp(-a * a - b * b) +
-        0.48 * Math.exp(-0.63 * (a - 0.48) ** 2 - 0.19 * (b - 1.55) ** 2)
+        0.51 * Math.exp(-0.558 * (a - 0.38 * b) ** 2 - 0.129 * (b - 1.31) ** 2)
     }
+    const wind = Math.sin(z * 19 + 7 * x - 4 * Math.sin(0.7 * z + 3 * x))
+    const apron = MathUtils.smoothstep(r, 0.74, 1)
     tint
       .copy(ochre)
-      .lerp(cream, MathUtils.clamp(y * 1.9 + 0.14 + lines * 0.05, 0, 1))
-      .lerp(violet, Math.min(0.96, 0.95 * shade + 0.68 * edge))
+      .lerp(
+        cream,
+        MathUtils.clamp(y * 1.73 + 0.14 + lines * 0.079 + wind * 0.034, 0, 1),
+      )
+      .lerp(glow, 0.28 * apron)
+      .lerp(
+        violet,
+        Math.min(0.974, 0.92 * shade + 0.605 * edge + 0.235 * apron),
+      )
       .toArray(colors, i * 3)
   }
   shape.setAttribute('color', new BufferAttribute(colors, 3))

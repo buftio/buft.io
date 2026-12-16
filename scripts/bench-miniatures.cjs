@@ -133,6 +133,7 @@ async function glite({ page, section, button }) {
   const lamp = () => page.locator('.glite-scene-controls button').last().click()
   await section('desert idle', 1100)
   await section('desert to cafe', 1100, turn)
+  await section('strawberry toss', 2140)
   await section('cafe idle', 950)
   await section('lamp off', 850, lamp)
   await section('cafe to desert', 1100, turn)

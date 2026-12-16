@@ -17,3 +17,5 @@ The September 7 Yandex hiring desk uses Igor's clarification that the product ma
 Logo sources: glite.ai/favicon.svg, quantori.com/favicon.ico, cdn.sperasoft.com/wp-content/uploads/2026/05/Sperasoft_Logo_2024.png, lumiprobe.com/images/logo.svg, s.kontur.ru/common-v2/icons-products/kontur/favicon/kontur-favicon.svg. Fonts: Manrope and DM Mono from Google Fonts. Original sitting.glb and rock.glb retained from this repository.
 
 Igor confirmed Wabi as his current project. The group trip example follows [Wabi’s public product page](https://wabi.ai/). [Glite Research](https://glite.ai/research/) and the [2026 Glite ARF preprint](https://arxiv.org/abs/2606.27416) both list Igor Ostanin as a co-author.
+
+For the café order, Dvortygirl recorded both [desert](https://commons.wikimedia.org/wiki/File:En-us-desert-noun.ogg) and [dessert](https://commons.wikimedia.org/wiki/File:En-us-dessert.ogg) in US English and released them into the public domain. The local MP3s have matched playback levels. The BEA vocabulary results come from the [Glite ARF preprint](https://arxiv.org/abs/2606.27416).

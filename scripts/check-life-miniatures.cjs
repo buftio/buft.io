@@ -24,6 +24,17 @@ async function inspect(browser, width, height, reduced = false) {
   page.setDefaultTimeout(12500)
   // Observe the rendered scene. All input still goes through the browser.
   await page.addInitScript(() => {
+    const play = HTMLAudioElement.prototype.play
+    window.spoken = []
+    HTMLAudioElement.prototype.play = function () {
+      if (!this.hasAttribute('data-observed')) {
+        this.addEventListener('ended', () =>
+          window.spoken.push(new URL(this.currentSrc).pathname),
+        )
+        this.setAttribute('data-observed', '')
+      }
+      return play.call(this)
+    }
     const scenes = []
     window.__THREE_DEVTOOLS__ = new EventTarget()
     window.__THREE_DEVTOOLS__.addEventListener('observe', ({ detail }) => {
@@ -65,6 +76,25 @@ async function inspect(browser, width, height, reduced = false) {
   try {
     await visit('glite2025')
     await shot('glite-before')
+    const last = (word) =>
+      page.waitForFunction(
+        (word) => window.spoken.at(-1) === '/words/' + word + '.mp3',
+        word,
+      )
+    assert.deepEqual(
+      await page.evaluate(() =>
+        performance
+          .getEntriesByType('resource')
+          .filter((r) => r.name.includes('/words/')),
+      ),
+      [],
+    )
+    const ripe = () => page.evaluate(() => piece('strawberry').scale.x)
+    assert((await ripe()) < 0.5)
+    await hit(at('.glite-orders button[aria-pressed=true]'))
+    await last('desert')
+    await at('.glite-story.is-desert').waitFor()
+    assert.equal(await at('.glite-dialogue button').textContent(), 'desert')
     await tap(...(phone ? [133, 314] : [788, 480]))
     await page.waitForFunction(
       () => piece('LearnerHeadGesture')?.rotation.y < -0.65,
@@ -81,6 +111,7 @@ async function inspect(browser, width, height, reduced = false) {
     await hit(at('.glite-correction'))
     await at('.glite-story:not(.is-desert)').waitFor()
     if (reduced) {
+      await page.waitForFunction(() => piece('strawberry').scale.x === 1)
       await hold(() => piece('strawberry').position.toArray())
       assert(await page.evaluate(() => piece('strawberry').visible))
     } else {
@@ -97,10 +128,29 @@ async function inspect(browser, width, height, reduced = false) {
       await shot('glite-catch')
       await page.waitForFunction(() => !piece('strawberry').visible)
     }
+    await last('dessert')
+    assert.equal(await at('.glite-dialogue button').textContent(), 'dessert')
+    assert.equal(
+      await at('.glite-orders button[aria-pressed=true]').getAttribute(
+        'aria-label',
+      ),
+      'Hear dessert again',
+    )
     await shot('glite-cake')
     await tap(...(phone ? [190, 317] : [935, 490]))
     await at('.glite-story.is-desert').waitFor()
-    console.log(id, 'Glite greeting, correction and cake reset passed')
+    await hit(at('.glite-lookup'))
+    await hit(at('.book-definition .word-sound'))
+    await last('desert')
+    assert.deepEqual(await page.evaluate(() => window.spoken), [
+      '/words/desert.mp3',
+      '/words/dessert.mp3',
+      '/words/desert.mp3',
+    ])
+    console.log(
+      id,
+      'Glite greeting, both pronunciations, correction, cake reset and dictionary audio passed',
+    )
 
     await visit('quantori2024')
     const instructions = () => at('.q-turns output').textContent()

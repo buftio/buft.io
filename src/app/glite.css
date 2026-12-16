@@ -44,7 +44,7 @@
 }
 .glite-intro {
   position: relative;
-  width: min(33%, 460px);
+  width: min(31%, 460px);
   z-index: 1;
   color: #fff3df;
   --focus-ring: #fff;
@@ -63,36 +63,6 @@
   line-height: 1.55;
   text-wrap: pretty;
 }
-.glite-dialogue {
-  font:
-    500 clamp(24px, 2.25vw, 36px)/1.1 Cormorant,
-    serif;
-  margin: clamp(20px, 3.5dvh, 44px) 0;
-  text-wrap: balance;
-}
-.glite-dialogue button {
-  text-decoration: underline dotted 1px;
-  text-underline-offset: 4px;
-}
-.glite-correction {
-  display: inline-flex;
-  align-items: center;
-  gap: 14px;
-  min-height: 48px;
-  padding: 10px 21px;
-  font-size: 14px;
-  font-weight: 800;
-  background: linear-gradient(170deg, #fff4d9, #ffc783);
-  box-shadow:
-    inset 0 1px 0 #fff5e5,
-    0 3px #b65f3d,
-    0 8px 20px #310d2066;
-  color: #30191b;
-  border-radius: 50px;
-}
-.glite-correction:hover {
-  background: white;
-}
 .glite-cafe {
   position: absolute;
   inset: 0;
@@ -110,12 +80,6 @@
   font-size: 16px;
   line-height: 1.7;
 }
-.glite-correction em {
-  color: #ae3228;
-  font-style: normal;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
 .glite-scene-controls {
   position: absolute;
   inset: 0;
@@ -123,27 +87,13 @@
   z-index: 2;
   overflow: clip;
 }
-.glite-scene-controls button {
+.glite-scene-controls .glite-pull {
   position: absolute;
   display: flex;
-  align-items: center;
   justify-content: center;
-  gap: 8px;
-  height: 44px;
-  padding: 0 16px;
-  border: 1px solid #ffeebd77;
-  border-radius: 24px;
+  align-items: center;
   color: #fff5e1;
-  background: #2e1c28a6;
   pointer-events: auto;
-}
-.glite-scene-controls button:first-child {
-  right: 4.5%;
-  bottom: 26px;
-  font-weight: 700;
-  font-size: 14px;
-}
-.glite-scene-controls .glite-pull {
   top: -24px;
   left: -24px;
   padding: 0;
@@ -309,10 +259,19 @@
   --sand-front: #352744;
   --cactus: #221c36;
 }
-.is-lit:not(.is-desert) .glite-cafe:before {
+.glite-twilight {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  opacity: 0;
+  transition: opacity 0.72s;
+
   background:
     radial-gradient(circle at 84% 16%, #ffdb9666, transparent 15%),
     linear-gradient(#111836, #493976 35%, #d67973 55%);
+}
+.is-lit:not(.is-desert) .glite-twilight {
+  opacity: 1;
 }
 .glite-horizon {
   z-index: -1;
@@ -461,26 +420,15 @@
     width: 8vw;
     box-shadow: -2.5vw 0.75vw #ffedab;
   }
-  .glite-scene-controls button:first-child {
-    bottom: 5dvh;
-  }
 }
-@media (max-width: 340px) {
-  .glite-correction {
-    padding-inline: 14px;
-    gap: 6px;
-  }
-  .glite-scene-controls button span {
-    display: none;
-  }
-}
+
 @media (max-height: 500px) {
   .glite-conversation {
     min-height: max(100dvh, 345px);
     padding: 65px 5% 20px;
   }
   .glite-intro {
-    width: 35%;
+    width: 38%;
   }
   .glite-intro h1 {
     font-size: 42px;
@@ -493,7 +441,8 @@
     font-size: 19px;
     margin: 12px 0;
   }
-  .glite-correction {
-    min-height: 40px;
+  .glite-orders button {
+    min-height: 44px;
+    font-size: 13px;
   }
 }

@@ -1,5 +1,5 @@
 import { useFrame, useThree } from '@react-three/fiber'
-import { useLayoutEffect, useMemo, useRef } from 'react'
+import { useLayoutEffect, useMemo, useRef, type RefObject } from 'react'
 import { Group, MathUtils, Vector3, type Object3D } from 'three'
 
 // The conversation clip keeps its joints. A second pivot at each shoulder
@@ -36,6 +36,7 @@ export function useTableTalk(
   rig: ReturnType<typeof tableRig>,
   corrected: boolean,
   paused: boolean,
+  phase: RefObject<number>,
 ) {
   const berry = useRef<Group>(null)
   const invalidate = useThree((s) => s.invalidate)
@@ -51,6 +52,7 @@ export function useTableTalk(
     const play = scene.current
     if (!paused) play.time += Math.min(0.08, dt)
     const t = corrected ? play.time : 0
+    if (corrected && !paused && t < 3.15) invalidate()
     const { girl, robot, catchArm, throwArm, wave } = rig
     const greeting = play.time - play.hello
     const look = paused ? 0 : (play.time + (corrected ? 5.6 : 7.6)) % 10
@@ -94,9 +96,15 @@ export function useTableTalk(
     fruit.visible = t < 2.21
     if (!fruit.visible) return
     const pick = smoothstep(t, 0.66, 0.95)
-    fruit.position.set(0.011, 0.396, -0.092)
-    fruit.rotation.z = -flight * Math.PI * 2
-    fruit.scale.setScalar(1 - smoothstep(t, 2, 2.21))
+    const ripe = smoothstep(phase.current, 0.035, 0.76)
+    const hop = 4 * ripe * (1 - ripe)
+    fruit.position.set(
+      0.06 - 0.049 * ripe,
+      0.591 - 0.195 * ripe + 0.165 * hop,
+      -0.08 - 0.012 * ripe,
+    )
+    fruit.rotation.z = -flight * Math.PI * 2 - hop * 0.38
+    fruit.scale.setScalar((0.37 + 0.63 * ripe) * (1 - smoothstep(t, 2, 2.21)))
     if (!pick) return
     const hand = (arm: Group, x: number, y: number) => {
       arm.children[0].localToWorld(aim.set(x, y, 0.214))

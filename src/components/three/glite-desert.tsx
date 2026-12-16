@@ -2,41 +2,13 @@
 
 import { useFrame } from '@react-three/fiber'
 import { Billboard } from '@react-three/drei'
-import { useRef, useState, type ReactNode } from 'react'
+import { useRef, type RefObject } from 'react'
 import { Group, MathUtils } from 'three'
 import { Dunes, tumbleHeight } from '../glite/dunes'
 import { Practicals, type Glow } from './practicals'
 import { Clay, type Piece } from '../glite/clay'
 
-export function Reveal({
-  show,
-  paused,
-  children,
-}: {
-  show: boolean
-  paused: boolean
-  children: ReactNode
-}) {
-  const group = useRef<Group>(null)
-  const [initialScale] = useState(() => (show ? 1 : 0.001))
-  useFrame((_, delta) => {
-    if (!group.current) return
-    const target = show ? 1 : 0.001
-    const scale = group.current.scale.x
-    if (scale === target && group.current.visible === show) return
-    const next =
-      paused || Math.abs(scale - target) < 0.001
-        ? target
-        : MathUtils.damp(scale, target, 7, Math.min(delta, 0.05))
-    group.current.scale.setScalar(next)
-    group.current.visible = next > 0.005
-  })
-  return (
-    <group ref={group} scale={initialScale}>
-      {children}
-    </group>
-  )
-}
+type Setting = { phase: RefObject<number> }
 
 const sunglasses: Piece[] = [
   ['#463a31', [0, 0, 0], [0.06, 0.018, 0.027]],
@@ -51,15 +23,17 @@ const hat: Piece[] = [
   ['#edc885', [0, 0.075, -0.035], [0.31, 0.18, 0.28]],
 ]
 
-export function DesertHat({
-  show,
-  paused,
-}: {
-  show: boolean
-  paused: boolean
-}) {
+export function DesertHat({ phase }: Setting) {
+  const root = useRef<Group>(null)
+  useFrame(() => {
+    if (!root.current) return
+    const hide = MathUtils.smoothstep(phase.current, 0.05, 0.43)
+    root.current.visible = hide < 1
+    root.current.scale.setScalar(1 - hide)
+    root.current.position.y = hide * 0.54 + Math.sin(Math.PI * hide) * 0.24
+  })
   return (
-    <Reveal show={show} paused={paused}>
+    <group ref={root}>
       <group position={[0, 0.5, 0]} rotation={[0, 0, -0.12]}>
         <Clay pieces={hat} shape="smooth" />
         <mesh position={[0, 0.048, -0.035]}>
@@ -70,7 +44,7 @@ export function DesertHat({
       <group position={[0, 0.29, 0.32]}>
         <Clay pieces={sunglasses} />
       </group>
-    </Reveal>
+    </group>
   )
 }
 
@@ -145,24 +119,37 @@ function Tumbleweed({ paused }: { paused: boolean }) {
 }
 
 export function DesertEnvironment({
-  show,
+  phase,
   paused,
   onSun,
-}: {
-  onSun: () => void
-  show: boolean
-  paused: boolean
-}) {
+}: Setting & { paused: boolean; onSun: () => void }) {
+  const sands = useRef<Group>(null)
+  const daylight = useRef<Group>(null)
+  useFrame(() => {
+    const sand = sands.current
+    const sun = daylight.current
+    if (!sand || !sun) return
+    const setting = MathUtils.smoothstep(phase.current, 0, 0.58)
+    const sink = MathUtils.smootherstep(phase.current, 0.05, 0.47)
+    sand.visible = sink < 1
+    sand.scale.set(1 - sink * 0.21, 1 - sink * 0.9, 1 - sink * 0.21)
+    sand.position.y = -0.35 * sink
+    sun.visible = setting < 1
+    sun.position.set(
+      -0.7 - 0.49 * setting,
+      2.02 + 0.35 * Math.sin(Math.PI * setting) - 0.83 * setting,
+      -1.25 - 0.52 * setting,
+    )
+    sun.scale.setScalar(1 - setting)
+  })
   return (
     <>
-      <Reveal show={show} paused={paused}>
+      <group ref={sands}>
         <Dunes />
-        <Tumbleweed paused={paused || !show} />
-      </Reveal>
-      <group position={[-0.7, 2.02, -1.25]}>
-        <Reveal show={show} paused={paused}>
-          <Sun onSun={onSun} />
-        </Reveal>
+        <Tumbleweed paused={paused} />
+      </group>
+      <group ref={daylight}>
+        <Sun onSun={onSun} />
       </group>
     </>
   )
