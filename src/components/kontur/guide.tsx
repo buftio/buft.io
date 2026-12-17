@@ -3,53 +3,19 @@
 import { useFrame } from '@react-three/fiber'
 import { useRef, type RefObject } from 'react'
 import { Vector3 } from 'three'
-import { isOpen, type Game } from './factory'
-import { foreign, key, sites, toWorld, type Site } from './map'
+import { type Game } from './factory'
+import { eachItem, heightOf } from './items'
+import { key, sites, toWorld, type Kind } from './map'
+import { nextJob } from './orders'
 
-function pad(x: number, y: number, h = 0.25) {
-  const [a, b] = toWorld(x, y)
-  return new Vector3(a, h, b)
+const goods: Partial<Record<Kind, string>> = {
+  gray: 'silver coin',
+  gold: 'gold coin',
+  paper: 'tax form',
 }
+const origin = new Vector3()
+const destination = new Vector3()
 
-function roof(site: Site) {
-  const { x, y, w, h } = sites[site]
-  return pad(x + (w - 1) / 2, y + (h - 1) / 2, 1.35)
-}
-
-const goods = { label: 'Shop', from: pad(2.15, 2), to: roof('shop') }
-const coin = { label: 'Tax office', from: pad(5, 3), to: roof('tax') }
-const paper = { ...coin, from: pad(3, 6) }
-const press = { label: 'Belt factory', from: pad(6, 7), to: roof('workshop') }
-const belt = { label: 'Extend belt', from: press.to, to: pad(3, 2) }
-const bank = { label: 'Bank', to: roof('bank') }
-const customs = { label: 'Customs', to: roof('booth') }
-const rocket = { label: 'Rocket', to: roof('rocket') }
-const rightGold = { ...press, from: pad(7, 6) }
-
-type Delivery = { label: string; from?: Vector3; to: Vector3 }
-
-function nextDelivery(g: Game): Delivery | undefined {
-  if (!g.registered || g.launched) return
-  const held = g.held?.item.kind
-  if (held) {
-    if (held === 'gray') return coin
-    if (held === 'paper') return paper
-    if (held === 'diamond') return rocket
-    if (held === 'gold') return !g.built ? press : g.banks ? customs : bank
-    if (foreign.includes(held) && !isOpen(g)) return customs
-    return goods
-  }
-  if (g.built) return
-  if (g.tiles) return belt
-  if (g.piles.get(key(6, 7))?.length) return press
-  if (g.piles.get(key(7, 6))?.length) return rightGold
-  if (g.tax.until >= 0) return
-  if (g.tax.gray >= 2) return paper
-  return g.piles.get(key(5, 3))?.length ? coin : goods
-}
-
-const a = new Vector3()
-const b = new Vector3()
 export function DeliveryGuide({
   game,
   guide,
@@ -59,58 +25,117 @@ export function DeliveryGuide({
   guide: RefObject<HTMLDivElement | null>
   reduced: boolean
 }) {
-  const start = useRef<number | null>(null)
-  const last = useRef({ x: -1, y: -1, dx: 0, dy: 0, narrow: false })
+  const last = useRef({
+    x: -1,
+    y: -1,
+    dx: 0,
+    dy: 0,
+    narrow: false,
+    id: '',
+    since: 0,
+  })
   useFrame(({ camera, size }) => {
     const el = guide.current
+    if (!el) return
     const g = game.current
-    if (!el || !g.registered) return
-    start.current ??= g.time
-    const hint = nextDelivery(g)
-    if (!hint || (!reduced && g.time - start.current < 0.9)) {
-      if (!el.hidden) el.setAttribute('hidden', '')
+    const job = nextJob(g)
+    if (!job) {
+      if (!el.hidden) {
+        el.setAttribute('hidden', '')
+        el.removeAttribute('data-held')
+        el.removeAttribute('data-link')
+        last.current.id = ''
+      }
       return
     }
-    camera.updateMatrixWorld()
-    b.copy(hint.to).project(camera)
-    const x = Math.round(((b.x + 1) * size.width) / 2)
-    const y = Math.round(((1 - b.y) * size.height) / 2)
-    const sign = el.lastElementChild as HTMLElement
-    const path = el.firstElementChild as HTMLElement
-    if (el.hidden) el.removeAttribute('hidden')
-    if (sign.textContent !== hint.label) {
-      sign.replaceChildren(hint.label)
-      sign.toggleAttribute(
-        'data-side',
-        hint === coin || hint === paper || hint === belt,
+    const was = last.current
+    const path = el.children[0] as HTMLElement
+    const sign = el.children[1] as HTMLElement
+    const switcher = el.children[2] as HTMLButtonElement
+    const link = 'route' in job
+    const id = link
+      ? job.route.id
+      : job.item.id + ':' + job.site + ':' + Boolean(g.held)
+    const tall = size.width / size.height < 0.8
+    if (was.id !== id) {
+      was.id = id
+      was.since = g.time
+      sign.replaceChildren(job.label)
+      el.toggleAttribute('data-link', link)
+      el.toggleAttribute('data-held', !!g.held)
+      sign.toggleAttribute('data-side', !link && job.site === 'tax')
+      switcher.setAttribute(
+        'aria-label',
+        link
+          ? 'Build belt · ' + job.label
+          : 'Deliver ' +
+              (goods[job.item.kind] ?? job.item.kind) +
+              ' to ' +
+              job.label,
       )
+      switcher.toggleAttribute('disabled', !!g.held)
     }
-    if (last.current.x !== x || last.current.y !== y) {
-      el.style.setProperty('transform', `translate(${x}px,${y}px)`)
-      last.current.x = x
-      last.current.y = y
+    const changed = g.time - was.since
+    const help = !link && (!!g.held || changed > 2.8)
+    if (help !== el.hasAttribute('data-hint'))
+      el.toggleAttribute('data-hint', help)
+    if (link) {
+      const route = job.route
+      const i = route.path.findIndex(([x, y]) => !g.belts.has(key(x, y)))
+      const first = route.path[i]
+      const next = route.path[i + 1]
+      const second = next && !g.belts.has(key(next[0], next[1])) ? next : first
+      const [x, z] = toWorld(
+        (first[0] + second[0]) / 2,
+        (first[1] + second[1]) / 2,
+      )
+      destination.set(x, 0.15, z)
+    } else {
+      const site = sites[job.site]
+      const [x, z] = toWorld(
+        site.x + (site.w - 1) / 2,
+        site.y + (site.h - 1) / 2,
+      )
+      destination.set(x, job.site === 'booth' ? 1.02 : 1.27, z)
     }
-    const hide = !!g.held || !hint.from
+    camera.updateMatrixWorld()
+    destination.project(camera)
+    const x = Math.round(((destination.x + 1) * size.width) / 2)
+    const y = Math.round(((1 - destination.y) * size.height) / 2)
+    if (el.hidden) el.removeAttribute('hidden')
+    if (was.x !== x || was.y !== y) {
+      el.style.setProperty('transform', 'translate(' + x + 'px,' + y + 'px)')
+      was.x = x
+      was.y = y
+    }
+    const hide = !!g.held || link
     if (path.hidden !== hide) path.toggleAttribute('hidden', hide)
-    if (!hint.from || hide) return
-    a.copy(hint.from).project(camera)
-    const dx = x - Math.round(((a.x + 1) * size.width) / 2)
-    const dy = y - Math.round(((1 - a.y) * size.height) / 2)
+    if (hide || link) return
+    eachItem(
+      g,
+      reduced,
+      null,
+      ({ item, x, y, z }) => {
+        if (item === job.item) origin.set(x, y + heightOf(item) * 0.5, z)
+      },
+      tall,
+    )
+    origin.project(camera)
+    const dx = x - Math.round(((origin.x + 1) * size.width) / 2)
+    const dy = y - Math.round(((1 - origin.y) * size.height) / 2)
     const narrow = size.width < 700
-    if (
-      last.current.dx !== dx ||
-      last.current.dy !== dy ||
-      last.current.narrow !== narrow
-    ) {
+    if (was.dx !== dx || was.dy !== dy || was.narrow !== narrow) {
       path.style.setProperty(
         'transform',
         `translate(${-dx}px, ${-dy}px) rotate(${Math.atan2(dy, dx)}rad)`,
       )
       path.style.setProperty(
         'width',
-        `${Math.max(0, Math.hypot(dx, dy) - (narrow ? 17 : 37))}px`,
+        Math.max(0, Math.hypot(dx, dy) - (narrow ? 17 : 37)) + 'px',
       )
-      last.current = { x, y, dx, dy, narrow }
+      was.dx = dx
+      was.dy = dy
+      was.narrow = narrow
     }
   })
   return null

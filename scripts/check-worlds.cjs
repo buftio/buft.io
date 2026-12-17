@@ -135,18 +135,17 @@ async function walk(browser, width, height, reducedMotion) {
         const x = area.x + area.width * (width < 500 ? 0.28 : 0.49)
         await page.mouse.move(x, y)
         await page.mouse.down()
-        await page.mouse.move(x + Math.min(220, area.width * 0.48), y, {
-          steps: 6,
-        })
+        await page.mouse.move(
+          x + (Math.min(260, area.width * 0.52) * 2) / 3,
+          y,
+          {
+            steps: 6,
+          },
+        )
         await page.mouse.up()
         await dialog.locator('.q-jigsaw').waitFor({ state: 'attached' })
-        const cover = dialog.locator('.q-stage .play-cover')
-        if (await cover.isVisible()) {
-          await cover.click()
-          await dialog.locator('.q-jigsaw').waitFor()
-          await page.keyboard.press('Escape')
-          await dialog.locator('[data-full]').waitFor({ state: 'detached' })
-        }
+        assert.equal(await dialog.locator('.q-stage .play-cover').count(), 0)
+        await dialog.locator('.q-piece').first().waitFor()
         assert.equal(await dialog.locator('.q-piece').count(), 6)
         const ids = await page.evaluate(() =>
           JSON.parse(localStorage.getItem('buft.docking.v1')),

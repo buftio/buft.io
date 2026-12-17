@@ -8,7 +8,7 @@ const REACH = 0.75
 const DART_SPEED = 13
 const HIT = 0.55
 const COOLDOWN = 0.11
-const MUZZLE = 0.8
+export const MUZZLE = 0.8
 const KNOCK = 0.1
 const STUN = 0.08
 const POP = 1.3
@@ -96,6 +96,16 @@ export const newGame = (): Game => ({
   status: 'play',
 })
 
+export function sunrise(game: Game) {
+  const t = Math.min(
+    1,
+    Math.max(
+      0,
+      ((game.end < 0 ? game.time : game.end) / DURATION - 0.71) / 0.29,
+    ),
+  )
+  return t * t * (3 - 2 * t)
+}
 const wiggle = (virus: Virus, time: number) => {
   const t = time + virus.seed * 10
   return (
@@ -110,13 +120,21 @@ export const gait = (virus: Virus, time: number) =>
   0.45 +
   1.1 * Math.max(0, Math.sin((time + virus.seed * 7) * (3 + virus.seed * 2)))
 
-const place = (virus: Virus, time: number) => {
-  const angle = virus.angle + wiggle(virus, time)
+export const approachFor = (aspect: number) =>
+  Math.max(0.54, Math.min(1.51, 0.72 * aspect))
+const place = (virus: Virus, time: number, approach: number) => {
+  const limit = approach * (virus.big ? 0.83 : 1)
+  const angle =
+    Math.PI * 1.5 +
+    Math.min(
+      limit,
+      Math.max(-limit, virus.angle * (limit - 0.076) + wiggle(virus, time)),
+    )
   virus.x = Math.cos(angle) * virus.dist
   virus.z = Math.sin(angle) * virus.dist
 }
 
-function spawn(game: Game) {
+function spawn(game: Game, approach: number) {
   const progress = game.time / DURATION
   const kind = Math.floor(Math.random() * 4)
   const big =
@@ -125,7 +143,7 @@ function spawn(game: Game) {
     Math.random() < 0.12 + progress * 0.12
   const virus: Virus = {
     id: game.ids++,
-    angle: Math.PI * (0.92 + Math.random() * 1.16),
+    angle: Math.random() * 2 - 1,
     dist: SPAWN + Math.random() * 0.6,
     speed:
       (0.8 + progress * 0.9 + Math.random() * 0.3) *
@@ -140,7 +158,7 @@ function spawn(game: Game) {
     z: 0,
     born: game.time,
   }
-  place(virus, game.time)
+  place(virus, game.time, approach)
   game.viruses.push(virus)
   game.next = game.time + 1.6 - progress * 0.85 + Math.random() * 0.3
 }
@@ -195,7 +213,7 @@ function drop(game: Game) {
   game.nextDrop = game.time + 14 + Math.random() * 3
 }
 
-/** Picks up a fallen capsule: the gun fires a spread for a few seconds. */
+/** A capsule briefly fans each delivery out into five. */
 export function collect(game: Game, id: number) {
   if (game.status !== 'play' || !game.drops.some((item) => item.id === id))
     return false
@@ -212,12 +230,12 @@ export function settle(game: Game, dt: number) {
 }
 
 /** Advances the game. Returns true when the set of things on screen changed. */
-export function step(game: Game, dt: number) {
+export function step(game: Game, dt: number, approach = approachFor(1.6)) {
   if (game.status !== 'play') return settle(game, dt)
   let changed = false
   game.time += dt
   if (game.time >= game.next) {
-    spawn(game)
+    spawn(game, approach)
     changed = true
   }
   if (game.time >= game.nextDrop) {
@@ -229,7 +247,7 @@ export function step(game: Game, dt: number) {
       const stunned = game.time - virus.hit < STUN ? 0 : 1
       virus.dist -= virus.speed * gait(virus, game.time) * stunned * dt
     }
-    place(virus, game.time)
+    place(virus, game.time, approach)
     if (virus.dist < REACH * (virus.big ? 1.7 : 1)) {
       pop(game, virus, true)
       game.lives -= 1
@@ -283,20 +301,25 @@ export function aimAt(game: Game, point: { x: number; z: number }, gun: Point) {
   game.aim = Math.atan2(-(point.z - gun.z), point.x - gun.x)
 }
 
-/** Fires a syringe flat across the floor from the gun towards `point`, or a fan of them while the shotgun lasts. Rate-limited, so holding the trigger sprays. */
+/** Holding a point sends a stream of serum. The gold bonus sends a fan of five. */
 export function fire(game: Game, point: { x: number; z: number }, gun: Point) {
-  if (game.status !== 'play' || game.time - game.fired < COOLDOWN) return false
+  if (game.status !== 'play' || game.time - game.fired + 1e-8 < COOLDOWN)
+    return false
   aimAt(game, point, gun)
-  game.fired = game.time
-  const base = Math.atan2(point.z - gun.z, point.x - gun.x)
+  // Carry the fraction of the frame past each beat while holding.
+  const beat = game.fired + COOLDOWN
+  game.fired = game.time - beat > 0.05 ? game.time : beat
+  const base = -game.aim
+  const x = gun.x + Math.cos(base) * MUZZLE
+  const z = gun.z + Math.sin(base) * MUZZLE
   for (const turn of game.time < game.shotgun ? SPREAD : [0]) {
     const dx = Math.cos(base + turn)
     const dz = Math.sin(base + turn)
     game.darts.push({
       id: game.ids++,
-      x: gun.x + dx * MUZZLE,
+      x,
       y: gun.y,
-      z: gun.z + dz * MUZZLE,
+      z,
       vx: dx * DART_SPEED,
       vz: dz * DART_SPEED,
     })
@@ -304,7 +327,7 @@ export function fire(game: Game, point: { x: number; z: number }, gun: Point) {
   return true
 }
 
-/** Fires wherever the turret points, for keyboard play. */
+/** Send a drop in the current direction for keyboard play. */
 export const fireAhead = (game: Game, gun: Point) =>
   fire(
     game,

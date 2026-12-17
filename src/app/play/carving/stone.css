@@ -1,0 +1,360 @@
+.spring.carving::before {
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(
+    ellipse farthest-side at 44% 26%,
+    #955038,
+    #492132 50%,
+    #130d1b
+  );
+}
+.spring.carving::after {
+  background:
+    radial-gradient(
+      ellipse 74% 81% at 49% 45%,
+      transparent 42%,
+      #1f081638 78%,
+      #190c2288 100%
+    ),
+    linear-gradient(#15091baf, transparent 13%, transparent 81%, #15091bb5);
+}
+.spring.carving header {
+  gap: clamp(6px, 1.15vw, 16px);
+}
+.spring.carving header :is(a, button) {
+  background: #160f22a6;
+  backdrop-filter: blur(10px);
+}
+.spring.carving header h1 {
+  text-shadow: 0 1px 16px #180d18c7;
+}
+.spring.carving #surface[data-pointer] {
+  outline: none;
+}
+.spring.carving #detail {
+  position: absolute;
+  width: 136px;
+  height: 136px;
+  z-index: 4;
+  border: 2px solid #ffdb96;
+  box-shadow:
+    0 0 0 4px #4e2e25,
+    0 0 0 5px #ca8c54,
+    1px 11px 20px #1307198a;
+  border-radius: 50%;
+  pointer-events: none;
+}
+#detail[hidden] {
+  display: none;
+}
+.carving .wick {
+  position: absolute;
+  left: var(--wick-x);
+  top: var(--wick-y);
+  width: var(--lantern);
+  height: calc(1.24 * var(--lantern));
+  translate: -50% -50%;
+  cursor: pointer;
+  border-radius: 38%;
+  z-index: 1;
+}
+.carving .wick:is(:focus-visible, :hover) {
+  background: radial-gradient(ellipse at center, #ffd98926, transparent 72%);
+}
+.carving-rack {
+  position: absolute;
+  z-index: 2;
+  width: var(--rack-width);
+  display: flex;
+  left: 50%;
+  top: var(--rack-y);
+  transform: translate(-50%, -50%);
+}
+.carving-rack button {
+  width: 50%;
+  cursor: pointer;
+  height: max(52px, calc(0.98 * var(--pitch)));
+  display: grid;
+  place-items: end center;
+  outline-offset: 0;
+  color: #f9e3c7;
+}
+.carving-rack button span {
+  font-size: clamp(13px, calc(var(--pitch) * 0.17), 16px);
+  font-weight: 550;
+  letter-spacing: 0.025em;
+  text-shadow:
+    0 1px 3px #17071b,
+    0 0 7px #17071b;
+  line-height: 1.1;
+}
+.carving-rack button[aria-pressed='true'] span {
+  color: #ffe194;
+}
+.carving-rack button[aria-pressed='true'] span::before {
+  content: '';
+  position: absolute;
+  height: 0.47em;
+  width: 0.47em;
+  background: #ffd477;
+  box-shadow: 0 0 8px #ffc34393;
+  transform: translate(-1em, 0.3em) rotate(45deg);
+}
+.carving-links {
+  position: absolute;
+  bottom: max(24px, calc(env(safe-area-inset-bottom) + 15px));
+  z-index: 3;
+  inset-inline: clamp(16px, 4.4vw, 76px);
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.switch-studio {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding-inline: 16px;
+  font-size: 14px;
+  line-height: 1;
+  font-weight: 500;
+  background: #150d20b8;
+  backdrop-filter: blur(14px);
+  color: #ffebcb;
+  border: 1px solid #ffd4a759;
+  border-radius: 32px;
+  pointer-events: auto;
+}
+.switch-studio svg {
+  width: 19px;
+  height: 19px;
+  stroke-width: 1.65;
+  color: #ffd194;
+}
+.switch-studio:hover,
+.switch-studio[aria-pressed='true'] {
+  background: #6c3b38e3;
+  border-color: #ffd184;
+}
+.switch-studio:active {
+  scale: 0.96;
+}
+.carving-links button:first-child {
+  margin-right: auto;
+}
+.carving-links .rotate-stone {
+  margin-right: 10px;
+}
+.carving-links button:last-child {
+  width: 44px;
+  justify-content: center;
+  padding: 0;
+}
+.spring:not(.carving) .switch-studio {
+  position: absolute;
+  left: clamp(16px, 4.4vw, 76px);
+  bottom: max(env(safe-area-inset-bottom), 4vh);
+  z-index: 3;
+}
+.carving:not([data-loaded]) .carving-rack {
+  visibility: hidden;
+}
+.spring.carving p[role='alert'] {
+  text-wrap: balance;
+  white-space: normal;
+  bottom: 16vh;
+  border-radius: 12px;
+  padding: 7px 14px;
+  background: #150d20cb;
+  font-size: 13px;
+}
+@media (max-width: 790px) {
+  .spring:not(.carving) .switch-studio {
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: max(10px, env(safe-area-inset-bottom));
+  }
+  .spring:not(.carving) :is(p, .spring-return) {
+    bottom: calc(max(10px, env(safe-area-inset-bottom)) + 54px);
+  }
+  .spring.carving header h1 {
+    font-size: clamp(22px, 6.45vw, 30px);
+  }
+}
+@media (max-width: 367px) {
+  .carving-links button {
+    padding-inline: 12px;
+    font-size: 13px;
+    gap: 6px;
+  }
+  .spring.carving header h1 span {
+    display: none;
+  }
+  .spring.carving header h1 {
+    text-transform: capitalize;
+  }
+}
+@media (max-height: 550px) and (max-width: 720px) {
+  .spring.carving header h1 {
+    visibility: hidden;
+    width: 0;
+  }
+  .spring.carving header > :first-child {
+    order: -2;
+  }
+  .spring.carving header #spring-sound {
+    order: -1;
+  }
+  .spring.carving header {
+    align-items: flex-start;
+  }
+  .spring.carving header button:not(:first-child) {
+    width: 36px;
+    height: 36px;
+  }
+  .carving-links .switch-studio {
+    height: 39px;
+    padding-inline: 9px;
+    font-size: 13px;
+    gap: 5px;
+  }
+  .carving-links button:last-child {
+    padding: 0;
+    width: 39px;
+  }
+}
+@media (max-height: 500px) {
+  .spring.carving #detail {
+    width: 98px;
+    height: 98px;
+  }
+  .carving-links {
+    bottom: 8px;
+    inset-inline: 12px;
+  }
+  .spring.carving header {
+    margin: 9px 12px;
+  }
+  .spring.carving header h1 {
+    font-size: 24px;
+  }
+  .spring.carving header :is(button, a) {
+    height: 38px;
+    width: 38px;
+  }
+}
+.quarter-turns {
+  position: absolute;
+  left: 50%;
+  top: var(--stone-y);
+  z-index: 2;
+  --reach: calc(var(--pitch)*2.98);
+  --high: min(var(--reach), calc(var(--stone-y) - 26px));
+  color: #ffe6ad;
+  pointer-events: none;
+}
+.quarter-turns button {
+  position: absolute;
+  pointer-events: auto;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  translate: -50% -50%;
+  cursor: pointer;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    #351c27df 49%,
+    #e9b670bf calc(50% + 1px),
+    transparent calc(50% + 2px)
+  );
+}
+.quarter-turns button:hover,
+.quarter-turns button:focus-visible {
+  background: #844124;
+  color: #fff8dc;
+}
+.quarter-turns button:active {
+  scale: 0.91;
+}
+.quarter-turns svg {
+  width: 20px;
+  height: 20px;
+}
+.roll-left {
+  left: calc(-1 * var(--reach));
+  rotate: 180deg;
+}
+.roll-right {
+  left: var(--reach);
+}
+.roll-up {
+  top: calc(-1 * var(--high));
+  rotate: -90deg;
+}
+.roll-down {
+  top: min(var(--reach), calc(var(--rack-y) - var(--stone-y) - 50px));
+  rotate: 90deg;
+}
+.carving[data-compact] .quarter-turns {
+  --reach: calc(var(--pitch) * 3.36);
+}
+.carving[data-compact] :is(.roll-up, .roll-down) {
+  left: calc(var(--pitch) * -2.92);
+}
+.carving[data-compact] .roll-up {
+  top: calc(var(--pitch) * -1.86);
+}
+.carving[data-compact] .roll-down {
+  top: calc(var(--pitch) * 1.86);
+}
+.split-line {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 2px;
+  pointer-events: none;
+  transform-origin: left center;
+  background: repeating-linear-gradient(
+    90deg,
+    #ffeabdce 0 5px,
+    transparent 5px 10px
+  );
+  filter: drop-shadow(0 1px 1px #211821);
+}
+.split-line::before,
+.split-line::after {
+  position: absolute;
+  content: '';
+  top: 1px;
+  translate: -50% -50%;
+  rotate: 45deg;
+  width: 7px;
+  height: 7px;
+  background: #503125;
+  border: 1px solid #ffeabd;
+}
+.split-line::after {
+  left: 100%;
+}
+.split-line[data-ready],
+.split-line[data-ready]::before,
+.split-line[data-ready]::after {
+  background: #ffe292;
+  box-shadow: 0 0 6px #f8a94b;
+}
+.carving-rack button small {
+  display: none;
+  font-size: clamp(11px, calc(var(--pitch) * 0.154), 15px);
+  font-weight: 530;
+  color: #ffdfab;
+  line-height: 1.13;
+  text-shadow: 0 1px 3px #17071b;
+}
+.carving-rack button:is(:hover, :focus) small {
+  display: block;
+}
+.carving-rack button:is(:hover, :focus) span {
+  display: none;
+}

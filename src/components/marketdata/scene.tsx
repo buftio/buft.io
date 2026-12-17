@@ -1,8 +1,9 @@
 'use client'
 
-import { dioramaDpr } from '../three/first-frame'
+import { DioramaResolution } from '../three/first-frame'
 import { AmbientFrames } from '../three/ambient-frames'
-import { Canvas, useThree } from '@react-three/fiber'
+import { useThree } from '@react-three/fiber'
+import { PreparedCanvas } from '../three/prepared-canvas'
 import { useLayoutEffect, useMemo, useState, type RefObject } from 'react'
 import { Vector3 } from 'three'
 import { type Carpet, type RugDesign } from './design'
@@ -32,7 +33,7 @@ type Props = {
 const tilt = Math.atan2(30, 38) - Math.atan2(30, 44)
 
 function Environment(props: Props) {
-  const { camera, size, gl, setDpr } = useThree()
+  const { camera, size } = useThree()
   const invalidate = useThree((store) => store.invalidate)
   const busy = props.queue.length > 0
   useLayoutEffect(() => {
@@ -69,9 +70,18 @@ function Environment(props: Props) {
     const route = props.route.current
     const party = props.party.current
     if (!route || !party) return
-    const observer = new ResizeObserver(() =>
-      setRegions({ route: route.offsetHeight, party: party.offsetTop }),
-    )
+    // The first shader pass needs the mill and the street in the scene.
+    const measure = () => {
+      const height = route.offsetHeight
+      const top = party.offsetTop
+      setRegions((last) =>
+        last.route === height && last.party === top
+          ? last
+          : { route: height, party: top },
+      )
+    }
+    measure()
+    const observer = new ResizeObserver(measure)
     observer.observe(route)
     observer.observe(party)
     return () => observer.disconnect()
@@ -82,14 +92,14 @@ function Environment(props: Props) {
     camera.lookAt(0, 0, 0)
     camera.zoom = unit
     camera.updateProjectionMatrix()
-    setDpr(dioramaDpr(size.width, size.height, gl.capabilities.maxTextureSize))
-  }, [camera, unit, height, gl, setDpr, size.width, size.height])
+  }, [camera, unit, height, size.width, size.height])
   if (!regions.route) return null
   return (
     <>
       <AmbientFrames paused={props.reduced || busy} fps={24} />
-      <ambientLight color="#f9dfef" intensity={0.43} />
-      <hemisphereLight args={['#ffefeb', '#ad7195', 1.38]} />
+      <ambientLight color="#f0dfef" intensity={0.29} />
+      <hemisphereLight args={['#e3edff', '#ad7195', 1.27]} />
+      <directionalLight position={[8, 6, -9]} color="#ffd099" intensity={1.8} />
       <directionalLight
         position={[-42, 50 + height, 18 + height]}
         intensity={3.1}
@@ -152,17 +162,19 @@ function Environment(props: Props) {
 }
 
 export default function WorkshopScene(props: Props) {
+  const [dpr, setDpr] = useState(1)
   return (
-    <Canvas
+    <PreparedCanvas
       frameloop={props.queue.length && !props.reduced ? 'always' : 'demand'}
       shadows="percentage"
       resize={{ offsetSize: true, debounce: 0, scroll: false }}
       orthographic
       camera={{ position: [0, 100, 150], zoom: 70, near: 0.1, far: 2000 }}
-      dpr={1}
+      dpr={dpr}
       gl={{ alpha: true, antialias: true }}
     >
+      <DioramaResolution set={setDpr} />
       <Environment {...props} />
-    </Canvas>
+    </PreparedCanvas>
   )
 }

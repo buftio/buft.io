@@ -1,0 +1,126 @@
+.k-stage {
+  overflow-anchor: none;
+}
+.k-step:not(.is-intro) {
+  background: #fff6da;
+  border-radius: 5px;
+  box-shadow:
+    0 3px 2px #34302f2d,
+    0 10px 38px #30203929;
+  backdrop-filter: none;
+  --ticket: radial-gradient(circle at 0 56%, transparent 4px, #000 4.5px);
+  mask-image:
+    var(--ticket),
+    radial-gradient(circle at 100% 56%, transparent 4px, #000 4.5px);
+  mask-composite: intersect;
+  padding-inline: 18px;
+}
+.k-step:not(.is-intro) > span {
+  display: block;
+  padding-bottom: 5px;
+  border-bottom: 1px dashed #bc996d;
+  color: #854a36;
+  font-size: 11px;
+}
+.k-step[data-paid] p {
+  padding-right: 64px;
+}
+.k-step .k-paid {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  translate: 0 -24%;
+  rotate: -10deg;
+  border: 3px double #24725b;
+  text-transform: uppercase;
+  color: #24725b;
+  border-radius: 4px;
+  line-height: 1;
+  padding: 3px;
+  font:
+    600 15px 'DM Mono',
+    monospace;
+}
+.k-guide:not([data-hint]) b,
+.k-guide:not([data-hint]) i::after {
+  opacity: 0;
+}
+.k-guide b,
+.k-guide i::after {
+  transition: opacity 0.22s ease;
+}
+.k-guide button {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  translate: -50% -50%;
+  width: clamp(33px, 3.1vw, 46px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  color: #fff7d9;
+  background: #264e56;
+  border: 2px solid #ffea9a;
+  box-shadow:
+    0 3px 0 #101e36,
+    0 0 0 4px #d49641b0,
+    0 0 18px #fff6a4;
+  opacity: 0;
+  pointer-events: none;
+}
+.k-guide[data-link] button,
+.k-guide button:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+.k-guide[data-link] b {
+  display: none;
+}
+.k-guide button:hover {
+  background: #427762;
+}
+.k-guide button:focus-visible {
+  outline: 3px solid #fff;
+}
+.k-guide:not([data-link]) button:focus-visible svg {
+  display: none;
+}
+.k-guide:not([data-link]) button:focus-visible::after {
+  content: '↵';
+  font-size: 20px;
+}
+.k-guide:has(:focus-visible) b:not([data-side]) {
+  translate: -50% calc(-100% - 32px);
+  opacity: 1;
+}
+.k-guide:has(:focus-visible) b[data-side] {
+  opacity: 0;
+}
+@media (max-width: 360px) {
+  .k-step.is-done .k-paid {
+    font-size: 11px;
+    right: 10px;
+  }
+}
+.k-guide i::before {
+  border-color: #fff0ac;
+  box-shadow: 0 0 10px #fbbd4d7d;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .k-step .k-paid {
+    animation: k-imprint 0.26s ease-out;
+  }
+  .k-guide[data-link] button {
+    animation: k-pour 0.28s ease-out;
+  }
+  @keyframes k-pour {
+    from {
+      scale: 0.4;
+      opacity: 0.1;
+    }
+  }
+}
+@media (max-width: 399px) {
+  .k-step:not(.is-intro) {
+    padding-inline: 14px;
+  }
+}

@@ -9,8 +9,9 @@ import {
   MeshBasicMaterial,
   MeshStandardMaterial,
   Object3D,
-  type Group,
   type Mesh,
+  type PlaneGeometry,
+  type ShaderMaterial,
 } from 'three'
 import { geo } from '../marketdata/models/clay'
 import type { V3 } from './layout'
@@ -162,35 +163,58 @@ export function Flash({
   color?: string
   life?: number
 }) {
-  const group = useRef<Group>(null)
-  const ring = useRef<Mesh>(null)
-  const glow = useRef<Mesh>(null)
+  const pulse = useRef<Mesh<PlaneGeometry, ShaderMaterial>>(null)
+  const uniforms = useMemo(
+    () => ({
+      tint: { value: new Color(color) },
+      age: { value: 0 },
+    }),
+    [color],
+  )
   const start = useStart(since, at)
   useFrame(({ clock, camera }) => {
+    const light = pulse.current
+    if (!light) return
     const t = start(clock.elapsedTime) / life
-    const on = t > 0 && t < 1
-    if (group.current) {
-      group.current.visible = on
-      group.current.quaternion.copy(camera.quaternion)
-    }
-    if (!on) return
-    const out = 1 - (1 - t) ** 3
-    ring.current?.scale.setScalar(size * (0.3 + out * 1.4))
-    glow.current?.scale.setScalar(size * 0.5 * (1 - t))
-    if (ring.current)
-      (ring.current.material as MeshBasicMaterial).opacity = 1 - t
-    if (glow.current)
-      (glow.current.material as MeshBasicMaterial).opacity = 0.9 * (1 - t)
+    light.visible = t > 0 && t < 1
+    if (!light.visible) return
+    light.quaternion.copy(camera.quaternion)
+    light.material.uniforms.age.value = t
   })
   return (
-    <group ref={group} position={position} visible={false}>
-      <mesh ref={ring} geometry={geo.torus}>
-        <meshBasicMaterial color={color} transparent depthWrite={false} />
-      </mesh>
-      <mesh ref={glow} geometry={geo.sphere} scale={0}>
-        <meshBasicMaterial color="#fff6d8" transparent depthWrite={false} />
-      </mesh>
-    </group>
+    <mesh ref={pulse} position={position} visible={false} scale={size}>
+      <planeGeometry args={[2, 2]} />
+      <shaderMaterial
+        uniforms={uniforms}
+        transparent
+        depthWrite={false}
+        blending={AdditiveBlending}
+        vertexShader={`
+          varying vec2 p;
+          void main(){
+            p=position.xy;
+            gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+          }
+        `}
+        fragmentShader={`
+          varying vec2 p;
+          uniform vec3 tint;
+          uniform float age;
+          void main(){
+            float fade=1.-age;
+            float r=length(p);
+            float edge=abs(r-(.84-.7*fade*fade*fade));
+            float rim=.46*(1.-smoothstep(.003,.017,edge))
+                     +.17*(1.-smoothstep(.0,.095,edge));
+            float core=.38*exp(-17.*r*r)+.54*exp(-120.*r*r);
+            float glint=.32*exp(-7.*p.x*p.x-1600.*p.y*p.y);
+            float light=(rim+(core+glint)*fade)*fade*smoothstep(.0,.095,age);
+            gl_FragColor=vec4(mix(tint,vec3(1.),core*.56),light);
+            #include <colorspace_fragment>
+          }
+        `}
+      />
+    </mesh>
   )
 }
 

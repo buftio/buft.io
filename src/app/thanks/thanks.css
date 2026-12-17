@@ -79,17 +79,14 @@
 .thanks section p:not(:first-child) {
   margin-top: 14px;
 }
-.thanks h3:not(:first-child) {
-  margin-top: 42px;
-}
+
 .thanks article a {
   color: #ffbf90;
 }
 .thanks h3 a {
   color: inherit;
 }
-.thanks section a:hover,
-.thanks section p a[href^='/p/'] {
+.thanks section a:hover {
   text-decoration: underline;
   text-underline-offset: 4px;
   text-decoration-thickness: 1px;
@@ -100,7 +97,7 @@
 .thanks section p a:hover {
   text-decoration: underline;
 }
-.thanks section a svg {
+.thanks section :is(h3, p) a svg {
   display: inline;
   vertical-align: super;
   margin-left: 2px;

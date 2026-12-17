@@ -123,6 +123,7 @@ export function Verge({ sky }: { sky: LakeSky }) {
       />
       <shaderMaterial
         ref={ref}
+        index0AttributeName="uv"
         uniforms={uniforms}
         transparent
         depthTest={false}

@@ -1,9 +1,10 @@
 'use client'
 import { useFirstFrame } from '../three/first-frame'
 
-import { Canvas, useFrame, useThree } from '@react-three/fiber'
+import { PreparedCanvas } from '../three/prepared-canvas'
+import { useFrame, useThree } from '@react-three/fiber'
 import { memo, useLayoutEffect, useMemo, useRef } from 'react'
-import { Group, Quaternion, Vector3 } from 'three'
+import { Group, Quaternion, Vector3, MeshStandardMaterial } from 'three'
 import { Clay, clay, geo } from '../marketdata/models/clay'
 import type { Atom, Element, Molecule } from './molecule'
 import {
@@ -19,12 +20,13 @@ import { tones } from './palette'
 import { Scenery } from './scenery'
 import { Clipboard } from './furniture'
 import type { Celebration } from './use-lab'
-import type { BoardPlacement } from './board-motion'
+import type { BoardPlacement } from './prop-placement'
 
 type Props = {
   view: View
   molecule: Molecule
   selected: number
+  lift: number
   fit: Fit
   task: number
   completed: number[]
@@ -88,12 +90,27 @@ function Bond({ from, to }: { from: Atom; to: Atom }) {
   )
 }
 
+const glass = {
+  C: new MeshStandardMaterial({
+    color: '#3e3649',
+    roughness: 0.28,
+    metalness: 0.1,
+  }),
+  O: new MeshStandardMaterial({
+    color: '#ec573b',
+    roughness: 0.24,
+    metalness: 0.05,
+  }),
+}
+
 function Bead({
   atom,
+  lift,
   away,
   reduced,
 }: {
   atom: Atom
+  lift: number
   away: { x: number; y: number }
   reduced: boolean
 }) {
@@ -104,18 +121,21 @@ function Bead({
     if (!ref.current) return
     if (reduced) age.current = Infinity
     const t = Math.min(1, age.current / 0.16)
-    ref.current.position.y = BEAD_Y + (1 - t * t) * 0.08
+    ref.current.position.y = BEAD_Y + lift + (1 - t * t) * 0.08
     if (t < 1) {
       age.current += Math.min(delta, 0.05)
       invalidate()
     }
   })
   return (
-    <group ref={ref} position={[atom.x, BEAD_Y, atom.y]}>
-      <Clay
-        shape="sphere"
-        color={atom.element === 'C' ? tones.carbon : tones.oxygen}
-        size={radius * 2}
+    <group ref={ref} position={[atom.x, BEAD_Y + lift, atom.y]}>
+      <mesh
+        geometry={geo.smoothSphere}
+        material={glass[atom.element]}
+        scale={radius * 2}
+        castShadow
+        receiveShadow
+        dispose={null}
       />
       {atom.element === 'O' && (
         <Clay
@@ -132,9 +152,10 @@ function Bead({
 const MoleculeView = memo(function MoleculeView({
   molecule,
   selected,
+  lift,
   fit,
   reduced,
-}: Pick<Props, 'molecule' | 'selected' | 'fit' | 'reduced'>) {
+}: Pick<Props, 'molecule' | 'selected' | 'lift' | 'fit' | 'reduced'>) {
   const byId = new Map(molecule.atoms.map((atom) => [atom.id, atom]))
   const awayFrom = (atom: Atom) => {
     const bond = molecule.bonds.find((b) => b.includes(atom.id))
@@ -159,6 +180,7 @@ const MoleculeView = memo(function MoleculeView({
         <Bead
           key={atom.id}
           atom={atom}
+          lift={atom.element === 'O' ? lift : 0}
           away={awayFrom(atom)}
           reduced={reduced}
         />
@@ -187,7 +209,12 @@ function Stage(props: Props) {
   return (
     <>
       <Camera view={view} />
-      <ambientLight color="#d3dfff" intensity={0.44} />
+      <ambientLight color="#d3dfff" intensity={0.29} />
+      <directionalLight
+        position={[-7, 4, -6]}
+        intensity={1.68}
+        color="#98d8ff"
+      />
       <hemisphereLight args={['#ffe8db', '#82578f', 1.05]} />
       <directionalLight
         position={[9, 14, 3]}
@@ -221,6 +248,7 @@ function Stage(props: Props) {
       <MoleculeView
         molecule={props.molecule}
         selected={props.selected}
+        lift={props.lift}
         fit={props.fit}
         reduced={props.reduced}
       />
@@ -231,7 +259,8 @@ function Stage(props: Props) {
 
 export default function Bench(props: Props) {
   return (
-    <Canvas
+    <PreparedCanvas
+      film="bench"
       orthographic
       shadows="percentage"
       frameloop="demand"
@@ -241,6 +270,6 @@ export default function Bench(props: Props) {
       gl={{ alpha: true, antialias: true }}
     >
       <Stage {...props} />
-    </Canvas>
+    </PreparedCanvas>
   )
 }

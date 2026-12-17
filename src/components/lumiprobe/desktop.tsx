@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo } from 'react'
 import { CanvasTexture, PlaneGeometry, SRGBColorSpace } from 'three'
+import { recipes } from './palette'
 import { propPoses } from './prop-placement'
 import {
   SHELF_DEPTH,
@@ -175,7 +176,27 @@ function shelf(ctx: Paint, view: View, width: number, front: number) {
     pool(ctx, x, 0, radius, radius, '#311432cd', 0.45)
   bottles.forEach((_, index) => {
     const x = bottleX(index, view)
-    contact(x, 0.66)
+    contact(x, 0.68)
+    const tint = recipes[index].shoulder
+    const cast = Math.tanh((x - view.span * 0.27) / 4)
+    pool(ctx, x + cast * 0.44, 0.14, 0.83, 0.39, tint + '68', 0.21)
+    ctx.save()
+    ctx.translate(x + cast * 0.22, 0.16)
+    ctx.scale(1, 0.75)
+    ctx.lineCap = 'round'
+    for (const [radius, thickness, alpha] of [
+      [0.39, 0.12, '35'],
+      [0.48, 0.027, 'bc'],
+      [0.57, 0.018, '85'],
+    ] as const) {
+      ctx.lineWidth = thickness
+      ctx.strokeStyle = tint + alpha
+      ctx.beginPath()
+      const start = cast < 0 ? Math.PI * 0.43 : Math.PI * 0.04
+      ctx.arc(0, 0, radius, start, start + 1.21)
+      ctx.stroke()
+    }
+    ctx.restore()
     ctx.lineWidth = 0.026
     ctx.strokeStyle = '#ffc882a6'
     ctx.beginPath()
@@ -272,7 +293,7 @@ function worktop(view: View) {
     front - 0.2,
     view.span * 0.26,
     depth * 0.74,
-    '#ffd98874',
+    '#ffdb967b',
   )
   const falloff = ctx.createLinearGradient(0, 0, 0, depth)
   falloff.addColorStop(0, '#290e34b9')

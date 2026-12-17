@@ -4,11 +4,11 @@ import { useFrame, useLoader, useThree } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { Lanterns } from './lanterns'
-import { atmosphere, type LakeSky } from './sunset'
+import { atmosphere, frameSky, type LakeSky } from './sunset'
 import { breeze } from './reeds'
 import { rippleMotion, type Ripples } from './ripples'
 import { advanceSky, skyMotion, skyPosition } from './daylight'
-import { waterLevel } from '@/lib/projects'
+import { projects, waterLevel } from '@/lib/projects'
 
 const skyVertex = `
   varying vec2 coord;
@@ -33,19 +33,15 @@ const landscape = `
   varying vec2 coord;
   varying vec3 sightline;
   uniform sampler2D painting;
-  uniform vec2 offset;
-  uniform float aspect;
+  uniform vec4 crop;
   uniform float time;
-  uniform float phone;
+  uniform float shore;
   uniform float moon;
   ${skyMotion}
   ${atmosphere}
   void main() {
-    float width = clamp(aspect * .5, .17, .992);
-    float height = min(1., 2. / aspect);
-    vec2 uv = (coord - vec2(mix(.66,.54,phone), .69)) * vec2(width,height) + vec2(.657,.69);
-    uv += offset * min(.42, 1. - width);
-    uv.y -= phone * min(.114, uv.y * .25);
+    vec2 uv = coord*crop.xy+crop.zw;
+    uv.y -= min(shore, uv.y * .36);
     float lake = smoothstep(.0,.15,.457-uv.y);
     float shine = 0.;
     vec2 p = vec2(0.);
@@ -102,6 +98,10 @@ class PaintingLoader extends THREE.TextureLoader {
 if (typeof window !== 'undefined')
   useLoader.preload(PaintingLoader, '/valley.avif')
 
+export function clearPainting() {
+  useLoader.clear(PaintingLoader, '/valley.avif')
+}
+
 const sunColor = new THREE.Color('#ffe9c3')
 const moonColor = new THREE.Color('#86acff')
 const warmRim = new THREE.Color('#ffaf78')
@@ -120,6 +120,7 @@ export function Valley({
 }) {
   const invalidate = useThree((state) => state.invalidate)
   const progress = useRef(Number(night))
+  const drift = useRef(0)
   const keyLight = useRef<THREE.DirectionalLight>(null)
   const rim = useRef<THREE.DirectionalLight>(null)
   const painting = useLoader(PaintingLoader, '/valley.avif')
@@ -127,10 +128,7 @@ export function Valley({
   const initial = useMemo(
     () => ({
       painting: { value: painting },
-      offset: { value: new THREE.Vector2() },
       unproject: { value: new THREE.Matrix4() },
-      aspect: { value: 1 },
-      phone: { value: 0 },
       ...sky,
       ...ripples.uniforms(),
     }),
@@ -139,6 +137,7 @@ export function Valley({
   useFrame(({ size, pointer, camera }, delta) => {
     const dt = Math.min(delta, 0.05)
     const uniforms = shader.current!.uniforms
+    uniforms.shore.value = sky.shore.value
     camera.updateMatrixWorld()
     uniforms.unproject.value
       .extractRotation(camera.matrixWorld)
@@ -149,7 +148,7 @@ export function Valley({
       progress.current = next
       const { dusk, height, light } = skyPosition(next)
       sky.moon.value = uniforms.moon.value = dusk
-      uniforms.discHeight.value = height
+      sky.discHeight.value = uniforms.discHeight.value = height
       sky.daylight.value = uniforms.daylight.value = light
       keyLight.current!.color.lerpColors(sunColor, moonColor, dusk)
       keyLight.current!.intensity = (2.2 - 1.2 * dusk) * (0.64 + 0.36 * light)
@@ -157,11 +156,6 @@ export function Valley({
       rim.current!.intensity = 2.4 + 1.1 * light
       if (next !== target) invalidate()
     }
-    initial.aspect.value = uniforms.aspect.value = size.width / size.height
-    initial.phone.value = uniforms.phone.value = Number(
-      (size.width < 700 || size.width / size.height <= 0.94) &&
-        size.height > 500,
-    )
     if (!reduced) {
       uniforms.time.value += dt
       ripples.advance(dt)
@@ -169,13 +163,14 @@ export function Valley({
     } else ripples.count = 0
     sky.time.value = uniforms.time.value
     ripples.sync(uniforms)
-    const v = uniforms.offset.value
-    v.x = THREE.MathUtils.damp(
-      v.x,
+    drift.current = THREE.MathUtils.damp(
+      drift.current,
       reduced ? 0 : pointer.x * 0.018 + (camera.position.x + 6.5) * 0.004,
       3,
       dt,
     )
+    frameSky(sky, size.width / size.height, drift.current)
+    uniforms.crop.value.copy(sky.crop.value)
   }, -0.5)
   return (
     <>
@@ -191,7 +186,7 @@ export function Valley({
         intensity={3.5}
         color="#ffaf78"
       />
-      <Lanterns frame={initial} />
+      <Lanterns frame={sky} />
       <mesh frustumCulled={false} renderOrder={-20}>
         <planeGeometry args={[2, 2]} />
         <shaderMaterial
@@ -223,20 +218,25 @@ export function Valley({
 export function ReflectionMaterial({
   reduced,
   stone = false,
+  lights,
+  blooms,
   ripples,
 }: {
   ripples: Ripples
   reduced: boolean
   stone?: boolean
+  lights?: { value: Float32Array }
+  blooms?: { value: Float32Array }
 }) {
   const ref = useRef<THREE.ShaderMaterial>(null)
   const uniforms = useMemo(
     () => ({
       time: { value: 0 },
       stone: { value: stone },
+      ...(lights && blooms ? { lantern: lights, blooms } : {}),
       ...ripples.uniforms(),
     }),
-    [stone, ripples],
+    [stone, ripples, lights, blooms],
   )
   useFrame((_, dt) => {
     if (!ref.current) return
@@ -256,10 +256,18 @@ export function ReflectionMaterial({
       vertexShader={`
         varying vec2 coord;
         varying vec2 surface;
+        varying vec3 gleam;
+        #ifdef USE_INSTANCING
+          uniform vec3 lantern[${projects.length}];
+          uniform vec3 blooms[${projects.length}];
+        #endif
         void main(){
+          gleam=vec3(1.,.32,.064);
           coord = uv-.5;
           vec4 world = vec4(position,1.);
           #ifdef USE_INSTANCING
+            gleam=mix(gleam,lantern[gl_InstanceID],blooms[gl_InstanceID].z);
+            world.xyz *= blooms[gl_InstanceID].x;
             world = instanceMatrix*world;
           #endif
           world = modelMatrix*world;
@@ -270,6 +278,7 @@ export function ReflectionMaterial({
         ${waterMotion}
         varying vec2 coord;
         varying vec2 surface;
+        varying vec3 gleam;
         uniform float time;
         uniform bool stone;
         void main(){
@@ -287,13 +296,13 @@ export function ReflectionMaterial({
           float ripple = (stone ? .36 : .62) * pow(.5+.5*sin(phase),15.) * smoothstep(.12,.28,d);
           ripple *= smoothstep(.1,.77,facing) * (.72 + .21*wave);
           float glow = stone ? 0. : .78*(1.-smoothstep(.01,.22,r));
-          vec3 tint = mix(vec3(.062,.018,.044),vec3(1.,.32,.064),glow);
+          vec3 tint = mix(vec3(.062,.018,.044),gleam,glow);
           float alpha = light*(.94+ripple*.3);
           if (!stone && along>0.) {
             float crosswise = dot(direction,vec2(radial.y,-radial.x));
             float trail = 1.-smoothstep(.012,.135,abs(crosswise+.021*wave));
             trail *= (1.-smoothstep(.19,.47,r))*(.67+.28*sin(phase+wave));
-            tint += vec3(1.45,.51,.063)*trail;
+            tint += 1.45*gleam*trail;
             alpha = max(alpha,trail);
           }
           float shine = .52*field.x + .32*dot(direction,field.yz);

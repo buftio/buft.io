@@ -3,10 +3,18 @@ import { useFirstFrame } from '../three/first-frame'
 
 import { useFrame, useThree } from '@react-three/fiber'
 import { useLayoutEffect, useMemo, useRef, type RefObject } from 'react'
-import { Group, MathUtils, Vector3, type Object3D } from 'three'
+import { Group, Vector3, type Object3D } from 'three'
 import { Warehouse, Shop } from './models/buildings'
+import { Cottage } from './models/cottage'
 import { MillDetails } from './models/mill-details'
-import { Rug } from './rug'
+import {
+  loomSlot,
+  loomPose,
+  rollStart,
+  head,
+  rugLength,
+  drumRadius,
+} from './loom-motion'
 import { CostSheet } from './cost-sheet'
 import { type RugDesign } from './design'
 import { type Run, type WorkshopClock } from './workshop-state'
@@ -41,45 +49,43 @@ export default function Journey({
 }: Props) {
   const { camera, size } = useThree()
   const traveling = queue.filter((rug) => rug.progress >= 0)
-  const weaver = queue.find((rug) => rug.progress >= 0 && rug.progress < 0.207)
+  const { rug: weaver, start } = loomSlot(queue)
   const invoice = queue.findLast((rug) => rug.progress >= 0.43) ?? queue[0]
   const focused = queue[0]?.id
   const factory = useRef<Group>(null)
-  const shuttle = useRef<Object3D | undefined>(undefined)
+  const motion = useRef(loomPose(0, 0))
   const roller = useRef<Object3D | undefined>(undefined)
   useLayoutEffect(() => {
-    shuttle.current = factory.current?.getObjectByName('loom-shuttle')
     roller.current = factory.current?.getObjectByName('loom-roller')
   }, [])
-  const weaving = useRef<Group>(null)
   const invoiceClock = useRef({ progress: 0, time: 0 })
   const v = useMemo(() => new Vector3(), [])
   useFirstFrame(onReady)
   useFrame(() => {
-    const p =
-      clock.current.runs.find((rug) => rug.id === weaver?.id)?.progress ?? 1
-    const woven = MathUtils.clamp(p / 0.186, 0, 1)
-    if (shuttle.current)
-      shuttle.current.position.x = paused
-        ? 0
-        : Math.sin(woven * Math.PI * 16) * 0.65
-    if (roller.current && !paused)
-      roller.current.rotation.x = (-woven * 1.65) / 0.096
-    if (weaving.current) {
-      const length =
-        (0.06 + woven * 0.94) * (1 - MathUtils.smoothstep(p, 0.186, 0.207))
-      weaving.current.visible = p >= 0 && p < 0.207
-      weaving.current.scale.z = length
-      weaving.current.position.z = 0.728 + (length * 1.65) / 2
-      if (weaver?.id === focused && marker.current && p < 0.207) {
-        weaving.current.getWorldPosition(v).project(camera)
-        marker.current.style.transform = `translate(${((v.x + 1) * size.width) / 2}px, ${((1 - v.y) * size.height) / 2}px)`
+    const mill = factory.current
+    const current =
+      weaver && clock.current.runs.find((rug) => rug.id === weaver.id)
+    if (mill) {
+      const p = current ? (paused ? rollStart : current.progress) : 0
+      const pose = loomPose(p, start)
+      motion.current = pose
+      const focus = weaver?.id === focused && !paused ? pose.focus : 0
+      const base = narrow ? 0.97 : 1
+      mill.scale.setScalar(base * (1 + (narrow ? 0.38 : 0.27) * focus))
+      mill.position.x = layout.mill[0] + focus * (narrow ? 0.18 : 0.41)
+      mill.rotation.y = -0.35 + focus * 0.252
+      if (roller.current)
+        roller.current.rotation.x = (-pose.woven * rugLength) / drumRadius
+      if (current && weaver?.id === focused && marker.current) {
+        v.set(0, 0.54, head + pose.follow * rugLength * 0.38)
+        mill.localToWorld(v).project(camera)
+        marker.current.style.transform = `translate(${((v.x + 1) * size.width) / 2}px,${((1 - v.y) * size.height) / 2}px)`
       }
     }
     invoiceClock.current.progress =
       clock.current.runs.find((rug) => rug.id === invoice?.id)?.progress ?? 0
     invoiceClock.current.time = clock.current.time
-  })
+  }, -1)
   return (
     <>
       <Road curve={layout.roads.truck} />
@@ -92,12 +98,12 @@ export default function Journey({
         scale={narrow ? 0.97 : 1}
       >
         <Island radius={2.2} color="#dfae79" />
-        <MillDetails design={weaver?.design ?? design} still={reduced} />
-        {weaver && (
-          <group ref={weaving} position={[0, 0.265, 0.728]}>
-            <Rug design={weaver.design} width={1.05} length={1.65} />
-          </group>
-        )}
+        <MillDetails
+          design={weaver?.design ?? design}
+          still={reduced}
+          motion={motion}
+          working={!!weaver}
+        />
       </group>
       <group
         position={layout.storage}
@@ -115,8 +121,11 @@ export default function Journey({
         <Island radius={2} color="#dfad89" />
         <Shop />
       </group>
-      <group position={layout.owner} rotation={[0, -0.3, 0]}>
-        <Island radius={1.45} color="#9ec3aa" />
+      <group position={layout.owner}>
+        <Cottage narrow={narrow} />
+        <group rotation={[0, -0.3, 0]}>
+          <Island radius={1.45} color="#569889" />
+        </group>
       </group>
       {traveling.map((rug) => (
         <Delivery
@@ -138,6 +147,7 @@ export default function Journey({
       >
         <CostSheet
           design={invoice?.design ?? design}
+          name={invoice?.name}
           clock={invoiceClock}
           reduced={reduced}
         />

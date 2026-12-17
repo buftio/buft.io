@@ -10,7 +10,19 @@ const frames = [
   ],
 ]
 
-export function GardenPoster({ full = true }: { full?: boolean }) {
+export function GardenPoster({
+  full = true,
+  night = false,
+}: {
+  full?: boolean
+  night?: boolean
+}) {
+  if (night)
+    return (
+      <picture className="garden-poster garden-night">
+        <img src="/garden-credits.webp" alt="" />
+      </picture>
+    )
   return (
     <picture className="garden-poster">
       {full && (

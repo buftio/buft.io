@@ -1,12 +1,14 @@
 'use client'
 
 import { useFrame } from '@react-three/fiber'
-import { useMemo, useRef } from 'react'
+import { useMemo, useRef, type RefObject } from 'react'
+import { sunrise, type Game } from './defense'
 import type { ShaderMaterial } from 'three'
 
 const twilight = `
   varying vec2 pane;
   uniform float seconds;
+  uniform float dawn;
   float hash(vec2 p) {
     return fract(sin(dot(p, vec2(37.12, 13.71))) * 827.19);
   }
@@ -31,6 +33,14 @@ const twilight = `
       basins += 1.-smoothstep(.06,.075,length(lunar-vec2(-.27,.25)));
       vec3 face=mix(vec3(1.,.86,.63), vec3(1.,.97,.84),smoothstep(-.6,.23,lunar.y-lunar.x*.5));
       sky=mix(sky,face-basins*vec3(.01,.055,.098),1.-smoothstep(.565,.59,moon));
+    }
+    if(dawn>0.){
+      vec2 solar=p-vec2(29.14,1.67+1.93*dawn);
+      float d=length(solar);
+      vec3 morning=mix(vec3(1.,.57,.36),vec3(.54,.69,.88),smoothstep(2.3,6.3,height));
+      morning+=vec3(.37,.31,.15)*exp(-d*.67)+vec3(.14,.11,.085)*haze.x;
+      morning+=vec3(.64,.52,.42)*(1.-smoothstep(.56,.6,d));
+      sky=mix(sky,morning,dawn);
     }
     for(int i=0;i<2;i++){
       vec2 city=p*vec2(i==0 ? 1.65 : .97, 1.);
@@ -61,7 +71,8 @@ const twilight = `
         wall*=1.-.18*smoothstep(.33,.5,edge);
         wall-=.023*step(.89,inset.y*2.);
         vec3 warmth=mix(vec3(.26,.66,.88),vec3(.93,.55,.24),smoothstep(.67,.82,w));
-        sky=wall+light*warmth*smoothstep(.07,.15,roof-height)*(.3+height*.23);
+        wall+=dawn*vec3(.31,.16,.08);
+        sky=wall+(1.-.8*dawn)*light*warmth*smoothstep(.07,.15,roof-height)*(.3+height*.23);
         sky+=vec3(.22,.14,.15)*(1.-smoothstep(.15,2.34,height));
       }
     }
@@ -88,10 +99,20 @@ const twilight = `
   }
 `
 
-export function Observatory({ reduced }: { reduced: boolean }) {
+export function Observatory({
+  reduced,
+  game,
+}: {
+  reduced: boolean
+  game: RefObject<Game>
+}) {
   const sky = useRef<ShaderMaterial>(null)
-  const uniforms = useMemo(() => ({ seconds: { value: 0 } }), [])
+  const uniforms = useMemo(
+    () => ({ seconds: { value: 0 }, dawn: { value: 0 } }),
+    [],
+  )
   useFrame((_, delta) => {
+    if (sky.current) sky.current.uniforms.dawn.value = sunrise(game.current)
     if (sky.current && !reduced)
       sky.current.uniforms.seconds.value += Math.min(delta, 0.08)
   })

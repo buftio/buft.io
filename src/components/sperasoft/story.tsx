@@ -1,28 +1,27 @@
 'use client'
 
+import type { StoryProps } from '../project-dialog'
 import { useGameProgress } from '../use-game-progress'
 import { useVisibleMotion } from '../use-visible-motion'
 
 import '@/app/sperasoft.css'
 import '@/app/sperasoft-sky.css'
+import '@/app/sperasoft-ramp.css'
 
 import GameScene from './scene'
-import {
-  useEffect,
-  useRef,
-  useState,
-  type CSSProperties,
-  type PointerEvent,
-} from 'react'
-import { ArrowDown, StepForward } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { ArrowDown, Snowflake, Sun, MoveRight } from 'lucide-react'
 import { FullscreenButton, useFullscreen } from '../fullscreen'
 import { SceneBoundary } from '../scene-boundary'
 import { useGame } from './use-game'
-import { clamp } from './game'
 import { Pitch } from './pitch'
-import { JumpDream } from './jump-dream'
-import { WORLD_HEIGHT, WORLD_TOP, worldPercent, type Point } from './types'
+import { RampControl, TrackBall } from './ramp-control'
+import { squad, worldPercent } from './types'
+import { START } from './course'
 import { fans } from './fan-layout'
+import { Night } from './night'
+import { Drafting } from './drafting'
+import { Cable } from './cable'
 import { Valley } from './valley'
 import { LooseBalls } from './loose-balls'
 
@@ -44,16 +43,13 @@ function Pennant({ side }: { side: 'home' | 'away' }) {
 export default function SperasoftStory({
   reduced,
   onReady,
-}: {
-  reduced: boolean
-  onReady: () => void
-}) {
+  onUnavailable,
+}: StoryProps) {
   const game = useGame(reduced)
   useGameProgress(
     'sperasoft',
-    !!game.scene.grenade ||
-      game.scene.throwProgress > 0 ||
-      game.scene.gate > 0 ||
+    game.scene.jump !== 'waiting' ||
+      game.scene.missed ||
       game.scene.outcome !== 'setup',
     game.scene.outcome === 'won' || game.scene.outcome === 'lost'
       ? game.scene.outcome
@@ -63,6 +59,27 @@ export default function SperasoftStory({
   const planet = useRef<HTMLDivElement>(null)
   useVisibleMotion(planet, !reduced)
   const pitch = useRef<HTMLDivElement>(null)
+  const ramp = useRef<HTMLDivElement>(null)
+  const studio = useRef<HTMLDivElement>(null)
+  const [showRamp, setShowRamp] = useState(true)
+  const [showStudio, setShowStudio] = useState(true)
+  useEffect(() => {
+    const top = ramp.current
+    const middle = studio.current
+    if (!top || !middle) return
+    const watch = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          const set = entry.target === top ? setShowRamp : setShowStudio
+          set(entry.isIntersecting)
+        }
+      },
+      { root: top.closest('dialog'), rootMargin: '100px 0px' },
+    )
+    watch.observe(top)
+    watch.observe(middle)
+    return () => watch.disconnect()
+  }, [])
   const { setPitchLive } = game
   useEffect(() => {
     const zone = pitch.current
@@ -75,61 +92,18 @@ export default function SperasoftStory({
     watch.observe(zone)
     return () => watch.disconnect()
   }, [setPitchLive])
-  const [scrolled, setScrolled] = useState(false)
   const frame = useRef<HTMLDivElement>(null)
   const [full, onFull] = useFullscreen(frame)
-  const released = game.scene.gate >= 1
-  const canThrow =
-    !game.scene.grenade &&
-    game.scene.trooper.grounded &&
-    !game.scene.walking &&
-    game.scene.gate === 0 &&
-    (game.scene.throwCharging || game.scene.throwProgress === 0)
-  useEffect(() => {
-    if (!released) return
-    const dialog = world.current?.closest('dialog')
-    const hide = () => setScrolled(true)
-    dialog?.addEventListener('scroll', hide, { once: true })
-    return () => dialog?.removeEventListener('scroll', hide)
-  }, [released])
-  const drag = useRef<(Point & { pointerId: number }) | null>(null)
-  const keyboardAim = useRef({ x: 44, y: -38 })
-  const point = (event: PointerEvent): Point => {
-    const rect = world.current!.getBoundingClientRect()
-    return {
-      x: ((event.clientX - rect.left) / rect.width) * 100,
-      y: ((event.clientY - rect.top) / rect.height) * WORLD_HEIGHT + WORLD_TOP,
-    }
-  }
-  const aimFrom = (event: PointerEvent) => {
-    if (drag.current?.pointerId !== event.pointerId) return
-    const current = point(event)
-    keyboardAim.current = {
-      x: clamp((drag.current.x - current.x) * 3, -40, 66),
-      y: clamp((drag.current.y - current.y) * 3, -62, -4),
-    }
-    game.aim(
-      keyboardAim.current,
-      (Math.hypot(drag.current.x - current.x, drag.current.y - current.y) * 3) /
-        70,
-    )
-  }
   return (
     <article
       className="spera-story"
       data-score={debugData(game.scene.score)}
       data-clock={game.scene.clock}
-      data-wall={game.scene.wallBroken ? 'open' : 'intact'}
-      data-trooper={debugData(game.scene.trooper)}
-      data-gate={game.scene.gate}
-      data-bricks={game.scene.wallBricks.length}
+      data-jump={game.scene.jump}
+      data-attempt={game.scene.missed ? 'short' : undefined}
       data-paused={game.scene.paused}
       data-outcome={game.scene.outcome}
       data-arrived={game.arrived}
-      data-exploding={!!game.scene.explosion}
-      data-throw-progress={game.scene.throwProgress}
-      data-throw-charging={game.scene.throwCharging}
-      data-throw-strength={game.scene.throwStrength}
       data-ball={debugData(game.scene.football)}
       data-keeper={debugData(game.scene.keeper)}
       data-player={debugData(game.scene.player)}
@@ -146,8 +120,8 @@ export default function SperasoftStory({
           <span>Software engineer</span>
           <h1 id="project-heading">Sperasoft</h1>
           <p>
-            I built gameplay and artist tools for Halo and team management
-            systems for FIFA 2022.
+            I worked on Halo’s gameplay and editor tools, then built team
+            management menus for FIFA 22.
           </p>
           <button
             className="spera-to-match"
@@ -161,15 +135,15 @@ export default function SperasoftStory({
                 ?.focus({ preventScroll: true })
             }}
           >
-            Go to football <ArrowDown size={15} aria-hidden="true" />
+            Straight to the pitch <ArrowDown size={15} aria-hidden="true" />
           </button>
         </header>
+        <Cable />
         <aside className="spera-narrative spera-halo">
-          <h3>Behind the throw</h3>
+          <h2>Test run</h2>
           <p>
-            Grenades were one example. I built the editor tools designers used
-            to set up how they behave, and an in-engine testing framework that
-            kept the editor stable. Drag back on the trooper to throw.
+            I ran tests inside the game editor. Adjust the jump to ring the bell
+            and send the ball to the stadium.
           </p>
         </aside>
       </div>
@@ -182,115 +156,95 @@ export default function SperasoftStory({
           className="spera-world"
           ref={world}
           data-floodlights={game.scene.pitchLive || undefined}
+          data-snow={game.scene.snow || undefined}
         >
+          <div
+            className="spera-band"
+            ref={ramp}
+            aria-hidden="true"
+            style={{ top: 0, bottom: 100 - worldPercent(72) + '%' }}
+          />
+          <div
+            className="spera-band"
+            ref={studio}
+            aria-hidden="true"
+            style={{
+              top: worldPercent(84) + '%',
+              bottom: 100 - worldPercent(126) + '%',
+            }}
+          />
           <div className="spera-pitch-zone" ref={pitch} aria-hidden="true" />
           <figure
             className="spera-canvas"
-            aria-label="Grenade playground connected by football chutes to a stadium"
+            aria-label="A ski jump leads to a football stadium by an underground railway"
           >
             <Valley />
-            <SceneBoundary compact onFailure={onReady}>
-              <GameScene state={game.scene} onReady={onReady} />
+            <Night />
+            <Drafting />
+            <SceneBoundary compact onFailure={onUnavailable}>
+              <GameScene
+                state={game.scene}
+                ramp={showRamp}
+                workshop={showStudio}
+                onReady={onReady}
+              />
             </SceneBoundary>
           </figure>
           <aside className="spera-narrative spera-artists">
-            <h3>For the artists</h3>
-            <p>
-              My Maya and Perforce integrations cut a typical art task from 4
-              hours to 2.
-            </p>
+            <h2>For the artists</h2>
+            <p>I linked Maya to Perforce and cut a four-hour task in half.</p>
           </aside>
-          <aside className="spera-narrative spera-fifa">
-            <h3>Over to FIFA</h3>
-            <p>
-              On FIFA 2022 I worked with designers and QA on how players manage
-              their team.
-            </p>
-          </aside>
-          {!released && (
-            <span className="spera-sign" aria-hidden="true">
-              get there
-              <ArrowDown size={16} />
+          <button
+            type="button"
+            className="spera-season"
+            aria-label="Snow on the pines"
+            aria-pressed={game.scene.snow}
+            style={{ top: worldPercent(108.8) + '%' }}
+            onClick={game.changeSeason}
+          >
+            <MoveRight aria-hidden />
+            <span>
+              {game.scene.snow ? (
+                <Sun aria-hidden />
+              ) : (
+                <Snowflake aria-hidden />
+              )}
             </span>
-          )}
+          </button>
+          <aside className="spera-narrative spera-fifa">
+            <h2>Pick your captain</h2>
+            <p>I built FIFA 22 squad menus with designers and QA.</p>
+          </aside>
+          {squad.map(({ kit, x, number }) => (
+            <button
+              key={kit}
+              type="button"
+              className="spera-captain"
+              style={{ left: x + '%', top: worldPercent(168) + '%' }}
+              aria-label={`Captain number ${number}`}
+              aria-pressed={game.scene.captain === kit}
+              onClick={() => game.select(kit)}
+            >
+              <span>{number}</span>
+            </button>
+          ))}
           <FullscreenButton
             full={full}
             onClick={onFull}
             className="spera-full"
           />
-          <div className="spera-tools">
-            {reduced && released && (
-              <button
-                className="spera-icon"
-                aria-label="Advance footballs"
-                onClick={game.advance}
-              >
-                <StepForward size={22} />
-              </button>
-            )}
-          </div>
-          <JumpDream scene={game.scene} />
-          <button
-            className="spera-throw-area"
-            aria-label="Throw grenade. Drag back and release, or aim with arrow keys and press Enter."
-            disabled={!canThrow}
-            style={
-              {
-                '--tx': `${game.scene.trooper.x}%`,
-                '--ty': `${worldPercent(game.scene.trooper.y)}%`,
-              } as CSSProperties
-            }
-            onPointerDown={(event) => {
-              event.currentTarget.setPointerCapture(event.pointerId)
-              if (drag.current) return
-              drag.current = { ...point(event), pointerId: event.pointerId }
-              game.aim(keyboardAim.current, 0)
-            }}
-            onPointerMove={aimFrom}
-            onPointerUp={(event) => {
-              if (drag.current?.pointerId !== event.pointerId) return
-              aimFrom(event)
-              drag.current = null
-              game.throwGrenade()
-            }}
-            onLostPointerCapture={(event) => {
-              if (drag.current?.pointerId !== event.pointerId) return
-              drag.current = null
-              game.cancelThrow()
-            }}
-            onPointerCancel={(event) => {
-              if (drag.current?.pointerId !== event.pointerId) return
-              drag.current = null
-              game.cancelThrow()
-            }}
-            onKeyDown={(event) => {
-              if (event.key === 'Escape') {
-                event.preventDefault()
-                event.stopPropagation()
-                drag.current = null
-                game.cancelThrow()
-                return
-              }
-              const shift = {
-                ArrowLeft: [-3, 0],
-                ArrowRight: [3, 0],
-                ArrowUp: [0, -3],
-                ArrowDown: [0, 3],
-              }[event.key]
-              if (shift) {
-                event.preventDefault()
-                keyboardAim.current = {
-                  x: clamp(keyboardAim.current.x + shift[0], -40, 66),
-                  y: clamp(keyboardAim.current.y + shift[1], -62, -4),
-                }
-                game.aim(keyboardAim.current)
-              }
-              if (event.key === 'Enter' || event.key === ' ') {
-                event.preventDefault()
-                game.throwGrenade()
-              }
-            }}
-          />
+          {game.scene.jump === 'waiting' && (
+            <i
+              className="spera-glint"
+              aria-hidden="true"
+              style={{
+                top: worldPercent(START.y - 0.92) + '%',
+                left: START.x + 0.84 + '%',
+              }}
+            />
+          )}
+          <RampControl game={game} world={world} />
+          <TrackBall game={game} full={full} />
           <Pitch game={game} />
           <LooseBalls
             balls={game.scene.balls}
@@ -318,22 +272,8 @@ export default function SperasoftStory({
               {fan.flag && <Pennant side={fan.flag} />}
             </button>
           ))}
-          {(game.scene.outcome === 'won' || game.scene.outcome === 'lost') && (
-            <aside className="spera-narrative spera-ending">
-              <h3>Full time</h3>
-              <p>
-                Most of what I built at Sperasoft was for the people making the
-                game: designers, artists, and QA.
-              </p>
-            </aside>
-          )}
         </div>
       </div>
-      {released && !scrolled && (
-        <span className="spera-scroll-cue" aria-hidden="true">
-          <ArrowDown size={26} />
-        </span>
-      )}
       <output className="sr-only" aria-live="polite">
         {game.message}
       </output>

@@ -77,7 +77,22 @@ async function inspect(browser, phone, reduced = false) {
       null,
       'Dessert leaked into desert',
     )
-    assert.equal(await page.evaluate(() => moving('.glite-swifts')), !reduced)
+    // Keep the same flight and drift as the sky fades out and back.
+    const sky = await page.evaluateHandle(() =>
+      ['.glite-clouds', '.glite-swifts'].flatMap((selector) =>
+        document
+          .querySelector(selector)
+          .getAnimations()
+          .filter((a) => a instanceof CSSAnimation),
+      ),
+    )
+    const checkSky = async (state) =>
+      assert.deepEqual(
+        await sky.evaluate((motions) => motions.map((a) => a.playState)),
+        reduced ? [] : [state, state],
+        'Clouds and birds should stay on the same path through nightfall',
+      )
+    await checkSky('running')
     await shot('glite')
     await page.locator('.glite-correction').click()
     await page.waitForFunction(() => steam() !== null)
@@ -85,9 +100,13 @@ async function inspect(browser, phone, reduced = false) {
     assert.equal(await page.evaluate(() => piece('tea-steam').count), 2)
     if (!phone) await page.mouse.move(1150, 315)
     await checkMotion(() => ({ coffee: steam() }))
+    await checkSky('paused')
     await shot('cafe')
     await page.locator('.glite-correction').click()
     await page.waitForFunction(() => steam() === null)
+
+    await checkSky('running')
+    await sky.dispose()
 
     await visit('quantori2024')
     await checkMotion(() => ({ tea: steam(), city: sky() }))

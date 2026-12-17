@@ -4,7 +4,9 @@ The built-in image generation tool edited the original lake painting. The live l
 
 The water shader in `src/components/three/valley.tsx` intersects the camera's sightline with the lake at the same height as the flower and rock reflections. Taps intersect that plane too, so a ripple stays where it started as the camera circles the rock. Each ripple reflects from the visible faces of a 16-edge approximation of the rock at water level. If the rock model, its placement or the water height changes, update the X/Z outline in `src/components/three/ripples.ts`.
 
-The loading images are still frames from the live scene with reduced motion enabled and page overlays hidden. Each viewport loads one AVIF or WebP. The phone, portrait, desktop and wide captures match the camera framing at different aspect ratios. Direct project links start with a 1.2 KiB backdrop. Closing the project loads the full poster and the live lake. The home share card is the full page at 1200 × 630.
+The loading images are still frames from the live scene with reduced motion enabled and page overlays hidden. Each viewport loads one AVIF or WebP. The phone, portrait, desktop and wide captures match the camera framing at different aspect ratios. Direct project links start with a 1.2 KiB backdrop. Closing the project loads the full poster and the live lake. The 1200 × 630 home share card keeps the name and lake in frame and hides navigation and live labels.
+
+The lake, six project scenes and both carving views use the finishing pass in `src/components/three/film.ts`. It reads the resolved canvas, gathers highlights at quarter width and height, then applies a scene-specific glow and contrast curve. The lake shares the position of the sun or moon with the sky shader. Reflections and magnifiers keep their original colors. DOM text and controls sit above the effect. Oversized frames skip the extra allocation.
 
 Each lotus has its own flame. The flowers share three draw calls across the garden, one each for petals, fire and reflections. The fire shader varies the sway by flower and stops advancing when reduced motion is enabled. The leaves move in a vertex shader. The traveler uses the original animation with 49 constant channels baked into the skeleton's resting pose. `scripts/optimize-garden.mjs` rebuilds the models from `a89b938`, removes the physical material extensions and resamples the remaining keyframes.
 
@@ -14,7 +16,9 @@ The sky, rock, traveler, lilies and lanterns use the same time of day. The lante
 
 Visit MarketData and return home. A boat crosses from behind the rock. With reduced motion it stays at anchor. A fish breaks the surface twice per jump, sending waves from its takeoff and landing points through the same system as taps. A gust moves through the reeds and the grass at the seat, and a window on the far bank casts a little light on the water.
 
-A finished AKTS carpet appears under the café table after the spelling correction. In Quantori, turn each molecule to fit its shadow into the gold outline. The agent previews the matching angle. All three fitted fragments appear on the Lumiprobe clipboard in the order you solved them. The stone keeps the chisel depth at each pixel so you can resume carving. The lake reads a smaller relief for the engraving. Reset stone clears both. These details use local browser storage and fall back to the original scenes when it's unavailable.
+A finished AKTS carpet appears under the café table after the spelling correction. In Quantori, turn each molecule and release it with the shadow inside the gold outline. Passing through a match during a drag leaves it loose. The agent previews the matching angle. All three fitted fragments appear on the Lumiprobe clipboard in the order you solved them.
+
+The carving bench saves the altered parts of the solid block and its rotation. The lake reads a small impression of the carving from the same angle. Reset removes the saved cube and its impression. Water garden and the original relief have separate saves. These details use local browser storage and fall back to the original scenes when it's unavailable.
 
 ## Measuring the home page
 
@@ -26,7 +30,7 @@ npm install --prefix "$tools_dir" playwright@1.64.1
 NODE_PATH="$tools_dir/node_modules" node scripts/bench-garden.cjs
 ```
 
-After changing the lake or camera, run `NODE_PATH="$tools_dir/node_modules" node scripts/capture-garden.cjs` against the updated build. This also captures the home share image and the night panorama on the credits page. Run `NODE_PATH="$tools_dir/node_modules" node scripts/capture-stills.cjs` after changing a project. The CV and per-project share cards use those 432 × 288 crops. The scripts accept a local site URL as the first argument. Rebuild after capturing so the share cards include the new images.
+After changing the lake or camera, run `NODE_PATH="$tools_dir/node_modules" node scripts/capture-garden.cjs` against the updated build. This also captures the home share image and the night panorama on the credits page. Run `NODE_PATH="$tools_dir/node_modules" node scripts/capture-stills.cjs` after changing a project. One high-density capture produces a 432 × 288 preview for the CV and a 945 × 630 image for the share card. The latter stays under `src/app/p/card-art` for use at build time. The scripts accept a local site URL as the first argument. Rebuild after capturing so the share cards include the new images.
 
 The benchmark runs three cold loads at 1440 × 900 with a 1.5 device pixel ratio, 10 Mbit/s download, 60 ms latency and 4× CPU throttling. It records the largest contentful paint and the moment the traveler first renders. Then it measures six project jumps over 3.2 seconds. Resource size excludes the HTML document. Draw calls and triangles measure geometry submitted to WebGL. GPU time varies by device.
 
@@ -95,14 +99,14 @@ export NODE_PATH="$tools_dir/node_modules"
 site=http://localhost:8771
 node --test tests/*.test.mjs
 node scripts/check-search.mjs
-for scene in controls lake worlds miniatures port-town epam sets; do
+for scene in controls lake worlds miniatures port-town epam sets carving spring; do
   node "scripts/check-$scene.cjs" "$site" || break
 done
 ```
 
-The controls check swipes across the water and slides along the project marks with mouse and touch. A quick phone swipe moves one stop. The strip lets you cross multiple projects and lift your finger to stay on a preview. The check also follows focus into and out of full screen, carves with the keyboard and verifies that undo restores the exact stone pixels.
+The controls check swipes across the water and slides along the project marks with mouse and touch. A quick phone swipe moves one stop. The strip lets you cross multiple projects and lift your finger to stay on a preview. The check also follows focus into and out of full screen, plays the original relief with the keyboard and verifies that undo restores the exact stone pixels.
 
-The lake check reads the ripple uniforms sent to WebGL and carves the shrine with mouse and touch. The worlds check covers direct links before JavaScript, keyboard navigation, browser history and the trip home. The other checks play through the individual stories. Run the performance scripts separately so the other Chrome instances do not compete for frames.
+The lake check reads the ripple uniforms sent to WebGL and checks the separate saves for the cube, Water garden and relief with mouse and touch. The worlds check covers direct links before JavaScript, keyboard navigation, browser history and the trip home. The other checks play through the individual stories. Run the performance scripts separately so the other Chrome instances do not compete for frames.
 
 In Quantori, assemble the paper after binding all three fragments. Selecting a piece leaves the frame blank. A wrong drag should return the piece to the tray. Try a tap on a piece followed by a tap in the frame. With a keyboard, pick up a piece with Enter or Space, use the arrows to choose a position, then confirm with Enter or Space. Escape cancels the choice. Only a matching piece should stay in the frame.
 
@@ -122,7 +126,7 @@ Let each page sit for a moment, then try these actions with a mouse and a finger
 | Sperasoft    | At the pitch, tap a spectator in either stand.             | A wave reaches the opposite stand and one fan is late. Play can still start from blue.                                                                                         |
 | Kontur       | Watch the rabbit's ears. Tap the rabbit or the tomato.     | The rabbit hops out to fetch the tomato and takes it back to the orchard. The business stays unregistered.                                                                     |
 | Lumiprobe    | Disturb the moth on the shade, then tap again.             | The moth flutters through the light and changes perches. No puzzle move is spent.                                                                                              |
-| Stone Shrine | Make one cut. Watch the top of the slab and the gold sill. | The redstart changes perches and a few flakes bounce and settle. Tap the bird again without carving.                                                                           |
+| Water garden | Make one cut. Watch the top of the slab and the gold sill. | The redstart changes perches and a few flakes bounce and settle. Tap the bird again without carving.                                                                           |
 | Thanks       | Hover or focus a link in each section.                     | The engraved birds, die, lens and pen each move once.                                                                                                                          |
 
 ## Idle motion
@@ -141,7 +145,7 @@ Leave the controls alone for a few seconds, then play. Compare the same view on 
 | Sperasoft    | The little moon passes behind its planet. The football waits for kickoff.                                     |
 | Kontur       | A gust catches the letter. Stamping takes it inside and lowers the flag. The train’s rods follow the wheels.  |
 | Lumiprobe    | The electron traces the laptop’s oval. Watch the bubbles and dust once the puzzle opens.                      |
-| Stone Shrine | The bird breathes and blinks between cuts. Light catches the chisel.                                          |
+| Water garden | The bird breathes and blinks between cuts. Light catches the chisel.                                          |
 
 In Kontur, open the inspector while the train is moving. The model keeps turning while the factory rests. Close the inspector and check that the train continues where it stopped. Compare `drawHz` with `rafHz` in the port benchmark during the opening, stamp and inspection. A steady browser callback rate can hide gaps in the actual animation.
 

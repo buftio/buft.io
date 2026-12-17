@@ -2,12 +2,13 @@
 
 import { useFrame } from '@react-three/fiber'
 import { useRef, type RefObject } from 'react'
-import type { Group } from 'three'
+import { MathUtils, type Group } from 'three'
+import { timeline } from '../layout'
 import { Clay, palette, type GroupProps } from '../../marketdata/models/clay'
 
 export type PigProps = GroupProps & {
   since?: RefObject<number>
-  delay?: number
+  contact?: RefObject<Group | null>
   still?: boolean
   curious?: RefObject<{ step: number; stride: number; sniff: number }>
 }
@@ -21,7 +22,7 @@ const feet: [number, number][] = [
   [-0.24, -0.19],
 ]
 
-export function Pig({ since, delay = 0, still, curious, ...props }: PigProps) {
+export function Pig({ since, contact, still, curious, ...props }: PigProps) {
   const body = useRef<Group>(null)
   const head = useRef<Group>(null)
   const limbs = useRef<(Group | null)[]>([])
@@ -30,66 +31,87 @@ export function Pig({ since, delay = 0, still, curious, ...props }: PigProps) {
   const mouth = useRef<Group>(null)
   const smile = useRef<Group>(null)
   const tail = useRef<Group>(null)
-  useFrame(({ clock }) => {
-    const group = body.current
-    if (!group) return
-    const t = still ? 1 : clock.elapsedTime
-    const s = since ? t - since.current - delay : -1
-    const hit = s >= 0 && s < 0.45
-    const running = s >= 0.45
-    const run = s - 0.45
-    const sniff = curious?.current.sniff ?? 0
-    const stride = curious?.current.stride ?? 0
-    if (head.current) head.current.rotation.z = sniff * 0.71
-    if (s < 0) {
-      group.position.set(0, 0, 0)
-      group.rotation.set(0, Math.sin(t * 0.5) * 0.25, 0)
-    } else if (hit) {
-      const p = s / 0.45
-      group.position.set(0, Math.sin(p * Math.PI) * 0.7, 0)
-      group.rotation.set(
-        Math.sin(p * Math.PI * 6) * 0.25,
-        0,
-        Math.sin(p * Math.PI) * 0.5,
-      )
-    } else {
+  // The courier may be ready before the pig mounts. Once the phase clock
+  // advances, move the hip before the courier reads its position.
+  useFrame(
+    ({ clock }) => {
+      const group = body.current
+      if (!group) return
+      const t = still ? 1 : clock.elapsedTime
+      const elapsed = since ? t - since.current : -1
+      const { hit: impact, leap, land } = timeline.flight
+      const s = elapsed - impact
+      const run = elapsed - land - 0.14
+      group.visible = run < 2.15
+      if (!group.visible) return
+      const hit = s >= 0 && run < 0
+      const running = run >= 0
+      const sniff = curious?.current.sniff ?? 0
+      const stride = curious?.current.stride ?? 0
+      const { smootherstep: smooth } = MathUtils
+      const press = smooth(s, 0, 0.12) - smooth(elapsed, impact + 0.17, leap)
+      const p = MathUtils.clamp((elapsed - leap) / (land - leap), 0, 1)
+      const jump = 4 * p * (1 - p)
+      const settle =
+        smooth(elapsed, land - 0.026, land + 0.067) -
+        smooth(elapsed, land + 0.067, land + 0.16)
+      const stretch = jump * 0.09 - press * 0.145 - settle * 0.2
+      if (head.current)
+        head.current.rotation.z = sniff * 0.71 + press * 0.19 - jump * 0.13
+      group.scale.set(1 - stretch * 0.23, 1 + stretch, 1 - stretch * 0.7)
       group.position.set(
-        run * run * 2 + run * 3,
-        Math.abs(Math.sin(run * 16)) * 0.14,
+        0.045 * press + p * 0.39 + (running ? run * run * 2 + run * 2.9 : 0),
+        jump * 0.64 + (running ? Math.abs(Math.sin(run * 16)) * 0.14 : 0),
         0,
       )
-      group.rotation.set(0, 0, -0.08)
-    }
-    for (let i = 0; i < limbs.current.length; i++) {
-      const leg = limbs.current[i]
-      if (leg)
-        leg.rotation.z = running
-          ? Math.sin(run * 22 + (i % 2) * Math.PI) * 0.8
-          : Math.sin(curious?.current.step ?? 0) *
-            stride *
-            (i === 1 || i === 2 ? 0.62 : -0.62)
-    }
-    for (let i = 0; i < ears.current.length; i++) {
-      const ear = ears.current[i]
-      if (ear)
-        ear.rotation.z =
-          -0.32 +
-          (hit
-            ? Math.sin(s * 35) * 0.55
-            : running
-              ? Math.sin(run * 22 + i) * 0.25
-              : Math.sin(t * 2 + i) * 0.07 + sniff * 0.65)
-    }
-    const blink = Math.pow(Math.max(0, Math.cos(t * 1.1)), 48)
-    if (eyes.current) eyes.current.scale.y = hit ? 1.45 : 1 - blink * 0.9
-    if (mouth.current) mouth.current.scale.setScalar(hit ? 1 : 0)
-    if (smile.current) smile.current.scale.setScalar(hit ? 0 : 1)
-    if (tail.current)
-      tail.current.rotation.x = Math.sin(t * (running ? 17 : 3)) * 0.3
-  })
+      group.rotation.set(
+        Math.sin(p * Math.PI * 2) * 0.13,
+        Math.sin(t * 0.5) * 0.25 * (1 - smooth(elapsed, 0.32, 1.18)),
+        jump * (0.44 - 0.66 * p) - smooth(run, 0, 0.18) * 0.08,
+      )
+      for (let i = 0; i < limbs.current.length; i++) {
+        const leg = limbs.current[i]
+        if (leg)
+          leg.rotation.z = running
+            ? Math.sin(run * 22 + (i % 2) * Math.PI) * 0.8
+            : jump * (i < 2 ? 0.73 : -0.63) +
+              Math.sin(curious?.current.step ?? 0) *
+                stride *
+                (i === 1 || i === 2 ? 0.62 : -0.62)
+      }
+      for (let i = 0; i < ears.current.length; i++) {
+        const ear = ears.current[i]
+        if (ear)
+          ear.rotation.z =
+            -0.32 +
+            (hit
+              ? Math.sin(s * 26 - i * 0.27) * (0.4 + 0.16 * press)
+              : running
+                ? Math.sin(run * 22 + i) * 0.25
+                : Math.sin(t * 2 + i) * 0.07 + sniff * 0.65)
+      }
+      const blink = Math.pow(Math.max(0, Math.cos(t * 1.1)), 48)
+      if (eyes.current)
+        eyes.current.scale.y = hit
+          ? 1 + jump * 0.48 - press * 0.91 - settle * 0.84
+          : 1 - blink * 0.9
+      if (mouth.current) mouth.current.scale.setScalar(hit ? 1 : 0)
+      if (smile.current) smile.current.scale.setScalar(hit ? 0 : 1)
+      if (tail.current)
+        tail.current.rotation.x = Math.sin(t * (running ? 17 : 3)) * 0.3
+    },
+    contact ? -1 : 0,
+  )
   return (
     <group {...props}>
       <group ref={body} name="pig">
+        {contact && (
+          <group
+            ref={contact}
+            name="hip-contact"
+            position={[-0.357, 0.614, 0.148]}
+          />
+        )}
         <Clay
           shape="sphere"
           color={pink}

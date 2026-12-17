@@ -1,7 +1,8 @@
 'use client'
 import { useTravel } from '@/components/world-travel'
 
-import { Canvas, useFrame } from '@react-three/fiber'
+import { useFrame } from '@react-three/fiber'
+import { SceneCanvas as Canvas } from '@/components/three/scene-canvas'
 import {
   Suspense,
   useCallback,
@@ -12,10 +13,17 @@ import {
 } from 'react'
 import * as THREE from 'three'
 import { waterLevel, projectAngle, projectPosition } from '@/lib/projects'
+import type { Credits } from './lotus-credits'
+import { useCreditPosition } from './three/credit-position'
 import { Lotuses } from './three/lotuses'
 import { Embers, FireLights } from './three/fire'
-import { Rock, Samurai } from './three/samurai'
-import { Valley, ReflectionMaterial, Leaves } from './three/valley'
+import { clearModels, Rock, Samurai } from './three/samurai'
+import {
+  clearPainting,
+  Valley,
+  ReflectionMaterial,
+  Leaves,
+} from './three/valley'
 import { LakeLife } from './three/lake-life'
 import { lakeSky } from './three/sunset'
 import { Verge } from './three/verge'
@@ -23,25 +31,41 @@ import { Shallows } from './three/shallows'
 import { Reeds } from './three/reeds'
 import { GardenFrames } from './three/garden-frames'
 import { Ripples } from './three/ripples'
+import {
+  aboveWords,
+  arrivalAngle,
+  shortScreen,
+  shoreRise,
+} from './three/framing'
 import { advanceOrbit } from './three/rail-motion'
 
+export function clearLake() {
+  clearModels()
+  clearPainting()
+}
+
 export type SceneProps = {
+  credits: Credits
+  visited: string[]
   progress: React.RefObject<number>
   active: number
   preview: number | null
   onPreview: (index: number | null) => void
   night: boolean
+  paperBoat: boolean
   selected: number | null
   reduced: boolean
   onOpen: (index: number) => void
 }
 
-function CameraRail({
-  progress,
-  selected,
-  reduced,
-  moving,
-}: SceneProps & { moving: RefObject<boolean> }) {
+function CameraRail(
+  props: SceneProps & {
+    moving: RefObject<boolean>
+    sky: ReturnType<typeof lakeSky>
+  },
+) {
+  const { progress, selected, reduced, moving, sky } = props
+  useCreditPosition(props)
   const current = useRef({
     position: selected ?? progress.current,
     velocity: 0,
@@ -73,19 +97,22 @@ function CameraRail({
       current.current.position !== target || parallax.current !== offset
 
     const aspect = size.width / size.height
-    const mobile = (size.width < 700 || aspect <= 0.94) && size.height > 500
+    const mobile = aboveWords(size)
     const orbit = projectAngle(current.current.position)
-    const home = mobile
-      ? THREE.MathUtils.smoothstep(
-          Math.cos(orbit - projectAngle(-1)),
-          Math.cos(projectAngle(1)),
-          1,
-        )
-      : 0
-    const angle = orbit + home * 0.31
+    const home = THREE.MathUtils.smoothstep(
+      Math.cos(orbit - projectAngle(-1)),
+      Math.cos(projectAngle(1)),
+      1,
+    )
+    sky.shore.value = shoreRise(size, home)
+    const angle = orbit + home * arrivalAngle(size)
     const sin = Math.sin(angle)
     const cos = Math.cos(angle)
-    const distance = mobile ? 14.7 : 12.4
+    const short = shortScreen(size)
+    const room = home * short ** 2
+    const distance = mobile
+      ? 14.7 + (1 - home) * (1.14 + 2.3 * short) + 3.06 * room
+      : 12.4
     const shift = mobile ? 0.14 : -Math.min(3.45, aspect * 1.34)
     const clearance = mobile
       ? 0
@@ -97,7 +124,9 @@ function CameraRail({
     )
     desired.current.set(
       sin * 1.2 + cos * shift,
-      mobile ? -1.24 : 0.27 - clearance * 0.29,
+      mobile
+        ? -1.24 - (1 - home) * (0.65 + 0.62 * short) - 1.37 * room
+        : 0.27 - clearance * 0.29,
       cos * 1.2 - sin * shift,
     )
 
@@ -106,15 +135,15 @@ function CameraRail({
     if (depth > 0) {
       const angle = projectAngle(passage.lotus)
       const flower = focus.current.fromArray(projectPosition(passage.lotus))
-      flower.y += 0.27
+      flower.y += 0.873
       const direction = desired.current.sub(camera.position).normalize()
-      const eye = offsetEye.current.copy(flower).setY(waterLevel + 0.62)
+      const eye = offsetEye.current.copy(flower).setY(waterLevel + 1.13)
       eye.x += Math.sin(angle) * 0.88
       eye.z += Math.cos(angle) * 0.88
       camera.position.lerp(eye, depth)
       direction.lerp(
         eye.copy(flower).sub(camera.position).normalize(),
-        1 - (1 - depth) ** 2,
+        1 - (1 - passage.focusAmount) ** 2,
       )
       desired.current.add(camera.position)
       moving.current = true
@@ -135,7 +164,10 @@ function CameraRail({
 }
 
 export function Scene(
-  props: SceneProps & { stoneLink: RefObject<HTMLAnchorElement | null> },
+  props: SceneProps & {
+    stoneLink: RefObject<HTMLAnchorElement | null>
+    visitor: RefObject<HTMLButtonElement | null>
+  },
 ) {
   const [visible, setVisible] = useState(
     () => typeof document === 'undefined' || !document.hidden,
@@ -167,6 +199,8 @@ export function Scene(
 
   return (
     <Canvas
+      film="lake"
+      sun={sky.sun.value}
       className={`garden-canvas${live ? ' is-live' : ''}`}
       style={{ position: 'absolute', pointerEvents: live ? 'auto' : 'none' }}
       frameloop={visible ? 'demand' : 'never'}
@@ -192,7 +226,11 @@ export function Scene(
         <Shallows ripples={ripples} sky={sky} />
         <Reeds reduced={still} />
         {live && !behind && props.active === -1 && (
-          <LakeLife reduced={props.reduced} ripples={ripples} />
+          <LakeLife
+            reduced={props.reduced}
+            ripples={ripples}
+            paper={props.paperBoat}
+          />
         )}
         <mesh
           position={[-0.11, waterLevel, -0.36]}
@@ -210,7 +248,13 @@ export function Scene(
           position={[0, 0.46, 0]}
         >
           <group scale={1.55} position={[0, -0.32, 0]}>
-            <Samurai sky={sky} reduced={still} onDraw={markCharacterDraw} />
+            <Samurai
+              sky={sky}
+              visitor={props.visitor}
+              ripples={ripples}
+              reduced={still}
+              onDraw={markCharacterDraw}
+            />
           </group>
           <Rock
             sky={sky}
@@ -223,7 +267,7 @@ export function Scene(
         <Lotuses {...props} sky={sky} ripples={ripples} reduced={still} />
       </Suspense>
       <FireLights />
-      <CameraRail {...props} moving={moving} />
+      <CameraRail {...props} sky={sky} moving={moving} />
       <GardenFrames
         visible={visible}
         moving={moving}

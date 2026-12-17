@@ -45,7 +45,7 @@
   background: transparent;
   border: 0;
   color: #2c3e34;
-  font-size: 14px;
+  font-size: 16px;
   outline-offset: 4px;
 }
 .dictionary-search input::placeholder {
@@ -72,7 +72,7 @@
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-.book-definition h3 {
+.book-definition h2 {
   font-family: Georgia, serif;
   font-size: clamp(22px, 2.5vw, 32px);
   line-height: 1.15;
@@ -80,9 +80,14 @@
   margin: 13px 0 8px;
 }
 .word-sound {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  gap: 8px;
+  margin-block: -6px;
   font-family: 'DM Mono', monospace;
   font-size: 12px;
-  color: #67705b;
+  color: #375947;
 }
 .book-definition p {
   font-size: 15px;
@@ -216,17 +221,17 @@
   padding: 6px;
   margin: -6px;
 }
-.phone-feed h3:focus {
+.phone-feed h2:focus {
   outline: none;
 }
-.phone-feed h3 {
+.phone-feed h2 {
   font-size: 23px;
   font-weight: 800;
   letter-spacing: -0.035em;
   line-height: 1.2;
   margin: 12px 0;
 }
-.phone-feed:not(.quiz-result) h3 {
+.phone-feed:not(.quiz-result) h2 {
   min-height: 2.4em;
 }
 .phone-feed > p {
@@ -339,7 +344,7 @@
   font-size: 23px;
   margin-left: 3px;
 }
-.quiz-result h3 {
+.quiz-result h2 {
   font-size: 20px;
 }
 .quiz-result > p {

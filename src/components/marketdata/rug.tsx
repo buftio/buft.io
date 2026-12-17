@@ -8,6 +8,7 @@ import {
   SRGBColorSpace,
   type InstancedMesh,
 } from 'three'
+import { RolledCloth } from './loom-cloth'
 import { colorsFor, paintRug, type RugDesign } from './design'
 
 export function useRugTexture(design: RugDesign) {
@@ -59,24 +60,7 @@ export function Rug({
     fringe.current.instanceMatrix.needsUpdate = true
   }, [width, length, rolled])
   if (rolled)
-    return (
-      <group>
-        <mesh rotation={[0, 0, Math.PI / 2]} position={[0, 0.14, 0]} castShadow>
-          <cylinderGeometry args={[0.14, 0.14, width, 24]} />
-          <meshStandardMaterial map={map} roughness={1} />
-        </mesh>
-        {[-1, 1].map((side) => (
-          <mesh
-            key={side}
-            position={[side * (width / 2 + 0.005), 0.14, 0]}
-            rotation={[0, 0, Math.PI / 2]}
-          >
-            <cylinderGeometry args={[0.1, 0.1, 0.015, 20]} />
-            <meshStandardMaterial color={colorsFor(design)[3]} roughness={1} />
-          </mesh>
-        ))}
-      </group>
-    )
+    return <RolledCloth width={width} map={map} color={colorsFor(design)[3]} />
   return (
     <group>
       <mesh position={[0, -0.018, 0]} receiveShadow>

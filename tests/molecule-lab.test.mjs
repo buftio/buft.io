@@ -18,6 +18,29 @@ import {
   validateMolecule,
 } from '../src/components/lumiprobe/molecule.ts'
 
+import { example, transfer } from '../src/components/lumiprobe/sample.ts'
+
+test('only the red bead changes sockets and the formula survives the move', () => {
+  const end = example(false)
+  const middle = example(true)
+  assert.equal(nameMolecule(end), 'propan-1-ol')
+  assert.equal(nameMolecule(middle), 'propan-2-ol')
+  assert.equal(toSmiles(end), 'CCCO')
+  assert.equal(toSmiles(middle), 'CC(C)O')
+  assert.equal(molecularFormula(end), molecularFormula(middle))
+  assert.deepEqual(transfer(0), end)
+  assert.deepEqual(transfer(1), middle)
+  for (const progress of [0.01, 0.5, 0.99]) {
+    const moving = transfer(progress)
+    assert.deepEqual(moving.atoms.slice(0, 3), end.atoms.slice(0, 3))
+    assert.deepEqual(moving.bonds, [
+      [0, 1],
+      [1, 2],
+    ])
+    assert.ok(moving.atoms[3].x > 0 && moving.atoms[3].x < 2.3)
+  }
+})
+
 const molecule = (elements, bonds) => ({
   atoms: [...elements].map((element, id) => ({ id, element, x: id, y: 0 })),
   bonds,

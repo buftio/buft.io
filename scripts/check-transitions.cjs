@@ -2,6 +2,7 @@ const assert = require('node:assert/strict')
 const { chromium } = require('playwright')
 const sharp = require('sharp')
 const { projects } = require('../src/lib/projects.ts')
+const { assertLiveStory } = require('./live-story.cjs')
 
 const site = process.argv[2] || 'http://localhost:8771'
 const phone = process.argv[3] === 'phone'
@@ -63,7 +64,7 @@ async function run(page) {
         'dialog[data-project="' + projects[index].slug + '"]',
       )
       await dialog.locator('.project-window-bar:not([data-loading])').waitFor()
-      assert(await dialog.evaluate((d) => d.matches(':modal')))
+      await assertLiveStory(page, projects[index])
     }
   }
   async function cross(from, to, action) {

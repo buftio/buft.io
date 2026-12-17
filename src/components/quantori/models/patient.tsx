@@ -2,26 +2,40 @@
 
 import { useFrame } from '@react-three/fiber'
 import { useRef, type RefObject } from 'react'
-import type { Group } from 'three'
+import { MathUtils, type Group, type Vector3 } from 'three'
+import { timeline } from '../layout'
 import { Clay, palette, type GroupProps } from '../../marketdata/models/clay'
 
 export type PatientProps = GroupProps & {
   pose: 'stand' | 'dance' | 'recline' | 'scared'
   hurt?: RefObject<number>
+  reach?: { since: RefObject<number>; hand: RefObject<Vector3> }
 }
 
 const gown = '#9fc7e0'
 const skin = '#e9bd9c'
 
-export function Patient({ pose, hurt, ...props }: PatientProps) {
+export function Patient({ pose, hurt, reach, ...props }: PatientProps) {
   const root = useRef<Group>(null)
   const breathing = useRef<Group>(null)
   const head = useRef<Group>(null)
   const arms = useRef<(Group | null)[]>([])
   const sweat = useRef<Group>(null)
+  const palm = useRef<Group>(null)
   const scared = pose === 'scared'
   useFrame(({ clock }, dt) => {
     const t = clock.elapsedTime
+    const delivery = reach ? t - reach.since.current : 0
+    const { hit, leap } = timeline.flight
+    const offer =
+      MathUtils.smootherstep(delivery, 0.84, 1.42) -
+      MathUtils.smootherstep(delivery, leap + 0.13, leap + 0.73)
+    const reachOut =
+      MathUtils.smootherstep(delivery, hit - 0.29, hit) -
+      MathUtils.smootherstep(delivery, hit + 0.145, leap)
+    const lift =
+      MathUtils.smootherstep(delivery, hit + 0.16, leap + 0.17) -
+      MathUtils.smootherstep(delivery, leap + 0.23, leap + 0.7)
     const since = hurt ? t - hurt.current : 10
     const shiver =
       (since >= 0 && since < 0.5
@@ -39,17 +53,21 @@ export function Patient({ pose, hurt, ...props }: PatientProps) {
     if (breathing.current)
       breathing.current.scale.y = 1 + Math.sin(t * 2.2) * 0.012
     if (head.current) {
-      const look = scared
-        ? Math.sign(Math.sin(t * 2.3) + Math.sin(t * 3.7) * 0.6) * 0.55
-        : pose === 'stand'
-          ? Math.sin(t * 0.9) * 0.27
-          : 0
+      const look = reach
+        ? 0.62 * offer + 0.23 * lift
+        : scared
+          ? Math.sign(Math.sin(t * 2.3) + Math.sin(t * 3.7) * 0.6) * 0.55
+          : pose === 'stand'
+            ? Math.sin(t * 0.9) * 0.27
+            : 0
       head.current.rotation.y +=
         (look - head.current.rotation.y) * (scared ? 1 - Math.exp(-dt * 16) : k)
       head.current.rotation.z =
         Math.sin(t * 1.6) * (pose === 'dance' ? 0.1 : 0.025)
       head.current.rotation.x +=
-        ((scared ? -0.45 : 0) - head.current.rotation.x) * k
+        ((scared ? -0.45 : reach ? 0.17 * offer - 0.45 * lift : 0) -
+          head.current.rotation.x) *
+        k
     }
     for (let i = 0; i < arms.current.length; i++) {
       const arm = arms.current[i]
@@ -60,7 +78,9 @@ export function Patient({ pose, hurt, ...props }: PatientProps) {
           ? side * (2.1 + Math.sin(t * 5 + i) * 0.2)
           : scared
             ? -side * 0.05
-            : side * 0.15) -
+            : reach && i === 1
+              ? 0.15 + 0.22 * reachOut + 0.21 * offer
+              : side * 0.15) -
           arm.rotation.z) *
         k
       arm.rotation.x +=
@@ -68,10 +88,13 @@ export function Patient({ pose, hurt, ...props }: PatientProps) {
           ? -0.25
           : scared
             ? -2.55 + Math.sin(t * 40 + i * 2) * 0.05
-            : Math.sin(t * 2) * 0.03) -
+            : reach && i === 1
+              ? -1.47 * offer + 0.14 * reachOut - 0.5 * lift
+              : Math.sin(t * 2) * 0.03) -
           arm.rotation.x) *
         k
     }
+    if (reach && palm.current) palm.current.getWorldPosition(reach.hand.current)
     if (sweat.current) {
       const p = (t * 0.7) % 1
       sweat.current.position.y = 0.1 - p * 0.18
@@ -283,7 +306,11 @@ export function Patient({ pose, hurt, ...props }: PatientProps) {
                 size={[0.105, 0.25, 0.11]}
                 position={[0, -0.2, 0]}
               />
-              <group name={`patient-hand-${i}`} position={[0, -0.31, 0]}>
+              <group
+                ref={i === 1 ? palm : undefined}
+                name={`patient-hand-${i}`}
+                position={[0, -0.31, 0]}
+              >
                 <Clay shape="sphere" color={skin} size={0.11} />
                 {i === 1 && (
                   <Clay

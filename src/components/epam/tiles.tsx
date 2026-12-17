@@ -3,8 +3,16 @@
 import { createPortal, useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
+import { Glass, type Cut } from './comparison'
 import { fitRelief, makeRelief } from './relief'
-import { tileExists, tileUrl, type SlideMeta } from './slide-data'
+import {
+  loadTile,
+  TILE_BATCH,
+  tileLevel,
+  tileExists,
+  tileUrl,
+  type SlideMeta,
+} from './slide-data'
 import { CASTLES } from './war/sites'
 import { capitalView } from './journey'
 
@@ -22,17 +30,18 @@ type Entry = {
 }
 
 const CACHE_LIMIT = 260
-const LIVE = 16
 const STALE = 60
 const TRIES = 4
 
 export function Tiles({
   meta,
   opening,
+  cut,
   onReady,
 }: {
   meta: SlideMeta
   opening: boolean
+  cut: Cut | null
   onReady: () => void
 }) {
   const group = useRef<THREE.Group>(null)
@@ -75,12 +84,9 @@ export function Tiles({
     const next = () => era.current.n === at && pump(frame.current)
     entry.state = 'loading'
     entry.stop = stop
-    fetch(tileUrl(meta, z, x, y), { signal: stop.signal })
-      .then((response) => {
-        if (!response.ok) throw new Error(`${response.status}`)
-        return response.blob()
-      })
+    loadTile(tileUrl(meta, z, x, y), stop.signal)
       .then(async (blob) => {
+        if (stop.signal.aborted) return
         const bitmap = await createImageBitmap(blob, {
           imageOrientation: 'flipY',
         })
@@ -147,11 +153,11 @@ export function Tiles({
         cache.current.delete(entry.key)
       }
     }
-    if (live >= LIVE || !queued.length) return
+    if (live >= TILE_BATCH || !queued.length) return
     queued
       .filter((entry) => !entry.wait)
       .sort((a, b) => b.used - a.used || a.z - b.z)
-      .slice(0, LIVE - live)
+      .slice(0, TILE_BATCH - live)
       .forEach(load)
   }
 
@@ -167,13 +173,22 @@ export function Tiles({
   }, [meta, plane])
 
   const drawn = useRef('')
+  useEffect(() => {
+    // The view can be unchanged even though the slide's render target is empty.
+    const canvas = gl.domElement
+    const reset = () => {
+      drawn.current = ''
+    }
+    canvas.addEventListener('webglcontextrestored', reset)
+    return () => canvas.removeEventListener('webglcontextrestored', reset)
+  }, [gl])
+
   useFrame((state, delta) => {
     if (!state.size.width || !state.size.height) return
     const camera = state.camera as THREE.OrthographicCamera
     const dpr = state.gl.getPixelRatio()
     const scale = camera.zoom
-    const level = Math.max(0, Math.floor(Math.log2(1 / (scale * dpr * 0.9))))
-    const target = Math.max(0, meta.zmax - level)
+    const target = tileLevel(meta, scale, dpr)
     const halfW = state.size.width / 2 / scale
     const halfH = state.size.height / 2 / scale
     const left = camera.position.x - halfW
@@ -283,6 +298,7 @@ export function Tiles({
       <mesh material={relief.material} frustumCulled={false} renderOrder={-10}>
         <planeGeometry args={[2, 2]} />
       </mesh>
+      {cut && <Glass plate={relief.material} cut={cut} />}
     </>
   )
 }

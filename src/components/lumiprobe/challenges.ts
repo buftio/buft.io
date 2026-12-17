@@ -43,25 +43,25 @@ export const challenges = [
       [1, 3],
     ]),
     discovery:
-      'Same formula as propan-1-ol. Different connections, different molecule.',
+      'The 2 tells you which carbon holds the OH.',
   },
   {
     title: 'Take a side road',
     target: '2-methylpropane',
-    prompt: 'Build a branch.',
-    hint: 'Attach three carbons to one central carbon.',
+    prompt: 'Give one carbon three neighbors.',
+    hint: 'Select one carbon. Tap the C dish three times.',
     goal: structure('CCCC', [
       [0, 1],
       [1, 2],
       [1, 3],
     ]),
     discovery:
-      'The longest chain has three carbons. The extra carbon is a methyl branch.',
+      'Three in a row. The fourth carbon branches off the middle.',
   },
   {
     title: 'Put it together',
     target: '2-methylpropan-1-ol',
-    prompt: 'A branch and an OH.',
+    prompt: 'Put OH on a tip of the branch.',
     hint: 'Join three carbons to one center. Add OH to a tip.',
     goal: structure('CCCCO', [
       [0, 1],
@@ -70,7 +70,7 @@ export const challenges = [
       [0, 4],
     ]),
     discovery:
-      'A branch and an alcohol group, described by one name. Keep experimenting.',
+      'One name records both the branch and the OH position.',
   },
 ].map((challenge) => ({ ...challenge, key: structureKey(challenge.goal) }))
 

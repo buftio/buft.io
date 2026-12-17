@@ -1,6 +1,7 @@
 const { chromium } = require('playwright')
 const assert = require('node:assert/strict')
 const { projects } = require('../src/lib/projects.ts')
+const { assertLiveStory } = require('./live-story.cjs')
 const site = process.argv[2] || 'http://localhost:8771'
 
 const route = process.argv[3] || 'tour'
@@ -138,6 +139,9 @@ async function measure(page) {
     const result = { ...sample(stats), styleMs }
     results.push(result)
     const destination = route === 'lake' ? i / 2 : i
+    if (control === leave)
+      assert.equal(await page.locator('.garden-canvas.is-live').count(), 1)
+    else await assertLiveStory(page, order[destination])
     assert.equal(
       result.destination,
       control === leave ? 'lake' : order[destination].id,

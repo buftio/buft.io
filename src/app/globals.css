@@ -148,6 +148,28 @@ html.is-spinning .world {
   filter: none;
   opacity: 1;
 }
+.project-tabs .project-token {
+  width: min(7.25vw, 34px);
+  height: auto;
+  aspect-ratio: 1;
+  background-image: url('/stills/lotuses.webp');
+  background-repeat: no-repeat;
+  filter: saturate(0.65);
+  opacity: 0.85;
+}
+.project-tabs
+  > :is(.current, :focus-visible, :hover, .is-preview)
+  .project-token {
+  opacity: 1;
+  filter: drop-shadow(0 2px 8px #ff9b414d);
+}
+@media (min-width: 760px) {
+  .project-tabs
+    > :is(.current, :focus-visible, :hover, .is-preview)
+    .project-token {
+    transform: translateY(-3px) scale(1.14);
+  }
+}
 .scroll-track {
   pointer-events: none;
 }
@@ -171,75 +193,6 @@ html.is-spinning .world {
 .is-hidden * {
   pointer-events: none !important;
 }
-.flower-label {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  min-width: 52px;
-  cursor: pointer;
-  opacity: 0;
-  transform: scale(0.8);
-  padding: 8px;
-  border-radius: 12px;
-}
-.flower-label.is-active,
-.flower-label.is-hovered {
-  transition:
-    opacity 0.22s,
-    transform 0.22s;
-  opacity: 1;
-  transform: scale(1);
-  border: 1px solid #ffd1a355;
-  background: linear-gradient(155deg, #4b2930e6, #1f111cf5);
-  box-shadow:
-    0 8px 18px #12091e66,
-    inset 0 1px #ffebce21;
-}
-.flower-label.is-active {
-  pointer-events: auto;
-}
-.flower-label.is-active::after {
-  content: '';
-  position: absolute;
-  bottom: -17px;
-  width: 1px;
-  height: 16px;
-  background: linear-gradient(#ffdda49c, transparent);
-}
-.flower-label:not(.is-active) {
-  pointer-events: none;
-}
-.flower-label img,
-.flower-label .wordmark {
-  width: 37px;
-  height: 37px;
-  object-fit: contain;
-  filter: drop-shadow(0 0 12px #ff9c6290);
-}
-.flower-label img[src*='lumiprobe'] {
-  width: 64px;
-  background: #f2e9de;
-  padding: 4px;
-  border-radius: 4px;
-}
-.flower-label .wordmark {
-  width: max-content;
-  min-width: 37px;
-  font-weight: 800;
-  font-size: 27px;
-  color: var(--project-color);
-  display: grid;
-  place-items: center;
-}
-.flower-name {
-  font-family: 'DM Mono', monospace;
-  font-size: 11px;
-  letter-spacing: 0.03em;
-  color: #ffe2c7;
-  text-shadow: 0 1px 12px #10090b;
-}
-
 @keyframes caption-in {
   from {
     opacity: 0;
@@ -250,7 +203,9 @@ html.is-spinning .world {
     transform: none;
   }
 }
-.reduced-motion * {
+.reduced-motion *,
+.reduced-motion *::before,
+.reduced-motion *::after {
   animation: none !important;
   transition: none !important;
 }

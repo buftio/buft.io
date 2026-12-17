@@ -4,6 +4,7 @@ import {
   ArrowUpRight,
   ChevronLeft,
   ChevronRight,
+  Mail,
 } from 'lucide-react'
 import { projects } from '@/lib/projects'
 import { contactEmail, profiles } from '@/lib/site'
@@ -13,7 +14,12 @@ import { ProjectMark } from './project-mark'
 export function ContactLinks() {
   return (
     <>
-      {contactEmail && <a href={`mailto:${contactEmail}`}>{contactEmail}</a>}
+      {contactEmail && (
+        <a href={`mailto:${contactEmail}`} aria-label={contactEmail}>
+          <Mail className="contact-icon" size={18} aria-hidden="true" />
+          <span>{contactEmail}</span>
+        </a>
+      )}
       {profiles.map(({ label, href }) => (
         <a key={label} href={href} target="_blank" rel="me noreferrer">
           {label} <ArrowUpRight size={13} />
@@ -36,7 +42,11 @@ export function BarSteps({ index, onSwitch }: Steps) {
         <ChevronLeft size={20} />
       </button>
       <button
-        aria-label="Next project"
+        aria-label={
+          projects[index + 1]
+            ? 'Next project, ' + projects[index + 1].name
+            : 'Next project'
+        }
         onClick={() => onSwitch(index + 1)}
         disabled={index === projects.length - 1}
       >

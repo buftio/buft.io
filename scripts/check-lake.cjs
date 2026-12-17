@@ -66,6 +66,7 @@ async function check(browser, width, height, touch) {
     await live()
     await page.waitForSelector('.stone-door')
     if (!touch) {
+      await page.waitForTimeout(580)
       await page.mouse.click(width * 0.56, height * 0.79)
       await page.waitForFunction(() =>
         window.waves.some(
@@ -88,10 +89,10 @@ async function check(browser, width, height, touch) {
           ),
         tap,
       )
-      await page.waitForSelector('.flower-label.is-active')
+      await page.waitForSelector('.project-nav .current[aria-label=Glite]')
       await page.waitForTimeout(700)
       await page.mouse.move(width * 0.66, height * 0.82)
-      await page.waitForSelector('.flower-label.is-hovered')
+      await page.waitForSelector('.project-nav .is-preview[aria-label=Glite]')
       await page.keyboard.press('ArrowLeft')
       await page.waitForSelector('.stone-door')
       console.log(
@@ -111,6 +112,38 @@ async function check(browser, width, height, touch) {
     if (touch) assert.equal(await page.evaluate(() => window.waves.length), 0)
     await click('.stone-door')
     await page.waitForURL(base + '/play/carving')
+    const fill = () => page.waitForSelector('#surface[data-water="1"]')
+    await page.waitForSelector('#surface[data-ready]')
+    const tap = (x, y) =>
+      touch ? page.touchscreen.tap(x, y) : page.mouse.click(x, y)
+    await tap(width / 2, height * 0.47)
+    const engraving = () =>
+      page.evaluate(
+        () =>
+          JSON.parse(localStorage.getItem('buft.carving.v1') || 'null')?.depth,
+      )
+    const cut = await engraving()
+    assert(cut)
+    await click('.carving-links button:first-child')
+    await page.waitForSelector('#surface[data-water="0"][data-ready]')
+    await tap(...(touch ? [174, 361] : [674, 328]))
+    await tap(...(touch ? [219, 416] : [775, 431]))
+    await fill()
+    const carving = () =>
+      page.evaluate(
+        () => JSON.parse(localStorage.getItem('buft.spring.v1')).depth,
+      )
+    const river = await carving()
+    await click('.spring header a')
+    await live()
+    await click('.stone-door')
+    await page.waitForSelector('.carving #surface[data-ready]')
+    assert.equal(await engraving(), cut)
+    await click('.carving-links button:first-child')
+    await fill()
+    assert.equal(await carving(), river)
+    await click('#reset')
+    await page.goto(base + '/play/carving/relief.html')
     await page.waitForSelector('#surface')
     await sweep(page, touch, 14)
     await page.waitForFunction(
@@ -121,7 +154,7 @@ async function check(browser, width, height, touch) {
     if (!touch) assert(await page.locator('#chisel').isVisible())
     await click('.toolbar a')
     await live()
-    await click('.stone-door')
+    await page.goto(base + '/play/carving/relief.html')
     await page.waitForSelector('#surface')
     await page.waitForFunction(
       () => document.querySelector('#progress').value > 0,
@@ -138,6 +171,7 @@ async function check(browser, width, height, touch) {
     await page.waitForSelector('.game[data-complete]')
     await click('#reset')
     assert.equal(await progress(), 0)
+    assert.equal(await engraving(), cut)
     assert.deepEqual(errors, [])
     console.log(
       width,

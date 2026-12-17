@@ -3,32 +3,30 @@
 import { useFrame, useThree } from '@react-three/fiber'
 import { useLayoutEffect, useRef, type RefObject } from 'react'
 import { Vector3 } from 'three'
+import { followRocket } from './flight'
 import type { Game } from './factory'
-import { GATE, H, W, sites, toWorld } from './map'
+import { H, W, sites, toWorld } from './map'
 
 const goal = new Vector3()
 const target = new Vector3()
 
 type Focus = { x: number; z: number; zoom: number; speed: number }
 
-function focusOf(game: Game, tall: boolean, reduced: boolean): Focus {
+function focusOf(game: Game, tall: boolean): Focus {
   if (!game.registered) {
     const lot = sites.business
     const [x, z] = toWorld(lot.x + 0.5, lot.y + 0.5)
     return tall
-      ? { x: x + 0.15, z, zoom: 0.46, speed: 3 }
-      : { x: x + 0.72, z: z - 1.48, zoom: 0.7, speed: 3 }
+      ? { x: x + 0.9, z: z - 1.83, zoom: 0.64, speed: 3 }
+      : { x: x + 0.99, z: z - 1.88, zoom: 0.732, speed: 3 }
   }
-  if (!reduced && game.openings === 1 && game.time - game.at.opened < 1.6) {
-    const [x, z] = toWorld(...GATE)
-    return { x, z, zoom: 0.69, speed: 3 }
-  }
+  if (tall && !game.minted) return { x: -4.95, z: 0, zoom: 0.799, speed: 2.64 }
   return tall
     ? { x: 1.2, z: 0, zoom: 1, speed: 1.6 }
     : { x: 0, z: 0.4, zoom: 1, speed: 1.6 }
 }
 
-/** Frames the board; leans in on the empty lot before registration and on the gate the first time it opens. */
+/** Hold a steady frame as the player connects the routes. */
 export function Rig({
   game,
   reduced,
@@ -74,27 +72,39 @@ export function Rig({
     const free = playing ? Math.max(0.48, 1 - (top + bottom) / size.height) : 1
     const fitHeight = (along / 2 + 1.4) / (half * free)
     const distance = Math.max(fitWidth, fitHeight * (tall ? 0.86 : 0.83))
-    const focus = focusOf(game.current, tall, reduced)
+    const focus = focusOf(game.current, tall)
     const d = distance * focus.zoom
     const base = focus.zoom === 1 ? [0, 0] : [focus.x, focus.z]
     if (tall && !playing)
-      goal.set(base[0] + d * 0.72, d * 0.65, base[1] + d * 0.24)
+      goal.set(base[0] + d * 0.756, d * 0.646, base[1] - d * 0.114)
     else if (tall) goal.set(base[0] + d * 0.574, d * 0.819, base[1])
     else if (!playing)
-      goal.set(base[0] + d * 0.26, d * 0.66, base[1] + d * 0.705)
+      goal.set(base[0] + d * 0.238, d * 0.592, base[1] + d * 0.77)
     else goal.set(base[0], d * 0.819, base[1] + d * 0.574)
     target.set(focus.x, 0, focus.z)
+    const current = game.current
+    const ride =
+      !reduced && current.launched
+        ? followRocket(
+            current.time - current.at.launched,
+            tall,
+            aspect,
+            goal,
+            target,
+          )
+        : 0
     if (!look.current) {
       look.current = target.clone()
       camera.position.copy(goal)
     }
-    const k = reduced ? 1 : 1 - Math.exp(-Math.min(dt, 0.05) * focus.speed)
+    const k =
+      reduced || ride ? 1 : 1 - Math.exp(-Math.min(dt, 0.05) * focus.speed)
     camera.position.lerp(goal, k)
     look.current.lerp(target, k)
     camera.lookAt(look.current)
     const x = !playing && aspect > 1 ? -size.width * 0.095 : 0
     const y = playing
-      ? (bottom - top) / 2
+      ? ((bottom - top) / 2) * (1 - ride)
       : aspect <= 1
         ? size.height * 0.13
         : 0

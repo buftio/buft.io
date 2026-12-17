@@ -1,5 +1,7 @@
 'use client'
 
+import { hasShortcutModifier } from '@/lib/keyboard'
+import type { StoryProps } from '../project-dialog'
 import { useGameProgress } from '../use-game-progress'
 import { useVisibleMotion } from '../use-visible-motion'
 
@@ -9,6 +11,7 @@ import '@/app/lumiprobe.css'
 import '@/app/lumiprobe-furniture.css'
 import '@/app/lumiprobe-glossary.css'
 import '@/app/lumiprobe-responsive.css'
+import '@/app/lumiprobe-names.css'
 
 import { challenges } from './challenges'
 import Bench from './bench'
@@ -36,6 +39,7 @@ import {
 import { ATOM_HELP_ID, Overlay } from './overlay'
 import {
   atomWorld,
+  BEAD_Y,
   fitMolecule,
   project,
   unproject,
@@ -43,7 +47,8 @@ import {
 } from './projection'
 import { isEnd, socketsFor, useDrag, type Source } from './use-drag'
 import { useLab } from './use-lab'
-import { useBoardMotion } from './board-motion'
+import { propPoses } from './prop-placement'
+import { useSample } from './try-it'
 import { ChemistryTerm } from './chemistry-term'
 import { FullscreenButton, useFullscreen } from '../fullscreen'
 
@@ -69,13 +74,7 @@ function useSize(ref: RefObject<HTMLElement | null>) {
   return size
 }
 
-export default function LumiprobeStory({
-  reduced,
-  onReady,
-}: {
-  reduced: boolean
-  onReady: () => void
-}) {
+export default function LumiprobeStory({ reduced, onReady }: StoryProps) {
   const lab = useLab()
   useGameProgress(
     'lumiprobe',
@@ -96,8 +95,13 @@ export default function LumiprobeStory({
       ),
     [size.width, size.height],
   )
-  const board = useBoardMotion(view, lab.phase ?? 'intro', reduced)
-  useVisibleMotion(stage, !reduced && !view.narrow && board.prominence > 0.15)
+  const board = useMemo(
+    () => ({ panel: view.layout.clipboard, pose: propPoses(view).clipboard }),
+    [view],
+  )
+  const sample = useSample(lab, view, reduced)
+  const bottle = sample.active ? -1 : lab.task
+  useVisibleMotion(stage, !reduced && sample.active)
   /* Refit only when the lab says the layout changed (add, remove, reconnect,
    * undo, new task) or the stage resizes. Plain moves keep the current fit so
    * the molecule does not slide under the pointer. */
@@ -112,7 +116,7 @@ export default function LumiprobeStory({
       view,
       fit: fitMolecule(lab.molecule, view),
     })
-  const fit = fitted.fit
+  const fit = sample.active ? sample.fit : fitted.fit
   const [link, setLink] = useState<{ id: number; revision: number } | null>(
     null,
   )
@@ -147,7 +151,7 @@ export default function LumiprobeStory({
   const shown =
     drag?.kind === 'atom' && !lifted
       ? moveAtom(lab.molecule, drag.id, drag.point.x, drag.point.y)
-      : lab.molecule
+      : sample.molecule
   const source: Source | null =
     drag ?? (linking !== null ? { kind: 'atom', id: linking } : null)
   const sockets = socketsFor(lab.molecule, source)
@@ -179,6 +183,7 @@ export default function LumiprobeStory({
     lab.select(id)
   }
   const onAtomKey = (id: number, event: KeyboardEvent<HTMLButtonElement>) => {
+    if (hasShortcutModifier(event)) return
     const atom = lab.molecule.atoms.find((a) => a.id === id)
     if (!atom) return
     const nudge = (dx: number, dy: number) => {
@@ -226,13 +231,13 @@ export default function LumiprobeStory({
   const choose = (index: number) => {
     setLinking(null)
     setHintTask(null)
-    lab.chooseTask(index)
+    lab.chooseTask(index, true)
   }
-  const blocked = lab.phase !== 'building' || board.moving
+  const blocked = lab.phase !== 'building'
   const hasLayout = view.width > 0
 
   useEffect(() => {
-    if (board.moving || !hasLayout || lab.phase === 'intro') return
+    if (!hasLayout || lab.phase === 'intro') return
     const selector =
       lab.phase === 'building'
         ? '.lumi-atom[aria-pressed="true"]'
@@ -240,18 +245,26 @@ export default function LumiprobeStory({
     stage.current
       ?.querySelector<HTMLElement>(selector)
       ?.focus({ preventScroll: true })
-  }, [lab.phase, board.moving, hasLayout])
+  }, [lab.phase, hasLayout])
 
   useEffect(() => {
-    if (lab.phase !== 'building' || full) return
+    if (full || (lab.phase !== 'building' && !sample.middle)) return
     const bench = stage.current
-    if (bench && bench.getBoundingClientRect().bottom > window.innerHeight) {
+    if (!bench) return
+    const box = bench.getBoundingClientRect()
+    const bar = bench.closest('dialog')?.querySelector('.project-window-bar')
+    const top = bar?.getBoundingClientRect().bottom ?? 0
+    if (sample.middle) {
+      const tag = bench.querySelector('.lumi-next-tag')?.getBoundingClientRect()
+      if (tag && tag.top > top && tag.bottom + 48 < window.innerHeight) return
+    }
+    if (box.bottom > window.innerHeight || box.top < top) {
       bench.scrollIntoView({
-        block: 'start',
+        block: box.height <= window.innerHeight - top ? 'start' : 'end',
         behavior: reduced ? 'instant' : 'smooth',
       })
     }
-  }, [lab.phase, full, reduced])
+  }, [lab.phase, full, reduced, sample.middle])
 
   const stageClass = [
     'lumi-stage',
@@ -261,7 +274,8 @@ export default function LumiprobeStory({
     overTrash && 'is-over-trash',
     linking !== null && 'is-linking',
     lab.solved && 'is-solved',
-    board.prominence > 0.15 && 'has-board-focus',
+    sample.active && 'is-sample',
+    view.narrow && view.height < 498 && 'is-compact',
   ]
     .filter(Boolean)
     .join(' ')
@@ -271,12 +285,11 @@ export default function LumiprobeStory({
       <header className="lumi-intro" ref={intro}>
         <Conservatory />
         <Pendant reduced={reduced} />
-        <span>Open-source contest</span>
+        <span>Open-source contest winner</span>
         <h1 id="project-heading">Lumiprobe</h1>
         <p>
-          I won Lumiprobe’s contest with a Python parser that reads{' '}
-          <ChemistryTerm term="SMILES" /> notation and returns an{' '}
-          <ChemistryTerm term="IUPAC" /> name.
+          I built a Python parser that turns <ChemistryTerm term="SMILES" />{' '}
+          notation into <ChemistryTerm term="IUPAC" /> names.
         </p>
       </header>
 
@@ -291,7 +304,6 @@ export default function LumiprobeStory({
             aria-label="A sunlit wooden chemistry bench with five puzzle bottles on the back shelf, a task board on the left, and a laptop on the right. Charcoal carbon beads and a terracotta OH bead connect in the middle. Two dishes of spare beads and a tin bin sit along the front."
           >
             <SceneBoundary
-              key="lumi-moving-board"
               compact
               onFailure={() => {
                 setFlat(true)
@@ -302,9 +314,10 @@ export default function LumiprobeStory({
                 <Bench
                   view={view}
                   molecule={lifted ? removeAtom(shown, lifted.id) : shown}
-                  selected={lab.selected}
+                  selected={sample.active ? -1 : lab.selected}
+                  lift={sample.lift}
                   fit={fit}
-                  task={lab.task}
+                  task={bottle}
                   completed={lab.completed}
                   solved={lab.solved}
                   celebration={lab.celebration}
@@ -317,16 +330,31 @@ export default function LumiprobeStory({
               )}
             </SceneBoundary>
           </figure>
+          {flat && (
+            <div
+              className="lumi-paper"
+              style={{
+                ...project(
+                  [view.layout.moleculeX, BEAD_Y, view.layout.moleculeZ],
+                  view,
+                ),
+                width: view.layout.safeWidth * view.unit,
+                height: view.layout.safeDepth * view.unit * Math.SQRT1_2,
+              }}
+            />
+          )}
+          {sample.slide}
           <Overlay
             view={view}
             fit={fit}
             molecule={shown}
-            selected={lab.selected}
+            selected={sample.active ? -1 : lab.selected}
+            lift={sample.lift}
             dragging={drag?.kind === 'atom' ? drag.id : null}
             linking={linking}
             sockets={sockets}
             hot={drag?.target ?? null}
-            task={lab.task}
+            task={bottle}
             completed={lab.completed}
             blocked={blocked}
             onChoose={choose}
@@ -338,18 +366,25 @@ export default function LumiprobeStory({
             <>
               <div className="lumi-props lumi-board-layer">
                 <Clipboard
+                  onCompare={sample.compare}
                   view={view}
                   lab={lab}
                   hint={hintTask === lab.task}
                   board={board}
-                  moving={board.moving}
                   onHint={() =>
                     setHintTask(hintTask === lab.task ? null : lab.task)
                   }
                 />
               </div>
-              <div className="lumi-props lumi-tools" inert={blocked}>
-                <div className="lumi-dishes" aria-label="Spare beads">
+              <div
+                className="lumi-props lumi-tools"
+                data-passive={blocked || undefined}
+              >
+                <div
+                  className="lumi-dishes"
+                  aria-label="Spare beads"
+                  inert={blocked}
+                >
                   <Dish
                     element="C"
                     view={view}
@@ -369,6 +404,7 @@ export default function LumiprobeStory({
                 </div>
                 <Laptop view={view} lab={lab} message={message} />
                 <TrashButton
+                  disabled={blocked}
                   view={view}
                   hot={overTrash}
                   onClick={() => {
@@ -405,15 +441,15 @@ export default function LumiprobeStory({
 
       <footer className="lumi-notes">
         <p>
-          The model shows bonds and fills in hydrogen automatically. Atom
-          positions are illustrative.
+          This browser version names chains of up to eight carbons with one
+          optional OH group.
         </p>
         <a
-          href="https://github.com/buftio/buftinom"
+          href="https://github.com/buftio/buftinom/blob/main/buftinom/README.md"
           target="_blank"
           rel="noreferrer"
         >
-          View the code <ArrowUpRight size={16} />
+          View the Python code <ArrowUpRight size={16} />
         </a>
       </footer>
     </article>

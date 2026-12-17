@@ -3,6 +3,9 @@
 import { useFrame } from '@react-three/fiber'
 import { useRef } from 'react'
 import type { Group } from 'three'
+import { Pilot } from './pilot'
+import { Practicals, type Glow } from '../../three/practicals'
+import { ascent } from '../flight'
 import { ROCKET } from '../factory'
 import { DiamondTank } from './diamond-tank'
 import {
@@ -15,10 +18,36 @@ import {
   type ModelProps,
 } from './kit'
 
+const glow: Glow[] = [
+  {
+    position: [0, -0.36, 0],
+    color: '#ff9b31',
+    strength: 0.62,
+    bias: 0.46,
+    radius: 1.64,
+  },
+  {
+    position: [0, -0.36, 0],
+    color: '#ffbe4b',
+    strength: 0.91,
+    bias: 0.51,
+    radius: 0.82,
+  },
+  {
+    position: [0, -0.76, 0],
+    color: '#ff9433',
+    strength: 0.62,
+    bias: 0.42,
+    radius: 0.64,
+  },
+]
+
 export function RocketSite({
   game,
+  reduced,
   stage,
 }: ModelProps & { stage: 'plot' | 'factory' | 'launched' }) {
+  const plume = useRef<Group>(null)
   const rocket = useRef<Group>(null),
     nose = useRef<Group>(null),
     flame = useRef<Group>(null),
@@ -41,20 +70,34 @@ export function RocketSite({
     })
     if (nose.current) nose.current.visible = launch || p >= 0.95
     if (rocket.current) {
-      rocket.current.visible = !launch || age < 4
+      rocket.current.visible = !launch || age < (reduced ? 1.8 : 4)
       rocket.current.position.y =
-        0.26 +
-        (launch && age >= 0 && age < 4 ? Math.max(0, age - 0.15) ** 2 * 2 : 0)
+        0.26 + (launch && !reduced && age >= 0 && age < 4 ? ascent(age) : 0)
       rocket.current.rotation.z =
-        launch && age < 0.6 ? Math.sin(g.time * 60) * 0.012 : 0
+        !reduced && launch && age < 0.7 ? Math.sin(g.time * 42) * 0.014 : 0
     }
     if (flame.current) {
-      flame.current.visible = launch && age >= 0 && age < 4
-      flame.current.scale.set(1, 0.8 + Math.sin(g.time * 40) * 0.2, 1)
+      flame.current.visible = launch && age >= 0.36 && age < 4
+      const burn = reduced
+        ? 1
+        : 1.18 + Math.min(1, age * 0.62) + Math.sin(g.time * 34) * 0.16
+      flame.current.scale.set(1, burn, 1)
+      flame.current.position.y = -burn * 0.35
+    }
+    if (plume.current && rocket.current && flame.current) {
+      plume.current.visible = rocket.current.visible && flame.current.visible
+      plume.current.position.y = rocket.current.position.y
+      plume.current.scale.setScalar(
+        0.93 + (!reduced ? 0.06 * Math.sin(age * 32) : 0),
+      )
     }
     if (sparks.current) {
       sparks.current.visible =
-        stage === 'factory' && p > 0 && p < 1 && Math.sin(g.time * 17) > 0.05
+        !reduced &&
+        stage === 'factory' &&
+        p > 0 &&
+        p < 1 &&
+        Math.sin(g.time * 17) > 0.05
       sparks.current.position.y = 0.5 + Math.min(5, Math.floor(p * 6)) * 0.3
       sparks.current.rotation.z = g.time * 3
     }
@@ -67,8 +110,8 @@ export function RocketSite({
     })
     smoke.current.forEach((puff, i) => {
       if (!puff) return
-      puff.visible = launch && age >= 0 && age < 4.5
-      const t = Math.max(0, age - i * 0.12),
+      puff.visible = !reduced && launch && age >= 0.28 + i * 0.12 && age < 4.5
+      const t = Math.max(0, age - 0.28 - i * 0.12),
         a = i * 2.4
       puff.position.set(
         Math.sin(a) * Math.min(0.95, 0.35 + t * 0.33),
@@ -86,6 +129,11 @@ export function RocketSite({
   })
   return (
     <Slim>
+      {stage !== 'plot' && (
+        <group ref={plume}>
+          <Practicals lights={glow} />
+        </group>
+      )}
       <Bake>
         <Plinth size={2.8} color="#bbc9c4" />
         <Clay
@@ -217,16 +265,9 @@ export function RocketSite({
                   <Clay
                     shape="cylinder"
                     color={i === 0 || i === 4 ? palette.terracotta : '#fff9ef'}
-                    size={[0.54, 0.31, 0.54]}
+                    size={[0.54, 0.3, 0.54]}
                   />
-                  {i === 3 && (
-                    <Clay
-                      shape="sphere"
-                      color={palette.glass}
-                      size={[0.18, 0.18, 0.035]}
-                      position={[0, 0, 0.265]}
-                    />
-                  )}
+                  {i === 3 && <Pilot game={game} reduced={reduced} />}
                   {i === 0 && (
                     <>
                       {[-1, 1].map((s) => (
@@ -274,20 +315,14 @@ export function RocketSite({
                 userData={{ live: true }}
                 position={[0, -0.29, 0]}
               >
-                <Clay
-                  shape="cone"
-                  color="#f5b843"
-                  size={[0.62, 0.76, 0.62]}
-                  rotation={[0, 0, Math.PI]}
-                />
-                <Clay
-                  shape="cone"
-                  color="#fff0a4"
-                  size={[0.3, 0.48, 0.3]}
-                  position={[0, 0.08, 0.16]}
-                  rotation={[0, 0, Math.PI]}
-                />
-                <pointLight color="#ffc056" intensity={3} distance={4} />
+                <mesh rotation-z={Math.PI}>
+                  <coneGeometry args={[0.226, 0.715, 22]} />
+                  <meshBasicMaterial color="#ff8b12" toneMapped={false} />
+                </mesh>
+                <mesh position={[0, 0.126, 0.088]} rotation-z={Math.PI}>
+                  <coneGeometry args={[0.152, 0.48, 22]} />
+                  <meshBasicMaterial color="#fff2a1" toneMapped={false} />
+                </mesh>
               </group>
             </group>
             <group

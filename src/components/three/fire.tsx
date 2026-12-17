@@ -78,21 +78,30 @@ export function FireLights() {
 }
 
 const flameVertex = `
+  varying float hidden;
+  uniform vec3 lantern[${projects.length}];
+  varying vec3 wickColor;
+  uniform vec3 blooms[${projects.length}];
   uniform vec3 floatPose[${projects.length}];
   varying vec2 p;
   varying float seed;
   void main(){
+    wickColor=lantern[gl_InstanceID];
+    vec3 bloom = blooms[gl_InstanceID];
+    hidden = smoothstep(.12,.61,bloom.z);
     seed = float(gl_InstanceID) * 7.23;
     p = position.xy * 3.8 + vec2(0., .6);
     vec4 wick = instanceMatrix[3];
     wick.y += floatPose[gl_InstanceID].y;
     vec4 center = modelViewMatrix * wick;
-    center.xy += p * instanceMatrix[0].x;
+    center.xy += p * bloom.x * (.75+.36*bloom.y);
     gl_Position = projectionMatrix * center;
   }
 `
 
 const flameFragment = `
+  varying float hidden;
+  varying vec3 wickColor;
   varying vec2 p;
   varying float seed;
   uniform float time;
@@ -102,7 +111,7 @@ const flameFragment = `
     vec2 q = p-vec2(0.,.46);
     float glow = max(0., 1. - length(q)/1.74);
     if (glow <= 0.) discard;
-    vec3 light = vec3(1.,.35,.046)*glow*glow*warmth;
+    vec3 light = mix(vec3(1.,.35,.046),wickColor,hidden*.74)*glow*glow*warmth;
     if (abs(p.x) > .55 || p.y < .06 || p.y > 1.45) {
       gl_FragColor = vec4(light,1.);
       return;
@@ -115,7 +124,7 @@ const flameFragment = `
       smoothstep(.06,.42,p.y)*(1.-smoothstep(.87,1.,h));
     float core = 1.-smoothstep(.015,.24,length(vec2(x,(p.y-.49)*.72)));
     vec3 tint = mix(vec3(1.,.58,.12),vec3(1.,.20,.016),h);
-    light += tint*fire + vec3(1.,.87,.48)*core;
+    light += (tint*fire + vec3(1.,.87,.48)*core)*(1.-hidden);
     gl_FragColor = vec4(light,1.);
   }
 `
@@ -123,14 +132,18 @@ const flameFragment = `
 export function FlameMaterial({
   reduced,
   motion,
+  blooms,
+  lantern,
 }: {
+  lantern: { value: Float32Array }
+  blooms: { value: Float32Array }
   reduced: boolean
   motion: { value: Float32Array }
 }) {
   const ref = useRef<THREE.ShaderMaterial>(null)
   const uniforms = useMemo(
-    () => ({ time: { value: 0 }, floatPose: motion }),
-    [motion],
+    () => ({ time: { value: 0 }, floatPose: motion, blooms, lantern }),
+    [motion, blooms, lantern],
   )
   useFrame((_, delta) => {
     if (ref.current && !reduced)

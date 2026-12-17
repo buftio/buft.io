@@ -17,12 +17,13 @@ import {
   Vector3,
   type Group,
   type Mesh,
+  type PointLight,
 } from 'three'
 import { geo, Instanced, type Item } from '../marketdata/models/clay'
 import { Protein } from './models/specimen'
-import { distance, type Dock } from './dock'
+import { aligned, distance, type Dock } from './dock'
 import { molecules, Projection } from './projection'
-import { Confetti, Flash } from './fx'
+import { Flash } from './fx'
 import { type Phase, type V3 } from './layout'
 
 const POCKET: V3 = [0, 1.6, -2.68]
@@ -96,6 +97,7 @@ function Match({ dock, reduced, dragAngle }: Props) {
       ]),
     [round],
   )
+  const reflection = useRef<PointLight>(null)
   const catchLight = useRef<Mesh>(null)
   const rotor = useRef<Group>(null)
   const body = useRef<Group>(null)
@@ -138,7 +140,15 @@ function Match({ dock, reduced, dragAngle }: Props) {
     if (bound) elapsed.current += delta
     preview.current = hint ? preview.current + delta : 0
     const show = hint && (reduced || preview.current < 1.25)
-    const target = show ? 0 : (dragAngle.current ?? dock.angle + nudge)
+    const angleHeld = dragAngle.current
+    const target =
+      angleHeld !== null
+        ? aligned(angleHeld)
+          ? 0
+          : angleHeld
+        : show
+          ? 0
+          : dock.angle + nudge
     const gap = distance(target - angle.current)
     angle.current +=
       reduced || dragAngle.current !== null
@@ -166,6 +176,13 @@ function Match({ dock, reduced, dragAngle }: Props) {
     group.rotation.y = lampAngle * (1 - pull)
     group.scale.setScalar((0.78 + 0.22 * pull) * (1 - park))
     if (light.current) light.current.visible = pull < 0.48
+    // Bounce the lock flash off the bezel as the fragment drops into place.
+    // This also keeps the same number of lights when the gold halo appears.
+    if (reflection.current) {
+      reflection.current.position.copy(group.position)
+      reflection.current.position.z += 0.4
+      reflection.current.intensity = 0.98 * pull * (1 - park)
+    }
     if (catchLight.current) {
       const seat = MathUtils.smoothstep(park, 0.4, 0.94)
       catchLight.current.visible = seat > 0
@@ -223,6 +240,14 @@ function Match({ dock, reduced, dragAngle }: Props) {
         </mesh>
       )}
       <Projection index={index} rotor={rotor} bound={bound} hint={hint} />
+      {!reduced && (
+        <pointLight
+          ref={reflection}
+          color="#ffcf6b"
+          intensity={0}
+          distance={2.6}
+        />
+      )}
       {bound && !reduced && (
         <Flash position={[0, 0, 0.4]} at={0.38} size={1.35} life={0.46} />
       )}
@@ -265,14 +290,6 @@ function Halo() {
         color="#ffffff"
       />
       <Flash size={2.4} life={0.9} />
-      <Confetti
-        count={140}
-        speed={3.6}
-        up={4.2}
-        gravity={5}
-        life={2.6}
-        size={0.11}
-      />
       <pointLight color="#ffcf6b" intensity={6} distance={7} />
     </group>
   )
@@ -316,6 +333,27 @@ export function Docking({
   return (
     <>
       <Protein />
+      {raised && (
+        <group position={POCKET}>
+          <mesh position-z={0.034}>
+            <circleGeometry args={[0.83, 48]} />
+            <meshBasicMaterial color="#122646" toneMapped={false} />
+          </mesh>
+          <mesh position-z={0.04}>
+            <ringGeometry args={[0.68, 0.69, 48]} />
+            <meshBasicMaterial color="#417995" toneMapped={false} />
+          </mesh>
+          {dock.sequence.map((id, i) => (
+            <mesh
+              key={id}
+              geometry={molecules[id].geometry}
+              material={candy[id]}
+              position={[pockets[i].x * 0.84, pockets[i].y * 0.9, 0.11]}
+              scale={0.35}
+            />
+          ))}
+        </group>
+      )}
       <group ref={molecule} position={POCKET}>
         {!raised && (
           <Match

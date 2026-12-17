@@ -91,7 +91,19 @@ async function check(browser, width, height, reducedMotion) {
     await hit(lamp)
     assert.equal(await lamp.getAttribute('aria-pressed'), 'true')
     await snap('lamp-on', 100)
+    const react = at('.hiring-sort').first()
+    await hit(react)
+    assert.equal(await react.getAttribute('aria-pressed'), 'true')
+    assert.equal(await at('.hiring-id').count(), 6)
+    assert.equal(await at('.hiring-id[data-behind]').count(), 2)
+    assert.match(await at('.hiring-next').first().innerText(), /Denis/)
+    await snap('sorted', 405)
+    await hit(react)
+    assert.match(await at('.hiring-next').first().innerText(), /Mira/)
     await hit(at('.hiring-brief .hiring-next'))
+    assert.equal(await at('.hiring-file h2').innerText(), 'Mira Solano')
+    assert.equal(await at('.hiring-file [data-listed=true]').count(), 1)
+    if (reducedMotion !== 'reduce') assert(await at('.hiring-skip').isVisible())
     if (!phone) {
       await snap('walk', 650)
       await snap('carry', 700)
@@ -103,10 +115,19 @@ async function check(browser, width, height, reducedMotion) {
     const follow = async (id) => {
       const step = at('.hiring-step')
       assert.equal(await step.getAttribute('aria-controls'), id)
-      const resources = await at('.hiring-daybar').textContent()
+      const checks = async () =>
+        parseInt(await at('.hiring-daybar > span').first().innerText())
+      const resources = await checks()
       await hit(step)
-      assert.equal(await at(':focus').first().getAttribute('id'), id)
-      assert.equal(await at('.hiring-daybar').textContent(), resources)
+      if (id === 'hiring-salary') {
+        assert.equal(await at(':focus').first().getAttribute('id'), id)
+        assert.equal(await checks(), resources)
+      } else {
+        const evidence = at('.hiring-evidence input:checked')
+        assert.equal(await evidence.getAttribute('value'), id.slice(7))
+        assert(await evidence.evaluate((el) => document.activeElement === el))
+        assert.equal(await checks(), resources - 1)
+      }
       await snap('go-' + id, phone ? 60 : 480)
     }
     for (let i = 0; i < 6; i++) {
@@ -129,7 +150,7 @@ async function check(browser, width, height, reducedMotion) {
         await snap('seats', 150)
       }
       if (i === 1) await follow('hiring-technical')
-      if (i > 0 && i <= 3) await question(0)
+      if (i === 2 || i === 3) await question(0)
       if (i === 1) {
         const evidence = at('.hiring-evidence input:checked')
         assert.equal(await evidence.getAttribute('value'), 'technical')
@@ -143,11 +164,11 @@ async function check(browser, width, height, reducedMotion) {
       }
       if (i === 2 || i === 3) {
         if (i === 2) await follow('hiring-project')
-        await question(1)
+        else await question(1)
         if (i === 2) await follow('hiring-security')
-        await question(2)
+        else await question(2)
         if (i === 3) await follow('hiring-clarify')
-        if (i === 3) await question(3)
+
         await at('dialog').evaluate((d) =>
           d.scrollTo({ top: 0, behavior: 'instant' }),
         )
@@ -162,7 +183,12 @@ async function check(browser, width, height, reducedMotion) {
           await snap('counter', 220)
         }
         await at('#hiring-salary').press('ArrowRight')
-        if (i === 2) await at('#hiring-salary').press('ArrowRight')
+        if (i === 2) {
+          assert.equal(await at('#hiring-salary').getAttribute('min'), '110')
+          await at('#hiring-salary').press('ArrowLeft')
+          assert.equal(await at('#hiring-salary').inputValue(), '110')
+        } else
+          assert.equal(await at('#hiring-salary').getAttribute('max'), '110')
         await hit(offer)
         await at('dialog').evaluate((d) =>
           d.scrollTo({ top: 0, behavior: 'instant' }),
@@ -172,6 +198,10 @@ async function check(browser, width, height, reducedMotion) {
       } else await hit(at('.hiring-stamp.is-reject'))
       await at('.hiring-receipt').waitFor()
       assert.equal(await at('.hiring-points').textContent(), '3/3')
+      assert.equal(
+        await at('.hiring-ink').innerText(),
+        i === 2 || i === 3 ? 'HIRED' : 'REJECTED',
+      )
       if (i === 1) {
         await hit(at('.hiring-receipt summary'))
         await snap('review', 160)
@@ -188,6 +218,10 @@ async function check(browser, width, height, reducedMotion) {
     assert.equal(
       await at('.hiring-result-numbers strong').first().innerText(),
       '100%',
+    )
+    assert.match(
+      await at('.hiring-results h2').innerText(),
+      /Aiko and Samuel for 215/,
     )
     await snap('hiring-day')
     await hit(at('.hiring-results .hiring-next'))
@@ -206,7 +240,66 @@ async function check(browser, width, height, reducedMotion) {
     const carbon = at('.lumi-dish.is-carbon')
     const oxygen = at('.lumi-dish.is-oxygen')
     const primary = at('.lumi-board-primary')
-    await hit(primary)
+    const bead = at('.lumi-switch')
+    const facts = at('.lumi-facts dd')
+    const sameFormula = await facts.last().textContent()
+    const checkName = async (middle) => {
+      await at('.lumi-switch[aria-pressed="' + middle + '"]').waitFor()
+      assert.equal(
+        await at('.lumi-name strong').textContent(),
+        middle ? 'propan-2-ol' : 'propan-1-ol',
+      )
+      assert.equal(
+        await facts.first().textContent(),
+        middle ? 'CC(C)O' : 'CCCO',
+      )
+      assert.equal(await facts.last().textContent(), sameFormula)
+    }
+    await checkName(false)
+    if (phone) {
+      const cdp = await page.context().newCDPSession(page)
+      const touch = (type, touchPoints) =>
+        cdp.send('Input.dispatchTouchEvent', { type, touchPoints })
+      const box = await bead.boundingBox()
+      const x = box.x + box.width / 2
+      const y = box.y + box.height / 2
+      await touch('touchStart', [{ x, y }])
+      await touch('touchMove', [{ x: x - 80, y }])
+      await touch('touchCancel', [])
+      await checkName(false)
+      assert.equal((await bead.boundingBox()).x, box.x)
+      await cdp.detach()
+    }
+    await hit(bead)
+    await checkName(true)
+    await snap('middle', 350)
+    const next = at('.lumi-next-tag')
+    await next.waitFor()
+    const [red, tag] = await Promise.all([
+      bead.boundingBox(),
+      next.boundingBox(),
+    ])
+    assert(tag.x > red.x + red.width && tag.x + tag.width <= width)
+    assert.equal(await at('.lumi-destination').count(), 0)
+    await drag(bead, next, 'slide')
+    await checkName(false)
+    await hit(at('.lumi-destination'))
+    await checkName(true)
+    await hit(page.getByRole('button', { name: 'Compare' }))
+    await checkName(false)
+    assert.equal(await at('.lumi-label[aria-current]').count(), 0)
+    await bead.press('ArrowLeft')
+    await checkName(true)
+    await bead.press('ArrowRight')
+    await checkName(false)
+    await hit(bead)
+    await checkName(true)
+    if (phone) await hit(next)
+    else {
+      await bead.press('Tab')
+      assert(await next.evaluate((el) => el === document.activeElement))
+      await page.keyboard.press('Enter')
+    }
     if (!phone) await snap('board', 270)
     await at('.lumi-atom:enabled').first().waitFor()
     await page.waitForTimeout(400)
@@ -219,6 +312,15 @@ async function check(browser, width, height, reducedMotion) {
     await hit(at('[aria-label="Hide hint"]'))
     for (let i = 0; i < 5; i++) {
       assert.equal(await at('.lumi-label.is-locked').count(), 4 - i)
+      assert.equal(
+        await at('.lumi-label').nth(i).getAttribute('aria-current'),
+        'true',
+      )
+      assert(
+        await at('.lumi-label').evaluateAll((labels) =>
+          labels.every((l) => l.scrollWidth <= l.clientWidth + 1),
+        ),
+      )
       await drag(carbon, atom(0), 'connect-' + i)
       assert.equal(await at('.lumi-first-move').count(), 0)
       if (i > 0) assert.equal(await at('.lumi-recipe [data-filled]').count(), 2)
@@ -269,7 +371,9 @@ async function check(browser, width, height, reducedMotion) {
     await hit(at('.lumi-trash'))
     assert.equal(await at('.lumi-atom').count(), 2)
     await hit(at('.lumi-label').first())
-    await primary.waitFor()
+    await at('.lumi-atom:enabled').first().waitFor()
+    assert.equal(await at('.lumi-recipe [data-filled]').count(), 1)
+    assert.equal(await at('.lumi-first-move').count(), 0)
     console.log(
       width,
       'all five bottles, hint, bin, undo, reset, reconnect, keyboard',

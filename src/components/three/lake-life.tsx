@@ -3,39 +3,60 @@ import { useRef, useState } from 'react'
 import * as THREE from 'three'
 import { projectAngle, waterLevel } from '@/lib/projects'
 import type { Ripples } from './ripples'
-import { hasBoat, Skiff } from './skiff'
+import { aboveWords, arrivalAngle, shoreRise } from './framing'
+import { hasBoat, Skiff, Origami } from './skiff'
 
-function Crossing({ reduced }: { reduced: boolean }) {
+function Crossing({
+  reduced,
+  paper = false,
+}: {
+  reduced: boolean
+  paper?: boolean
+}) {
   const boat = useRef<THREE.Group>(null)
   const hull = useRef<THREE.Group>(null)
   const sheen = useRef<THREE.ShaderMaterial>(null)
   const [point] = useState(() => new THREE.Vector3())
-  const clock = useRef(0)
+  const clock = useRef(6.6)
   useFrame(({ camera, size }, delta) => {
     const aspect = size.width / size.height
-    const phone = (size.width < 700 || aspect <= 0.94) && size.height > 500
+    const phone = aboveWords(size)
     if (!reduced) clock.current += Math.min(delta, 0.05)
     const t = clock.current % 73
     const group = boat.current!
-    const x = reduced ? (phone ? 2.87 : 3.27) : t * 0.41 - 0.55
-    group.position.set(x, 0, phone ? -4.95 : -7.6)
+    const slow = paper && !reduced ? Math.exp(-(clock.current - 6.6) * 0.34) : 0
+    const x = reduced
+      ? phone
+        ? 3.04
+        : 3.27
+      : phone
+        ? 0.193 * t + 1.59
+        : t * 0.303 + 0.215
+    if (paper)
+      group.position.set(
+        (phone ? -0.27 : 1.13) - slow * (phone ? 1.13 : 1.88),
+        0,
+        3.08 + 0.14 * slow,
+      )
+    else group.position.set(x, 0, phone ? -5.11 : -7.6)
     group.updateWorldMatrix(true, false)
     point.setFromMatrixPosition(group.matrixWorld).project(camera)
-    const shore = 0.69 + (phone ? 0.114 : 0) - 0.233 / Math.min(1, 2 / aspect)
-    group.visible = (point.y + 1) * 0.5 < shore && point.x < 1.4
+    const shore = 0.69 + shoreRise(size, 1) - 0.233 / Math.min(1, 2 / aspect)
+    group.visible = paper || ((point.y + 1) * 0.5 < shore && point.x < 1.4)
     if (!group.visible) return
     hull.current!.position.y = 0.063 + 0.009 * Math.sin(2.5 * t)
     hull.current!.rotation.z = 0.025 * Math.sin(1.95 * t)
     sheen.current!.uniforms.time.value = t
-    sheen.current!.uniforms.moving.value = Number(!reduced)
+    sheen.current!.uniforms.moving.value = paper ? slow : Number(!reduced)
   })
   return (
     <group ref={boat}>
-      <group ref={hull} scale={[1.12, 0.79, 1.12]}>
-        <Skiff />
+      <group ref={hull} scale={[1.3, 1, 1.26]}>
+        {paper ? <Origami /> : <Skiff />}
       </group>
       <mesh
         position={[-0.49, 0.005, 0.18]}
+        scale={[1.12, 1.17, 1]}
         rotation-x={-Math.PI / 2}
         renderOrder={-1}
       >
@@ -44,21 +65,45 @@ function Crossing({ reduced }: { reduced: boolean }) {
           ref={sheen}
           transparent
           depthWrite={false}
+          defines={paper ? { PAPER_BOAT: 1 } : {}}
           uniforms={{ time: { value: 0 }, moving: { value: 0 } }}
-          vertexShader={`varying vec2 p;
-        void main(){p=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`}
+          vertexShader={`
+          varying vec2 p;
+          varying vec3 eye;
+          void main(){
+            p=position.xy;
+            vec3 ray=cameraPosition-(modelMatrix*vec4(position,1.)).xyz;
+            eye=vec3(dot(ray,normalize(modelMatrix[0].xyz)),ray.y,-dot(ray,normalize(modelMatrix[1].xyz)));
+            gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+          }`}
           fragmentShader={`varying vec2 p;
+          varying vec3 eye;
           uniform float time;
           uniform float moving;
           void main(){
-            vec2 q=vec2(p.x-.49,.18-p.y);
+            vec2 q=vec2(p.x*1.12-.49,.18-p.y*1.17);
             float wake=1.-smoothstep(.008,.063,abs(abs(q.y)-(.13-.29*q.x+.015*sin(q.x*25.+time*3.))));
             float wave=sin(q.y*57.-time*3.+q.x*3.);
             float light=exp(-abs(q.x+.11+.044*wave)*11.-abs(q.y)*3.);
             float trail=moving*wake*smoothstep(-1.63,-.46,q.x)*(1.-smoothstep(-.27,.27,q.x));
             float shade=1.-smoothstep(.28,.57,length(q*vec2(1.,2.)));
             vec3 color=mix(vec3(.16,.035,.048),vec3(1.,.63,.22),min(1.,trail+light*(1.+wave)));
-            gl_FragColor=vec4(color,.64*shade+.66*trail+.62*light);
+            float alpha=.64*shade+.66*trail+.62*light;
+            #ifdef PAPER_BOAT
+              float depth=q.y/max(.5,eye.z);
+              float h=depth*eye.y;
+              float x=q.x-depth*eye.x+.049*wave+.016*sin(q.y*142.-time);
+              float band=.62+.31*sin(q.y*69.+time*3.5+x*3.3);
+              float edge= max(.0, .69-abs(h-.32)*1.57);
+              if(h>.32) edge=max(.0,.36-1.72*(h-.32));
+              float hull=(1.-smoothstep(edge-.04,edge+.07,abs(x)))*band;
+              float lamp=exp(-22.*abs(x-.309))*(1.+wave);
+              float water=smoothstep(.01,.14,q.y)*(1.-smoothstep(.78,1.22,q.y));
+              float amount=(hull+lamp)*water*(1.-smoothstep(.35,.53,h));
+              color=mix(color,vec3(1.,.61,.25)+vec3(.6,.68,.46)*lamp,min(1.,amount*2.));
+              alpha+=.48*amount;
+            #endif
+            gl_FragColor=vec4(color,alpha);
           }`}
         />
       </mesh>
@@ -146,10 +191,12 @@ function Spray({
 }
 
 export function LakeLife({
+  paper,
   reduced,
   ripples,
 }: {
   reduced: boolean
+  paper: boolean
   ripples: Ripples
 }) {
   const [visited] = useState(hasBoat)
@@ -160,10 +207,8 @@ export function LakeLife({
   const fish = useRef<THREE.Group>(null)
   const tail = useRef<THREE.Group>(null)
   useFrame(({ size }, dt) => {
-    const phone =
-      (size.width < 700 || size.width / size.height <= 0.94) &&
-      size.height > 500
-    const angle = projectAngle(-1) + (phone ? 0.31 : 0)
+    const phone = aboveWords(size)
+    const angle = projectAngle(-1) + arrivalAngle(size)
     bank.current!.rotation.y = angle
     if (reduced) return
     const step = Math.min(dt, 0.05)
@@ -212,6 +257,7 @@ export function LakeLife({
   return (
     <group ref={bank} position-y={waterLevel}>
       {visited && <Crossing reduced={reduced} />}
+      {paper && <Crossing reduced={reduced} paper />}
       {!reduced && <Spray elapsed={elapsed} arc={arc} />}
       {!reduced && (
         <group ref={fish} visible={false}>

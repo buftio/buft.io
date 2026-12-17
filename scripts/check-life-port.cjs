@@ -24,6 +24,7 @@ async function scene(browser, slug, mobile, reduced, check) {
   const errors = []
   page.on('pageerror', (e) => errors.push(e.message))
   await page.route('**/api/visit*', (r) => r.fulfill({ status: 204 }))
+  if (slug === 'marketdata2022') await require('./harbor-observer.cjs')(page)
   await page.goto(base + '/p/' + slug)
   await page.waitForSelector('.project-window-bar:not([data-loading])')
   await page.waitForSelector('main:not([data-crossing])')
@@ -53,7 +54,7 @@ async function count(image, [left, top, width, height], test) {
     if (test(pixels[i], pixels[i + 1], pixels[i + 2])) n++
   return n
 }
-const lamp = (r, g, b) => r > 140 && g > 184 && b > 215 && b - r > 22
+const lamp = (r, g, b) => r > 80 && g > 169 && b > 180 && b - r > 27
 const red = (r, g, b) => r > 73 && r > 2.25 * g && r > 1.48 * b
 const flash = (r, g, b) => r > 242 && g > 242 && b > 236
 
@@ -67,13 +68,20 @@ async function frame(page, timeout, message, matches) {
 }
 
 async function harbor({ page, mobile, reduced, initial, tap, wait, save }) {
-  const boat = mobile ? [20, 356, 164, 54] : [588, 630, 420, 135]
-  const tower = mobile ? [256, 261, 42, 41] : [1110, 365, 94, 90]
+  const crop = ([x, y], r) => [x - r, y - r, 2 * r, 2 * r]
+  const beacon = () => page.evaluate(() => portPoint('harbor-beacon'))
+  const visible = async (name) =>
+    page.waitForFunction(
+      (n) => portObject(n).visible && portObject(n).scale.x > 0.82,
+      name,
+      { timeout: 3500 },
+    )
   const selected = () =>
     page.locator('.harbor-notes [aria-pressed="true"]').innerText()
-  const [x, y] = mobile ? [274, 294] : [1145, 463]
+  const [x, y] = await beacon()
   if (reduced) {
-    await tap(53, 366)
+    const tower = crop([x, y], 21)
+    await tap(50, 409)
     await wait(250)
     const lit = await page.screenshot()
     save('reply', lit)
@@ -82,16 +90,19 @@ async function harbor({ page, mobile, reduced, initial, tap, wait, save }) {
       'Audit',
       'Tapping a tug changed the project stage',
     )
-    const moored = [30, 337, 35, 35]
+    const moored = [33, 388, 35, 35]
     const glow = (r, g, b) => r > 138 && g > 188 && b > 208
     assert(
       (await count(lit, moored, glow)) >
         (await count(initial, moored, glow)) + 80,
       'Tug stayed dark',
     )
+    const halo = (r, g, b) => r > 239 && g > 222 && b > 198
     assert(
-      (await count(lit, tower, flash)) >
-        (await count(initial, tower, flash)) + 100,
+      (await count(lit, tower, halo)) >
+        (await count(initial, tower, halo)) + 100 &&
+        (await count(lit, tower, flash)) >
+          (await count(initial, tower, flash)) + 40,
       'No lighthouse reply',
     )
     await wait(500)
@@ -105,24 +116,45 @@ async function harbor({ page, mobile, reduced, initial, tap, wait, save }) {
       'Harbor kept moving',
     )
     await tap(x, y)
+    await visible('harbor-call')
+    await visible('harbor-reply')
   } else {
     await tap(x, y)
-    await wait(110)
-    const call = await frame(
-      page,
-      1200,
+    await visible('harbor-call')
+    const tower = crop(await beacon(), mobile ? 21 : 45)
+    const call = await page.screenshot()
+    assert(
+      (await count(call, tower, flash)) > (mobile ? 140 : 900),
       'Lighthouse did not signal',
-      async (image) =>
-        (await count(image, tower, flash)) > (mobile ? 140 : 900),
     )
     save('call', call)
-    const reply = await frame(
-      page,
-      4400,
-      'No visible tug reply',
-      async (image) => (await count(image, boat, lamp)) > (mobile ? 24 : 82),
-    )
-    save('reply', reply)
+    let first
+    for (const label of ['reply', 'echo']) {
+      await visible('harbor-reply')
+      const position = await page.evaluate(() => portPoint('harbor-reply'))
+      const boat = crop(position, mobile ? 14 : 32)
+      const light = await page.screenshot()
+      save(label, light)
+      const pixels = await count(light, boat, lamp)
+      assert(
+        pixels > (mobile ? 34 : 100),
+        'No visible tug ' +
+          label +
+          ' at ' +
+          position +
+          ' (' +
+          pixels +
+          ' cyan pixels)',
+      )
+      if (first)
+        assert.notDeepEqual(
+          first,
+          position,
+          'The reply did not move with the tug',
+        )
+      first = position
+      await page.waitForFunction(() => !portObject('harbor-reply').visible)
+    }
   }
   assert.equal(await selected(), 'Monitoring')
   await page.mouse.move(x, y)
@@ -136,14 +168,16 @@ async function harbor({ page, mobile, reduced, initial, tap, wait, save }) {
 }
 
 async function orchard({ page, mobile, reduced, initial, tap, wait, save }) {
-  const plant = mobile ? [330, 128, 40, 29] : [626, 260, 42, 32]
-  const mouth = mobile ? [214, 150, 44, 35] : [557, 344, 53, 46]
-  const [x, y] = mobile ? [229, 151] : [560, 359]
+  const plant = mobile ? [291, 183, 30, 32] : [592, 299, 45, 35]
+  const mouth = mobile ? [179, 180, 38, 32] : [548, 375, 42, 40]
+  const [x, y] = mobile ? [208, 183] : [532, 387]
+  const ripe = mobile ? 150 : 305
+  const bitten = mobile ? 125 : 295
   assert(
-    (await count(initial, plant, red)) > 180 &&
+    (await count(initial, plant, red)) > ripe &&
       (await count(initial, mouth, red)) < 50,
   )
-  if (reduced) await tap(349, 140)
+  if (reduced) await tap(307, 199)
   else await tap(x, y)
   if (!reduced) {
     await wait(450)
@@ -156,16 +190,16 @@ async function orchard({ page, mobile, reduced, initial, tap, wait, save }) {
     6400,
     'Rabbit did not bring back the tomato',
     async (image) =>
-      (await count(image, mouth, red)) > 190 &&
-      (await count(image, plant, red)) < 140,
+      (await count(image, mouth, red)) > bitten &&
+      (await count(image, plant, red)) < 95,
   )
   save('snack', snack)
   if (reduced) {
     await wait(700)
-    assert((await count(await page.screenshot(), mouth, red)) > 190)
+    assert((await count(await page.screenshot(), mouth, red)) > bitten)
     await tap(x, y)
     await wait(150)
-    assert((await count(await page.screenshot(), plant, red)) > 180)
+    assert((await count(await page.screenshot(), plant, red)) > ripe)
   }
   assert.equal(await page.locator('.k-inspect, .k-wallet').count(), 0)
   const stamp = page.locator('.k-stamp')

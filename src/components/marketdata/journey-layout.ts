@@ -12,37 +12,44 @@ export function journeyLayout(width: number, height: number, narrow: boolean) {
     new CatmullRomCurve3(
       points.map(([x, y]) => new Vector3(...point(x, y, 0.02))),
     )
+  const aspect = width / Math.max(height, 1)
+  const millY = narrow ? 0.5 * aspect : 0.175
   return {
-    mill: point(narrow ? 0.45 : 0.23, narrow ? 0.125 : 0.175),
-    storage: point(narrow ? 0.49 : 0.77, 0.47),
-    shop: point(narrow ? 0.32 : 0.25, narrow ? 0.705 : 0.725),
+    mill: point(narrow ? 0.45 : 0.23, millY),
+    storage: point(narrow ? 0.49 : 0.77, narrow ? 0.555 : 0.47),
+    shop: point(narrow ? 0.32 : 0.25, narrow ? 0.719 : 0.725),
     owner: point(narrow ? 0.67 : 0.75, 0.95),
-    sheet: point(0.22, narrow ? 0.38 : 0.46, 0.65),
+    sheet: point(0.22, narrow ? 0.473 : 0.46, 0.65),
     roads: {
       truck: curve(
         narrow
           ? [
-              [0.62, 0.16],
-              [0.86, 0.25],
-              [0.9, 0.38],
-              [0.9, 0.5],
-              [0.6, 0.53],
+              [0.629, millY + 0.091 * aspect],
+              [0.86, millY + 0.14 * aspect],
+              [0.934, millY + 0.257 * aspect],
+              [0.937, 0.27],
+              [0.935, 0.395],
+              [0.91, 0.47],
+              [0.925, 0.555],
+              [0.842, 0.555 + 0.115 * aspect],
+              [0.62, 0.555 + 0.086 * aspect],
             ]
           : [
-              [0.3, 0.225],
+              [0.318, 0.209],
               [0.48, 0.31],
               [0.53, 0.41],
-              [0.54, 0.5],
-              [0.77, 0.535],
+              [0.56, 0.497],
+              [0.659, 0.52],
+              [0.76, 0.501],
             ],
       ),
       flight: curve(
         narrow
           ? [
-              [0.49, 0.5],
-              [0.84, 0.57],
-              [0.25, 0.63],
-              [0.33, 0.735],
+              [0.49, 0.573],
+              [0.84, 0.624],
+              [0.25, 0.673],
+              [0.33, 0.74],
             ]
           : [
               [0.77, 0.505],
@@ -54,13 +61,13 @@ export function journeyLayout(width: number, height: number, narrow: boolean) {
       home: curve(
         narrow
           ? [
-              [0.35, 0.745],
+              [0.35, 0.719 + 0.093 * aspect],
               [0.76, 0.78],
               [0.91, 0.88],
               [0.67, 0.94],
             ]
           : [
-              [0.3, 0.765],
+              [0.3, 0.756],
               [0.45, 0.82],
               [0.62, 0.88],
               [0.75, 0.925],

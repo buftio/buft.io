@@ -7,10 +7,24 @@ import { enhance, projectPath } from './project-link'
 export function StoryCaption({
   index,
   onEnter,
+  flat,
 }: {
+  flat: boolean
   index: number
-  onEnter: () => void
+  onEnter: (choice: number) => void
 }) {
+  const shortcut = (id: string, title: string) => {
+    const choice = projects.findIndex((p) => p.id === id)
+    return (
+      <a
+        className="work-link"
+        href={projectPath(choice)}
+        onClick={enhance(() => onEnter(choice))}
+      >
+        {title}
+      </a>
+    )
+  }
   const project = index >= 0 ? projects[index] : null
   return (
     <div className="story-caption">
@@ -25,9 +39,9 @@ export function StoryCaption({
           <a
             className="enter-button"
             href={projectPath(index)}
-            onClick={enhance(onEnter)}
+            onClick={enhance(() => onEnter(index))}
           >
-            Explore {project.name} <ArrowUpRight size={19} />
+            {project.action} <ArrowUpRight size={19} />
           </a>
         </>
       ) : (
@@ -38,19 +52,22 @@ export function StoryCaption({
             Ostanin<span className="hot-dot">.</span>
           </h1>
           <p>
-            I’m building personal AI at{' '}
+            I build chat at{' '}
             <a className="wabi-link" href={wabi.url}>
               Wabi
             </a>
-            . I’ve also worked on voice AI, lab tools, Halo and FIFA.
+            . {flat ? 'Browse' : 'Play through'} my work on{' '}
+            {shortcut('glite', 'voice AI')}, {shortcut('quantori', 'lab tools')}
+            , {shortcut('sperasoft', 'Halo and FIFA')}.
           </p>
           <div className="hero-actions">
             <a
               className="enter-button"
               href={projectPath(0)}
-              onClick={enhance(onEnter)}
+              onClick={enhance(() => onEnter(0))}
             >
-              Explore work <ArrowRight size={18} />
+              {flat ? 'Explore my work' : 'Play the first story'}{' '}
+              <ArrowRight size={18} />
             </a>
             <Link prefetch={false} className="view-cv" href="/cv">
               <List size={17} />

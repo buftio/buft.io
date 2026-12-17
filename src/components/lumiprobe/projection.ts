@@ -127,10 +127,18 @@ function layoutFor(
 
   const keyDepth = px(KEY_PX) / SIN
   const baseDepth = keyDepth + px(35) / SIN
+  const compact = narrow && rows * unit < 498
+  const low = !narrow && rows * unit < 310
   const screenH = px(
-    narrow ? 145 : Math.min(120, Math.max(76, rows * unit - 255)),
+    narrow
+      ? compact
+        ? 95
+        : 145
+      : Math.min(120, Math.max(76, rows * unit - 255)),
   )
-  const clipH = px(narrow ? (span * unit < 300 ? 270 : 230) : 154)
+  const clipH = px(
+    narrow ? (compact ? 166 : span * unit < 300 ? 270 : 230) : low ? 149 : 162,
+  )
   const sideGap = narrow ? 0.55 : 1
   const dishC = { x: -span / 2 + sideGap + dishRadius, z: dishZ }
   const dishO = {
@@ -139,10 +147,12 @@ function layoutFor(
   }
   trash.x = span / 2 - sideGap - TRASH.radius
 
-  const propEdge = narrow ? px(20) : px(24)
+  const smallDesk = !narrow && span * unit < 680
+  const propEdge = px(narrow ? 20 : smallDesk ? 17 : 24)
+  const sidePanel = (span - px(242)) / 2
   const propWidth = narrow ? (span - propEdge * 2 - px(24)) / 2 : px(210)
-  const clipW = propWidth
-  const screenW = narrow ? propWidth : px(192)
+  const clipW = smallDesk ? Math.min(propWidth, sidePanel) : propWidth
+  const screenW = narrow ? propWidth : Math.min(clipW, px(192))
   const clipX = -span / 2 + propEdge + clipW / 2
   const screenX = span / 2 - propEdge - screenW / 2
   const panelTop = shelfFront - 0.48
@@ -207,7 +217,7 @@ function layoutFor(
 }
 
 export function viewFor(width: number, height: number, wide = false): View {
-  const narrow = width < 800 && !wide
+  const narrow = width < 800 && (!wide || width < 535)
   const minSpan = narrow ? 8.5 : 12
   const minRows = narrow ? 14 : 7.6
   const unit =

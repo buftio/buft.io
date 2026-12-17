@@ -96,16 +96,15 @@
   display: flex;
   flex-direction: column;
   container-type: inline-size;
-  gap: calc(3px + 7px * var(--board-focus, 0));
-  padding: calc(10px + 12px * var(--board-focus, 0))
-    calc(11px + 13px * var(--board-focus, 0));
+  gap: 4px;
+  padding: 10px 11px;
   border-radius: 3px;
   overflow: hidden;
   text-align: left;
 }
-.lumi-clipboard h3 {
+.lumi-clipboard h2 {
   margin: 0;
-  font-size: calc(14px + 12px * var(--board-focus, 0));
+  font-size: 14px;
   font-weight: 800;
   letter-spacing: -0.03em;
   line-height: 1.2;
@@ -113,7 +112,7 @@
 .lumi-clipboard p {
   display: block;
   margin: 0;
-  font-size: calc(10.5px + 3.5px * var(--board-focus, 0));
+  font-size: 11px;
   line-height: 1.35;
   color: #4d4656;
 }
@@ -182,19 +181,6 @@
 .lumi-board-layer {
   z-index: 4;
 }
-.lumi-clipboard.is-forward .lumi-clipboard-actions {
-  gap: 8px;
-}
-.lumi-clipboard.is-forward .lumi-board-primary {
-  flex: 1;
-  min-height: 44px;
-  padding: 8px 12px;
-  justify-content: space-between;
-  white-space: normal;
-  text-align: left;
-  font-size: calc(11px + 3px * var(--board-focus, 0));
-  line-height: 1.3;
-}
 .lumi-board-primary svg {
   flex: none;
 }
@@ -226,11 +212,11 @@
   color: #fff9ee;
   box-shadow: inset 0 -3px 2px #1e0a135c;
 }
-.lumi-clipboard:not(.is-forward) .lumi-recipe span {
+.lumi-clipboard .lumi-recipe span {
   width: min(24px, calc(20cqw - 3.5px));
   font-size: clamp(9px, 8cqw, 11px);
 }
-.lumi-clipboard:not(.is-forward) .lumi-clipboard-actions button {
+.lumi-clipboard .lumi-clipboard-actions button {
   flex-grow: 1;
 }
 @container (width < 132px) {
@@ -251,11 +237,6 @@
   fill: none;
   filter: drop-shadow(0 1px 1px #17252688);
 }
-.has-board-focus
-  .lumi-tools
-  :is(.lumi-screen, .lumi-key, .lumi-dish, .lumi-trash) {
-  visibility: hidden;
-}
 .lumi-label.is-locked {
   opacity: 1;
   background: linear-gradient(#f6e9db, #e0c6a8);
@@ -270,28 +251,9 @@
 .lumi-standby {
   display: none;
 }
-.has-board-focus .lumi-tools .lumi-screen {
-  visibility: visible;
-  pointer-events: none;
-  background:
-    repeating-linear-gradient(0deg, #6fffff0c 0 1px, transparent 1px 3px),
-    radial-gradient(ellipse at center, #326274, #0b293c);
-  color: #8ce9db;
-  align-items: center;
-  justify-content: center;
-  box-shadow: inset 0 1px 8px #173c4866;
-}
-.has-board-focus .lumi-screen > :not(.lumi-standby) {
-  display: none;
-}
-.has-board-focus .lumi-screen .lumi-standby {
-  display: block;
-  height: 85%;
-  filter: drop-shadow(0 0 5px #8ce9db88);
-}
 @supports (offset-path: ellipse(34px 12px at 50px 35px) view-box) {
   @media (prefers-reduced-motion: no-preference) {
-    .has-board-focus .lumi-electron {
+    .is-sample .lumi-electron {
       transform: none;
       offset-rotate: 0deg;
       transform-origin: center;
@@ -308,17 +270,6 @@
       offset-distance: 150%;
     }
   }
-}
-.lumi-clipboard.is-forward {
-  box-shadow:
-    0 2px #c3ad8c,
-    0 4px #eadccb,
-    1px 8px 16px #250f2544,
-    inset 0 0 0 1px #fffbdd;
-  background:
-    radial-gradient(ellipse at 18% 10%, #fffbeb88, transparent 67%),
-    repeating-linear-gradient(0deg, #3a163108 0 1px, transparent 1px 21px)
-      #eee7d9;
 }
 .lumi-stage .lumi-dish:hover {
   box-shadow: 0 0 0 3px #ffeba9;

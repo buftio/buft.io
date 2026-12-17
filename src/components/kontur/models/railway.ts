@@ -2,6 +2,10 @@ import { ivory, brass } from '../../three/finishes'
 import { H } from '../map'
 import { miniatures, type SetPieces } from './miniatures'
 
+export const speed = 1.15
+export function enginePosition(time: number) {
+  return ((time * speed + 17.5) % 48) - 24
+}
 export const track = -H / 2 - 1.12
 export const stacks = [
   [-9.55, 3.36, -8.58],

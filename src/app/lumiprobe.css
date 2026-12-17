@@ -115,12 +115,6 @@
 .lumi-scene canvas {
   touch-action: pan-y;
 }
-.lumi-scene .vignette-loading {
-  height: 100%;
-  border-radius: 0;
-  background: transparent;
-  color: var(--lumi-plum);
-}
 .lumi-overlay,
 .lumi-props {
   position: absolute;
@@ -181,6 +175,8 @@
 }
 .lumi-label b {
   font-weight: 500;
+  font-size: 9px;
+  white-space: nowrap;
 }
 .lumi-label:hover {
   background: #fff;
@@ -393,11 +389,9 @@
   color: #fff4ea;
 }
 .lumi-stage.is-flat .lumi-screen {
-  background: #dfe9e6;
   box-shadow: 0 0 0 5px #4a4450;
 }
 .lumi-stage.is-flat .lumi-screen.is-glowing {
-  background: #fff1bf;
   box-shadow:
     0 0 0 5px #4a4450,
     0 0 22px 4px #ffd66b88;

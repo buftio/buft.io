@@ -1,344 +1,167 @@
-'use client'
-
-import { Sparkles } from '@react-three/drei'
-import { useFrame } from '@react-three/fiber'
-import { useEffect, useMemo, useRef, type RefObject } from 'react'
+import { type RefObject } from 'react'
 import {
-  CanvasTexture,
-  DoubleSide,
+  Float32BufferAttribute,
+  MeshBasicMaterial,
   MeshStandardMaterial,
-  type BufferGeometry,
-  type Mesh,
-  Quaternion,
-  SRGBColorSpace,
-  Vector3,
+  SphereGeometry,
   type Group,
 } from 'three'
-import { Clay, geo, palette } from '../marketdata/models/clay'
-import { gold } from './docking'
-import { Confetti, Flash, useTrail } from './fx'
-import { PIG, timeline } from './layout'
+import { Clay, geo } from '../marketdata/models/clay'
+import { Bake } from './bake'
+import { MUZZLE } from './defense'
 
-const glass = new MeshStandardMaterial({
-  color: '#e8f4ff',
-  transparent: true,
-  opacity: 0.45,
-  roughness: 0.1,
+const teal = '#137578'
+const ink = '#16394c'
+const ivory = '#fff5dc'
+const brass = '#f7b653'
+const enamel = new MeshStandardMaterial({
+  vertexColors: true,
+  roughness: 0.36,
+  metalness: 0.18,
 })
-export const TIP = 0.82
+const glass = new MeshStandardMaterial({
+  color: '#c8f9ff',
+  roughness: 0.18,
+  opacity: 0.23,
+  transparent: true,
+  depthWrite: false,
+})
+const tonic = new MeshStandardMaterial({
+  color: '#ffb32e',
+  emissive: '#ec8613',
+  emissiveIntensity: 0.64,
+  roughness: 0.25,
+})
 
-/** A syringe gun pointing along +x. */
-export function Syringe() {
+function Ring({
+  x,
+  length,
+  diameter,
+  color,
+}: {
+  x: number
+  length: number
+  diameter: number
+  color: string
+}) {
   return (
-    <group>
+    <Clay
+      shape="cylinder"
+      color={color}
+      size={[diameter, length, diameter]}
+      position={[x, 0, 0]}
+      rotation={[0, 0, -Math.PI / 2]}
+    />
+  )
+}
+
+export function Syringe({
+  piston,
+  fluid,
+}: {
+  piston: RefObject<Group | null>
+  fluid: RefObject<Group | null>
+}) {
+  return (
+    <>
+      <Bake tint={enamel}>
+        <Ring x={-0.296} length={0.061} diameter={0.255} color={teal} />
+        <Ring x={-0.258} length={0.015} diameter={0.245} color={brass} />
+        <Clay
+          shape="sphere"
+          color={ivory}
+          size={[0.058, 0.45, 0.23]}
+          position={[-0.34, 0, 0]}
+        />
+        <Ring x={0.302} length={0.077} diameter={0.244} color={ivory} />
+        <Ring x={0.268} length={0.018} diameter={0.25} color={brass} />
+        <Ring x={0.352} length={0.05} diameter={0.169} color={teal} />
+        <Ring x={0.406} length={0.104} diameter={0.093} color={brass} />
+        <Ring
+          x={(0.45 + MUZZLE) / 2}
+          length={MUZZLE - 0.45}
+          diameter={0.024}
+          color="#d1e6ee"
+        />
+        <Clay
+          shape="sphere"
+          color={ivory}
+          size={0.035}
+          position={[MUZZLE - 0.016, 0, 0]}
+        />
+        <Clay
+          shape="sphere"
+          color="#fffdea"
+          size={[0.42, 0.014, 0.012]}
+          position={[0, 0.086, 0.073]}
+        />
+        {Array.from({ length: 9 }, (_, i) => (
+          <Clay
+            key={i}
+            color={ink}
+            size={[
+              i % 4 === 0 ? 0.017 : 0.01,
+              i % 2 === 0 ? 0.067 : 0.034,
+              0.009,
+            ]}
+            position={[(i - 4) * 0.053, i % 2 === 0 ? -0.022 : -0.038, 0.111]}
+            rotation={[0.24, 0, 0]}
+          />
+        ))}
+        <group ref={piston} userData={{ live: true }} name="plunger">
+          <Ring x={-0.223} length={0.052} diameter={0.198} color={ink} />
+          <Ring x={-0.489} length={0.5} diameter={0.067} color={ivory} />
+          <Ring x={-0.711} length={0.038} diameter={0.106} color={brass} />
+          <Ring x={-0.755} length={0.066} diameter={0.259} color={teal} />
+          <Clay
+            shape="sphere"
+            color="#65cdbd"
+            size={[0.033, 0.195, 0.195]}
+            position={[-0.785, 0, 0]}
+          />
+        </group>
+      </Bake>
+      <group ref={fluid} position={[0.27, 0, 0]}>
+        <mesh
+          geometry={geo.cylinder}
+          material={tonic}
+          position={[-0.235, 0, 0]}
+          rotation={[0, 0, -Math.PI / 2]}
+          scale={[0.184, 0.47, 0.184]}
+          dispose={null}
+        />
+      </group>
       <mesh
         geometry={geo.cylinder}
         material={glass}
-        scale={[0.24, 0.72, 0.24]}
-        rotation={[0, 0, Math.PI / 2]}
-      />
-      <mesh
-        geometry={geo.cylinder}
-        material={gold}
-        scale={[0.17, 0.5, 0.17]}
-        position={[0.08, 0, 0]}
-        rotation={[0, 0, Math.PI / 2]}
-      />
-      <Clay
-        shape="cylinder"
-        color="#d9dde2"
-        size={[0.07, 0.42, 0.07]}
-        position={[-0.52, 0, 0]}
-        rotation={[0, 0, Math.PI / 2]}
-      />
-      <Clay
-        shape="cylinder"
-        color="#d9dde2"
-        size={[0.24, 0.05, 0.24]}
-        position={[-0.74, 0, 0]}
-        rotation={[0, 0, Math.PI / 2]}
-      />
-      <Clay
-        shape="box"
-        color="#d9dde2"
-        size={[0.05, 0.44, 0.44]}
-        position={[-0.36, 0, 0]}
-      />
-      <Clay
-        shape="cone"
-        color="#d9dde2"
-        size={[0.13, 0.12, 0.13]}
-        position={[0.42, 0, 0]}
         rotation={[0, 0, -Math.PI / 2]}
+        scale={[0.224, 0.54, 0.224]}
+        dispose={null}
       />
-      <Clay
-        shape="cylinder"
-        color={palette.steel}
-        size={[0.025, 0.36, 0.025]}
-        position={[0.62, 0, 0]}
-        rotation={[0, 0, Math.PI / 2]}
-      />
-    </group>
-  )
-}
-
-export function Dart() {
-  return (
-    <group>
-      <Clay
-        shape="cylinder"
-        color="#d9dde2"
-        size={[0.06, 0.22, 0.06]}
-        rotation={[0, 0, Math.PI / 2]}
-      />
-      <mesh
-        geometry={geo.sphere}
-        material={gold}
-        scale={[0.18, 0.08, 0.08]}
-        position={[-0.05, 0, 0]}
-      />
-      <Clay
-        shape="cylinder"
-        color={palette.steel}
-        size={[0.02, 0.16, 0.02]}
-        position={[0.18, 0, 0]}
-        rotation={[0, 0, Math.PI / 2]}
-      />
-    </group>
-  )
-}
-
-const X = new Vector3(1, 0, 0)
-const ease = (p: number) => {
-  const c = Math.min(1, Math.max(0, p))
-  return c * c * (3 - 2 * c)
-}
-const W = 1.2
-const H = 0.8
-const R = 0.075
-const SHEET = new Vector3(-1.65, 1.3, 1.5)
-
-function pageTexture() {
-  const canvas = document.createElement('canvas')
-  canvas.width = 600
-  canvas.height = 400
-  const g = canvas.getContext('2d')
-  if (!g) return null
-  g.fillStyle = '#fbf6ec'
-  g.fillRect(0, 0, 600, 400)
-  g.fillStyle = '#5d6b84'
-  g.font = '500 18px "DM Mono", monospace'
-  g.fillText('RESEARCH NOTES · 70+ RESEARCHERS', 44, 60)
-  g.fillStyle = '#1f2a3d'
-  g.font = '800 38px Manrope, sans-serif'
-  g.fillText('Scattered research,', 44, 112)
-  g.fillText('put together.', 44, 156)
-  g.strokeStyle = '#3f5f9e'
-  g.lineWidth = 4
-  g.beginPath()
-  ;[0, 1, 2, 3, 4, 5].forEach((i) => g.lineTo(60 + i * 44, i % 2 ? 210 : 245))
-  g.stroke()
-  ;[0, 1, 2, 3, 4, 5].forEach((i) => {
-    g.beginPath()
-    g.arc(60 + i * 44, i % 2 ? 210 : 245, 11, 0, Math.PI * 2)
-    g.fillStyle = '#ffc94a'
-    g.fill()
-    g.stroke()
-  })
-  g.fillStyle = '#d9ccb2'
-  ;[300, 330, 360].forEach((y, i) => g.fillRect(44, y, [360, 300, 220][i], 10))
-  const texture = new CanvasTexture(canvas)
-  texture.colorSpace = SRGBColorSpace
-  texture.anisotropy = 4
-  return texture
-}
-
-function curl(geometry: BufferGeometry, base: Float32Array, p: number) {
-  const position = geometry.attributes.position
-  const front = W * (1 - p)
-  for (let i = 0; i < position.count; i++) {
-    const x = base[i * 3] + W / 2
-    const y = base[i * 3 + 1]
-    if (x <= front) {
-      position.setXYZ(i, x, y, 0)
-      continue
-    }
-    const angle = (x - front) / R
-    const radius = R * (1 - (0.05 * angle) / Math.PI)
-    position.setXYZ(
-      i,
-      front + Math.sin(angle) * radius,
-      y,
-      (1 - Math.cos(angle)) * radius,
-    )
-  }
-  position.needsUpdate = true
-  geometry.computeVertexNormals()
-}
-
-/** The page appears, curls into a scroll, the scroll turns into a syringe, and it shoots the pig. Arena-local. */
-export function RollSequence({ since }: { since: RefObject<number> }) {
-  const carrier = useRef<Group>(null)
-  const scroll = useRef<Group>(null)
-  const gun = useRef<Group>(null)
-  const dart = useRef<Group>(null)
-  const { enter, paper: rolled, syringe: formed, aim, hit } = timeline.roll
-  const origin = useMemo(() => new Vector3(-1.2, 1.1, 0.6), [])
-  const butt = useMemo(() => new Vector3(PIG[0] - 0.42, 0.5, PIG[2]), [])
-  const aimed = useMemo(
-    () =>
-      new Quaternion().setFromUnitVectors(
-        X,
-        butt.clone().sub(origin).normalize(),
-      ),
-    [butt, origin],
-  )
-  const level = useMemo(() => new Quaternion(), [])
-  const page = useRef<Mesh>(null)
-  const base = useRef<Float32Array | null>(null)
-  const texture = useMemo(() => pageTexture(), [])
-  useEffect(() => () => texture?.dispose(), [texture])
-  const curled = useRef(-1)
-  const trail = useTrail(12)
-  const tip = useMemo(() => new Vector3(), [])
-  const next = useMemo(() => new Vector3(), [])
-  useFrame(({ clock }) => {
-    const s = clock.elapsedTime - since.current
-    const appear = ease((s - enter) / 0.45)
-    const p = ease((s - enter - 0.35) / (rolled - enter - 0.35))
-    const morph = ease((s - rolled) / (formed - rolled))
-    const mesh = page.current
-    if (mesh) {
-      base.current ??= Float32Array.from(
-        mesh.geometry.attributes.position.array,
-      )
-      if (p !== curled.current) curl(mesh.geometry, base.current, p)
-      curled.current = p
-      const material = mesh.material as MeshStandardMaterial
-      material.opacity = appear
-      material.emissiveIntensity = ease((s - rolled + 0.5) / 0.6) * 0.9
-    }
-    const box = carrier.current
-    if (box) {
-      box.position.lerpVectors(SHEET, origin, morph)
-      box.position.y +=
-        Math.sin(ease((s - enter) / 0.6) * Math.PI) * 0.12 +
-        Math.sin(morph * Math.PI) * 0.35
-      box.quaternion.slerpQuaternions(
-        level,
-        aimed,
-        ease((s - formed) / (aim - formed)),
-      )
-      const windup = ease((s - (aim - 0.35)) / 0.3)
-      const recoil = s > aim ? Math.exp(-(s - aim) * 10) : 0
-      box.translateX(
-        -0.22 * windup * (1 - Math.min(1, recoil + (s > aim ? 1 : 0))) -
-          0.25 * recoil,
-      )
-    }
-    if (scroll.current) {
-      scroll.current.visible = morph < 0.65
-      scroll.current.rotation.set(
-        0,
-        morph * Math.PI * 3,
-        (-Math.PI / 2) * morph,
-      )
-      scroll.current.scale.setScalar(
-        (0.7 + 0.3 * appear) * (1 - ease((morph - 0.35) / 0.3)),
-      )
-    }
-    if (gun.current) {
-      const grow = ease((morph - 0.4) / 0.6)
-      gun.current.visible = grow > 0
-      gun.current.scale.setScalar(grow * (1 + Math.sin(grow * Math.PI) * 0.25))
-      gun.current.rotation.x = (1 - grow) * Math.PI * 2
-    }
-    const flight = (s - aim) / (hit - aim)
-    const flying = flight > 0 && flight < 1
-    tip.copy(X).applyQuaternion(aimed).multiplyScalar(TIP).add(origin)
-    const at = (f: number, out: Vector3) =>
-      out.lerpVectors(tip, butt, f).setY(out.y + Math.sin(f * Math.PI) * 0.35)
-    if (dart.current) {
-      dart.current.visible = flying
-      at(Math.min(1, Math.max(0, flight)), dart.current.position)
-      const ahead = at(Math.min(1, Math.max(0, flight) + 0.05), next)
-      dart.current.lookAt(dart.current.parent?.localToWorld(ahead) ?? ahead)
-      dart.current.rotateY(-Math.PI / 2)
-    }
-    const point = dart.current?.position
-    trail.push(point?.x ?? 0, point?.y ?? 0, point?.z ?? 0, flying)
-  })
-  return (
-    <>
-      <group ref={carrier} position={SHEET}>
-        <group ref={scroll}>
-          <mesh ref={page} castShadow>
-            <planeGeometry args={[W, H, 60, 1]} />
-            <meshStandardMaterial
-              map={texture}
-              side={DoubleSide}
-              roughness={0.85}
-              transparent
-              emissive="#ffb800"
-              emissiveIntensity={0}
-            />
-          </mesh>
-        </group>
-        <group ref={gun} visible={false}>
-          <Syringe />
-        </group>
-      </group>
-      <Sparkles
-        count={30}
-        scale={[1.6, 1, 1]}
-        position={[SHEET.x + W / 2, SHEET.y, SHEET.z]}
-        size={3}
-        speed={0.5}
-        color="#ffd36b"
-      />
-      <Flash
-        since={since}
-        at={enter}
-        position={[SHEET.x + W / 2, SHEET.y, SHEET.z]}
-        size={0.9}
-      />
-      <Flash
-        since={since}
-        at={rolled + (formed - rolled) * 0.5}
-        position={[(SHEET.x + origin.x) / 2, 1.5, (SHEET.z + origin.z) / 2]}
-        size={0.65}
-      />
-      <Confetti
-        since={since}
-        at={rolled + (formed - rolled) * 0.5}
-        position={[(SHEET.x + origin.x) / 2, 1.5, (SHEET.z + origin.z) / 2]}
-        count={40}
-        speed={1.6}
-        up={1.6}
-        gravity={2.5}
-        size={0.06}
-        colors={['#ffd36b', '#fff3c4', '#ffffff']}
-      />
-      <group ref={dart} visible={false}>
-        <Dart />
-      </group>
-      {trail.dots}
-      <Flash
-        since={since}
-        at={hit}
-        position={[butt.x, butt.y, butt.z]}
-        size={0.4}
-        color="#ffb800"
-      />
-      <Confetti
-        since={since}
-        at={hit}
-        position={[butt.x, butt.y + 0.2, butt.z]}
-        count={36}
-        speed={2}
-        up={2.4}
-        size={0.07}
-      />
+      <group name="syringe-tip" position={[MUZZLE, 0, 0]} />
     </>
   )
+}
+
+// All drops share a single mesh and a highlight that travels with them.
+const drop = new SphereGeometry(1, 12, 8)
+const vertices = drop.attributes.position
+const colors = new Float32Array(vertices.count * 3)
+for (let i = 0; i < vertices.count; i++) {
+  const x = vertices.getX(i),
+    y = vertices.getY(i),
+    z = vertices.getZ(i)
+  const width = 0.09 * (1 + x * 0.64)
+  vertices.setXYZ(i, x * (x < 0 ? 0.295 : 0.138), y * width, z * width)
+  const shine = Math.max(0, 0.6 * y + 0.5 * z + 0.48 * x)
+  colors.set([1, 0.41 + shine * 0.72, 0.047 + shine ** 3 * 1.36], 3 * i)
+}
+drop.setAttribute('color', new Float32BufferAttribute(colors, 3))
+const honey = new MeshBasicMaterial({
+  vertexColors: true,
+  toneMapped: false,
+  fog: false,
+})
+export function Drop() {
+  return <mesh geometry={drop} material={honey} castShadow dispose={null} />
 }

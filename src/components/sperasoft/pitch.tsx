@@ -1,3 +1,4 @@
+import { hasShortcutModifier } from '@/lib/keyboard'
 import { useEffect, useRef, type PointerEvent } from 'react'
 import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw } from 'lucide-react'
 import type { useGame } from './use-game'
@@ -25,6 +26,8 @@ export function Pitch({ game }: { game: ReturnType<typeof useGame> }) {
   const field = useRef<HTMLDivElement>(null)
   const pressed = useRef(new Set<string>())
   const finished = outcome === 'won' || outcome === 'lost'
+  const waiting =
+    outcome === 'setup' && game.scene.jump === 'delivered' && !game.arrived
   const live = outcome !== 'setup' && !finished && !paused
   const label = finished
     ? 'Play again'
@@ -95,6 +98,7 @@ export function Pitch({ game }: { game: ReturnType<typeof useGame> }) {
         }}
         onPointerDown={(e) => {
           if (!e.isPrimary || e.button !== 0) return
+          if (waiting) return
           if (!live && outcome !== 'setup') return
           e.preventDefault()
           action.current?.focus({ preventScroll: true })
@@ -114,7 +118,7 @@ export function Pitch({ game }: { game: ReturnType<typeof useGame> }) {
             move(e)
         }}
       >
-        {outcome === 'setup' && (
+        {outcome === 'setup' && !waiting && (
           <span
             className="spera-grip"
             style={{ top: ((BLUE.y - 191) / 61) * 100 + '%' }}
@@ -144,17 +148,25 @@ export function Pitch({ game }: { game: ReturnType<typeof useGame> }) {
               <span className="spera-touch">Slide blue · Aim ↑</span>
               <span className="spera-keys">Mouse or ↑ ↓ ← →</span>
             </>
+          ) : waiting ? (
+            <>Incoming…</>
           ) : (
             <>Aim ↑ · First to {TO_WIN}</>
           )}
         </span>
         <button
           ref={action}
+          disabled={waiting}
           aria-label={label}
           aria-describedby="spera-help"
           onClick={() => {
             pressed.current.clear()
-            if (!live)
+            const view = field.current?.getBoundingClientRect()
+            if (
+              !live &&
+              view &&
+              (view.top < 78 || view.bottom > window.innerHeight)
+            )
               field.current?.scrollIntoView({
                 block: 'center',
                 behavior: 'instant',
@@ -167,7 +179,7 @@ export function Pitch({ game }: { game: ReturnType<typeof useGame> }) {
           }}
           onKeyDown={(event) => {
             const dir = keys.get(event.key)
-            if (!live || !dir) return
+            if (!live || !dir || hasShortcutModifier(event)) return
             event.preventDefault()
             event.stopPropagation()
             steer(dir, true)

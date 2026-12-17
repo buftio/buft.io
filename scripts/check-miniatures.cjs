@@ -1,5 +1,6 @@
 const assert = require('node:assert/strict')
 const { chromium } = require('playwright')
+const { trackDelivery, assertDelivery } = require('./quantori-delivery.cjs')
 
 const base = process.argv[2] || 'http://localhost:8771'
 const output = process.argv[3]
@@ -22,6 +23,7 @@ async function inspect(browser, width, height, reduced) {
   await page.addInitScript(() =>
     Object.defineProperty(document, 'fullscreenEnabled', { value: false }),
   )
+  await page.addInitScript(trackDelivery)
   const get = (selector) => page.locator(selector)
   const button = (name) => page.getByRole('button', { name, exact: true })
   const tap = (x, y) =>
@@ -85,7 +87,7 @@ async function inspect(browser, width, height, reduced) {
     await pull.press('Enter')
     await get('.glite-story.is-lit').waitFor()
     await get('.glite-dialogue button').click()
-    const word = get('.book-definition h3')
+    const word = get('.book-definition h2')
     assert.equal(await word.textContent(), 'desert')
     const query = get('.dictionary-search input')
     await query.fill('xyz')
@@ -124,7 +126,7 @@ async function inspect(browser, width, height, reduced) {
       }
       await get('.quiz-result').waitFor()
       assert.match(
-        await get('.quiz-result h3').textContent(),
+        await get('.quiz-result h2').textContent(),
         run === 1 ? /2 of 4/ : /4 of 4/,
       )
       await shot('quiz-' + run, 150)
@@ -143,6 +145,42 @@ async function inspect(browser, width, height, reduced) {
     await get('.q-stage[data-full]').waitFor()
     await page.keyboard.press('Escape')
     await get('.q-stage:not([data-full])').waitFor()
+    const area = await get('.q-stage figure').boundingBox()
+    const span = Math.min(260, area.width * 0.52)
+    const far = {
+      x: area.x + (phone ? 8 : area.width * 0.68 - (span * 11) / 6),
+      y: area.y + area.height * (phone ? 0.29 : 0.425),
+    }
+    const startX = far.x + (span * 11) / 6
+    const finger = phone ? await page.context().newCDPSession(page) : null
+    const dragTo = async (x) => {
+      if (finger)
+        await finger.send('Input.dispatchTouchEvent', {
+          type: x === startX ? 'touchStart' : 'touchMove',
+          touchPoints: [{ x, y: far.y }],
+        })
+      else {
+        await page.mouse.move(x, far.y, { steps: x === startX ? 1 : 8 })
+        if (x === startX) await page.mouse.down()
+      }
+    }
+    await dragTo(startX)
+    await dragTo(far.x + span / 6)
+    await page.waitForTimeout(120)
+    assert.match(await turns.locator('output').textContent(), /Molecule 1 of 3/)
+    await dragTo(far.x)
+    if (finger) {
+      await finger.send('Input.dispatchTouchEvent', {
+        type: 'touchEnd',
+        touchPoints: [],
+      })
+      await finger.detach()
+    } else await page.mouse.up()
+    assert.equal(
+      await turns.locator('output').textContent(),
+      'Molecule 1 of 3. Turn right once.',
+    )
+    await button('Turn left').click()
     await clue.click()
     await get('.q-clue').waitFor()
     assert.equal(
@@ -163,15 +201,14 @@ async function inspect(browser, width, height, reduced) {
     const x = board.x + board.width * (phone ? 0.28 : 0.49)
     await page.mouse.move(x, y)
     await page.mouse.down()
-    await page.mouse.move(x + Math.min(220, board.width * 0.48), y, {
+    await page.mouse.move(x + (Math.min(260, board.width * 0.52) * 2) / 3, y, {
       steps: 8,
     })
     await page.mouse.up()
     await get('.q-stage.is-grail').waitFor()
     await shot('molecule', reduced ? 60 : 1300)
     await get('.q-jigsaw').waitFor({ state: 'attached' })
-    const cover = get('.play-cover')
-    if (await cover.isVisible()) await cover.click()
+    assert.equal(await get('.q-stage .play-cover').count(), 0)
     const pieces = get('.q-piece')
     await pieces.first().waitFor()
     const ids = await page.evaluate(() =>
@@ -251,15 +288,45 @@ async function inspect(browser, width, height, reduced) {
       )
     }
     await get('.q-jigsaw.is-solved').waitFor()
-    await shot('assembled', 430)
-    await get('.q-stage.is-roll').waitFor()
-    await shot('rolling', 1600)
-    if (!reduced) await shot('pig-reaction', 2450)
+    await shot('assembled', 600)
+    await page.waitForTimeout(970)
+    const paper = get('.q-complete img')
+    assert.equal(
+      await paper.evaluate((img) => img.complete && img.naturalWidth > 0),
+      true,
+    )
+    assert.deepEqual(await paper.boundingBox(), target)
+    assert.equal(await get('.q-stage.is-papers').count(), 1)
+    if (!reduced) await page.evaluate(() => watchDelivery())
+    if (phone) await get('.q-send').tap()
+    else await get('.q-send').press('Enter')
+    if (!reduced) {
+      await get('.q-stage.is-flight').waitFor()
+      await shot('rolling', 580)
+      await shot('delivery', 920)
+      await shot('contact', 390)
+      await shot('pig-reaction', 355)
+    }
+    await get('.q-stage.is-ready').waitFor()
+    if (!reduced) assertDelivery(await page.evaluate(() => delivery))
+    await shot('night-watch', reduced ? 90 : 1350)
     await button('Start').click()
     await get('.q-stage.is-play').waitFor()
-    await page.keyboard.press('ArrowRight')
-    await page.keyboard.press('ArrowLeft')
-    await page.keyboard.press('Space')
+    assert.equal(await get('.q-focus:focus').count(), 1)
+    if (phone) {
+      await page.keyboard.press('ArrowRight')
+      await page.keyboard.press('ArrowLeft')
+      await page.keyboard.down('Space')
+      await page.waitForFunction(() => drops() > 2)
+      await page.keyboard.up('Space')
+    } else {
+      await page.mouse.move(width * 0.3, height * 0.5)
+      await page.mouse.down()
+      await page.waitForFunction(() => drops() > 2)
+      await page.mouse.up()
+    }
+    await page.waitForFunction(() => drops() === 0)
+    assert.equal(await get('dialog').evaluate((el) => el.scrollTop), 0)
     await tap(width * 0.54, height * 0.37)
     await shot('patients', 1400)
     await get('.q-stage.is-lost').waitFor({ timeout: 35000 })
@@ -267,7 +334,7 @@ async function inspect(browser, width, height, reduced) {
     await button('Try again').click()
     await get('.q-stage.is-play').waitFor()
     await get('.q-stage.is-lost').waitFor({ timeout: 35000 })
-    await button('From the docking').click()
+    await button('Back to the lab').click()
     await turns.getByText('1 / 3').waitFor()
     await shot('reset', 550)
     console.log(
@@ -282,6 +349,15 @@ async function inspect(browser, width, height, reduced) {
     const make = get('.make-carpet-button')
     const palette = get('.rug-palettes button')
     const pattern = get('.rug-patterns button')
+    const price = async () => Number(await get('.loom-amount b').innerText())
+    await get('.loom-ticket summary').click()
+    const lines = await get('.loom-ticket dd').allInnerTexts()
+    assert.deepEqual(lines.length, 3)
+    assert.equal(
+      lines.reduce((sum, number) => sum + Math.round(Number(number) * 100), 0),
+      Math.round((await price()) * 100),
+    )
+    await get('.loom-ticket summary').click()
     await get('.rug-surprise').click()
     for (const options of [palette, pattern]) {
       for (const item of await options.all()) {
@@ -299,9 +375,12 @@ async function inspect(browser, width, height, reduced) {
         nodes.slice(0, 9).map((node) => node.ariaLabel),
       )
     const original = await row()
+    const estimate = await price()
     await stroke(await center(grid.first()), await center(grid.nth(8)))
     assert((await row()).every((label) => label.endsWith('yarn 4')))
+    assert.notEqual(await price(), estimate)
     await button('Undo stroke').click()
+    assert.equal(await price(), estimate)
     assert.deepEqual(await row(), original)
     await grid.nth(22).press('ArrowRight')
     await page.keyboard.press('Space')
@@ -314,6 +393,11 @@ async function inspect(browser, width, height, reduced) {
     await make.click()
     await get('.workshop-status').waitFor()
     assert(await make.isDisabled())
+    if (!reduced)
+      assert.equal(
+        await button('Follow my carpet').getAttribute('aria-pressed'),
+        'true',
+      )
     let saved = await workshop()
     assert.equal(saved.queue[0].design.palette, 'forest')
     assert.deepEqual(saved.queue[0].design.pixels.slice(20, 24), [2, 3, 1, 3])
@@ -364,6 +448,12 @@ async function inspect(browser, width, height, reduced) {
       ['Forest', 'Moonlight'],
     )
     assert.equal(saved.queue.length, 0)
+    const invite = get('.rug-invitation')
+    assert.match(await invite.innerText(), /Moonlight/)
+    await button('Send up lanterns from the cottage').click()
+    assert.equal(await get('.lantern-parade i').count(), 5)
+    await shot('valley', reduced ? 60 : 1650)
+    await get('dialog').evaluate((d) => (d.scrollTop = d.scrollHeight))
     const guest = button('Fly Forest')
     await shot('party', 400)
     await guest.press('Enter')
@@ -376,8 +466,10 @@ async function inspect(browser, width, height, reduced) {
     await page.reload()
     await button('Fly Moonlight').waitFor({ state: 'attached' })
     assert.equal(await guest.getAttribute('aria-pressed'), 'false')
-    await visit('glite2025')
-    await get('.glite-correction').click()
+    await invite.click()
+    await get('.glite-story:not(.is-desert)').waitFor()
+    await get('.project-window-bar:not([data-loading])').waitFor()
+    assert.equal(new URL(page.url()).hash, '#cafe/' + saved.carpets[1].id)
     await shot('returned-rug', reduced ? 150 : 950)
     console.log(
       width,

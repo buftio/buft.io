@@ -9,9 +9,8 @@ import type { LakeSky } from './sunset'
 const vertex = `
   uniform float moon;
   uniform float time;
-  uniform float aspect;
-  uniform float phone;
-  uniform vec2 offset;
+  uniform vec4 crop;
+  uniform float shore;
   varying vec2 paper;
   varying vec2 light;
   varying float reflected;
@@ -34,10 +33,9 @@ const vertex = `
       size*=vec2(.94,3.);
     }
     vec2 scene = center+position.xy*size;
-    vec2 crop=vec2(clamp(aspect*.5,.17,.992),min(1.,2./aspect));
     distanceToShore=horizon-scene.y;
-    scene.y+=phone*min(.114,scene.y/3.);
-    vec2 screen=(scene-vec2(.657,.69)-offset*min(.42,1.-crop.x))/crop+vec2(mix(.66,.54,phone),.69);
+    scene.y+=min(shore,scene.y*.36/.64);
+    vec2 screen=(scene-crop.zw)/crop.xy;
     gl_Position=vec4(screen*2.-1.,1.,1.);
     paper=position.xy*6.;
   } `
@@ -68,13 +66,7 @@ const fragment = `
     gl_FragColor=vec4(color,light.x);
   }`
 
-type Frame = LakeSky & {
-  offset: { value: THREE.Vector2 }
-  aspect: { value: number }
-  phone: { value: number }
-}
-
-export function Lanterns({ frame }: { frame: Frame }) {
+export function Lanterns({ frame }: { frame: LakeSky }) {
   const mesh =
     useRef<THREE.InstancedMesh<THREE.PlaneGeometry, THREE.ShaderMaterial>>(null)
   useFrame(() => {
@@ -84,8 +76,8 @@ export function Lanterns({ frame }: { frame: Frame }) {
     const u = lanterns.material.uniforms
     u.time.value = frame.time.value
     u.moon.value = frame.moon.value
-    u.aspect.value = frame.aspect.value
-    u.phone.value = frame.phone.value
+    u.shore.value = frame.shore.value
+    u.crop.value.copy(frame.crop.value)
   })
   return (
     <instancedMesh

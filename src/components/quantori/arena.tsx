@@ -1,5 +1,6 @@
 'use client'
 
+import { hasShortcutModifier } from '@/lib/keyboard'
 import { useFrame, type ThreeEvent } from '@react-three/fiber'
 import { useEffect, useRef, useState, type RefObject } from 'react'
 import { MeshBasicMaterial, type Group, type Mesh } from 'three'
@@ -9,10 +10,12 @@ import { Boom } from './boom'
 import { Capsule } from './capsule'
 import {
   aimAt,
+  approachFor,
   BIG,
   BIG_HP,
   collect,
   fire,
+  fireAhead,
   HP,
   gait,
   RISE,
@@ -23,8 +26,8 @@ import {
   type Game,
   type Virus as VirusState,
 } from './defense'
-import { ARENA, GUN, gunAt } from './layout'
-import { Dart as Model, Syringe } from './syringe'
+import { ARENA, gunAt } from './layout'
+import { Drop } from './syringe'
 import { Virus } from './virus'
 
 const hidden = new MeshBasicMaterial({
@@ -32,7 +35,6 @@ const hidden = new MeshBasicMaterial({
   opacity: 0,
   depthWrite: false,
 })
-const SIZE = 1.7
 const clamp = (v: number) => Math.min(1, Math.max(0, v))
 const backOut = (p: number) => 1 + 2.7 * (p - 1) ** 3 + 1.7 * (p - 1) ** 2
 
@@ -92,7 +94,7 @@ function Walker({ virus, game }: { virus: VirusState; game: RefObject<Game> }) {
   })
   return (
     <>
-      <group ref={root} position={[virus.x, -1, virus.z]}>
+      <group name="night-bug" ref={root} position={[virus.x, -1, virus.z]}>
         <group ref={body} scale={0.0001}>
           <Bake>
             <Virus kind={virus.kind} />
@@ -164,10 +166,8 @@ function Flying({ dart }: { dart: Dart }) {
     group.rotation.set(0, Math.atan2(-dart.vz, dart.vx), 0)
   })
   return (
-    <group ref={ref} scale={SIZE}>
-      <Bake>
-        <Model />
-      </Bake>
+    <group name="serum-drop" ref={ref}>
+      <Drop />
     </group>
   )
 }
@@ -189,39 +189,68 @@ export function Arena({
   playing: boolean
   onChange: () => void
 }) {
-  const turret = useRef<Group>(null)
   const [shown, setShown] = useState(() => snapshot(game.current))
   const seen = useRef('')
+  const space = useRef(false)
   const trigger = useRef<{ x: number; z: number } | null>(null)
   useEffect(() => {
-    const release = () => (trigger.current = null)
     if (!playing) return
+    const release = () => {
+      trigger.current = null
+      space.current = false
+    }
+    const releaseSpace = () => {
+      space.current = false
+    }
+    const up = (event: KeyboardEvent) => {
+      if (event.code === 'Space') releaseSpace()
+    }
+    const press = (event: KeyboardEvent) => {
+      if (
+        event.defaultPrevented ||
+        hasShortcutModifier(event) ||
+        (event.target instanceof Element &&
+          event.target.closest('a,button,input,textarea,[contenteditable]'))
+      )
+        return
+      const state = game.current
+      const turn = { ArrowLeft: 0.18, ArrowRight: -0.18 }[event.code]
+      if (turn) state.aim += turn
+      else if (event.code === 'Space') {
+        if (!space.current) fireAhead(state, gunAt)
+        space.current = true
+      } else if (event.code === 'KeyE' && state.drops[0])
+        collect(state, state.drops[0].id)
+      else return
+      event.preventDefault()
+    }
     const events = ['pointerup', 'pointercancel', 'blur', 'pagehide']
+    window.addEventListener('focusout', releaseSpace)
+    window.addEventListener('keyup', up)
+    window.addEventListener('keydown', press)
     events.forEach((name) => window.addEventListener(name, release))
     document.addEventListener('visibilitychange', release)
     return () => {
       release()
+      window.removeEventListener('focusout', releaseSpace)
+      window.removeEventListener('keyup', up)
+      window.removeEventListener('keydown', press)
       events.forEach((name) => window.removeEventListener(name, release))
       document.removeEventListener('visibilitychange', release)
     }
-  }, [playing])
-  useFrame((_, dt) => {
+  }, [playing, game])
+  useFrame(({ size }, dt) => {
     const state = game.current
-    if (playing) step(state, Math.min(dt, 0.05))
+    if (playing)
+      step(state, Math.min(dt, 0.05), approachFor(size.width / size.height))
     else settle(state, Math.min(dt, 0.05))
     if (playing && trigger.current) fire(state, trigger.current, gunAt)
+    else if (playing && space.current) fireAhead(state, gunAt)
     const signature = `${state.ids}:${state.viruses.length}:${state.darts.length}:${state.pops.length}:${state.lives}:${state.popped}:${Math.floor(state.time)}:${state.status}:${state.drops.length}:${state.shotgun}`
     if (signature !== seen.current) {
       seen.current = signature
       setShown(snapshot(state))
       onChange()
-    }
-    const gun = turret.current
-    if (gun) {
-      let delta = state.aim - gun.rotation.y
-      while (delta > Math.PI) delta -= Math.PI * 2
-      while (delta < -Math.PI) delta += Math.PI * 2
-      gun.rotation.y += delta * Math.min(1, dt * 18)
     }
   })
   const local = (event: ThreeEvent<PointerEvent>) => ({
@@ -230,9 +259,6 @@ export function Arena({
   })
   return (
     <>
-      <group ref={turret} position={GUN}>
-        <Syringe />
-      </group>
       {playing && (
         <mesh
           geometry={geo.slab}

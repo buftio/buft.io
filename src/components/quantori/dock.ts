@@ -72,7 +72,6 @@ export const candidates: {
 
 export const starts = [-60, 90, -120]
 export const step = 30
-export const tolerance = 13
 
 export type Dock = {
   sequence: number[]
@@ -103,24 +102,18 @@ export const isSolved = (dock: Dock) =>
 
 export const distance = (angle: number) => angle - 360 * Math.round(angle / 360)
 
-// Catch the field even when a fast swipe skips across it between two events.
-export function caught(from: number, to: number) {
-  const target =
-    (to > from ? Math.ceil(from / 360) : Math.floor(from / 360)) * 360
-  return (
-    Math.abs(to - target) <= tolerance ||
-    (to > from ? to >= target : to <= target)
-  )
-}
+export const aligned = (angle: number) => Math.abs(distance(angle)) < step / 2
 
 export function turn(dock: Dock, angle: number): Dock {
   if (dock.bound) return dock
-  const bound = caught(dock.angle, angle)
-  const stop = bound ? 0 : Math.round(angle / step) * step
+  const offset = distance(angle)
+  const bound = aligned(offset)
   return {
     ...dock,
-    angle: stop,
-    bound: bound || distance(stop) === 0,
+    angle: bound
+      ? 0
+      : Math.sign(offset) * Math.round(Math.abs(offset) / step) * step,
+    bound,
     moved: true,
     hint: false,
   }

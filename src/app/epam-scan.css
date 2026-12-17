@@ -9,117 +9,157 @@
   }
   .e-command {
     position: absolute;
-    left: var(--e-x);
-    top: var(--e-y);
+    left: calc(var(--e-x) - var(--diameter) * 0.158);
+    top: calc(var(--e-y) - var(--diameter) * 0.064);
     translate: -50% -50%;
-  }
-  .e-command::before,
-  .e-command::after {
-    content: '';
-    position: absolute;
-    width: 22px;
-    height: 42px;
-    background:
-      linear-gradient(#acffef 0 0) left center / 10px 2px no-repeat,
-      radial-gradient(
-        45px circle at 51px 50%,
-        transparent 42px,
-        #acffef 43px 44px,
-        transparent 45px
-      );
-    filter: drop-shadow(0 1px 3px #251333);
-    transition: translate 0.25s ease;
-  }
-  .e-command::before {
-    right: calc(100% + 14px);
-  }
-  .e-command::after {
-    left: calc(100% + 14px);
-    scale: -1 1;
-  }
-  .e-command:has(.e-scan:is(:hover, :focus-visible))::before {
-    translate: 5px;
-  }
-  .e-command:has(.e-scan:is(:hover, :focus-visible))::after {
-    translate: -5px;
   }
   .e-scan {
     position: relative;
-    gap: 12px;
-    min-height: 58px;
-    padding: 0 29px 0 23px;
-    color: #142634;
-    font-size: 17px;
-    letter-spacing: -0.025em;
-    white-space: nowrap;
-    background: linear-gradient(155deg, #cefff4, #77ffe1 48%, #50e9d3);
-    box-shadow:
-      inset 0 1px 1px #fff,
-      inset 0 -2px 3px #15685a33,
-      0 0 0 6px #20122cba,
-      0 0 0 7px #d7fff685,
-      0 9px 28px #1c0d32a6;
-    transition: scale 0.22s ease;
-    --focus-ring: white;
-    --focus-offset: 11px;
-  }
-  @media (max-height: 370px), (max-width: 360px) {
-    .e-scan {
-      min-height: 50px;
-      font-size: 14px;
-      padding: 0 18px;
-    }
-  }
-  .e-scan::before,
-  .e-scan::after {
-    content: '';
-    position: absolute;
-    pointer-events: none;
-    border-radius: inherit;
-  }
-  .e-scan::before {
-    inset: -7px;
-    border: 1px solid #a2ffec;
-    animation: scan-pulse 3.4s ease-out infinite;
-  }
-  .e-scan::after {
-    inset: 1px;
-    background: linear-gradient(115deg, transparent 41%, #fff9, transparent 59%)
-      150% 0 / 300% 100%;
-    animation: scan-glint 4.8s ease-in-out infinite;
+    width: clamp(77px, calc(var(--diameter) * 0.236), 138px);
+    aspect-ratio: 1;
+    padding: 0;
+    color: #ffe7af;
+    background: radial-gradient(
+      circle closest-side,
+      #36182f44 30%,
+      #250e395e 74%,
+      transparent 83%
+    );
+    box-shadow: none;
+    --focus-ring: #fff6d5;
+    --focus-offset: 2px;
   }
   .e-scan svg {
-    width: 23px;
-    height: 23px;
+    width: 100%;
+    filter: drop-shadow(0 2px 4px #210f33ab);
+    overflow: visible;
   }
-  .e-scan:is(:hover, :focus-visible) {
-    scale: 1.045;
+  .e-scan span {
+    position: absolute;
+    top: 94%;
+    left: 50%;
+    translate: -50% 0;
+    white-space: nowrap;
+    padding: 8px 16px;
+    background: var(--ink);
+    border: 1px solid #ffde92b0;
+    border-radius: 22px;
+    box-shadow: 0 3px 11px #3214376b;
+    font-size: clamp(13px, calc(var(--diameter) * 0.037), 16px);
   }
-  .e-scan:active {
-    scale: 0.97;
-  }
-}
-
-@keyframes scan-pulse {
-  0% {
-    opacity: 0;
-  }
-  14% {
-    opacity: 0.85;
-  }
-  76%,
-  100% {
-    opacity: 0;
-    scale: 1.22 1.68;
+  .e-scan:is(:hover, :focus-visible) span {
+    background: #ffedc3;
+    color: #2c1936;
   }
 }
-@keyframes scan-glint {
-  0%,
-  58% {
-    background-position: 150% 0;
+.e-skip {
+  display: flex;
+  align-items: center;
+  position: absolute;
+  z-index: 2;
+  right: var(--e-gutter);
+  top: var(--e-top);
+  min-height: 44px;
+  gap: 5px;
+  padding: 0 15px;
+  font-weight: 600;
+  font-size: 14px;
+  background: var(--ink);
+  border: var(--rule);
+  border-radius: 30px;
+  cursor: pointer;
+  color: #ffedc3;
+}
+.e-skip:hover {
+  color: white;
+  background: #38243f;
+}
+.e-divider {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.e-divider::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 var(--position);
+  width: 2px;
+  translate: -50% 0;
+  background: linear-gradient(
+    transparent,
+    #ffebac 18%,
+    #fff 50%,
+    #ffebac 80%,
+    transparent 98%
+  );
+  box-shadow: 0 0 6px 1px #23093299;
+}
+.e-grip {
+  position: absolute;
+  left: clamp(22px, var(--position), 100% - 22px);
+  top: var(--e-top);
+  bottom: 112px;
+  translate: -50% 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  cursor: ew-resize;
+  touch-action: none;
+  pointer-events: auto;
+}
+.e-grip svg {
+  width: 38px;
+  height: 38px;
+  border: 1.5px solid #ffe6a7;
+  border-radius: 50%;
+  padding: 7px;
+  background: var(--ink);
+  color: #ffebac;
+  box-shadow: 0 2px 14px #2d172d77;
+}
+.e-grip:is(:hover, :focus-within) svg {
+  background: #ffefb9;
+  color: #230937;
+}
+.e-grip:has(:focus-visible) svg {
+  outline: 2px solid white;
+  outline-offset: 4px;
+}
+.e-grip input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+  width: 100%;
+  height: 44px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .e-sight {
+    transition: scale 0.24s ease;
+    transform-origin: 0 0;
   }
-  94%,
-  100% {
-    background-position: -50% 0;
+  .e-peeper {
+    transform-origin: 0 20px;
+    transition: scale 0.3s cubic-bezier(0.2, 0.8, 0.2, 1.35);
+  }
+  .e-scan:is(:hover, :focus-visible) .e-sight {
+    scale: 0.91;
+  }
+  .e-scan:is(:hover, :focus-visible) .e-peeper {
+    scale: 1.16;
+  }
+  .e-peek {
+    animation: e-wink 5.5s infinite;
+    transform-origin: 0 6px;
+  }
+  @keyframes e-wink {
+    0%,
+    34%,
+    37%,
+    100% {
+      scale: 1;
+    }
+    35.5% {
+      scale: 1 0.03;
+    }
   }
 }

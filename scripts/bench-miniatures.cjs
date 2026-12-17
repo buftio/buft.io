@@ -6,7 +6,10 @@ const [base = 'http://localhost:8771', story = 'glite', scale = '1', output] =
   process.argv.slice(2)
 const deviceScaleFactor = Number(scale)
 const cpu = Number(process.env.CPU || 1)
-const viewport = { width: 1440, height: 900 }
+const touch = story === 'carving-phone'
+const viewport = touch
+  ? { width: 390, height: 844 }
+  : { width: 1440, height: 900 }
 
 function sample() {
   const trace = (window.pacing = {
@@ -133,6 +136,7 @@ async function glite({ page, section, button }) {
   const lamp = () => page.locator('.glite-scene-controls button').last().click()
   await section('desert idle', 1100)
   await section('desert to cafe', 1100, turn)
+  await section('strawberry toss', 2140)
   await section('cafe idle', 950)
   await section('lamp off', 850, lamp)
   await section('cafe to desert', 1100, turn)
@@ -171,7 +175,7 @@ async function quantori({ page, section, button }) {
   await section('drag and bind', 0, async () => {
     await page.mouse.move(645, 410)
     await page.mouse.down()
-    await page.mouse.move(861, 410, { steps: 12 })
+    await page.mouse.move(818, 410, { steps: 12 })
     await page.mouse.up()
     await get('.is-grail').waitFor()
   })
@@ -200,10 +204,11 @@ async function quantori({ page, section, button }) {
     }
     await get('.q-jigsaw.is-solved').waitFor()
   })
-  await section('solved', 0, () => get('.q-stage.is-roll').waitFor())
-  await section('roll', 0, () =>
-    get('.q-stage.is-ready').waitFor({ timeout: 9000 }),
-  )
+  await section('solved', 1200)
+  await section('flight', 0, async () => {
+    await get('.q-send').click()
+    await get('.q-stage.is-ready').waitFor({ timeout: 6000 })
+  })
   await section('patient', 920)
   await section('play', 0, async () => {
     await button('Start').click()
@@ -214,7 +219,7 @@ async function quantori({ page, section, button }) {
     await get('.q-stage.is-lost').waitFor({ timeout: 26000 })
   })
   await section('lost', 850)
-  await section('reset', 1000, () => button('From the docking').click())
+  await section('reset', 1000, () => button('Back to the lab').click())
   await page.locator('.q-turns').getByText('1 / 3').waitFor()
 }
 
@@ -241,7 +246,8 @@ async function akts({ page, section, button }) {
     get('.workshop-status').getByText(text).waitFor({ timeout: 12000 })
   await section('weaving', 0, async () => {
     await get('.make-carpet-button').click()
-    await follow.click()
+    if ((await follow.getAttribute('aria-pressed')) !== 'true')
+      await follow.click()
     await until('Truck to the warehouse')
   })
   for (const [name, next] of [
@@ -265,16 +271,55 @@ async function akts({ page, section, button }) {
   assert.equal(await guest.getAttribute('aria-pressed'), 'false')
 }
 
+async function carving({ page, section }) {
+  const { bench } = require('./carve-stone.cjs')
+  const { stroke, tap, turn, square, shape, cut } = await bench(page, touch)
+  const path = (n, point) =>
+    Array.from({ length: n }, (_, i) => point(i / (n - 1)))
+  await section('workbench idle', 900)
+  await section('engrave', 250, () =>
+    stroke(path(66, (t) => [-1.42 + 2.77 * t, 0.72 * Math.sin(t * 7.8)])),
+  )
+  await section('turn', 260, async () => {
+    await turn()
+    await stroke(
+      path(62, (t) => [1.67 * Math.sin(t * 6.28), 1.35 * Math.cos(t * 6.28)]),
+    )
+    await turn()
+  })
+  await section('align', 530, square)
+  await section('shape', 220, async () => {
+    await shape()
+    await stroke(
+      path(75, (t) => [1.07 * Math.sin(t * 11), 1.08 * Math.cos(t * 11)]),
+    )
+  })
+  await section('split', 690, async () => {
+    await cut()
+    await stroke(path(39, (t) => [-1.73 + t * 3.87, -1.24 - 0.12 * t]))
+  })
+  await section('undo', 380, () => tap('#undo'))
+  await section('redo', 380, () => tap('#redo'))
+  await section('reset', 560, () => tap('#reset'))
+  await section('workbench settled', 1130)
+}
 async function main() {
   const scenarios = {
     glite: ['glite2025', glite],
     quantori: ['quantori2024', quantori],
     akts: ['akts2022', akts],
+    carving: ['', carving],
+    'carving-phone': ['', carving],
   }
   const [slug, run] = scenarios[story]
   const browser = await chromium.launch({ channel: 'chrome' })
   try {
-    const page = await browser.newPage({ viewport, deviceScaleFactor })
+    const page = await browser.newPage({
+      viewport,
+      deviceScaleFactor,
+      hasTouch: touch,
+      isMobile: touch,
+    })
     if (cpu > 1) {
       const session = await page.context().newCDPSession(page)
       await session.send('Emulation.setCPUThrottlingRate', { rate: cpu })
@@ -284,8 +329,14 @@ async function main() {
     const errors = []
     page.on('pageerror', (e) => errors.push(e.message))
     await page.addInitScript(sample)
-    await page.goto(base + '/p/' + slug)
-    await page.locator('.project-window-bar:not([data-loading])').waitFor()
+    await page.goto(base + (slug ? '/p/' + slug : '/play/carving'))
+    await page
+      .locator(
+        slug
+          ? '.project-window-bar:not([data-loading])'
+          : '#surface[data-ready]',
+      )
+      .waitFor()
     await page.waitForTimeout(750)
     const mark = (name) =>
       page.evaluate((name) => {

@@ -14,12 +14,13 @@ import {
   CatmullRomCurve3,
   Vector3,
 } from 'three'
-import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+import { indexTriangles, roundedCube } from '../../three/triangle-index.ts'
 import type { Kind } from '../map'
 
 type V = [number, number, number]
 const cache = new Map<Kind, BufferGeometry>()
+const rounded = roundedCube(0.08)
 export const itemHeight: Record<Kind, number> = {
   potato: 0.25,
   tomato: 0.29,
@@ -41,14 +42,13 @@ const brown = '#a5764f',
 function build(kind: Kind) {
   const parts: BufferGeometry[] = []
   function add(
-    source: BufferGeometry,
+    g: BufferGeometry,
     color: string,
     position: V,
     scale: V,
     rotation: V = [0, 0, 0],
   ) {
-    const g = source.index ? source.toNonIndexed() : source.clone()
-    source.dispose()
+    indexTriangles(g)
     g.deleteAttribute('uv')
     g.applyMatrix4(
       new Matrix4().compose(
@@ -69,7 +69,7 @@ function build(kind: Kind) {
   const box = (c: string, p: V, s: V, r?: V) =>
     add(new BoxGeometry(1, 1, 1), c, p, s, r)
   const round = (c: string, p: V, s: V) =>
-    add(new RoundedBoxGeometry(1, 1, 1, 1, 0.08), c, p, s)
+    add(new BufferGeometry().copy(rounded), c, p, s)
   const disc = (c: string, p: V, s: V, r?: V) =>
     add(new CylinderGeometry(0.5, 0.5, 1, 12), c, p, s, r)
   const curve = (c: string, points: V[], radius: number, taper = false) => {

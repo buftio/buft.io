@@ -1,3 +1,4 @@
+import { hasShortcutModifier } from '@/lib/keyboard'
 import {
   useCallback,
   useEffect,
@@ -5,7 +6,7 @@ import {
   useState,
   type PointerEvent,
 } from 'react'
-import { caught, isSolved, newDock, nextRound, step, turn } from './dock'
+import { isSolved, newDock, nextRound, step, turn } from './dock'
 import { recordDiscovery } from './notebook'
 import { tone } from './sound'
 import { isPoke } from './poke'
@@ -67,9 +68,7 @@ export function useDock(active: boolean, reduced: boolean) {
     function onKey(event: KeyboardEvent) {
       if (
         event.defaultPrevented ||
-        event.altKey ||
-        event.ctrlKey ||
-        event.metaKey ||
+        hasShortcutModifier(event) ||
         event.shiftKey ||
         (event.target instanceof Element &&
           event.target.closest(
@@ -95,11 +94,7 @@ export function useDock(active: boolean, reduced: boolean) {
     if (!held || held.id !== e.pointerId) return
     const dx = e.clientX - held.x
     if (dragAngle.current === null && Math.abs(dx) < 5) return
-    const angle = dock.angle + dx * held.scale
-    if (caught(dock.angle, angle)) {
-      cancel(e)
-      setDock((d) => turn(d, angle))
-    } else dragAngle.current = angle
+    dragAngle.current = dock.angle + dx * held.scale
   }
   const handlers = {
     onPointerDown(e: PointerEvent<HTMLElement>) {
@@ -121,7 +116,6 @@ export function useDock(active: boolean, reduced: boolean) {
       const held = drag.current
       if (!held || held.id !== e.pointerId) return
       follow(e)
-      if (!drag.current) return
       const angle = dragAngle.current
       cancel(e)
       if (angle !== null) setDock((d) => turn(d, angle))

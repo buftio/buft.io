@@ -3,47 +3,49 @@
 import { useGameProgress } from '../use-game-progress'
 
 import { useEffect, useRef, useState } from 'react'
-import { ArrowRight, BookOpen, Search, Check, RotateCcw } from 'lucide-react'
+import { sounds, type OrderWord } from './order'
+import {
+  Volume2,
+  ArrowRight,
+  BookOpen,
+  Search,
+  Check,
+  RotateCcw,
+} from 'lucide-react'
 
 const entries = [
   {
     word: 'desert',
-    sound: 'DEZ-ert',
     kind: 'noun',
     meaning: 'A dry place with very little rain.',
     example: 'There is a cactus in the desert.',
   },
   {
     word: 'dessert',
-    sound: 'di-ZERT',
     kind: 'noun',
     meaning: 'Something sweet at the end of a meal.',
     example: 'I would like cake for dessert.',
   },
   {
     word: 'piece of cake',
-    sound: '',
     kind: 'idiom',
     meaning: 'Something that is easy to do.',
     example: 'After a little practice, this test was a piece of cake.',
   },
   {
     word: 'spill the beans',
-    sound: '',
     kind: 'idiom',
     meaning: 'To tell someone a secret.',
     example: 'Please do not spill the beans about the party.',
   },
   {
     word: 'under the weather',
-    sound: '',
     kind: 'idiom',
     meaning: 'Feeling a little ill.',
     example: 'I am staying home. I feel under the weather.',
   },
   {
     word: 'break the ice',
-    sound: '',
     kind: 'idiom',
     meaning: 'To help people feel comfortable together.',
     example: 'A quick game helped us break the ice.',
@@ -53,12 +55,16 @@ const entries = [
 export function Dictionary({
   word,
   onWord,
+  pronounce,
 }: {
   word: string
   onWord: (word: string) => void
+  pronounce: (word: OrderWord) => void
 }) {
   const [query, setQuery] = useState('')
   const entry = entries.find((item) => item.word === word) ?? entries[0]
+  const clip =
+    entry.word === 'desert' || entry.word === 'dessert' ? entry.word : null
   const matches = query.trim()
     ? entries.filter((item) => item.word.includes(query.trim().toLowerCase()))
     : entries.slice(0, 2)
@@ -97,8 +103,17 @@ export function Dictionary({
       <div className="book-page book-definition" aria-live="polite">
         <span className="book-tab" aria-hidden="true" />
         <span className="object-caption">{entry.kind}</span>
-        <h3>{entry.word}</h3>
-        {entry.sound && <span className="word-sound">{entry.sound}</span>}
+        <h2>{entry.word}</h2>
+        {clip && (
+          <button
+            className="word-sound"
+            onClick={() => pronounce(clip)}
+            aria-label={`Hear ${clip}`}
+          >
+            <Volume2 size={15} aria-hidden />
+            {sounds[clip]}
+          </button>
+        )}
         <p>{entry.meaning}</p>
         <p className="word-example">{entry.example}</p>
         <span className="book-page-number">02</span>
@@ -113,7 +128,7 @@ const questions = [
     sentence: 'The test was a piece of cake.',
     choices: ['It was easy.', 'It was about baking.', 'It took all day.'],
     answer: 0,
-    explanation: 'A piece of cake is something easy. No actual cake required.',
+    explanation: 'She finished the test in minutes. It was a piece of cake.',
   },
   {
     idiom: 'spill the beans',
@@ -193,7 +208,19 @@ export function QuizPhone({ onLookup }: { onLookup: (word: string) => void }) {
         <div className="phone-status" aria-hidden="true">
           <span>9:41</span>
           <span className="phone-camera" />
-          <span>● ▰</span>
+          <svg width="27" height="10" viewBox="0 0 27 10" fill="currentColor">
+            <path d="M0 7h2v2H0zM3 5h2v4H3zM6 3h2v6H6zM9 1h2v8H9z" />
+            <rect
+              x="14"
+              y="1.5"
+              width="11"
+              height="7"
+              rx="1.5"
+              fill="none"
+              stroke="currentColor"
+            />
+            <path d="M15.5 3h7v4h-7zM26 4h1v2h-1z" />
+          </svg>
         </div>
         <div className="phone-app">
           <span>glite</span>
@@ -230,10 +257,10 @@ export function QuizPhone({ onLookup }: { onLookup: (word: string) => void }) {
                   <span>%</span>
                 </strong>
               </div>
-              <h3 ref={heading} tabIndex={-1}>
+              <h2 ref={heading} tabIndex={-1}>
                 <span className="sr-only">{percent}% correct. </span>
                 {score} of {questions.length} correct
-              </h3>
+              </h2>
               <p>{encouragement}</p>
               <ul className="quiz-recap" aria-label="Your answers">
                 {questions.map((item, i) => (
@@ -252,9 +279,9 @@ export function QuizPhone({ onLookup }: { onLookup: (word: string) => void }) {
             </>
           ) : (
             <>
-              <h3 ref={heading} tabIndex={-1}>
+              <h2 ref={heading} tabIndex={-1}>
                 {question.sentence}
-              </h3>
+              </h2>
               <p>What does it mean?</p>
               <div className="quiz-choices">
                 {question.choices.map((choice, i) => (

@@ -1,3 +1,4 @@
+const { bench, arch } = require('./carve-stone.cjs')
 const { chromium } = require('playwright')
 const sharp = require('sharp')
 const { mkdir } = require('node:fs/promises')
@@ -10,40 +11,60 @@ const site = process.argv[2] || 'http://localhost:8771'
 const shots = {
   glite: [918, 492, 720],
   quantori: [961, 459, 854],
-  yandex: [1008, 302, 730],
+  yandex: [559, 410, 350],
   akts: [430, 555, 630],
   marketdata: [963, 442, 940],
-  epam: [903, 464, 1030],
-  sperasoft: [1027, 345, 804],
-  kontur: [945, 482, 925],
-  lumiprobe: [1073, 290, 718],
-  carving: [720, 450, 1182],
+  epam: [693, 388, 809],
+  sperasoft: [710, 515, 885],
+  kontur: [940, 364, 886],
+  lumiprobe: [719, 586, 520],
+  carving: [720, 394, 881],
 }
 
 async function capture(page, id, url) {
   await page.goto(site + url)
   if (id === 'carving') {
-    await page.evaluate(async () => {
-      const { createCarving, settle } = await import('/play/carving/carve.js')
-      const { createStoneRenderer } = await import('/play/carving/stone.js')
-      const surface = document.querySelector('#surface')
-      const stone = createCarving(surface.width, surface.height)
-      settle(stone, 1)
-      createStoneRenderer(surface, stone)(1)
-    })
+    await page.waitForSelector('#surface[data-ready]')
+    const controls = await bench(page)
+    await arch(controls)
+    await controls.stroke([
+      [-2.79, 0.44],
+      [-2.37, 0.818],
+    ])
   } else {
     await page.waitForSelector('.project-window-bar:not([data-loading])')
-    if (id === 'glite') await page.locator('.glite-correction').click()
+  }
+  if (id === 'epam') {
+    await page.locator('.e-scan').click()
+    await page.locator('.e-zoom').waitFor()
   }
   await page.addStyleTag({
     content: `
-    nextjs-portal, .project-window-bar, .e-scan, .full-toggle,
-    .spera-halo, .spera-football-link, .hiring-light, .port-controls,
+    nextjs-portal, .spring header, .spring-return, .carving-rack, .carving-links, .project-window-bar, .e-scan, .full-toggle,
+    .spera-halo,.spera-ramp,.spera-intro,.spera-artists,.spera-to-match,
+    .hiring-light, .hiring-intro, .hiring-office-note, .hiring-office::after, .port-controls,
+    .e-objective,.e-hud,.e-atlas,.e-zoom,.e-mine,.e-first-well,.lumi-switch,.lumi-sample svg,
     .market-stop, .harbor-notes, .spera-sign, .e-intro, .glite-scene-controls {visibility:hidden!important}
   `,
   })
   await page.evaluate(() => document.fonts.ready)
   await page.waitForTimeout(450)
+  const cover = async (label, x, y, width, height) => {
+    const frame = await page.screenshot({ clip: { x, y, width, height } })
+    const result = await sharp(frame)
+      .resize(width, height)
+      .webp({ quality: 72, effort: 6 })
+      .toFile('public/stills/' + label + '.webp')
+    console.log(label, result.size, 'bytes WebP')
+  }
+  if (id === 'glite') {
+    await cover('dunes', 484, 100, 938, 770)
+    await page.locator('.glite-correction').click()
+    await page.waitForTimeout(490)
+    await cover('glite', 484, 100, 938, 770)
+  }
+  if (id === 'yandex') await cover(id, 270, 107, 1170, 419)
+  if (id === 'marketdata') await cover(id, 525, 48, 910, 760)
   const [x, y, width] = shots[id]
   const height = Math.round((width * 2) / 3)
   const clip = {
@@ -53,6 +74,11 @@ async function capture(page, id, url) {
     height,
   }
   const frame = await page.screenshot({ clip })
+  if (id !== 'carving')
+    await sharp(frame)
+      .resize(945, 630)
+      .jpeg({ quality: 86, mozjpeg: true, chromaSubsampling: '4:4:4' })
+      .toFile('src/app/p/card-art/' + id + '.jpg')
   const result = await sharp(frame)
     .resize(432, 288)
     .jpeg({ quality: 74, mozjpeg: true })
@@ -60,22 +86,86 @@ async function capture(page, id, url) {
   console.log(id, result.size, 'bytes')
 }
 
+async function poster(page, name, width, height, size) {
+  await page.setViewportSize({ width, height })
+  await page.goto(site + '/play/carving#water')
+  const frame = page.locator('#surface[data-ready]')
+  await frame.waitFor()
+  await page.addStyleTag({
+    content:
+      '.spring header, .switch-studio, .spring p, .spring::after, .spring::before, nextjs-portal { visibility:hidden!important }',
+  })
+  const result = await sharp(await frame.screenshot())
+    .resize(size)
+    .webp({ quality: 60 })
+    .toFile('public/' + name + '.webp')
+  console.log(name, result.size, 'bytes')
+}
+
+async function reflections() {
+  const w = 208,
+    h = 120
+  const tiles = await Promise.all(
+    projects.map(async ({ id }, i) => ({
+      input: await sharp('public/stills/' + id + '.jpg')
+        .resize(w, h)
+        .toBuffer(),
+      left: (i % 3) * w,
+      top: Math.floor(i / 3) * h,
+    })),
+  )
+  const result = await sharp({
+    create: {
+      width: w * 3,
+      height: h * Math.ceil(projects.length / 3),
+      channels: 3,
+      background: '#152232',
+    },
+  })
+    .composite(tiles)
+    .webp({ quality: 61 })
+    .toFile('public/reflections.webp')
+  console.log('reflections', result.size, 'bytes')
+}
+
 async function main() {
   await mkdir('public/stills', { recursive: true })
+  await mkdir('src/app/p/card-art', { recursive: true })
   const browser = await chromium.launch({
     channel: 'chrome',
     args: ['--ignore-gpu-blocklist', '--enable-unsafe-swiftshader'],
   })
   try {
-    const page = await browser.newPage({
-      viewport: { width: 1440, height: 900 },
-      reducedMotion: 'reduce',
-    })
     const errors = []
-    page.on('pageerror', (e) => errors.push(e.message))
-    await page.route('**/api/visit*', (route) => route.fulfill({ status: 204 }))
-    for (const { id, slug } of projects) await capture(page, id, '/p/' + slug)
-    await capture(page, 'carving', '/play/carving')
+    async function camera(deviceScaleFactor) {
+      const page = await browser.newPage({
+        viewport: { width: 1440, height: 900 },
+        deviceScaleFactor,
+        reducedMotion: 'reduce',
+      })
+      page.on('pageerror', (e) => errors.push(e.message))
+      await page.route('**/api/visit*', (route) =>
+        route.fulfill({ status: 204 }),
+      )
+      return page
+    }
+    const targets = process.argv.slice(3)
+    const includes = (id) => targets.length === 0 || targets.includes(id)
+    const cards = projects.filter(({ id }) => includes(id))
+    if (cards.length) {
+      const page = await camera(2)
+      for (const { id, slug } of cards) await capture(page, id, '/p/' + slug)
+      await page.close()
+    }
+    if (includes('reflections') || cards.length) await reflections()
+    if (includes('spring') || includes('carving')) {
+      const page = await camera(1)
+      if (includes('carving')) await capture(page, 'carving', '/play/carving')
+      if (includes('spring')) {
+        await poster(page, 'spring', 2240, 900, 1540)
+        await poster(page, 'spring-phone', 680, 1700, 480)
+      }
+    }
     assert.deepEqual(errors, [])
   } finally {
     await browser.close()

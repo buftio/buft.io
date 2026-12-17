@@ -24,6 +24,19 @@ async function inspect(browser, width, height, reduced = false) {
   page.setDefaultTimeout(12500)
   // Observe the rendered scene. All input still goes through the browser.
   await page.addInitScript(() => {
+    const play = HTMLAudioElement.prototype.play
+    window.spoken = []
+    window.requested = []
+    HTMLAudioElement.prototype.play = function () {
+      window.requested.push(new URL(this.src).pathname)
+      if (!this.hasAttribute('data-observed')) {
+        this.addEventListener('ended', () =>
+          window.spoken.push(new URL(this.currentSrc).pathname),
+        )
+        this.setAttribute('data-observed', '')
+      }
+      return play.call(this)
+    }
     const scenes = []
     window.__THREE_DEVTOOLS__ = new EventTarget()
     window.__THREE_DEVTOOLS__.addEventListener('observe', ({ detail }) => {
@@ -65,6 +78,27 @@ async function inspect(browser, width, height, reduced = false) {
   try {
     await visit('glite2025')
     await shot('glite-before')
+    const last = (word) =>
+      page.waitForFunction(
+        (word) => window.spoken.at(-1) === '/words/' + word + '.mp3',
+        word,
+      )
+    assert.deepEqual(
+      await page.evaluate(() =>
+        performance
+          .getEntriesByType('resource')
+          .filter((r) => r.name.includes('/words/')),
+      ),
+      [],
+    )
+    const ripe = () => page.evaluate(() => piece('strawberry').scale.x)
+    assert((await ripe()) < 0.5)
+    await hit(at('.glite-orders button[aria-pressed=true]'))
+    assert.deepEqual(await page.evaluate(() => window.requested), [])
+    await hit(at('.glite-listen[aria-label="Hear desert pronounced"]'))
+    await last('desert')
+    await at('.glite-story.is-desert').waitFor()
+    assert.equal(await at('.glite-dialogue button').textContent(), 'desert')
     await tap(...(phone ? [133, 314] : [788, 480]))
     await page.waitForFunction(
       () => piece('LearnerHeadGesture')?.rotation.y < -0.65,
@@ -81,26 +115,59 @@ async function inspect(browser, width, height, reduced = false) {
     await hit(at('.glite-correction'))
     await at('.glite-story:not(.is-desert)').waitFor()
     if (reduced) {
+      await page.waitForFunction(() => piece('strawberry').scale.x === 1)
       await hold(() => piece('strawberry').position.toArray())
       assert(await page.evaluate(() => piece('strawberry').visible))
     } else {
       await page.waitForFunction(() => piece('strawberry').position.z < -0.35)
-      await shot('glite-serve')
-      await page.waitForFunction(() => piece('strawberry').position.y > 0.96)
-      assert(
-        await page.evaluate(
-          () => piece('LearnerHeadGesture').rotation.x < -0.25,
-        ),
+      const airborne = page.waitForFunction(
+        () =>
+          piece('strawberry').position.y > 0.96 &&
+          piece('LearnerHeadGesture').rotation.x < -0.25,
       )
-      await shot('glite-toss')
-      await page.waitForFunction(() => piece('strawberry').position.z > 0.7)
+      await Promise.all([airborne, shot('glite-serve')])
+      const caught = page.waitForFunction(
+        () => piece('strawberry').position.z > 0.7,
+      )
+      await Promise.all([caught, shot('glite-toss')])
       await shot('glite-catch')
       await page.waitForFunction(() => !piece('strawberry').visible)
     }
+    await hit(at('.glite-orders button[aria-pressed=true]'))
+    assert.deepEqual(await page.evaluate(() => window.requested), [
+      '/words/desert.mp3',
+    ])
+    await hit(at('.glite-listen[aria-label="Hear dessert pronounced"]'))
+    await last('dessert')
+    assert.equal(await at('.glite-dialogue button').textContent(), 'dessert')
+    assert.equal(
+      await at('.glite-orders')
+        .getByRole('button', {
+          name: /dessert/i,
+          pressed: true,
+        })
+        .count(),
+      1,
+    )
     await shot('glite-cake')
     await tap(...(phone ? [190, 317] : [935, 490]))
     await at('.glite-story.is-desert').waitFor()
-    console.log(id, 'Glite greeting, correction and cake reset passed')
+    await hit(at('.glite-lookup'))
+    await hit(at('.book-definition .word-sound'))
+    await last('desert')
+    assert.deepEqual(await page.evaluate(() => window.spoken), [
+      '/words/desert.mp3',
+      '/words/dessert.mp3',
+      '/words/desert.mp3',
+    ])
+    assert.deepEqual(
+      await page.evaluate(() => window.requested),
+      await page.evaluate(() => window.spoken),
+    )
+    console.log(
+      id,
+      'Glite greeting, both pronunciations, correction, cake reset and dictionary audio passed',
+    )
 
     await visit('quantori2024')
     const instructions = () => at('.q-turns output').textContent()
@@ -179,12 +246,15 @@ async function inspect(browser, width, height, reduced = false) {
       /yarn 4/,
     )
     await hit(at('.draw-toggle'))
-    if (phone)
-      await at('dialog').evaluate((d) => {
-        d.scrollTop = 570
-      })
+    await at('dialog').evaluate((d) => {
+      d.scrollTop = 0
+    })
+    const mill = await at('.market-hills-mill').evaluate((node) => {
+      const r = node.getBoundingClientRect()
+      return [r.left + r.width * 0.5, r.top + r.height * 0.51]
+    })
     await shot('akts-mill')
-    await tap(...(phone ? [160, 315] : [397, 481]))
+    await tap(...mill)
     if (!reduced) {
       await page.waitForFunction(() => piece('whistle-cord').scale.y > 1.45)
       await shot('akts-tug')
@@ -197,7 +267,7 @@ async function inspect(browser, width, height, reduced = false) {
         piece('mill-steam').count,
         piece('shopper-upper').rotation.y,
       ])
-      await tap(160, 315)
+      await tap(...mill)
     }
     await page.waitForFunction(() => piece('mill-steam').count === 6)
     assert.equal(
@@ -215,6 +285,49 @@ async function inspect(browser, width, height, reduced = false) {
       ),
       3,
     )
+    await page.waitForFunction(() => {
+      const cloth = piece('warp-output')
+      return (
+        cloth?.visible &&
+        // A new plane has full UVs until its first weaving frame.
+        cloth.geometry.attributes.uv.version > 0 &&
+        cloth.geometry.attributes.uv.getY(0) > 0.12 &&
+        getComputedStyle(document.querySelector('#market-mill')).opacity === '0'
+      )
+    })
+    if (reduced) {
+      assert.equal(
+        await page.evaluate(() =>
+          piece('warp-output').geometry.attributes.uv.getY(0),
+        ),
+        1,
+      )
+      await hold(() => [
+        piece('loom-reed').position.y,
+        piece('loom-shuttle').position.x,
+        piece('loom-roller').rotation.x,
+      ])
+    } else {
+      await page.waitForFunction(() => piece('loom-reed').position.y < 0.8)
+      const printed = await page.evaluate(() =>
+        piece('warp-output').geometry.attributes.uv.getY(0),
+      )
+      assert(printed > 0 && printed < 0.8)
+      await shot('akts-loom')
+      await page.waitForFunction(() => {
+        const cloth = piece('warp-output')
+        return (
+          cloth &&
+          cloth.geometry.attributes.uv.getY(0) === 1 &&
+          piece('loom-roller').rotation.x < -18
+        )
+      })
+      await shot('akts-finished')
+      await page.waitForFunction(
+        () => piece('rug-roll').visible && !piece('warp-output')?.visible,
+      )
+      await shot('akts-picked-up')
+    }
     console.log(id, 'AKTS weaving, drawing, mill and submitted pattern passed')
     assert.deepEqual(errors, [])
   } catch (error) {

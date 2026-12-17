@@ -145,13 +145,11 @@ export function Lands({
   hold,
   visiting,
   opening,
-  original,
   onClose,
 }: {
   reduced: boolean
   visiting: Land | null
   opening: boolean
-  original: boolean
   hold: { x: number; y: number } | null
   onClose: () => void
 }) {
@@ -197,7 +195,7 @@ export function Lands({
 
   useFrame((state) => {
     const n = frame.current++
-    landFade.value = visiting ? (original ? 0 : 1) : thin(state.camera.zoom)
+    landFade.value = visiting ? 1 : thin(state.camera.zoom)
     if (places.current) places.current.visible = landFade.value > 0.01
     if (n % CHECK || visiting) return
     const view = state.camera as THREE.OrthographicCamera

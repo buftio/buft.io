@@ -79,49 +79,46 @@
   align-items: center;
 }
 .brand {
+  min-height: 44px;
   gap: 10px;
   padding: 0;
   color: #ffb782;
 }
+.brand-lotus {
+  display: flex;
+  position: relative;
+  flex: none;
+  pointer-events: none;
+}
+.brand-flame {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 78%;
+}
 @media (prefers-reduced-motion: no-preference) {
   .brand-flame {
-    transform-origin: 21px 28px;
     animation: lotus-sway 5.6s ease-in-out infinite;
-  }
-  .brand-flame path:first-child {
-    animation: lotus-tip 3.8s ease-in-out infinite alternate;
   }
   .brand-aura {
     animation: lotus-glow 2.9s ease-in-out infinite alternate;
   }
-  .site-header.is-open
-    .brand
-    :is(.brand-flame, .brand-flame path, .brand-aura) {
+  .site-header.is-open .brand :is(.brand-flame, .brand-aura) {
     animation-play-state: paused;
   }
 }
 @keyframes lotus-sway {
   0%,
   100% {
-    transform: skewX(3deg) scaleY(0.98);
+    transform: skewX(4deg) scale(1.02, 0.98);
   }
-  43% {
-    transform: skewX(-3deg) scaleY(1.03);
+  39% {
+    transform: skewX(-5deg) scale(0.94, 1.06);
   }
-  73% {
-    transform: skewX(-1deg) scaleY(0.95);
+  67% {
+    transform: skewX(1deg) scale(1.03, 0.95);
   }
-}
-@keyframes lotus-tip {
-  from {
-    d: path(
-      'M21 28C15 24 16 20 19 16C21 13 22 11 20 8C26 12 22 17 25 19C27 23 24 26 21 28Z'
-    );
-  }
-  to {
-    d: path(
-      'M21 28C15 24 17 19 18 16C18 13 21 12 22 9C21 14 25 16 25 19C26 23 24 26 21 28Z'
-    );
+  79% {
+    transform: skewX(-1deg) scale(0.98, 1.02);
   }
 }
 @keyframes lotus-glow {
@@ -132,12 +129,15 @@
     opacity: 1;
   }
 }
-.brand span {
+.brand-name {
   font:
     800 23px Manrope,
     sans-serif;
   letter-spacing: -0.055em;
   color: #fff1dc;
+}
+.contact-icon {
+  display: none;
 }
 .site-header nav {
   gap: clamp(20px, 2.4vw, 44px);
@@ -285,6 +285,7 @@
   text-wrap: balance;
 }
 .hero-actions {
+  white-space: nowrap;
   gap: 29px;
 }
 .enter-button,
@@ -381,6 +382,9 @@
   user-select: none;
   touch-action: pan-y pinch-zoom;
   -webkit-touch-callout: none;
+}
+.project-nav > .current:first-child:not(:hover, :focus-visible) .nav-title {
+  opacity: 0;
 }
 .project-nav a > * {
   pointer-events: none;
@@ -517,15 +521,15 @@
   }
 }
 @media (min-height: 501px) and ((max-width: 699px) or (max-aspect-ratio: 94/100)) {
-  .site-header,
   .journey-footer {
     inset-inline: 5%;
   }
   .site-header {
+    inset-inline: 4%;
     top: 14px;
   }
   .site-header nav {
-    gap: 12px;
+    gap: 9px;
   }
   .site-header a {
     font-size: 13px;
@@ -536,12 +540,19 @@
   .brand svg {
     width: 29px;
   }
-  .brand span {
+  .brand-name {
     font-size: 19px;
   }
   .site-header a svg,
-  .site-header a[href^='mailto'] {
+  .site-header a[href^='mailto'] span {
     display: none;
+  }
+  .site-header a[href^='mailto'] {
+    width: 30px;
+    justify-content: center;
+  }
+  .site-header a .contact-icon {
+    display: block;
   }
   .scene-shade {
     background: linear-gradient(
@@ -586,8 +597,7 @@
     max-width: 26em;
   }
   .project-company {
-    font-size: 13px;
-    margin-top: 9px;
+    display: none;
   }
   .hero-actions,
   .story-caption > .enter-button {
@@ -666,6 +676,20 @@
   }
 }
 
+@media (width < 359px), (min-aspect-ratio: 95/100) and (width < 800px) {
+  .hero-actions {
+    gap: 9px;
+  }
+  .hero-actions .enter-button {
+    gap: 10px;
+    padding-inline: 14px;
+  }
+  .hero-actions .view-cv {
+    padding-inline: 9px;
+    gap: 6px;
+    font-size: 13px;
+  }
+}
 .stone-door {
   visibility: hidden;
   position: absolute;
@@ -685,6 +709,36 @@
   text-decoration-color: #ffbf9080;
   text-underline-offset: 0.2em;
 }
+.work-link {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: #ffdec056;
+  text-underline-offset: 0.2em;
+  white-space: nowrap;
+}
+.work-link:is(:hover, :focus-visible) {
+  color: #ffcd99;
+  text-decoration-color: currentColor;
+}
 .wabi-link:hover {
   color: #fff1dc;
+}
+
+.visitor-call {
+  position: absolute;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+  padding: 0;
+  border-radius: 45%;
+  touch-action: pan-y;
+  user-select: none;
+}
+.visitor-call i {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 44px;
+  height: 41px;
+  border-radius: 50%;
 }

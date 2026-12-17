@@ -50,7 +50,7 @@ LIMIT 100
 - Each tab gets a random visit ID in session storage. The next event after 30 minutes of inactivity starts a new visit. Refreshes and opening a project again count as new pageviews. The same visitor can have many visits.
 - A project counts when its dialog opens, including direct links and switching projects. Scrolling past a lotus leaves the pageview count unchanged. Closing the dialog returns to the homepage.
 - `cv_opened` tracks opening the CV. `contact_clicked` reports the email, LinkedIn or GitHub link clicked. An email click does not establish that a message was sent.
-- `shrine_clicked` has target `stone` or `cv`. The carving page has its own pageview and sends `shrine_revealed` on completion.
+- `shrine_clicked` has target `stone` or `cv`. The cube, Water garden and original relief use the same `carving` page and report `game_started` on first play. Only the two guided activities can send `shrine_revealed`.
 - The source is a category derived from the first referrer. Direct includes withheld referrers. The device category estimates screen size from the viewport width.
 - The tracker skips Do Not Track and Global Privacy Control. The Worker rebuilds canonical paths and forwards a fixed set of fields. It omits raw referrers, URL parameters, visitor IP headers and cookies. Session replay, autocapture and person profiles are disabled. Blocked requests and missing JavaScript can undercount traffic.
 
@@ -58,7 +58,7 @@ LIMIT 100
 
 `page_visible` records one visible interval in `visible_ms` on navigation, tab hiding or page exit. Resuming starts a fresh interval. Each interval is capped at 30 minutes, and CV time is separate from the lake. The dashboard sums intervals per page per visit before taking the median and mean. It only includes measured visits. Browser crashes can lose the final interval.
 
-`game_started` records the first play action. `game_finished` has a `won` or `lost` target. Stone Shrine uses `shrine_revealed` for a successful finish. The dashboard counts a visit once per game even after retries. Winning means a perfect Glite quiz or Yandex review, winning the Sperasoft match, saving the patient in Quantori, containing all tumors in EPAM, launching the Kontur rocket, completing all Lumiprobe challenges or revealing the shrine. The MarketData harbor and AKTS workshop are open-ended.
+`game_started` records the first play action. `game_finished` has a `won` or `lost` target. Water garden and the original relief use `shrine_revealed` for a successful finish. A cube carving has no finish event, so the combined carving count cannot measure completion of either guided activity. The dashboard counts a visit once per game even after retries. Winning means a perfect Glite quiz or Yandex review, winning the Sperasoft match, saving the patient in Quantori, containing all tumors in EPAM, launching the Kontur rocket, completing all Lumiprobe challenges or finishing either guided carving. The MarketData harbor, AKTS workshop and stone cube are open-ended.
 
 ## Deployment
 

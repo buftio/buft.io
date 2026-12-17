@@ -16,18 +16,19 @@ import {
   type Dir,
   type Kind,
   type Site,
-} from './map'
+} from './map.ts'
 
 export const SPEED = 1.8
-export const BANKS = 6
+export const BANKS = 3
+export const TILES = 6
 export const FACTORY = 5
-export const ROCKET = 1000
+export const ROCKET = 32
 export const FLOOD = 2400
 const NATIVE_EVERY = 1.3
 const FOREIGN_EVERY = 0.16
 const PAPER_EVERY = 2
 const TAX_TIME = 1.5
-const GATE_TIME = 6
+export const GATE_TIME = 12
 const GATE_MAX = 24
 const PILE: Partial<Record<Kind, number>> = {
   paper: 5,
@@ -90,12 +91,13 @@ export function newGame(): Game {
   for (const { cells, dir } of given)
     for (const [x, y] of cells)
       belts.set(key(x, y), { dir, items: [], fixed: true })
+  belts.get(key(2, 2))!.items.push({ id: 1, kind: 'tomato', p: 0.7, n: 1 })
   const piles = new Map<number, Item[]>()
   for (const site of Object.values(sites))
     for (const port of site.ports) piles.set(key(port.x, port.y), [])
   return {
     time: 0,
-    ids: 1,
+    ids: 2,
     wallet: 0,
     tiles: 0,
     belts,
@@ -125,7 +127,7 @@ export function newGame(): Game {
     openings: 0,
     hit: {},
     flood: [],
-    next: { native: 0, foreign: 0, paper: 0 },
+    next: { native: NATIVE_EVERY, foreign: 0, paper: 0 },
     turn: {},
     held: null,
     version: 0,
@@ -196,15 +198,21 @@ function accept(game: Game, site: Site, item: Item): boolean {
   }
   if (site === 'workshop') {
     if (item.kind !== 'gold') return false
-    game.tiles++
+    game.tiles += TILES
     game.at.bought = game.time
     bump(game)
     return true
   }
   if (site === 'tax') {
     const tax = game.tax
-    if (item.kind === 'paper' && tax.paper < 4) return !!++tax.paper
-    if (item.kind === 'gray' && tax.gray < 8) return !!++tax.gray
+    if (item.kind === 'paper' && tax.paper < 4) {
+      tax.paper++
+      return true
+    }
+    if (item.kind === 'gray' && tax.gray < 8) {
+      tax.gray++
+      return true
+    }
     return false
   }
   if (site === 'booth') {
@@ -227,8 +235,7 @@ function accept(game: Game, site: Site, item: Item): boolean {
       return true
     }
     const before = game.rocket
-    const gain = game.rocket < FACTORY ? 1 : item.n
-    game.rocket = Math.min(ROCKET, game.rocket + gain)
+    game.rocket = Math.min(ROCKET, game.rocket + item.n)
     if (before !== game.rocket) bump(game)
     if (game.rocket >= ROCKET) {
       game.launched = true
@@ -326,7 +333,6 @@ export function step(game: Game, dt: number) {
     if (!emit(game, 'tax', make(game, 'gold'))) return moveAll(game, dt)
     tax.until = -1
     game.at.minted = game.time
-    if (!game.minted) bump(game)
     game.minted = true
     bump(game)
   }
@@ -398,6 +404,7 @@ export function connectBanks(game: Game) {
   if (game.banks || game.wallet < BANKS) return
   game.wallet -= BANKS
   game.banks = true
+  game.tiles += BANKS * TILES
   bump(game)
 }
 

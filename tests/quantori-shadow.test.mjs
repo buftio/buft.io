@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
   newDock,
-  caught,
+  aligned,
   guidance,
   nextRound,
   isSolved,
@@ -32,15 +32,23 @@ test('each opening has a distinct shape and a short path to the outline', () => 
   assert.equal(isSolved(dock), true)
 })
 
-test('a fast swipe catches the field in either direction and across a full rotation', () => {
-  assert.equal(caught(-60, -14), false)
-  assert.equal(caught(-60, -13), true)
-  assert.equal(caught(-60, 160), true)
-  assert.equal(caught(90, -145), true)
-  assert.equal(caught(-330, -365), true)
-  assert.equal(caught(330, 400), true)
-  assert.equal(caught(90, 30), false)
-  assert.equal(caught(-60, -170), false)
+test('only the released shadow can lock, even after passing through a match', () => {
+  for (const offset of [-720, -360, 0, 360, 720]) {
+    for (const sign of [-1, 1]) {
+      const inside = offset + sign * 14
+      const outside = offset + sign * 15
+      assert.equal(aligned(inside), true)
+      assert.equal(aligned(outside), false)
+      assert.equal(turn(newDock(), inside).bound, true)
+      assert.equal(turn(newDock(), outside).angle, sign * step)
+    }
+  }
+  for (const angle of [160, -145, -410, -815, 400]) {
+    const result = turn(newDock(), angle)
+    assert.equal(result.bound, false)
+    assert.equal(nextRound(result), result)
+    assert.notEqual(result.angle, 0)
+  }
   assert.equal(turn(newDock(), -44).angle, -30)
   assert.equal(turn(newDock(), -46).angle, -60)
 })

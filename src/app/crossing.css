@@ -119,17 +119,19 @@
     transform: scale(1);
   }
   to {
-    transform: scale(1.48);
+    transform: scale(var(--travel-scale, 1.48));
+    translate: var(--pivot-shift, 0 0);
   }
 }
 [data-crossing]
   :is(
-    .flower-label,
     .story-layer,
+    .lotus-credits,
     .journey-footer,
     .site-header,
     .story-end,
-    .project-dialog article:not(.harbor) header,
+    .project-dialog article:not(.harbor) header:not(.lumi-intro),
+    .lumi-intro > :is(span, h1, p),
     .glite-scene-controls,
     .q-intro,
     .q-turns,
@@ -142,6 +144,23 @@
     .e-zoom,
     .spera-halo,
     .project-window-bar
+  ) {
+  opacity: 0;
+  animation: var(--chrome, none) var(--flight) ease-in var(--direction) both;
+  transition: none;
+}
+[data-match]
+  :is(
+    .lumi-clipboard,
+    .lumi-tools,
+    .lumi-shelf,
+    .hiring-brief,
+    .hiring-light,
+    .k-stamp,
+    .designer-tools,
+    .designer-heading,
+    .carpet-name,
+    .rug-edit
   ) {
   opacity: 0;
   animation: var(--chrome, none) var(--flight) ease-in var(--direction) both;
@@ -160,6 +179,9 @@
   transform-origin: var(--pivot, center);
   animation: travel-zoom var(--flight) cubic-bezier(0.33, 0, 0.67, 0.33)
     var(--direction) both;
+}
+[data-match][data-scene][data-crossing] .project-dialog > article {
+  animation-timing-function: cubic-bezier(0.4, 0.08, 0.58, 0.97);
 }
 [data-crossing] .project-dialog {
   overflow: hidden;
@@ -232,5 +254,121 @@
   }
   to {
     transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+[data-crossing][data-match] {
+  --sky: #30152e;
+  --core: #ffdcc7;
+  --light: #cf703c;
+}
+[data-crossing]:is(
+  [data-match='quantori'],
+  [data-match='marketdata'],
+  [data-match='epam']
+) {
+  --sky: #102040;
+  --core: #fff2be;
+  --light: #69acb9;
+}
+[data-crossing]:is([data-match='lumiprobe'], [data-match='sperasoft']) {
+  --sky: #211733;
+  --core: #ffddc7;
+  --light: #925a93;
+}
+[data-match][data-scene] .crossing {
+  animation-name: passage-glow;
+}
+[data-match][data-fade-only] .crossing {
+  background: var(--light);
+}
+[data-match][data-fade-only] .crossing i {
+  display: none;
+}
+[data-crossing][data-match][data-fade-only] .project-dialog > article {
+  animation: none;
+}
+@keyframes passage-glow {
+  0%,
+  43% {
+    opacity: 0;
+  }
+  80% {
+    opacity: 0.082;
+  }
+  100% {
+    opacity: 0.243;
+  }
+}
+html[data-passage]::view-transition-group(root) {
+  animation: none;
+}
+html[data-passage]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+html[data-passage]::view-transition-old(root) {
+  animation:
+    passage-dissolve 0.22s ease-in-out both,
+    passage-drift 0.5s cubic-bezier(0.23, 0.63, 0.22, 1) both;
+  z-index: 2;
+  mix-blend-mode: normal;
+}
+html[data-passage='holding']::view-transition-old(root) {
+  animation-play-state: paused, running;
+}
+@keyframes passage-dissolve {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes passage-drift {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.168);
+  }
+}
+[data-match][data-scene='lake'] .scene-shade {
+  animation: relax-shade var(--flight) ease-in-out var(--direction) both;
+}
+@keyframes relax-shade {
+  0%,
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.21;
+  }
+}
+[data-match='marketdata'] .crossing i::after {
+  content: '';
+  position: absolute;
+  inset: -20%;
+  background:
+    conic-gradient(
+      from 65deg,
+      transparent,
+      #ffdb97 10deg,
+      #fffff4 14deg,
+      #ffeac1 19deg,
+      transparent 42deg
+    ),
+    radial-gradient(circle, #fffef3, transparent 27%);
+  transform: rotate(9deg);
+}
+[data-match='marketdata'][data-scene] .crossing i::after {
+  animation: beacon-sweep var(--flight) linear var(--direction) both;
+}
+@keyframes beacon-sweep {
+  from {
+    transform: rotate(-51deg);
+  }
+  to {
+    transform: rotate(9deg);
   }
 }

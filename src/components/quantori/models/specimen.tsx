@@ -11,6 +11,7 @@ import {
   TubeGeometry,
   Vector3,
   type BufferGeometry,
+  type MeshStandardMaterial,
 } from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import type { V3 } from '../layout'
@@ -156,10 +157,25 @@ function specimen() {
 
 const model = specimen()
 
+const enamel: MeshStandardMaterial['onBeforeCompile'] = (shader) => {
+  shader.fragmentShader = shader.fragmentShader.replace(
+    '#include <opaque_fragment>',
+    `float facing=max(0.,dot(normalize(vViewPosition),normal));
+      float rim=pow(1.-min(1.,facing),3.)*(1.-smoothstep(.68,.97,normal.y));
+      vec3 light=mix(vec3(.037,.49,.81),vec3(.86,.49,.22),smoothstep(.28,.9,normal.x));
+      outgoingLight+=rim*light*(.36+.34*normal.y);
+      #include <opaque_fragment>`,
+  )
+}
+
 export function Protein() {
   return (
     <mesh position={PROTEIN} geometry={model} castShadow receiveShadow>
-      <meshStandardMaterial vertexColors roughness={0.53} />
+      <meshStandardMaterial
+        vertexColors
+        roughness={0.38}
+        onBeforeCompile={enamel}
+      />
     </mesh>
   )
 }

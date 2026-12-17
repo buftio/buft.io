@@ -12,10 +12,20 @@ const Scene = dynamic(() => import('../scene').then((module) => module.Scene), {
   loading: () => null,
 })
 
+const PaperBoat = dynamic(() =>
+  import('../paper-boat').then((m) => m.PaperBoat),
+)
+
 export function GardenStart({
   landing,
+  flat,
+  onUnavailable,
   ...scene
-}: SceneProps & { landing: boolean }) {
+}: SceneProps & {
+  landing: boolean
+  flat: boolean
+  onUnavailable: (value: boolean) => void
+}) {
   if (landing) {
     for (const font of [
       'cormorant',
@@ -36,6 +46,7 @@ export function GardenStart({
     })
   }
 
+  const visitor = useRef<HTMLButtonElement>(null)
   const stoneLink = useRef<HTMLAnchorElement>(null)
   const [showScene, setShowScene] = useState(landing)
   useEffect(() => {
@@ -52,16 +63,34 @@ export function GardenStart({
 
   return (
     <>
-      <GardenPoster full={showScene} />
+      <GardenPoster night={flat && scene.night} full={showScene} />
+      {flat && scene.paperBoat && scene.active === -1 && <PaperBoat />}
       {showScene && (
-        <SceneBoundary>
-          <Scene {...scene} stoneLink={stoneLink} />
+        <SceneBoundary
+          onFailure={() => onUnavailable(true)}
+          onRetry={async () => {
+            const { clearLake } = await import('../scene')
+            clearLake()
+            onUnavailable(false)
+          }}
+        >
+          <Scene {...scene} stoneLink={stoneLink} visitor={visitor} />
+          <button
+            ref={visitor}
+            hidden={scene.active !== -1 || scene.selected !== null}
+            className="visitor-call"
+            aria-label="Call the redstart"
+            aria-pressed="false"
+            type="button"
+          >
+            <i aria-hidden="true" />
+          </button>
           <a
             ref={stoneLink}
             hidden={scene.active !== -1 || scene.selected !== null}
             className="stone-door"
             href={shrinePath}
-            aria-label="Carve the stone · Stone Shrine"
+            aria-label="Stone carving"
             draggable={false}
           />
         </SceneBoundary>

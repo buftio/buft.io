@@ -1,54 +1,45 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { isCarpet, workshopKey, type Carpet, type RugDesign } from './design'
+import { readWorkshop, combineWorkshops } from './workshop-save'
+import { loomSlot } from './loom-motion'
+import { workshopKey, type Carpet, type RugDesign } from './design'
 import {
   DURATION,
-  ARRIVAL_END,
+  deliveryStep,
+  nextStop,
   ORDER_COOLDOWN_MS,
   moveRuns,
   nextDeparture,
   remainingCooldown,
-  spaceRuns,
   type Run,
   type WorkshopClock,
 } from './workshop-state'
-
-export const stops = [
-  { at: 0, name: 'On the loom' },
-  { at: 0.23, name: 'Truck to the warehouse' },
-  { at: 0.43, name: 'Invoice checked. Stock updated.' },
-  { at: 0.51, name: 'Express carpet flight' },
-  { at: 0.69, name: 'A customer found their favorite' },
-  { at: 0.85, name: 'On the way home' },
-  { at: 0.95, name: 'At the door' },
-  { at: 1, name: 'Flying to the party' },
-] as const
-export const stopAt = (progress: number) =>
-  stops.findLastIndex((stop) => Math.max(0, progress) >= stop.at)
 
 export function useWorkshop(reduced: boolean) {
   const [guests, setGuests] = useState<Carpet[]>([])
   const [queue, setQueue] = useState<Run[]>([])
   const [ready, setReady] = useState(false)
   const [storageError, setStorageError] = useState(false)
-  const [progress, setProgress] = useState(0)
   const [coolingDown, setCoolingDown] = useState(false)
   const [lastFinished, setLastFinished] = useState('')
   const clock = useRef<WorkshopClock>({ progress: 0, time: 0, runs: [] })
+  const shortcut = useRef<{ id: string; target: number } | null>(null)
   const savedCarpets = useRef<Carpet[]>([])
   const storageLoaded = useRef(false)
   const orderReadyAt = useRef(0)
-  const persist = useCallback(() => {
+  const persist = useCallback((flight?: string) => {
     if (!storageLoaded.current) return
     try {
+      const current = readWorkshop(localStorage.getItem(workshopKey))
+      const merged = combineWorkshops(
+        current,
+        { carpets: savedCarpets.current, queue: clock.current.runs },
+        flight,
+      )
       localStorage.setItem(
         workshopKey,
-        JSON.stringify({
-          version: 2,
-          carpets: savedCarpets.current,
-          queue: clock.current.runs,
-        }),
+        JSON.stringify({ version: 2, ...merged }),
       )
     } catch {
       setStorageError(true)
@@ -56,33 +47,18 @@ export function useWorkshop(reduced: boolean) {
   }, [])
   const publish = useCallback(() => {
     setQueue(clock.current.runs)
-    setProgress(clock.current.progress)
     setCoolingDown(performance.now() < orderReadyAt.current)
   }, [])
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
       try {
-        const saved = JSON.parse(localStorage.getItem(workshopKey) ?? 'null')
-        if (saved?.version === 2) {
-          if (!Array.isArray(saved.carpets) || !Array.isArray(saved.queue))
-            throw new Error('Invalid workshop')
-          const completed = saved.carpets.filter(isCarpet) as Carpet[]
-          const seen = new Set(completed.map((rug) => rug.id))
+        const { carpets: completed, queue } = readWorkshop(
+          localStorage.getItem(workshopKey),
+        )
+        if (completed.length || queue.length) {
           savedCarpets.current = completed
-          clock.current.runs = spaceRuns(
-            saved.queue.filter((rug: Run) => {
-              if (
-                !isCarpet(rug) ||
-                !Number.isFinite(rug.progress) ||
-                rug.progress >= ARRIVAL_END ||
-                seen.has(rug.id)
-              )
-                return false
-              seen.add(rug.id)
-              return true
-            }),
-          )
-          clock.current.progress = clock.current.runs[0]?.progress ?? 0
+          clock.current.runs = queue
+          clock.current.progress = queue[0]?.progress ?? 0
           const lastOrderAt = [...completed, ...clock.current.runs].reduce(
             (latest, rug) => Math.max(latest, rug.createdAt),
             0,
@@ -128,14 +104,34 @@ export function useWorkshop(reduced: boolean) {
     const tick = (now: number) => {
       const delta = Math.min((now - previous) / 1000, 0.05)
       previous = now
+      const weaving = loomSlot(clock.current.runs).rug?.id
       if (!reduced && !document.hidden) {
-        move(delta)
+        const lead = clock.current.runs[0]
+        if (
+          shortcut.current &&
+          lead &&
+          lead.id === shortcut.current.id &&
+          lead.progress < shortcut.current.target
+        ) {
+          move(
+            deliveryStep(
+              delta,
+              (shortcut.current.target - lead.progress) * DURATION,
+            ),
+          )
+        } else {
+          shortcut.current = null
+          move(delta)
+        }
         if (clock.current.runs.length && now - savedAt > 1000) {
           persist()
           savedAt = now
         }
       }
-      if (now - announced > 180) {
+      if (
+        now - announced > 180 ||
+        weaving !== loomSlot(clock.current.runs).rug?.id
+      ) {
         publish()
         announced = now
       }
@@ -146,11 +142,12 @@ export function useWorkshop(reduced: boolean) {
       if (document.hidden) persist()
     }
     document.addEventListener('visibilitychange', saveOnHide)
-    window.addEventListener('pagehide', persist)
+    const saveOnLeave = () => persist()
+    window.addEventListener('pagehide', saveOnLeave)
     return () => {
       cancelAnimationFrame(frame)
       document.removeEventListener('visibilitychange', saveOnHide)
-      window.removeEventListener('pagehide', persist)
+      window.removeEventListener('pagehide', saveOnLeave)
       persist()
     }
   }, [ready, running, reduced, persist, publish, move])
@@ -180,14 +177,20 @@ export function useWorkshop(reduced: boolean) {
         : carpet,
     )
     setGuests([...savedCarpets.current, ...clock.current.runs])
-    persist()
+    persist(id)
   }
   const advance = () => {
-    const stop = stops[stopAt(clock.current.progress) + 1]?.at ?? ARRIVAL_END
-    const next = reduced && stop >= 1 ? ARRIVAL_END : stop
-    move((next + 0.005 - clock.current.progress) * DURATION)
-    publish()
-    persist()
+    const active = clock.current.runs[0]
+    if (!active) return
+    const previous =
+      shortcut.current?.id === active.id ? shortcut.current.target : 0
+    const target = nextStop(Math.max(previous, active.progress), reduced)
+    if (reduced) {
+      shortcut.current = null
+      move((target + 0.00001 - active.progress) * DURATION)
+      publish()
+      persist()
+    } else shortcut.current = { id: active.id, target }
   }
   return {
     guests,
@@ -195,7 +198,6 @@ export function useWorkshop(reduced: boolean) {
     ready,
     coolingDown,
     storageError,
-    progress,
     clock,
     active: queue[0],
     make,

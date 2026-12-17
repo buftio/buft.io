@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, type RefObject } from 'react'
 import * as THREE from 'three'
 import { animated, state, tick } from './fortress-shade'
 import { CELL, type Point, type War } from './sim'
+import { CRYSTAL } from './capital'
 import { CASTLES, siteAt } from './sites'
 import { castleShape, CROWN } from './warm'
 
@@ -16,6 +17,9 @@ const PITCH = new THREE.Quaternion().setFromEuler(
 const TURN = PITCH.clone().multiply(
   new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -0.19),
 )
+export const beacon = new THREE.Vector3(...CRYSTAL)
+  .multiplyScalar(CAPITAL)
+  .applyQuaternion(TURN)
 const FLAT = new THREE.Quaternion()
 const place = new THREE.Matrix4()
 const at = new THREE.Vector3()
@@ -69,7 +73,7 @@ export function Base({
       }),
     [war],
   )
-  const look = useMemo(() => animated(0.85), [])
+  const look = useMemo(() => animated(0.6), [])
   useEffect(
     () => () =>
       [look, ...kinds.map((k) => k.shape)].forEach((x) => x.dispose()),
@@ -111,9 +115,9 @@ export function Base({
       shadows.current?.setMatrixAt(
         k,
         place.compose(
-          at.set(c.x, -c.y - 0.12 * s, 0),
+          at.set(c.x + 0.17 * s, -c.y - 0.19 * s, 0),
           FLAT,
-          size.set(1.86 * s, 1.46 * s, 1),
+          size.set(1.99 * s, 1.67 * s, 1),
         ),
       )
     })
@@ -137,7 +141,10 @@ export function Base({
             }`}
           fragmentShader={`varying vec2 v;
             void main(){
-              gl_FragColor=vec4(.14,.04,.18,.56*(1.-smoothstep(.28,1.,dot(v,v))));
+              float d=dot(v,v);
+              float contact=1.-smoothstep(.19,.49,d);
+              float penumbra=1.-smoothstep(.23,1.,d);
+              gl_FragColor=vec4(.115,.033,.18,.39*contact+.36*penumbra);
             }`}
           transparent
           depthTest={false}

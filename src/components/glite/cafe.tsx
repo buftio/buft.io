@@ -2,12 +2,13 @@
 import { useFirstFrame } from '../three/first-frame'
 import { useTravelCamera } from '../three/travel-camera'
 
+import { BaseShadow } from '../three/base-shadow'
 import { AmbientFrames } from '../three/ambient-frames'
 import { Steam } from '../three/steam'
-import { Canvas, createPortal, useFrame, useThree } from '@react-three/fiber'
+import { PreparedCanvas } from '../three/prepared-canvas'
+import { createPortal, useFrame, useThree } from '@react-three/fiber'
 import { useAnimations, useGLTF } from '@react-three/drei'
 import {
-  Suspense,
   useEffect,
   useLayoutEffect,
   useMemo,
@@ -22,12 +23,13 @@ import { dressFriends } from './friends'
 import { mountMiniatures, StillLife } from './miniature'
 import { dressCafe, shortcake, strawberry, teapotAndCoffee } from './patisserie'
 import { tableRig, useTableTalk } from './table-talk'
-import { LampLight, CafeFloor } from './lighting'
+import { LampLight, CafeFloor, CafeShadows } from './lighting'
 import { Garland } from './garland'
 import { Clay, type Piece } from './clay'
 import { DesertEnvironment, DesertHat } from '../three/glite-desert'
 
 type Props = {
+  carpet: string
   handle: RefObject<HTMLButtonElement | null>
   corrected: boolean
   evening: boolean
@@ -68,40 +70,34 @@ const garnish: Piece[] = [
 ]
 
 function Plate({
-  corrected,
-  paused,
+  phase,
   berry,
-}: Pick<Props, 'corrected' | 'paused'> & { berry: RefObject<Group | null> }) {
+}: {
+  phase: RefObject<number>
+  berry: RefObject<Group | null>
+}) {
   const dune = useRef<Group>(null)
   const cake = useRef<Group>(null)
-  const amount = useRef<number | null>(null)
-  useFrame((_, delta) => {
+  useFrame(() => {
     if (!dune.current || !cake.current) return
-    const goal = corrected ? 1 : 0
-    if (amount.current === goal) return
-    amount.current =
-      paused || amount.current === null
-        ? goal
-        : MathUtils.clamp(
-            amount.current +
-              ((corrected ? 1 : -1) * Math.min(delta, 0.05)) / 0.66,
-            0,
-            1,
-          )
-    const p = amount.current
-    const sandScale = 1 - MathUtils.smootherstep(p, 0, 0.37)
-    const rise = MathUtils.smootherstep(p, 0.33, 0.68)
-    const land = MathUtils.clamp((p - 0.68) / 0.32, 0, 1)
+    const p = phase.current
+    const sandScale = 1 - MathUtils.smootherstep(p, 0.09, 0.53)
+    const rise = MathUtils.smootherstep(p, 0.32, 0.69)
+    const land = MathUtils.clamp((p - 0.69) / 0.29, 0, 1)
     const squash = 0.085 * Math.sin(Math.PI * land)
     dune.current.visible = sandScale > 0
-    dune.current.scale.setScalar(sandScale)
+    dune.current.scale.set(
+      Math.sqrt(sandScale),
+      sandScale,
+      Math.sqrt(sandScale),
+    )
     cake.current.visible = rise > 0
     cake.current.scale.set(
       rise * (1 + squash * 0.5),
       rise * (1 - squash),
       rise * (1 + squash * 0.5),
     )
-    cake.current.position.y = Math.sin(rise * Math.PI) * 0.115
+    cake.current.position.y = Math.sin(rise * Math.PI) * 0.055
   })
   return (
     <group position={[0, 0.78, 0]}>
@@ -121,9 +117,9 @@ function Plate({
       </group>
       <group ref={cake}>
         <StillLife build={shortcake} />
-        <group ref={berry} name="strawberry">
-          <StillLife build={strawberry} />
-        </group>
+      </group>
+      <group ref={berry} name="strawberry">
+        <StillLife build={strawberry} />
       </group>
     </group>
   )
@@ -131,6 +127,7 @@ function Plate({
 
 function Characters({
   corrected,
+  carpet,
   paused,
   onReady,
   evening,
@@ -139,7 +136,7 @@ function Characters({
   onSwap,
 }: Props) {
   const source = useGLTF('/glite-room.glb')
-  const rug = useMemo(() => deliveredDesign(), [])
+  const rug = useMemo(() => deliveredDesign(carpet), [carpet])
   const { scene, salon, rig } = useMemo(() => {
     const result = clone(source.scene)
     if (rug) {
@@ -179,42 +176,38 @@ function Characters({
       }),
     [scene, source.scene],
   )
-  const get = useThree((state) => state.get)
-  useEffect(() => {
-    const id = window.requestIdleCallback?.(() => {
-      if (salon.visible) return
-      const { gl, camera, scene } = get()
-      gl.compile(salon, camera, scene)
-    })
-    return () => {
-      if (id !== undefined) window.cancelIdleCallback(id)
-    }
-  }, [get, salon])
+
   const lamp = scene.getObjectByName('Lamp')
   const lampBase = scene.getObjectByName('LampBase')
   const bulb = scene.getObjectByName('LampBulb')
   const head = scene.getObjectByName('TutorHead')
-  const decorAmount = useRef<number | null>(null)
+  const phase = useRef(corrected ? 1 : 0)
+  const high = useRef<Group>(null)
   useFrame(({ invalidate }, delta) => {
     if (bulb) bulb.visible = evening
     const target = corrected ? 1 : 0
-    const current = decorAmount.current
-    if (current === target) return
-    const amount =
-      paused || current === null || Math.abs(current - target) < 0.001
-        ? target
-        : MathUtils.damp(current, target, 7, Math.min(delta, 0.05))
-    if (amount !== target) invalidate()
-    decorAmount.current = amount
-    const footprint = Math.max(0.001, MathUtils.smoothstep(amount, 0, 0.24))
-    salon.scale.set(footprint, Math.max(0.001, amount), footprint)
-    salon.visible = amount > 0.005
-    if (lampBase) lampBase.visible = amount > 0.94
+    const p = (phase.current = paused
+      ? target
+      : MathUtils.clamp(
+          phase.current + ((corrected ? 1 : -1) * Math.min(delta, 0.05)) / 0.78,
+          0,
+          1,
+        ))
+    if (p !== target) invalidate()
+    const floor = MathUtils.smootherstep(p, 0.045, 0.41)
+    const rise = MathUtils.smootherstep(p, 0.14, 0.88)
+    const settle = Math.sin(Math.PI * MathUtils.smoothstep(p, 0.77, 1)) * 0.016
+    salon.visible = floor > 0.005
+    if (high.current) high.current.visible = rise > 0.39
+    salon.position.y = -0.16 * (1 - floor)
+    salon.scale.set(floor, 0.028 + 0.972 * rise + settle, floor)
+    const lift = MathUtils.smootherstep(p, 0.19, 0.8)
+    if (lampBase) lampBase.visible = lift > 0.94
     if (lamp) {
-      lamp.position.y = -0.8 * (1 - amount)
-      lamp.rotation.z = -0.5 * (1 - amount)
+      lamp.position.y = -0.8 * (1 - lift)
+      lamp.rotation.z = -0.5 * (1 - lift) + 2.3 * settle
     }
-  }, -1)
+  }, -2)
   const { actions } = useAnimations(source.animations, scene)
   useEffect(() => {
     actions.Conversation?.play()
@@ -225,14 +218,17 @@ function Characters({
   useEffect(() => {
     if (actions.Conversation) actions.Conversation.paused = paused
   }, [actions, paused])
-  const { berry, greet } = useTableTalk(rig, corrected, paused)
+  const { berry, greet } = useTableTalk(rig, corrected, paused, phase)
   useFirstFrame(onReady)
   return (
     <>
       {createPortal(
         <>
-          <Garland lit={evening} />
-          <Steam vents={teapotAndCoffee} paused={paused || !corrected} />
+          <group ref={high}>
+            <CafeShadows />
+            <Garland lit={evening} />
+            <Steam vents={teapotAndCoffee} paused={paused || !corrected} />
+          </group>
           {rug && (
             <group position={[0, 0.022, 0.04]} rotation={[0, Math.PI / 2, 0]}>
               <Rug design={rug} width={2.53} length={3.51} />
@@ -243,6 +239,8 @@ function Characters({
         </>,
         salon,
       )}
+      <BaseShadow width={8.25} depth={6.17} height={-0.54} />
+      <DesertEnvironment phase={phase} paused={paused} onSun={onSwap} />
       <primitive
         object={scene}
         onClick={(event: { object: Object3D; stopPropagation: () => void }) => {
@@ -262,8 +260,7 @@ function Characters({
           />,
           lamp,
         )}
-      {head &&
-        createPortal(<DesertHat show={!corrected} paused={paused} />, head)}
+      {head && createPortal(<DesertHat phase={phase} />, head)}
       <group
         onPointerOver={(event) => {
           ;(event.nativeEvent.target as HTMLCanvasElement).style.cursor =
@@ -280,7 +277,7 @@ function Characters({
         <mesh visible={false} position={[0, 0.91, 0]}>
           <cylinderGeometry args={[0.48, 0.48, 0.32, 12]} />
         </mesh>
-        <Plate corrected={corrected} paused={paused} berry={berry} />
+        <Plate phase={phase} berry={berry} />
       </group>
     </>
   )
@@ -313,7 +310,7 @@ function Camera({ paused, corrected }: Pick<Props, 'paused' | 'corrected'>) {
       Math.min(delta, 0.075),
     )
 
-    const t = travel.current.depth
+    const t = travel.current.focusAmount
     if (
       !paused &&
       !t &&
@@ -323,7 +320,9 @@ function Camera({ paused, corrected }: Pick<Props, 'paused' | 'corrected'>) {
       invalidate()
     const target: [number, number, number] = corrected
       ? [1.65, 1.6, -1.35]
-      : [-0.7, 2.02, -1.25]
+      : travel.current.matching
+        ? [-1.96, 0.84, -0.32]
+        : [-0.7, 2.02, -1.25]
     camera.lookAt(
       target[0] * t,
       1.18 + (target[1] - 1.18) * t,
@@ -331,16 +330,27 @@ function Camera({ paused, corrected }: Pick<Props, 'paused' | 'corrected'>) {
     )
     const w = size.width,
       h = size.height
-    const portrait = w / h < 1.1 && h > 500
+    const landscape = h <= 500
+    const portrait = w / h < 1.1 && !landscape
     const narrow = portrait && (h < 730 || w > 500)
     const zoom =
       Math.min(
-        (w * (portrait ? 1 : 0.69)) / 6.65,
-        (h * (portrait ? (narrow ? 0.52 : 0.59) : 0.94)) / 4.85,
+        (w * (portrait ? 1 : landscape ? 0.575 : 0.686)) / 6.65,
+        (h * (portrait ? (narrow ? 0.52 : 0.59) : landscape ? 0.736 : 0.87)) /
+          4.85,
       ) *
-      (1 + 3.3 * t * t)
-    const left = portrait ? 0 : -0.155 * w * (1 - t)
-    const top = portrait ? h * (narrow ? 0.17 : 0.14) * (1 - t) : 0
+      (1 + 3.3 * travel.current.depth ** 2)
+    const left = portrait ? 0 : (landscape ? -0.198 : -0.155) * w * (1 - t)
+    const lift = portrait
+      ? w > 500
+        ? 0.145
+        : narrow
+          ? 0.17
+          : 0.14
+      : landscape
+        ? -0.068
+        : -0.043 * MathUtils.smoothstep(w / h, 1.586, 1.79)
+    const top = h * lift * (1 - t)
     if (
       camera.zoom !== zoom ||
       camera.view?.fullWidth !== w ||
@@ -368,25 +378,25 @@ function Lighting({
   const sun = useRef<import('three').DirectionalLight>(null)
   useFrame((_, delta) => {
     if (!sun.current) return
-    const goal = evening ? (corrected ? 1.24 : 2.15) : 3.25
+    const goal = evening ? (corrected ? 1.02 : 2.22) : 3.25
     sun.current.intensity = paused
       ? goal
       : MathUtils.damp(sun.current.intensity, goal, 5, Math.min(delta, 0.05))
   })
   return (
     <>
-      <ambientLight color="#f5d1f3" intensity={evening ? 0.38 : 0.7} />
-      <hemisphereLight args={['#d5e7ff', '#b4789a', 1.1]} />
+      <ambientLight color="#f5d1f3" intensity={evening ? 0.25 : 0.7} />
+      <hemisphereLight args={['#d5e7ff', '#c57896', 1.01]} />
       <directionalLight
         ref={sun}
-        position={[-4, 5, 4]}
+        position={[-3, 5, 4]}
         intensity={2.5}
         color="#ffe9c3"
       />
       <directionalLight
         position={[0, 3, -4]}
-        color={corrected ? '#8ddaff' : '#ffbf72'}
-        intensity={3.9}
+        color={corrected ? '#91ceff' : '#ffb259'}
+        intensity={4.55}
       />
     </>
   )
@@ -394,7 +404,8 @@ function Lighting({
 
 export default function Cafe(props: Props) {
   return (
-    <Canvas
+    <PreparedCanvas
+      film="cafe"
       frameloop="demand"
       resize={{ offsetSize: true, debounce: 0, scroll: false }}
       orthographic
@@ -409,14 +420,7 @@ export default function Cafe(props: Props) {
         evening={props.evening}
         paused={props.paused}
       />
-      <Suspense fallback={null}>
-        <Characters {...props} />
-        <DesertEnvironment
-          show={!props.corrected}
-          paused={props.paused}
-          onSun={props.onSwap}
-        />
-      </Suspense>
-    </Canvas>
+      <Characters {...props} />
+    </PreparedCanvas>
   )
 }

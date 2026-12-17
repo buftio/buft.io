@@ -3,7 +3,6 @@
 import { Practicals, type Glow } from '../../three/practicals'
 import { Instanced, type GroupProps, type Item } from './clay'
 import {
-  Beads,
   Studio,
   studio,
   piece,
@@ -142,26 +141,6 @@ mill.boxes.push(
   piece(honey, [0, 1.109, 0.659], [1.748, 0.057, 0.029]),
   piece('#482739', [0, 0.734, 0.498], [1.78, 0.727, 0.082]),
 )
-for (let i = 0; i < 21; i++) {
-  const x = (i - 10) * 0.083
-  mill.slats.push(
-    piece(
-      i % 5 === 0 ? honey : ivory,
-      [x, 0.751, 0.627],
-      [0.024, 0.747, 0.022],
-      [-0.15, 0, 0],
-    ),
-  )
-}
-for (let i = 0; i < 4; i++) {
-  mill.slats.push(
-    piece(
-      [madder, honey, ivory, jade][i],
-      [0, 0.464 + i * 0.048, 0.7],
-      [1.73, 0.048, 0.042],
-    ),
-  )
-}
 mill.boxes.push(
   piece(jade, [1.367, 0.278, 0.666], [0.535, 0.307, 0.665]),
   piece(honey, [1.367, 0.439, 0.666], [0.567, 0.056, 0.692]),
@@ -198,17 +177,19 @@ const roller = [
     ),
   ]),
 ]
-const shuttle = [
-  piece(madder, [0, 0, 0], [0.515, 0.132, 0.147]),
-  piece(honey, [0, 0.035, 0.034], [0.286, 0.107, 0.118]),
-  piece(ivory, [-0.065, 0.054, 0.08], [0.057, 0.041, 0.043]),
-]
 
 const millLights: Glow[] = [
+  {
+    position: [-1.65, 2.24, -0.75],
+    radius: 1.46,
+    bias: 0.06,
+    color: '#ffad55',
+    strength: 0.74,
+  },
   ...sides.map((s): Glow => ({
     position: [s * 1.49, 1.05, 1.076],
-    radius: 0.82,
-    color: '#ff8736',
+    radius: 1.02,
+    color: '#ff9141',
     strength: 0.86,
   })),
   ...[-0.55, 0, 0.55].map((z): Glow => ({
@@ -255,9 +236,6 @@ export function Mill(props: GroupProps) {
       <Instanced shape="wedge" items={roof} />
       <group name="loom-roller" position={[0, 0.364, 0.728]}>
         <Instanced shape="cylinder" items={roller} />
-      </group>
-      <group name="loom-shuttle" position={[0, 0.749, 0.79]}>
-        <Beads items={shuttle} />
       </group>
     </group>
   )

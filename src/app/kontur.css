@@ -59,12 +59,12 @@
   background:
     linear-gradient(
       90deg,
-      #091d21f2 0%,
-      #132a29dc 22%,
-      #1e342caa 32%,
+      #09132df2 0%,
+      #161f39dc 22%,
+      #24334e99 32%,
       transparent 48%
     ),
-    linear-gradient(#1d191945, transparent 35%, transparent 79%, #28231448);
+    linear-gradient(#16163654, transparent 35%, transparent 79%, #16173176);
 }
 .k-story:not([data-playing]) .k-stage figure {
   touch-action: pan-y pinch-zoom;
@@ -236,7 +236,7 @@
 .k-approved {
   position: absolute;
   right: 22px;
-  bottom: 18px;
+  bottom: 5px;
   padding: 6px 14px;
   border: 4px double #c63d32;
   border-radius: 8px;
@@ -435,25 +435,25 @@
 }
 
 .k-step.is-done {
-  box-shadow: 0 0 0 3px #4fd18b55;
+  max-width: 345px;
 }
-.k-step.is-done span {
-  color: #2f9e64;
+.k-step.is-done .k-paid {
+  top: 10px;
+  right: 16px;
+  translate: 0;
+  font-size: 13px;
+  rotate: -5deg;
 }
-.k-step strong {
-  display: block;
-  margin-top: 2px;
-  font-size: 22px;
+.k-step.is-done p {
+  margin-top: 12px;
+}
+.k-stage[data-flight] :is(.k-step, .k-hud, .k-full) {
+  visibility: hidden;
 }
 .k-step button {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-}
-.k-fallback {
-  color: #fff6e0;
-  margin: 20px var(--k-gutter);
-  grid-area: 3 / 1;
 }
 
 .k-full {

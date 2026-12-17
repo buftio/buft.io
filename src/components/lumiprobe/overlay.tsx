@@ -21,6 +21,7 @@ type Props = {
   view: View
   fit: Fit
   molecule: Molecule
+  lift: number
   selected: number
   dragging: number | null
   linking: number | null
@@ -49,7 +50,8 @@ function FirstMove({
   const x = dish.left
   const y = dish.top - dish.height / 2 - 6
   const end = target.left - Math.max(34, view.unit * 0.78)
-  if (end - x < 50 || target.top > y) return null
+  if (end - x < 50 || target.top > y || (!view.narrow && view.height < 380))
+    return null
   return (
     <svg
       className="lumi-first-move"
@@ -81,6 +83,7 @@ export function Overlay({
   view,
   fit,
   molecule,
+  lift,
   selected,
   dragging,
   linking,
@@ -96,12 +99,14 @@ export function Overlay({
 }: Props) {
   if (!view.width) return null
   const at = new Map(
-    molecule.atoms.map((atom) => [
-      atom.id,
-      project(atomWorld(atom, fit), view),
-    ]),
+    molecule.atoms.map((atom) => {
+      const world = atomWorld(atom, fit)
+      if (atom.element === 'O') world[1] += lift * fit.scale
+      return [atom.id, project(world, view)] as const
+    }),
   )
   const labelWidth = Math.min(120, shelfSpacing(view) * view.unit - 8)
+  const showNames = task >= 0 && labelWidth >= 108
   return (
     <div className="lumi-overlay">
       {!blocked &&
@@ -120,9 +125,14 @@ export function Overlay({
               key={challenge.target}
               type="button"
               className={`lumi-label${index === task ? ' is-current' : ''}${done ? ' is-done' : ''}${locked ? ' is-locked' : ''}`}
-              style={{ left: point.left, top: point.top, width: labelWidth }}
+              style={{
+                left: point.left,
+                top: point.top,
+                width: showNames ? labelWidth : Math.min(64, labelWidth),
+              }}
               aria-current={index === task ? 'true' : undefined}
               aria-label={`Bottle 0${index + 1} ${challenge.target}${done ? ', made' : ''}${locked ? `, locked. Complete bottle ${index} first.` : ''}`}
+              title={challenge.target}
               disabled={locked}
               onClick={() => onChoose(index)}
             >
@@ -135,7 +145,7 @@ export function Overlay({
                   `0${index + 1}`
                 )}
               </span>{' '}
-              <b>{challenge.target}</b>
+              {showNames && <b>{challenge.target}</b>}
             </button>
           )
         })}

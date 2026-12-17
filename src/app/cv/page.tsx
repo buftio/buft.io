@@ -6,7 +6,7 @@ import { ContactLinks } from '@/components/story-end'
 import { WorkHistory } from '@/components/work-history'
 import { glitePaper, role, siteUrl } from '@/lib/site'
 import { author } from '@/lib/profile'
-import { CVAnalytics } from './analytics'
+import { PrintCV } from './print-cv'
 import './cv.css'
 
 const title = 'Igor Ostanin — Software engineering CV'
@@ -48,26 +48,34 @@ export default function CVPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(cv) }}
       />
-      <CVAnalytics />
       <article className="cv-sheet">
         <header className="cv-intro">
           <Link
             prefetch={false}
             href="/"
             className="brand"
-            aria-label="Igor Ostanin’s portfolio"
+            aria-label="buft.io, Igor Ostanin’s portfolio"
           >
             <Brand />
           </Link>
+          <div className="cv-embers" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+            <i />
+          </div>
+          <PrintCV />
           <h1>
             Igor Ostanin<span className="hot-dot">.</span>
           </h1>
           <p>{role}</p>
           <div className="cv-contact">
             <ContactLinks />
+            <a className="cv-site" href={siteUrl}>
+              buft.io
+            </a>
           </div>
         </header>
-        <h2>Experience</h2>
         <WorkHistory />
         <h2>Research</h2>
         <section className="cv-paper">
@@ -76,9 +84,10 @@ export default function CVPage() {
           </a>
           <p>Co-author · arXiv preprint · 2026</p>
           <p>
-            How do you let several AI agents run experiments at once and still
-            reproduce their results? We built checks into the code so that a
-            broken experiment stops before anyone relies on it.
+            We built a framework for running and checking experiments in
+            parallel. At BEA 2026, our system for predicting which words
+            learners find difficult placed first in the closed track for
+            Spanish, German and Mandarin.
           </p>
         </section>
         <footer>

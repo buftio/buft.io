@@ -22,6 +22,7 @@ import {
   part,
   pennant,
   rod,
+  ROOF,
   SMOKE,
   STILL,
   STONE,
@@ -41,8 +42,8 @@ export type Look = {
 
 const KEEP_Z = -0.08
 
-export function onion(r: number, h: number) {
-  const profile = [
+function profile(r: number, h: number) {
+  return [
     [0, 0],
     [r * 0.85, 0.04 * h],
     [r, 0.25 * h],
@@ -51,7 +52,43 @@ export function onion(r: number, h: number) {
     [r * 0.08, 0.95 * h],
     [0, h],
   ].map(([x, y]) => new THREE.Vector2(x, y))
-  return new THREE.LatheGeometry(profile, 12)
+}
+
+export function onion(r: number, h: number) {
+  return new THREE.LatheGeometry(profile(r, h), 12)
+}
+
+export function gilded(
+  parts: Parts,
+  at: V3,
+  radius: number,
+  height: number,
+  gold: string,
+) {
+  parts.push(part(onion(radius, height), ROOF, at))
+  const ribs = profile(radius + 0.006, height)
+  const step = radius > 0.25 ? 1 : 2
+  for (let i = 0; i < 12; i += step) {
+    const angle = (i * TAU) / 12
+    parts.push(
+      part(new THREE.LatheGeometry(ribs, 1, angle - 0.032, 0.064), gold, at),
+    )
+  }
+  const [x, y, z] = at
+  parts.push(
+    part(
+      new THREE.CylinderGeometry(
+        radius + 0.004,
+        radius + 0.004,
+        0.017,
+        12,
+        1,
+        true,
+      ),
+      gold,
+      [x, y + height * 0.25, z],
+    ),
+  )
 }
 
 function cap(parts: Parts, look: Look, [x, y, z]: V3, r: number) {

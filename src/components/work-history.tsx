@@ -1,7 +1,7 @@
 import Image from 'next/image'
-import { ArrowUpRight, MessageCircle, Mountain } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, MessageCircle, Mountain } from 'lucide-react'
 import { projects } from '@/lib/projects'
-import { shrinePath, wabi } from '@/lib/site'
+import { role, shrinePath, wabi } from '@/lib/site'
 import { ProjectMark } from './project-mark'
 import { projectPath } from './project-link'
 
@@ -19,42 +19,62 @@ function Still({ name }: { name: string }) {
   )
 }
 
+function World({ index }: { index: number }) {
+  const project = projects[index]
+  const personal = project.id === 'lumiprobe'
+  return (
+    <a href={projectPath(index)}>
+      <Still name={project.id} />
+      <ProjectMark project={project} />
+      <span>
+        <strong>{project.name}</strong>
+        <span>{project.role}</span>
+      </span>
+      <span>{personal ? 'Open source' : project.period}</span>
+      <ArrowRight size={16} aria-hidden="true" />
+      <p>{personal ? project.summary : project.details.join(' ')}</p>
+    </a>
+  )
+}
+
 export function WorkHistory() {
   return (
-    <nav aria-label="Experience">
-      <a href={wabi.url} target="_blank" rel="noreferrer">
-        <Still name="wabi" />
-        <MessageCircle size={19} aria-hidden="true" />
-        <span>
-          <strong>Wabi</strong>Personal AI
-        </span>
-        <span className="current-work">Now</span>
-        <ArrowUpRight size={16} />
-        <p>{wabi.summary}</p>
-      </a>
-      {projects.map((p, i) => (
-        <a key={p.id} href={projectPath(i)}>
-          <Still name={p.id} />
-          <ProjectMark project={p} />
+    <>
+      <h2 id="experience">Experience</h2>
+      <nav aria-labelledby="experience">
+        <a href={wabi.url} target="_blank" rel="noreferrer">
+          <Still name="wabi" />
+          <MessageCircle size={19} aria-hidden="true" />
           <span>
-            <strong>{p.name}</strong>
-            <span>{p.role}</span>
+            <strong>Wabi</strong>
+            {role}
           </span>
-          <span>{p.period}</span>
-          <ArrowUpRight size={16} />
-          <p>{p.id === 'lumiprobe' ? p.summary : p.details.join(' ')}</p>
+          <span className="current-work">Now</span>
+          <ArrowUpRight size={16} aria-hidden="true" />
+          <p>{wabi.summary}</p>
         </a>
-      ))}
-      <a href={shrinePath}>
-        <Still name="carving" />
-        <Mountain size={19} aria-hidden="true" />
-        <span>
-          <strong>Stone Shrine</strong>
-          <span>Carving toy</span>
-        </span>
-        <span>Personal</span>
-        <ArrowUpRight size={16} />
-      </a>
-    </nav>
+        {projects.map(
+          (p, i) => p.id !== 'lumiprobe' && <World key={p.id} index={i} />,
+        )}
+      </nav>
+      <h2 id="personal">Personal projects</h2>
+      <nav aria-labelledby="personal">
+        <a href={shrinePath}>
+          <Still name="carving" />
+          <Mountain size={19} aria-hidden="true" />
+          <span>
+            <strong>Stone carving</strong>
+            <span>Interactive sculpture</span>
+          </span>
+          <span>WebGL</span>
+          <ArrowRight size={16} aria-hidden="true" />
+          <p>
+            Turn and carve a cube of soapstone. Your carving appears on the
+            shore when you return to the lake.
+          </p>
+        </a>
+        <World index={projects.findIndex((p) => p.id === 'lumiprobe')} />
+      </nav>
+    </>
   )
 }

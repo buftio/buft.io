@@ -1,0 +1,207 @@
+.spera-ramp {
+  position: absolute;
+  min-width: 62px;
+  min-height: 62px;
+  width: 14%;
+  height: 6%;
+  touch-action: none;
+  cursor: grab;
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  color: #362234;
+  border-radius: 50%;
+}
+.spera-handle {
+  width: clamp(32px, 4.3vw, 44px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  border: 2px solid #ffe399;
+  background: radial-gradient(circle at 36% 19%, #fffbc7, #ffd75e 56%, #c97c29);
+  box-shadow:
+    0 0 0 3px #482638,
+    0 4px 0 3px #562935,
+    0 8px 9px #59282e69;
+}
+.spera-pull {
+  position: absolute;
+  bottom: calc(50% + clamp(28px, 3vw, 34px));
+  background: #2c2237;
+  color: #ffe4a4;
+  white-space: nowrap;
+  padding: 7px 13px;
+  border-radius: 24px;
+  font-weight: 700;
+  font-size: clamp(12px, 1.26vw, 14px);
+}
+.spera-ramp[aria-disabled='true'] {
+  opacity: 0;
+  pointer-events: none;
+}
+.spera-ramp[data-lifting] {
+  cursor: grabbing;
+}
+.spera-ramp[data-lifting] .spera-handle {
+  scale: 0.78;
+}
+.spera-ramp[data-lifting] .spera-pull {
+  display: none;
+}
+.spera-ramp:is(:hover, :focus-visible) .spera-pull {
+  background: #311840;
+  color: #fff;
+}
+.spera-follow,
+.spera-advance {
+  position: absolute;
+}
+.spera-follow {
+  pointer-events: none;
+}
+.spera-advance {
+  z-index: 4;
+  translate: -50% -50%;
+  width: clamp(40px, 6%, 61px);
+  aspect-ratio: 1;
+  border: 2px solid #fff19c;
+  box-shadow:
+    0 0 0 1px #47253d,
+    inset 0 0 0 1px #45223c;
+  border-radius: 50%;
+}
+.spera-advance span {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  right: -10px;
+  bottom: -7px;
+  border: 1px solid #fff1a2;
+  background: #482338;
+  color: #ffe395;
+  border-radius: 50%;
+}
+.spera-advance:hover span {
+  background: #173b41;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .spera-handle {
+    transition: scale 0.16s ease;
+  }
+  .spera-handle svg {
+    animation: spera-signal 4.8s ease infinite;
+    animation-play-state: var(--motion-state, paused);
+  }
+  @keyframes spera-signal {
+    0%,
+    35%,
+    56%,
+    100% {
+      translate: 0;
+    }
+    42%,
+    51% {
+      translate: 0 -3px;
+    }
+  }
+}
+
+.spera-captain {
+  position: absolute;
+  translate: -50% -50%;
+  aspect-ratio: 1;
+  width: 13.5%;
+  min-width: 37px;
+  border-radius: 50%;
+  border: 1px dashed #75533090;
+  cursor: pointer;
+  background: none;
+  z-index: 1;
+}
+.spera-captain:hover {
+  border: 1px solid #714627;
+}
+.spera-captain[aria-pressed='true'] {
+  border: 2px solid #d58d21;
+  box-shadow:
+    0 0 0 1px #fff3bf,
+    0 0 0 3px #d58d2188;
+}
+.spera-captain span {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: clamp(19px, 3.2vw, 26px);
+  aspect-ratio: 1;
+  right: -10%;
+  bottom: -4%;
+  color: #fff8e8;
+  font:
+    600 clamp(10px, 1vw, 14px) 'DM Mono',
+    monospace;
+  background: #1e304e;
+  border-radius: 45%;
+}
+.spera-captain[aria-pressed='true'] span {
+  color: #251d38;
+  border: 1px solid #864f1d;
+  background: #ffda76;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .spera-captain {
+    transition:
+      box-shadow 0.2s ease,
+      border-color 0.2s ease;
+  }
+}
+
+.spera-season {
+  position: absolute;
+  left: 9%;
+  width: 51%;
+  aspect-ratio: 2.5;
+  translate: 0 -50%;
+  border-radius: 2em;
+  display: grid;
+  place-items: center;
+  color: #874329;
+}
+.spera-season > svg {
+  width: 14%;
+  height: auto;
+}
+.spera-season span {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  right: 0;
+  bottom: 10%;
+  width: clamp(24px, 3.6vw, 36px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid #fff2d0;
+  background: #314852;
+  box-shadow: 0 3px 6px #6c2d2e40;
+  color: #ffefd0;
+}
+.spera-season span svg {
+  width: 70%;
+  height: auto;
+}
+.spera-season:hover span {
+  background: #8b3a31;
+}
+.spera-season[aria-pressed='true'] span {
+  background: #754227;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .spera-season span {
+    transition: rotate 0.24s ease;
+  }
+  .spera-season:hover span {
+    rotate: 30deg;
+  }
+}

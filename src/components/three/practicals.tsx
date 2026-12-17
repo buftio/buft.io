@@ -58,6 +58,7 @@ export function Practicals({ lights }: { lights: Glow[] }) {
         transparent
         depthWrite={false}
         blending={AdditiveBlending}
+        premultipliedAlpha
         toneMapped={false}
         vertexShader={vertexShader}
         fragmentShader={fragmentShader}
@@ -93,6 +94,8 @@ const fragmentShader = `
   void main() {
     float falloff = max(0., 1. - length(offset));
     float cone = falloff * falloff;
-    gl_FragColor = vec4(light, cone * (.44 + .56 * cone * cone));
+    // A dim bulb over a transparent sky mustn't occlude that sky.
+    vec3 radiance=light*cone*(.44+.56*cone*cone);
+    gl_FragColor=vec4(radiance,.36*max(radiance.r,max(radiance.g,radiance.b)));
   }
 `

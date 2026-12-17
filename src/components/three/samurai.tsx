@@ -1,6 +1,6 @@
 'use client'
 
-import { useFrame, useLoader, type ThreeEvent } from '@react-three/fiber'
+import { useLoader, type ThreeEvent } from '@react-three/fiber'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { useLayoutEffect, useMemo } from 'react'
@@ -8,6 +8,7 @@ import * as THREE from 'three'
 import { useStoneDoor, type StoneLink } from './stone-door'
 import type { Ripples } from './ripples'
 import { backlight, type LakeSky } from './sunset'
+import { useVisitor, type VisitorButton } from './visitor'
 import { clone } from 'three/addons/utils/SkeletonUtils.js'
 
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
@@ -16,11 +17,20 @@ if (typeof window !== 'undefined') {
   useLoader.preload(loader, '/rock.glb')
 }
 
+export function clearModels() {
+  useLoader.clear(loader, '/sitting.glb')
+  useLoader.clear(loader, '/rock.glb')
+}
+
 export function Samurai({
   sky,
   reduced,
   onDraw,
+  visitor,
+  ripples,
 }: {
+  visitor: VisitorButton
+  ripples: Ripples
   reduced: boolean
   sky: LakeSky
   onDraw: () => void
@@ -52,9 +62,7 @@ export function Samurai({
       mixer.uncacheRoot(scene)
     }
   }, [mixer, scene, source.animations])
-  useFrame((_, delta) => {
-    if (!reduced) mixer.update(Math.min(delta, 0.05))
-  })
+  useVisitor(scene, mixer, visitor, sky, ripples, reduced)
   return <primitive object={scene} />
 }
 

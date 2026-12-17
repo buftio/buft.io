@@ -127,6 +127,21 @@ const fragmentShader = `
     vec3 color=mix(vec3(.012,.02,.065),vec3(.032,.116,.18),1.-smoothstep(.38,.93,r));
     vec2 grid=abs(fract(plate*6.+.5)-.5);
     color+=light*.048*(1.-smoothstep(.002,max(.003,aa*5.),min(grid.x,grid.y)));
+    if(r>.65){
+      // Reflected window panes stay outside the molecular silhouettes.
+      float arc=abs(plate.x-.43*plate.y);
+      float edge=smoothstep(.65,.87,r);
+      float pane=smoothstep(.48,.53,arc)-smoothstep(.76,.82,arc);
+      float strip=1.-smoothstep(.004,.014+aa,abs(arc-.444));
+      color+=vec3(.23,.56,.72)*edge*(.23*pane+.12*strip);
+      float a=atan(plate.y*1.1,plate.x);
+      float tick=smoothstep(.46,.99,cos(a*60.));
+      float major=smoothstep(.64,.99,cos(a*12.));
+      float scale=smoothstep(.84-.036*major,.85-.036*major,r);
+      color+=glow*scale*tick*(.31+.35*major);
+      float spec=exp(-abs(r-.81)*108.)*smoothstep(.42,.77,plate.y-.55*plate.x);
+      color+=vec3(.37,.87,1.)*spec;
+    }
     color+=glow*.19*exp(-abs(.821-r)*160.);
     color+=glow*.48*exp(-abs(.879-r)*83.);
     color+=glow*(.085+.22*fit)*exp(-max(0.,shade)*9.);

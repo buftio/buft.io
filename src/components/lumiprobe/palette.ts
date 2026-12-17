@@ -28,3 +28,35 @@ export const glowMaterial = new MeshStandardMaterial({
   emissiveIntensity: 0.55,
   roughness: 0.9,
 })
+
+export const recipes = [
+  {
+    base: '#8551b4',
+    shoulder: '#cfafff',
+    width: 1.19,
+    taper: 0.98,
+    neck: 0.14,
+  },
+  {
+    base: '#178d86',
+    shoulder: '#89e9c7',
+    width: 1.27,
+    taper: 0.68,
+    neck: 0.12,
+  },
+  { base: '#c46a20', shoulder: '#ffcf67', width: 1.1, taper: 1.02, neck: 0.19 },
+  {
+    base: '#b24160',
+    shoulder: '#ff988a',
+    width: 1.34,
+    taper: 0.83,
+    neck: 0.13,
+  },
+  {
+    base: '#3f699c',
+    shoulder: '#a2ddef',
+    width: 1.21,
+    taper: 0.94,
+    neck: 0.16,
+  },
+]

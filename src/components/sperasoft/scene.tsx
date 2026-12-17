@@ -1,33 +1,31 @@
 'use client'
-import { useFirstFrame, dioramaDpr } from '../three/first-frame'
+import { useFirstFrame, DioramaResolution } from '../three/first-frame'
 
-import { Canvas, useThree } from '@react-three/fiber'
-import { memo, useEffect, useLayoutEffect, useMemo } from 'react'
-import { Explosion } from './explosion'
+import { useThree } from '@react-three/fiber'
+import { PreparedCanvas as Canvas } from '@/components/three/prepared-canvas'
+import { useEffect, useLayoutEffect, useMemo, useState } from 'react'
+import { Workshop } from './workshop'
+import { SkiJump } from './ski-jump'
 import { Celebration } from './celebration'
 import { Balls } from './balls'
 import { Crowd } from './crowd'
-import { Footballer } from './opponents'
+import { Footballer, Squad } from './opponents'
 import { Stadium } from './stadium'
-import { Wall } from './wall'
-import { grenadeHand } from './throw-pose'
-import { Clay, Instanced, palette, type Item } from '../marketdata/models/clay'
+import { Instanced, type Item } from '../marketdata/models/clay'
 import { CENTRE } from './football'
 import { WORLD_HEIGHT, WORLD_TOP, type Point, type SceneState } from './types'
-import { at, Ground, Rails, Cage, Surroundings, Trooper } from './stage'
+import { at, Ground, Rails, Surroundings } from './stage'
 
-const grenadeColor = '#c77750'
 function Rig() {
-  const { get, size, setDpr, invalidate } = useThree()
+  const { get, size, invalidate } = useThree()
   useLayoutEffect(() => {
-    const { camera, gl } = get()
+    const { camera } = get()
     camera.position.set(0, 135 - WORLD_TOP - WORLD_HEIGHT / 2, 300)
     camera.lookAt(0, 135 - WORLD_TOP - WORLD_HEIGHT / 2, 0)
     camera.zoom = Math.min(size.width / 100, size.height / WORLD_HEIGHT)
     camera.updateProjectionMatrix()
-    setDpr(dioramaDpr(size.width, size.height, gl.capabilities.maxTextureSize))
     invalidate()
-  }, [get, size.width, size.height, setDpr, invalidate])
+  }, [get, size.width, size.height, invalidate])
   return null
 }
 
@@ -39,11 +37,16 @@ function Ready({ onReady }: { onReady: () => void }) {
 function Lights() {
   return (
     <>
-      <ambientLight intensity={0.7} />
-      <hemisphereLight args={['#fff4dc', '#7b9288', 1.1]} />
+      <ambientLight color="#ffedef" intensity={0.44} />
+      <hemisphereLight args={['#f5efff', '#846186', 1.28]} />
+      <directionalLight
+        position={[32, 105, -86]}
+        intensity={2.9}
+        color="#ffc062"
+      />
       <directionalLight
         position={[-70, 160, 220]}
-        intensity={2.4}
+        intensity={2.25}
         color="#fff1d7"
         castShadow
         shadow-mapSize={[1536, 1536]}
@@ -59,40 +62,6 @@ function Lights() {
       />
     </>
   )
-}
-
-function Grenade({ point }: { point: Point }) {
-  return (
-    <group position={at(point, 1.2)}>
-      <Clay shape="sphere" color={grenadeColor} size={2.4} />
-      <Clay
-        shape="torus"
-        color={palette.ink}
-        size={2.5}
-        rotation={[Math.PI / 2, 0, 0]}
-      />
-      <Clay
-        shape="cylinder"
-        color={palette.steel}
-        size={[0.9, 0.8, 0.9]}
-        position={[0, 1.4, 0]}
-      />
-    </group>
-  )
-}
-
-function Aim({ points }: { points: Point[] }) {
-  const items = useMemo<Item[]>(
-    () =>
-      points.map((p, i) => ({
-        position: at(p, 1),
-        scale: 1.1 - (i / Math.max(1, points.length)) * 0.7,
-      })),
-    [points],
-  )
-  return items.length ? (
-    <Instanced shape="sphere" color="#3e4a3a" items={items} />
-  ) : null
 }
 
 function Trace({ points }: { points: Point[] }) {
@@ -111,86 +80,43 @@ function Trace({ points }: { points: Point[] }) {
   ) : null
 }
 
-const Terrain = memo(function Terrain({
-  gate,
-  feeding,
-}: {
-  gate: number
-  feeding: boolean
-}) {
-  return (
-    <>
-      <Ground />
-      <Surroundings />
-      <Cage gate={gate} />
-      <Rails feeding={feeding} />
-    </>
-  )
-})
+type View = { state: SceneState; ramp: boolean; workshop: boolean }
 
-function World({ state }: { state: SceneState }) {
+function World({ state, ramp, workshop }: View) {
   const invalidate = useThree((s) => s.invalidate)
-  useEffect(() => invalidate(), [state, invalidate])
-  const open = state.gate >= 1
-  const holding =
-    !state.grenade &&
-    state.trooper.grounded &&
-    !state.walking &&
-    state.gate === 0 &&
-    (state.cheerAt === null || state.clock - state.cheerAt > 0.7)
-  const feeding = state.gate > 0 && state.arrivedAt === null
-  const stadium = state.reduced || state.pitchLive || state.gate > 0
+  useEffect(() => invalidate(), [state, ramp, workshop, invalidate])
+  const open = state.jump === 'delivered'
+  const feeding = open && state.arrivedAt === null
+  const stadium = state.reduced || state.pitchLive || open
   const match = state.football ?? (stadium && !feeding ? CENTRE : null)
-  const live = state.pitchLive && !state.paused
   const active = !state.reduced && state.outcome === 'playing'
-  const shake = state.reduced ? 0 : state.shake * 1.6
   return (
-    <group
-      position={[
-        Math.sin(state.clock * 97) * shake,
-        Math.cos(state.clock * 83) * shake,
-        0,
-      ]}
-    >
-      <Terrain gate={state.gate} feeding={feeding} />
-      <Trooper
-        body={state.trooper}
-        progress={state.throwProgress}
-        strength={state.throwStrength}
-        clock={state.clock}
-        landedAt={state.landedAt}
-        cheerAt={state.cheerAt}
-        walking={state.walking}
-        gate={state.gate}
+    <group>
+      <group visible={ramp}>
+        <Ground />
+        <Surroundings snow={state.snow} />
+        <SkiJump state={state} />
+      </group>
+      <group visible={workshop}>
+        <Workshop snow={state.snow} />
+      </group>
+      <Rails />
+      <Squad captain={state.captain} />
+      <Balls
+        orbs={state.balls}
+        open={open}
+        match={match}
+        jumper={state.jumper}
+        gilded={state.arrivedAt !== null}
       />
-      <Wall
-        bricks={state.wallBricks}
-        broken={state.wallBroken}
-        reduced={state.reduced}
-        slow={state.collapse > 0}
-      />
-
-      {holding && (
-        <Grenade
-          point={grenadeHand(
-            state.trooper,
-            state.throwProgress,
-            state.throwStrength,
-          )}
-        />
-      )}
-      {state.grenade && <Grenade point={state.grenade} />}
-      <Aim points={state.aim} />
-      {state.explosion && (
-        <Explosion blast={state.explosion} reduced={state.reduced} />
-      )}
-      <Balls orbs={state.balls} open={open} match={match} />
-      {stadium && (
-        <>
+      {(stadium || state.pitchBuilt) && (
+        <group visible={stadium}>
           <Stadium
             reaction={state.reaction}
             reduced={state.reduced}
-            live={live}
+            pitchLive={state.pitchLive}
+            goalAt={state.goalAt}
+            goalAge={state.goalAge}
           />
           <Crowd
             reaction={state.reaction}
@@ -199,7 +125,7 @@ function World({ state }: { state: SceneState }) {
             live={state.pitchLive}
           />
           <Footballer
-            kit="striker"
+            kit={state.captain}
             point={state.player}
             active={active}
             paused={state.paused}
@@ -212,19 +138,17 @@ function World({ state }: { state: SceneState }) {
           />
           <Trace points={state.trace} />
           {state.outcome === 'won' && <Celebration reduced={state.reduced} />}
-        </>
+        </group>
       )}
     </group>
   )
 }
 
 export default function Scene({
-  state,
   onReady,
-}: {
-  state: SceneState
-  onReady: () => void
-}) {
+  ...view
+}: View & { onReady: () => void }) {
+  const [dpr, setDpr] = useState(1)
   return (
     <Canvas
       orthographic
@@ -232,13 +156,14 @@ export default function Scene({
       frameloop="demand"
       resize={{ offsetSize: true, scroll: false }}
       camera={{ position: [0, 0, 300], zoom: 8, near: 1, far: 600 }}
-      dpr={1}
+      dpr={dpr}
       gl={{ alpha: true, antialias: true }}
     >
+      <DioramaResolution set={setDpr} />
       <Rig />
       <Ready onReady={onReady} />
       <Lights />
-      <World state={state} />
+      <World {...view} />
     </Canvas>
   )
 }

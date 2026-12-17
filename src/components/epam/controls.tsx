@@ -12,7 +12,8 @@ import {
 } from 'react'
 import {
   between,
-  capitalView,
+  startingView,
+  frontierView,
   DURATION,
   landmarkView,
   openingView,
@@ -42,7 +43,7 @@ const TAP_PX = 6
 const TAP_MS = 350
 const HOLD_MS = 500
 
-export type ZoomCommand = (action: 'in' | 'out' | 'fit') => void
+export type ZoomCommand = (action: 'in' | 'out' | 'fit' | 'frontier') => void
 
 export function Controls({
   zoom,
@@ -76,6 +77,8 @@ export function Controls({
   const current = useRef<View | null>(null)
   const fitted = useRef<View | null>(null)
   const started = useRef<number | null>(null)
+  const landed = useRef(false)
+  const follow = useRef(false)
   const returning = useRef<View | null>(null)
   const travel = useRef<{ from: View; at: number } | null>(null)
   const interactive = ready && !opening
@@ -89,6 +92,7 @@ export function Controls({
       : null
   }, [meta, size])
   const stop = useCallback(() => {
+    follow.current = false
     if (!travel.current) return false
     travel.current = null
     if (current.current) target.current = { ...current.current }
@@ -100,6 +104,7 @@ export function Controls({
       travel.current = { from: { ...current.current }, at: performance.now() }
     else travel.current = null
     if (visiting) {
+      follow.current = false
       returning.current ??= target.current
       target.current = landmarkView(visiting, size)
     } else if (returning.current) {
@@ -112,6 +117,19 @@ export function Controls({
     zoom,
     () => (action) => {
       if (!interactive) return
+      if (action === 'frontier') {
+        if (!follow.current || visiting || !capital || !maw || !current.current)
+          return
+        follow.current = false
+        if (!reduced)
+          travel.current = {
+            from: { ...current.current },
+            at: performance.now(),
+          }
+        target.current = frontierView(capital, maw, size)
+        invalidate()
+        return
+      }
       stop()
       const view = target.current
       if (!view || !size.width || !size.height) return
@@ -127,7 +145,17 @@ export function Controls({
             )
       invalidate()
     },
-    [meta, size, invalidate, stop, visiting, interactive],
+    [
+      meta,
+      size,
+      invalidate,
+      stop,
+      visiting,
+      interactive,
+      capital,
+      maw,
+      reduced,
+    ],
   )
   const tapped = useRef(onTap)
   const held = useRef(onHold)
@@ -315,16 +343,23 @@ export function Controls({
       current.current = { ...target.current }
     }
     let shot = ''
-    if (opening && ready) {
+    if (!ready) {
+      landed.current = false
+      started.current = null
+    } else if (!landed.current) {
       started.current ??= state.clock.elapsedTime
       const t = state.clock.elapsedTime - started.current
       const fit = fitView(meta, width, height)
-      const close = capital && capitalView(capital, state.size)
-      const done = reduced || !close || !maw || t >= DURATION
-      target.current = done ? fit : openingView(fit, close, maw, state.size, t)
-      shot = done ? '' : openingShot(t)
+      if (opening && !reduced && capital && maw && t < DURATION) {
+        target.current = openingView(fit, capital, maw, state.size, t)
+        shot = openingShot(t)
+      } else {
+        target.current = capital ? startingView(capital, state.size) : fit
+        landed.current = true
+        follow.current = true
+        if (opening) onLand()
+      }
       current.current = { ...target.current }
-      if (done) onLand()
     }
     const view = current.current
     const goal = target.current

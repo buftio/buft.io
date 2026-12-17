@@ -3,7 +3,7 @@
 import { ivory } from '../../three/finishes'
 import { useFrame, useThree } from '@react-three/fiber'
 import { useLayoutEffect, useRef } from 'react'
-import { MathUtils, type Group } from 'three'
+import { MathUtils, type Group, type MeshBasicMaterial, type Mesh } from 'three'
 import { Bake, Clay, type ModelProps } from './kit'
 import { Miniatures, miniatures } from './miniatures'
 import { Practicals } from '../../three/practicals'
@@ -14,6 +14,7 @@ const teal = '#217479'
 const dark = '#344454'
 const gold = '#ffb52e'
 const red = '#d74935'
+const sequence = [2, 3, 1, 0]
 
 box('#598773', [0, 0.055, 0], [1.92, 0.11, 1.92])
 box('#9ac47c', [0, 0.113, 0], [1.89, 0.064, 1.89])
@@ -70,10 +71,22 @@ round('#ffdb66', [-0.54, 0.47, 0.32], [0.061, 0.29, 0.375])
 const bulbs = glass.items.map(({ position }) => ({
   position,
   color: '#ff9634',
-  radius: 0.66,
-  strength: 0.66,
+  radius: 0.77,
+  strength: 0.71,
 }))
 
+drum(dark, [0.52, 1.04, -0.676], [0.057, 1.64, 0.057])
+for (const [height, r] of [
+  [1.06, 0.158],
+  [1.83, 0.218],
+  [1.87, 0.105],
+])
+  drum(gold, [0.52, height, -0.676], [r, 0.053, r])
+box(dark, [0.52, 1.52, -0.676], [0.36, 0.63, 0.182])
+for (const y of [1.38, 1.66]) {
+  drum(gold, [0.52, y, -0.562], [0.236, 0.064, 0.236], [Math.PI / 2, 0, 0])
+  box(dark, [0.52, y + 0.12, -0.548], [0.273, 0.044, 0.212], [-0.17, 0, 0])
+}
 const letter = miniatures()
 letter.slab(ivory, [0, 0, 0.107], [0.221, 0.016, 0.25])
 letter.slab(red, [0.061, 0.011, 0.173], [0.048, 0.005, 0.04])
@@ -89,6 +102,9 @@ export function Lot({
   stamped,
 }: ModelProps & { stamped: boolean }) {
   const envelope = useRef<Group>(null)
+  const redLamp = useRef<MeshBasicMaterial>(null)
+  const greenLamp = useRef<MeshBasicMaterial>(null)
+  const sparks = useRef<(Mesh | null)[]>([])
   const signal = useRef<Group>(null)
   const approval = useRef(0)
   const invalidate = useThree((state) => state.invalidate)
@@ -105,6 +121,22 @@ export function Lot({
     const accepted = reduced
       ? Number(stamped)
       : MathUtils.smootherstep(approval.current, 0.23, 0.61)
+    const go = reduced ? stamped : approval.current >= 0.26
+    if (redLamp.current && greenLamp.current) {
+      redLamp.current.color.set(go ? '#691d2c' : '#ff473d')
+      greenLamp.current.color.set(go ? '#79ffad' : '#194244')
+    }
+    for (let i = 0; i < sparks.current.length; i++) {
+      const light = sparks.current[i]
+      if (!light) continue
+      const age = approval.current - 0.28 - sequence[i] * 0.105
+      const progress = MathUtils.smootherstep(age, 0, 0.2)
+      light.visible = go
+      light.scale.setScalar(
+        (reduced ? 1 : progress * (1 + 0.68 * Math.sin(progress * Math.PI))) *
+          0.174,
+      )
+    }
     if (envelope.current) {
       envelope.current.rotation.x =
         (0.21 - gust * (0.54 + 0.18 * Math.sin(15 * t))) * (1 - accepted)
@@ -122,6 +154,26 @@ export function Lot({
     <group name="business-lot" rotation-y={tall ? Math.PI / 2 : 0}>
       <Miniatures parts={plot} />
       <Practicals lights={bulbs} />
+      <mesh position={[0.52, 1.66, -0.512]}>
+        <sphereGeometry args={[0.09, 10, 8]} />
+        <meshBasicMaterial ref={redLamp} color="#ff473d" toneMapped={false} />
+      </mesh>
+      <mesh position={[0.52, 1.38, -0.512]}>
+        <sphereGeometry args={[0.09, 10, 8]} />
+        <meshBasicMaterial ref={greenLamp} color="#194244" toneMapped={false} />
+      </mesh>
+      {bulbs.map((lamp, i) => (
+        <mesh
+          key={i}
+          ref={(node) => {
+            sparks.current[i] = node
+          }}
+          position={lamp.position}
+        >
+          <sphereGeometry args={[0.5, 9, 6]} />
+          <meshBasicMaterial color="#fff7b5" toneMapped={false} />
+        </mesh>
+      ))}
       <group
         name="registration-letter"
         ref={envelope}

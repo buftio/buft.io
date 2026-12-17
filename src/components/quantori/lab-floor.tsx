@@ -37,6 +37,17 @@ function glaze() {
       )
     }
   }
+  ctx.save()
+  ctx.translate(3.55, -10.91)
+  ctx.transform(1, 0, -0.14, 1, 0, 0)
+  for (const [offset, width, color] of [
+    [0, 1.51, '#ffe1a7bd'],
+    [-0.28, 0.17, '#fff9d385'],
+    [0.43, 0.48, '#ffbe7d89'],
+    [1.39, 0.18, '#091630ce'],
+  ] as const)
+    glow(offset, 3, width, 9.1, color)
+  ctx.restore()
   glow(3.4, -7.5, 1.2, 5, '#ffc881ad')
   glow(-4.25, -5.74, 1.75, 4.6, '#ffa74db3')
   glow(-4.25, -6.2, 0.44, 4, '#ffdf7b90')
@@ -63,6 +74,12 @@ function glaze() {
       ctx.lineTo(11, seam)
     }
     ctx.stroke()
+  }
+  glow(0.12, -2.41, 1.67, 3.7, '#08143199')
+  for (const x of [-1.18, -0.94, 0.28, 0.36, 0.93, 1.03, 1.29]) {
+    const streak = 2.58 + 0.7 * Math.sin(10 * x)
+    glow(x, -2.84, 0.084, streak, '#8ad7fa34')
+    glow(x, -2.45, 0.14, streak * 0.47, '#ffc46832')
   }
   glow(0, -4, 2.24, 2.24, '#02061d')
   for (const [r, w, color] of [

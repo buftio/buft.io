@@ -1,8 +1,18 @@
+import {
+  combineWorkshops,
+  readWorkshop,
+} from '../src/components/marketdata/workshop-save.ts'
+import { initialDesign } from '../src/components/marketdata/design.ts'
+import { workshopCosts } from '../src/components/marketdata/estimate.ts'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { partyLayout } from '../src/components/marketdata/party-layout.ts'
 import {
   moveRuns,
+  nextStop,
+  deliveryStep,
+  stopAt,
+  DURATION,
   nextDeparture,
   spaceRuns,
   STAGGER,
@@ -96,4 +106,75 @@ test('negative launch delays survive a reload and every rug finishes exactly onc
   const result = moveRuns(restored, 90)
   assert.equal(result.pending.length, 0)
   assert.equal(new Set(result.finished.map((r) => r.id)).size, 20)
+})
+
+test('a new stitch changes the invoice, undo restores it, and freight is charged once', () => {
+  const stock = rug('test', 0).design
+  const pixels = [0, 0, 1, 1, 2, 2]
+  const before = workshopCosts({ ...stock, pixels })
+  const more = workshopCosts({ ...stock, pixels: [1, 0, 1, 1, 2, 2] })
+  assert.equal(more.stitches, before.stitches + 1)
+  assert.equal(more.yarns, 3)
+  assert.equal(more.total, before.total + 0.16)
+  assert.equal(more.freight, 8)
+  assert.deepEqual(workshopCosts({ ...stock, pixels }), before)
+  assert.equal(
+    workshopCosts({ ...stock, pixels: [1, 0, 1, 3, 2, 2] }).total,
+    more.total + 3,
+  )
+})
+
+test('advancing walks through every scene and settles before the next stop at different frame rates', () => {
+  for (const hz of [20, 30, 60, 90, 120]) {
+    let p = 0
+    for (let i = 1; i <= 8; i++) {
+      const target = nextStop(p, false)
+      let frames = 0
+      while (p < target && frames++ < hz * 2) {
+        const delta = deliveryStep(1 / hz, (target - p) * DURATION)
+        assert(delta >= 1 / hz && delta <= 8 / hz)
+        p += delta / DURATION
+      }
+      assert(frames < hz * 2)
+      assert.equal(stopAt(p), Math.min(i, 7))
+      assert(p < target + 0.002)
+    }
+    assert(p >= ARRIVAL_END)
+  }
+})
+test('reduced motion lands at each stop including the party, with no moving flight', () => {
+  let p = 0
+  for (let i = 1; i <= 6; i++) {
+    p = nextStop(p, true)
+    assert.equal(stopAt(p), i)
+  }
+  assert.equal(nextStop(p, true), ARRIVAL_END)
+})
+
+test('an older workshop cannot lose another tab’s deliveries or undo a flight', () => {
+  const pine = { ...rug('pine', 0), design: initialDesign }
+  const night = { ...rug('night', 0), design: initialDesign }
+  const saved = { carpets: [{ ...pine, flying: true }, night], queue: [] }
+  const other = { carpets: [pine], queue: [{ ...night, progress: 0.92 }] }
+  assert.deepEqual(combineWorkshops(saved, other), saved)
+  const landed = combineWorkshops(saved, other, pine.id)
+  assert.deepEqual(landed, { carpets: [pine, night], queue: [] })
+  assert.deepEqual(
+    readWorkshop(JSON.stringify({ version: 2, ...landed })),
+    landed,
+  )
+})
+test('concurrent orders share one queue, keep the furthest truck and preserve spacing', () => {
+  const ready = combineWorkshops(
+    { carpets: [], queue: [rug('pine', 0.6), rug('cherry', 0.29)] },
+    { carpets: [], queue: [rug('pine', 0.2), rug('night', 0.58)] },
+  )
+  assert.deepEqual(
+    ready.queue.map((rug) => [rug.id, rug.progress]),
+    [
+      ['pine', 0.6],
+      ['night', 0.6 - STAGGER],
+      ['cherry', 0.29],
+    ],
+  )
 })

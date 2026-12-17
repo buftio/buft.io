@@ -1,0 +1,90 @@
+import { CanvasTexture, RepeatWrapping } from 'three'
+
+export const moonU = 773 / 2048
+
+export function shoreline() {
+  const art = document.createElement('canvas')
+  const width = (art.width = 2048)
+  const height = (art.height = 512)
+  const ctx = art.getContext('2d')!
+  let seed = 4132
+  const pick = () =>
+    (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296
+  const sky = ctx.createLinearGradient(0, height, 0, 0)
+  sky.addColorStop(0, '#ee9676')
+  sky.addColorStop(0.073, '#ad6882')
+  sky.addColorStop(0.168, '#464275')
+  sky.addColorStop(0.36, '#172958')
+  sky.addColorStop(0.68, '#0d1739')
+  sky.addColorStop(1, '#09112c')
+  ctx.fillStyle = sky
+  ctx.fillRect(0, 0, width, height)
+  for (let i = 0; i < 960; i++) {
+    const x = width * pick()
+    const y = 468 * pick()
+    const r = pick() ** 4 * 1.22 + 0.34
+    ctx.fillStyle = pick() > 0.8 ? '#ffd2a4a3' : '#afe6ffbb'
+    ctx.beginPath()
+    ctx.arc(x, y, r, 0, Math.PI * 2)
+    ctx.fill()
+    if (r > 1.47) {
+      ctx.fillStyle = '#eaffff8d'
+      ctx.fillRect(x - 0.35, y - 4, 0.7, 8)
+      ctx.fillRect(x - 3, y - 0.45, 6, 0.9)
+    }
+  }
+  function glow(x: number, y: number, r: number, stops: string[]) {
+    const gradient = ctx.createRadialGradient(x, y, 0, x, y, r)
+    stops.forEach((v, i) => gradient.addColorStop(i / (stops.length - 1), v))
+    ctx.fillStyle = gradient
+    ctx.fillRect(x - r, y - r, r * 2, r * 2)
+  }
+  const mx = width * moonU,
+    my = 411
+  glow(mx, my, 185, ['#ffcb9e99', '#f9a48e38', '#f88d7a00'])
+  glow(mx, my, 55, ['#fffde1', '#ffd49f7a', '#ffb07800'])
+  ctx.fillStyle = '#fff0cc'
+  ctx.beginPath()
+  ctx.arc(mx, my, 23.4, 0, 2 * Math.PI)
+  ctx.fill()
+  for (let i = 0; i < 49; i++) {
+    const x = pick() * width
+    const y = height - 26 - 105 * pick() ** 2
+    const length = 18 + pick() * 218
+    ctx.fillStyle = pick() > 0.7 ? '#ffc4ae36' : '#44346033'
+    ctx.beginPath()
+    ctx.ellipse(x, y, length / 2, 0.65 + pick() * 2.6, 0, 0, Math.PI * 2)
+    ctx.fill()
+  }
+  for (const [i, color] of ['#935e7f', '#644e77', '#333966'].entries()) {
+    ctx.fillStyle = color
+    ctx.beginPath()
+    ctx.moveTo(0, height)
+    for (let x = 0; x < width + 20; x += 15) {
+      const a = (x / width) * Math.PI * 2
+      const span =
+        0.42 +
+        0.14 * Math.sin(a * 13 + i) +
+        0.28 * Math.cos(a * 6 + i) +
+        0.19 * pick()
+      ctx.lineTo(x, height - 10 - (59 - i * 15) * span)
+    }
+    ctx.lineTo(width, height)
+    ctx.fill()
+  }
+  for (let i = 0; i < 307; i++) {
+    const x = pick() * width
+    const w = 3 + pick() * 12
+    const h = 3 + pick() ** 2 * 17
+    ctx.fillStyle = pick() < 0.6 ? '#182849' : '#232c56'
+    ctx.fillRect(x, height - h, w, h)
+    for (let j = 0; j < 3; j++) {
+      ctx.fillStyle = pick() < 0.56 ? '#ffda97c0' : '#88bce599'
+      ctx.fillRect(x + (w - 1.7) * pick(), height - h * pick(), 1.6, 1.1)
+    }
+    if (i % 7 === 0) glow(x, height - 3, 6, ['#fed38bd4', '#ffd28d00'])
+  }
+  const texture = new CanvasTexture(art)
+  texture.wrapS = RepeatWrapping
+  return texture
+}

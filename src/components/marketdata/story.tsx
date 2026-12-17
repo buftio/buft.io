@@ -1,27 +1,33 @@
 'use client'
 
+import type { StoryProps } from '../project-dialog'
 import '@/app/marketdata-designer.css'
 import '@/app/marketdata-button.css'
 import '@/app/marketdata.css'
+import '@/app/loom.css'
 
 import WorkshopScene from './scene'
-import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
-import { Scan, Pause, SkipForward } from 'lucide-react'
+import { useMemo, useRef, useState } from 'react'
+import { ArrowRight, Coffee } from 'lucide-react'
+import { enhance, projectPath } from '../project-link'
+import { projects } from '@/lib/projects'
+import { DeliveryStatus } from './delivery-status'
 import { SceneBoundary } from '../scene-boundary'
+import { Valley } from './valley'
 import { Embroidery } from './embroidery'
 import { Designer } from './designer'
 import { colorsFor, initialDesign } from './design'
-import { stops, stopAt, useWorkshop } from './workshop'
+import { loomSlot } from './loom-motion'
+import { useWorkshop } from './workshop'
 import { partyLayout } from './party-layout'
 import Collection from './collection'
 
 export default function CarpetFactoryStory({
   reduced,
   onReady,
-}: {
-  reduced: boolean
-  onReady: () => void
-}) {
+  onUnavailable,
+  onSwitch,
+}: StoryProps) {
   const [design, setDesign] = useState(initialDesign)
   const carpetPosition = useRef<HTMLSpanElement>(null)
   const route = useRef<HTMLDivElement>(null)
@@ -36,7 +42,12 @@ export default function CarpetFactoryStory({
     () => partyLayout(workshop.guests, true),
     [workshop.guests],
   )
-  const stop = stops[stopAt(workshop.progress)] ?? stops[0]
+  const [launched, setLaunched] = useState(false)
+  const last =
+    workshop.guests[workshop.guests.length - workshop.queue.length - 1]
+  const cafe = projects.findIndex((project) => project.id === 'glite')
+  const invitation: `#${string}` =
+    last && /^[a-z0-9-]+$/i.test(last.id) ? `#cafe/${last.id}` : '#cafe'
   const shown = workshop.active?.design ?? design
   return (
     <article
@@ -49,38 +60,29 @@ export default function CarpetFactoryStory({
           <h1 id="project-heading">AKTS</h1>
         </div>
         <p>
-          I built a carpet factory’s first app from scratch in a month. It
-          checked delivery invoices and calculated the cost of each carpet.
+          I built an app to check invoices and price rugs. We shipped the first
+          version in a month.
         </p>
       </header>
       {workshop.active && (
-        <div className="workshop-status">
-          <div className="workshop-status-text" aria-live="polite">
-            <i className="is-working" />
-            <span>
-              <strong>{workshop.active.name}</strong> · {stop.name}
-            </span>
-          </div>
-          <div className="workshop-actions">
-            <FollowCarpet
-              key={workshop.active.id}
-              marker={carpetPosition}
-              reduced={reduced}
-            />
-            {reduced && (
-              <button onClick={workshop.advance}>
-                <SkipForward size={16} /> Next stop
-              </button>
-            )}
-          </div>
-        </div>
+        <DeliveryStatus
+          active={workshop.active}
+          marker={carpetPosition}
+          party={party}
+          reduced={reduced}
+          advance={workshop.advance}
+          launched={launched}
+        />
       )}
       <div className="market-workshop">
         <div className="market-designer-position">
           <Designer
             design={design}
             onDesign={setDesign}
-            onMake={(name) => workshop.make(design, name)}
+            onMake={(name) => {
+              setLaunched(true)
+              workshop.make(design, name)
+            }}
             ready={workshop.ready && !workshop.coolingDown}
             reduced={reduced}
           />
@@ -90,7 +92,7 @@ export default function CarpetFactoryStory({
             className="market-canvas"
             aria-label="A clay carpet factory, delivery truck, warehouse, shop, and customers flying home to a carpet party"
           >
-            <SceneBoundary compact onFailure={onReady}>
+            <SceneBoundary compact onFailure={onUnavailable}>
               <WorkshopScene
                 design={shown}
                 queue={workshop.queue}
@@ -112,12 +114,17 @@ export default function CarpetFactoryStory({
             <Embroidery stop="mill" />
             <Embroidery stop="storage" />
             <Embroidery stop="shop" />
+            <Valley arrival={workshop.lastFinished} />
             <span
               ref={carpetPosition}
               className="market-carpet-position"
               aria-hidden="true"
             />
-            <div id="market-mill" className="market-stop market-stop-mill">
+            <div
+              id="market-mill"
+              className="market-stop market-stop-mill"
+              data-weaving={loomSlot(workshop.queue).rug ? true : undefined}
+            >
               <span>01</span> The mill
             </div>
             <div
@@ -128,8 +135,8 @@ export default function CarpetFactoryStory({
             </div>
             <div className="market-copy market-copy-invoices">
               <p>
-                Each truck brought a stack of invoices. I automated the checks
-                people used to do by hand.
+                Each delivery meant checking invoices by hand. I automated that
+                step.
               </p>
             </div>
             <div
@@ -143,8 +150,8 @@ export default function CarpetFactoryStory({
             </div>
             <div className="market-copy market-copy-costs">
               <p>
-                I moved the factory’s cost calculations out of Excel so the team
-                could price a carpet without copying figures between sheets.
+                The factory used Excel to price carpets. I moved the
+                calculations into the app.
               </p>
             </div>
             <div id="market-shop" className="market-stop market-stop-shop">
@@ -152,8 +159,7 @@ export default function CarpetFactoryStory({
             </div>
             <div className="market-copy market-copy-owner">
               <p>
-                I led backend development and built the frontend that brought
-                invoices and costs together.
+                I led backend development and built the factory team’s screens.
               </p>
             </div>
           </div>
@@ -179,66 +185,20 @@ export default function CarpetFactoryStory({
           </section>
         </div>
       </div>
+      {last && !workshop.storageError && (
+        <a
+          className="rug-invitation"
+          href={projectPath(cafe) + invitation}
+          onClick={enhance(() => onSwitch(cafe, invitation))}
+        >
+          <Coffee size={19} />
+          <span>
+            See <b>{last.name}</b> in the Glite café
+          </span>{' '}
+          <ArrowRight size={17} />
+        </a>
+      )}
     </article>
-  )
-}
-
-function FollowCarpet({
-  marker,
-  reduced,
-}: {
-  marker: RefObject<HTMLSpanElement | null>
-  reduced: boolean
-}) {
-  const [following, setFollowing] = useState(false)
-  useEffect(() => {
-    const carpet = marker.current
-    const dialog = carpet?.closest('dialog')
-    if (!following || !carpet || !dialog || reduced) return
-    let frame = 0
-    const stop = () => setFollowing(false)
-    const interrupt = (event: Event) => {
-      if (
-        event.target instanceof Element &&
-        event.target.closest('.workshop-actions')
-      )
-        return
-      stop()
-    }
-    const step = () => {
-      const box = dialog.getBoundingClientRect()
-      const gap =
-        carpet.getBoundingClientRect().top - (box.top + box.bottom) / 2 - 40
-      if (Math.abs(gap) > 3) dialog.scrollTop += gap * 0.15
-      frame = requestAnimationFrame(step)
-    }
-    dialog.addEventListener('pointerdown', interrupt)
-    dialog.addEventListener('keydown', interrupt)
-    dialog.addEventListener('wheel', stop, { passive: true })
-    step()
-    return () => {
-      cancelAnimationFrame(frame)
-      dialog.removeEventListener('pointerdown', interrupt)
-      dialog.removeEventListener('keydown', interrupt)
-      dialog.removeEventListener('wheel', stop)
-    }
-  }, [following, marker, reduced])
-  return (
-    <button
-      aria-label="Follow my carpet"
-      aria-pressed={reduced ? undefined : following}
-      onClick={() => {
-        if (reduced)
-          marker.current?.scrollIntoView({
-            block: 'center',
-            behavior: 'instant',
-          })
-        else setFollowing(!following)
-      }}
-    >
-      {following ? <Pause size={16} /> : <Scan size={17} />}
-      <span>{following ? 'Following' : 'Follow carpet'}</span>
-    </button>
   )
 }
 

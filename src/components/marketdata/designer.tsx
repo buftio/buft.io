@@ -1,9 +1,11 @@
 'use client'
 
+import { hasShortcutModifier } from '@/lib/keyboard'
 import { useEffect, useRef, useState } from 'react'
 import { Check, Pencil, Shuffle, Undo2 } from 'lucide-react'
 import { useVisibleMotion } from '../use-visible-motion'
 import { twin, useStitches } from './stitches'
+import { PriceTag } from './ticket'
 import { MakeCarpetButton } from './make-carpet-button'
 import { weavePreview } from './weave-preview'
 import {
@@ -40,8 +42,7 @@ function RugPreview({
     if (!ctx) return
     const previous = last.current
     last.current = design
-    if (animate && design !== previous)
-      return weavePreview(ctx, previous, design)
+    if (animate && design !== previous) return weavePreview(ctx, design)
     paintRug(ctx, design, 270, 390)
   }, [design, animate])
   return (
@@ -103,7 +104,7 @@ export function Designer({
   return (
     <div className="carpet-designer" ref={designer}>
       <div className="designer-heading">
-        <h3>Make a carpet</h3>
+        <h2>Design a rug</h2>
         <svg
           className="designer-needle"
           viewBox="0 0 108 36"
@@ -206,6 +207,7 @@ export function Designer({
                       event.preventDefault()
                       undo()
                     }
+                    if (hasShortcutModifier(event)) return
                     const offset = {
                       ArrowLeft: -1,
                       ArrowRight: 1,
@@ -335,15 +337,16 @@ export function Designer({
               <Shuffle size={14} /> Surprise me
             </button>
           )}
+          <PriceTag design={design} />
         </div>
       </div>
       <label className="carpet-name">
-        <span>Give it a name</span>
+        <span className="sr-only">Name your carpet</span>
         <input
           value={name}
           onChange={(e) => setName(e.target.value)}
           maxLength={40}
-          placeholder="Something for the living room"
+          placeholder="Name your carpet"
         />
       </label>
       <MakeCarpetButton

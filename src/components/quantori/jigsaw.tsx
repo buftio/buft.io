@@ -8,7 +8,10 @@ import {
   type PointerEvent,
   type RefObject,
 } from 'react'
+import Image from 'next/image'
 import { Places } from './places'
+import { Syringe } from 'lucide-react'
+import type { Launch } from './courier'
 
 const COLS = 3
 const ROWS = 2
@@ -17,22 +20,15 @@ const sideTabs = [
   [-1, 1],
 ]
 const bottomTabs = [[-1, 1, -1]]
-const scatter: [number, number, number][] = [
-  [0.02, 0.3, -9],
-  [0.62, 0.05, 7],
-  [0.03, 0.64, 5],
-  [0.6, 0.62, -6],
-  [0.27, 0.7, 8],
-  [0.4, 0.04, -5],
-]
+const tilt = [-9, 7, 5, -6, 8, -5]
 const deal = [3, 0, 5, 2, 1, 4]
 const clues = [
-  'The start of the heading, with two straight edges',
-  'The middle of the heading, with a tab below',
-  'The end of the heading, with two straight edges',
-  'The start of the chart, with a tab above',
-  'The end of the sentence, with a tab on each side',
-  'Blank paper with a tab above and a notch on the left',
+  'Quantori heading, two straight edges',
+  'Underlined text, a tab below',
+  'Field notes heading, two straight edges',
+  'Researcher with glasses and a pencil',
+  'Golden diagram with a tab on each side',
+  'Researcher with a laptop and a moon',
 ]
 const PHONE = '(max-width: 700px), (max-height: 500px)'
 
@@ -117,35 +113,24 @@ export function Sparks({
   )
 }
 
-export function Page() {
-  return (
-    <div className="q-page">
-      <span>Research notes · 70+ researchers</span>
-      <p>Scattered research, put together, so the answer was easier to find.</p>
-      <svg viewBox="0 0 120 50" aria-hidden="true">
-        <path d="M10 30 L30 18 L50 30 L70 18 L90 30 L110 18" />
-        {[10, 30, 50, 70, 90, 110].map((x, i) => (
-          <circle key={x} cx={x} cy={i % 2 ? 18 : 30} r="5" />
-        ))}
-      </svg>
-      <i />
-      <i />
-      <i />
-    </div>
-  )
-}
-
-export function Jigsaw({ onSolved }: { onSolved: () => void }) {
+export function Jigsaw({
+  matched,
+  onMatch,
+  onPrepare,
+  onSend,
+}: {
+  matched: number[]
+  onMatch: (index: number) => void
+  onPrepare: (launch: Launch) => void
+  onSend: (launch: Launch) => void
+}) {
+  const board = useRef<HTMLDivElement>(null)
+  const focusOnSend = useRef(false)
+  const submit = useRef<HTMLButtonElement>(null)
   const stage = useRef<HTMLDivElement>(null)
   const { width, height } = useSize(stage)
-  const [pieces, setPieces] = useState(() =>
-    scatter.map(([fx, fy, tilt]) => ({
-      fx,
-      fy,
-      tilt,
-      z: 0,
-      locked: false,
-    })),
+  const [loose, setPieces] = useState(() =>
+    tilt.map((angle) => ({ tilt: angle, z: 0 })),
   )
   const [selected, setSelected] = useState<number | null>(null)
   const held = useRef<HTMLButtonElement | null>(null)
@@ -160,22 +145,40 @@ export function Jigsaw({ onSolved }: { onSolved: () => void }) {
     dx: number
     dy: number
   } | null>(null)
+  const pieces = loose.map((piece, i) => ({
+    ...piece,
+    locked: matched.includes(i),
+  }))
   const active = drag?.index ?? selected
   const solved = pieces.every((piece) => piece.locked)
   useEffect(() => {
-    if (!solved) return
-    const timer = setTimeout(onSolved, 1100)
-    return () => clearTimeout(timer)
-  }, [solved, onSolved])
+    if (solved && focusOnSend.current)
+      submit.current?.focus({ preventScroll: true })
+  }, [solved])
+  function sheet(): Launch {
+    const rect = board.current!.getBoundingClientRect()
+    const frame = stage
+      .current!.closest('.q-stage')!
+      .querySelector('figure')!
+      .getBoundingClientRect()
+    const image =
+      stage.current!.querySelector<HTMLImageElement>('.q-piece .q-page')!
+    return {
+      x: (2 * (rect.left - frame.left + rect.width / 2)) / frame.width - 1,
+      y: 1 - (2 * (rect.top - frame.top + rect.height / 2)) / frame.height,
+      width: rect.width / frame.width,
+      image,
+    }
+  }
   const phone = width > 0 && matchMedia(PHONE).matches
   const tall = (phone || width <= 900) && height > width
-  const top = Math.max(height * 0.2, 110)
-  const bottom = phone ? 8 : 64
+  const top = Math.max(height * 0.15, 90)
+  const bottom = phone ? 12 : 64
   const boardW = tall
     ? Math.min(width * 0.86, (height - top - bottom - 20) / 1.47)
     : phone
-      ? Math.min(width * 0.46, 520, height)
-      : Math.min(width * 0.46, 520, height * 0.84)
+      ? Math.min(width * 0.426, 520, height * 0.93)
+      : Math.min(width * 0.414, 520, height * 0.69)
   const boardH = boardW * 0.6
   const w = boardW / COLS
   const h = boardH / ROWS
@@ -188,9 +191,18 @@ export function Jigsaw({ onSolved }: { onSolved: () => void }) {
   const ph = (h + tab * 2) / height
   const below = (boardY + boardH + 12) / height
   const spot = (index: number) => {
-    const piece = pieces[index]
-    if (!phone && !tall)
-      return { fx: Math.min(piece.fx, 1 - pw), fy: Math.min(piece.fy, 1 - ph) }
+    if (!phone && !tall) {
+      const right = boardX + boardW
+      const [x, y] = [
+        [boardX * 0.5, height * 0.39],
+        [width * 0.72, boardY * 0.515],
+        [boardX * 0.53, height * 0.75],
+        [right + (width - right) * 0.29, height * 0.735],
+        [boardX + boardW * 0.36, height - boardY * 0.5],
+        [width * 0.48, boardY * 0.48],
+      ][index]
+      return { fx: x / width - pw / 2, fy: y / height - ph / 2 }
+    }
     const slot = deal[index]
     if (!tall) {
       const col = slot % COLS
@@ -234,12 +246,10 @@ export function Jigsaw({ onSolved }: { onSolved: () => void }) {
     setKeyboard(false)
   }
   const lock = (index: number) => {
+    if (pieces[index].locked) return
+    focusOnSend.current = keyboard
     release(index)
-    setPieces((list) =>
-      list.map((piece, i) =>
-        i === index ? { ...piece, locked: true } : piece,
-      ),
-    )
+    onMatch(index)
   }
   const grab = (index: number, event: PointerEvent<HTMLButtonElement>) => {
     if (pieces[index].locked || drag || !event.isPrimary || event.button !== 0)
@@ -300,10 +310,11 @@ export function Jigsaw({ onSolved }: { onSolved: () => void }) {
       {width > 0 && (
         <>
           <div
+            ref={board}
             className="q-board"
             style={{ left: boardX, top: boardY, width: boardW, height: boardH }}
           >
-            {selected !== null && !drag && (
+            {selected !== null && !solved && !drag && (
               <Places
                 key={selected}
                 keyboard={keyboard}
@@ -326,8 +337,36 @@ export function Jigsaw({ onSolved }: { onSolved: () => void }) {
                 cancel={release}
               />
             )}
-            {solved && <Sparks count={28} reach={boardW * 0.55} />}
           </div>
+          {solved && (
+            <div
+              className="q-complete"
+              style={{
+                left: boardX,
+                top: boardY,
+                width: boardW,
+                height: boardH,
+              }}
+            >
+              <Image
+                draggable={false}
+                unoptimized
+                loading="eager"
+                width={1200}
+                height={720}
+                className="q-page"
+                src="/field-note.svg"
+                alt="I built a shared workspace for 70+ researchers."
+              />
+              <button
+                ref={submit}
+                className="q-send"
+                onClick={() => onSend(sheet())}
+              >
+                Take it to the lab <Syringe size={16} aria-hidden />
+              </button>
+            </div>
+          )}
           <output className="sr-only">
             {missed ? 'That piece does not fit there.' : ''}
           </output>
@@ -345,10 +384,10 @@ export function Jigsaw({ onSolved }: { onSolved: () => void }) {
                 key={index}
                 className={`q-piece${piece.locked ? ' is-locked' : drag?.index === index ? ' is-held' : ''}`}
                 style={{
-                  left: at.x,
-                  top: at.y,
-                  width: w + tab * 2,
-                  height: h + tab * 2,
+                  left: at.x + tab,
+                  top: at.y + tab,
+                  width: w,
+                  height: h,
                   scale:
                     (phone || tall) && !piece.locked && drag?.index !== index
                       ? 0.86
@@ -368,6 +407,7 @@ export function Jigsaw({ onSolved }: { onSolved: () => void }) {
                 tabIndex={piece.locked ? -1 : 0}
                 aria-pressed={active === index}
                 aria-disabled={piece.locked}
+                aria-hidden={solved || undefined}
                 onClick={(event) => {
                   if (event.detail !== 0 || piece.locked || drag) return
                   held.current = event.currentTarget
@@ -384,6 +424,7 @@ export function Jigsaw({ onSolved }: { onSolved: () => void }) {
                 <span
                   aria-hidden="true"
                   style={{
+                    inset: -tab,
                     clipPath: `path('${outline(col, row, w, h, tab)}')`,
                   }}
                 >
@@ -394,10 +435,25 @@ export function Jigsaw({ onSolved }: { onSolved: () => void }) {
                       top: tab - row * h,
                       width: boardW,
                       height: boardH,
-                      fontSize: boardW / 22,
                     }}
                   >
-                    <Page />
+                    <Image
+                      draggable={false}
+                      unoptimized
+                      loading="eager"
+                      width={1200}
+                      height={720}
+                      className="q-page"
+                      src="/field-note.svg"
+                      alt=""
+                      onLoad={
+                        index === 0
+                          ? () => {
+                              if (stage.current) onPrepare(sheet())
+                            }
+                          : undefined
+                      }
+                    />
                   </span>
                 </span>
               </button>

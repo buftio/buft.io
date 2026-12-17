@@ -5,19 +5,16 @@ import { useFrame } from '@react-three/fiber'
 import { CanvasTexture, SRGBColorSpace } from 'three'
 import { type RugDesign } from './design'
 
-export function workshopCosts(design: RugDesign) {
-  const stitches = design.pixels.filter((p) => p !== 0).length
-  const yarn = Math.round(24 + stitches * 0.16)
-  const weaving = 12 + new Set(design.pixels).size * 3
-  return { yarn, weaving, freight: 8, total: yarn + weaving + 8 }
-}
+import { workshopCosts } from './estimate'
 
 export function CostSheet({
   design,
+  name,
   clock,
   reduced,
 }: {
   design: RugDesign
+  name?: string
   clock: RefObject<{ progress: number; time: number }>
   reduced: boolean
 }) {
@@ -28,13 +25,20 @@ export function CostSheet({
     return new CanvasTexture(canvas)
   }, [])
   const lastStep = useRef(-1)
+  const previousName = useRef(name)
   const previousDesign = useRef<RugDesign | null>(null)
   useFrame(() => {
     const progress = reduced
       ? Number(clock.current.progress >= 0.43)
-      : Math.max(0, Math.min(1, (clock.current.progress - 0.43) / 0.08))
+      : Math.max(0, Math.min(1, (clock.current.progress - 0.43) / 0.025))
     const step = Math.floor(progress * 24)
-    if (lastStep.current === step && previousDesign.current === design) return
+    if (
+      lastStep.current === step &&
+      previousDesign.current === design &&
+      name === previousName.current
+    )
+      return
+    previousName.current = name
     lastStep.current = step
     previousDesign.current = design
     const ctx = (texture.image as HTMLCanvasElement).getContext('2d')!
@@ -45,7 +49,9 @@ export function CostSheet({
     ctx.fillRect(0, 0, 600, 63)
     ctx.font = 'bold 25px Arial'
     ctx.fillStyle = '#fff7df'
-    ctx.fillText('CARPET COSTS', 30, 40)
+    ctx.fillText(name ? name.slice(0, 24) : 'CARPET COSTS', 30, 40, 400)
+    ctx.font = '18px monospace'
+    ctx.fillText('AKTS / 03', 466, 39)
     ctx.fillStyle = '#e3e6d6'
     ctx.fillRect(0, 63, 600, 43)
     ctx.fillStyle = '#667767'
@@ -70,7 +76,7 @@ export function CostSheet({
       ctx.font = `${i === 3 ? 'bold ' : ''}24px Arial`
       ctx.fillText(String(label), 65, y + 39)
       ctx.textAlign = 'right'
-      ctx.fillText(Math.round(Number(value) * progress).toFixed(2), 564, y + 39)
+      ctx.fillText(Number(value).toFixed(2), 564, y + 39)
       ctx.textAlign = 'left'
     })
     if (progress > 0 && progress < 1) {
@@ -85,7 +91,11 @@ export function CostSheet({
     }
     ctx.font = '16px Arial'
     ctx.fillStyle = '#71816b'
-    ctx.fillText('Workshop estimate · credits', 23, 392)
+    ctx.fillText(
+      `${cost.stitches} stitches · ${cost.yarns} yarn colors · credits`,
+      23,
+      392,
+    )
     if (progress === 1) {
       ctx.save()
       ctx.translate(405, 240)

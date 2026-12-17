@@ -11,6 +11,7 @@ import {
 } from 'react'
 import { projects } from '@/lib/projects'
 import { homeTitle } from '@/lib/site'
+import { LotusCredits, useVisited } from './lotus-credits'
 import { ProjectTrail } from './project-trail'
 import { useSpin } from './use-spin'
 import { useAnalytics } from './use-analytics'
@@ -47,9 +48,13 @@ export function Home({ initial = null }: { initial?: number | null }) {
     route.root = root.current
     return () => route.cancel()
   }, [])
+  const [paperBoat, setPaperBoat] = useState(false)
+  const [flat, setFlat] = useState(false)
   const [active, setActive] = useState(-1)
   const [preview, setPreview] = useState<number | null>(null)
   const [selected, setSelected] = useState<number | null>(initial)
+  const credits = useRef<HTMLDivElement>(null)
+  const visited = useVisited(selected)
   const selectedRef = useRef(selected)
   const focusAfterSwitch = useRef(false)
 
@@ -59,6 +64,7 @@ export function Home({ initial = null }: { initial?: number | null }) {
     () => false,
   )
   const navigate = useCallback((index: number) => {
+    travel.current.cancelDeparture()
     const bounded = Math.max(-1, Math.min(projects.length - 1, index))
     pending.current = bounded
     progress.current = bounded
@@ -86,11 +92,10 @@ export function Home({ initial = null }: { initial?: number | null }) {
       warmStory(index)
       const trigger = document.activeElement
       previousFocus.current =
-        trigger instanceof HTMLElement &&
-        trigger.matches('a, button:not(.flower-label)')
+        trigger instanceof HTMLElement && trigger.matches('a, button')
           ? trigger
           : null
-      travel.current.go(null, index, reduced, () => {
+      travel.current.go(null, index, reduced || flat, () => {
         window.scrollTo({
           top: (index + 1) * window.innerHeight,
           behavior: 'instant',
@@ -99,11 +104,11 @@ export function Home({ initial = null }: { initial?: number | null }) {
         window.history.pushState({ dialog: true }, '', projectPath(index))
       })
     },
-    [reduced],
+    [reduced, flat],
   )
 
   const switchProject = useCallback(
-    (index: number) => {
+    (index: number, anchor = '') => {
       warmStory(index)
       travel.current.go(selectedRef.current, index, reduced, () => {
         focusAfterSwitch.current =
@@ -116,7 +121,7 @@ export function Home({ initial = null }: { initial?: number | null }) {
         window.history.replaceState(
           { dialog: window.history.state?.dialog },
           '',
-          projectPath(index),
+          projectPath(index) + anchor,
         )
         dialog.current?.scrollTo({ top: 0, behavior: 'instant' })
         dialog.current?.removeAttribute('data-scrolled')
@@ -133,7 +138,7 @@ export function Home({ initial = null }: { initial?: number | null }) {
     if (!root.current?.querySelector('.garden-canvas'))
       void import('./scene').catch(() => {})
     travel.current.cancel()
-    travel.current.go(here, null, reduced, () => {
+    travel.current.go(here, null, reduced || flat, () => {
       setSelected(null)
       if (window.history.state?.dialog) {
         closing.current = here
@@ -143,16 +148,16 @@ export function Home({ initial = null }: { initial?: number | null }) {
         window.history.replaceState(null, '', '/')
       }
     })
-  }, [navigate, reduced])
+  }, [navigate, reduced, flat])
 
   useLayoutEffect(() => {
     selectedRef.current = selected
     if (
       selected === null &&
-      root.current?.querySelector('.garden-canvas.is-live')
+      (flat || root.current?.querySelector('.garden-canvas.is-live'))
     )
       travel.current.ready(null)
-  }, [selected])
+  }, [selected, flat])
 
   useEffect(() => {
     if (!focusAfterSwitch.current || !dialog.current) return
@@ -169,6 +174,7 @@ export function Home({ initial = null }: { initial?: number | null }) {
       const nearest = Math.round(progress.current)
       if (pending.current !== null && nearest !== pending.current) return
       pending.current = null
+      if (nearest >= 0) setPaperBoat(false)
       setActive(nearest)
     }
     const onResize = () => {
@@ -193,6 +199,7 @@ export function Home({ initial = null }: { initial?: number | null }) {
         return
       }
       travel.current.cancel()
+      if (location.hash === '#paper-boat') setPaperBoat(true)
       const hashed = projects.findIndex(
         (item) => `#${item.slug}` === window.location.hash,
       )
@@ -249,7 +256,7 @@ export function Home({ initial = null }: { initial?: number | null }) {
   const [night, setNight] = useState(false)
   useAnalytics(selected === null ? 'home' : projects[selected].id)
   const spin = useSpin(navigate, selected === null)
-  useGardenInput(navigate, openProject, selected === null)
+  useGardenInput(navigate, openProject, selected === null, travel)
   const isOpen = selected !== null
   // Move the dialog into the top layer in the same paint that switches
   // the transition cover. Closing it before React removes it exposes the lake.
@@ -267,9 +274,15 @@ export function Home({ initial = null }: { initial?: number | null }) {
       element?.close()
       document.body.style.overflow = oldOverflow
       requestAnimationFrame(() => {
-        const target = focus?.isConnected
-          ? focus
-          : document.querySelector<HTMLElement>('.story-caption .enter-button')
+        const target =
+          focus
+            ?.closest('.project-nav')
+            ?.querySelector<HTMLElement>('a[aria-current="step"]') ??
+          (focus?.isConnected
+            ? focus
+            : document.querySelector<HTMLElement>(
+                '.story-caption .enter-button',
+              ))
         target?.focus({ preventScroll: true })
       })
     }
@@ -283,13 +296,22 @@ export function Home({ initial = null }: { initial?: number | null }) {
       >
         <figure
           className="world"
+          aria-label={
+            paperBoat
+              ? 'A paper boat drifts past the traveler on the lake'
+              : 'A seated traveler among glowing lotuses on a mountain lake'
+          }
           {...spin}
-          aria-label="A seated traveler among glowing lotuses on a mountain lake"
         >
           <GardenStart
+            credits={credits}
+            visited={visited}
+            flat={flat}
+            onUnavailable={setFlat}
             preview={preview}
             onPreview={setPreview}
             night={night}
+            paperBoat={paperBoat}
             landing={initial === null}
             progress={progress}
             active={active}
@@ -299,6 +321,13 @@ export function Home({ initial = null }: { initial?: number | null }) {
           />
         </figure>
         <div className="scene-shade" />
+        {!isOpen && !flat && (
+          <LotusCredits
+            credits={credits}
+            onOpen={openProject}
+            onPreview={setPreview}
+          />
+        )}
         <header className={`site-header ${selected !== null ? 'is-open' : ''}`}>
           <button
             className="brand"
@@ -327,9 +356,10 @@ export function Home({ initial = null }: { initial?: number | null }) {
         {!isOpen && (
           <div className="story-layer">
             <StoryCaption
+              flat={flat}
               key={active}
               index={active}
-              onEnter={() => (active < 0 ? navigate(0) : openProject(active))}
+              onEnter={openProject}
             />
           </div>
         )}
@@ -342,6 +372,7 @@ export function Home({ initial = null }: { initial?: number | null }) {
           className={`journey-footer ${selected !== null ? 'is-hidden' : ''}`}
         >
           <ProjectTrail
+            visited={visited}
             active={active}
             preview={preview}
             onPreview={setPreview}
@@ -375,6 +406,7 @@ export function Home({ initial = null }: { initial?: number | null }) {
           <ProjectDialog
             ref={dialog}
             index={selected}
+            prerendered={initial === selected}
             reduced={reduced}
             onClose={closeProject}
             onSwitch={switchProject}

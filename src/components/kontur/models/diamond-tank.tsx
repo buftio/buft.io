@@ -7,7 +7,7 @@ import { ROCKET } from '../factory'
 import { itemGeometry } from './items'
 import { Bake, Clay, itemMaterial, type ModelProps } from './kit'
 
-const capacity = 1000
+const capacity = ROCKET
 const panels = [
   [0, 1.24, 0.4, 0.96, 1.96, 0.025],
   [0, 1.24, -0.4, 0.96, 1.96, 0.025],
@@ -36,25 +36,20 @@ export function DiamondTank({
     const g = game.current
     const age = Math.max(0, g.time - g.at.launched)
     if (mesh) {
-      const count = launched
-        ? 0
-        : Math.min(
-            capacity,
-            Math.ceil(Math.max(0, g.rocket / ROCKET) * capacity),
-          )
+      const count = launched && age > 0.62 ? 0 : Math.min(capacity, g.rocket)
       const s = state.current
       if (s.count >= 0 && count > s.count)
         for (let i = s.count; i < count; i++)
-          s.born[i] = g.time + (i - s.count) * 0.014
+          s.born[i] = g.time + (i - s.count) * 0.046
       const first = Math.min(s.settled, count)
       s.settled = first
       for (let i = first; i < count; i++) {
-        const layer = Math.floor(i / 56)
-        const slot = (i * 23) % 56
-        const x = ((slot % 8) - 3.5) * 0.108 + Math.sin(i * 9.1) * 0.018
-        const z = (Math.floor(slot / 8) - 3) * 0.105 + Math.cos(i * 4.7) * 0.018
-        const mound = Math.max(0, 1 - Math.hypot(x / 0.45, z / 0.38)) * 0.065
-        const settled = 0.28 + layer * 0.101 + mound + Math.sin(i * 3.7) * 0.018
+        const layer = Math.floor(i / 4)
+        const slot = (i * 3) % 4
+        const x = ((slot % 2) - 0.5) * 0.4 + Math.sin(i * 9.1) * 0.015
+        const z =
+          (Math.floor(slot / 2) - 0.5) * 0.34 + Math.cos(i * 4.7) * 0.014
+        const settled = 0.28 + layer * 0.228 + Math.sin(i * 3.7) * 0.02
         const t = Math.max(0, g.time - s.born[i])
         const drop = Math.max(0, 2.34 - settled - 4.5 * t * t)
         const landed = t - Math.sqrt((2.34 - settled) / 4.5)
@@ -70,7 +65,7 @@ export function DiamondTank({
           Math.cos(i * 1.9) * 0.28,
         )
         s.dummy.scale.setScalar(
-          g.time < s.born[i] ? 0.0001 : 0.24 + (Math.sin(i * 5.3) + 1) * 0.012,
+          g.time < s.born[i] ? 0.0001 : 0.74 + (Math.sin(i * 5.3) + 1) * 0.02,
         )
         s.dummy.updateMatrix()
         mesh.setMatrixAt(i, s.dummy.matrix)
@@ -86,8 +81,8 @@ export function DiamondTank({
     glass.current.forEach((panel, i) => {
       if (!panel) return
       const [x, y, z] = panels[i]
-      const t = launched ? Math.min(1, age) : 0
-      panel.visible = !launched || age < 1
+      const t = launched ? Math.min(1, Math.max(0, (age - 0.6) / 0.51)) : 0
+      panel.visible = !launched || t < 1
       panel.position.set(
         x * (1 - t * 0.8) + (i === 2 ? -1 : i === 3 ? 1 : 0) * t * 0.1,
         Math.max(0.14, y + t * 0.55 - t * t * 2),

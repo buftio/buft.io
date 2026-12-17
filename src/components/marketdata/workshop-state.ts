@@ -39,3 +39,30 @@ export function moveRuns(runs: Run[], seconds: number) {
       .map(({ progress: _progress, ...rug }) => rug),
   }
 }
+
+export const stops = [
+  { at: 0, name: 'On the loom' },
+  { at: 0.23, name: 'Truck to the warehouse' },
+  { at: 0.43, name: 'Invoice checked' },
+  { at: 0.51, name: 'Express carpet flight' },
+  { at: 0.69, name: 'A customer found their favorite' },
+  { at: 0.85, name: 'On the way home' },
+  { at: 0.95, name: 'At the door' },
+  { at: 1, name: 'Flying to the party' },
+] as const
+export const stopAt = (progress: number) =>
+  stops.findLastIndex((stop) => Math.max(0, progress) >= stop.at)
+
+export function nextStop(progress: number, instant: boolean) {
+  const stop = stops[stopAt(progress) + 1]?.at
+  if (stop === undefined || (instant && stop >= 1)) return ARRIVAL_END
+  return stop + (instant ? 0.005 : 0.025)
+}
+
+export function deliveryStep(delta: number, remaining: number) {
+  if (remaining <= 0) return delta
+  return Math.max(
+    delta,
+    Math.min(remaining, delta * (1 + Math.min(7, remaining * 6))),
+  )
+}

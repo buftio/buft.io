@@ -1,39 +1,38 @@
 'use client'
 
+import type { StoryProps } from '../project-dialog'
 import '@/app/harbor.css'
 
 import Port from './port'
 import { Building2, Package, RadioTower, RotateCcw } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { FullscreenButton, useFullscreen } from '../fullscreen'
 import { SceneBoundary } from '../scene-boundary'
 
 const steps = [
   [
     'Audit',
-    'I audited a marketplace analytics product to find where the engineering team needed to focus.',
+    'Sellers could track their shops. I audited the service they relied on. How would the team spot a failure?',
   ],
   [
     'Roadmap',
-    'I turned the audit into an engineering roadmap and introduced shared development workflows.',
+    'I ranked the fixes and helped the engineers agree on one way to ship changes.',
   ],
   [
     'Monitoring',
-    'I set up monitoring and logging so the team could see how the product was running.',
+    'I set up monitoring so the team could spot trouble, and shared logs so they could trace it.',
   ],
 ]
 const icons = [Package, Building2, RadioTower]
 
-export default function HarborStory({
-  reduced,
-  onReady,
-}: {
-  reduced: boolean
-  onReady: () => void
-}) {
-  const [step, select] = useState(0)
-  const [hover, point] = useState<number | null>(null)
+export default function HarborStory({ reduced, onReady }: StoryProps) {
+  const [{ step, visit }, setView] = useState({ step: 0, visit: 0 })
   const [turned, setTurned] = useState(false)
+  const select = useCallback((step: number) => {
+    setTurned(false)
+    setView((prev) => ({ step, visit: prev.visit + 1 }))
+  }, [])
+  const [hover, point] = useState<number | null>(null)
   const [reset, restart] = useState(0)
   const stage = useRef<HTMLElement>(null)
   const [full, toggle] = useFullscreen(stage)
@@ -47,9 +46,10 @@ export default function HarborStory({
         data-aim={hover !== null || undefined}
       >
         <figure>
-          <SceneBoundary compact onFailure={onReady}>
+          <SceneBoundary compact still="marketdata" onFailure={onReady}>
             <Port
               step={step}
+              visit={visit}
               onSelect={select}
               onHover={point}
               onTurn={setTurned}
@@ -60,7 +60,7 @@ export default function HarborStory({
             />
           </SceneBoundary>
         </figure>
-        {!turned && !reset && !full && (
+        {!turned && !reset && !full && step === 0 && (
           <svg
             className="port-orbit"
             aria-hidden

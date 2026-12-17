@@ -11,10 +11,14 @@ import {
   MathUtils,
 } from 'three'
 import { type RugDesign } from '../design'
+import { LoomCloth } from '../loom-cloth'
+import { Weaving } from './weaving'
+import type { LoomPose } from '../loom-motion'
 import { useRugTexture } from '../rug'
 import { Figurine, joints } from './figurine'
 import { Clay } from './clay'
 import { Mill, weaversTea } from './buildings'
+import { Plume } from '../../three/plume'
 import { Steam as TeaSteam } from '../../three/steam'
 
 function liftHem(cloth: PlaneGeometry, t: number) {
@@ -43,6 +47,7 @@ function Steam({
   useFrame(({ clock }) => {
     const batch = smoke.current
     if (!batch) return
+    const density = batch.geometry.attributes.density
     const wind =
       1 -
       MathUtils.smoothstep(whistle.current, 0.16, 0.46) +
@@ -50,14 +55,15 @@ function Steam({
     for (let i = 0; i < 6; i++) {
       const age = ((still ? 0 : clock.elapsedTime * 0.24) + i / 6) % 1
       steamPuff.position.set(
-        1.45 + age * age * 0.85,
+        1.45 + age * age * 0.88 + 0.048 * Math.sin(age * 14),
         2.56 + age * 0.99,
         -0.6 - age * 0.3,
       )
       steamPuff.scale.setScalar(
-        wind * Math.sin(age * Math.PI) * (0.16 + 0.28 * age),
+        wind * MathUtils.smoothstep(age, 0, 0.15) * (0.135 + 0.42 * age),
       )
       steamPuff.updateMatrix()
+      density.setX(i, 0.86 * (1 - MathUtils.smoothstep(age, 0.18, 1)))
       batch.setMatrixAt(i, steamPuff.matrix)
     }
     let count = 6
@@ -75,9 +81,11 @@ function Steam({
         )
         steamPuff.scale.setScalar(size * (1 + 0.1 * Math.sin(4 * angle)))
         steamPuff.updateMatrix()
+        density.setX(count, 1 - MathUtils.smoothstep(p, 0.8, 1))
         batch.setMatrixAt(count++, steamPuff.matrix)
       }
     }
+    density.needsUpdate = true
     batch.count = count
     batch.instanceMatrix.needsUpdate = true
   })
@@ -88,21 +96,19 @@ function Steam({
       args={[undefined, undefined, 46]}
       frustumCulled={false}
     >
-      <sphereGeometry args={[0.5, 12, 8]} />
-      <meshBasicMaterial
-        color="#fff8e4"
-        transparent
-        opacity={0.88}
-        depthWrite={false}
-      />
+      <Plume count={46} />
     </instancedMesh>
   )
 }
 export function MillDetails({
+  motion,
+  working,
   design,
   still,
 }: {
   design: RugDesign
+  motion: RefObject<LoomPose>
+  working: boolean
   still: boolean
 }) {
   const map = useRugTexture(design)
@@ -134,8 +140,15 @@ export function MillDetails({
         tug * 1.21 +
         Math.sin(t * 6) * 0.24 * (0.5 + 0.5 * Math.cos(t * 1.1)) * (1 - tug)
     if (cord.current) cord.current.scale.y = 1 + tug * 0.54
-    if (upper.current)
-      upper.current.rotation.set(-0.26 * look, 0.75 * look, 0.18 * look)
+    if (upper.current) {
+      const { focus, packing, shuttle } = motion.current
+      const watch = focus * (1 - look)
+      upper.current.rotation.set(
+        (0.19 + 0.03 * packing) * watch - 0.26 * look,
+        (0.39 + 0.058 * shuttle) * watch + 0.75 * look,
+        -0.13 * watch + 0.18 * look,
+      )
+    }
   })
   const trim = useRef<InstancedMesh>(null)
   useLayoutEffect(() => {
@@ -156,6 +169,8 @@ export function MillDetails({
       }}
     >
       <Mill />
+      <Weaving design={design} motion={motion} working={working} />
+      {working && <LoomCloth design={design} motion={motion} map={map} />}
       <TeaSteam vents={weaversTea} paused={still} />
       <group ref={cord} name="whistle-cord" position={[-0.84, 1.3, 1.12]}>
         <Clay

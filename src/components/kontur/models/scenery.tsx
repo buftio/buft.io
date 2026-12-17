@@ -8,6 +8,7 @@ import type { ModelProps } from './kit'
 import { Miniatures, miniatures } from './miniatures'
 import { plantOrchard } from './orchard'
 import { railway } from './railway'
+import { Lamplight } from './lamplight'
 import { SceneryLife } from './scenery-life'
 
 const edge = toWorld(BORDER, 0)[0]
@@ -242,14 +243,19 @@ grove()
 promenade()
 orchardLights()
 plantOrchard(town)
+const pools: [number, number, number, number][] = []
 const lamps = glass.items.map(({ position, scale }) => {
   const window = position[2] < -6
   const lantern = typeof scale !== 'number' && scale[1] === 0.42
+  const [x, y, z] = position
+  if (lantern) pools.push([x, z, 4.17, 3.96])
+  else if (window && y < 1.1) pools.push([x, z + 0.5, 1.52, 2.8])
+  else if (x === -11.32) pools.push([x, z, 1.67, 1.51])
   return {
     position,
-    radius: window ? 1.5 : lantern ? 1.7 : 0.6,
+    radius: window ? 1.76 : lantern ? 2.18 : 0.83,
     bias: window ? 0.11 : lantern ? 0.38 : 0.13,
-    strength: window ? 0.34 : 0.78,
+    strength: window ? 0.42 : 0.93,
     color: '#ff8a35',
   }
 })
@@ -259,33 +265,8 @@ export const Scenery = memo(function Scenery({ game, reduced }: ModelProps) {
     <>
       <Miniatures parts={town} />
       <Practicals lights={lamps} />
+      <Lamplight pools={pools} game={game} reduced={reduced} />
       <SceneryLife game={game} reduced={reduced} />
     </>
   )
 })
-
-export function Mood() {
-  return (
-    <>
-      <color attach="background" args={['#b5b3ae']} />
-      <fog attach="fog" args={['#cebbbc', 40, 78]} />
-      <hemisphereLight args={['#b0c7ff', '#d78f9e', 1.51]} />
-      <directionalLight
-        color="#ffd094"
-        position={[-14, 11, 5]}
-        intensity={3.67}
-        castShadow
-        shadow-mapSize={[1536, 1536]}
-        shadow-bias={-0.00015}
-        shadow-normalBias={0.035}
-        shadow-radius={1.35}
-        shadow-intensity={0.88}
-      >
-        <orthographicCamera
-          attach="shadow-camera"
-          args={[-17, 17, 16, -16, 1, 42]}
-        />
-      </directionalLight>
-    </>
-  )
-}

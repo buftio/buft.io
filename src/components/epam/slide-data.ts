@@ -14,7 +14,10 @@ export type SlideMeta = {
   source: string
 }
 
-export const SLIDE_URL = 'https://slides.buft.io/tumor_091/v3'
+const version = 'tumor_091/v3'
+export const SLIDE_URL = '/slides/' + version
+const detail = 'https://slides.buft.io/' + version
+const overview = 3
 export const GLASS = '#dedae0'
 export const EYE = 100_000
 
@@ -33,7 +36,7 @@ export function loadSlide(): Promise<SlideMeta> {
 }
 
 export const tileUrl = (meta: SlideMeta, z: number, x: number, y: number) =>
-  `${SLIDE_URL}/${z}/${x}_${y}.${meta.fmt}`
+  `${z <= overview ? SLIDE_URL : detail}/${z}/${x}_${y}.${meta.fmt}`
 
 const blanks = new WeakMap<SlideMeta, Set<string>>()
 
@@ -55,6 +58,53 @@ export type View = { x: number; y: number; scale: number }
 export function fitView(meta: SlideMeta, width: number, height: number): View {
   const scale = Math.min(width / meta.width, height / meta.height) * 0.92
   return { x: meta.width / 2, y: meta.height / 2, scale }
+}
+
+export function tileLevel(meta: SlideMeta, scale: number, dpr: number) {
+  const level = Math.max(0, Math.floor(Math.log2(1 / (scale * dpr * 0.9))))
+  return Math.max(0, meta.zmax - level)
+}
+
+export const TILE_BATCH = 16
+const preview = new Map<string, Promise<Blob>>()
+
+async function download(url: string, signal?: AbortSignal) {
+  const response = await fetch(url, { signal })
+  if (!response.ok) throw new Error(String(response.status))
+  return response.blob()
+}
+
+export function warmLens(
+  meta: SlideMeta,
+  aperture: number,
+  pixelRatio: number,
+) {
+  const size = Math.round(aperture)
+  if (!(size > 0)) return
+  const dpr = Math.min(2, Math.max(1, pixelRatio))
+  const z = tileLevel(meta, fitView(meta, size, size).scale, dpr)
+  const span = meta.tile * 2 ** (meta.zmax - z)
+  const cols = Math.ceil(meta.width / span)
+  const rows = Math.ceil(meta.height / span)
+  if (cols * rows > TILE_BATCH) return
+  for (let y = 0; y < rows; y++)
+    for (let x = 0; x < cols; x++) {
+      if (!tileExists(meta, z, x, y)) continue
+      const url = tileUrl(meta, z, x, y)
+      if (preview.has(url)) continue
+      const image = download(url)
+      preview.set(url, image)
+      image.catch(() => {
+        if (preview.get(url) === image) preview.delete(url)
+      })
+    }
+}
+
+export function loadTile(url: string, signal: AbortSignal) {
+  const image = preview.get(url)
+  if (!image) return download(url, signal)
+  preview.delete(url)
+  return image
 }
 
 export const minScale = (meta: SlideMeta, width: number, height: number) =>

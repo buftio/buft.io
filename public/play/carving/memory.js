@@ -21,6 +21,7 @@ export function keepStone(c, complete) {
     localStorage.setItem(
       key,
       JSON.stringify({
+        saved: Date.now(),
         seed,
         complete,
         depth: btoa(rows.join('')),
@@ -38,15 +39,47 @@ function readStone() {
   }
 }
 
-export function stoneRelief() {
+function engraving(data, spring, free = false) {
   try {
-    const pixels = atob(readStone()?.relief ?? '')
-    return pixels.length === edge * edge
-      ? Uint8Array.from(pixels, (c) => c.charCodeAt(0))
-      : null
+    if (
+      typeof data?.relief !== 'string' ||
+      data.relief.length > edge * edge * 2
+    )
+      return null
+    const raw = atob(data.relief)
+    if (raw.length !== edge * edge) return null
+    return {
+      relief: Uint8Array.from(raw, (c) => c.charCodeAt(0)),
+      spring,
+      free,
+      flowing: spring && data.flowing === true,
+      saved: Number(data.saved) || 0,
+    }
   } catch {
     return null
   }
+}
+
+export function stoneMark() {
+  let latest = engraving(readStone(), false)
+  for (const name of ['buft.spring.v1', 'buft.carving.v1']) {
+    try {
+      const data = JSON.parse(localStorage.getItem(name))
+      if (data?.saved > (latest?.saved ?? 0)) {
+        const mark = engraving(
+          data,
+          name === 'buft.spring.v1',
+          name === 'buft.carving.v1',
+        )
+        if (mark) latest = mark
+      }
+    } catch {}
+  }
+  return latest
+}
+
+export function stoneRelief() {
+  return stoneMark()?.relief ?? null
 }
 
 export function resumeStone() {

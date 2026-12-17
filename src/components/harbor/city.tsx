@@ -1,7 +1,8 @@
 import { brass } from '../three/finishes'
+import { WaterLights } from './waterlights'
 import { Practicals } from '../three/practicals'
-import { useFrame } from '@react-three/fiber'
-import { useMemo, useRef } from 'react'
+import { Crane, dock, container } from './crane'
+import { useMemo } from 'react'
 import * as THREE from 'three'
 import { clay, light, type Clay } from './clay'
 
@@ -84,12 +85,12 @@ function skyline(model: Clay) {
     if (id === 7) {
       drum(x, h + 0.18, z, 0.235, 0.235, 0.12, iron)
       drum(x, h + 0.25, z, 0.205, 0.205, 0.05, glass)
-      oval(x, h + 0.29, z, 0.35, 0.34, 0.35, paint)
+      oval(x, h + 0.29, z, 0.35, 0.34, 0.35, '#94ccdc')
       model.lights.push({
         position: [x, h + 0.35, z],
-        color: '#88ffec',
-        radius: 0.94,
-        strength: 0.65,
+        color: '#8efefc',
+        radius: 1.1,
+        strength: 0.47,
       })
       return
     }
@@ -161,90 +162,6 @@ function sheds(model: Clay, x: number, z: number, count: number) {
       box(a + k * 0.1, 0.22, z + 0.343, 0.018, 0.165, 0.014, iron)
     oval(a, 0.455, z + 0.316, 0.094, 0.094, 0.038, lamp)
   }
-}
-
-function container(
-  model: Clay,
-  x: number,
-  y: number,
-  z: number,
-  color: string,
-) {
-  const { soft, box } = model
-  soft(x, y, z, 0.395, 0.207, 0.56, color)
-  for (const k of [-1, 0, 1]) {
-    box(x + 0.093 * k, y, z + 0.282, 0.023, 0.158, 0.017, color)
-    box(x + 0.093 * k, y + 0.104, z, 0.023, 0.014, 0.485, color)
-  }
-  box(x - 0.116, y + 0.036, z + 0.298, 0.075, 0.04, 0.01, paint)
-}
-
-function crane(model: Clay) {
-  const { soft, box, drum, oval } = model
-  const x = 0.19,
-    z = 1.88
-  drum(x, 0.064, z, 0.266, 0.286, 0.13, iron)
-  for (const side of [-1, 1]) {
-    soft(x + side * 0.105, 0.49, z, 0.089, 0.8, 0.25, brass, side * 0.16)
-    box(x + 0.42, 1.09, z + side * 0.086, 1.68, 0.077, 0.055, brass)
-    box(x + 0.42, 1.24, z + side * 0.086, 1.68, 0.05, 0.055, brass)
-  }
-  for (let i = 0; i < 12; i++)
-    box(
-      x - 0.35 + i * 0.14,
-      1.165,
-      z,
-      0.032,
-      0.21,
-      0.16,
-      brass,
-      i % 2 ? 0.75 : -0.75,
-    )
-  soft(x, 0.84, z, 0.39, 0.09, 0.39, iron)
-  soft(x, 0.981, z, 0.33, 0.23, 0.34, brass)
-  soft(x, 0.995, z, 0.35, 0.106, 0.36, amber)
-  soft(x - 0.31, 1.01, z, 0.21, 0.27, 0.33, '#48657c')
-  box(x, 1.41, z, 0.063, 0.35, 0.073, brass)
-  box(x + 0.58, 1.41, z, 1.21, 0.024, 0.024, iron, -0.26)
-  box(x - 0.19, 1.41, z, 0.48, 0.025, 0.025, iron, 0.68)
-  oval(x, 1.61, z, 0.086, 0.084, 0.086, red)
-}
-
-function rigging() {
-  const cables = clay()
-  const cargo = clay()
-  for (const side of [-1, 1]) {
-    cables.box(side * 0.139, -0.5, 0, 0.018, 1, 0.024, iron)
-    cables.box(side * 0.139, 0, 0, 0.064, 0.11, 0.21, iron)
-  }
-  cargo.box(0, 0, 0, 0.4, 0.05, 0.23, brass)
-  container(cargo, 0, -0.129, 0, freight[0])
-  return { cables: cables.finish(), cargo: cargo.finish() }
-}
-
-const pier = { x: -0.263, z: 2.19 }
-const reach = 0.168
-
-function keeper({ soft, oval, drum }: Clay) {
-  const { x, z } = pier
-  for (const side of [-1, 1])
-    soft(x + side * 0.04, 0.047, z, 0.06, 0.093, 0.085, iron)
-  drum(x, 0.148, z, 0.059, 0.085, 0.163, brass, 10)
-  oval(x, 0.258, z, 0.12, 0.122, 0.121, '#a25f45')
-  oval(x, 0.302, z, 0.142, 0.107, 0.142, '#ea5d40')
-  drum(x, 0.289, z, 0.08, 0.08, 0.03, '#ff7954', 12)
-  soft(x - 0.044, 0.158, z - 0.048, 0.063, 0.13, 0.059, brass, -0.31)
-}
-
-function signalLamp() {
-  const arm = clay()
-  arm.soft(reach / 2, 0, 0, reach, 0.061, 0.067, brass)
-  arm.oval(reach, 0, 0, 0.059, 0.06, 0.06, '#b97952')
-  const lantern = clay()
-  lantern.drum(0, -0.062, 0, 0.036, 0.039, 0.071, lamp, 8)
-  lantern.drum(0, -0.026, 0, 0.028, 0.046, 0.024, iron, 8)
-  lantern.drum(0, -0.1, 0, 0.044, 0.04, 0.017, iron, 8)
-  return { sleeve: arm.finish(), lamp: lantern.finish(), glow: lantern.lights }
 }
 
 function lighthouse(model: Clay) {
@@ -361,7 +278,7 @@ function waterfront() {
     for (const x of [0.95, 1.28, 1.61])
       box(x, 0.123, z, 0.04, 0.119, 0.04, iron)
   }
-  ;[1, 2, 1, 3, 1, 2].forEach((count, i) => {
+  ;[1, 2, 2, 3].forEach((count, i) => {
     for (let j = 0; j < count; j++)
       container(
         model,
@@ -371,8 +288,7 @@ function waterfront() {
         freight[(i + j) % 4],
       )
   })
-  crane(model)
-  keeper(model)
+  dock(model)
   lighthouse(model)
   walkways(model)
   return { geometry: model.finish(), lights: model.lights }
@@ -380,45 +296,6 @@ function waterfront() {
 
 export function City({ step, reduced }: { step: number; reduced: boolean }) {
   const { geometry, lights } = useMemo(() => waterfront(), [])
-  const { cables, cargo } = useMemo(() => rigging(), [])
-  const signal = useMemo(() => signalLamp(), [])
-  const arm = useRef<THREE.Mesh>(null)
-  const lantern = useRef<THREE.Group>(null)
-  const hoist = useRef<THREE.Group>(null)
-  const lines = useRef<THREE.Mesh>(null)
-  const load = useRef<THREE.Mesh>(null)
-  const phase = useRef(0)
-  const elapsed = useRef(0)
-  useFrame((_, delta) => {
-    const dt = Math.min(delta, 0.05)
-    elapsed.current = reduced ? 0 : (elapsed.current + dt) % 11.8
-    const t = elapsed.current
-    const { smoothstep, clamp } = THREE.MathUtils
-    const raise = smoothstep(t, 0.45, 1.37) - smoothstep(t, 3.3, 4.16)
-    const angle = -0.42 + 1.14 * raise
-    arm.current!.rotation.z = angle
-    lantern.current!.position.set(
-      reach * Math.cos(angle),
-      reach * Math.sin(angle),
-      0,
-    )
-    lantern.current!.rotation.z = 0.16 * Math.sin(t * 5) * raise
-
-    const remaining = step - phase.current
-    const speed = dt * 1.45
-    phase.current += reduced ? remaining : clamp(remaining, -speed, speed)
-    const lift = smoothstep(phase.current, 0, 1)
-    const travel = smoothstep(phase.current, 1, 2)
-    const tension = smoothstep(t, 1.35, 2.93) - smoothstep(t, 4.1, 5.69)
-    const shift = smoothstep(t, 2, 3.38) - smoothstep(t, 3.89, 5.16)
-    const sway = 0.057 * Math.sin((t - 1.93) * 4) * tension
-    hoist.current!.position.x = 1.235 - 0.48 * travel - 0.096 * shift
-    hoist.current!.rotation.z = sway
-    lines.current!.scale.y =
-      0.474 - 0.26 * lift - (0.156 - 0.124 * lift) * tension
-    load.current!.position.y = -lines.current!.scale.y
-    load.current!.rotation.z = -sway
-  })
   return (
     <>
       <mesh>
@@ -426,29 +303,8 @@ export function City({ step, reduced }: { step: number; reduced: boolean }) {
         <meshBasicMaterial vertexColors toneMapped={false} />
       </mesh>
       <Practicals lights={lights} />
-      <group position={[pier.x + 0.022, 0.197, pier.z + 0.035]}>
-        <mesh ref={arm}>
-          <bufferGeometry {...signal.sleeve} />
-          <meshBasicMaterial vertexColors toneMapped={false} />
-        </mesh>
-        <group ref={lantern}>
-          <mesh>
-            <bufferGeometry {...signal.lamp} />
-            <meshBasicMaterial vertexColors toneMapped={false} />
-          </mesh>
-          <Practicals lights={signal.glow} />
-        </group>
-      </group>
-      <group ref={hoist} position={[1.235, 1.07, 1.88]}>
-        <mesh ref={lines}>
-          <bufferGeometry {...cables} />
-          <meshBasicMaterial vertexColors toneMapped={false} />
-        </mesh>
-        <mesh ref={load}>
-          <bufferGeometry {...cargo} />
-          <meshBasicMaterial vertexColors toneMapped={false} />
-        </mesh>
-      </group>
+      <WaterLights lights={lights} reduced={reduced} />
+      <Crane step={step} reduced={reduced} />
     </>
   )
 }

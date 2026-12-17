@@ -36,7 +36,13 @@
   content: '';
   pointer-events: none;
   background:
-    linear-gradient(90deg, #051428f5, #051428ae 23%, transparent 49%),
+    linear-gradient(
+      90deg,
+      #051428f5,
+      #051428db 30%,
+      #06172aba 36%,
+      transparent 46%
+    ),
     radial-gradient(ellipse at 62% 46%, transparent 27%, #050f29a8);
 }
 .harbor-stage[data-full]:after {
@@ -185,8 +191,8 @@
   }
   .harbor-stage:not([data-full]):after {
     background:
-      linear-gradient(transparent 44%, #051429b0 62%, #080f26 90%),
-      radial-gradient(ellipse at 50% 35%, transparent 29%, #06172b99);
+      linear-gradient(transparent 50%, #051429b0 67%, #080f26 90%),
+      radial-gradient(ellipse at 50% 40%, transparent 37%, #06172b88);
   }
   .harbor-stage:not([data-full]) .port-controls {
     bottom: auto;
@@ -195,7 +201,7 @@
   }
   .port-orbit {
     left: 50%;
-    top: 51%;
+    top: 55%;
   }
   .harbor-notes {
     width: auto;
@@ -228,9 +234,6 @@
   }
   .harbor-notes fieldset {
     margin-top: 5px;
-  }
-  .harbor-notes p {
-    min-height: 0;
   }
 }
 @media (max-height: 500px) {

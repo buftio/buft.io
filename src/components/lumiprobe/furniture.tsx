@@ -32,7 +32,7 @@ import {
   type Spot,
 } from './projection'
 import { propPoses, type Pose } from './prop-placement'
-import type { BoardPlacement } from './board-motion'
+import type { BoardPlacement } from './prop-placement'
 
 const SIN = Math.sin(PITCH)
 const COS = Math.cos(PITCH)

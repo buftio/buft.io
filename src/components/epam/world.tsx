@@ -1,6 +1,6 @@
 'use client'
 
-import { Canvas } from '@react-three/fiber'
+import { SceneCanvas as Canvas } from '@/components/three/scene-canvas'
 import {
   startTransition,
   useCallback,
@@ -31,7 +31,7 @@ export default function World({
   onView,
   opening,
   visiting,
-  original,
+  cut,
   onLand,
   onReady,
   onStatus,
@@ -45,7 +45,7 @@ export default function World({
   reduced: boolean
   onView: (view: View, shot: string) => void
   opening: boolean
-  original: boolean
+  cut: RefObject<number> | null
   visiting: Land | null
   onLand: () => void
   onReady: () => void
@@ -127,7 +127,7 @@ export default function World({
         onTap={active && !opening ? onTap : undefined}
         onHold={active && !opening ? onHold : undefined}
       />
-      <Tiles meta={meta} opening={opening} onReady={onReady} />
+      <Tiles cut={cut} meta={meta} opening={opening} onReady={onReady} />
       {land && (prepared || playing) && (
         <War
           key={round}
@@ -136,7 +136,7 @@ export default function World({
           scan={ready ? scan : 0}
           paused={opening || !!visiting}
           visiting={!!visiting}
-          showFolk={!visiting || (visiting.id === 'villagers' && !original)}
+          showFolk={!visiting || visiting.id === 'villagers'}
           onCompiled={onCompiled}
           onTap={onTap}
           tap={tap?.round === round ? tap : null}
@@ -144,9 +144,9 @@ export default function World({
           onStatus={onStatus}
         />
       )}
-      <hemisphereLight args={['#fffaff', '#8663bc', 2.35]} />
+      <hemisphereLight args={['#f0f5ff', '#9764ac', 1.96]} />
       <directionalLight
-        position={[-0.5, 0.8, 1]}
+        position={[-0.74, 0.84, 0.96]}
         color="#ffe5c7"
         intensity={3.6}
       />
@@ -154,7 +154,6 @@ export default function World({
         <Lands
           key={`lands-${round}`}
           reduced={reduced}
-          original={original}
           visiting={visiting}
           opening={opening}
           hold={hold?.round === round && active ? hold : null}

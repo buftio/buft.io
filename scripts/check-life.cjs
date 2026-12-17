@@ -179,6 +179,8 @@ async function check(browser, width, height, reduced) {
       assert.equal(await page.evaluate(() => window.waves.length), 0)
     }
     await hit(stone)
+    await at('#surface[data-ready]').waitFor()
+    await page.goto(site + '/play/carving/relief.html')
     await at('.game[data-guide]').waitFor()
     const bird = at('#redstart')
     const perch = await bird.boundingBox()

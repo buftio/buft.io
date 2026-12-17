@@ -17,6 +17,7 @@ async function scene(browser, slug, mobile = false) {
   const errors = []
   page.on('pageerror', (e) => errors.push(e.message))
   await page.route('**/api/visit*', (r) => r.fulfill({ status: 204 }))
+  if (slug === 'marketdata2022') await require('./harbor-observer.cjs')(page)
   await page.goto(base + '/p/' + slug)
   await page.waitForSelector('.project-window-bar:not([data-loading])')
   await page.waitForSelector('main:not([data-crossing])')
@@ -248,11 +249,11 @@ async function town(browser) {
   await shot('open')
   await page.waitForFunction(
     () =>
-      /[123]s/i.test(
+      /\b[123]s/i.test(
         document.querySelector('.k-hud .is-open')?.textContent ?? '',
       ),
     null,
-    { timeout: 5000 },
+    { timeout: 12000 },
   )
   await shot('return')
   const gateY = await page
@@ -321,8 +322,10 @@ async function tapDelivery(browser) {
       await shot('payment')
     }
   }
-  await guide.getByText('Extend belt').waitFor({ timeout: 2500 })
-  await page.locator('.k-tiles[aria-label="1 belt tiles"]').waitFor()
+  await guide
+    .getByRole('button', { name: /Supply the shop/ })
+    .waitFor({ timeout: 2500 })
+  await page.locator('.k-tiles[aria-label="6 belt tiles"]').waitFor()
   await shot('first-belt')
   await finish()
 }
@@ -359,26 +362,25 @@ async function port(browser, mobile = false) {
     !mobile,
     'Only reduced motion should freeze the harbor',
   )
-  const landmarks = mobile
-    ? [
-        [274, 294, 'Monitoring'],
-        [160, 214, 'Roadmap'],
-        [118, 316, 'Audit'],
-      ]
-    : [
-        [1145, 463, 'Monitoring'],
-        [878, 322, 'Roadmap'],
-        [738, 535, 'Audit'],
-      ]
-  for (const [x, y, label] of landmarks) {
+  const locate = (name, at) =>
+    page.evaluate(([name, at]) => portPoint(name, at), [name, at])
+  const cargo = () => locate('freight', [0, -0.112, 0])
+  const landmarks = [
+    ['Monitoring', () => locate('harbor-beacon')],
+    ['Roadmap', () => locate(null, [-1.14, 2.16, -0.6])],
+    ['Audit', () => locate(null, [-1.7, 0.38, 1.92])],
+  ]
+  for (const [label, location] of landmarks) {
+    const [x, y] = await location()
     if (mobile) await page.touchscreen.tap(x, y)
     else await page.mouse.click(x, y)
     await page
       .locator('.harbor-notes [aria-pressed="true"]')
       .filter({ hasText: label })
       .waitFor({ timeout: 1200 })
+    await wait(mobile ? 120 : 1070)
   }
-  await wait(1700)
+  await wait(2350)
   if (!mobile) {
     await orbit.press('ArrowLeft')
     const reset = page.getByRole('button', { name: 'Reset scene view' })
@@ -389,22 +391,48 @@ async function port(browser, mobile = false) {
     await wait(650)
   }
 
-  await select('Roadmap')
-  await wait(289)
+  const [boxX, boxY] = await cargo()
+  if (mobile) await page.touchscreen.tap(boxX, boxY)
+  else await page.mouse.click(boxX, boxY)
+  await page
+    .locator('.harbor-notes [aria-pressed="true"]')
+    .filter({ hasText: 'Roadmap' })
+    .waitFor({ timeout: 1200 })
+  await wait(mobile ? 130 : 611)
   await shot('1-lifting')
-  await wait(520)
+  if (!mobile) {
+    await page.waitForFunction(() => portObject('quay-boom').rotation.y < -1.35)
+    await shot('3-travel')
+  }
+  await page.waitForFunction(
+    () =>
+      portObject('quay-boom').rotation.y === -Math.PI &&
+      Math.abs(portObject('hoist-lines').scale.y - 0.723) < 0.0001,
+  )
+  const bottom = await page.evaluate(() => {
+    const container = portObject('freight')
+    return container
+      .localToWorld(container.position.clone().set(0, -0.233, 0))
+      .toArray()
+  })
+  assert(
+    Math.abs(bottom[0] + 0.843) < 0.001 && Math.abs(bottom[1] - 0.114) < 0.002,
+    'Freight missed cart',
+  )
   await shot('2-roadmap')
   await select('Monitoring')
-  await wait(280)
-  await shot('3-travel')
-  await wait(600)
+  await wait(mobile ? 135 : 1350)
   await shot('4-monitoring')
   await select('Audit')
   await wait(521)
   await shot('5-return')
   await wait(440)
   await shot('6-lowering')
-  await wait(681)
+  await page.waitForFunction(
+    () =>
+      portObject('quay-boom').rotation.y === 0 &&
+      portObject('hoist-lines').scale.y > 0.74,
+  )
   await shot('7-rest')
   for (const label of ['Monitoring', 'Roadmap', 'Audit', 'Monitoring']) {
     await select(label)

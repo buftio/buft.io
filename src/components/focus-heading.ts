@@ -2,7 +2,7 @@
 export function focusHeading(dialog: HTMLDialogElement) {
   const attempt = () => {
     const heading = dialog.querySelector<HTMLElement>('#project-heading')
-    if (!heading) return false
+    if (!heading || heading.closest('[aria-busy="true"]')) return false
     const focused = document.activeElement
     const untouched =
       focused === dialog ||

@@ -5,7 +5,6 @@ import { clay, light } from './clay'
 export function launch() {
   const { place, soft, oval, drum, finish } = clay()
   const iron = '#2b3048'
-  const foam = light('#8dd8d3')
   place(new THREE.CylinderGeometry(1, 0.66, 1, 12))(
     0,
     0,
@@ -32,8 +31,6 @@ export function launch() {
   oval(-0.014, 0.286, 0, 0.052, 0.055, 0.052, light('#fff0c3'))
   for (const side of [-1, 1]) {
     soft(-0.102, 0.195, 0.122 * side, 0.024, 0.092, 0.016, ivory)
-    oval(-0.42, -0.029, 0.167 * side, 0.55, 0.015, 0.043, foam, 0, side * 0.28)
-    oval(-0.81, -0.025, 0.277 * side, 0.146, 0.012, 0.031, foam, 0, side * 0.24)
   }
   return finish()
 }

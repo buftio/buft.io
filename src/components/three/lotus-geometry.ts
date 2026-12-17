@@ -52,17 +52,27 @@ export const petalCount = 16
 export function etchPetal(
   shader: THREE.WebGLProgramParametersWithUniforms,
   motion: { value: Float32Array },
+  blooms: { value: Float32Array },
 ) {
   shader.uniforms.floatPose = motion
+  shader.uniforms.blooms = blooms
   shader.vertexShader =
-    'uniform vec3 floatPose[' +
+    `uniform vec3 blooms[${blooms.value.length / 3}]; varying float occupancy; uniform vec3 floatPose[` +
     motion.value.length / 3 +
     ']; varying vec2 petal;\n' +
     shader.vertexShader
       .replace(
         '#include <beginnormal_vertex>',
         `#include <beginnormal_vertex>
-      vec3 tilt = floatPose[gl_InstanceID / ${petalCount}];
+      int flower = gl_InstanceID / ${petalCount};
+      vec3 tilt = floatPose[flower];
+      vec3 bloom = blooms[flower];
+      float pitch = gl_InstanceID % ${petalCount} < 9
+        ? mix(${petalTilt(true, 0)}, ${petalTilt(true, 1)}, bloom.y)
+        : mix(${petalTilt(false, 0)}, ${petalTilt(false, 1)}, bloom.y);
+      float s=sin(pitch), c=cos(pitch);
+      mat2 unfurl = mat2(c,s,-s,c);
+      objectNormal.yz = unfurl * objectNormal.yz;
       mat3 axes = mat3(instanceMatrix);
       mat3 local = transpose(axes) / length(axes[0]);
       vec3 axis = local * vec3(tilt.x, 0., tilt.z);
@@ -71,11 +81,13 @@ export function etchPetal(
       .replace(
         '#include <begin_vertex>',
         `#include <begin_vertex>
+      occupancy=bloom.z;
       petal=uv;
-      transformed += cross(axis, position) + local[1] * tilt.y / length(axes[0]);`,
+      transformed.yz = unfurl * transformed.yz;
+      transformed = (transformed + cross(axis, transformed)) * bloom.x + local[1] * tilt.y / length(axes[0]);`,
       )
   shader.fragmentShader =
-    'varying vec2 petal;\n' +
+    'varying float occupancy; varying vec2 petal;\n' +
     shader.fragmentShader.replace(
       '#include <opaque_fragment>',
       `
@@ -87,6 +99,7 @@ export function etchPetal(
       outgoingLight *= mix(copper,vec3(1.2,1.,.89),smoothstep(.27,.97,t));
       outgoingLight *= .96+.10*vein;
       outgoingLight += vec3(1.,.53,.14)*(.32*wax+.051*vein)*t;
+      outgoingLight*=1.-.64*occupancy*(1.-smoothstep(.26,.91,t));
       #include <opaque_fragment>
     `,
     )
