@@ -1,13 +1,14 @@
 'use client'
 
-import { useFrame, useThree } from '@react-three/fiber'
-import { useLayoutEffect, useRef } from 'react'
+import { useFrame } from '@react-three/fiber'
+import { useRef } from 'react'
 import { Group } from 'three'
 import { Practicals, type Glow } from '../three/practicals'
 import { glaze, join, oval, turned } from './pottery'
 import { geo } from '../marketdata/models/clay'
 import { recipes, tones, glowMaterial } from './palette'
-import { SHELF_Y, bottles, bottleX, type View } from './projection'
+import { SHELF_Y, bottles, bottleX, capHeight, type View } from './projection'
+import { rebound } from './reaction-timing'
 
 const enamel = glaze.clone()
 enamel.roughness = 0.21
@@ -131,36 +132,21 @@ export function Bottle({
   hop: number | null
   reduced: boolean
 }) {
-  const { height, radius } = bottles[index]
+  const { radius } = bottles[index]
   const cap = useRef<Group>(null)
   const gleam = useRef<Group>(null)
   const capTone = done ? tones.ring : current ? tones.oxygen : tones.carbon
-  const capY = height + radius * 0.55 + 0.32
-  const invalidate = useThree((state) => state.invalidate)
-  const age = useRef(Infinity)
-  const consumed = useRef<number | null>(null)
-  useLayoutEffect(() => {
-    if (hop !== null && consumed.current !== hop) {
-      consumed.current = hop
-      age.current = 0
-    }
-    if (reduced) age.current = Infinity
-    invalidate()
-  }, [hop, reduced, invalidate])
-  useFrame((_, delta) => {
+  const capY = capHeight(index)
+  useFrame(({ invalidate }) => {
     if (!cap.current) return
-    const t = age.current
-    const first = t < 0.44
-    const u = first ? t / 0.44 : Math.min(1, (t - 0.44) / 0.18)
-    const arc = 4 * u * (1 - u)
+    const t = reduced || hop === null ? Infinity : performance.now() - hop
+    const first = t < 440
+    const arc = first ? rebound(t, 440) : rebound(t - 440, 180)
     if (gleam.current)
       gleam.current.scale.setScalar(1 + arc * (first ? 0.45 : 0.08))
     cap.current.position.y = capY + arc * (first ? 0.21 : 0.035)
-    cap.current.rotation.z = first ? arc * (0.14 - 0.3 * u) : 0
-    if (t < 0.62) {
-      age.current += Math.min(delta, 0.05)
-      invalidate()
-    }
+    cap.current.rotation.z = first ? arc * (0.14 - (0.3 * t) / 440) : 0
+    if (t < 620) invalidate()
   })
   return (
     <group position={[bottleX(index, view), SHELF_Y, view.layout.shelfZ]}>

@@ -7,6 +7,7 @@ import { Clay } from '../marketdata/models/clay'
 import { tones } from './palette'
 import { Dish, Trash, Laptop } from './furniture'
 import { Bottle } from './bottles'
+import { bottleTime } from './reaction-timing'
 import { bottles, type View } from './projection'
 import type { Celebration } from './use-lab'
 
@@ -59,7 +60,7 @@ export const Scenery = memo(function Scenery({
           current={index === task}
           done={completed.includes(index)}
           glow={solved && index === task}
-          hop={celebration?.task === index ? celebration.serial : null}
+          hop={celebration && bottleTime(celebration, index)}
           reduced={reduced}
         />
       ))}

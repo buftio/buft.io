@@ -132,11 +132,45 @@ async function check(browser, width, height, reduced = false) {
     assert.equal(await clears(), 0, 'lamp redrew the chemistry bench')
     await hit(at('.lumi-board-primary'))
     await at('.lumi-atom:enabled').first().waitFor()
-    await hit(at('.lumi-dish.is-carbon'))
+    const carbon = at('.lumi-dish.is-carbon')
+    const reward = at('.lumi-reaction')
+    assert.equal(await reward.count(), 0)
+    await hit(carbon)
     await at('.lumi-clipboard.is-solved').waitFor()
+    assert.equal(await at('.lumi-laurels svg').count(), 2)
+    assert.equal(await at('.lumi-board-primary:enabled').count(), 1)
+    if (reduced) {
+      assert.equal(await reward.locator('canvas').count(), 0)
+      assert.equal(
+        await reward.evaluate(
+          (el) => el.getAnimations({ subtree: true }).length,
+        ),
+        0,
+      )
+    } else {
+      await page.waitForFunction(
+        () => document.querySelector('.lumi-reaction canvas')?.width > 0,
+      )
+      await wait(260)
+      await snap('molecule')
+      await page.waitForFunction(
+        () => document.querySelector('.lumi-reaction canvas')?.width === 0,
+      )
+    }
+    await wait(150)
+    await idle('solved bottle')
+    await hit(at('.lumi-board-primary'))
+    assert.equal(await reward.count(), 0)
+    await hit(carbon)
+    assert.equal(await reward.count(), 0)
+    await hit(at('.lumi-label').first())
+    await hit(carbon)
+    await reward.waitFor()
+    await hit(at('.lumi-board-primary'))
+    assert.equal(await reward.count(), 0)
     console.log(
       name,
-      'moth out and back, zero WebGL clears, first bottle solved',
+      'moth out and back, bottle award, replay, no idle WebGL clears',
     )
   }
 

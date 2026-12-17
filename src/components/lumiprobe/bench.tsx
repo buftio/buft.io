@@ -20,6 +20,7 @@ import { tones } from './palette'
 import { Scenery } from './scenery'
 import { Clipboard } from './furniture'
 import type { Celebration } from './use-lab'
+import { rebound } from './reaction-timing'
 import type { BoardPlacement } from './prop-placement'
 
 type Props = {
@@ -155,7 +156,22 @@ const MoleculeView = memo(function MoleculeView({
   lift,
   fit,
   reduced,
-}: Pick<Props, 'molecule' | 'selected' | 'lift' | 'fit' | 'reduced'>) {
+  celebration,
+}: Pick<
+  Props,
+  'molecule' | 'selected' | 'lift' | 'fit' | 'reduced' | 'celebration'
+>) {
+  const group = useRef<Group>(null)
+  useFrame(({ invalidate }) => {
+    if (!group.current) return
+    const t =
+      celebration && !reduced
+        ? performance.now() - celebration.started
+        : Infinity
+    const hop = rebound(t - 80, 418) * 0.44 + rebound(t - 498, 176) * 0.078
+    group.current.position.y = hop * fit.scale
+    if (t < 674) invalidate()
+  })
   const byId = new Map(molecule.atoms.map((atom) => [atom.id, atom]))
   const awayFrom = (atom: Atom) => {
     const bond = molecule.bonds.find((b) => b.includes(atom.id))
@@ -168,7 +184,7 @@ const MoleculeView = memo(function MoleculeView({
   }
   const current = byId.get(selected)
   return (
-    <group position={[fit.x, 0, fit.z]} scale={fit.scale}>
+    <group ref={group} position={[fit.x, 0, fit.z]} scale={fit.scale}>
       {molecule.bonds.map(([a, b]) => {
         const from = byId.get(a)
         const to = byId.get(b)
@@ -250,6 +266,7 @@ function Stage(props: Props) {
         selected={props.selected}
         lift={props.lift}
         fit={props.fit}
+        celebration={props.celebration}
         reduced={props.reduced}
       />
       <Ready onReady={props.onReady} />

@@ -322,11 +322,21 @@ export function bottleX(index: number, view: View) {
   return (index - (bottles.length - 1) / 2) * shelfSpacing(view)
 }
 
+export function capHeight(index: number) {
+  const { height, radius } = bottles[index]
+  return height + radius * 0.55 + 0.32
+}
+
 export function bottleWorld(
   index: number,
   view: View,
 ): [number, number, number] {
   return [bottleX(index, view), SHELF_Y, view.layout.shelfZ]
+}
+
+export function capPoint(index: number, view: View) {
+  const [x, y, z] = bottleWorld(index, view)
+  return project([x, y + capHeight(index), z], view)
 }
 
 export function labelWorld(
