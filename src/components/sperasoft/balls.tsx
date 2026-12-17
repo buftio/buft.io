@@ -47,6 +47,14 @@ const material = new MeshStandardMaterial({
   roughness: 0.9,
 })
 
+const gilding = new MeshStandardMaterial({
+  vertexColors: true,
+  metalness: 0.14,
+  roughness: 0.29,
+  emissive: '#ed852a',
+  emissiveIntensity: 0.21,
+})
+
 export function Balls({
   orbs,
   open,
@@ -123,7 +131,7 @@ export function Balls({
   return (
     <>
       <instancedMesh
-        args={[prize, material, 1]}
+        args={[prize, gilding, 1]}
         ref={gold}
         frustumCulled={false}
         castShadow

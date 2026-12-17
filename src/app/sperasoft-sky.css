@@ -225,9 +225,9 @@
     padding-top: calc(var(--world-top) + 3dvh);
   }
   .spera-planet {
-    height: 27vw;
+    height: min(25vw, 126px);
     right: 6%;
-    top: calc(var(--world-top) + 10dvh);
+    top: calc(var(--world-top) + 8dvh);
   }
   .spera-intro p {
     max-width: min(85%, 450px);
@@ -276,14 +276,15 @@
   }
   .spera-planet {
     width: auto;
-    height: min(18vw, 29dvh, 78%);
+    height: min(16vw, 24dvh, 72%);
     right: 9%;
     top: 56%;
   }
 }
 @media (max-width: 700px) and (orientation: portrait) {
   .spera-sky {
-    min-height: clamp(350px, calc(100dvh - 41vw - 60px), 71dvh);
+    min-height: clamp(350px, calc(95dvh - 43vw - 72px), 64dvh);
+    padding-bottom: clamp(38px, 9dvh, 78px);
   }
 }
 @media (max-width: 700px) and (max-height: 720px) {
@@ -346,7 +347,7 @@
 
 .spera-cable {
   position: absolute;
-  bottom: 16px;
+  bottom: 6px;
   left: -20px;
   right: -20px;
   height: 80px;

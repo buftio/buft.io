@@ -17,6 +17,7 @@ import { useGame } from './use-game'
 import { Pitch } from './pitch'
 import { RampControl, TrackBall } from './ramp-control'
 import { squad, worldPercent } from './types'
+import { START } from './course'
 import { fans } from './fan-layout'
 import { Night } from './night'
 import { Cable } from './cable'
@@ -97,8 +98,8 @@ export default function SperasoftStory({
           <span>Software engineer</span>
           <h1 id="project-heading">Sperasoft</h1>
           <p>
-            I built gameplay and editor tools for Halo, then team management
-            menus for FIFA 22.
+            I worked on Halo’s gameplay and editor tools, then built team
+            management menus for FIFA 22.
           </p>
           <button
             className="spera-to-match"
@@ -119,8 +120,8 @@ export default function SperasoftStory({
         <aside className="spera-narrative spera-halo">
           <h2>Test run</h2>
           <p>
-            My tests ran inside the game editor. Here you can change the jump
-            and send the match ball down to the stadium.
+            I ran tests inside the game editor. Adjust the jump to ring the bell
+            and send the ball to the stadium.
           </p>
         </aside>
       </div>
@@ -133,6 +134,7 @@ export default function SperasoftStory({
           className="spera-world"
           ref={world}
           data-floodlights={game.scene.pitchLive || undefined}
+          data-snow={game.scene.snow || undefined}
         >
           <div className="spera-pitch-zone" ref={pitch} aria-hidden="true" />
           <figure
@@ -188,6 +190,16 @@ export default function SperasoftStory({
             onClick={onFull}
             className="spera-full"
           />
+          {game.scene.jump === 'waiting' && (
+            <i
+              className="spera-glint"
+              aria-hidden="true"
+              style={{
+                top: worldPercent(START.y - 0.92) + '%',
+                left: START.x + 0.84 + '%',
+              }}
+            />
+          )}
           <RampControl game={game} world={world} />
           <TrackBall game={game} full={full} />
           <Pitch game={game} />

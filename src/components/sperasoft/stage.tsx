@@ -1,11 +1,6 @@
 'use client'
 
-import {
-  Clay,
-  Instanced,
-  type Item,
-  type Vec3,
-} from '../marketdata/models/clay'
+import { Instanced, type Item, type Vec3 } from '../marketdata/models/clay'
 import { CHANNEL, MAIN_TRACK, type Point } from './types'
 import { memo } from 'react'
 
@@ -18,20 +13,15 @@ export const rand = (i: number, k: number) => {
 
 export const Ground = memo(function Ground() {
   return (
-    <>
-      {[
-        [0, 82.5],
-        [87.5, 100],
-      ].map(([from, to]) => (
-        <Clay
-          key={from}
-          shape="slab"
-          size={[to - from, 5.5, 6]}
-          color="#cbb388"
-          position={at({ x: (from + to) / 2, y: 63.25 }, -5)}
-        />
-      ))}
-    </>
+    <mesh position={at({ x: 50, y: 63.25 }, -2)} receiveShadow>
+      <planeGeometry args={[100, 5.5]} />
+      <shadowMaterial
+        color="#442439"
+        transparent
+        opacity={0.57}
+        depthWrite={false}
+      />
+    </mesh>
   )
 })
 const trees: Item[] = []
