@@ -52,6 +52,7 @@ async function capture(page, id, url) {
   const cover = async (label, x, y, width, height) => {
     const frame = await page.screenshot({ clip: { x, y, width, height } })
     const result = await sharp(frame)
+      .resize(width, height)
       .webp({ quality: 72, effort: 6 })
       .toFile('public/stills/' + label + '.webp')
     console.log(label, result.size, 'bytes WebP')
@@ -73,6 +74,11 @@ async function capture(page, id, url) {
     height,
   }
   const frame = await page.screenshot({ clip })
+  if (id !== 'carving')
+    await sharp(frame)
+      .resize(945, 630)
+      .jpeg({ quality: 86, mozjpeg: true, chromaSubsampling: '4:4:4' })
+      .toFile('src/app/p/card-art/' + id + '.jpg')
   const result = await sharp(frame)
     .resize(432, 288)
     .jpeg({ quality: 74, mozjpeg: true })
@@ -124,31 +130,41 @@ async function reflections() {
 
 async function main() {
   await mkdir('public/stills', { recursive: true })
+  await mkdir('src/app/p/card-art', { recursive: true })
   const browser = await chromium.launch({
     channel: 'chrome',
     args: ['--ignore-gpu-blocklist', '--enable-unsafe-swiftshader'],
   })
   try {
-    const page = await browser.newPage({
-      viewport: { width: 1440, height: 900 },
-      reducedMotion: 'reduce',
-    })
     const errors = []
-    page.on('pageerror', (e) => errors.push(e.message))
-    await page.route('**/api/visit*', (route) => route.fulfill({ status: 204 }))
+    async function camera(deviceScaleFactor) {
+      const page = await browser.newPage({
+        viewport: { width: 1440, height: 900 },
+        deviceScaleFactor,
+        reducedMotion: 'reduce',
+      })
+      page.on('pageerror', (e) => errors.push(e.message))
+      await page.route('**/api/visit*', (route) =>
+        route.fulfill({ status: 204 }),
+      )
+      return page
+    }
     const targets = process.argv.slice(3)
     const includes = (id) => targets.length === 0 || targets.includes(id)
-    for (const { id, slug } of projects)
-      if (includes(id)) await capture(page, id, '/p/' + slug)
-    if (includes('reflections') || projects.some(({ id }) => includes(id)))
-      await reflections()
-    if (includes('spring')) {
-      await poster(page, 'spring', 2240, 900, 1540)
-      await poster(page, 'spring-phone', 680, 1700, 480)
+    const cards = projects.filter(({ id }) => includes(id))
+    if (cards.length) {
+      const page = await camera(2)
+      for (const { id, slug } of cards) await capture(page, id, '/p/' + slug)
+      await page.close()
     }
-    if (includes('carving')) {
-      await page.setViewportSize({ width: 1440, height: 900 })
-      await capture(page, 'carving', '/play/carving')
+    if (includes('reflections') || cards.length) await reflections()
+    if (includes('spring') || includes('carving')) {
+      const page = await camera(1)
+      if (includes('carving')) await capture(page, 'carving', '/play/carving')
+      if (includes('spring')) {
+        await poster(page, 'spring', 2240, 900, 1540)
+        await poster(page, 'spring-phone', 680, 1700, 480)
+      }
     }
     assert.deepEqual(errors, [])
   } finally {

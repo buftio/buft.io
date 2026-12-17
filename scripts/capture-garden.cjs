@@ -33,11 +33,25 @@ async function capture(
     await page.goto(site)
     await page.waitForSelector('.garden-canvas.is-live canvas')
     await page.waitForSelector('.stone-door', { state: 'visible' })
+    // Capture clean plates. Live labels move with the camera.
+    await page.addStyleTag({
+      content:
+        '.lotus-credits, .visitor-call, .stone-door, nextjs-portal { display:none!important }',
+    })
     if (name === 'social') {
-      await page.evaluate(() => document.fonts.ready)
       await page.addStyleTag({
-        content: 'nextjs-portal{display:none!important}',
+        content: `
+          .site-header nav, .journey-footer, .hero-actions, .story-caption p {display:none}
+          .site-header { top: 46px; left: 6.7% }
+          .brand { transform-origin:left center; transform:scale(1.26) }
+          .story-layer { left: 6.7%; top: 56%; width: 54% }
+          .story-caption h1 { font-size: 135px; line-height: 1.01; margin-top: .146em }
+          .story-caption .eyebrow { font-size: 21px; color:#ffd1a4; letter-spacing: .137em }
+          .scene-shade { background:linear-gradient(90deg,#100d1bf2, #1b0f1bba 29%,transparent 57%),
+            linear-gradient(0deg, #130b1c69, transparent 20%, transparent 89%, #10071944) }
+        `,
       })
+      await page.evaluate(() => document.fonts.ready)
       await page.waitForTimeout(350)
       const png = await page.screenshot()
       assert.deepEqual(errors, [])
@@ -47,7 +61,7 @@ async function capture(
     await page.addStyleTag({
       content: `
       .scene-shade, .journey-footer, .site-header, .story-layer,
-      .garden-poster, nextjs-portal { visibility: hidden !important }
+      .garden-poster { visibility: hidden !important }
     `,
     })
     await page.evaluate(
