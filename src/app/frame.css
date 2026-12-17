@@ -114,13 +114,80 @@
   top: clamp(18px, 4vh, 42px);
   left: 5%;
 }
-.paper-boat {
+.paper-crossing {
   position: absolute;
-  z-index: -1;
   width: min(40%, 510px);
   left: 66%;
   top: 65%;
   translate: -50% -50%;
+}
+.world > .paper-boat {
+  position: absolute;
+  pointer-events: none;
+  width: min(21vw, 33vh);
+  left: 63%;
+  top: 78%;
+  translate: -50% -51%;
+}
+.world > .paper-boat .moon-wake {
+  display: none;
+}
+@media (max-aspect-ratio: 94/100) and (min-height: 501px) {
+  .world > .paper-boat {
+    left: 39%;
+    top: 53%;
+    width: min(44vw, 21vh);
+  }
+}
+.lost .enter-button {
+  position: static;
+  gap: 12px;
+  margin-top: 12px;
+}
+.lost .enter-button:hover > svg {
+  transform: translateX(-4px);
+}
+.lost .paper-crossing .paper-boat {
+  width: 100%;
+  transform: none;
+  display: block;
+  overflow: visible;
+}
+.lost .moon-wake {
+  opacity: 0;
+  transform-origin: 220px 200px;
+  transform: scale(0.53, 0.26);
+  transition:
+    opacity 0.65s,
+    transform 0.8s cubic-bezier(0.25, 0.76, 0.26, 1);
+}
+.lost .warm-wake {
+  transition: opacity 0.55s;
+}
+.lost .enter-button:is(:hover, :focus-visible, :active) .moon-wake {
+  opacity: 1;
+  transform: none;
+}
+.lost .enter-button:is(:hover, :focus-visible, :active) .warm-wake {
+  opacity: 0.14;
+}
+.lost .enter-button:is(:hover, :focus-visible, :active) .moon-wake path {
+  animation: boat-star 2.4s ease-in-out infinite alternate;
+}
+.lost .moon-wake .lost-moon {
+  transition: transform 0.9s;
+  transform: translateY(-8px);
+}
+.lost .enter-button:is(:hover, :focus-visible, :active) .lost-moon {
+  transform: none;
+}
+@keyframes boat-star {
+  0% {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 1;
+  }
 }
 .adrift {
   transform-origin: 50% 65%;
@@ -135,18 +202,13 @@
   }
 }
 .lost-caption {
-  max-width: min(520px, 45vw);
+  max-width: min(585px, 45vw);
   text-wrap: balance;
 }
 .lost-caption h1 {
   font-size: clamp(46px, min(6vw, 12vh), 84px);
   line-height: 1.02;
   margin: 22px 0;
-}
-.lost-caption p {
-  font-size: 16px;
-  line-height: 1.65;
-  color: #f2dece;
 }
 @media (max-aspect-ratio: 1/1) {
   .lost {
@@ -162,7 +224,7 @@
       url('/valley.webp') 70% top / auto 70svh no-repeat,
       #100d18;
   }
-  .paper-boat {
+  .paper-crossing {
     top: 43svh;
     left: 50%;
     width: min(81%, 40svh);
@@ -186,10 +248,8 @@
     font-size: 10dvh;
     margin-block: 9px;
   }
-  .lost-caption p {
-    font-size: 14px;
-  }
-  .paper-boat {
+
+  .paper-crossing {
     width: min(40%, 72dvh);
   }
 }

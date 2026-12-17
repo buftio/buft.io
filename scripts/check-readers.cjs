@@ -103,9 +103,23 @@ async function readers(browser, width, height) {
     assert.equal(missing.status(), 404)
     await settle()
     await snap('lost')
-    await hit(at('.lost .enter-button'))
+    const home = at('.lost .enter-button')
+    if (phone) await hit(at('.paper-crossing'))
+    else {
+      await home.focus()
+      await page.waitForFunction(
+        () =>
+          getComputedStyle(document.querySelector('.moon-wake')).opacity ===
+          '1',
+      )
+      await snap('moon')
+      await page.keyboard.press('Enter')
+    }
     await page.waitForURL(base + '/')
     await at('.garden-canvas.is-live').waitFor()
+    assert.match(await at('.world').getAttribute('aria-label'), /paper boat/)
+    await page.waitForTimeout(780)
+    await snap('home')
     assert.deepEqual(errors, [])
     console.log(width, 'print, CV and credit returns, 404 and lake passed')
   } finally {

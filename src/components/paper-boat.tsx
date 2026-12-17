@@ -25,6 +25,57 @@ export function PaperBoat() {
           <stop offset="1" stopColor="#e97925" stopOpacity="0" />
         </radialGradient>
       </defs>
+      <g className="moon-wake">
+        <defs>
+          <radialGradient id="moonpool">
+            <stop stopColor="#18355f" />
+            <stop offset=".56" stopColor="#152341" stopOpacity=".86" />
+            <stop offset="1" stopColor="#111932" stopOpacity="0" />
+          </radialGradient>
+          <linearGradient id="silver" x2="0" y2="1">
+            <stop stopColor="#fff5d5" />
+            <stop offset="1" stopColor="#8eaaff" />
+          </linearGradient>
+          <clipPath id="moon-slats">
+            {[218, 225, 234, 242, 248, 254, 262, 269, 275, 281].map((y, i) => (
+              <rect
+                key={y}
+                x={180 + 6 * Math.sin(i * 5)}
+                y={y}
+                width={81}
+                height={i < 4 ? 6 : 4}
+                rx="2"
+              />
+            ))}
+          </clipPath>
+        </defs>
+        <ellipse cx="220" cy="235" rx="222" ry="70" fill="url(#moonpool)" />
+        <g className="lost-moon" clipPath="url(#moon-slats)">
+          <ellipse cx="223" cy="242" rx="29" ry="34" fill="url(#silver)" />
+        </g>
+        <path
+          d="M102 243h28m8 4h43m66 9h57m-23-21h44m-195-6h30m23 34h14m63 4h21"
+          opacity=".6"
+          stroke="#a8c9ff"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+        />
+        {[
+          [113, 230],
+          [155, 251],
+          [278, 248],
+          [321, 228],
+          [192, 261],
+          [305, 223],
+        ].map(([x, y], i) => (
+          <path
+            key={x}
+            d={'M' + x + ' ' + (y - 4) + 'l1 3 3 1-3 1-1 3-1-3-3-1 3-1Z'}
+            fill="#fff3c9"
+            style={{ animationDelay: -i * 0.37 + 's' }}
+          />
+        ))}
+      </g>
       <ellipse
         cx="226"
         cy="198"
@@ -33,7 +84,14 @@ export function PaperBoat() {
         fill="#251221"
         opacity=".56"
       />
-      <ellipse cx="226" cy="215" rx="135" ry="68" fill="url(#reflection)" />
+      <ellipse
+        className="warm-wake"
+        cx="226"
+        cy="215"
+        rx="135"
+        ry="68"
+        fill="url(#reflection)"
+      />
       <g stroke="#ffe79d" strokeLinecap="round">
         <path
           d="M150 180C-52 185 49 211 150 212M180 213H278M292 212C413 206 425 188 313 183M76 183 40 188M35 201C62 220 158 224 207 224M262 223Q393 221 417 202"
@@ -46,6 +104,11 @@ export function PaperBoat() {
         />
       </g>
       <g className="adrift">
+        <path
+          d="M147 196l-19 22 57 4 17-17 20 6 20-7 74 12-22-20z"
+          opacity=".28"
+          fill="#f8a75c"
+        />
         <path fill="#8c3632" d="m90 123 122 16 145-27-65 80-146 2z" />
         <path fill="url(#sail)" d="m216 65 74 100-66 11-72-9z" />
         <path fill="#b35536" d="m216 65 9 114-76-8z" />

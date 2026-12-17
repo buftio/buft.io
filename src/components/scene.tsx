@@ -37,6 +37,7 @@ export type SceneProps = {
   preview: number | null
   onPreview: (index: number | null) => void
   night: boolean
+  paperBoat: boolean
   selected: number | null
   reduced: boolean
   onOpen: (index: number) => void
@@ -210,7 +211,11 @@ export function Scene(
         <Shallows ripples={ripples} sky={sky} />
         <Reeds reduced={still} />
         {live && !behind && props.active === -1 && (
-          <LakeLife reduced={props.reduced} ripples={ripples} />
+          <LakeLife
+            reduced={props.reduced}
+            ripples={ripples}
+            paper={props.paperBoat}
+          />
         )}
         <mesh
           position={[-0.11, waterLevel, -0.36]}

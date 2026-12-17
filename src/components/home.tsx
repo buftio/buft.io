@@ -47,6 +47,7 @@ export function Home({ initial = null }: { initial?: number | null }) {
     route.root = root.current
     return () => route.cancel()
   }, [])
+  const [paperBoat, setPaperBoat] = useState(false)
   const [flat, setFlat] = useState(false)
   const [active, setActive] = useState(-1)
   const [preview, setPreview] = useState<number | null>(null)
@@ -194,6 +195,7 @@ export function Home({ initial = null }: { initial?: number | null }) {
         return
       }
       travel.current.cancel()
+      if (location.hash === '#paper-boat') setPaperBoat(true)
       const hashed = projects.findIndex(
         (item) => `#${item.slug}` === window.location.hash,
       )
@@ -284,8 +286,12 @@ export function Home({ initial = null }: { initial?: number | null }) {
       >
         <figure
           className="world"
+          aria-label={
+            paperBoat
+              ? 'A paper boat drifts past the traveler on the lake'
+              : 'A seated traveler among glowing lotuses on a mountain lake'
+          }
           {...spin}
-          aria-label="A seated traveler among glowing lotuses on a mountain lake"
         >
           <GardenStart
             flat={flat}
@@ -293,6 +299,7 @@ export function Home({ initial = null }: { initial?: number | null }) {
             preview={preview}
             onPreview={setPreview}
             night={night}
+            paperBoat={paperBoat}
             landing={initial === null}
             progress={progress}
             active={active}

@@ -12,6 +12,10 @@ const Scene = dynamic(() => import('../scene').then((module) => module.Scene), {
   loading: () => null,
 })
 
+const PaperBoat = dynamic(() =>
+  import('../paper-boat').then((m) => m.PaperBoat),
+)
+
 export function GardenStart({
   landing,
   flat,
@@ -60,6 +64,7 @@ export function GardenStart({
   return (
     <>
       <GardenPoster night={flat && scene.night} full={showScene} />
+      {flat && scene.paperBoat && scene.active === -1 && <PaperBoat />}
       {showScene && (
         <SceneBoundary
           onFailure={() => onUnavailable(true)}
