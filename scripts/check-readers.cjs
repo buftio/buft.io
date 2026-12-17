@@ -139,6 +139,21 @@ async function readers(browser, width, height) {
     assert.match(await at('.world').getAttribute('aria-label'), /paper boat/)
     await page.waitForTimeout(780)
     await snap('home')
+    await page.keyboard.press('ArrowRight')
+    await at('.project-company').waitFor({ state: 'attached' })
+    await hit(at('.site-header .brand'))
+    await at('.hero-actions').waitFor()
+    assert.doesNotMatch(
+      await at('.world').getAttribute('aria-label'),
+      /paper boat/,
+    )
+    await at('.site-header a[href^="mailto:"]').waitFor()
+    const studio = at('.story-caption .work-link[href="/p/sperasoft2019"]')
+    assert.equal(await studio.textContent(), 'Halo and FIFA')
+    if (phone) await hit(studio)
+    else await studio.press('Enter')
+    await page.waitForURL(base + '/p/sperasoft2019')
+    await at('.spera-story').waitFor()
     assert.deepEqual(errors, [])
     console.log(width, 'print, CV and credit returns, 404 and lake passed')
   } finally {

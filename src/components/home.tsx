@@ -171,6 +171,7 @@ export function Home({ initial = null }: { initial?: number | null }) {
       const nearest = Math.round(progress.current)
       if (pending.current !== null && nearest !== pending.current) return
       pending.current = null
+      if (nearest >= 0) setPaperBoat(false)
       setActive(nearest)
     }
     const onResize = () => {
@@ -346,7 +347,7 @@ export function Home({ initial = null }: { initial?: number | null }) {
               flat={flat}
               key={active}
               index={active}
-              onEnter={() => openProject(Math.max(0, active))}
+              onEnter={openProject}
             />
           </div>
         )}

@@ -140,6 +140,9 @@
   letter-spacing: -0.055em;
   color: #fff1dc;
 }
+.contact-icon {
+  display: none;
+}
 .site-header nav {
   gap: clamp(20px, 2.4vw, 44px);
 }
@@ -522,15 +525,15 @@
   }
 }
 @media (min-height: 501px) and ((max-width: 699px) or (max-aspect-ratio: 94/100)) {
-  .site-header,
   .journey-footer {
     inset-inline: 5%;
   }
   .site-header {
+    inset-inline: 4%;
     top: 14px;
   }
   .site-header nav {
-    gap: 12px;
+    gap: 9px;
   }
   .site-header a {
     font-size: 13px;
@@ -545,8 +548,15 @@
     font-size: 19px;
   }
   .site-header a svg,
-  .site-header a[href^='mailto'] {
+  .site-header a[href^='mailto'] span {
     display: none;
+  }
+  .site-header a[href^='mailto'] {
+    width: 30px;
+    justify-content: center;
+  }
+  .site-header a .contact-icon {
+    display: block;
   }
   .scene-shade {
     background: linear-gradient(
@@ -702,6 +712,17 @@
   text-decoration: underline;
   text-decoration-color: #ffbf9080;
   text-underline-offset: 0.2em;
+}
+.work-link {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: #ffdec056;
+  text-underline-offset: 0.2em;
+  white-space: nowrap;
+}
+.work-link:is(:hover, :focus-visible) {
+  color: #ffcd99;
+  text-decoration-color: currentColor;
 }
 .wabi-link:hover {
   color: #fff1dc;

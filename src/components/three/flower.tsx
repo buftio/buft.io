@@ -10,6 +10,8 @@ import { useTravel } from '../world-travel'
 import { miniature } from './miniatures/collection'
 
 const radius = 1.35
+// The first lotus is already open to 0.83 on arrival. The wake belongs to the next lift.
+const rippleAt = 0.87
 const follow = (
   value: number,
   target: number,
@@ -112,7 +114,7 @@ export function Flower({
       reduced,
     )
     state.attention = follow(state.attention, near ? 1 : 0, delta, 8, reduced)
-    if (!reduced && previous < 0.78 && state.bloom >= 0.78) {
+    if (!reduced && previous < rippleAt && state.bloom >= rippleAt) {
       const { x, z } = root.position
       ripples.add(x, z, 0.29)
     }

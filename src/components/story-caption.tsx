@@ -11,8 +11,20 @@ export function StoryCaption({
 }: {
   flat: boolean
   index: number
-  onEnter: () => void
+  onEnter: (choice: number) => void
 }) {
+  const shortcut = (id: string, title: string) => {
+    const choice = projects.findIndex((p) => p.id === id)
+    return (
+      <a
+        className="work-link"
+        href={projectPath(choice)}
+        onClick={enhance(() => onEnter(choice))}
+      >
+        {title}
+      </a>
+    )
+  }
   const project = index >= 0 ? projects[index] : null
   return (
     <div className="story-caption">
@@ -27,7 +39,7 @@ export function StoryCaption({
           <a
             className="enter-button"
             href={projectPath(index)}
-            onClick={enhance(onEnter)}
+            onClick={enhance(() => onEnter(index))}
           >
             {project.action} <ArrowUpRight size={19} />
           </a>
@@ -44,14 +56,15 @@ export function StoryCaption({
             <a className="wabi-link" href={wabi.url}>
               Wabi
             </a>
-            . {flat ? 'Browse' : 'Play through'} my work on voice AI, lab tools,
-            Halo and FIFA.
+            . {flat ? 'Browse' : 'Play through'} my work on{' '}
+            {shortcut('glite', 'voice AI')}, {shortcut('quantori', 'lab tools')}
+            , {shortcut('sperasoft', 'Halo and FIFA')}.
           </p>
           <div className="hero-actions">
             <a
               className="enter-button"
               href={projectPath(0)}
-              onClick={enhance(onEnter)}
+              onClick={enhance(() => onEnter(0))}
             >
               {flat ? 'Explore my work' : 'Play the first story'}{' '}
               <ArrowRight size={18} />

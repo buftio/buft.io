@@ -66,6 +66,7 @@ async function check(browser, width, height, touch) {
     await live()
     await page.waitForSelector('.stone-door')
     if (!touch) {
+      await page.waitForTimeout(580)
       await page.mouse.click(width * 0.56, height * 0.79)
       await page.waitForFunction(() =>
         window.waves.some(
