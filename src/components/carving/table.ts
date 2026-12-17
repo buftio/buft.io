@@ -4,6 +4,8 @@ import type { Contact } from './field'
 import type { Fragment } from './fracture'
 export { bench, cos, sin }
 const span = 6.64
+const stoneOffset = 3.08
+const rackOffset = 3.94
 export const rackY = bench + 0.31
 
 export class Table {
@@ -27,10 +29,21 @@ export class Table {
     this.height = h
     const main = canvas.closest('main')!
     const header = main.querySelector('header')!.getBoundingClientRect().bottom
-    const footer = main.querySelector('footer')!.getBoundingClientRect().top
+    const links = main.querySelector('footer')!
+    const footer = links.getBoundingClientRect().top
     const short = h < 550 && w > h * 1.32
+    const rackSpan = (s: number) => Math.min(Math.max(6.76 * s, 268), w * 0.96)
     const top = short ? 4 : header + 14
-    const candidate = Math.max(1, (h - top - (short ? 38 : 68)) / 7.67)
+    let candidate = Math.max(1, (h - top - (short ? 38 : 68)) / 7.67)
+    if (short) {
+      const free =
+        w / 2 - links.firstElementChild!.getBoundingClientRect().right
+      if (free < rackSpan(candidate) / 2 + 8) {
+        const halfRack = Math.max(26, 0.49 * candidate)
+        const space = footer - top - halfRack - 6
+        candidate = Math.max(1, space / (stoneOffset + rackOffset))
+      }
+    }
     const narrow = w < 9.98 * candidate
     const room = Math.max(8, footer - header - 24)
     const s = (this.scale = narrow
@@ -39,10 +52,10 @@ export class Table {
     const surplus = narrow ? Math.max(0, room - 9.1 * s) : 0
     this.middle = narrow
       ? header + 12 + 4.45 * s + surplus * 0.43
-      : top + 3.08 * s
+      : top + stoneOffset * s
     this.rack =
-      (3.94 + rackY * sin + Math.min(0.78, (surplus / s) * 0.274)) / cos
-    this.rackWidth = Math.min(Math.max(6.76, 268 / s), (w * 0.96) / s)
+      (rackOffset + rackY * sin + Math.min(0.78, (surplus / s) * 0.274)) / cos
+    this.rackWidth = rackSpan(s) / s
     this.half = w / (2 * s)
     this.birdX = narrow ? 2.57 : 3.96
     this.birdZ = narrow
@@ -61,6 +74,7 @@ export class Table {
       this.lampZ,
       bench + this.lampSize * 0.79,
     )
+    main.toggleAttribute('data-compact', short)
     const css = main.style
     css.setProperty('--rack-width', this.rackWidth * s + 'px')
     css.setProperty('--rack-y', this.screen(0, this.rack, rackY).y + 'px')

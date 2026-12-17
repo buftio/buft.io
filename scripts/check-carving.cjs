@@ -168,6 +168,40 @@ async function run(browser, mode, phone = false) {
     assert(!(await openHole()))
     const front = await record()
     await turn()
+    if (mode === 'touch') {
+      const upright = page.viewportSize()
+      for (const [width, height] of [
+        [568, 320],
+        [728, 548],
+        [844, 390],
+      ]) {
+        await page.setViewportSize({ width, height })
+        await frames()
+        const overlaps = await page.evaluate(() => {
+          const targets = Array.from(
+            document.querySelectorAll('.carving :is(button, a)'),
+            (el) => el.getBoundingClientRect(),
+          )
+          return targets.some((a, i) =>
+            targets
+              .slice(i + 1)
+              .some(
+                (b) =>
+                  a.left < b.right &&
+                  a.right > b.left &&
+                  a.top < b.bottom &&
+                  a.bottom > b.top,
+              ),
+          )
+        })
+        assert(!overlaps, 'Touch targets overlap at ' + width + '×' + height)
+        await tap('.roll-up')
+        await tap('.roll-down')
+        assert.equal((await record()).depth, front.depth)
+      }
+      await page.setViewportSize(upright)
+      await frames()
+    }
     await tap('.roll-right')
     await tap('.roll-right')
     await turn()

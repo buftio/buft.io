@@ -294,8 +294,20 @@
   rotate: -90deg;
 }
 .roll-down {
-  top: var(--reach);
+  top: min(var(--reach), calc(var(--rack-y) - var(--stone-y) - 50px));
   rotate: 90deg;
+}
+.carving[data-compact] .quarter-turns {
+  --reach: calc(var(--pitch) * 3.36);
+}
+.carving[data-compact] :is(.roll-up, .roll-down) {
+  left: calc(var(--pitch) * -2.92);
+}
+.carving[data-compact] .roll-up {
+  top: calc(var(--pitch) * -1.86);
+}
+.carving[data-compact] .roll-down {
+  top: calc(var(--pitch) * 1.86);
 }
 .split-line {
   position: absolute;
