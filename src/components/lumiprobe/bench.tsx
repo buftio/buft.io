@@ -1,7 +1,8 @@
 'use client'
 import { useFirstFrame } from '../three/first-frame'
 
-import { Canvas, useFrame, useThree } from '@react-three/fiber'
+import { PreparedCanvas } from '../three/prepared-canvas'
+import { useFrame, useThree } from '@react-three/fiber'
 import { memo, useLayoutEffect, useMemo, useRef } from 'react'
 import { Group, Quaternion, Vector3, MeshStandardMaterial } from 'three'
 import { Clay, clay, geo } from '../marketdata/models/clay'
@@ -258,7 +259,7 @@ function Stage(props: Props) {
 
 export default function Bench(props: Props) {
   return (
-    <Canvas
+    <PreparedCanvas
       orthographic
       shadows="percentage"
       frameloop="demand"
@@ -268,6 +269,6 @@ export default function Bench(props: Props) {
       gl={{ alpha: true, antialias: true }}
     >
       <Stage {...props} />
-    </Canvas>
+    </PreparedCanvas>
   )
 }

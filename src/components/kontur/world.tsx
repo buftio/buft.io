@@ -1,7 +1,8 @@
 'use client'
 import { useFirstFrame } from '../three/first-frame'
 
-import { Canvas, useFrame } from '@react-three/fiber'
+import { PreparedCanvas } from '../three/prepared-canvas'
+import { useFrame } from '@react-three/fiber'
 import { useRef, useState, type RefObject } from 'react'
 import { Rig } from './camera'
 import { DeliveryGuide } from './guide'
@@ -107,7 +108,7 @@ function Scene({
 export default function World(props: Props) {
   const paused = props.inspecting || (props.reduced && !props.registered)
   return (
-    <Canvas
+    <PreparedCanvas
       shadows="percentage"
       frameloop={paused ? 'demand' : 'always'}
       dpr={[1, 1.5]}
@@ -115,6 +116,6 @@ export default function World(props: Props) {
       camera={{ fov: 40, near: 0.1, far: 80, position: [0, 14, 10] }}
     >
       <Scene {...props} />
-    </Canvas>
+    </PreparedCanvas>
   )
 }

@@ -4,10 +4,10 @@ import { useTravelCamera } from '../three/travel-camera'
 
 import { AmbientFrames } from '../three/ambient-frames'
 import { Steam } from '../three/steam'
-import { Canvas, createPortal, useFrame, useThree } from '@react-three/fiber'
+import { PreparedCanvas } from '../three/prepared-canvas'
+import { createPortal, useFrame, useThree } from '@react-three/fiber'
 import { useAnimations, useGLTF } from '@react-three/drei'
 import {
-  Suspense,
   useEffect,
   useLayoutEffect,
   useMemo,
@@ -175,17 +175,7 @@ function Characters({
       }),
     [scene, source.scene],
   )
-  const get = useThree((state) => state.get)
-  useEffect(() => {
-    const id = window.requestIdleCallback?.(() => {
-      if (salon.visible) return
-      const { gl, camera, scene } = get()
-      gl.compile(salon, camera, scene)
-    })
-    return () => {
-      if (id !== undefined) window.cancelIdleCallback(id)
-    }
-  }, [get, salon])
+
   const lamp = scene.getObjectByName('Lamp')
   const lampBase = scene.getObjectByName('LampBase')
   const bulb = scene.getObjectByName('LampBulb')
@@ -412,7 +402,7 @@ function Lighting({
 
 export default function Cafe(props: Props) {
   return (
-    <Canvas
+    <PreparedCanvas
       frameloop="demand"
       resize={{ offsetSize: true, debounce: 0, scroll: false }}
       orthographic
@@ -427,9 +417,7 @@ export default function Cafe(props: Props) {
         evening={props.evening}
         paused={props.paused}
       />
-      <Suspense fallback={null}>
-        <Characters {...props} />
-      </Suspense>
-    </Canvas>
+      <Characters {...props} />
+    </PreparedCanvas>
   )
 }

@@ -2,7 +2,8 @@
 import { useFirstFrame } from '../three/first-frame'
 import { useTravelCamera } from '../three/travel-camera'
 
-import { Canvas, useFrame, useThree } from '@react-three/fiber'
+import { PreparedCanvas } from '../three/prepared-canvas'
+import { useFrame, useThree } from '@react-three/fiber'
 import { useLayoutEffect, useMemo, useRef, type RefObject } from 'react'
 import {
   MathUtils,
@@ -356,7 +357,7 @@ function Scene({
 
 export default function World(props: Props) {
   return (
-    <Canvas
+    <PreparedCanvas
       shadows="percentage"
       frameloop="demand"
       dpr={[1, 1.5]}
@@ -364,6 +365,6 @@ export default function World(props: Props) {
       camera={{ fov: 40, near: 0.1, far: 80, position: stations.dock.position }}
     >
       <Scene {...props} />
-    </Canvas>
+    </PreparedCanvas>
   )
 }
