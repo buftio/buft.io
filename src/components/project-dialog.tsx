@@ -4,6 +4,7 @@ import { ArrowLeft } from 'lucide-react'
 import { preload } from 'react-dom'
 import dynamic from 'next/dynamic'
 import { Brand } from './brand'
+import { useReaderReturn } from './use-reader-return'
 import { Crossing, useTravel } from './world-travel'
 import { useState, useEffect, useCallback, type Ref } from 'react'
 import { projects } from '@/lib/projects'
@@ -96,6 +97,7 @@ export function ProjectDialog({
 }) {
   const [focused, setFocused] = useState<number | null>(null)
   const opened = projects[index]
+  const reader = useReaderReturn()
   if (opened.id === 'glite')
     preload('/glite-room.glb', {
       as: 'fetch',
@@ -128,7 +130,8 @@ export function ProjectDialog({
       }}
       onCancel={(event) => {
         event.preventDefault()
-        onClose()
+        if (reader) window.history.back()
+        else onClose()
       }}
       aria-labelledby="project-heading"
     >
@@ -136,14 +139,27 @@ export function ProjectDialog({
         className="project-window-bar"
         data-loading={(loaded !== index && print !== index) || undefined}
       >
-        <button
-          className="brand lake-link"
-          onClick={onClose}
-          aria-label="Close project, return to lake"
-        >
-          <ArrowLeft className="back-arrow" size={18} aria-hidden="true" />
-          <Brand />
-        </button>
+        <div className="project-returns">
+          {reader && (
+            <button
+              className="reader-back"
+              onClick={() => window.history.back()}
+              aria-label={'Back to ' + reader}
+            >
+              <ArrowLeft size={18} aria-hidden="true" /> {reader}
+            </button>
+          )}
+          <button
+            className="brand lake-link"
+            onClick={onClose}
+            aria-label="Close project, return to lake"
+          >
+            {!reader && (
+              <ArrowLeft className="back-arrow" size={18} aria-hidden="true" />
+            )}
+            <Brand />
+          </button>
+        </div>
         <span className="world-name">
           {opened.name}
           <small>{opened.period}</small>

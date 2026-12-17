@@ -31,8 +31,8 @@ export const projects: Project[] = [
     story:
       'I led full-stack development at Glite, building the Image Test, voice agent pipeline, and speech evaluation, and scaling acquisition tests.',
     details: [
-      'Built the Image Test, production voice agent pipeline, and speech evaluation.',
-      'Led three developers, ran PostHog funnel experiments, and scaled acquisition tests to hundreds of thousands of users a month.',
+      'Led three developers building voice lessons, a picture test and pronunciation feedback.',
+      'Ran PostHog experiments and scaled acquisition tests to hundreds of thousands of users a month.',
     ],
     color: '#c5edb6',
     logo: '/logos/glite.svg',
@@ -52,8 +52,8 @@ export const projects: Project[] = [
     story:
       'I built a docking agent for supercomputers and turned a prototype into a shared workspace for 70+ researchers. I also worked on software for preclinical studies and a data platform for AstraZeneca.',
     details: [
-      'Built an agent that ran molecular docking jobs on supercomputers in 2024.',
-      'Took the shared research workspace from prototype to use by more than 70 researchers.',
+      'Turned a prototype into a shared workspace used by 70+ researchers.',
+      'Built an agent that ran molecular docking jobs on supercomputers.',
     ],
     color: '#98bbf2',
     logo: '/logos/quantori.webp',
@@ -73,8 +73,7 @@ export const projects: Project[] = [
     story:
       'I worked on the system recruiters used to manage candidates from application to offer, including vacancy publishing, search filters, and the candidate workflow.',
     details: [
-      'Simplified vacancy publishing and candidate workflows.',
-      'Worked on search filters for recruiters managing candidates from application to offer.',
+      'Made it easier for recruiters to publish jobs, filter candidates and track each application through to an offer.',
     ],
     color: '#ffd45b',
     url: 'https://yandex.com',
@@ -93,9 +92,8 @@ export const projects: Project[] = [
     story:
       'I built the backend and frontend from scratch for AKTS, a carpet factory, turning its daily paperwork into software.',
     details: [
-      'Led backend development and shipped the first version in one month.',
-      'Replaced hand-checked delivery invoices with automated verification.',
-      'Moved factory cost calculations out of manual Excel sheets into software.',
+      'Led backend development for a carpet factory and shipped the first version in a month.',
+      'Automated invoice checks and moved cost calculations out of spreadsheets.',
     ],
     color: '#e8a7ca',
   },
@@ -113,8 +111,7 @@ export const projects: Project[] = [
     story:
       'I joined a marketplace analytics team to work out what needed attention and make the next steps practical. Better workflows and shared monitoring gave the team a clearer view of its own product.',
     details: [
-      'Audited the product and turned the findings into an engineering roadmap.',
-      'Introduced shared monitoring, logging, and development workflows.',
+      'Audited a marketplace analytics product, prioritized fixes and set up shared logs and monitoring for the team.',
     ],
     color: '#a7d9c2',
   },
@@ -132,8 +129,7 @@ export const projects: Project[] = [
     story:
       'A single research slide can be 10–30 GB. I built the viewer that let 30+ lab scientists search, compare, and annotate thousands of them together with AI assistance.',
     details: [
-      'Made thousands of 10–30 GB microscope images searchable and navigable like a map.',
-      'Built a shared annotation workspace used by more than 30 lab scientists.',
+      'Built a map viewer for 30+ scientists to search and annotate thousands of microscope images, each 10–30 GB.',
     ],
     color: '#70d2d3',
     url: 'https://www.epam.com',
@@ -152,9 +148,8 @@ export const projects: Project[] = [
     story:
       'I built gameplay features and editor tools for Halo, plus team management systems and menus for FIFA 22.',
     details: [
-      'Built tools for Halo designers and an in-engine testing framework to keep the editor stable.',
-      'Cut a typical artist task from 4 hours to 2 with Maya and Perforce integrations.',
-      'Built team management systems and menus for FIFA 22 alongside designers and QA.',
+      'Cut a routine art task from four hours to two with Maya and Perforce integrations.',
+      'Built editor tools and tests for Halo, and team management menus for FIFA 22.',
     ],
     color: '#ea9c79',
     logo: '/logos/sperasoft.png',
@@ -175,8 +170,8 @@ export const projects: Project[] = [
     story:
       'I built online business registration and a tax payment API for three banks. In customs software, my logs cut the time it took to find bugs in half.',
     details: [
-      'Built APIs, client SDKs, and docs that plugged three major banks into one tax-payment integration.',
-      'Set up customs service logging so bugs were found twice as fast without blocking QA on developers.',
+      'Connected three banks to one tax payment API.',
+      'Added logs that halved the time it took to find bugs in customs software.',
     ],
     color: '#8eafff',
     logo: '/logos/kontur.svg',

@@ -10,13 +10,13 @@ const site = process.argv[2] || 'http://localhost:8771'
 const shots = {
   glite: [918, 492, 720],
   quantori: [961, 459, 854],
-  yandex: [1008, 302, 730],
+  yandex: [559, 410, 350],
   akts: [430, 555, 630],
   marketdata: [963, 442, 940],
-  epam: [903, 464, 1030],
-  sperasoft: [1027, 345, 804],
-  kontur: [945, 482, 925],
-  lumiprobe: [1073, 290, 718],
+  epam: [693, 388, 809],
+  sperasoft: [710, 515, 885],
+  kontur: [940, 364, 886],
+  lumiprobe: [719, 586, 520],
   carving: [720, 415, 1194],
 }
 
@@ -33,10 +33,16 @@ async function capture(page, id, url) {
   } else {
     await page.waitForSelector('.project-window-bar:not([data-loading])')
   }
+  if (id === 'epam') {
+    await page.locator('.e-scan').click()
+    await page.locator('.e-zoom').waitFor()
+  }
   await page.addStyleTag({
     content: `
     nextjs-portal, .spring header, .spring-return, .project-window-bar, .e-scan, .full-toggle,
-    .spera-halo, .spera-football-link, .hiring-light, .port-controls,
+    .spera-halo,.spera-ramp,.spera-intro,.spera-artists,.spera-to-match,
+    .hiring-light, .hiring-intro, .hiring-office-note, .hiring-office::after, .port-controls,
+    .e-objective,.e-hud,.e-atlas,.e-zoom,.e-mine,.e-first-well,.lumi-switch,.lumi-sample svg,
     .market-stop, .harbor-notes, .spera-sign, .e-intro, .glite-scene-controls {visibility:hidden!important}
   `,
   })

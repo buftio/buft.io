@@ -5,6 +5,8 @@ import { ArrowLeft, ArrowUpRight } from 'lucide-react'
 import { Brand } from '@/components/brand'
 import { siteUrl } from '@/lib/site'
 import { author } from '@/lib/profile'
+import { projects } from '@/lib/projects'
+import { projectPath } from '@/components/project-link'
 import { ThanksAnalytics } from './analytics'
 import './thanks.css'
 
@@ -32,6 +34,11 @@ function Source({ href, children }: { href: string; children: string }) {
       <ArrowUpRight aria-hidden="true" size={14} />
     </a>
   )
+}
+
+function Visit({ id }: { id: string }) {
+  const index = projects.findIndex((project) => project.id === id)
+  return <a href={projectPath(index)}>{projects[index].name}</a>
 }
 
 export default function Thanks() {
@@ -101,7 +108,7 @@ export default function Thanks() {
             <p>
               For the joy of watching the first thing roll down a belt you just
               built. Thanks to Wube for that feeling. I wanted a little of it in{' '}
-              <Link href="/p/kontur2017">Kontur</Link>.
+              <Visit id="kontur" />.
             </p>
             <h3>
               <Source href="https://papersplea.se/">Papers, Please</Source>
@@ -120,8 +127,7 @@ export default function Thanks() {
             <h3>Rocket jumping</h3>
             <p>
               To the players who found a way to fly and showed everyone else.
-              The little guy in <Link href="/p/sperasoft2019">Sperasoft</Link>{' '}
-              dreams about it.
+              The little guy in <Visit id="sperasoft" /> dreams about it.
             </p>
           </div>
         </section>
@@ -137,10 +143,10 @@ export default function Thanks() {
               </Source>
             </h3>
             <p>
-              The slide in <Link href="/p/epam2021">EPAM</Link> is real. Thank
-              you to the teams at Radboud UMC and UMC Utrecht who shared{' '}
-              <code>tumor_091</code> under CC0, and to the pathologists who drew
-              the outlines. The spread in the game is fictional.
+              The slide in <Visit id="epam" /> is real. Thank you to the teams
+              at Radboud UMC and UMC Utrecht who shared <code>tumor_091</code>{' '}
+              under CC0, and to the pathologists who drew the outlines. The
+              spread in the game is fictional.
             </p>
           </div>
         </section>

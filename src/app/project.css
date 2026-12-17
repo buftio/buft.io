@@ -51,6 +51,41 @@ dialog.project-dialog {
   background: linear-gradient(#110b1959, transparent);
   pointer-events: none;
 }
+.project-returns,
+.reader-back {
+  display: flex;
+  align-items: center;
+  justify-self: start;
+}
+.project-returns {
+  gap: clamp(5px, 1.2vw, 20px);
+}
+.reader-back {
+  padding: 0;
+  gap: 5px;
+  min-height: 44px;
+  color: #fff1dc;
+  font:
+    700 14px Manrope,
+    sans-serif;
+}
+.reader-back:is(:hover, :focus-visible) {
+  color: #ffb67b;
+}
+@media (max-width: 940px) {
+  .reader-back + .lake-link.brand span {
+    display: none;
+  }
+}
+@media (max-width: 388px) {
+  .reader-back {
+    font-size: 12px;
+    gap: 2px;
+  }
+  .reader-back + .lake-link.brand svg {
+    width: 27px;
+  }
+}
 .project-window-bar .brand {
   justify-self: start;
   min-height: 44px;

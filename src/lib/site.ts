@@ -12,7 +12,7 @@ export const wabi = {
   name: 'Wabi',
   url: 'https://wabi.ai/',
   summary:
-    'I build chat features for Wabi. Our personal AI turns “we should take a trip” into dates, places and a plan the whole group can use.',
+    'I build chat features for Wabi’s personal AI. A group can turn “we should take a trip” into dates, places and a shared plan.',
 }
 export const glitePaper = {
   title: 'Glite ARF: Verifier-Driven Research with Parallel LLM Coding Agents',

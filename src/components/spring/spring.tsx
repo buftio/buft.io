@@ -3,10 +3,12 @@ import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { ArrowLeft, RotateCw, Undo2, Volume2, VolumeX } from 'lucide-react'
 import { readCuts } from './save'
+import { useReaderReturn } from '../use-reader-return'
 import { Channels, pools } from './channels'
 import { play, initial, type View } from './playing'
 
 export function Spring() {
+  const reader = useReaderReturn()
   const canvas = useRef<HTMLCanvasElement>(null)
   const control = useRef<ReturnType<typeof play> | null>(null)
   const [sound, setSound] = useState(false)
@@ -62,15 +64,25 @@ export function Spring() {
       data-complete={state.filled === 7 ? '' : undefined}
     >
       <header>
-        <Link
-          prefetch={false}
-          href="/"
-          aria-label={
-            state.saved ? 'See your carving on the lake' : 'Back to the lake'
-          }
-        >
-          <ArrowLeft />
-        </Link>
+        {reader ? (
+          <button
+            type="button"
+            aria-label={'Back to ' + reader}
+            onClick={() => history.back()}
+          >
+            <ArrowLeft />
+          </button>
+        ) : (
+          <Link
+            prefetch={false}
+            href="/"
+            aria-label={
+              state.saved ? 'See your carving on the lake' : 'Back to the lake'
+            }
+          >
+            <ArrowLeft />
+          </Link>
+        )}
         <h1>Stone Shrine</h1>
         <button
           id="spring-sound"
