@@ -138,7 +138,6 @@ export function attachFilm(
   buffer.magFilter = buffer.minFilter = LinearFilter
   const blur = new WebGLRenderTarget(1, 1, {
     depthBuffer: false,
-    generateMipmaps: true,
     minFilter: LinearMipmapLinearFilter,
   })
   const uniforms = {
@@ -197,8 +196,10 @@ export function attachFilm(
       // Bound the extra full-size copy at 4K, even on high-DPI displays.
       width * height > 4096 * 2160 ||
       Math.max(width, height) > renderer.capabilities.maxTextureSize
-    )
+    ) {
+      if (buffer.image.width !== 1) resize(1, 1)
       return
+    }
     if (width !== buffer.image.width || height !== buffer.image.height)
       resize(width, height)
     const clear = renderer.autoClear,
@@ -206,8 +207,15 @@ export function attachFilm(
     renderer.autoClear = false
     renderer.info.autoReset = false
     try {
+      // When a scene has no textures, the frame can still be bound on unit 0
+      // with the glow on the active unit. A cached bind won't switch it back.
+      renderer.state.activeTexture(gl.TEXTURE0)
       renderer.copyFramebufferToTexture(buffer)
+      // Three builds mipmaps on both allocation and draw. Only the drawn
+      // highlights have any light to scatter, including after a context reset.
+      blur.texture.generateMipmaps = false
       renderer.setRenderTarget(blur)
+      blur.texture.generateMipmaps = true
       renderer.render(glow, camera)
       renderer.setRenderTarget(null)
       renderer.render(finish, camera)

@@ -146,6 +146,68 @@ async function restoreFrame(browser, slug) {
   }
 }
 
+// Draw two empty skies after a resize. With no textured model between them,
+// the second frame must still replace the first in the post-processing pass.
+async function solidFrames(browser) {
+  const page = await browser.newPage({
+    viewport: { width: 640, height: 480 },
+    reducedMotion: 'reduce',
+  })
+  try {
+    await page.route('**/api/visit*', (r) => r.fulfill({ status: 204 }))
+    await page.addInitScript(() => {
+      window.__THREE_DEVTOOLS__ = new EventTarget()
+      window.__THREE_DEVTOOLS__.addEventListener(
+        'observe',
+        ({ detail: renderer }) => {
+          if (!renderer.isWebGLRenderer) return
+          const render = renderer.render.bind(renderer)
+          renderer.render = (scene, camera) => {
+            if (scene.isScene && !renderer.getRenderTarget())
+              window.view = { renderer, scene, camera }
+            render(scene, camera)
+          }
+        },
+      )
+    })
+    await page.goto(site + '/p/glite2025')
+    await page.locator('.project-window-bar:not([data-loading])').waitFor()
+    const result = await page.evaluate(() => {
+      const { renderer, scene, camera } = window.view
+      const gl = renderer.getContext()
+      renderer.setSize(320, 240, false)
+      scene.visible = false
+      scene.background = null
+      return [0xff0000, 0x0000ff].map((color) => {
+        renderer.setClearColor(color, 1)
+        renderer.render(scene, camera)
+        const pixel = new Uint8Array(4)
+        gl.readPixels(
+          gl.drawingBufferWidth >> 1,
+          gl.drawingBufferHeight >> 1,
+          1,
+          1,
+          gl.RGBA,
+          gl.UNSIGNED_BYTE,
+          pixel,
+        )
+        return [
+          gl.getError(),
+          renderer.info.render.calls,
+          pixel[0] > pixel[2] ? 'red' : 'blue',
+        ]
+      })
+    })
+    assert.deepEqual(result, [
+      [0, 2, 'red'],
+      [0, 2, 'blue'],
+    ])
+    console.log('Successive untextured frames passed')
+  } finally {
+    await page.close()
+  }
+}
+
 async function controls(browser, reducedMotion) {
   const page = await browser.newPage({
     viewport: { width: 1280, height: 720 },
@@ -230,6 +292,7 @@ async function controls(browser, reducedMotion) {
 ;(async () => {
   const browser = await chromium.launch({ channel: 'chrome' })
   try {
+    await solidFrames(browser)
     for (const slug of ['quantori2024', 'epam2021'])
       await restoreFrame(browser, slug)
     for (const model of ['sitting', 'rock', 'valley'])

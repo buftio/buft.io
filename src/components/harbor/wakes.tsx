@@ -77,6 +77,7 @@ export function Wakes({ ref }: { ref: Ref<ShaderMaterial> }) {
       <planeGeometry args={[1, 1, 18, 1]} />
       <shaderMaterial
         ref={ref}
+        index0AttributeName="uv"
         vertexShader={vertexShader}
         fragmentShader={fragmentShader}
         uniforms={uniforms}

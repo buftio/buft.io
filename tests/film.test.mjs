@@ -6,6 +6,7 @@ import { frameSky, lakeSky } from '../src/components/three/sunset.ts'
 
 function stage(alpha = true) {
   const gl = {
+    TEXTURE0: 33984,
     drawingBufferWidth: 877,
     drawingBufferHeight: 1899,
     getContextAttributes: () => ({ alpha }),
@@ -14,20 +15,47 @@ function stage(alpha = true) {
   const scene = new Scene()
   const draws = []
   let target = null
+  let active = gl.TEXTURE0
   const renderer = {
     capabilities: { maxTextureSize: 8192 },
     autoClear: true,
     info: { autoReset: true },
+    state: {
+      activeTexture: (slot) => {
+        active = slot
+      },
+    },
     getContext: () => gl,
     getRenderTarget: () => target,
     setRenderTarget: (t) => {
+      if (t?.texture)
+        assert.equal(
+          t.texture.generateMipmaps,
+          false,
+          'Do not downsample an empty target',
+        )
       target = t
     },
-    copyFramebufferToTexture: (frame) => draws.push({ frame }),
+    copyFramebufferToTexture: (frame) => {
+      assert.equal(
+        active,
+        gl.TEXTURE0,
+        'The frame copy must not overwrite the glow texture',
+      )
+      draws.push({ frame })
+    },
     render(mesh, view) {
       assert.equal(view, camera)
       assert.equal(this.autoClear, false)
       assert.equal(this.info.autoReset, false)
+      if (target)
+        assert.equal(
+          target.texture.generateMipmaps,
+          true,
+          'Downsample the rendered highlights',
+        )
+      // The final shader samples both textures and leaves the glow unit active.
+      active = gl.TEXTURE0 + Number(target === null)
       draws.push({ mesh, target })
     },
   }
@@ -70,6 +98,28 @@ test('one resolved frame and a depthless quarter-size glow, reused across frames
   assert.equal(remaining.size, 0)
   render()
   assert.equal(draws.length, 9)
+})
+
+test('release the full-size copy and glow while an oversized canvas bypasses the effect', () => {
+  const { scene, renderer, gl, render, draws } = stage()
+  const detach = attachFilm(scene, renderer, 'lake')
+  render()
+  const freed = []
+  for (const t of [draws[0].frame, draws[1].target])
+    t.addEventListener('dispose', () => freed.push(t))
+  gl.drawingBufferWidth = 5120
+  gl.drawingBufferHeight = 2880
+  render()
+  render()
+  assert.equal(freed.length, 2)
+  assert.equal(draws.length, 3)
+  gl.drawingBufferWidth = 877
+  gl.drawingBufferHeight = 1899
+  render()
+  assert.equal(draws.length, 6)
+  assert.deepEqual(draws[3].frame.image, { width: 877, height: 1899 })
+  assert.equal(draws[4].target.width, 220)
+  detach()
 })
 
 test('skip the carving magnifier, mirror, empty canvas and oversized buffers while preserving the scene hook', () => {
