@@ -36,7 +36,11 @@ export function BarSteps({ index, onSwitch }: Steps) {
         <ChevronLeft size={20} />
       </button>
       <button
-        aria-label="Next project"
+        aria-label={
+          projects[index + 1]
+            ? 'Next project, ' + projects[index + 1].name
+            : 'Next project'
+        }
         onClick={() => onSwitch(index + 1)}
         disabled={index === projects.length - 1}
       >

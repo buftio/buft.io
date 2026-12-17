@@ -1,5 +1,6 @@
 'use client'
 
+import { hasShortcutModifier } from '@/lib/keyboard'
 import { useFrame, type ThreeEvent } from '@react-three/fiber'
 import { useEffect, useRef, useState, type RefObject } from 'react'
 import { MeshBasicMaterial, type Group, type Mesh } from 'three'
@@ -208,9 +209,7 @@ export function Arena({
     const press = (event: KeyboardEvent) => {
       if (
         event.defaultPrevented ||
-        event.altKey ||
-        event.metaKey ||
-        event.ctrlKey ||
+        hasShortcutModifier(event) ||
         (event.target instanceof Element &&
           event.target.closest('a,button,input,textarea,[contenteditable]'))
       )

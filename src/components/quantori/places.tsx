@@ -1,3 +1,4 @@
+import { hasShortcutModifier } from '@/lib/keyboard'
 import { useLayoutEffect, useRef } from 'react'
 
 const positions = [
@@ -37,6 +38,7 @@ export function Places({
         if (!taken[i]) choose(i)
       }}
       onKeyDown={(event) => {
+        if (hasShortcutModifier(event)) return
         const next = {
           ArrowLeft: i % 3 === 0 ? i : i - 1,
           ArrowRight: i % 3 === 2 ? i : i + 1,

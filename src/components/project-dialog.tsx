@@ -1,5 +1,6 @@
 'use client'
 
+import { hasShortcutModifier } from '@/lib/keyboard'
 import { ArrowLeft } from 'lucide-react'
 import { preload } from 'react-dom'
 import dynamic from 'next/dynamic'
@@ -152,7 +153,7 @@ export function ProjectDialog({
           <button
             className="brand lake-link"
             onClick={onClose}
-            aria-label="Close project, return to lake"
+            aria-label="buft.io, close project and return to lake"
           >
             {!reader && (
               <ArrowLeft className="back-arrow" size={18} aria-hidden="true" />
@@ -173,7 +174,7 @@ export function ProjectDialog({
               onFocus={() => setFocused(at)}
               onBlur={() => setFocused(null)}
               onKeyDown={(event) => {
-                if (event.altKey || event.metaKey || event.ctrlKey) return
+                if (hasShortcutModifier(event)) return
                 const count = projects.length
                 const next = new Map([
                   ['Home', 0],

@@ -1,5 +1,6 @@
 'use client'
 
+import { hasShortcutModifier } from '@/lib/keyboard'
 import type { StoryProps } from '../project-dialog'
 import { useGameProgress } from '../use-game-progress'
 import { useVisibleMotion } from '../use-visible-motion'
@@ -181,6 +182,7 @@ export default function LumiprobeStory({ reduced, onReady }: StoryProps) {
     lab.select(id)
   }
   const onAtomKey = (id: number, event: KeyboardEvent<HTMLButtonElement>) => {
+    if (hasShortcutModifier(event)) return
     const atom = lab.molecule.atoms.find((a) => a.id === id)
     if (!atom) return
     const nudge = (dx: number, dy: number) => {

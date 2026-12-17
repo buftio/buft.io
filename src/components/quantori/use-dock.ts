@@ -1,3 +1,4 @@
+import { hasShortcutModifier } from '@/lib/keyboard'
 import {
   useCallback,
   useEffect,
@@ -67,9 +68,7 @@ export function useDock(active: boolean, reduced: boolean) {
     function onKey(event: KeyboardEvent) {
       if (
         event.defaultPrevented ||
-        event.altKey ||
-        event.ctrlKey ||
-        event.metaKey ||
+        hasShortcutModifier(event) ||
         event.shiftKey ||
         (event.target instanceof Element &&
           event.target.closest(

@@ -1,3 +1,4 @@
+import { hasShortcutModifier } from '@/lib/keyboard'
 import { useEffect, useRef, type PointerEvent, type RefObject } from 'react'
 import { useVisibleMotion } from '../use-visible-motion'
 import { ChevronsUp, StepForward } from 'lucide-react'
@@ -76,7 +77,7 @@ export function RampControl({
       onLostPointerCapture={cancel}
       onPointerCancel={cancel}
       onKeyDown={(event) => {
-        if (busy || drag.current) return
+        if (busy || drag.current || hasShortcutModifier(event)) return
         const sign = (
           { ArrowUp: 1, ArrowDown: -1, ArrowLeft: -1, ArrowRight: 1 } as Record<
             string,

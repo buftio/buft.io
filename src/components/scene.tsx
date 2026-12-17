@@ -14,8 +14,13 @@ import * as THREE from 'three'
 import { waterLevel, projectAngle, projectPosition } from '@/lib/projects'
 import { Lotuses } from './three/lotuses'
 import { Embers, FireLights } from './three/fire'
-import { Rock, Samurai } from './three/samurai'
-import { Valley, ReflectionMaterial, Leaves } from './three/valley'
+import { clearModels, Rock, Samurai } from './three/samurai'
+import {
+  clearPainting,
+  Valley,
+  ReflectionMaterial,
+  Leaves,
+} from './three/valley'
 import { LakeLife } from './three/lake-life'
 import { lakeSky } from './three/sunset'
 import { Verge } from './three/verge'
@@ -30,6 +35,11 @@ import {
   shoreRise,
 } from './three/framing'
 import { advanceOrbit } from './three/rail-motion'
+
+export function clearLake() {
+  clearModels()
+  clearPainting()
+}
 
 export type SceneProps = {
   progress: React.RefObject<number>

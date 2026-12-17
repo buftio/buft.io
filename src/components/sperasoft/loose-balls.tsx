@@ -1,5 +1,6 @@
 'use client'
 
+import { hasShortcutModifier } from '@/lib/keyboard'
 import { useRef, type RefObject, type PointerEvent } from 'react'
 import {
   WORLD_HEIGHT,
@@ -93,6 +94,7 @@ export function LooseBalls({ balls, world, grab, move, drop }: Props) {
           finish(event.pointerId, event.timeStamp, true)
         }
         onKeyDown={(event) => {
+          if (hasShortcutModifier(event)) return
           const shifts: Record<string, Point> = {
             ArrowLeft: { x: -2, y: 0 },
             ArrowRight: { x: 2, y: 0 },

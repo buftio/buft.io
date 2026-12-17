@@ -1,4 +1,5 @@
 'use client'
+import { hasShortcutModifier } from '@/lib/keyboard'
 import {
   useEffect,
   useRef,
@@ -180,6 +181,7 @@ export function useSample(lab: Lab, view: View, reduced: boolean) {
           onLostPointerCapture={cancel}
           onClick={activate}
           onKeyDown={(e) => {
+            if (hasShortcutModifier(e)) return
             if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
             e.preventDefault()
             e.stopPropagation()

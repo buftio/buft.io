@@ -1,3 +1,4 @@
+import { hasShortcutModifier } from '@/lib/keyboard'
 import { measurePage, track } from '../../../public/visit.js'
 import {
   between,
@@ -303,8 +304,7 @@ export function play(
     if (
       event.target !== canvas ||
       startId !== null ||
-      event.metaKey ||
-      event.ctrlKey
+      hasShortcutModifier(event)
     )
       return
     const dx =

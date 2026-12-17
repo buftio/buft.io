@@ -103,6 +103,10 @@ class PaintingLoader extends THREE.TextureLoader {
 if (typeof window !== 'undefined')
   useLoader.preload(PaintingLoader, '/valley.avif')
 
+export function clearPainting() {
+  useLoader.clear(PaintingLoader, '/valley.avif')
+}
+
 const sunColor = new THREE.Color('#ffe9c3')
 const moonColor = new THREE.Color('#86acff')
 const warmRim = new THREE.Color('#ffaf78')

@@ -1,4 +1,5 @@
 'use client'
+import { hasShortcutModifier } from '@/lib/keyboard'
 import { useFirstFrame } from '../three/first-frame'
 
 import { OrbitControls } from '@react-three/drei'
@@ -83,7 +84,7 @@ function Camera({
     )
     const key = (event: KeyboardEvent) => {
       const controls = ref.current
-      if (!controls || event.altKey || event.ctrlKey || event.metaKey) return
+      if (!controls || hasShortcutModifier(event)) return
       const dx =
         Number(event.key === 'ArrowRight') - Number(event.key === 'ArrowLeft')
       const dy =

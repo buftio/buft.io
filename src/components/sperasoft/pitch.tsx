@@ -1,3 +1,4 @@
+import { hasShortcutModifier } from '@/lib/keyboard'
 import { useEffect, useRef, type PointerEvent } from 'react'
 import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw } from 'lucide-react'
 import type { useGame } from './use-game'
@@ -178,7 +179,7 @@ export function Pitch({ game }: { game: ReturnType<typeof useGame> }) {
           }}
           onKeyDown={(event) => {
             const dir = keys.get(event.key)
-            if (!live || !dir) return
+            if (!live || !dir || hasShortcutModifier(event)) return
             event.preventDefault()
             event.stopPropagation()
             steer(dir, true)

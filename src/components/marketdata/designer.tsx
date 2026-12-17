@@ -1,5 +1,6 @@
 'use client'
 
+import { hasShortcutModifier } from '@/lib/keyboard'
 import { useEffect, useRef, useState } from 'react'
 import { Check, Pencil, Shuffle, Undo2 } from 'lucide-react'
 import { useVisibleMotion } from '../use-visible-motion'
@@ -207,6 +208,7 @@ export function Designer({
                       event.preventDefault()
                       undo()
                     }
+                    if (hasShortcutModifier(event)) return
                     const offset = {
                       ArrowLeft: -1,
                       ArrowRight: 1,

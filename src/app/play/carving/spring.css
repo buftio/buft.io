@@ -183,7 +183,17 @@
       border-color 0.2s;
   }
   .spring-return {
-    animation: arrive-spring 0.53s 1.6s both;
+    animation:
+      arrive-spring 0.53s 1.6s both,
+      reveal-return 1.6s step-end;
+  }
+  @keyframes reveal-return {
+    from {
+      visibility: hidden;
+    }
+    to {
+      visibility: visible;
+    }
   }
   .spring canvas[data-ready] {
     animation: arrive-spring 0.39s both;

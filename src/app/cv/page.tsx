@@ -54,7 +54,7 @@ export default function CVPage() {
             prefetch={false}
             href="/"
             className="brand"
-            aria-label="Igor Ostanin’s portfolio"
+            aria-label="buft.io, Igor Ostanin’s portfolio"
           >
             <Brand />
           </Link>

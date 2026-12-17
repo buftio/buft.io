@@ -48,14 +48,16 @@ export function Order({
             className={current !== word ? 'glite-correction' : undefined}
             onClick={() => onOrder(word)}
             aria-pressed={current === word}
-            aria-label={
-              current === word ? `Hear ${word} again` : `Hear and order ${word}`
-            }
           >
             <Volume2 size={17} aria-hidden />
             <span>
               {word}
               <small>{sounds[word]}</small>
+              <span className="sr-only">
+                {current === word
+                  ? 'Hear this order again'
+                  : 'Change the order and hear it'}
+              </span>
             </span>
           </button>
         ))}

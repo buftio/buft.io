@@ -17,6 +17,11 @@ if (typeof window !== 'undefined') {
   useLoader.preload(loader, '/rock.glb')
 }
 
+export function clearModels() {
+  useLoader.clear(loader, '/sitting.glb')
+  useLoader.clear(loader, '/rock.glb')
+}
+
 export function Samurai({
   sky,
   reduced,

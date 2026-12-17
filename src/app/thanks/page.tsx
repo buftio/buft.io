@@ -81,7 +81,7 @@ export default function Thanks() {
         }}
       />
       <header>
-        <Link href="/" className="brand" aria-label="Back to the lake">
+        <Link href="/" className="brand" aria-label="buft.io, back to the lake">
           <Brand />
         </Link>
         <h1>

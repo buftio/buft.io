@@ -68,7 +68,11 @@ export function GardenStart({
       {showScene && (
         <SceneBoundary
           onFailure={() => onUnavailable(true)}
-          onRetry={() => onUnavailable(false)}
+          onRetry={async () => {
+            const { clearLake } = await import('../scene')
+            clearLake()
+            onUnavailable(false)
+          }}
         >
           <Scene {...scene} stoneLink={stoneLink} visitor={visitor} />
           <button

@@ -270,9 +270,15 @@ export function Home({ initial = null }: { initial?: number | null }) {
       element?.close()
       document.body.style.overflow = oldOverflow
       requestAnimationFrame(() => {
-        const target = focus?.isConnected
-          ? focus
-          : document.querySelector<HTMLElement>('.story-caption .enter-button')
+        const target =
+          focus
+            ?.closest('.project-nav')
+            ?.querySelector<HTMLElement>('a[aria-current="step"]') ??
+          (focus?.isConnected
+            ? focus
+            : document.querySelector<HTMLElement>(
+                '.story-caption .enter-button',
+              ))
         target?.focus({ preventScroll: true })
       })
     }

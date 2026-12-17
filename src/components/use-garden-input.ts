@@ -1,3 +1,4 @@
+import { hasShortcutModifier } from '@/lib/keyboard'
 import { useEffect, type RefObject } from 'react'
 import type { WorldTravel } from './world-travel'
 
@@ -48,8 +49,7 @@ export function useGardenInput(
     }
 
     const onKey = (event: KeyboardEvent) => {
-      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey)
-        return
+      if (hasShortcutModifier(event) || event.shiftKey) return
       if (event.defaultPrevented || isTyping(event.target)) return
       const focused =
         event.target instanceof HTMLElement
