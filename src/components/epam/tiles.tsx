@@ -173,6 +173,16 @@ export function Tiles({
   }, [meta, plane])
 
   const drawn = useRef('')
+  useEffect(() => {
+    // The view can be unchanged even though the slide's render target is empty.
+    const canvas = gl.domElement
+    const reset = () => {
+      drawn.current = ''
+    }
+    canvas.addEventListener('webglcontextrestored', reset)
+    return () => canvas.removeEventListener('webglcontextrestored', reset)
+  }, [gl])
+
   useFrame((state, delta) => {
     if (!state.size.width || !state.size.height) return
     const camera = state.camera as THREE.OrthographicCamera

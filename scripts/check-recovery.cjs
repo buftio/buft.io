@@ -1,5 +1,6 @@
 const { chromium } = require('playwright')
 const assert = require('node:assert/strict')
+const sharp = require('sharp')
 const site = process.argv[2] || 'http://localhost:8771'
 
 async function retry(browser, name) {
@@ -93,6 +94,58 @@ async function slowVisit(browser, fault) {
   }
 }
 
+async function restoreFrame(browser, slug) {
+  const page = await browser.newPage({
+    viewport: { width: 390, height: 844 },
+    reducedMotion: 'reduce',
+  })
+  try {
+    page.setDefaultTimeout(7500)
+    await page.route('**/api/visit*', (r) => r.fulfill({ status: 204 }))
+    await page.goto(site + '/p/' + slug)
+    await page.locator('.project-window-bar:not([data-loading])').waitFor()
+    const canvas = page.locator('dialog canvas').first()
+    const sample = async () =>
+      sharp(await canvas.screenshot())
+        .resize(100)
+        .removeAlpha()
+        .raw()
+        .toBuffer()
+    const before = await sample()
+    await canvas.evaluate((el) => {
+      const loss = el.getContext('webgl2').getExtension('WEBGL_lose_context')
+      el.addEventListener(
+        'webglcontextlost',
+        () => {
+          setTimeout(() => loss.restoreContext(), 100)
+        },
+        { once: true },
+      )
+      el.addEventListener(
+        'webglcontextrestored',
+        () => {
+          el.dataset.restored = 'true'
+        },
+        { once: true },
+      )
+      loss.loseContext()
+    })
+    await page.locator('dialog canvas[data-restored]').waitFor()
+    const after = await sample()
+    assert.equal(before.length, after.length)
+    const diff =
+      before.reduce((sum, b, i) => sum + Math.abs(b - after[i]), 0) /
+      before.length
+    assert(
+      diff < 3,
+      slug + ' should reappear after graphics recovery, difference ' + diff,
+    )
+    console.log(slug, 'idle scene recovered after WebGL context loss')
+  } finally {
+    await page.close()
+  }
+}
+
 async function controls(browser, reducedMotion) {
   const page = await browser.newPage({
     viewport: { width: 1280, height: 720 },
@@ -177,6 +230,8 @@ async function controls(browser, reducedMotion) {
 ;(async () => {
   const browser = await chromium.launch({ channel: 'chrome' })
   try {
+    for (const slug of ['quantori2024', 'epam2021'])
+      await restoreFrame(browser, slug)
     for (const model of ['sitting', 'rock', 'valley'])
       await retry(browser, model)
     for (const fault of ['model', 'script', 'offline'])
