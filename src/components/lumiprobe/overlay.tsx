@@ -1,11 +1,13 @@
 'use client'
 
-import type { KeyboardEvent, PointerEvent } from 'react'
+import type { CSSProperties, KeyboardEvent, PointerEvent } from 'react'
 import { Check, LockKeyhole } from 'lucide-react'
 import { challenges, isUnlocked } from './challenges'
 import type { Molecule } from './molecule'
+import { recipes } from './palette'
 import {
   atomWorld,
+  capPoint,
   DISH_HEIGHT,
   labelWorld,
   project,
@@ -125,11 +127,16 @@ export function Overlay({
               key={challenge.target}
               type="button"
               className={`lumi-label${index === task ? ' is-current' : ''}${done ? ' is-done' : ''}${locked ? ' is-locked' : ''}`}
-              style={{
-                left: point.left,
-                top: point.top,
-                width: showNames ? labelWidth : Math.min(64, labelWidth),
-              }}
+              style={
+                {
+                  left: point.left,
+                  top: point.top,
+                  width: showNames ? labelWidth : Math.min(64, labelWidth),
+                  '--glass': recipes[index].base,
+                  '--liquid': recipes[index].shoulder,
+                  '--neck': `${point.top - capPoint(index, view).top}px`,
+                } as CSSProperties
+              }
               aria-current={index === task ? 'true' : undefined}
               aria-label={`Bottle 0${index + 1} ${challenge.target}${done ? ', made' : ''}${locked ? `, locked. Complete bottle ${index} first.` : ''}`}
               title={challenge.target}

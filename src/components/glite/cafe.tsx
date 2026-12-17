@@ -413,7 +413,7 @@ export default function Cafe(props: Props) {
       dpr={[1, 1.5]}
       gl={{ alpha: true, antialias: true }}
     >
-      <AmbientFrames paused={props.paused} />
+      <AmbientFrames paused={props.paused} minVisible={0.3} />
       <Camera corrected={props.corrected} paused={props.paused} />
       <Lighting
         corrected={props.corrected}

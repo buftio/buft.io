@@ -102,6 +102,20 @@ async function inspect(browser, phone, reduced = false) {
     await checkMotion(() => ({ coffee: steam() }))
     await checkSky('paused')
     await shot('cafe')
+    await page.locator('.glite-lookup').click()
+    await page.waitForTimeout(950)
+    const before = await page.evaluate(() => steam())
+    await page.getByRole('button', { name: 'Next word' }).click()
+    await page.waitForTimeout(540)
+    assert.equal(
+      await page.evaluate(() => steam()),
+      before,
+      'Café redrew during a page turn',
+    )
+    await page
+      .locator('.glite-conversation')
+      .evaluate((el) => el.scrollIntoView({ behavior: 'instant' }))
+    await checkMotion(() => ({ coffee: steam() }))
     await page.locator('.glite-correction').click()
     await page.waitForFunction(() => steam() === null)
 

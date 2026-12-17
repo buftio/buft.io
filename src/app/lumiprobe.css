@@ -115,6 +115,43 @@
 .lumi-scene canvas {
   touch-action: pan-y;
 }
+.lumi-reaction,
+.lumi-reaction canvas {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.lumi-reaction canvas {
+  width: 100%;
+  height: 100%;
+}
+.lumi-laurels {
+  position: absolute;
+  translate: -50% -50%;
+  display: flex;
+  justify-content: space-between;
+  filter: drop-shadow(0 1.5px 1px #40213dbc);
+}
+.lumi-laurels svg:last-child {
+  scale: -1 1;
+}
+.lumi-story:not(.is-reduced) .lumi-laurels {
+  animation: lumi-crown 510ms 108ms both;
+}
+@keyframes lumi-crown {
+  from {
+    opacity: 0;
+    scale: 0.72;
+  }
+  68% {
+    opacity: 1;
+    scale: 1.05;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
 .lumi-overlay,
 .lumi-props {
   position: absolute;

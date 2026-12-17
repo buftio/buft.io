@@ -20,7 +20,7 @@ import {
   type Molecule,
 } from './molecule'
 
-export type Celebration = { serial: number; task: number } | null
+export type Celebration = { started: number; task: number } | null
 export type Phase = 'intro' | 'building' | 'complete'
 
 type State = {
@@ -33,7 +33,6 @@ type State = {
   message: string
   layoutRevision: number
   celebration: Celebration
-  celebrated: boolean
 }
 
 export function useLab() {
@@ -47,7 +46,6 @@ export function useLab() {
     message: '',
     layoutRevision: 0,
     celebration: null,
-    celebrated: false,
   })
   const commit = (
     change: (m: Molecule) => Molecule,
@@ -55,6 +53,7 @@ export function useLab() {
     selected?: number,
     refit = true,
   ) => {
+    const started = performance.now()
     setState((current) => {
       if (current.phase !== 'building') return current
       const molecule = change(current.molecule)
@@ -70,11 +69,10 @@ export function useLab() {
       const solved =
         current.task >= 0 &&
         structureKey(molecule) === challenges[current.task].key
-      const newlySolved = solved && !current.celebrated
       return {
         ...current,
         molecule,
-        phase: newlySolved ? 'complete' : current.phase,
+        phase: solved ? 'complete' : current.phase,
         selected:
           selected !== undefined &&
           molecule.atoms.some((a) => a.id === selected)
@@ -87,13 +85,7 @@ export function useLab() {
           ? [...new Set([...current.completed, current.task])]
           : current.completed,
         layoutRevision: current.layoutRevision + Number(refit),
-        celebrated: current.celebrated || solved,
-        celebration: newlySolved
-          ? {
-              serial: (current.celebration?.serial ?? 0) + 1,
-              task: current.task,
-            }
-          : current.celebration,
+        celebration: solved ? { started, task: current.task } : null,
         message,
       }
     })
@@ -188,7 +180,7 @@ export function useLab() {
                 ? 1
                 : s.selected
               : 0,
-        celebrated: false,
+        celebration: null,
         history: [],
         layoutRevision: s.layoutRevision + 1,
         message: '',
@@ -205,7 +197,7 @@ export function useLab() {
             selected: 0,
             history: [...s.history, s.molecule].slice(-40),
             layoutRevision: s.layoutRevision + 1,
-            celebrated: false,
+            celebration: null,
             message: '',
           },
     )
@@ -215,12 +207,9 @@ export function useLab() {
   )
   return {
     ...state,
-    phase: state.phase ?? 'intro',
     nextTask,
     challenge,
-    solved: Boolean(
-      challenge && structureKey(state.molecule) === challenge.key,
-    ),
+    solved: state.phase === 'complete',
     name: nameMolecule(state.molecule),
     smiles: toSmiles(state.molecule),
     formula: molecularFormula(state.molecule),

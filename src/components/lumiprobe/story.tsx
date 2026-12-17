@@ -47,6 +47,7 @@ import {
 } from './projection'
 import { isEnd, socketsFor, useDrag, type Source } from './use-drag'
 import { useLab } from './use-lab'
+import { Reaction } from './reaction'
 import { propPoses } from './prop-placement'
 import { useSample } from './try-it'
 import { ChemistryTerm } from './chemistry-term'
@@ -314,7 +315,7 @@ export default function LumiprobeStory({ reduced, onReady }: StoryProps) {
                 <Bench
                   view={view}
                   molecule={lifted ? removeAtom(shown, lifted.id) : shown}
-                  selected={sample.active ? -1 : lab.selected}
+                  selected={sample.active || lab.solved ? -1 : lab.selected}
                   lift={sample.lift}
                   fit={fit}
                   task={bottle}
@@ -343,12 +344,22 @@ export default function LumiprobeStory({ reduced, onReady }: StoryProps) {
               }}
             />
           )}
+          {lab.celebration && (
+            <Reaction
+              key={lab.celebration.started}
+              event={lab.celebration}
+              view={view}
+              fit={fit}
+              molecule={lab.molecule}
+              reduced={reduced}
+            />
+          )}
           {sample.slide}
           <Overlay
             view={view}
             fit={fit}
             molecule={shown}
-            selected={sample.active ? -1 : lab.selected}
+            selected={sample.active || lab.solved ? -1 : lab.selected}
             lift={sample.lift}
             dragging={drag?.kind === 'atom' ? drag.id : null}
             linking={linking}

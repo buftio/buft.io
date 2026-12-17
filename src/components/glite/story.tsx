@@ -19,7 +19,8 @@ import { ArrowUpRight, ChevronDown } from 'lucide-react'
 import { Order, useVoice } from './order'
 import { SceneBoundary } from '../scene-boundary'
 import { Horizon } from './horizon'
-import { Dictionary, QuizPhone } from './exercises'
+import { Dictionary, type OpenDictionary } from './dictionary'
+import { QuizPhone } from './exercises'
 
 function followHash(notify: () => void) {
   window.addEventListener('hashchange', notify)
@@ -35,7 +36,7 @@ export default function GliteStory({ reduced, onReady }: StoryProps) {
   const invited = useSyncExternalStore(followHash, invitation, () => '')
   const [order, setOrder] = useState<boolean | null>(null)
   const corrected = order ?? Boolean(invited)
-  const [selection, setWord] = useState<string | null>(null)
+  const book = useRef<OpenDictionary>(null)
   const [evening, setEvening] = useState(true)
   const [stage, setStage] = useState<'loading' | 'print' | 'live'>('loading')
   useEffect(() => {
@@ -52,21 +53,11 @@ export default function GliteStory({ reduced, onReady }: StoryProps) {
   }, [onReady])
   const { stop, pronounce } = useVoice()
   const current = corrected ? 'dessert' : 'desert'
-  const word = selection ?? current
   const swap = () => {
     setOrder(!corrected)
-    setWord(corrected ? 'desert' : 'dessert')
     stop()
   }
-  const lookup = (value: string) => {
-    setWord(value)
-    const book = document.getElementById('glite-dictionary')
-    book?.focus({ preventScroll: true })
-    book?.scrollIntoView({
-      behavior: reduced ? 'instant' : 'smooth',
-      block: 'center',
-    })
-  }
+  const lookup = (value: string) => book.current?.(value)
   return (
     <article
       className={`glite-story${corrected ? '' : ' is-desert'}${evening ? ' is-lit' : ''}`}
@@ -154,15 +145,21 @@ export default function GliteStory({ reduced, onReady }: StoryProps) {
       </section>
 
       <div className="glite-notebook">
-        <section className="glite-words" aria-label="Dictionary">
+        <div className="glite-words">
           <div className="glite-prose">
             <p>
               In Glite you could save a word from a lesson. It would turn up in
               your practice feed, ready to try in your next conversation.
             </p>
           </div>
-          <Dictionary word={word} onWord={setWord} pronounce={pronounce} />
-        </section>
+          <Dictionary
+            key={current}
+            ref={book}
+            initialWord={current}
+            reduced={reduced}
+            pronounce={pronounce}
+          />
+        </div>
 
         <section className="glite-practice" aria-label="Idiom practice">
           <QuizPhone onLookup={lookup} />

@@ -81,7 +81,11 @@
   color: #8e3528;
 }
 .lumi-stage .lumi-clipboard.is-solved {
-  background: radial-gradient(ellipse at 20% 10%, #fff4c880, transparent 90%);
+  background-image: radial-gradient(
+    ellipse at 20% 10%,
+    #fff4c880,
+    transparent 90%
+  );
 }
 .lumi-label:not(:has(b)) {
   min-height: 26px;
@@ -331,17 +335,18 @@
   content: '';
   display: block;
   position: absolute;
-  width: 26px;
-  height: 23px;
+  width: clamp(24px, calc(var(--neck) * 0.68), 45px);
+  height: max(14px, calc(var(--neck) - 50% - 3px));
   bottom: 100%;
   border-radius: 72% 72% 12% 12%;
   background:
     radial-gradient(at 32% 46%, #fff8d7, transparent 24%),
-    linear-gradient(155deg, #fed897, #874876);
+    linear-gradient(155deg, var(--liquid) 18%, var(--glass));
   box-shadow: 0 -10px 0 -6px #724338;
 }
 .lumi-stage.is-flat .lumi-label.is-done::before {
-  filter: brightness(1.4) drop-shadow(0 0 6px #ffd29a);
+  box-shadow: 0 -10px 0 -6px #ffd479;
+  filter: brightness(1.12) drop-shadow(0 0 6px var(--liquid));
 }
 
 .lumi-sample[data-middle] .lumi-switch:not(:focus-visible, :hover, :active) {

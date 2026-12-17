@@ -135,8 +135,10 @@
   padding-top: 38px;
 }
 .glite-words > .glite-prose {
-  width: 82%;
-  max-width: 620px;
+  max-width: 590px;
+  margin-inline: auto;
+  text-align: center;
+  text-wrap: balance;
 }
 .glite-outro {
   display: flex;
@@ -167,37 +169,8 @@
     padding-top: 33px;
   }
   .glite-words > .glite-prose {
-    width: 100%;
-  }
-  .glite-book {
-    margin: 22px -6px 18px;
-    border-width: 5px;
-  }
-  .book-page {
-    padding: 20px 12px 32px;
-    min-height: 270px;
-  }
-  .book-definition h2 {
-    font-size: 22px;
-    overflow-wrap: anywhere;
-  }
-  .book-definition p,
-  .word-index button {
-    font-size: 14px;
-  }
-  .book-tab {
-    right: 13px;
-    height: 35px;
-    width: 15px;
-  }
-  .book-page-number {
-    left: 13px;
-  }
-  .dictionary-search {
-    gap: 4px;
-  }
-  .dictionary-search input {
-    font-size: 14px;
+    text-align: left;
+    text-wrap: pretty;
   }
   .glite-practice {
     flex-direction: column-reverse;

@@ -63,7 +63,22 @@ async function check(browser, phone) {
           'propan-2-ol',
         )
         await click('.lumi-board-primary')
-        await page.waitForSelector('.lumi-stage.is-flat .lumi-atom')
+        await page.waitForSelector('.lumi-stage.is-flat .lumi-atom:enabled')
+        const paper = () =>
+          page
+            .locator('.lumi-clipboard')
+            .evaluate((el) => getComputedStyle(el).backgroundColor)
+        const before = await paper()
+        await click('.lumi-dish.is-carbon')
+        await page.waitForSelector('.lumi-laurels')
+        assert.equal(
+          await paper(),
+          before,
+          'Solving removed the clipboard paper',
+        )
+        assert.equal(await page.locator('.lumi-reaction canvas').count(), 0)
+        await click('.lumi-board-primary')
+        assert.equal(await page.locator('.lumi-reaction').count(), 0)
       } else if (project.id === 'yandex') {
         await image('.hiring-office .scene-still img')
         await click('.hiring-brief .hiring-next')

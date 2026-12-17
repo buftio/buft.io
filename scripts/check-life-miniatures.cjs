@@ -155,6 +155,46 @@ async function inspect(browser, width, height, reduced = false) {
     await hit(at('.glite-lookup'))
     await hit(at('.book-definition .word-sound'))
     await last('desert')
+    const book = at('.glite-book')
+    const word = at('.book-definition h2')
+    const current = at('.word-index button[aria-pressed=true]')
+    const size = () => book.evaluate((el) => [el.offsetWidth, el.offsetHeight])
+    const cover = await size()
+    assert(cover[0] <= 720 && cover[0] < width)
+    assert.equal(await at('.word-index button').count(), 6)
+    await current.press('ArrowRight')
+    assert.equal(await word.textContent(), 'dessert')
+    assert(await current.evaluate((el) => el === document.activeElement))
+    assert.equal(await at('.book-turn').count(), reduced ? 0 : 1)
+    await at('.book-turn').waitFor({ state: 'detached' })
+    await shot('dictionary')
+    if (phone) {
+      const {
+        x,
+        y,
+        width: w,
+        height: h,
+      } = await at('.book-definition').boundingBox()
+      const client = await page.context().newCDPSession(page)
+      for (const [type, touchPoints] of [
+        ['touchStart', [{ x: x + w * 0.8, y: y + h * 0.4 }]],
+        ['touchMove', [{ x: x + w * 0.2, y: y + h * 0.4 }]],
+        ['touchEnd', []],
+      ])
+        await client.send('Input.dispatchTouchEvent', { type, touchPoints })
+      await client.detach()
+    } else await hit(at('.book-folio button').last())
+    assert.equal(await word.textContent(), 'piece of cake')
+    await hit(at('.book-folio button').first())
+    assert.equal(await word.textContent(), 'dessert')
+    const search = at('.dictionary-search input')
+    await search.fill('weather')
+    await search.press('ArrowLeft')
+    assert.equal(await word.textContent(), 'dessert')
+    await search.press('Enter')
+    assert.equal(await word.textContent(), 'under the weather')
+    assert.deepEqual(await size(), cover)
+    await at('.book-turn').waitFor({ state: 'detached' })
     assert.deepEqual(await page.evaluate(() => window.spoken), [
       '/words/desert.mp3',
       '/words/dessert.mp3',

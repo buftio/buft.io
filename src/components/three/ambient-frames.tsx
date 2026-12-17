@@ -6,10 +6,12 @@ export function AmbientFrames({
   paused,
   keepOffscreen = false,
   fps = 30,
+  minVisible = 0,
 }: {
   paused: boolean
   keepOffscreen?: boolean
   fps?: number
+  minVisible?: number
 }) {
   const travel = useTravel()
   const invalidate = useThree((state) => state.invalidate)
@@ -34,10 +36,14 @@ export function AmbientFrames({
     }
     const observer = keepOffscreen
       ? null
-      : new IntersectionObserver(([entry]) => {
-          visible = entry.isIntersecting
-          sync()
-        })
+      : new IntersectionObserver(
+          ([entry]) => {
+            visible =
+              entry.isIntersecting && entry.intersectionRatio >= minVisible
+            sync()
+          },
+          { threshold: minVisible },
+        )
     observer?.observe(canvas)
     document.addEventListener('visibilitychange', sync)
     sync()
@@ -46,6 +52,6 @@ export function AmbientFrames({
       observer?.disconnect()
       window.clearInterval(timer)
     }
-  }, [paused, fps, keepOffscreen, canvas, invalidate, travel])
+  }, [paused, fps, keepOffscreen, canvas, invalidate, travel, minVisible])
   return null
 }
