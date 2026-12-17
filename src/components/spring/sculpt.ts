@@ -253,25 +253,3 @@ export function halo(
   parent.add(sprite)
   return sprite
 }
-
-export function release(root: THREE.Object3D) {
-  const geometries = new Set<THREE.BufferGeometry>()
-  const materials = new Set<THREE.Material>()
-  root.traverse((obj) => {
-    if (
-      obj instanceof THREE.Mesh ||
-      obj instanceof THREE.Points ||
-      obj instanceof THREE.Line
-    )
-      geometries.add(obj.geometry)
-    if (
-      obj instanceof THREE.Mesh ||
-      obj instanceof THREE.Sprite ||
-      obj instanceof THREE.Points ||
-      obj instanceof THREE.Line
-    )
-      materials.add(obj.material)
-  })
-  for (const geo of geometries) geo.dispose()
-  for (const mat of materials) mat.dispose()
-}

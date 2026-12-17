@@ -2,7 +2,8 @@ import * as THREE from 'three'
 import { redstart } from '../spring/bird'
 import { bed, pools } from '../spring/channels'
 import { grain } from '../spring/slate'
-import { glowMap, release } from '../spring/sculpt'
+import { release } from '../three/release'
+import { glowMap } from '../spring/sculpt'
 import type { Block } from './block'
 import type { Pose } from './pose'
 import { optic } from './optic'
@@ -160,11 +161,8 @@ export async function workbench(
   function dispose() {
     cancelAnimationFrame(warm)
     lens.dispose()
-    rock.dispose()
     key.shadow.dispose()
-    release(scene)
-    glow.dispose()
-    noise.dispose()
+    release(scene, renderer)
     renderer.dispose()
   }
   resize()

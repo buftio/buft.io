@@ -47,6 +47,33 @@ async function inspect(file) {
   )
 }
 
+async function revisit(page, tap, ready) {
+  const cdp = await page.context().newCDPSession(page)
+  const observe = () =>
+    page.locator('#surface[data-ready]').evaluate((canvas) => {
+      const gl = canvas.getContext('webgl2')
+      if (!gl || gl.isContextLost()) throw new Error('Expected live 3D view')
+      window.surfaces ??= []
+      window.surfaces.push(new WeakRef(gl))
+    })
+  await observe()
+  for (let i = 0; i < 3; i++) {
+    await tap('.carving-links button:first-child')
+    await page.locator('.spring:not(.carving) #surface[data-ready]').waitFor()
+    await observe()
+    await tap('.switch-studio')
+    await ready()
+    await observe()
+  }
+  await cdp.send('HeapProfiler.collectGarbage')
+  await page.waitForTimeout(150)
+  await cdp.send('HeapProfiler.collectGarbage')
+  const retained = await page.evaluate(
+    () => window.surfaces.slice(0, -1).filter((ref) => ref.deref()).length,
+  )
+  assert.equal(retained, 0, 'Old carving or garden contexts are still held')
+}
+
 async function run(browser, mode, phone = false) {
   const flat = mode === 'cpu',
     reduced = mode === 'reduced' || flat
@@ -109,6 +136,14 @@ async function run(browser, mode, phone = false) {
       'false',
     )
     await shot('cube')
+    if (mode === 'revisit') {
+      await stroke([[0, 0]])
+      const carving = await record()
+      assert(carving)
+      await revisit(page, tap, ready)
+      assert.deepEqual(await record(), carving)
+      return
+    }
     if (mode === 'blocked') {
       await page.evaluate(() =>
         Object.defineProperty(Storage.prototype, 'setItem', {
@@ -341,6 +376,7 @@ async function main() {
       ['touch', true],
       ['reduced', true],
       ['cpu', true],
+      ['revisit', true],
       ['blocked', false],
       ['export', false],
       ['export', true],

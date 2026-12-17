@@ -17,7 +17,8 @@ import { skyLights, fireflies } from './lanterns'
 import { island } from './island'
 import { sanctuary } from './shrine'
 import { grain, tablet } from './slate'
-import { glowMap, release } from './sculpt'
+import { release } from '../three/release'
+import { glowMap } from './sculpt'
 import { tarn } from './tarn'
 
 export async function stage(
@@ -141,18 +142,23 @@ export async function stage(
     camera.updateMatrixWorld()
     reflect = true
   }
-  resize()
-  await breathe()
-  await renderer.compileAsync(scene, camera)
   function reflection() {
     world.visible = false
     water.reflect(renderer, camera)
     world.visible = true
     reflect = false
   }
-  await breathe()
-  reflection()
-  await breathe()
+  try {
+    resize()
+    await breathe()
+    await renderer.compileAsync(scene, camera)
+    await breathe()
+    reflection()
+    await breathe()
+  } catch (error) {
+    dispose()
+    throw error
+  }
   function pick(x: number, y: number) {
     ray.setFromCamera(
       new THREE.Vector2(
@@ -231,10 +237,8 @@ export async function stage(
   }
   function dispose() {
     lamp.shadow.dispose()
-    release(scene)
-    glow.dispose()
+    release(scene, renderer)
     water.dispose()
-    noise.dispose()
     renderer.dispose()
   }
   return {

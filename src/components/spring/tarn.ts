@@ -130,7 +130,6 @@ export function tarn(
       mat.uniforms.spill.value = spill
     },
     dispose() {
-      bank.dispose()
       reflection.dispose()
     },
   }

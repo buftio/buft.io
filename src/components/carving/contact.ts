@@ -102,5 +102,5 @@ export function contact(root: THREE.Group, pose: Pose) {
     blur(buffer, map, side)
     texture.needsUpdate = true
   }
-  return { update, dispose: () => texture.dispose() }
+  return { update }
 }

@@ -195,6 +195,5 @@ export function soapstone(
     update,
     drop: debris.drop,
     fall: debris.update,
-    dispose: seat.dispose,
   }
 }
