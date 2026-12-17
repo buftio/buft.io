@@ -17,6 +17,7 @@ import {
   Vector3,
   type Group,
   type Mesh,
+  type PointLight,
 } from 'three'
 import { geo, Instanced, type Item } from '../marketdata/models/clay'
 import { Protein } from './models/specimen'
@@ -96,6 +97,7 @@ function Match({ dock, reduced, dragAngle }: Props) {
       ]),
     [round],
   )
+  const reflection = useRef<PointLight>(null)
   const catchLight = useRef<Mesh>(null)
   const rotor = useRef<Group>(null)
   const body = useRef<Group>(null)
@@ -174,6 +176,13 @@ function Match({ dock, reduced, dragAngle }: Props) {
     group.rotation.y = lampAngle * (1 - pull)
     group.scale.setScalar((0.78 + 0.22 * pull) * (1 - park))
     if (light.current) light.current.visible = pull < 0.48
+    // Bounce the lock flash off the bezel as the fragment drops into place.
+    // This also keeps the same number of lights when the gold halo appears.
+    if (reflection.current) {
+      reflection.current.position.copy(group.position)
+      reflection.current.position.z += 0.4
+      reflection.current.intensity = 0.98 * pull * (1 - park)
+    }
     if (catchLight.current) {
       const seat = MathUtils.smoothstep(park, 0.4, 0.94)
       catchLight.current.visible = seat > 0
@@ -231,6 +240,14 @@ function Match({ dock, reduced, dragAngle }: Props) {
         </mesh>
       )}
       <Projection index={index} rotor={rotor} bound={bound} hint={hint} />
+      {!reduced && (
+        <pointLight
+          ref={reflection}
+          color="#ffcf6b"
+          intensity={0}
+          distance={2.6}
+        />
+      )}
       {bound && !reduced && (
         <Flash position={[0, 0, 0.4]} at={0.38} size={1.35} life={0.46} />
       )}
