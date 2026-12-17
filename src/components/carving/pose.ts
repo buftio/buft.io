@@ -1,5 +1,13 @@
 import { Quaternion, Vector3, Vector4 } from 'three'
-import { extent, trace, stock, type Contact, type XYZ } from './field.ts'
+import {
+  extent,
+  trace,
+  stock,
+  distance,
+  sample,
+  type Contact,
+  type XYZ,
+} from './field.ts'
 import { type Block, type Tool, radius, strike } from './block.ts'
 
 export const cos = 0.79
@@ -17,6 +25,36 @@ const home = new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), -0.51)
 export type Tip = { x: number; z: number; pressure: number }
 export function point(x: number, z: number, pressure = 1): Tip {
   return { x, z, pressure }
+}
+
+function faceNormal(hit: Contact, block: Block) {
+  const { x, y, z } = hit.point
+  // On the original rounded edges, prefer the nearest square face.
+  if (distance(x, y, z) > -0.18) {
+    const largest = Math.max(Math.abs(x), Math.abs(y), Math.abs(z))
+    if (largest === Math.abs(x)) return new Vector3(Math.sign(x), 0, 0)
+    if (largest === Math.abs(y)) return new Vector3(0, Math.sign(y), 0)
+    return new Vector3(0, 0, Math.sign(z))
+  }
+
+  // A new plane can run in any direction. Measure its slope across a
+  // wider patch to average out grid rounding, but keep the local normal
+  // on curved walls or at a step.
+  const n = new Vector3().copy(hit.normal)
+  const center = new Vector3(x, y, z).addScaledVector(n, -1.6)
+  const u = new Vector3()
+    .crossVectors(n, Math.abs(n.x) < 0.8 ? right : up)
+    .normalize()
+  const v = new Vector3().crossVectors(n, u)
+  const value = (p: Vector3) => sample(block.field, p.x, p.y, p.z)
+  const mid = value(center)
+  for (const tangent of [u, v]) {
+    const a = value(center.clone().addScaledVector(tangent, -6))
+    const b = value(center.clone().addScaledVector(tangent, 6))
+    if (Math.abs(a + b - 2 * mid) < 0.08 && Math.abs(b - a) < 0.9)
+      n.addScaledVector(tangent, (b - a) / 12)
+  }
+  return n.normalize()
 }
 
 // The model and the picking rays share this transform. Screen x and z are
@@ -56,16 +94,8 @@ export class Pose {
       .normalize()
     this.align()
   }
-  face(hit: Contact) {
-    const { x, y, z } = hit.point
-    const largest = Math.max(Math.abs(x), Math.abs(y), Math.abs(z))
-    const n =
-      largest === Math.abs(x)
-        ? new Vector3(Math.sign(x), 0, 0)
-        : largest === Math.abs(y)
-          ? new Vector3(0, Math.sign(y), 0)
-          : new Vector3(0, 0, Math.sign(z))
-    n.applyQuaternion(this.rotation)
+  face(hit: Contact, block: Block) {
+    const n = faceNormal(hit, block).applyQuaternion(this.rotation)
     this.rotation
       .premultiply(new Quaternion().setFromUnitVectors(n, towards))
       .normalize()

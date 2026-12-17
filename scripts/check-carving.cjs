@@ -294,6 +294,19 @@ async function run(browser, mode, phone = false) {
     assert.equal(await record(), null)
     await key('Control+Shift+z')
     assert.equal((await record()).depth, chip.depth)
+    await turn()
+    await tap('.roll-down')
+    const fresh = await record()
+    await stroke([[1.45, 0.25]])
+    const squared = await record()
+    assert.equal(squared.depth, chip.depth)
+    const alignment = fresh.rotation.reduce(
+      (sum, value, i) => sum + value * squared.rotation[i],
+      0,
+    )
+    assert(Math.abs(alignment) > 0.99999, 'Tapped the new face near its edge')
+    await tap('.roll-up')
+    await turn()
     await tap('#reset')
     await shape()
     await stroke(

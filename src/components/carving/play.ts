@@ -316,7 +316,7 @@ export function work(
       rotate(e)
       if (!moved && frame.inspecting) {
         const hit = pose.hit(stone, p)
-        if (hit) pose.face(hit)
+        if (hit) pose.face(hit, stone)
         else pose.home()
         frame.snap++
       }

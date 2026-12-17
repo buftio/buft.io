@@ -80,11 +80,32 @@ test('all six faces belong to one solid, and the two chisels leave distinct sect
   assert(mesh(b).volume < a.volume - 1500)
 })
 
+test('taps across a new face square up the cut plane, including an oblique split', () => {
+  for (const angle of [0, 0.174, 0.29, Math.PI / 4, 0.91, Math.PI / 2]) {
+    const c = Math.cos(angle)
+    const s = Math.sin(angle)
+    const b = new Block()
+    b.begin()
+    b.cleave({ x: c, y: 0, z: s }, 23.845)
+    b.finish()
+    for (const offset of [-39, -31, 0, 33, 38]) {
+      const hit = b.hit(
+        { x: 120 * c - offset * s, y: 25, z: 120 * s + offset * c },
+        { x: -c, y: 0, z: -s },
+      )
+      const p = new Pose()
+      p.face(hit, b)
+      const alignment = -p.ray.x * c - p.ray.z * s
+      assert(alignment > Math.cos(Math.PI / 360), 'missed the cut at ' + offset)
+    }
+  }
+})
+
 test('opposite scoops meet in a tunnel without deleting the roof above it', () => {
   const b = new Block(),
     pose = new Pose()
   const center = point(0, 0)
-  pose.face(pose.hit(b, center))
+  pose.face(pose.hit(b, center), b)
   const dig = () => {
     for (let i = 0; i < 6; i++) {
       b.begin()
@@ -128,7 +149,7 @@ test('backtracking cuts again in the same gesture, while holding still cannot dr
     const b = new Block(),
       pose = new Pose()
     const center = point(0, 0)
-    pose.face(pose.hit(b, center))
+    pose.face(pose.hit(b, center), b)
     const a = point(-1.1, 0),
       z = point(1.1, 0)
     b.begin()
@@ -150,7 +171,7 @@ test('a long path cuts across tile edges without skipping material at low frame 
   for (const tool of ['chisel', 'roundel']) {
     const b = new Block(),
       pose = new Pose()
-    pose.face(pose.hit(b, point(0, 0)))
+    pose.face(pose.hit(b, point(0, 0)), b)
     b.begin()
     sweep(b, pose, tool, point(-2.3, 0), point(2.3, 0))
     b.finish()
@@ -207,7 +228,7 @@ test('a single bridge supports an overhang. Only its last cut releases the whole
   const block = new Block()
   const pose = new Pose()
   const mid = point(0, 0)
-  pose.face(pose.hit(block, mid))
+  pose.face(pose.hit(block, mid), block)
   const flakes = []
   const pass = () => {
     block.begin()
@@ -277,7 +298,7 @@ test('only a straight edge-to-edge score splits the block and the offcut is one 
     const block = new Block(),
       pose = new Pose(),
       score = new Score()
-    pose.face(pose.hit(block, point(0, 0)))
+    pose.face(pose.hit(block, point(0, 0)), block)
     block.begin()
     let last
     for (const [x, y] of path) {
@@ -305,7 +326,7 @@ test('a small bevel releases at the end of a deliberate cut across a corner', ()
   const block = new Block(),
     pose = new Pose(),
     score = new Score()
-  pose.face(pose.hit(block, point(0, 0)))
+  pose.face(pose.hit(block, point(0, 0)), block)
   const corner = point(1.7, 1.7 / cos)
   const a = point(1.72, 1.42 / cos)
   const b = point(1.39, 1.75 / cos)
