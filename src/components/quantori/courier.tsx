@@ -70,7 +70,7 @@ export function Courier({
         attitude: new Quaternion(),
         up: new Quaternion(),
       }
-    }, [launch])
+    }, [launch.image])
   const previous = useRef(-1)
   useEffect(
     () => () => {
@@ -82,6 +82,7 @@ export function Courier({
   useFrame(({ clock, camera }) => {
     const body = root.current
     if (
+      phase === 'papers' ||
       !body ||
       !paper.current ||
       !print.current ||

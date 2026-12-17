@@ -246,6 +246,7 @@ export default function QuantoriStory({
                 list.includes(index) ? list : [...list, index],
               )
             }}
+            onPrepare={setLaunch}
             onSend={send}
           />
         )}

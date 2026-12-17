@@ -214,6 +214,7 @@ export function NightWatch({
   const compass = useRef<Group>(null)
   useEffect(() => () => paper.dispose(), [paper])
   useFrame(({ clock }) => {
+    if (phase === 'papers') return
     if (!dial.current || !compass.current || !floor.current) return
     const enter =
       phase === 'flight'

@@ -116,10 +116,12 @@ export function Sparks({
 export function Jigsaw({
   matched,
   onMatch,
+  onPrepare,
   onSend,
 }: {
   matched: number[]
   onMatch: (index: number) => void
+  onPrepare: (launch: Launch) => void
   onSend: (launch: Launch) => void
 }) {
   const board = useRef<HTMLDivElement>(null)
@@ -153,7 +155,7 @@ export function Jigsaw({
     if (solved && focusOnSend.current)
       submit.current?.focus({ preventScroll: true })
   }, [solved])
-  function send() {
+  function sheet(): Launch {
     const rect = board.current!.getBoundingClientRect()
     const frame = stage
       .current!.closest('.q-stage')!
@@ -161,12 +163,12 @@ export function Jigsaw({
       .getBoundingClientRect()
     const image =
       stage.current!.querySelector<HTMLImageElement>('.q-piece .q-page')!
-    onSend({
+    return {
       x: (2 * (rect.left - frame.left + rect.width / 2)) / frame.width - 1,
       y: 1 - (2 * (rect.top - frame.top + rect.height / 2)) / frame.height,
       width: rect.width / frame.width,
       image,
-    })
+    }
   }
   const phone = width > 0 && matchMedia(PHONE).matches
   const tall = (phone || width <= 900) && height > width
@@ -356,7 +358,11 @@ export function Jigsaw({
                 src="/field-note.svg"
                 alt="I built a shared workspace for 70+ researchers."
               />
-              <button ref={submit} className="q-send" onClick={send}>
+              <button
+                ref={submit}
+                className="q-send"
+                onClick={() => onSend(sheet())}
+              >
                 Take it to the lab <Syringe size={16} aria-hidden />
               </button>
             </div>
@@ -440,6 +446,13 @@ export function Jigsaw({
                       className="q-page"
                       src="/field-note.svg"
                       alt=""
+                      onLoad={
+                        index === 0
+                          ? () => {
+                              if (stage.current) onPrepare(sheet())
+                            }
+                          : undefined
+                      }
                     />
                   </span>
                 </span>

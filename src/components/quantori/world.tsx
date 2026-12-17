@@ -22,6 +22,7 @@ import { isSolved, type Dock } from './dock'
 import { Docking } from './docking'
 import { Confetti, Flash } from './fx'
 import { NightWatch } from './night-watch'
+import { Delivery } from './delivery'
 import { Air, Lab, Researchers } from './environment'
 import { station, ARENA, PIG, stations, timeline, type Phase } from './layout'
 import { Slim } from './bake'
@@ -188,6 +189,7 @@ function Scene({
 }: Props) {
   const since = usePhaseClock(phase)
   const room = useRef<Group>(null)
+  const night = useRef<Group>(null)
   const escape = useRef(-100)
   const fog = useRef<Fog>(null)
   const arena =
@@ -260,11 +262,6 @@ function Scene({
           args={[-12, 12, 12, -12, 1, 30]}
         />
       </directionalLight>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <circleGeometry args={[40, 48]} />
-        <LabFloor />
-      </mesh>
-      {!reduced && <Air />}
       {!arena && (
         <group ref={room}>
           <Docking
@@ -283,86 +280,95 @@ function Scene({
           )}
         </group>
       )}
-      <group position={ARENA}>
-        {launch && (
-          <NightWatch
-            game={game}
-            phase={phase}
-            since={since}
-            reduced={reduced}
-          />
-        )}
-        <Slim>
-          <Patient
-            pose={
-              phase === 'won'
-                ? 'dance'
-                : phase === 'lost'
-                  ? 'recline'
-                  : phase === 'play'
-                    ? 'scared'
-                    : 'stand'
-            }
-            reach={phase === 'flight' ? { hand, since } : undefined}
-            hurt={hurt}
-          />
-        </Slim>
-        {pigHome && (
-          <CuriousPig
-            phase={phase}
-            dock={dock}
-            reduced={reduced}
-            onPoke={onPig}
-          />
-        )}
-        {launch && !reduced && (
+      <group ref={night}>
+        <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+          <circleGeometry args={[40, 48]} />
+          <LabFloor />
+        </mesh>
+        {!reduced && <Air />}
+        <group position={ARENA}>
           <Slim>
-            <Pig position={PIG} since={escape} contact={hip} />
+            <Patient
+              pose={
+                phase === 'won'
+                  ? 'dance'
+                  : phase === 'lost'
+                    ? 'recline'
+                    : phase === 'play'
+                      ? 'scared'
+                      : 'stand'
+              }
+              reach={phase === 'flight' ? { hand, since } : undefined}
+              hurt={hurt}
+            />
           </Slim>
-        )}
-        {arena && (
-          <Arena
-            game={game}
-            playing={phase === 'play'}
-            onChange={onGameChange}
-          />
-        )}
-        {phase === 'won' && !reduced && (
-          <>
-            <Confetti
-              position={[0, 1.3, 0]}
-              count={110}
-              repeat={1.7}
-              life={1.7}
-              speed={2.4}
-              up={5.5}
-              gravity={6}
-              size={0.1}
+          {pigHome && (
+            <CuriousPig
+              phase={phase}
+              dock={dock}
+              reduced={reduced}
+              onPoke={onPig}
             />
-            <Sparkles
-              count={60}
-              scale={[4, 3, 4]}
-              position={[0, 1.4, 0]}
-              size={7}
-              speed={0.6}
-              color="#ffd36b"
+          )}
+          {launch && !pigHome && !reduced && (
+            <Slim>
+              <Pig position={PIG} since={escape} contact={hip} />
+            </Slim>
+          )}
+          {arena && (
+            <Arena
+              game={game}
+              playing={phase === 'play'}
+              onChange={onGameChange}
             />
-            <Flash position={[0, 1.2, 0]} size={2.2} life={0.9} />
-          </>
+          )}
+          {phase === 'won' && !reduced && (
+            <>
+              <Confetti
+                position={[0, 1.3, 0]}
+                count={110}
+                repeat={1.7}
+                life={1.7}
+                speed={2.4}
+                up={5.5}
+                gravity={6}
+                size={0.1}
+              />
+              <Sparkles
+                count={60}
+                scale={[4, 3, 4]}
+                position={[0, 1.4, 0]}
+                size={7}
+                speed={0.6}
+                color="#ffd36b"
+              />
+              <Flash position={[0, 1.2, 0]} size={2.2} life={0.9} />
+            </>
+          )}
+        </group>
+        {launch && (
+          <Delivery waiting={phase === 'papers'} room={room} night={night}>
+            <group position={ARENA}>
+              <NightWatch
+                game={game}
+                phase={phase}
+                since={since}
+                reduced={reduced}
+              />
+            </group>
+            <Courier
+              launch={launch}
+              hand={hand}
+              hip={hip}
+              onDelivered={onDelivered}
+              phase={phase}
+              since={since}
+              game={game}
+              reduced={reduced}
+            />
+          </Delivery>
         )}
       </group>
-      {launch && (
-        <Courier
-          launch={launch}
-          hand={hand}
-          hip={hip}
-          onDelivered={onDelivered}
-          phase={phase}
-          since={since}
-          game={game}
-          reduced={reduced}
-        />
-      )}
     </>
   )
 }
