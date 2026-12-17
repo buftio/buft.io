@@ -4,6 +4,28 @@
   white-space: nowrap;
   color: #ffcf89;
 }
+.glite-line {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.glite-listen {
+  flex: 0 0 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #ffdb9d;
+  background: #421e3644;
+  border: 1px solid #ffd69466;
+}
+.glite-listen:is(:focus-visible, :hover) {
+  color: #fff2d5;
+  border-color: currentColor;
+}
+.glite-listen:active {
+  transform: scale(0.94);
+}
 .glite-dialogue {
   font:
     500 clamp(24px, 2.25vw, 36px)/1.1 Cormorant,

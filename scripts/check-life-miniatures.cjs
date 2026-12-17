@@ -26,7 +26,9 @@ async function inspect(browser, width, height, reduced = false) {
   await page.addInitScript(() => {
     const play = HTMLAudioElement.prototype.play
     window.spoken = []
+    window.requested = []
     HTMLAudioElement.prototype.play = function () {
+      window.requested.push(new URL(this.src).pathname)
       if (!this.hasAttribute('data-observed')) {
         this.addEventListener('ended', () =>
           window.spoken.push(new URL(this.currentSrc).pathname),
@@ -92,6 +94,8 @@ async function inspect(browser, width, height, reduced = false) {
     const ripe = () => page.evaluate(() => piece('strawberry').scale.x)
     assert((await ripe()) < 0.5)
     await hit(at('.glite-orders button[aria-pressed=true]'))
+    assert.deepEqual(await page.evaluate(() => window.requested), [])
+    await hit(at('.glite-listen[aria-label="Hear desert pronounced"]'))
     await last('desert')
     await at('.glite-story.is-desert').waitFor()
     assert.equal(await at('.glite-dialogue button').textContent(), 'desert')
@@ -129,12 +133,17 @@ async function inspect(browser, width, height, reduced = false) {
       await shot('glite-catch')
       await page.waitForFunction(() => !piece('strawberry').visible)
     }
+    await hit(at('.glite-orders button[aria-pressed=true]'))
+    assert.deepEqual(await page.evaluate(() => window.requested), [
+      '/words/desert.mp3',
+    ])
+    await hit(at('.glite-listen[aria-label="Hear dessert pronounced"]'))
     await last('dessert')
     assert.equal(await at('.glite-dialogue button').textContent(), 'dessert')
     assert.equal(
-      await page
+      await at('.glite-orders')
         .getByRole('button', {
-          name: /(?=.*dessert)(?=.*hear)(?=.*again)/i,
+          name: /dessert/i,
           pressed: true,
         })
         .count(),
@@ -151,6 +160,10 @@ async function inspect(browser, width, height, reduced = false) {
       '/words/dessert.mp3',
       '/words/desert.mp3',
     ])
+    assert.deepEqual(
+      await page.evaluate(() => window.requested),
+      await page.evaluate(() => window.spoken),
+    )
     console.log(
       id,
       'Glite greeting, both pronunciations, correction, cake reset and dictionary audio passed',

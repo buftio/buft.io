@@ -84,10 +84,8 @@ export default function GliteStory({ reduced, onReady }: StoryProps) {
           <Order
             current={current}
             lookup={lookup}
-            onOrder={(word) => {
-              if (current !== word) swap()
-              pronounce(word)
-            }}
+            onOrder={swap}
+            pronounce={pronounce}
           />
         </header>
         <figure
