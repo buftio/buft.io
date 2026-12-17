@@ -147,8 +147,9 @@ dialog.project-dialog {
   align-items: center;
 }
 .dialog-nav .project-mark {
-  filter: grayscale(1) brightness(1.6);
-  opacity: 0.76;
+  width: 29px;
+  filter: saturate(0.58);
+  opacity: 0.79;
 }
 .dialog-nav .nav-title {
   inset-block-end: auto;

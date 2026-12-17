@@ -79,6 +79,7 @@
   align-items: center;
 }
 .brand {
+  min-height: 44px;
   gap: 10px;
   padding: 0;
   color: #ffb782;
@@ -382,6 +383,9 @@
   user-select: none;
   touch-action: pan-y pinch-zoom;
   -webkit-touch-callout: none;
+}
+.project-nav > .current:first-child:not(:hover, :focus-visible) .nav-title {
+  opacity: 0;
 }
 .project-nav a > * {
   pointer-events: none;

@@ -44,8 +44,8 @@ export function StoryCaption({
             <a className="wabi-link" href={wabi.url}>
               Wabi
             </a>
-            . {flat ? 'Pick a project' : 'Pick a flower'} for a story from my
-            work on voice AI, lab tools, Halo or FIFA.
+            . {flat ? 'Browse' : 'Play through'} my work on voice AI, lab tools,
+            Halo and FIFA.
           </p>
           <div className="hero-actions">
             <a
@@ -53,7 +53,8 @@ export function StoryCaption({
               href={projectPath(0)}
               onClick={enhance(onEnter)}
             >
-              Explore my work <ArrowRight size={18} />
+              {flat ? 'Explore my work' : 'Play the first story'}{' '}
+              <ArrowRight size={18} />
             </a>
             <Link prefetch={false} className="view-cv" href="/cv">
               <List size={17} />

@@ -11,7 +11,7 @@ import { useState, useEffect, useCallback, type Ref } from 'react'
 import { projects } from '@/lib/projects'
 import { loadSlide } from './epam/slide-data'
 import { StoryPrint } from './story-print'
-import { ProjectMark } from './project-mark'
+import { ProjectToken } from './project-token'
 import { BarSteps, StoryEnd } from './story-end'
 
 type OpenProject = (index: number, anchor?: `#${string}`) => void
@@ -196,7 +196,7 @@ export function ProjectDialog({
               <span className="nav-title">
                 {item.name} · {item.period}
               </span>
-              <ProjectMark project={item} />
+              <ProjectToken index={at} />
               <i />
             </button>
           ))}

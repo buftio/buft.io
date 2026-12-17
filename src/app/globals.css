@@ -148,6 +148,28 @@ html.is-spinning .world {
   filter: none;
   opacity: 1;
 }
+.project-tabs .project-token {
+  width: min(7.25vw, 34px);
+  height: auto;
+  aspect-ratio: 1;
+  background-image: url('/stills/lotuses.webp');
+  background-repeat: no-repeat;
+  filter: saturate(0.65);
+  opacity: 0.85;
+}
+.project-tabs
+  > :is(.current, :focus-visible, :hover, .is-preview)
+  .project-token {
+  opacity: 1;
+  filter: drop-shadow(0 2px 8px #ff9b414d);
+}
+@media (min-width: 760px) {
+  .project-tabs
+    > :is(.current, :focus-visible, :hover, .is-preview)
+    .project-token {
+    transform: translateY(-3px) scale(1.14);
+  }
+}
 .scroll-track {
   pointer-events: none;
 }

@@ -97,7 +97,7 @@ export function Flower({
       travel.current.focusAmount > 0 && travel.current.lotus === index
     const near = hovered || preview || open || approaching
     const amount =
-      active || open || approaching ? 1 : near ? 0.82 : first ? 0.68 : 0
+      active || open || approaching ? 1 : near ? 0.91 : first ? 0.78 : 0
     if (amount > 0 && !model.current) {
       model.current = miniature(project.id, project.color)
       if (model.current) plinth.add(model.current.body)
@@ -106,14 +106,14 @@ export function Flower({
     const scale = state.scale
     state.bloom = follow(
       previous,
-      near ? 1 : active ? 0.91 : first ? 0.74 : 0.65,
+      near ? 1 : active ? 0.91 : first ? 0.83 : 0.65,
       delta,
       6,
       reduced,
     )
     state.scale = follow(
       scale,
-      active ? 0.55 : near ? 0.48 : first ? 0.43 : 0.39,
+      active ? 0.55 : near ? 0.52 : first ? 0.48 : 0.39,
       delta,
       7,
       reduced,
