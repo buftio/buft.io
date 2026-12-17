@@ -1,5 +1,6 @@
 const assert = require('node:assert/strict')
 const { chromium } = require('playwright')
+const { trackDelivery, assertDelivery } = require('./quantori-delivery.cjs')
 
 const base = process.argv[2] || 'http://localhost:8771'
 const output = process.argv[3]
@@ -22,36 +23,7 @@ async function inspect(browser, width, height, reduced) {
   await page.addInitScript(() =>
     Object.defineProperty(document, 'fullscreenEnabled', { value: false }),
   )
-  await page.addInitScript(() => {
-    const tracker = (window.__THREE_DEVTOOLS__ = new EventTarget())
-    let scene
-    tracker.addEventListener('observe', ({ detail }) => {
-      if (detail.isScene) scene = detail
-    })
-    window.drops = () =>
-      scene?.getObjectsByProperty('name', 'serum-drop').length
-    window.watchDelivery = () => {
-      window.delivery = []
-      const sample = () => {
-        const hip = scene?.getObjectByName('hip-contact')
-        if (hip) {
-          const tip = scene.getObjectByName('syringe-tip')
-          const plunger = scene.getObjectByName('plunger')
-          const world = (obj) => obj.getWorldPosition(obj.position.clone())
-          if (tip && plunger)
-            delivery.push({
-              gap: world(tip).distanceTo(world(hip)),
-              push: plunger.position.x,
-              height: world(hip.parent).y,
-              stretch: hip.parent.scale.y,
-            })
-        }
-        if (!document.querySelector('.q-stage.is-ready'))
-          requestAnimationFrame(sample)
-      }
-      requestAnimationFrame(sample)
-    }
-  })
+  await page.addInitScript(trackDelivery)
   const get = (selector) => page.locator(selector)
   const button = (name) => page.getByRole('button', { name, exact: true })
   const tap = (x, y) =>
@@ -336,31 +308,7 @@ async function inspect(browser, width, height, reduced) {
       await shot('pig-reaction', 355)
     }
     await get('.q-stage.is-ready').waitFor()
-    if (!reduced) {
-      const motion = await page.evaluate(() => delivery)
-      const contact = motion.findIndex(
-        ({ gap, push, stretch }) =>
-          gap < 0.005 && push > 0.05 && stretch < 0.96,
-      )
-      assert(
-        contact >= 0,
-        'The tip meets the compressed hip as the plunger moves',
-      )
-      assert(
-        motion.slice(0, contact).every(({ height }) => height === 0),
-        'Hooves stay on the ground until contact',
-      )
-      const hop = motion.findIndex(
-        ({ height, gap }) => height > 0.45 && gap > 0.15,
-      )
-      assert(hop > contact, 'The syringe pulls away and the pig jumps')
-      assert(
-        motion
-          .slice(hop)
-          .some(({ height, stretch }) => height === 0 && stretch < 0.96),
-        'The pig squashes as it lands',
-      )
-    }
+    if (!reduced) assertDelivery(await page.evaluate(() => delivery))
     await shot('night-watch', reduced ? 90 : 1350)
     await button('Start').click()
     await get('.q-stage.is-play').waitFor()

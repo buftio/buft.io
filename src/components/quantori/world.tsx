@@ -155,6 +155,7 @@ function CameraRig({
 
 function usePhaseClock(phase: Phase) {
   const since = useRef(0)
+  const escape = useRef(-100)
   const pending = useRef(true)
   useLayoutEffect(() => {
     pending.current = true
@@ -162,9 +163,10 @@ function usePhaseClock(phase: Phase) {
   useFrame(({ clock }) => {
     if (!pending.current) return
     since.current = clock.elapsedTime
+    if (phase === 'flight') escape.current = since.current
     pending.current = false
-  }, -1)
-  return since
+  }, -2)
+  return { since, escape }
 }
 
 function Ready({ onReady }: { onReady: () => void }) {
@@ -187,10 +189,9 @@ function Scene({
   onPig,
   onDelivered,
 }: Props) {
-  const since = usePhaseClock(phase)
+  const { since, escape } = usePhaseClock(phase)
   const room = useRef<Group>(null)
   const night = useRef<Group>(null)
-  const escape = useRef(-100)
   const fog = useRef<Fog>(null)
   const arena =
     phase === 'ready' || phase === 'play' || phase === 'won' || phase === 'lost'
@@ -198,7 +199,6 @@ function Scene({
   const hip = useRef<Group>(null)
   const hurt = useRef(-10)
   useFrame(({ clock }) => {
-    if (phase === 'flight') escape.current = since.current
     if (fog.current) {
       const lift =
         phase === 'flight'
