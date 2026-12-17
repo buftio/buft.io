@@ -73,7 +73,7 @@ dialog.project-dialog {
   color: #ffb67b;
 }
 @media (max-width: 940px) {
-  .reader-back + .lake-link.brand span {
+  .reader-back + .lake-link.brand .brand-name {
     display: none;
   }
 }
@@ -200,7 +200,7 @@ dialog.project-dialog {
   .lake-link.brand {
     gap: 4px;
   }
-  .lake-link.brand span {
+  .lake-link.brand .brand-name {
     display: none;
   }
   .lake-link.brand svg:not(.back-arrow) {

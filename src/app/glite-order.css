@@ -91,7 +91,12 @@
 }
 .glite-orders button:is(:focus-visible, :hover) {
   border-color: #ffeecc;
-  filter: brightness(1.08);
+}
+.glite-orders button[aria-pressed='false']:is(:focus-visible, :hover) {
+  background: linear-gradient(160deg, #a5505c, #75354b);
+}
+.glite-orders .glite-lookup:is(:focus-visible, :hover) {
+  background: #fff1de1c;
 }
 .glite-orders .glite-correction:active {
   transform: translateY(2px);

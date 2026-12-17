@@ -281,6 +281,19 @@
   height: 100%;
   pointer-events: none;
 }
+.glite-land {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.glite-clouds {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  height: 30%;
+  overflow: visible;
+}
 .glite-horizon path,
 .glite-heat,
 .glite-clouds,
@@ -294,53 +307,89 @@
 }
 @keyframes glite-drift {
   from {
-    transform: translateX(-24px);
+    transform: translateX(-3%);
   }
   to {
-    transform: translateX(24px);
+    transform: translateX(3%);
   }
 }
 .glite-stars,
 .is-lit:not(.is-desert) .glite-heat,
 .is-lit:not(.is-desert) .glite-clouds {
+  --motion-state: paused;
   opacity: 0;
 }
 .is-lit:not(.is-desert) .glite-stars {
   opacity: 1;
 }
-.glite-mill {
+.glite-mill,
+.glite-rotor {
   color: var(--mesa-shade);
+  transition: color 0.7s;
+}
+.glite-rotor {
+  position: absolute;
+  left: 84%;
+  top: 38.095%;
+  translate: -50% -50%;
+  width: min(4.5%, 10vh);
+  aspect-ratio: 1;
 }
 .glite-swifts {
-  transition: opacity 0.45s;
+  position: absolute;
+  left: 52.25%;
+  top: 22.14%;
+  translate: -50% -42%;
+  width: clamp(51px, 8%, 140px);
+  aspect-ratio: 3.2;
+  fill: var(--mesa-shade);
+  transition:
+    opacity 0.45s,
+    fill 0.7s;
+}
+.glite-swifts svg {
+  position: absolute;
+  width: 42%;
+  left: 30%;
+  top: 0;
+}
+.glite-swifts svg:nth-child(2) {
+  width: 33%;
+  left: 0;
+  top: 50%;
+}
+.glite-swifts svg:nth-child(3) {
+  width: 30%;
+  left: 69%;
+  top: 60%;
 }
 .glite-story:not(.is-desert) .glite-swifts {
+  --motion-state: paused;
   opacity: 0;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .is-desert .glite-swifts {
+  .glite-swifts {
     animation: glite-thermal 13s ease-in-out infinite alternate;
     animation-play-state: var(--motion-state, paused);
-    transform-origin: 418px 93px;
+    transform-origin: 50% 42%;
   }
-  .is-desert .glite-swifts path {
-    transform-box: fill-box;
+  .glite-swifts svg {
     transform-origin: 50% 80%;
     animation: glite-wingbeat 5.7s ease-in-out infinite;
     animation-play-state: var(--motion-state, paused);
   }
-  .glite-swifts path:nth-child(2) {
+  .glite-swifts svg:nth-child(2) {
     animation-delay: -4.9s;
   }
-  .glite-swifts path:nth-child(3) {
+  .glite-swifts svg:nth-child(3) {
     animation-delay: -2.15s;
   }
   @keyframes glite-thermal {
     48% {
-      transform: translate(-35px, -13px) rotate(7deg);
+      transform: translate(-55%, -65%) rotate(7deg);
     }
     to {
-      transform: translate(-82px, 4px) rotate(-8deg);
+      transform: translate(-128%, 20%) rotate(-8deg);
     }
   }
   @keyframes glite-wingbeat {
@@ -355,12 +404,11 @@
       transform: scale(1.05, 0.34);
     }
   }
-  .is-desert .glite-clouds,
-  .glite-story:not(.is-lit) .glite-clouds {
+  .glite-clouds {
     animation: glite-drift 18s ease-in-out alternate infinite;
     animation-play-state: var(--motion-state, paused);
   }
-  .glite-mill > g {
+  .glite-rotor {
     animation: glite-vanes 17s linear infinite;
     animation-play-state: var(--motion-state, paused);
   }
@@ -391,7 +439,8 @@
   .glite-horizon {
     height: 70%;
   }
-  .glite-mill {
+  .glite-mill,
+  .glite-rotor {
     display: none;
   }
   .glite-conversation {

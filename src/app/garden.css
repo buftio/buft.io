@@ -84,45 +84,41 @@
   padding: 0;
   color: #ffb782;
 }
+.brand-lotus {
+  display: flex;
+  position: relative;
+  flex: none;
+  pointer-events: none;
+}
+.brand-flame {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 78%;
+}
 @media (prefers-reduced-motion: no-preference) {
   .brand-flame {
-    transform-origin: 21px 28px;
     animation: lotus-sway 5.6s ease-in-out infinite;
-  }
-  .brand-flame path:first-child {
-    animation: lotus-tip 3.8s ease-in-out infinite alternate;
   }
   .brand-aura {
     animation: lotus-glow 2.9s ease-in-out infinite alternate;
   }
-  .site-header.is-open
-    .brand
-    :is(.brand-flame, .brand-flame path, .brand-aura) {
+  .site-header.is-open .brand :is(.brand-flame, .brand-aura) {
     animation-play-state: paused;
   }
 }
 @keyframes lotus-sway {
   0%,
   100% {
-    transform: skewX(3deg) scaleY(0.98);
+    transform: skewX(4deg) scale(1.02, 0.98);
   }
-  43% {
-    transform: skewX(-3deg) scaleY(1.03);
+  39% {
+    transform: skewX(-5deg) scale(0.94, 1.06);
   }
-  73% {
-    transform: skewX(-1deg) scaleY(0.95);
+  67% {
+    transform: skewX(1deg) scale(1.03, 0.95);
   }
-}
-@keyframes lotus-tip {
-  from {
-    d: path(
-      'M21 28C15 24 16 20 19 16C21 13 22 11 20 8C26 12 22 17 25 19C27 23 24 26 21 28Z'
-    );
-  }
-  to {
-    d: path(
-      'M21 28C15 24 17 19 18 16C18 13 21 12 22 9C21 14 25 16 25 19C26 23 24 26 21 28Z'
-    );
+  79% {
+    transform: skewX(-1deg) scale(0.98, 1.02);
   }
 }
 @keyframes lotus-glow {
@@ -133,7 +129,7 @@
     opacity: 1;
   }
 }
-.brand span {
+.brand-name {
   font:
     800 23px Manrope,
     sans-serif;
@@ -544,7 +540,7 @@
   .brand svg {
     width: 29px;
   }
-  .brand span {
+  .brand-name {
     font-size: 19px;
   }
   .site-header a svg,
