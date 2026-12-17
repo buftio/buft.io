@@ -1,7 +1,7 @@
 import { plum, ivory } from '../three/finishes'
 import { memo } from 'react'
 import type { SceneState } from './types'
-import { Floodlights } from './floodlights'
+import { Floodlights, Grass } from './floodlights'
 import { Instanced, type Item, type Vec3 } from '../marketdata/models/clay'
 import { Beads } from './figures'
 import { GOAL_HALF } from './football'
@@ -234,6 +234,7 @@ export const Stadium = memo(function Stadium(props: GoalProps) {
       <Instanced shape="box" items={plinth.items} />
       <Instanced shape="slab" items={trim.items} />
       <Instanced shape="slab" items={turf.items} castShadow={false} />
+      <Grass />
       <Instanced shape="cone" items={firs.items} castShadow={false} />
       <Instanced shape="cylinder" items={posts.items} />
       <Beads lit items={lamps.items} />

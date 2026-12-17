@@ -17,7 +17,8 @@
     clamp(38px, 6dvh, 84px);
   min-height: clamp(300px, calc(96dvh - 35vw), 64dvh);
   background:
-    radial-gradient(ellipse 35% 58% at 76% 30%, #7d4da44a, transparent),
+    radial-gradient(ellipse 34% 37% at 94% 60%, #ee797d33, transparent),
+    radial-gradient(ellipse 35% 59% at 78% 30%, #8a48cc68, transparent),
     radial-gradient(ellipse 80% 35% at 40% 46%, #27355780, transparent),
     linear-gradient(#070821, #2b1b4c 47%, #62365d 73%, #b85c69);
   color: #fff1d8;
@@ -45,6 +46,8 @@
   z-index: -2;
   background:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='182' height='147'%3E%3Cpath stroke='%23fff6ec' stroke-opacity='.8' stroke-linecap='round' d='M14 1h.1M60 99h.2M71 68h.1M149 32h.3M25 132h.1M3 98h.1M39 36h.1M180 42h.3M50 76h.1M109 108h.2M97 140h.1M98 5h.2M86 79h.4M136 72h.1M155 88h.1M30 51h.1M78 18h.5M50 117h.5M17 69h.1M120 21h.3M34 7h.2M148 108h.2M111 56h.1M93 72h.1M80 121h.1M174 132h.1M102 133h.1M169 7h.1M53 38h.1M59 111h.2M110 98h.2M131 19h.1M1 21h.2M126 85h.1M154 60h.1M135 122h.1M61 55h.1M82 100h.1M39 82h.1M90 30h.1'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse 12% 33% at 79% 28%, #fff3c558, transparent),
+    radial-gradient(ellipse 25% 31% at 86% 56%, #ffa05a42, transparent),
     radial-gradient(ellipse at 45% 60%, #c396e04d, transparent 65%);
   mask-image:
     linear-gradient(
@@ -110,6 +113,14 @@
     100% 0,
     100% 100%,
     0 100%
+  );
+}
+.spera-planet::before {
+  background: radial-gradient(
+    ellipse 12% 16% at 69% 95%,
+    #fffbd9,
+    #ffc1609e 27%,
+    transparent
   );
 }
 .spera-planet::after {

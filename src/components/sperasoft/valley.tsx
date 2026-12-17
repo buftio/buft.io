@@ -10,13 +10,40 @@ const foothills =
 function Atmosphere() {
   return (
     <defs>
+      <radialGradient id="spera-sunshaft" cx=".5" cy=".5" r=".5">
+        <stop stopColor="#fff8c5" stopOpacity=".92" />
+        <stop offset=".46" stopColor="#ffc66b" stopOpacity=".39" />
+        <stop offset="1" stopColor="#ffc37d" stopOpacity="0" />
+      </radialGradient>
+      <radialGradient
+        id="spera-rays"
+        gradientUnits="userSpaceOnUse"
+        cx="660"
+        cy="110"
+        r="272"
+      >
+        <stop stopColor="#fffbd5" stopOpacity=".63" />
+        <stop offset=".63" stopColor="#ffe89f" stopOpacity=".18" />
+        <stop offset="1" stopColor="#fede7e" stopOpacity="0" />
+      </radialGradient>
+      <radialGradient id="spera-cabin">
+        <stop stopColor="#fffde1" />
+        <stop offset=".2" stopColor="#ffdb86" />
+        <stop offset="1" stopColor="#ff9c53" stopOpacity="0" />
+      </radialGradient>
+      <g id="spera-chalet">
+        <path d="M-6 0v-7l6-6 6 6v7Z" fill="#693754" />
+        <path d="M-9-7l9-8 9 8H6L0-12-6-7Z" fill="#ffebc4" />
+        <path d="M-4-6h2v3h-2zm5 0h2v3H1z" fill="#fff89f" />
+        <ellipse cy="-5" rx="12" ry="8" fill="url(#spera-cabin)" opacity=".7" />
+      </g>
       <linearGradient id="alpenglow" x2="0" y2="1">
-        <stop stopColor="#984765" />
+        <stop stopColor="#733656" />
         <stop offset=".37" stopColor="#ba6173" />
         <stop offset=".62" stopColor="#ffd09a" />
       </linearGradient>
       <linearGradient id="foothills" x2="0" y2="1">
-        <stop stopColor="#773f66" />
+        <stop stopColor="#68315f" />
         <stop offset=".56" stopColor="#b56672" />
         <stop offset="1" stopColor="#ffb481" />
       </linearGradient>
@@ -114,7 +141,7 @@ export const Valley = memo(function Valley() {
           d="M40 93 360 88 175 95ZM335 62 616 59 466 65ZM765 64 1151 49 1000 60ZM227 22 421 26 333 27Z"
         />
         <path
-          fill="#f39071"
+          fill="#ef846c"
           d="M0 174 215 129 409 129 485 116 510 129 530 122 581 154 724 125 765 129 800 102 817 106 856 79 935 102 1170 79 1200 86V300H0Z"
         />
         <path fill="url(#alpenglow)" d={peaks} />
@@ -130,6 +157,18 @@ export const Valley = memo(function Valley() {
           fill="#653f68"
           opacity=".43"
           d="M229 156 305 94 273 137 302 124 196 185ZM1042 101 1124 130 1142 167 1074 129 1080 142Z"
+        />
+        <path
+          d={peaks}
+          fill="none"
+          stroke="#ffecb2"
+          strokeOpacity=".72"
+          strokeWidth="1.6"
+        />
+        <path
+          d="M403 93l84-4 139 2 70-8 174-3-158 6-28 10-126-3zM519 114l88-5 44 1-64 3zm222-15 106-4-27 3z"
+          fill="#fff5b9"
+          opacity=".76"
         />
         <path fill="url(#foothills)" d={foothills} />
         <path
@@ -152,6 +191,31 @@ export const Valley = memo(function Valley() {
           transform="translate(1200 175) skewY(-8) scale(-.49 .69)"
           opacity=".61"
         />
+        <g>
+          <path
+            d="M306 239q79-29 144-12t145 9q83-14 150-5t160-25v84H306Z"
+            fill="#774463"
+          />
+          <path
+            d="M340 230q50-17 108-4t107 13q159-27 207-5l-35-3q-25-3-40 0l-102 10-56 1-87-14-64-5Z"
+            fill="#ffbe77"
+            opacity=".57"
+          />
+          <use href="#spera-chalet" transform="translate(413 225) scale(.81)" />
+          <use
+            href="#spera-chalet"
+            transform="translate(447 231) scale(1.15)"
+          />
+          <use href="#spera-chalet" transform="translate(461 230) scale(.65)" />
+          <use href="#spera-chalet" transform="translate(710 234) scale(.85)" />
+          <use
+            href="#spera-chalet"
+            transform="translate(732 236) scale(1.26)"
+          />
+          <use href="#spera-chalet" transform="translate(758 236) scale(.71)" />
+          <path d="M436 229v-29l3-10 3 10v29Z" fill="#8d5068" />
+          <path d="M439 200v6" stroke="#ffea8d" strokeWidth="2" />
+        </g>
         <rect width="1200" y="217" height="100" fill="url(#hanging-mist)" />
         <use
           href="#valley-ridge"
@@ -166,6 +230,19 @@ export const Valley = memo(function Valley() {
         <path
           fill="#27253e"
           d="M0 285 202 314 664 335 1093 303 1200 268V360H0Z"
+        />
+        <ellipse
+          cx="660"
+          cy="132"
+          rx="467"
+          ry="129"
+          fill="url(#spera-sunshaft)"
+          opacity=".49"
+        />
+        <path
+          fill="url(#spera-rays)"
+          opacity=".41"
+          d="M616 119 283 247l42 8 315-129-206 107 88 20 126-125-54 155 78-12-7-129 77 124 44 3-103-148 307 82 35-5-328-84z"
         />
         <g fill="#27253e">
           <use href="#valley-pine" transform="translate(8 149) scale(2.6)" />

@@ -9,6 +9,52 @@ const vertex = /* glsl */ `
     gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
   }
 `
+// Slip the light and the nap of the grass between the turf and the chalk.
+export function Grass() {
+  return (
+    <mesh
+      position={[0, 135 - 221.5, -1.48]}
+      renderOrder={-1}
+      raycast={() => {}}
+    >
+      <planeGeometry args={[60, 61]} />
+      <shaderMaterial
+        vertexShader={vertex}
+        fragmentShader={`
+          varying vec2 coord;
+          float fiber(vec2 cell){
+            vec3 p=fract(vec3(cell.xyx)*vec3(.1031,.103,.0973));
+            p+=dot(p,p.yzx+33.33);
+            return fract((p.x+p.y)*p.z);
+          }
+          void main(){
+            vec2 p=(coord-.5)*vec2(60.,61.);
+            vec2 uv=abs(p);
+            vec2 turf=p*vec2(7.6,5.73);
+            float blade=fiber(floor(turf+vec2(turf.y*.24,0.)))-.5;
+            float fine=1.-.68*smoothstep(.52,1.51,fwidth(turf.x));
+            float grain=.74*blade*fine;
+            vec2 d=vec2(p.x<0.?42.:44.25,32.15)-uv;
+            float shaft=abs(dot(d,vec2(.519,-.855)));
+            float beam=exp(-shaft*shaft*.0089);
+            float fall=1.-smoothstep(13.,50.,length(d));
+            float light=fall*(.13+beam*.23)+.069*exp(-dot(p,p)*.0028);
+            light+=max(0.,grain)*.24;
+            float wall=min(29.2-uv.x,29.7-uv.y);
+            float edge=(1.-smoothstep(0.,5.2,wall))*.28;
+            float shade=.06+edge+.16*smoothstep(13.,29.,uv.y)*(1.-beam)-min(0.,grain)*.41;
+            vec3 tint=mix(vec3(.32,.84,.61),vec3(.93,.96,.52),fall*beam);
+            vec3 rgb=mix(vec3(.018,.095,.17),tint,light/(shade+light));
+            gl_FragColor=vec4(rgb,min(.78,shade+light));
+          }`}
+        transparent
+        depthWrite={false}
+        toneMapped={false}
+      />
+    </mesh>
+  )
+}
+
 const fragment = /* glsl */ `
   varying vec2 coord;
   uniform float uOn;

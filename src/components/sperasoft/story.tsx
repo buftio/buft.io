@@ -20,6 +20,7 @@ import { squad, worldPercent } from './types'
 import { START } from './course'
 import { fans } from './fan-layout'
 import { Night } from './night'
+import { Drafting } from './drafting'
 import { Cable } from './cable'
 import { Valley } from './valley'
 import { LooseBalls } from './loose-balls'
@@ -179,6 +180,7 @@ export default function SperasoftStory({
           >
             <Valley />
             <Night />
+            <Drafting />
             <SceneBoundary compact onFailure={onUnavailable}>
               <GameScene
                 state={game.scene}

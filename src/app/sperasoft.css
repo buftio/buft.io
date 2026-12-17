@@ -7,11 +7,12 @@
     radial-gradient(
       circle at 55% 26%,
       #fffde5,
-      #fffbbb 5.25cqw,
-      #ffe497b8 5.45cqw,
-      transparent 10cqw
+      #fffcbc 5.25cqw,
+      #ffe99fdb 5.5cqw,
+      #ffde7e55 8.5cqw,
+      transparent 16cqw
     ),
-    radial-gradient(ellipse 39% 41% at 55% 45%, #fff380b8, transparent),
+    radial-gradient(ellipse 39% 49% at 55% 45%, #fff798d1, transparent),
     linear-gradient(#b85c69, #ffad73 32%, #ffe396 60%, #f59865);
   clip-path: inset(0 0 6.4%);
   pointer-events: none;

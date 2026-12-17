@@ -44,6 +44,7 @@ function initial(reduced: boolean): SceneState {
     deliveryAt: null,
     arrivedAt: null,
     reduced,
+    pitchBuilt: false,
     pitchLive: false,
   }
 }
@@ -61,6 +62,9 @@ export function useGame(reduced: boolean) {
   const setPitchLive = useCallback((live: boolean) => {
     const s = model.current
     if (s.pitchLive === live) return
+    // The flight past the planet can briefly move the stadium offscreen.
+    // Pause the crowd without dismantling the stands on every crossing.
+    if (live) s.pitchBuilt = true
     s.pitchLive = live
     setScene({ ...s })
     wake.current()

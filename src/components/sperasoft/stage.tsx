@@ -1,7 +1,8 @@
 'use client'
 
 import { Instanced, type Item, type Vec3 } from '../marketdata/models/clay'
-import { CHANNEL, MAIN_TRACK, type Point } from './types'
+import { MAIN_TRACK, type Point } from './types'
+import { railLines, supply } from './track'
 import { memo } from 'react'
 
 export const at = (p: Point, z = 0): Vec3 => [p.x - 50, 135 - p.y, z]
@@ -66,62 +67,50 @@ export const Surroundings = memo(function Surroundings({
   )
 })
 
-function buildRails(points: Point[]) {
-  const rails: Item[] = [],
-    joints: Item[] = [],
-    ties: Item[] = []
-  for (let i = 0; i < points.length - 1; i++) {
-    const a = points[i],
-      b = points[i + 1]
-    const dx = b.x - a.x,
-      dy = a.y - b.y
-    const length = Math.hypot(dx, dy)
-    const angle = Math.atan2(-dx, dy)
-    const nx = (-dy / length) * 1.9,
-      ny = (dx / length) * 1.9
-    const mid = at({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 })
-    for (const s of [-1, 1]) {
-      rails.push({
-        position: [mid[0] + nx * s, mid[1] + ny * s, 0],
-        rotation: [0, 0, angle],
-        scale: [0.7, length, 0.7],
-      })
-      for (const p of [a, b])
-        joints.push({
-          position: [p.x - 50 + nx * s, 135 - p.y + ny * s, 0],
-          scale: 0.85,
-        })
+const bars: Item[] = []
+const pins: Item[] = []
+const pinned = new Set<Point>()
+for (const line of railLines) {
+  line.forEach((p, i) => {
+    if (!pinned.has(p)) {
+      pinned.add(p)
+      pins.push({ position: at(p), scale: 1.09, color: '#864527' })
+      pins.push({ position: at(p, 0.43), scale: 0.61, color: '#ffda81' })
     }
-    for (let t = 2.5; t < length; t += 5) {
-      const p = {
-        x: a.x + ((b.x - a.x) * t) / length,
-        y: a.y + ((b.y - a.y) * t) / length,
-      }
-      ties.push({
-        position: at(p, -1.1),
-        rotation: [0, 0, angle + Math.PI / 2],
-        scale: [0.58, 4.9, 0.58],
-      })
-    }
-  }
-  return { rails, joints, ties }
+    if (!i) return
+    const a = line[i - 1]
+    const dx = p.x - a.x
+    const dy = p.y - a.y
+    bars.push({
+      position: at({ x: a.x + dx / 2, y: a.y + dy / 2 }),
+      rotation: [0, 0, Math.atan2(-dx, -dy)],
+      scale: [0.68, Math.hypot(dx, dy), 0.68],
+      color: '#c7833c',
+    })
+  })
 }
-const mainRails = buildRails(MAIN_TRACK)
-const feedRails = buildRails([{ x: 95.8, y: 50.7 }, ...CHANNEL.slice(0, 3)])
-function RailSet({ set }: { set: ReturnType<typeof buildRails> }) {
-  return (
-    <>
-      <Instanced shape="cylinder" color="#a06e40" items={set.rails} />
-      <Instanced shape="sphere" color="#8a7f6c" items={set.joints} />
-      <Instanced shape="cylinder" color="#664441" items={set.ties} />
-    </>
-  )
+for (const points of [MAIN_TRACK, supply]) {
+  points.slice(1).forEach((p, i) => {
+    const a = points[i]
+    const dx = p.x - a.x
+    const dy = p.y - a.y
+    const n = Math.round(Math.hypot(dx, dy) / 5)
+    for (let j = 0; j < n; j++) {
+      const t = (j + 0.5) / n
+      bars.push({
+        position: at({ x: a.x + dx * t, y: a.y + dy * t }, -1.62),
+        rotation: [0, 0, Math.atan2(-dy, dx)],
+        scale: [0.64, 4.93, 0.64],
+        color: j % 3 ? '#673538' : '#7d4132',
+      })
+    }
+  })
 }
 export const Rails = memo(function Rails() {
   return (
     <>
-      <RailSet set={mainRails} />
-      <RailSet set={feedRails} />
+      <Instanced shape="cylinder" items={bars} />
+      <Instanced shape="bead" items={pins} />
     </>
   )
 })

@@ -37,6 +37,7 @@ export type SceneState = {
   deliveryAt: number | null
   arrivedAt: number | null
   reduced: boolean
+  pitchBuilt: boolean
   pitchLive: boolean
 }
 export const WORLD_TOP = 23

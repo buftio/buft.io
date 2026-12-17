@@ -2,7 +2,7 @@
 import { useFirstFrame, DioramaResolution } from '../three/first-frame'
 
 import { useThree } from '@react-three/fiber'
-import { SceneCanvas as Canvas } from '@/components/three/scene-canvas'
+import { PreparedCanvas as Canvas } from '@/components/three/prepared-canvas'
 import { useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import { Workshop } from './workshop'
 import { SkiJump } from './ski-jump'
@@ -37,11 +37,16 @@ function Ready({ onReady }: { onReady: () => void }) {
 function Lights() {
   return (
     <>
-      <ambientLight intensity={0.7} />
-      <hemisphereLight args={['#fff4dc', '#7b9288', 1.1]} />
+      <ambientLight color="#ffedef" intensity={0.44} />
+      <hemisphereLight args={['#f5efff', '#846186', 1.28]} />
+      <directionalLight
+        position={[32, 105, -86]}
+        intensity={2.9}
+        color="#ffc062"
+      />
       <directionalLight
         position={[-70, 160, 220]}
-        intensity={2.4}
+        intensity={2.25}
         color="#fff1d7"
         castShadow
         shadow-mapSize={[1536, 1536]}
@@ -104,8 +109,8 @@ function World({ state, ramp, workshop }: View) {
         jumper={state.jumper}
         gilded={state.arrivedAt !== null}
       />
-      {stadium && (
-        <>
+      {(stadium || state.pitchBuilt) && (
+        <group visible={stadium}>
           <Stadium
             reaction={state.reaction}
             reduced={state.reduced}
@@ -133,7 +138,7 @@ function World({ state, ramp, workshop }: View) {
           />
           <Trace points={state.trace} />
           {state.outcome === 'won' && <Celebration reduced={state.reduced} />}
-        </>
+        </group>
       )}
     </group>
   )

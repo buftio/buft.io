@@ -16,9 +16,10 @@ const plan = [
 ]
 const drawing = plan.map((shape) => new EdgesGeometry(shape))
 const pencil = new LineBasicMaterial({
-  color: '#884537',
+  color: '#c3ffef',
+  toneMapped: false,
   transparent: true,
-  opacity: 0.74,
+  opacity: 0.89,
 })
 const turntable: Item[] = [
   { position: [0, -6.6, 0], color: '#49283a', scale: [15.6, 1, 15.6] },
