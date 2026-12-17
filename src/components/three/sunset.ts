@@ -111,42 +111,43 @@ export const atmosphere = `
     return color;
   }
 
-  // Project the two tiers of rock.glb into the water as soft ellipsoids.
-  float stoneMask(vec3 ray, vec3 center, vec3 radii, float blur) {
+  // Approximate the rock tiers and seated figure with soft ellipsoids.
+  float reflectionMask(vec3 ray, vec3 center, vec3 radii, float blur) {
     vec3 v = ray / radii;
     vec3 c = center / radii;
     vec3 miss = c - v * max(0.,dot(c,v)/dot(v,v));
     return 1.-smoothstep(.85-blur,1.+blur,length(miss));
   }
 
-  vec3 reflectedLight(vec3 color, vec2 uv, vec3 surface, float wave, vec2 tilt) {
+  vec3 reflectedLight(vec3 color, vec2 uv, vec3 surface, float wave, vec2 tilt, vec2 wind) {
     vec2 eye = normalize(cameraPosition.xz - vec2(.1,-1.9));
     vec2 fromRock = surface.xz - vec2(.1,-1.9);
     vec2 across = vec2(eye.y,-eye.x);
     float depth = dot(eye,fromRock);
     float side = dot(across,fromRock);
-    float swell = sin(depth*28.+time*1.94+wave+side);
-    float chop = .12*wave + .09*swell;
-    float path = 1.-smoothstep(.0,.128,abs(uv.x-.657+chop*.025));
-    float flash = smoothstep(1.46,2.23,wave+swell);
+    float swell = .17*wave + wind.y + tilt.y;
+    float fine = capillary(surface.xz,wind,time);
+    float path = 1.-smoothstep(.0,.125,abs(uv.x-.657+.019*wind.x+.004*wave));
+    float crest = smoothstep(.28,1.15,swell+.52*fine);
+    float flash = crest*path;
     vec3 sky = mix(vec3(1.,.68,.34),vec3(.49,.74,1.), moon);
-    color += flash * sky * path * (.14+.54*daylight);
-    float cut=sin(depth*54.-time*1.71+sin(side*4.+swell)+wave);
-    float facets=smoothstep(.55,1.,swell)*smoothstep(.18,.86,wave)*smoothstep(.63,.99,cut);
-    float sparkle=facets*path*(.24+.71*daylight);
-    color+=sky*sparkle;
+    float sparkle = smoothstep(.91,1.31,swell+fine*1.58)*(.13+.87*path)*(.32+.68*daylight);
+    color += sky * (flash*(.1+.37*daylight)+sparkle);
+    color *= 1.+.085*clamp(swell,-1.,1.);
+
     if (depth > -3. && depth < 8.5 && abs(side) < 4.) {
       vec3 ray = normalize((surface-cameraPosition)*vec3(1.,-1.,1.));
-      ray.xz += across*(.045*wave+.036*swell+.12*tilt.x);
-      ray.y += .32*chop+.045*cut+.15*tilt.y;
-      float fade = smoothstep(1.2,8.5,depth);
+      ray.xz += across*(.022*wave+.109*wind.x+.12*tilt.x);
+      ray.y += .122*swell+.04*tilt.y;
+      float fade = smoothstep(2.4,8.5,depth);
       float blur = .08+.32*fade;
       vec3 base = vec3(-fromRock.x,.46,-fromRock.y);
-      float lower = stoneMask(ray,base,vec3(1.96,1.12,1.99),blur);
-      float upper = stoneMask(ray,base+vec3(.28,1.04,.88),vec3(1.58,.9,1.36),blur);
-      float ink = max(lower,upper*.86)*(1.-fade);
-      color = mix(color, vec3(.063,.035,.078),ink*(.83-.074*swell-.036*wave));
-      color += (flash*.21+sparkle*.45) * sky * ink;
+      float lower = reflectionMask(ray,base,vec3(1.96,1.12,1.99),blur);
+      float upper = reflectionMask(ray,base+vec3(.28,1.04,.88),vec3(1.58,.9,1.36),blur);
+      float cloak = reflectionMask(ray,base+vec3(-.12,2.86,1.94),vec3(.72,1.39,.83),blur+.13);
+      float ink = max(max(lower,upper*.94),cloak*.78)*(1.-fade);
+      color = mix(color, vec3(.063,.035,.078),ink*clamp(.86-.11*swell,.47,.96));
+      color += (flash*.11+sparkle*.29) * sky * ink;
     }
     return color;
   }
