@@ -65,14 +65,10 @@
 .story-end-next strong {
   font-weight: 800;
 }
-.story-end-next .project-mark {
-  filter: none;
-  opacity: 1;
-}
-.story-end-next svg {
+.story-end-next > svg {
   transition: transform 0.25s;
 }
-.story-end-next:hover svg {
+.story-end-next:hover > svg {
   transform: translateX(3px);
 }
 @media (max-width: 600px) {

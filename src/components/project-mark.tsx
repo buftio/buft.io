@@ -16,7 +16,6 @@ const rugPaths = rugColors.map((fill, index) => {
 function TinyRug() {
   return (
     <svg
-      className="project-mark rug-mark"
       viewBox={`-1 -1 ${COLS + 2} ${ROWS + 2}`}
       shapeRendering="crispEdges"
       aria-hidden="true"
@@ -36,25 +35,21 @@ function TinyRug() {
 }
 
 export function ProjectMark({ project }: { project: Project }) {
-  if (project.id === 'akts') return <TinyRug />
   const src = project.mark ?? project.logo
-  if (src)
-    return (
-      <Image
-        className="project-mark"
-        src={src}
-        alt=""
-        width={20}
-        height={20}
-        unoptimized
-      />
-    )
+  const woven = project.id === 'akts'
   return (
     <span
-      className="project-mark monogram-mark"
-      style={{ '--project-color': project.color } as React.CSSProperties}
-      data-mark={monogram(project)}
+      className="project-mark"
+      data-company={project.id}
       aria-hidden="true"
-    />
+      data-mark={src || woven ? undefined : monogram(project)}
+      style={{ '--project-color': project.color } as React.CSSProperties}
+    >
+      {woven ? (
+        <TinyRug />
+      ) : src ? (
+        <Image src={src} alt="" width={24} height={24} unoptimized />
+      ) : null}
+    </span>
   )
 }

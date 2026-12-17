@@ -12,7 +12,7 @@ import { projects } from '@/lib/projects'
 import { loadSlide, warmLens } from './epam/slide-data'
 import { SceneBoundary } from './scene-boundary'
 import { StoryPrint } from './story-print'
-import { ProjectToken } from './project-token'
+import { ProjectMark } from './project-mark'
 import { BarSteps, StoryEnd } from './story-end'
 
 type OpenProject = (index: number, anchor?: `#${string}`) => void
@@ -213,7 +213,10 @@ export function ProjectDialog({
           </button>
         </div>
         <span className="world-name">
-          {opened.name}
+          <span>
+            <ProjectMark project={opened} />
+            {opened.name}
+          </span>
           <small>{opened.period}</small>
         </span>
         <nav className="dialog-nav project-tabs" aria-label="Projects">
@@ -247,7 +250,7 @@ export function ProjectDialog({
               <span className="nav-title">
                 {item.name} · {item.period}
               </span>
-              <ProjectToken index={at} />
+              <ProjectMark project={item} />
               <i />
             </button>
           ))}

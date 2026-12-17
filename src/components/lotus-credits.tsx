@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type RefObject } from 'react'
 import { projects } from '@/lib/projects'
 import { projectPath, enhance } from './project-link'
+import { ProjectMark } from './project-mark'
 import '@/app/lotus-credits.css'
 
 const key = 'buft.lake.visited.v1'
@@ -54,6 +55,7 @@ export function LotusCredits({
           }}
           onPointerLeave={() => onPreview(null)}
         >
+          <ProjectMark project={project} />
           {project.name}
         </a>
       ))}

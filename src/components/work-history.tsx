@@ -25,9 +25,11 @@ function World({ index }: { index: number }) {
   return (
     <a href={projectPath(index)}>
       <Still name={project.id} />
-      <ProjectMark project={project} />
       <span>
-        <strong>{project.name}</strong>
+        <strong>
+          <ProjectMark project={project} />
+          {project.name}
+        </strong>
         <span>{project.role}</span>
       </span>
       <span>{personal ? 'Open source' : project.period}</span>
@@ -44,9 +46,11 @@ export function WorkHistory() {
       <nav aria-labelledby="experience">
         <a href={wabi.url} target="_blank" rel="noreferrer">
           <Still name="wabi" />
-          <MessageCircle size={19} aria-hidden="true" />
           <span>
-            <strong>Wabi</strong>
+            <strong>
+              <MessageCircle size={19} aria-hidden="true" />
+              Wabi
+            </strong>
             {role}
           </span>
           <span className="current-work">Now</span>
@@ -61,9 +65,11 @@ export function WorkHistory() {
       <nav aria-labelledby="personal">
         <a href={shrinePath}>
           <Still name="carving" />
-          <Mountain size={19} aria-hidden="true" />
           <span>
-            <strong>Stone carving</strong>
+            <strong>
+              <Mountain size={19} aria-hidden="true" />
+              Stone carving
+            </strong>
             <span>Interactive sculpture</span>
           </span>
           <span>WebGL</span>

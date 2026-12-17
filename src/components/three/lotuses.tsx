@@ -30,15 +30,17 @@ export function Lotuses({
   ripples,
   sky,
 }: SceneProps & { ripples: Ripples; sky: LakeSky }) {
-  const blooms = useMemo(() => ({ value: new Float32Array(count * 3) }), [])
+  const blooms = useMemo(() => ({ value: new Float32Array(count * 4) }), [])
   const motion = useMemo(() => ({ value: new Float32Array(3 * count) }), [])
+  // Sample after Valley advances the ripples (-0.5) and before each
+  // Flower reads the pose (0), including on the first frame of a tap.
   useFrame(() => {
     if (reduced) return void motion.value.fill(0)
     for (let i = 0; i < count; i++) {
       const [x, , z] = centres[i]
       floatLotus(motion.value, i, x, z, sky.time.value, ripples)
     }
-  })
+  }, -0.25)
   const petals = useRef<THREE.InstancedMesh>(null)
   const flames = useRef<THREE.InstancedMesh>(null)
   const water = useRef<THREE.InstancedMesh>(null)

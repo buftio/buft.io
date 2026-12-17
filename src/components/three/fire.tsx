@@ -81,13 +81,13 @@ const flameVertex = `
   varying float hidden;
   uniform vec3 lantern[${projects.length}];
   varying vec3 wickColor;
-  uniform vec3 blooms[${projects.length}];
+  uniform vec4 blooms[${projects.length}];
   uniform vec3 floatPose[${projects.length}];
   varying vec2 p;
   varying float seed;
   void main(){
     wickColor=lantern[gl_InstanceID];
-    vec3 bloom = blooms[gl_InstanceID];
+    vec4 bloom = blooms[gl_InstanceID];
     hidden = smoothstep(.12,.61,bloom.z);
     seed = float(gl_InstanceID) * 7.23;
     p = position.xy * 3.8 + vec2(0., .6);

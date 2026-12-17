@@ -57,7 +57,7 @@ export function etchPetal(
   shader.uniforms.floatPose = motion
   shader.uniforms.blooms = blooms
   shader.vertexShader =
-    `uniform vec3 blooms[${blooms.value.length / 3}]; varying float occupancy; uniform vec3 floatPose[` +
+    `uniform vec4 blooms[${blooms.value.length / 4}]; varying float occupancy; uniform vec3 floatPose[` +
     motion.value.length / 3 +
     ']; varying vec2 petal;\n' +
     shader.vertexShader
@@ -66,17 +66,28 @@ export function etchPetal(
         `#include <beginnormal_vertex>
       int flower = gl_InstanceID / ${petalCount};
       vec3 tilt = floatPose[flower];
-      vec3 bloom = blooms[flower];
-      float pitch = gl_InstanceID % ${petalCount} < 9
+      vec4 bloom = blooms[flower];
+      bool outer = gl_InstanceID % ${petalCount} < 9;
+      float pitch = outer
         ? mix(${petalTilt(true, 0)}, ${petalTilt(true, 1)}, bloom.y)
         : mix(${petalTilt(false, 0)}, ${petalTilt(false, 1)}, bloom.y);
+      // Open from the stem to the tip as the seed head rises.
+      float spread = smoothstep(0., .004 + .635*uv.y*uv.y, bloom.z);
+      pitch = mix(pitch, max(pitch, bloom.w), spread);
       float s=sin(pitch), c=cos(pitch);
       mat2 unfurl = mat2(c,s,-s,c);
       objectNormal.yz = unfurl * objectNormal.yz;
       mat3 axes = mat3(instanceMatrix);
-      mat3 local = transpose(axes) / length(axes[0]);
-      vec3 axis = local * vec3(tilt.x, 0., tilt.z);
-      objectNormal += cross(axis, objectNormal);`,
+      float scale = length(axes[0]);
+      mat3 local = transpose(axes) / scale;
+      vec2 cs = cos(tilt.xz), sn = sin(tilt.xz);
+      // Rotate with the seed head, first pitch then roll in lake coordinates.
+      mat3 ride = local * mat3(
+        cs.y, sn.y, 0.,
+        -sn.y*cs.x, cs.y*cs.x, sn.x,
+        sn.y*sn.x, -cs.y*sn.x, cs.x
+      ) * transpose(local);
+      objectNormal = ride * objectNormal;`,
       )
       .replace(
         '#include <begin_vertex>',
@@ -84,7 +95,7 @@ export function etchPetal(
       occupancy=bloom.z;
       petal=uv;
       transformed.yz = unfurl * transformed.yz;
-      transformed = (transformed + cross(axis, transformed)) * bloom.x + local[1] * tilt.y / length(axes[0]);`,
+      transformed = ride * transformed * bloom.x + local[1] * tilt.y / scale;`,
       )
   shader.fragmentShader =
     'varying float occupancy; varying vec2 petal;\n' +

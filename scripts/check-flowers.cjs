@@ -4,6 +4,73 @@ const { projects } = require('../src/lib/projects.ts')
 const { assertLiveStory } = require('./live-story.cjs')
 const site = process.argv[2] || 'http://localhost:8771'
 
+async function checkMarks(nav) {
+  const row = await nav
+    .locator('.project-mark[data-company]')
+    .evaluateAll(async (marks) =>
+      Promise.all(
+        marks.map(async (mark) => {
+          const image = mark.querySelector('img')
+          if (image) await image.decode()
+          const box = mark.getBoundingClientRect()
+          const cell = mark.parentElement.getBoundingClientRect()
+          return {
+            id: mark.dataset.company,
+            center: box.y + box.height / 2,
+            offset: box.x + box.width / 2 - cell.x - cell.width / 2,
+            width: box.width,
+          }
+        }),
+      ),
+    )
+  assert.deepEqual(
+    row.map(({ id }) => id),
+    projects.map(({ id }) => id),
+  )
+  for (const { id, center, offset, width } of row) {
+    assert(width > 0, id + ' mark is visible')
+    assert(Math.abs(center - row[0].center) < 1, id + ' stays level')
+    assert(Math.abs(offset) < 1, id + ' stays centered in its hit area')
+  }
+}
+
+async function checkWaterline(page) {
+  const track = await page.evaluate(async () => {
+    let wave, holder
+    window.garden.traverse((object) => {
+      const uniforms = object.material?.uniforms
+      if (uniforms?.floatPose) wave = uniforms.floatPose.value
+      if (uniforms?.split?.value > 0) holder = object.parent
+    })
+    const samples = []
+    for (let i = 0; i < 14; i++) {
+      await new Promise(requestAnimationFrame)
+      const [pitch, lift, roll] = wave
+      const up = holder.up.clone().applyQuaternion(holder.quaternion)
+      const normal = holder.up
+        .clone()
+        .set(
+          -Math.sin(roll) * Math.cos(pitch),
+          Math.cos(roll) * Math.cos(pitch),
+          Math.sin(pitch),
+        )
+      samples.push({
+        lift,
+        tiltError: up.distanceTo(normal),
+        liftError: Math.abs(holder.position.y - lift),
+      })
+    }
+    return samples
+  })
+  assert(new Set(track.map(({ lift }) => lift)).size > 1, 'The water is moving')
+  assert(
+    track.every(
+      ({ tiltError, liftError }) => tiltError < 1e-6 && liftError < 1e-6,
+    ),
+    'The Glite cup and its petals ride the same wave on every frame',
+  )
+}
+
 async function visit(browser, phone, { reduced = false, legacy = false } = {}) {
   const page = await browser.newPage({
     viewport: phone
@@ -27,6 +94,14 @@ async function visit(browser, phone, { reduced = false, legacy = false } = {}) {
         value: undefined,
       })
   }, legacy)
+  const checkWaves = !legacy && !reduced
+  if (checkWaves)
+    await page.addInitScript(() => {
+      const tracker = (window.__THREE_DEVTOOLS__ = new EventTarget())
+      tracker.addEventListener('observe', ({ detail }) => {
+        if (detail.isScene) window.garden = detail
+      })
+    })
   const watch = () =>
     page.evaluate(() => {
       window.journeys = []
@@ -47,6 +122,9 @@ async function visit(browser, phone, { reduced = false, legacy = false } = {}) {
     ).waitFor()
     await locate('main:not([data-crossing])').waitFor({ state: 'attached' })
     await assertLiveStory(page, projects[i])
+    const title = phone ? '.world-name' : '.dialog-nav .current'
+    await locate(title + ' [data-company="' + projects[i].id + '"]').waitFor()
+    if (i === 0 && !phone) await checkMarks(locate('.dialog-nav'))
     assert.equal(new URL(page.url()).pathname, '/p/' + projects[i].slug)
   }
   const back = async (i) => {
@@ -78,6 +156,9 @@ async function visit(browser, phone, { reduced = false, legacy = false } = {}) {
     await locate('.garden-canvas.is-live').waitFor()
     await watch()
     await page.waitForTimeout(920)
+    if (checkWaves) await checkWaterline(page)
+    await checkMarks(locate('.project-nav'))
+    await locate('.lotus-credit:visible [data-company="glite"]').waitFor()
     assert.equal(await locate('.project-nav [data-visited]').count(), 0)
     assert.equal(
       await locate('.lotus-credit:visible').first().textContent(),
@@ -156,6 +237,7 @@ async function visit(browser, phone, { reduced = false, legacy = false } = {}) {
       await locate(
         '.project-nav a[aria-label="Yandex"]:focus.current',
       ).waitFor()
+      await checkMarks(locate('.project-nav'))
       await page.keyboard.press('Enter')
       await enter(2)
       await back(2)

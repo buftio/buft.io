@@ -98,7 +98,7 @@
 }
 .cv-sheet nav a {
   display: grid;
-  grid-template-columns: clamp(116px, 13vw, 152px) 21px 1fr auto 16px;
+  grid-template-columns: clamp(116px, 13vw, 152px) 1fr auto 16px;
   align-items: center;
   padding: 16px 0;
   border-radius: 0;
@@ -162,24 +162,20 @@
 .cv-sheet nav a:has(p) > :not(.cv-still, p) {
   align-self: end;
 }
-.cv-sheet nav a:has(p) > svg,
-.cv-sheet nav a:has(p) > .project-mark {
-  margin-bottom: 2px;
-}
-.cv-sheet nav a:has(p) > span:not(.cv-still, .project-mark) {
+.cv-sheet nav a:has(p) > span:not(.cv-still) {
   line-height: 22px;
 }
-.cv-sheet .project-mark {
-  filter: none;
-  opacity: 1;
-}
 .cv-sheet strong {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  gap: 10px;
   font-size: 16px;
   color: #fff1dc;
   margin-right: 12px;
 }
 .cv-sheet nav p {
-  grid-column: 3/-2;
+  grid-column: 2/-2;
   color: #f2dfce;
   font-size: 14px;
 }
@@ -225,10 +221,6 @@
     grid-row: 1;
     margin-right: 1px;
   }
-  .cv-sheet nav .project-mark,
-  .cv-sheet nav a > svg:first-of-type:not(:last-of-type) {
-    display: none;
-  }
   .cv-sheet nav a {
     gap: 6px 10px;
     grid-template-columns: clamp(58px, 17vw, 94px) 1fr auto 14px;
@@ -236,7 +228,13 @@
     font-size: 12px;
   }
   .cv-sheet strong {
-    display: block;
+    --mark-size: 16px;
+    display: flex;
+    gap: 6px;
+    margin-right: 0;
+  }
+  .cv-sheet nav a:has(p) > span:not(.cv-still) {
+    line-height: 1.4;
   }
   .cv-sheet nav p {
     margin-top: 5px;
@@ -376,7 +374,7 @@
   .cv-page {
     --gutter: 0px;
   }
-  .cv-sheet nav a:has(p) > span:not(.cv-still, .project-mark) {
+  .cv-sheet nav a:has(p) > span:not(.cv-still) {
     line-height: 1.1;
   }
   .cv-intro {

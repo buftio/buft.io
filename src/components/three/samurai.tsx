@@ -5,21 +5,36 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { useLayoutEffect, useMemo } from 'react'
 import * as THREE from 'three'
+import { models, warmModels } from './lake-models'
 import { useStoneDoor, type StoneLink } from './stone-door'
 import type { Ripples } from './ripples'
 import { backlight, type LakeSky } from './sunset'
 import { useVisitor, type VisitorButton } from './visitor'
 import { clone } from 'three/addons/utils/SkeletonUtils.js'
 
-const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
-if (typeof window !== 'undefined') {
-  useLoader.preload(loader, '/sitting.glb')
-  useLoader.preload(loader, '/rock.glb')
+class LakeLoader extends GLTFLoader {
+  override load(
+    ...[url, done, progress, fail]: Parameters<GLTFLoader['load']>
+  ) {
+    const pending = warmModels()
+    const request = pending.get(url)
+    if (!request) return super.load(url, done, progress, fail)
+    pending.delete(url)
+    request
+      .then(async (response) => {
+        if (!response.ok) throw new Error('Could not load ' + url)
+        return this.parseAsync(await response.arrayBuffer(), '/')
+      })
+      .then(done, fail)
+  }
 }
 
+const loader = new LakeLoader().setMeshoptDecoder(MeshoptDecoder)
+if (typeof window !== 'undefined')
+  for (const model of models) useLoader.preload(loader, model)
+
 export function clearModels() {
-  useLoader.clear(loader, '/sitting.glb')
-  useLoader.clear(loader, '/rock.glb')
+  for (const model of models) useLoader.clear(loader, model)
 }
 
 export function Samurai({

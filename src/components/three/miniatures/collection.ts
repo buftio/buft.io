@@ -7,6 +7,7 @@ import { observatory, microscope } from './observatory'
 import { shop, loom } from './atelier'
 import { orbit, prism } from './orbit'
 import { teacup } from './teacup'
+import { seedHead } from './seed-head'
 
 const builds: Record<string, Sculptor> = {
   glite: teacup,
@@ -29,8 +30,12 @@ export function miniature(id: string, color: string) {
   const base = still.bake(),
     part = moving.bake()
   const actor = new THREE.Object3D()
-  const material = glaze(color, base.attributes.position.count, actor.matrix)
-  const body = new THREE.Mesh(mergeGeometries([base, part])!, material)
+  const { head, offset, clearance } = seedHead(base, part)
+  const fixed = head.attributes.position.count + base.attributes.position.count
+  const material = glaze(color, fixed, actor.matrix)
+  const body = new THREE.Mesh(mergeGeometries([head, base, part])!, material)
+  body.position.copy(offset).negate()
+  head.dispose()
   body.frustumCulled = false
   base.dispose()
   part.dispose()
@@ -42,6 +47,7 @@ export function miniature(id: string, color: string) {
       pose(actor, t, attention)
       actor.updateMatrix()
       material.uniforms.actorNormal.value.getNormalMatrix(actor.matrix)
+      return clearance(actor.matrix)
     },
     dispose() {
       body.geometry.dispose()
