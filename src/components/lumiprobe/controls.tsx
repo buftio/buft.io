@@ -15,7 +15,7 @@ import type { Element, Molecule } from './molecule'
 import { DISH_HEIGHT, TRASH, standingBox, type View } from './projection'
 import { keyStyle, panelStyle, propPoses } from './prop-placement'
 import type { Lab } from './use-lab'
-import type { BoardPlacement } from './board-motion'
+import type { BoardPlacement } from './prop-placement'
 
 /*
  * Bench furniture as DOM. Every element here sits exactly over a clay object
@@ -91,11 +91,13 @@ export function Dish({
 
 export function TrashButton({
   view,
+  disabled,
   hot,
   onClick,
 }: {
   view: View
   hot: boolean
+  disabled: boolean
   onClick: () => void
 }) {
   const box = standingBox(view.layout.trash, TRASH.radius, TRASH.height, view)
@@ -103,6 +105,7 @@ export function TrashButton({
     <button
       type="button"
       data-lumi-trash
+      disabled={disabled}
       className={`lumi-trash${hot ? ' is-hot' : ''}`}
       style={place(
         { ...box, width: box.width + 16, height: box.height + 8 },
@@ -127,6 +130,9 @@ export function Laptop({
 }) {
   const { layout } = view
   const [undoKey, resetKey] = layout.keys
+  const show = lab.phase === 'intro'
+  const parts = lab.name?.split(/([12])/)
+  const available = lab.phase === 'building'
   const pose = propPoses(view).laptop
   return (
     <div className="lumi-laptop">
@@ -160,7 +166,13 @@ export function Laptop({
         </svg>
         <p className="lumi-name" aria-live="polite">
           <span className="sr-only">IUPAC name</span>
-          <strong>{lab.name ?? '…'}</strong>
+          <strong key={lab.name}>
+            {show && parts
+              ? parts.map((part, i) =>
+                  i === 1 ? <mark key={part}>{part}</mark> : part,
+                )
+              : (lab.name ?? '…')}
+          </strong>
         </p>
         <dl className="lumi-facts">
           <div>
@@ -183,7 +195,7 @@ export function Laptop({
         className="lumi-key"
         style={keyStyle(undoKey, view, pose)}
         onClick={lab.undo}
-        disabled={!lab.history.length}
+        disabled={!available || !lab.history.length}
       >
         <Undo2 size={12} aria-hidden="true" /> Undo
       </button>
@@ -191,6 +203,7 @@ export function Laptop({
         type="button"
         className="lumi-key"
         style={keyStyle(resetKey, view, pose)}
+        disabled={!available}
         onClick={lab.reset}
       >
         <RotateCcw size={12} aria-hidden="true" /> Reset
@@ -231,19 +244,14 @@ export function Clipboard({
   hint,
   onHint,
   board,
-  moving,
 }: {
   view: View
   lab: Lab
   hint: boolean
   onHint: () => void
   board: BoardPlacement
-  moving: boolean
 }) {
-  const style = {
-    ...panelStyle(board.panel, view, board.pose),
-    '--board-focus': board.prominence,
-  } as CSSProperties
+  const style = panelStyle(board.panel, view, board.pose)
   const challenge = lab.challenge
   if (!challenge)
     return (
@@ -251,14 +259,13 @@ export function Clipboard({
         className="lumi-clipboard"
         style={style}
         aria-labelledby="lumi-clipboard-title"
-        aria-busy={moving}
       >
         <span className="lumi-eyebrow">Free build</span>
         <h3 id="lumi-clipboard-title">Your bench</h3>
         <p>Up to eight carbons and one OH group. The screen reads it back.</p>
         <div className="lumi-clipboard-actions">
           <button type="button" onClick={() => lab.chooseTask(0)}>
-            <RotateCcw size={12} aria-hidden="true" /> Bottle 1
+            <RotateCcw size={12} aria-hidden="true" /> Try it again
           </button>
         </div>
       </section>
@@ -267,34 +274,61 @@ export function Clipboard({
   const done = lab.completed.includes(lab.task)
   const intro = lab.phase === 'intro'
   const complete = lab.phase === 'complete'
+  if (intro)
+    return (
+      <section
+        className="lumi-clipboard lumi-sample-paper"
+        style={style}
+        aria-labelledby="lumi-clipboard-title"
+      >
+        <span className="lumi-eyebrow">
+          Try it
+          <FieldSketch />
+        </span>
+        <h3 id="lumi-clipboard-title">Move the red bead</h3>
+        <p id="lumi-sample-note" aria-live="polite">
+          {lab.molecule.atoms[3].x === 0
+            ? 'Same formula. The 2 marks the middle carbon.'
+            : 'Tap it or slide it to the ring. Watch the name change.'}
+        </p>
+        <div className="lumi-clipboard-actions">
+          <button
+            type="button"
+            className="is-primary lumi-board-primary"
+            onClick={lab.start}
+          >
+            Puzzles <ArrowRight size={14} aria-hidden="true" />
+          </button>
+          <button type="button" onClick={() => lab.chooseTask(-1)}>
+            Free build
+          </button>
+        </div>
+      </section>
+    )
   const text = complete
     ? challenge.discovery
-    : intro
-      ? 'Build the molecule with beads from the dishes. The laptop names it as you go.'
-      : hint
-        ? challenge.hint
-        : lab.molecule.atoms.length > challenge.goal.atoms.length
-          ? 'Too many beads. Undo or use the bin.'
-          : lab.molecule.atoms.length === challenge.goal.atoms.length &&
-              !lab.solved
-            ? 'Check the beads and their connections.'
-            : challenge.prompt
+    : hint
+      ? challenge.hint
+      : lab.molecule.atoms.length > challenge.goal.atoms.length
+        ? 'Too many beads. Undo or use the bin.'
+        : lab.molecule.atoms.length === challenge.goal.atoms.length &&
+            !lab.solved
+          ? 'Check the beads and their connections.'
+          : challenge.prompt
   return (
     <section
-      className={`lumi-clipboard${complete ? ' is-solved' : ''}${intro || complete ? ' is-forward' : ''}`}
+      className={`lumi-clipboard${complete ? ' is-solved' : ''}`}
       style={style}
       aria-labelledby="lumi-clipboard-title"
-      aria-busy={moving}
     >
       <span className="lumi-eyebrow">
-        {intro && <FieldSketch />}
         Bottle {lab.task + 1} of {challenges.length}
         {done ? ' · made' : ''}
       </span>
       <h3 id="lumi-clipboard-title">
         {complete ? 'Made' : 'Make'} {challenge.target}
       </h3>
-      {!complete && !hint && (!intro || view.height > 410) && (
+      {!complete && !hint && (
         <Recipe goal={challenge.goal} built={lab.molecule} />
       )}
       <p className={hint && !lab.solved ? 'is-hint' : ''} aria-live="polite">
@@ -302,7 +336,7 @@ export function Clipboard({
         {text}
       </p>
       <div className="lumi-clipboard-actions">
-        {!intro && !complete && (
+        {!complete && (
           <button
             type="button"
             aria-pressed={hint}
@@ -313,18 +347,13 @@ export function Clipboard({
             <span>Hint</span>
           </button>
         )}
-        {(intro || complete) && (
+        {complete && (
           <button
             type="button"
             className="is-primary lumi-board-primary"
-            onClick={intro ? lab.start : lab.next}
-            disabled={moving}
+            onClick={lab.next}
           >
-            {intro
-              ? 'Start building'
-              : next
-                ? `Next: make ${next.target}`
-                : 'Keep building'}
+            {next ? 'Next bottle' : 'Keep building'}
             <ArrowRight size={16} aria-hidden="true" />
           </button>
         )}

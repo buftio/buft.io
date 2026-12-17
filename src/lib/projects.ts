@@ -188,13 +188,13 @@ export const projects: Project[] = [
     name: 'Lumiprobe',
     field: 'Open source × chemistry',
     role: 'Contest winner',
-    period: 'Project work',
+    period: 'Python',
     title: 'Naming molecules',
     action: 'Build a molecule',
     summary:
       'I won an open-source contest with a Python program that turns molecular shorthand into chemical names.',
     story:
-      'Molecules have structure. Names have grammar. I worked on the bridge between machine-readable molecular notation and human-readable chemical names, and won an open-source contest along the way.',
+      'I won Lumiprobe’s open-source contest with a Python parser that reads SMILES and writes out the chemical name. Move a single group and the name changes, even when the formula stays the same.',
     details: [
       'Built a parser for chemical structures and standardized nomenclature.',
       'Published the work so other people could build on it.',
@@ -202,7 +202,7 @@ export const projects: Project[] = [
     color: '#ceaaf6',
     logo: '/logos/lumiprobe.svg',
     mark: '/logos/lumiprobe-mark.svg',
-    url: 'https://github.com/buftio/buftinom',
+    url: 'https://github.com/buftio/buftinom/blob/main/buftinom/README.md',
   },
 ]
 

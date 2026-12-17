@@ -3,6 +3,7 @@
 import { useFrame, useThree } from '@react-three/fiber'
 import { useLayoutEffect, useRef } from 'react'
 import { Group } from 'three'
+import { Practicals, type Glow } from '../three/practicals'
 import { glaze, join, oval, turned } from './pottery'
 import { geo } from '../marketdata/models/clay'
 import { tones, glowMaterial } from './palette'
@@ -41,7 +42,39 @@ const recipes = [
 ]
 
 const enamel = glaze.clone()
-enamel.roughness = 0.34
+enamel.roughness = 0.25
+const luminous = recipes.map(({ shoulder }) => {
+  const material = enamel.clone()
+  material.emissive.set(shoulder)
+  material.emissiveIntensity = 0.21
+  return material
+})
+const lights = recipes.map(({ shoulder }, index): Glow[] => {
+  const { radius, height } = bottles[index]
+  return [
+    {
+      position: [0, height - 0.05, radius * 0.55],
+      radius: radius * 3.8,
+      strength: 0.33,
+      bias: 0.49,
+      color: shoulder,
+    },
+    {
+      position: [0, height - 0.02, radius * 0.55],
+      radius: radius * 1.04,
+      strength: 0.44,
+      bias: 0.54,
+      color: '#fff1ad',
+    },
+    {
+      position: [0, 0.05, radius * 0.7],
+      radius: radius * 2.3,
+      strength: 0.35,
+      bias: 0.47,
+      color: shoulder,
+    },
+  ]
+})
 
 const glassware = bottles.map(({ height, radius }, index) => {
   const { base, shoulder, width, taper, neck } = recipes[index]
@@ -119,6 +152,7 @@ export function Bottle({
 }) {
   const { height, radius } = bottles[index]
   const cap = useRef<Group>(null)
+  const gleam = useRef<Group>(null)
   const capTone = done ? tones.ring : current ? tones.oxygen : tones.carbon
   const capY = height + radius * 0.55 + 0.32
   const invalidate = useThree((state) => state.invalidate)
@@ -138,6 +172,8 @@ export function Bottle({
     const first = t < 0.44
     const u = first ? t / 0.44 : Math.min(1, (t - 0.44) / 0.18)
     const arc = 4 * u * (1 - u)
+    if (gleam.current)
+      gleam.current.scale.setScalar(1 + arc * (first ? 0.45 : 0.08))
     cap.current.position.y = capY + arc * (first ? 0.21 : 0.035)
     cap.current.rotation.z = first ? arc * (0.14 - 0.3 * u) : 0
     if (t < 0.62) {
@@ -147,6 +183,11 @@ export function Bottle({
   })
   return (
     <group position={[bottleX(index, view), SHELF_Y, view.layout.shelfZ]}>
+      {done && (
+        <group ref={gleam}>
+          <Practicals lights={lights[index]} />
+        </group>
+      )}
       {glow && (
         <mesh
           geometry={geo.torus}
@@ -160,7 +201,7 @@ export function Bottle({
       )}
       <mesh
         geometry={glassware[index]}
-        material={enamel}
+        material={done ? luminous[index] : enamel}
         castShadow
         receiveShadow
         dispose={null}

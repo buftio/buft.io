@@ -240,6 +240,49 @@ async function check(browser, width, height, reducedMotion) {
     const carbon = at('.lumi-dish.is-carbon')
     const oxygen = at('.lumi-dish.is-oxygen')
     const primary = at('.lumi-board-primary')
+    const bead = at('.lumi-switch')
+    const facts = at('.lumi-facts dd')
+    const sameFormula = await facts.last().textContent()
+    const checkName = async (middle) => {
+      await at('.lumi-switch[aria-pressed="' + middle + '"]').waitFor()
+      assert.equal(
+        await at('.lumi-name strong').textContent(),
+        middle ? 'propan-2-ol' : 'propan-1-ol',
+      )
+      assert.equal(
+        await facts.first().textContent(),
+        middle ? 'CC(C)O' : 'CCCO',
+      )
+      assert.equal(await facts.last().textContent(), sameFormula)
+    }
+    await checkName(false)
+    if (phone) {
+      const cdp = await page.context().newCDPSession(page)
+      const touch = (type, touchPoints) =>
+        cdp.send('Input.dispatchTouchEvent', { type, touchPoints })
+      const box = await bead.boundingBox()
+      const x = box.x + box.width / 2
+      const y = box.y + box.height / 2
+      await touch('touchStart', [{ x, y }])
+      await touch('touchMove', [{ x: x - 80, y }])
+      await touch('touchCancel', [])
+      await checkName(false)
+      assert.equal((await bead.boundingBox()).x, box.x)
+      await cdp.detach()
+    }
+    await hit(bead)
+    await checkName(true)
+    await snap('middle', 350)
+    await drag(bead, at('.lumi-destination'), 'slide')
+    await checkName(false)
+    await hit(at('.lumi-destination'))
+    await checkName(true)
+    await hit(at('.lumi-destination'))
+    await checkName(false)
+    await bead.press('ArrowLeft')
+    await checkName(true)
+    await bead.press('ArrowRight')
+    await checkName(false)
     await hit(primary)
     if (!phone) await snap('board', 270)
     await at('.lumi-atom:enabled').first().waitFor()
@@ -303,7 +346,9 @@ async function check(browser, width, height, reducedMotion) {
     await hit(at('.lumi-trash'))
     assert.equal(await at('.lumi-atom').count(), 2)
     await hit(at('.lumi-label').first())
-    await primary.waitFor()
+    await at('.lumi-atom:enabled').first().waitFor()
+    assert.equal(await at('.lumi-recipe [data-filled]').count(), 1)
+    assert.equal(await at('.lumi-first-move').count(), 0)
     console.log(
       width,
       'all five bottles, hint, bin, undo, reset, reconnect, keyboard',

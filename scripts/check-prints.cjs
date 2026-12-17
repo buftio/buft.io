@@ -56,6 +56,12 @@ async function check(browser, phone) {
       await page.waitForSelector('.project-window-bar:not([data-loading])')
       if (project.id === 'lumiprobe') {
         await page.waitForSelector('.lumi-stage.is-flat')
+        await click('.lumi-switch')
+        await page.waitForSelector('.lumi-switch[aria-pressed="true"]')
+        assert.equal(
+          await page.locator('.lumi-name strong').textContent(),
+          'propan-2-ol',
+        )
         await click('.lumi-board-primary')
         await page.waitForSelector('.lumi-stage.is-flat .lumi-atom')
       } else if (project.id === 'yandex') {

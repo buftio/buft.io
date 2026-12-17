@@ -11,16 +11,18 @@ import {
 type Vec3 = [number, number, number]
 export type Pose = { pivot: Vec3; yaw: number; lean: number }
 
+export type BoardPlacement = { panel: Panel; pose: Pose }
 export function propPoses(view: View): { clipboard: Pose; laptop: Pose } {
+  const tilted = !view.narrow && view.width >= 680
   return {
     clipboard: {
       pivot: panelFoot(view.layout.clipboard),
-      yaw: view.narrow ? 0.14 : 0.26,
+      yaw: tilted ? 0.19 : 0.1,
       lean: 0.18,
     },
     laptop: {
       pivot: panelFoot(view.layout.screen),
-      yaw: view.narrow ? -0.16 : -0.28,
+      yaw: tilted ? -0.19 : -0.12,
       lean: 0.26,
     },
   }

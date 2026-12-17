@@ -21,6 +21,7 @@ type Props = {
   view: View
   fit: Fit
   molecule: Molecule
+  lift: number
   selected: number
   dragging: number | null
   linking: number | null
@@ -49,7 +50,8 @@ function FirstMove({
   const x = dish.left
   const y = dish.top - dish.height / 2 - 6
   const end = target.left - Math.max(34, view.unit * 0.78)
-  if (end - x < 50 || target.top > y) return null
+  if (end - x < 50 || target.top > y || (!view.narrow && view.height < 380))
+    return null
   return (
     <svg
       className="lumi-first-move"
@@ -81,6 +83,7 @@ export function Overlay({
   view,
   fit,
   molecule,
+  lift,
   selected,
   dragging,
   linking,
@@ -96,10 +99,11 @@ export function Overlay({
 }: Props) {
   if (!view.width) return null
   const at = new Map(
-    molecule.atoms.map((atom) => [
-      atom.id,
-      project(atomWorld(atom, fit), view),
-    ]),
+    molecule.atoms.map((atom) => {
+      const world = atomWorld(atom, fit)
+      if (atom.element === 'O') world[1] += lift * fit.scale
+      return [atom.id, project(world, view)] as const
+    }),
   )
   const labelWidth = Math.min(120, shelfSpacing(view) * view.unit - 8)
   return (

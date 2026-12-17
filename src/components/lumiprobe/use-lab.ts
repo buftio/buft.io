@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { challenges, isUnlocked } from './challenges'
+import { example } from './sample'
 import { nameMolecule } from './naming'
 import {
   addAtom,
@@ -37,8 +38,8 @@ type State = {
 
 export function useLab() {
   const [state, setState] = useState<State>({
-    molecule: initialMolecule(),
-    selected: 0,
+    molecule: example(false),
+    selected: 3,
     history: [],
     task: 0,
     phase: 'intro',
@@ -172,9 +173,21 @@ export function useLab() {
       return {
         ...s,
         task,
-        phase: task < 0 || begin ? 'building' : 'intro',
-        molecule: task < 0 ? s.molecule : initialMolecule(),
-        selected: task < 0 ? s.selected : 0,
+        phase: task === 0 && !begin ? 'intro' : 'building',
+        molecule:
+          task === 0 && !begin
+            ? example(false)
+            : task < 0
+              ? s.molecule
+              : initialMolecule(),
+        selected:
+          task === 0 && !begin
+            ? 3
+            : task < 0
+              ? s.phase === 'intro'
+                ? 1
+                : s.selected
+              : 0,
         celebrated: false,
         history: [],
         layoutRevision: s.layoutRevision + 1,
@@ -219,10 +232,17 @@ export function useLab() {
     undo,
     reset,
     chooseTask,
-    start: () =>
+    shift: (middle: boolean) =>
       setState((s) =>
-        (s.phase ?? 'intro') === 'intro' ? { ...s, phase: 'building' } : s,
+        s.phase === 'intro'
+          ? {
+              ...s,
+              molecule: example(middle),
+              layoutRevision: s.layoutRevision + 1,
+            }
+          : s,
       ),
+    start: () => chooseTask(state.task, true),
     next: () => state.phase === 'complete' && chooseTask(nextTask, true),
     canRemove: canRemoveAtom(state.molecule, state.selected),
     canAdd: (element: Element) =>

@@ -79,22 +79,6 @@
     background: linear-gradient(#50344b, #251429);
   }
 }
-@media (max-height: 500px) and (orientation: landscape) {
-  .has-board-focus .lumi-full {
-    left: auto;
-    right: 8px;
-    translate: none;
-  }
-}
-@media (max-height: 380px) {
-  .lumi-clipboard.is-forward {
-    padding: 12px 18px;
-    gap: 5px;
-  }
-  .lumi-clipboard.is-forward h3 {
-    font-size: 21px;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   .lumi-story *,
   .lumi-story *::after {
