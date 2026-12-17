@@ -48,7 +48,8 @@ export class Score {
         far = d
         break
       }
-    if (far < 0.64) return null
+    // A long stroke can cross only a small corner when trimming a bevel.
+    if (far < 0.32) return null
     const split =
       length >= 0.89 &&
       far < length - 0.068 &&

@@ -301,6 +301,32 @@ test('only a straight edge-to-edge score splits the block and the offcut is one 
   }
 })
 
+test('a small bevel releases at the end of a deliberate cut across a corner', () => {
+  const block = new Block(),
+    pose = new Pose(),
+    score = new Score()
+  pose.face(pose.hit(block, point(0, 0)))
+  const corner = point(1.7, 1.7 / cos)
+  const a = point(1.72, 1.42 / cos)
+  const b = point(1.39, 1.75 / cos)
+  const c = point(0.94, 2.2 / cos)
+  block.begin()
+  score.move(a, sweep(block, pose, 'chisel', a, a).volume)
+  score.move(b, sweep(block, pose, 'chisel', a, b).volume)
+  assert(!score.plane(block, pose)?.split)
+  score.move(c, sweep(block, pose, 'chisel', b, c).volume)
+  const line = score.plane(block, pose)
+  assert(line?.split)
+  block.cleave(line.axis, line.offset)
+  const loose = []
+  block.finish((part) => loose.push(part))
+  assert.equal(loose.length, 1)
+  assert(!pose.hit(block, corner))
+  assert(pose.hit(block, point(1.1, 1.1 / cos)))
+  assert(block.undo())
+  assert(pose.hit(block, corner))
+})
+
 test('intersecting cuts preserve two incident triangles per edge, even across tile borders', () => {
   const b = new Block(),
     pose = new Pose()
