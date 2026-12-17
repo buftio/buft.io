@@ -1,13 +1,19 @@
 # Slide tiles (EPAM story)
 
-The EPAM page shows a real lymph-node slide from CAMELYON16 (CC0, Radboud UMC and UMC Utrecht), cut into a deep-zoom tile pyramid and served from R2 at `https://slides.buft.io/<slide>/<version>/`. Tiles are not in git; these two scripts recreate them.
+The EPAM page shows a real lymph-node slide from CAMELYON16 (CC0, Radboud UMC and UMC Utrecht), cut into a deep-zoom tile pyramid and served from R2 at `https://slides.buft.io/<slide>/<version>/`. The manifest and levels 0 through 3 also live under `public/slides`. This lets the first view and the kingdom terrain load over the connection that served the page. Magnifying the slide requests the finer levels from R2.
 
 ```sh
 uv run scripts/slides/build.py                       # downloads tumor_091 (546 MB) into .slides/src, writes .slides/tumor_091
 scripts/slides/upload.sh put tumor_091 v4            # next version; v1–v3 are taken, retries failures, exits 1 if any remain
 ```
 
-Then point `SLIDE_URL` in `src/components/epam/slide-data.ts` at the new version. Files are cached as immutable, so never re-upload over a live version; bump it.
+Copy the opening levels from the same build, then set `version` in `src/components/epam/slide-data.ts` to the new path. The URLs are immutable, so use a fresh version for every new cut.
+
+```sh
+mkdir -p public/slides/tumor_091/v4
+cp -R .slides/tumor_091/{slide.json,0,1,2,3} public/slides/tumor_091/v4/
+node --test tests/slide-preview.test.mjs
+```
 
 Build defaults are the shipped cut: full resolution only within 800 px of the pathologist tumor outlines, half resolution elsewhere, WebP q70, glass-only tiles skipped. Library versions are pinned, so a rebuild is byte-identical (checked: 2,411 tiles, 115,167,548 bytes).
 

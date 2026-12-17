@@ -42,6 +42,19 @@ export const Eyepiece = memo(function Eyepiece({
             <stop offset=".87" stopColor="#b26846" />
             <stop offset="1" stopColor="#603041" />
           </linearGradient>
+          <radialGradient id={`${id}-bevel`}>
+            <stop offset=".83" stopColor="#89d7f5" stopOpacity="0" />
+            <stop offset=".943" stopColor="#468cbd" stopOpacity=".1" />
+            <stop offset=".978" stopColor="#fff7e4" stopOpacity=".27" />
+            <stop offset=".989" stopColor="#ffb595" stopOpacity=".14" />
+            <stop offset="1" stopColor="#221434" stopOpacity=".58" />
+          </radialGradient>
+          <radialGradient id={`${id}-spec`}>
+            <stop stopColor="#fffefa" />
+            <stop offset=".075" stopColor="#fffddc" stopOpacity=".91" />
+            <stop offset=".32" stopColor="#7cffeb" stopOpacity=".32" />
+            <stop offset="1" stopColor="#67fced" stopOpacity="0" />
+          </radialGradient>
           <radialGradient id={`${id}-halo`}>
             <stop stopColor="#ff9622" />
             <stop offset=".45" stopColor="#ff8a21" stopOpacity=".49" />
@@ -184,7 +197,35 @@ export const Eyepiece = memo(function Eyepiece({
             strokeDashoffset=".75"
           />
         </g>
+        <circle r="484" fill={`url(#${id}-bevel)`} />
+        <circle r="497" stroke="#0c111d" strokeWidth="13" />
         <circle r="495" stroke={brass} strokeWidth="10" />
+        <circle
+          r="491"
+          stroke="#fee6ac"
+          strokeWidth="1.8"
+          strokeOpacity=".71"
+        />
+        <path
+          d="M-468-13A468 468 0 0 1-256-392M-240-401l26-14"
+          stroke="#e4ffff"
+          strokeWidth="5"
+          strokeLinecap="round"
+          strokeOpacity=".66"
+        />
+        <path
+          d="M-461-5A461 461 0 0 1-369-276"
+          stroke="#c6ffff"
+          strokeWidth="2"
+          strokeOpacity=".79"
+        />
+        <path
+          d="M469 31A470 470 0 0 1 314 350M258 393A470 470 0 0 1 165 440"
+          stroke="#ffcca9"
+          strokeWidth="4"
+          strokeLinecap="round"
+          strokeOpacity=".64"
+        />
         <circle r="481" stroke="#f7d4be" strokeWidth="2" />
         <path
           d="M-349-351a495 495 0 0 1 83-67m18-11 14-7"
@@ -193,6 +234,11 @@ export const Eyepiece = memo(function Eyepiece({
           strokeLinecap="round"
         />
 
+        <g className="e-spec" transform="translate(-267 -417) rotate(-34)">
+          <circle r="95" fill={`url(#${id}-spec)`} />
+          <ellipse rx="167" ry="9" fill={`url(#${id}-spec)`} />
+          <ellipse rx="4" ry="51" fill={`url(#${id}-spec)`} />
+        </g>
         <use href={screw} transform="translate(366 -366) rotate(-25)" />
         <use href={screw} transform="translate(-366 366) rotate(60)" />
         <path
@@ -210,7 +256,8 @@ export const Eyepiece = memo(function Eyepiece({
 
         <g transform="translate(392 392)">
           <circle r="38" fill="#211829" stroke={brass} strokeWidth="5" />
-          <circle className="e-pilot-halo" r="72" fill={`url(#${id}-halo)`} />
+          <ellipse rx="160" ry="13" fill={`url(#${id}-halo)`} opacity=".58" />
+          <circle className="e-pilot-halo" r="92" fill={`url(#${id}-halo)`} />
           <circle r="24" fill="#ffb23b" stroke="#99412a" strokeWidth="3" />
           <circle className="e-pilot" cy="-2" r="18" fill="#ffe18c" />
           <ellipse cx="-6" cy="-9" rx="8" ry="6" fill="#fffbe3" />

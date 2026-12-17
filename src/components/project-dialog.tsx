@@ -9,7 +9,7 @@ import { useReaderReturn } from './use-reader-return'
 import { Crossing, useTravel } from './world-travel'
 import { useState, useEffect, useCallback, type Ref } from 'react'
 import { projects } from '@/lib/projects'
-import { loadSlide } from './epam/slide-data'
+import { loadSlide, warmLens } from './epam/slide-data'
 import { SceneBoundary } from './scene-boundary'
 import { StoryPrint } from './story-print'
 import { ProjectToken } from './project-token'
@@ -124,8 +124,16 @@ function warmCafe() {
 export function warmStory(index: number) {
   const { id } = projects[index]
   if (id === 'glite') warmCafe()
-  if (id === 'epam') void loadSlide().catch(() => {})
-  void loadWorld(worlds[id]).catch(() => {})
+  const story = loadWorld(worlds[id])
+  if (id === 'epam')
+    void Promise.all([loadSlide(), story])
+      .then(([meta]) => {
+        const css = getComputedStyle(document.documentElement)
+        const diameter = parseFloat(css.getPropertyValue('--e-aperture'))
+        warmLens(meta, diameter, window.devicePixelRatio)
+      })
+      .catch(() => {})
+  else void story.catch(() => {})
 }
 
 export function ProjectDialog({

@@ -60,7 +60,11 @@ export default function EpamStory({
   onReady,
   onUnavailable,
 }: StoryProps) {
-  preload(SLIDE_URL + '/slide.json', { as: 'fetch', crossOrigin: 'anonymous' })
+  if (typeof window === 'undefined')
+    preload(SLIDE_URL + '/slide.json', {
+      as: 'fetch',
+      crossOrigin: 'anonymous',
+    })
   const [meta, setMeta] = useState<SlideMeta | null>(null)
   const touch = useSyncExternalStore(subscribeCoarse, isCoarse, () => false)
   const [terrain, setTerrain] = useState<'idle' | 'requested' | 'failed'>(

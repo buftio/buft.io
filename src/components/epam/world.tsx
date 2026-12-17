@@ -144,9 +144,9 @@ export default function World({
           onStatus={onStatus}
         />
       )}
-      <hemisphereLight args={['#fffaff', '#8663bc', 2.35]} />
+      <hemisphereLight args={['#f0f5ff', '#9764ac', 1.96]} />
       <directionalLight
-        position={[-0.5, 0.8, 1]}
+        position={[-0.74, 0.84, 0.96]}
         color="#ffe5c7"
         intensity={3.6}
       />

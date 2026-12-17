@@ -1,7 +1,7 @@
 import { courtyard } from './courtyard'
 import * as THREE from 'three'
 import { K } from './fortress-shade'
-import { gate, onion } from './keeps'
+import { gate, gilded, onion } from './keeps'
 import {
   arch,
   ball,
@@ -122,7 +122,7 @@ function ramparts(parts: Parts) {
         z,
       ]),
     )
-    parts.push(part(onion(0.22, 0.48), ROOF, [x, BASE + 0.95, z]))
+    gilded(parts, [x, BASE + 0.95, z], 0.22, 0.48, GOLD)
     parts.push(
       part(ball(0.035), GOLD, [x, BASE + 1.45, z], {
         k: K.glow,
@@ -300,7 +300,7 @@ function crown(parts: Parts) {
       z,
     ]),
   )
-  parts.push(part(onion(0.3, 0.62), ROOF, [0, BASE + 1.7, z]))
+  gilded(parts, [0, BASE + 1.7, z], 0.3, 0.62, GOLD)
   parts.push(
     part(new THREE.ConeGeometry(0.04, 0.3, 6), GOLD, [0, BASE + 2.42, z]),
   )

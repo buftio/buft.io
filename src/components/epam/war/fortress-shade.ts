@@ -86,6 +86,9 @@ if (kind == 1) {
 `
 
 const TINT = /* glsl */ `
+float shelter = 1.-smoothstep(.04,.94,position.y);
+float under = 1.-smoothstep(-.75,.28,normal.y);
+vColor.rgb *= mix(vec3(1.), vec3(.56,.49,.69),.77*shelter+.48*under);
 if (int(aAnim.x + 0.5) == 7) {
   vec3 tint = vec3(1.0);
   #ifdef USE_INSTANCING_COLOR
@@ -122,6 +125,16 @@ export function animated(roughness: number) {
         .replace(
           '#include <emissivemap_fragment>',
           '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vHeat;',
+        )
+        .replace(
+          '#include <opaque_fragment>',
+          `float leaf = max(0., diffuseColor.r-diffuseColor.b);
+          float ceramic = max(0.,diffuseColor.g-diffuseColor.r);
+          vec3 sheen = vec3(.8,.43,.13)*leaf + vec3(.22,.61,.78)*ceramic;
+          float rim = pow(1.-min(1.,abs(normal.z)),2.);
+          float sun = pow(max(0.,dot(normal,normalize(vec3(-.45,.49,.75)))),18.);
+          outgoingLight += sheen*(rim*.74+sun*.9);
+          #include <opaque_fragment>`,
         )
   }
   return material

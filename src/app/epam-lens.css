@@ -50,12 +50,22 @@
 .e-story[data-playing] .e-intro {
   clip-path: inset(50%);
 }
+/* The opening shot can request exactly the tiles behind the glass during travel. */
+@property --e-aperture {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+:root,
+.e-stage {
+  --e-aperture: min(52vw, 78dvh, max(100dvh - 266px, 56dvh));
+}
 .e-stage {
   --e-top: calc(var(--world-top) + 8px);
   --e-bottom: calc(38px + env(safe-area-inset-bottom));
   --e-x: 63%;
   --e-y: 52%;
-  --diameter: min(52vw, 78dvh, max(100dvh - 266px, 56dvh));
+  --diameter: var(--e-aperture);
   position: absolute;
   inset: 0;
   overflow: hidden;
@@ -125,8 +135,16 @@
   pointer-events: none;
   mask-image: linear-gradient(90deg, transparent 24%, black 47%);
   background:
-    radial-gradient(ellipse closest-side at 75% 13%, #53e3dc44, transparent),
-    radial-gradient(ellipse closest-side at 71% 83%, #ff65333b, transparent);
+    linear-gradient(
+      125deg,
+      transparent 43%,
+      #bbfff51a 46%,
+      #6afffc05 49%,
+      #aaffe81c 50%,
+      transparent 59%
+    ),
+    radial-gradient(ellipse closest-side at 75% 13%, #53e3dc66, transparent),
+    radial-gradient(ellipse closest-side at 71% 83%, #ff65334a, transparent);
 }
 .e-bench > svg {
   position: absolute;
@@ -166,6 +184,17 @@
   box-shadow:
     inset 0.65cqmin 0.8cqmin 2cqmin #f3ffff8a,
     inset -1.2cqmin -0.5cqmin 2.8cqmin #30456566;
+}
+.e-spec {
+  opacity: 0.72;
+}
+.e-story:has(.e-scan:is(:hover, :focus-visible)) .e-spec {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .e-spec {
+    transition: opacity 0.45s;
+  }
 }
 .e-lens > svg {
   position: absolute;
@@ -254,7 +283,10 @@
   .e-stage {
     --e-y: calc(50% - 69px);
     --e-x: 50%;
-    --diameter: min(89vw, 100dvh - 416px);
+  }
+  :root,
+  .e-stage {
+    --e-aperture: min(89vw, 100dvh - 416px);
   }
 }
 @media (max-height: 735px) and (max-aspect-ratio: 23/20) {
@@ -272,7 +304,10 @@
   }
   .e-stage {
     --e-y: calc(50% - 57px);
-    --diameter: min(87vw, max(570px, 100dvh) - 344px);
+  }
+  :root,
+  .e-stage {
+    --e-aperture: min(87vw, max(570px, 100dvh) - 344px);
   }
 }
 @media (min-aspect-ratio: 1/2) and (max-aspect-ratio: 23/20) {
@@ -298,7 +333,8 @@
   .e-intro p {
     font-size: 12px;
   }
+  :root,
   .e-stage {
-    --diameter: min(48vw, 64dvh);
+    --e-aperture: min(48vw, 64dvh);
   }
 }
