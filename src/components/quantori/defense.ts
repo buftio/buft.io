@@ -8,7 +8,7 @@ const REACH = 0.75
 const DART_SPEED = 13
 const HIT = 0.55
 const COOLDOWN = 0.11
-const MUZZLE = 0.8
+export const MUZZLE = 0.8
 const KNOCK = 0.1
 const STUN = 0.08
 const POP = 1.3
@@ -301,7 +301,7 @@ export function aimAt(game: Game, point: { x: number; z: number }, gun: Point) {
   game.aim = Math.atan2(-(point.z - gun.z), point.x - gun.x)
 }
 
-/** Holding a point sends a stream of folded notes. The gold bonus sends a fan of five. */
+/** Holding a point sends a stream of serum. The gold bonus sends a fan of five. */
 export function fire(game: Game, point: { x: number; z: number }, gun: Point) {
   if (game.status !== 'play' || game.time - game.fired + 1e-8 < COOLDOWN)
     return false
@@ -309,15 +309,17 @@ export function fire(game: Game, point: { x: number; z: number }, gun: Point) {
   // Carry the fraction of the frame past each beat while holding.
   const beat = game.fired + COOLDOWN
   game.fired = game.time - beat > 0.05 ? game.time : beat
-  const base = Math.atan2(point.z - gun.z, point.x - gun.x)
+  const base = -game.aim
+  const x = gun.x + Math.cos(base) * MUZZLE
+  const z = gun.z + Math.sin(base) * MUZZLE
   for (const turn of game.time < game.shotgun ? SPREAD : [0]) {
     const dx = Math.cos(base + turn)
     const dz = Math.sin(base + turn)
     game.darts.push({
       id: game.ids++,
-      x: gun.x + dx * MUZZLE,
+      x,
       y: gun.y,
-      z: gun.z + dz * MUZZLE,
+      z,
       vx: dx * DART_SPEED,
       vz: dz * DART_SPEED,
     })
@@ -325,7 +327,7 @@ export function fire(game: Game, point: { x: number; z: number }, gun: Point) {
   return true
 }
 
-/** Send a note in the current direction for keyboard play. */
+/** Send a drop in the current direction for keyboard play. */
 export const fireAhead = (game: Game, gun: Point) =>
   fire(
     game,

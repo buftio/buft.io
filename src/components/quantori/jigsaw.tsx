@@ -10,7 +10,7 @@ import {
 } from 'react'
 import Image from 'next/image'
 import { Places } from './places'
-import { Send } from 'lucide-react'
+import { Syringe } from 'lucide-react'
 import type { Launch } from './courier'
 
 const COLS = 3
@@ -357,7 +357,7 @@ export function Jigsaw({
                 alt="I built a shared workspace for 70+ researchers."
               />
               <button ref={submit} className="q-send" onClick={send}>
-                Send to the night shift <Send size={16} aria-hidden />
+                Take it to the lab <Syringe size={16} aria-hidden />
               </button>
             </div>
           )}

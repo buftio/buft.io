@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { Vector3, Triangle } from 'three'
 import { stationery } from '../src/components/quantori/fold.ts'
 
-test('the note starts flat, keeps its printed area and never stretches across a crease', () => {
+test('the note starts flat, keeps its printed area and never stretches as it curls into the syringe barrel', () => {
   const { geo, fold } = stationery()
   const p = geo.attributes.position
   const point = (i) => new Vector3().fromBufferAttribute(p, i)
@@ -22,7 +22,12 @@ test('the note starts flat, keeps its printed area and never stretches across a 
   }
   geo.computeBoundingBox()
   const bounds = geo.boundingBox.getSize(new Vector3())
-  assert.ok(bounds.x > 0.99 && bounds.y > 0.43 && bounds.z > 0.06)
+  assert.ok(
+    bounds.x > 0.99 &&
+      bounds.y > 0.19 &&
+      bounds.y < 0.195 &&
+      Math.abs(bounds.z - bounds.y) < 0.001,
+  )
   fold(0)
   assert.deepEqual(distances(), start)
   geo.dispose()

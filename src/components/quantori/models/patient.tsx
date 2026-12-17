@@ -3,6 +3,7 @@
 import { useFrame } from '@react-three/fiber'
 import { useRef, type RefObject } from 'react'
 import { MathUtils, type Group, type Vector3 } from 'three'
+import { timeline } from '../layout'
 import { Clay, palette, type GroupProps } from '../../marketdata/models/clay'
 
 export type PatientProps = GroupProps & {
@@ -25,12 +26,16 @@ export function Patient({ pose, hurt, reach, ...props }: PatientProps) {
   useFrame(({ clock }, dt) => {
     const t = clock.elapsedTime
     const delivery = reach ? t - reach.since.current : 0
+    const { hit, leap } = timeline.flight
     const offer =
-      MathUtils.smootherstep(delivery, 0.87, 1.48) -
-      MathUtils.smootherstep(delivery, 2.34, 2.86)
+      MathUtils.smootherstep(delivery, 0.84, 1.42) -
+      MathUtils.smootherstep(delivery, leap + 0.13, leap + 0.73)
+    const reachOut =
+      MathUtils.smootherstep(delivery, hit - 0.29, hit) -
+      MathUtils.smootherstep(delivery, hit + 0.145, leap)
     const lift =
-      MathUtils.smootherstep(delivery, 2.08, 2.37) -
-      MathUtils.smootherstep(delivery, 2.43, 2.9)
+      MathUtils.smootherstep(delivery, hit + 0.16, leap + 0.17) -
+      MathUtils.smootherstep(delivery, leap + 0.23, leap + 0.7)
     const since = hurt ? t - hurt.current : 10
     const shiver =
       (since >= 0 && since < 0.5
@@ -49,7 +54,7 @@ export function Patient({ pose, hurt, reach, ...props }: PatientProps) {
       breathing.current.scale.y = 1 + Math.sin(t * 2.2) * 0.012
     if (head.current) {
       const look = reach
-        ? 0.38 * offer + 0.26 * lift
+        ? 0.62 * offer + 0.23 * lift
         : scared
           ? Math.sign(Math.sin(t * 2.3) + Math.sin(t * 3.7) * 0.6) * 0.55
           : pose === 'stand'
@@ -73,7 +78,9 @@ export function Patient({ pose, hurt, reach, ...props }: PatientProps) {
           ? side * (2.1 + Math.sin(t * 5 + i) * 0.2)
           : scared
             ? -side * 0.05
-            : side * 0.15) -
+            : reach && i === 1
+              ? 0.15 + 0.22 * reachOut + 0.21 * offer
+              : side * 0.15) -
           arm.rotation.z) *
         k
       arm.rotation.x +=
@@ -82,7 +89,7 @@ export function Patient({ pose, hurt, reach, ...props }: PatientProps) {
           : scared
             ? -2.55 + Math.sin(t * 40 + i * 2) * 0.05
             : reach && i === 1
-              ? -1.56 * offer - 1.04 * lift
+              ? -1.47 * offer + 0.14 * reachOut - 0.5 * lift
               : Math.sin(t * 2) * 0.03) -
           arm.rotation.x) *
         k

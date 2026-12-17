@@ -1,21 +1,21 @@
 import { useFrame } from '@react-three/fiber'
 import { useEffect, useMemo, useRef, type RefObject } from 'react'
 import {
-  BufferGeometry,
   DoubleSide,
-  Euler,
-  Float32BufferAttribute,
   MathUtils,
-  MeshBasicMaterial,
   Quaternion,
   SRGBColorSpace,
   Texture,
   Vector3,
   type Group,
+  type Mesh,
+  type MeshBasicMaterial,
 } from 'three'
-import { type Game } from './defense'
+import { MUZZLE, type Game } from './defense'
 import { stationery } from './fold'
-import { ARENA, GUN, type Phase } from './layout'
+import { ARENA, GUN, timeline, type Phase } from './layout'
+import { squeak } from './sound'
+import { Syringe } from './syringe'
 
 export type Launch = {
   x: number
@@ -26,40 +26,52 @@ export type Launch = {
 
 const { smootherstep: smooth, lerp } = MathUtils
 const base = new Vector3(...ARENA).add(new Vector3(...GUN))
+const axis = new Vector3(1, 0, 0)
+const size = 0.71
 
 export function Courier({
   phase,
   since,
   launch,
   hand,
+  hip,
+  onDelivered,
   game,
   reduced,
 }: {
   phase: Phase
   since: RefObject<number>
   hand: RefObject<Vector3>
+  hip: RefObject<Group | null>
+  onDelivered: () => void
   launch: Launch
   game: RefObject<Game>
   reduced: boolean
 }) {
   const root = useRef<Group>(null)
-  const body = useRef<Group>(null)
-  const { geo, fold, map, edge, seat, attitude, orient } = useMemo(() => {
-    const map = new Texture(launch.image)
-    map.colorSpace = SRGBColorSpace
-    map.anisotropy = 4
-    map.needsUpdate = true
-    return {
-      ...stationery(),
-      map,
-      edge: new Vector3(),
-      seat: new Vector3(),
-      attitude: new Quaternion(),
-      orient: new Euler(),
-    }
-  }, [launch])
-  const previous = useRef(0)
-  const turn = useRef(0)
+  const paper = useRef<Mesh>(null)
+  const print = useRef<MeshBasicMaterial>(null)
+  const tool = useRef<Group>(null)
+  const piston = useRef<Group>(null)
+  const fluid = useRef<Group>(null)
+  const { geo, fold, map, edge, seat, attitude, direction, destination, up } =
+    useMemo(() => {
+      const map = new Texture(launch.image)
+      map.colorSpace = SRGBColorSpace
+      map.anisotropy = 4
+      map.needsUpdate = true
+      return {
+        ...stationery(),
+        map,
+        edge: new Vector3(),
+        seat: new Vector3(),
+        direction: new Vector3(),
+        destination: new Vector3(),
+        attitude: new Quaternion(),
+        up: new Quaternion(),
+      }
+    }, [launch])
+  const previous = useRef(-1)
   useEffect(
     () => () => {
       geo.dispose()
@@ -67,126 +79,109 @@ export function Courier({
     },
     [geo, map],
   )
-  useFrame(({ clock, camera }, delta) => {
-    const plane = root.current
-    const pivot = body.current
-    if (!plane || !pivot) return
-    const t =
-      phase === 'flight' ? Math.max(0, clock.elapsedTime - since.current) : 4
-    const crease = Math.min(1, t / 1.12)
-    if (crease !== previous.current) fold(crease)
-    previous.current = crease
-    const fly = smooth(t, 0.7, 1.74)
-    const toss = smooth(t, 2.26, 3.16)
-    const drift = Math.sin(Math.PI * toss)
-    const arc = Math.sin(Math.PI * fly)
-    const idle = reduced
-      ? 0
-      : Math.sin(clock.elapsedTime * 2.35) * smooth(t, 2.65, 3.17)
-    const heading = phase === 'play' ? game.current.aim : 0
-    const gap = heading - turn.current
-    const shortest = Math.atan2(Math.sin(gap), Math.cos(gap))
-    turn.current += reduced ? shortest : shortest * Math.min(1, delta * 20)
-    const bank = MathUtils.clamp(shortest, -0.48, 0.48)
-    pivot.rotation.y = turn.current
-    const tilt = smooth(t, 0.69, 1.47)
-    attitude.setFromEuler(
-      orient.set(
-        -Math.PI / 2 + 0.31 * arc + bank + 0.32 * (1 - toss) - 0.42 * drift,
-        0.08 * arc + 0.2 * drift,
-        -0.13 * arc + 0.03 * idle + 0.13 * drift,
-      ),
+  useFrame(({ clock, camera }) => {
+    const body = root.current
+    if (
+      !body ||
+      !paper.current ||
+      !print.current ||
+      !tool.current ||
+      !fluid.current ||
+      !piston.current
     )
+      return
+    const { hit, leap, done } = timeline.flight
+    const t =
+      phase === 'flight' ? Math.max(0, clock.elapsedTime - since.current) : done
+    if (phase === 'flight') {
+      if (previous.current < hit && t >= hit && t < leap && !document.hidden)
+        squeak()
+      if (previous.current < done && t >= done) onDelivered()
+    }
+    const form = smooth(t, 0.76, 1.22)
+    paper.current.visible = form < 1
+    if (form < 1) {
+      fold(smooth(t, 0.052, 1))
+      print.current.opacity = 1 - smooth(form, 0.4, 1)
+      paper.current.scale.x = 1 - 0.47 * form
+    }
+    previous.current = t
+    tool.current.visible = form > 0
+    tool.current.scale.set(0.36 + 0.64 * form, form, form)
+    const toss = smooth(t, leap + 0.075, done - 0.16)
+    const idle =
+      reduced || phase === 'play'
+        ? 0
+        : Math.sin(clock.elapsedTime * 2.35) * smooth(t, leap + 0.35, done)
     if (toss < 1) {
-      const at = hand.current
-      seat.set(at.x + 0.257, at.y + 0.033, at.z + 0.04)
+      const reach = smooth(t, 0.52, 1.5)
+      const arc = Math.sin(Math.PI * reach)
+      const touch = smooth(t, hit - 0.26, hit) - smooth(t, hit + 0.181, leap)
+      const wind = smooth(t, 1.4, hit - 0.27)
+      const lift = smooth(t, hit + 0.18, leap + 0.16)
+      const palm = hand.current
+      seat.set(palm.x + 0.154 - 0.044 * wind, palm.y + 0.077, palm.z + 0.023)
+      direction.set(1, 0.13 + 0.1 * wind + 0.43 * lift, 0.23).normalize()
+      if (touch > 0 && hip.current) {
+        const point = hip.current.getWorldPosition(edge)
+        destination.subVectors(point, seat).normalize()
+        direction.lerp(destination, touch).normalize()
+        destination.copy(point).addScaledVector(direction, -MUZZLE * size)
+        seat.lerp(destination, touch)
+      }
+      const rise = Math.sin(Math.PI * toss)
       seat.lerp(base, toss)
-      seat.set(
-        seat.x + drift * 0.86,
-        seat.y + drift * 0.29,
-        seat.z - drift * 0.22,
-      )
-      plane.quaternion.copy(camera.quaternion).slerp(attitude, tilt)
-      if (fly < 1) {
-        camera.updateMatrixWorld()
+      seat.set(seat.x + rise * 0.47, seat.y + rise * 0.34, seat.z - rise * 0.17)
+      attitude.setFromUnitVectors(axis, direction).slerp(up, toss)
+      body.quaternion
+        .copy(camera.quaternion)
+        .slerp(attitude, smooth(t, 0.58, 1.39))
+      if (reach < 1) {
         // Project the exact paper bounds into the moving camera, then land on the hand.
-        const point = plane.position
-          .set(launch.x, launch.y, 0)
-          .unproject(camera)
+        camera.updateMatrixWorld()
+        const point = body.position.set(launch.x, launch.y, 0).unproject(camera)
         edge.set(launch.x + 2 * launch.width, launch.y, 0).unproject(camera)
         const span = edge.distanceTo(point)
         point.sub(camera.position).multiplyScalar(6).add(camera.position)
-        point.lerp(seat, fly)
-        point.y += arc * 0.19
-        point.x += arc * 0.115
-        plane.scale.setScalar(lerp(span * 6, 0.91, fly) + 0.23 * arc)
+        point.lerp(seat, reach)
+        point.y += arc * 0.21
+        body.scale.setScalar(lerp(span * 6, size, reach) + 0.29 * arc)
       } else {
-        plane.position.copy(seat)
-        plane.scale.setScalar(lerp(0.91, 1.52, toss))
+        body.position.copy(seat)
+        body.scale.setScalar(lerp(size, 1, toss))
       }
     } else {
-      plane.position.copy(base)
-      plane.scale.setScalar(1.52)
-      plane.quaternion.copy(attitude)
+      body.position.copy(base)
+      body.rotation.set(0, phase === 'play' ? game.current.aim : 0, 0)
+      body.scale.setScalar(1)
     }
-    plane.position.sub(base)
-    plane.position.y += 0.045 * idle
-    if (phase === 'play') {
-      const kick = game.current.time - game.current.fired
-      if (kick < 0.15)
-        plane.position.y += 0.072 * Math.sin((kick / 0.15) * Math.PI)
-    }
+    body.position.y += 0.044 * idle
+    const firing = game.current.time - game.current.fired
+    const stroke =
+      phase === 'play' && !reduced && firing >= 0 && firing < 0.11
+        ? Math.sin((Math.PI * firing) / 0.11) * 0.083
+        : (smooth(t, hit, hit + 0.18) - smooth(t, leap + 0.37, done - 0.17)) *
+          0.32
+    piston.current.position.x = stroke
+    fluid.current.scale.x = 1 - stroke / 0.47
   })
   return (
-    <group ref={body} position={base}>
-      <group ref={root} name="field-note">
-        <mesh
-          geometry={geo}
-          frustumCulled={false}
-          castShadow={phase !== 'flight'}
-        >
-          <meshBasicMaterial
-            map={map}
-            side={DoubleSide}
-            vertexColors
-            toneMapped={false}
-            fog={false}
-          />
-        </mesh>
+    <group ref={root} name="syringe">
+      <mesh ref={paper} geometry={geo} frustumCulled={false}>
+        <meshBasicMaterial
+          ref={print}
+          map={map}
+          side={DoubleSide}
+          vertexColors
+          toneMapped={false}
+          fog={false}
+          transparent
+          depthWrite={false}
+        />
+      </mesh>
+      <group ref={tool}>
+        <Syringe piston={piston} fluid={fluid} />
       </group>
     </group>
   )
-}
-
-// Each little folded note uses the same mesh. The burst needs no new buffers.
-const wing = new BufferGeometry()
-wing.setAttribute(
-  'position',
-  new Float32BufferAttribute(
-    [
-      -0.126, 0.04, -0.098, 0.153, 0.008, 0, -0.124, 0.018, 0, -0.126, 0.04,
-      0.098, -0.124, 0.018, 0, 0.153, 0.008, 0, -0.124, 0.018, 0, 0.153, 0.008,
-      0, -0.1, -0.046, 0,
-    ],
-    3,
-  ),
-)
-wing.setAttribute(
-  'color',
-  new Float32BufferAttribute(
-    [
-      1, 0.73, 0.27, 1, 1, 1, 1, 0.81, 0.41, 1, 0.88, 0.52, 1, 0.67, 0.22, 1, 1,
-      1, 0.81, 0.22, 0.12, 1, 0.69, 0.29, 0.84, 0.2, 0.09,
-    ],
-    3,
-  ),
-)
-const vellum = new MeshBasicMaterial({
-  vertexColors: true,
-  side: DoubleSide,
-  toneMapped: false,
-  fog: false,
-})
-export function Letter() {
-  return <mesh geometry={wing} material={vellum} castShadow dispose={null} />
 }

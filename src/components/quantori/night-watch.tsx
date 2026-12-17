@@ -10,7 +10,7 @@ import {
   type MeshStandardMaterial,
 } from 'three'
 import { DURATION, sunrise, type Game } from './defense'
-import type { Phase } from './layout'
+import { timeline, type Phase } from './layout'
 
 const turn = Math.PI * 2
 const seconds = DURATION * 4
@@ -217,7 +217,11 @@ export function NightWatch({
     if (!dial.current || !compass.current || !floor.current) return
     const enter =
       phase === 'flight'
-        ? MathUtils.smootherstep(clock.elapsedTime - since.current, 2.52, 3.27)
+        ? MathUtils.smootherstep(
+            clock.elapsedTime - since.current,
+            timeline.flight.rise,
+            timeline.flight.done,
+          )
         : 1
     floor.current.opacity = enter
     compass.current.scale.setScalar(Math.max(0.001, enter))

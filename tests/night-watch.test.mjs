@@ -4,12 +4,13 @@ import {
   approachFor,
   newGame,
   fireAhead,
+  MUZZLE,
   step,
 } from '../src/components/quantori/defense.ts'
 import { station, ARENA } from '../src/components/quantori/layout.ts'
 import { PerspectiveCamera, Vector3 } from 'three'
 
-test('holding for the same length of time sends the same number of notes on a slower display', () => {
+test('holding for the same length of time sends the same number of serum drops on a slower display', () => {
   const counts = [120, 60, 50, 30, 24, 20].map((hz) => {
     const game = newGame()
     for (let i = 0; i <= 5 * hz; i++) {
@@ -59,4 +60,19 @@ test('the widest approaches start in view and clear the top controls', () => {
         )
       }
   }
+})
+
+test('all five drops leave the same tip, even when aiming diagonally', () => {
+  const gun = { x: -1.5, y: 2, z: 0.3 }
+  const game = newGame()
+  game.aim = 1.3
+  game.shotgun = 1
+  fireAhead(game, gun)
+  assert.equal(game.darts.length, 5)
+  for (const dart of game.darts) {
+    assert.equal(dart.x, gun.x + Math.cos(game.aim) * MUZZLE)
+    assert.equal(dart.z, gun.z - Math.sin(game.aim) * MUZZLE)
+    assert.equal(dart.y, gun.y)
+  }
+  assert.equal(new Set(game.darts.map((dart) => dart.vz)).size, 5)
 })

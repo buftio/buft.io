@@ -12,8 +12,8 @@ export type Phase =
   | 'won'
   | 'lost'
 
-export const ARENA: V3 = [3.6, 0, -0.2]
-export const PIG: V3 = [1.2, 0, 0.4]
+export const ARENA: V3 = [3.33, 0, -0.2]
+export const PIG: V3 = [1.47, 0, 0.4]
 export const GUN: V3 = [0, 2.0, 0]
 export const gunAt = { x: GUN[0], y: GUN[1], z: GUN[2] }
 
@@ -27,7 +27,7 @@ export const stations: Record<Phase, { position: V3; target: V3 }> = {
   dock: { position: [0, 1.75, 2.8], target: [0, 1.5, -2.7] },
   grail: { position: [0.6, 4.4, 8.5], target: [0.6, 2.2, -2] },
   papers: { position: [0.6, 4.8, 9], target: [0.6, 1.4, -1] },
-  flight: { position: at([0.7, 1.85, 3.9]), target: at([0.48, 0.89, 0.2]) },
+  flight: { position: at([0.79, 1.85, 3.99]), target: at([0.66, 0.88, 0.2]) },
   ready: { position: at([0, 10, 6.5]), target: at([0, 0, -2]) },
   play: { position: at([0, 10, 6.5]), target: at([0, 0, -2]) },
   won: { position: at([0, 6, 6]), target: at([0, 0.6, 0]) },
@@ -36,7 +36,7 @@ export const stations: Record<Phase, { position: V3; target: V3 }> = {
 
 export const timeline = {
   grail: 2.8,
-  flight: { leap: 2.4, done: 3.32 },
+  flight: { hit: 2.02, leap: 2.31, land: 2.84, rise: 2.94, done: 3.87 },
 }
 
 export function station(phase: Phase, aspect: number, full = false) {
@@ -72,7 +72,7 @@ export function station(phase: Phase, aspect: number, full = false) {
         : phase === 'dock'
           ? Math.min(0.93, Math.max(0.82, aspect / 1.42))
           : aspect < 0.75 && phase === 'flight'
-            ? 0.85
+            ? 0.784
             : 1
   const x =
     offset && !narrow

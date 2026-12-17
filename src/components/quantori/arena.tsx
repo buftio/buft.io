@@ -27,7 +27,7 @@ import {
   type Virus as VirusState,
 } from './defense'
 import { ARENA, gunAt } from './layout'
-import { Letter } from './courier'
+import { Drop } from './syringe'
 import { Virus } from './virus'
 
 const hidden = new MeshBasicMaterial({
@@ -35,7 +35,6 @@ const hidden = new MeshBasicMaterial({
   opacity: 0,
   depthWrite: false,
 })
-const SIZE = 1.7
 const clamp = (v: number) => Math.min(1, Math.max(0, v))
 const backOut = (p: number) => 1 + 2.7 * (p - 1) ** 3 + 1.7 * (p - 1) ** 2
 
@@ -167,8 +166,8 @@ function Flying({ dart }: { dart: Dart }) {
     group.rotation.set(0, Math.atan2(-dart.vz, dart.vx), 0)
   })
   return (
-    <group name="night-note" ref={ref} scale={SIZE}>
-      <Letter />
+    <group name="serum-drop" ref={ref}>
+      <Drop />
     </group>
   )
 }

@@ -9,7 +9,7 @@ import '@/app/quantori-responsive.css'
 
 import World from './world'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
-import { Heart, HeartCrack, RotateCcw, Send, Trophy } from 'lucide-react'
+import { Heart, HeartCrack, RotateCcw, Syringe, Trophy } from 'lucide-react'
 import { useDock } from './use-dock'
 import { Agent, Turns } from './agent'
 import { FullscreenButton, useFullscreen } from '../fullscreen'
@@ -19,7 +19,7 @@ import { Jigsaw, Sparks } from './jigsaw'
 import { isSolved } from './dock'
 import { timeline, type Phase } from './layout'
 import type { Launch } from './courier'
-import { fitted, fanfare, oink, pickup, pop, sad, squeak } from './sound'
+import { fitted, fanfare, oink, pickup, pop, sad } from './sound'
 
 const steps: Record<Phase, [string, ReactNode]> = {
   dock: ['01 · Docking', 'Match the shadow to the gold outline.'],
@@ -31,7 +31,7 @@ const steps: Record<Phase, [string, ReactNode]> = {
     '04 · Night watch',
     <>
       <span className="q-mouse">Click</span>
-      <span className="q-touch">Tap</span> and hold to send notes. Collect gold
+      <span className="q-touch">Tap</span> and hold to spray serum. Collect gold
       capsules.
     </>,
   ],
@@ -89,18 +89,7 @@ export default function QuantoriStory({
     )
     return () => clearTimeout(timer)
   }, [phase, reduced])
-  useEffect(() => {
-    if (phase !== 'flight') return
-    const hit = setTimeout(squeak, timeline.flight.leap * 1000)
-    const done = setTimeout(
-      () => setPhase('ready'),
-      timeline.flight.done * 1000,
-    )
-    return () => {
-      clearTimeout(hit)
-      clearTimeout(done)
-    }
-  }, [phase])
+  const onDelivered = useCallback(() => setPhase('ready'), [])
   const onPig = useCallback(
     (streak: number) => {
       if (phase !== 'papers' || matched.length === 6 || brute) return
@@ -194,6 +183,7 @@ export default function QuantoriStory({
               onGameChange={onGameChange}
               onReady={onReady}
               onPig={onPig}
+              onDelivered={onDelivered}
             />
           </SceneBoundary>
         </figure>
@@ -231,12 +221,12 @@ export default function QuantoriStory({
             <span>{eyebrow}</span>
             <p>
               {phase === 'papers' && matched.length === 6
-                ? 'The notes are ready.'
+                ? 'The research is in.'
                 : line}
             </p>
             {phase === 'play' && (
               <p className="sr-only">
-                Use arrows to aim, hold Space to send notes and press E for a
+                Use arrows to aim, hold Space to spray serum and press E for a
                 golden capsule.
               </p>
             )}
@@ -283,7 +273,7 @@ export default function QuantoriStory({
         {phase === 'ready' && (
           <div className="q-card q-result q-bonus">
             <span className="q-badge" aria-hidden="true">
-              <Send size={22} />
+              <Syringe size={22} />
             </span>
             <div>
               <span className="q-verdict">Bonus game</span>

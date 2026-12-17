@@ -42,6 +42,7 @@ type Props = {
   onGameChange: () => void
   onReady: () => void
   onPig: (streak: number) => void
+  onDelivered: () => void
 }
 
 function CameraRig({
@@ -86,7 +87,11 @@ function CameraRig({
     look.current.lerp(goal.target, k)
     const rise =
       phase === 'flight'
-        ? MathUtils.smootherstep(clock.elapsedTime - since.current, 2.49, 3.29)
+        ? MathUtils.smootherstep(
+            clock.elapsedTime - since.current,
+            timeline.flight.rise,
+            timeline.flight.done,
+          )
         : 0
     if (rise > 0) {
       camera.position.lerpVectors(goal.position, above.position, rise)
@@ -179,6 +184,7 @@ function Scene({
   onGameChange,
   onReady,
   onPig,
+  onDelivered,
 }: Props) {
   const since = usePhaseClock(phase)
   const room = useRef<Group>(null)
@@ -187,6 +193,7 @@ function Scene({
   const arena =
     phase === 'ready' || phase === 'play' || phase === 'won' || phase === 'lost'
   const hand = useRef(new Vector3())
+  const hip = useRef<Group>(null)
   const hurt = useRef(-10)
   useFrame(({ clock }) => {
     if (phase === 'flight') escape.current = since.current
@@ -195,8 +202,8 @@ function Scene({
         phase === 'flight'
           ? MathUtils.smootherstep(
               clock.elapsedTime - since.current,
-              2.53,
-              3.23,
+              timeline.flight.rise,
+              timeline.flight.done - 0.07,
             )
           : arena
             ? 1
@@ -204,16 +211,19 @@ function Scene({
       fog.current.near = 9 + 14 * lift
       fog.current.far = 27 + 13 * lift
     }
-    if (room.current)
-      room.current.position.y =
+    if (room.current) {
+      const lift =
         phase === 'flight'
-          ? -8 *
-            MathUtils.smootherstep(
+          ? MathUtils.smootherstep(
               clock.elapsedTime - since.current,
-              2.53,
-              3.17,
+              timeline.flight.rise,
+              timeline.flight.done - 0.07,
             )
           : 0
+      room.current.scale.setScalar(Math.max(0.0001, 1 - lift))
+      room.current.position.z = -5.4 * lift
+      room.current.visible = lift < 1
+    }
     if (phase === 'play' && game.current.time - game.current.hurt < 0.05)
       hurt.current = clock.elapsedTime
   })
@@ -307,7 +317,7 @@ function Scene({
         )}
         {launch && !reduced && (
           <Slim>
-            <Pig position={PIG} since={escape} delay={timeline.flight.leap} />
+            <Pig position={PIG} since={escape} contact={hip} />
           </Slim>
         )}
         {arena && (
@@ -345,6 +355,8 @@ function Scene({
         <Courier
           launch={launch}
           hand={hand}
+          hip={hip}
+          onDelivered={onDelivered}
           phase={phase}
           since={since}
           game={game}
