@@ -6,7 +6,10 @@ const [base = 'http://localhost:8771', story = 'glite', scale = '1', output] =
   process.argv.slice(2)
 const deviceScaleFactor = Number(scale)
 const cpu = Number(process.env.CPU || 1)
-const viewport = { width: 1440, height: 900 }
+const touch = story === 'carving-phone'
+const viewport = touch
+  ? { width: 390, height: 844 }
+  : { width: 1440, height: 900 }
 
 function sample() {
   const trace = (window.pacing = {
@@ -268,16 +271,55 @@ async function akts({ page, section, button }) {
   assert.equal(await guest.getAttribute('aria-pressed'), 'false')
 }
 
+async function carving({ page, section }) {
+  const { bench } = require('./carve-stone.cjs')
+  const { stroke, tap, turn, square, shape, cut } = await bench(page, touch)
+  const path = (n, point) =>
+    Array.from({ length: n }, (_, i) => point(i / (n - 1)))
+  await section('workbench idle', 900)
+  await section('engrave', 250, () =>
+    stroke(path(66, (t) => [-1.42 + 2.77 * t, 0.72 * Math.sin(t * 7.8)])),
+  )
+  await section('turn', 260, async () => {
+    await turn()
+    await stroke(
+      path(62, (t) => [1.67 * Math.sin(t * 6.28), 1.35 * Math.cos(t * 6.28)]),
+    )
+    await turn()
+  })
+  await section('align', 530, square)
+  await section('shape', 220, async () => {
+    await shape()
+    await stroke(
+      path(75, (t) => [1.07 * Math.sin(t * 11), 1.08 * Math.cos(t * 11)]),
+    )
+  })
+  await section('split', 690, async () => {
+    await cut()
+    await stroke(path(39, (t) => [-1.73 + t * 3.87, -1.24 - 0.12 * t]))
+  })
+  await section('undo', 380, () => tap('#undo'))
+  await section('redo', 380, () => tap('#redo'))
+  await section('reset', 560, () => tap('#reset'))
+  await section('workbench settled', 1130)
+}
 async function main() {
   const scenarios = {
     glite: ['glite2025', glite],
     quantori: ['quantori2024', quantori],
     akts: ['akts2022', akts],
+    carving: ['', carving],
+    'carving-phone': ['', carving],
   }
   const [slug, run] = scenarios[story]
   const browser = await chromium.launch({ channel: 'chrome' })
   try {
-    const page = await browser.newPage({ viewport, deviceScaleFactor })
+    const page = await browser.newPage({
+      viewport,
+      deviceScaleFactor,
+      hasTouch: touch,
+      isMobile: touch,
+    })
     if (cpu > 1) {
       const session = await page.context().newCDPSession(page)
       await session.send('Emulation.setCPUThrottlingRate', { rate: cpu })
@@ -287,8 +329,14 @@ async function main() {
     const errors = []
     page.on('pageerror', (e) => errors.push(e.message))
     await page.addInitScript(sample)
-    await page.goto(base + '/p/' + slug)
-    await page.locator('.project-window-bar:not([data-loading])').waitFor()
+    await page.goto(base + (slug ? '/p/' + slug : '/play/carving'))
+    await page
+      .locator(
+        slug
+          ? '.project-window-bar:not([data-loading])'
+          : '#surface[data-ready]',
+      )
+      .waitFor()
     await page.waitForTimeout(750)
     const mark = (name) =>
       page.evaluate((name) => {

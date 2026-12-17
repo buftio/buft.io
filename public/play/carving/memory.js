@@ -39,7 +39,7 @@ function readStone() {
   }
 }
 
-function engraving(data, spring) {
+function engraving(data, spring, free = false) {
   try {
     if (
       typeof data?.relief !== 'string' ||
@@ -51,6 +51,7 @@ function engraving(data, spring) {
     return {
       relief: Uint8Array.from(raw, (c) => c.charCodeAt(0)),
       spring,
+      free,
       flowing: spring && data.flowing === true,
       saved: Number(data.saved) || 0,
     }
@@ -60,15 +61,21 @@ function engraving(data, spring) {
 }
 
 export function stoneMark() {
-  const stone = readStone()
-  try {
-    const spring = JSON.parse(localStorage.getItem('buft.spring.v1'))
-    if (spring?.saved > (stone?.saved ?? 0)) {
-      const mark = engraving(spring, true)
-      if (mark) return mark
-    }
-  } catch {}
-  return engraving(stone, false)
+  let latest = engraving(readStone(), false)
+  for (const name of ['buft.spring.v1', 'buft.carving.v1']) {
+    try {
+      const data = JSON.parse(localStorage.getItem(name))
+      if (data?.saved > (latest?.saved ?? 0)) {
+        const mark = engraving(
+          data,
+          name === 'buft.spring.v1',
+          name === 'buft.carving.v1',
+        )
+        if (mark) latest = mark
+      }
+    } catch {}
+  }
+  return latest
 }
 
 export function stoneRelief() {

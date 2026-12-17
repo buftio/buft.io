@@ -1,3 +1,4 @@
+const { bench, arch } = require('./carve-stone.cjs')
 const { chromium } = require('playwright')
 const sharp = require('sharp')
 const { mkdir } = require('node:fs/promises')
@@ -17,19 +18,19 @@ const shots = {
   sperasoft: [710, 515, 885],
   kontur: [940, 364, 886],
   lumiprobe: [719, 586, 520],
-  carving: [720, 415, 1194],
+  carving: [720, 394, 881],
 }
 
 async function capture(page, id, url) {
   await page.goto(site + url)
   if (id === 'carving') {
     await page.waitForSelector('#surface[data-ready]')
-    for (const channel of await page.locator('.spring-skip button').all()) {
-      await channel.focus()
-      await page.keyboard.press('Enter')
-    }
-    await page.locator('.spring[data-complete]').waitFor()
-    await page.evaluate(() => document.activeElement.blur())
+    const controls = await bench(page)
+    await arch(controls)
+    await controls.stroke([
+      [-2.79, 0.44],
+      [-2.37, 0.818],
+    ])
   } else {
     await page.waitForSelector('.project-window-bar:not([data-loading])')
   }
@@ -39,7 +40,7 @@ async function capture(page, id, url) {
   }
   await page.addStyleTag({
     content: `
-    nextjs-portal, .spring header, .spring-return, .project-window-bar, .e-scan, .full-toggle,
+    nextjs-portal, .spring header, .spring-return, .carving-rack, .carving-links, .project-window-bar, .e-scan, .full-toggle,
     .spera-halo,.spera-ramp,.spera-intro,.spera-artists,.spera-to-match,
     .hiring-light, .hiring-intro, .hiring-office-note, .hiring-office::after, .port-controls,
     .e-objective,.e-hud,.e-atlas,.e-zoom,.e-mine,.e-first-well,.lumi-switch,.lumi-sample svg,
@@ -81,12 +82,12 @@ async function capture(page, id, url) {
 
 async function poster(page, name, width, height, size) {
   await page.setViewportSize({ width, height })
-  await page.goto(site + '/play/carving')
+  await page.goto(site + '/play/carving#water')
   const frame = page.locator('#surface[data-ready]')
   await frame.waitFor()
   await page.addStyleTag({
     content:
-      '.spring header, .spring p, .spring::after, .spring::before, nextjs-portal { visibility:hidden!important }',
+      '.spring header, .switch-studio, .spring p, .spring::after, .spring::before, nextjs-portal { visibility:hidden!important }',
   })
   const result = await sharp(await frame.screenshot())
     .resize(size)
@@ -141,9 +142,11 @@ async function main() {
       if (includes(id)) await capture(page, id, '/p/' + slug)
     if (includes('reflections') || projects.some(({ id }) => includes(id)))
       await reflections()
-    if (includes('carving')) {
+    if (includes('spring')) {
       await poster(page, 'spring', 2240, 900, 1540)
       await poster(page, 'spring-phone', 680, 1700, 480)
+    }
+    if (includes('carving')) {
       await page.setViewportSize({ width: 1440, height: 900 })
       await capture(page, 'carving', '/play/carving')
     }

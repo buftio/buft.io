@@ -42,8 +42,8 @@ export class SceneBoundary extends Component<
           {!this.props.compact && (
             <a
               href={shrinePath}
-              aria-label="Carve a stream · Stone Shrine"
-              title="Stone Shrine"
+              aria-label="Stone carving"
+              title="Stone carving"
             >
               <Mountain size={18} />
             </a>

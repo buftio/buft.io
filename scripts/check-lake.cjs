@@ -116,6 +116,16 @@ async function check(browser, width, height, touch) {
     await page.waitForSelector('#surface[data-ready]')
     const tap = (x, y) =>
       touch ? page.touchscreen.tap(x, y) : page.mouse.click(x, y)
+    await tap(width / 2, height * 0.47)
+    const engraving = () =>
+      page.evaluate(
+        () =>
+          JSON.parse(localStorage.getItem('buft.carving.v1') || 'null')?.depth,
+      )
+    const cut = await engraving()
+    assert(cut)
+    await click('.carving-links button:first-child')
+    await page.waitForSelector('#surface[data-water="0"][data-ready]')
     await tap(...(touch ? [174, 361] : [674, 328]))
     await tap(...(touch ? [219, 416] : [775, 431]))
     await fill()
@@ -127,6 +137,9 @@ async function check(browser, width, height, touch) {
     await click('.spring header a')
     await live()
     await click('.stone-door')
+    await page.waitForSelector('.carving #surface[data-ready]')
+    assert.equal(await engraving(), cut)
+    await click('.carving-links button:first-child')
     await fill()
     assert.equal(await carving(), river)
     await click('#reset')
@@ -158,6 +171,7 @@ async function check(browser, width, height, touch) {
     await page.waitForSelector('.game[data-complete]')
     await click('#reset')
     assert.equal(await progress(), 0)
+    assert.equal(await engraving(), cut)
     assert.deepEqual(errors, [])
     console.log(
       width,

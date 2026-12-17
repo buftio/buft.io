@@ -55,7 +55,7 @@ async function run(browser, phone, flat, still) {
   const water = (mask) =>
     at('#surface[data-ready][data-water="' + mask + '"]').waitFor()
   try {
-    await page.goto(site + '/play/carving')
+    await page.goto(site + '/play/carving#water')
     await water(0)
     assert.equal(await at('#surface[data-flat]').count(), Number(flat))
     const [start, bath, wheel, lotus, perch] = flat

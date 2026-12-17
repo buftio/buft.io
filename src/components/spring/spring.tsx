@@ -1,13 +1,20 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
-import { ArrowLeft, RotateCw, Undo2, Volume2, VolumeX } from 'lucide-react'
+import {
+  ArrowLeft,
+  Hammer,
+  RotateCw,
+  Undo2,
+  Volume2,
+  VolumeX,
+} from 'lucide-react'
 import { readCuts } from './save'
 import { useReaderReturn } from '../use-reader-return'
 import { Channels, pools } from './channels'
 import { play, initial, type View } from './playing'
 
-export function Spring() {
+export function Spring({ onCarve }: { onCarve: () => void }) {
   const reader = useReaderReturn()
   const canvas = useRef<HTMLCanvasElement>(null)
   const control = useRef<ReturnType<typeof play> | null>(null)
@@ -83,10 +90,10 @@ export function Spring() {
             <ArrowLeft />
           </Link>
         )}
-        <h1>Stone Shrine</h1>
+        <h1>Water garden</h1>
         <button
           id="spring-sound"
-          aria-label="Shrine sounds"
+          aria-label="Garden sounds"
           aria-pressed={sound}
           disabled={!state.ready}
           onClick={listen}
@@ -136,6 +143,10 @@ export function Spring() {
           </button>
         ))}
       </div>
+      <button type="button" className="switch-studio" onClick={onCarve}>
+        <Hammer />
+        Stone carving
+      </button>
       <output className="sr-only">{state.status}</output>
       {state.hint && <p>{state.hint}</p>}
       {state.saved && state.filled === 7 && (

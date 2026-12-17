@@ -14,6 +14,7 @@ function chisel(
   relief: Uint8Array,
   lit: boolean,
   spring: boolean,
+  free: boolean,
 ) {
   const side = Math.sqrt(relief.length)
   const canvas = document.createElement('canvas')
@@ -23,6 +24,15 @@ function chisel(
   for (let i = 0; i < relief.length; i++) {
     const d = relief[i]
     if (!d) continue
+    if (free) {
+      pixels.data.set(
+        lit
+          ? [255, 194, 101, Math.min(255, d * 3)]
+          : [232, 255, 218, Math.min(255, d * 2)],
+        4 * i,
+      )
+      continue
+    }
     if (spring) {
       const wet = d >= 128
       const tone = wet
@@ -50,7 +60,13 @@ function chisel(
     )
   }
   brush.putImageData(pixels, 0, 0)
-  if (spring) {
+  if (free) {
+    ctx.save()
+    ctx.shadowColor = lit ? '#ffc24d' : '#36757b'
+    ctx.shadowBlur = lit ? 6 : 2
+    ctx.drawImage(canvas, 50, 42, 156, 156)
+    ctx.restore()
+  } else if (spring) {
     ctx.save()
     ctx.shadowColor = lit ? '#00b8db' : '#406c6c'
     ctx.shadowBlur = lit ? 11 : 2
@@ -84,8 +100,9 @@ function engraving(lit: boolean, mark: ReturnType<typeof stoneMark>) {
   }
   if (mark?.spring)
     stroke('M55 146V106 A73 64 0 0 1 201 106 V146', 3, '#f6ba69')
-  else stroke('M73 158V111 A55 55 0 0 1 183 111 V158', 3, '#f68932')
-  if (mark) chisel(ctx, mark.relief, lit, mark.spring)
+  else if (!mark?.free)
+    stroke('M73 158V111 A55 55 0 0 1 183 111 V158', 3, '#f68932')
+  if (mark) chisel(ctx, mark.relief, lit, mark.spring, mark.free)
   else {
     stroke('M86 158V111 A42 42 0 0 1 170 111 V158', 6)
     ctx.fillStyle = '#fff1bd'
@@ -95,12 +112,12 @@ function engraving(lit: boolean, mark: ReturnType<typeof stoneMark>) {
     stroke('M87 151L109 130L125 143L150 121L169 142', 5, '#ffab47')
   }
   if (mark?.spring) stroke('M79 181H177 M65 194H191', 4, '#ffca7a')
-  else stroke('M91 159H165 M81 174H175 M68 189H188', 6)
+  else if (!mark?.free) stroke('M91 159H165 M81 174H175 M68 189H188', 6)
   if (lit) {
     ctx.fill(
       new Path2D('M128 21L132 32L142 36L132 40L128 51L124 40L114 36L124 32Z'),
     )
-    if (!mark?.spring)
+    if (!mark?.spring && !mark?.free)
       stroke(
         'M43 114H52 M204 114H213 M53 72L61 78 M195 78L203 72',
         4,

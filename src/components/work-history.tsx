@@ -63,14 +63,14 @@ export function WorkHistory() {
           <Still name="carving" />
           <Mountain size={19} aria-hidden="true" />
           <span>
-            <strong>Stone Shrine</strong>
+            <strong>Stone carving</strong>
             <span>Interactive sculpture</span>
           </span>
           <span>WebGL</span>
           <ArrowRight size={16} aria-hidden="true" />
           <p>
-            Carve a spring into the stone. The water follows your cuts, and the
-            lake keeps the pattern you made.
+            Turn and carve a cube of soapstone. Your carving appears on the
+            shore when you return to the lake.
           </p>
         </a>
         <World index={projects.findIndex((p) => p.id === 'lumiprobe')} />

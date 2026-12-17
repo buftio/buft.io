@@ -1,15 +1,16 @@
 import type { Metadata } from 'next'
 import { shrinePath } from '@/lib/site'
-import { Spring } from '@/components/spring/spring'
+import { Studio } from '@/components/carving/studio'
 import './spring.css'
+import './stone.css'
 
 export const metadata: Metadata = {
-  title: 'Stone Shrine · Igor Ostanin',
+  title: 'Stone carving · Igor Ostanin',
   description:
-    'Carve a stream into the stone and bring a little mountain garden to life.',
+    'Turn a soapstone cube and carve it from all six sides. Leave your carving on the lake.',
   alternates: { canonical: shrinePath },
 }
 
 export default function Page() {
-  return <Spring />
+  return <Studio />
 }

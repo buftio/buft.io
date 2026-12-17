@@ -90,7 +90,7 @@ export function GardenStart({
             hidden={scene.active !== -1 || scene.selected !== null}
             className="stone-door"
             href={shrinePath}
-            aria-label="Carve a stream · Stone Shrine"
+            aria-label="Stone carving"
             draggable={false}
           />
         </SceneBoundary>
