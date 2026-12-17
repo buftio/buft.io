@@ -13,6 +13,8 @@ import {
 } from 'react'
 import * as THREE from 'three'
 import { waterLevel, projectAngle, projectPosition } from '@/lib/projects'
+import type { Credits } from './lotus-credits'
+import { useCreditPosition } from './three/credit-position'
 import { Lotuses } from './three/lotuses'
 import { Embers, FireLights } from './three/fire'
 import { clearModels, Rock, Samurai } from './three/samurai'
@@ -43,6 +45,8 @@ export function clearLake() {
 }
 
 export type SceneProps = {
+  credits: Credits
+  visited: string[]
   progress: React.RefObject<number>
   active: number
   preview: number | null
@@ -54,16 +58,14 @@ export type SceneProps = {
   onOpen: (index: number) => void
 }
 
-function CameraRail({
-  progress,
-  selected,
-  reduced,
-  moving,
-  sky,
-}: SceneProps & {
-  moving: RefObject<boolean>
-  sky: ReturnType<typeof lakeSky>
-}) {
+function CameraRail(
+  props: SceneProps & {
+    moving: RefObject<boolean>
+    sky: ReturnType<typeof lakeSky>
+  },
+) {
+  const { progress, selected, reduced, moving, sky } = props
+  useCreditPosition(props)
   const current = useRef({
     position: selected ?? progress.current,
     velocity: 0,

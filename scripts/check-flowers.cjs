@@ -57,6 +57,8 @@ async function visit(browser, phone, { reduced = false, legacy = false } = {}) {
     await locate(
       '.project-nav a.current[aria-label="' + projects[i].name + '"]',
     ).waitFor()
+    await locate('.project-nav .current[data-visited]').waitFor()
+    await locate('.lotus-credit[href="/p/' + projects[i].slug + '"]').waitFor()
     assert.equal(new URL(page.url()).hash, '#' + projects[i].slug)
     assert.equal(
       await page.evaluate(() =>
@@ -76,6 +78,11 @@ async function visit(browser, phone, { reduced = false, legacy = false } = {}) {
     await locate('.garden-canvas.is-live').waitFor()
     await watch()
     await page.waitForTimeout(920)
+    assert.equal(await locate('.project-nav [data-visited]').count(), 0)
+    assert.equal(
+      await locate('.lotus-credit:visible').first().textContent(),
+      'Glite',
+    )
     const call = locate('.visitor-call')
     const redstart = call.locator('i')
     const ledge = await redstart.boundingBox()
@@ -117,7 +124,7 @@ async function visit(browser, phone, { reduced = false, legacy = false } = {}) {
       )
     }
     if (legacy) await page.keyboard.press('Enter')
-    else if (reduced) await locate('.enter-button').tap()
+    else if (reduced) await locate('.lotus-credit:visible').tap()
     else if (phone) await tap(309, 456)
     else await tap(1298, 662)
     await enter(0)
@@ -152,6 +159,35 @@ async function visit(browser, phone, { reduced = false, legacy = false } = {}) {
       await page.keyboard.press('Enter')
       await enter(2)
       await back(2)
+    }
+    if (!reduced && !legacy) {
+      await page.reload()
+      await locate('.garden-canvas.is-live').waitFor()
+      assert.equal(
+        await locate('.project-nav [data-visited]').count(),
+        projects.length,
+      )
+      if (!phone) {
+        const boxes = await locate(
+          '.project-nav [data-visited] .nav-title',
+        ).evaluateAll((labels) =>
+          labels.map((label) => {
+            const { left, right } = label.getBoundingClientRect()
+            return {
+              left,
+              right,
+              visible: getComputedStyle(label).opacity !== '0',
+            }
+          }),
+        )
+        assert(
+          boxes.every(
+            ({ left, visible }, index) =>
+              visible && (!index || left > boxes[index - 1].right),
+          ),
+          'Visited names are visible and clear of one another',
+        )
+      }
     }
     assert.deepEqual(errors, [])
     console.log(

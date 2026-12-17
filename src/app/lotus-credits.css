@@ -1,0 +1,80 @@
+.lotus-credits {
+  position: fixed;
+  inset: 0;
+  z-index: 7;
+  pointer-events: none;
+  overflow: hidden;
+}
+.portfolio:not(:has(.garden-canvas.is-live)) .lotus-credits {
+  visibility: hidden;
+}
+.lotus-credit {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: max-content;
+  padding: 11px 14px;
+  color: #fff2d4;
+  font:
+    800 14px/1.1 Manrope,
+    sans-serif;
+  letter-spacing: 0.025em;
+  text-shadow:
+    0 1px 3px #160a17,
+    0 0 8px #150614,
+    0 0 16px #200916;
+  background: radial-gradient(ellipse, #16041998 12%, transparent 72%);
+  pointer-events: auto;
+  user-select: none;
+}
+.lotus-credit:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.lotus-credit::before,
+.lotus-credit::after {
+  content: '';
+  height: 1px;
+  width: 17px;
+  background: linear-gradient(90deg, transparent, #ffcd8c);
+}
+.lotus-credit::after {
+  rotate: 180deg;
+}
+.lotus-credit[data-near] {
+  font-size: 12px;
+  color: #ffe0b6;
+}
+.lotus-credit[data-near]::before,
+.lotus-credit[data-near]::after {
+  display: none;
+}
+@media (width < 700px), (height < 560px) {
+  .lotus-credit {
+    font-size: 13px;
+  }
+  .lotus-credit::before,
+  .lotus-credit::after {
+    width: 11px;
+  }
+}
+@media (width >= 1160px) and (height > 520px) {
+  .project-nav {
+    max-width: 800px;
+  }
+  .project-nav
+    > [data-visited]:not(.current, .is-preview, :hover, :focus-visible)
+    .nav-title {
+    color: #ffedd8;
+    opacity: 0.8;
+    font:
+      400 12px Manrope,
+      sans-serif;
+    letter-spacing: 0.015em;
+  }
+}
+
+.project-nav > [data-visited]:not(.current, .is-preview) i {
+  background: linear-gradient(90deg, transparent, #ffbf7c9c, transparent);
+}

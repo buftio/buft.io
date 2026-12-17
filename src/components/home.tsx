@@ -11,6 +11,7 @@ import {
 } from 'react'
 import { projects } from '@/lib/projects'
 import { homeTitle } from '@/lib/site'
+import { LotusCredits, useVisited } from './lotus-credits'
 import { ProjectTrail } from './project-trail'
 import { useSpin } from './use-spin'
 import { useAnalytics } from './use-analytics'
@@ -52,6 +53,8 @@ export function Home({ initial = null }: { initial?: number | null }) {
   const [active, setActive] = useState(-1)
   const [preview, setPreview] = useState<number | null>(null)
   const [selected, setSelected] = useState<number | null>(initial)
+  const credits = useRef<HTMLDivElement>(null)
+  const visited = useVisited(selected)
   const selectedRef = useRef(selected)
   const focusAfterSwitch = useRef(false)
 
@@ -301,6 +304,8 @@ export function Home({ initial = null }: { initial?: number | null }) {
           {...spin}
         >
           <GardenStart
+            credits={credits}
+            visited={visited}
             flat={flat}
             onUnavailable={setFlat}
             preview={preview}
@@ -316,6 +321,13 @@ export function Home({ initial = null }: { initial?: number | null }) {
           />
         </figure>
         <div className="scene-shade" />
+        {!isOpen && !flat && (
+          <LotusCredits
+            credits={credits}
+            onOpen={openProject}
+            onPreview={setPreview}
+          />
+        )}
         <header className={`site-header ${selected !== null ? 'is-open' : ''}`}>
           <button
             className="brand"
@@ -360,6 +372,7 @@ export function Home({ initial = null }: { initial?: number | null }) {
           className={`journey-footer ${selected !== null ? 'is-hidden' : ''}`}
         >
           <ProjectTrail
+            visited={visited}
             active={active}
             preview={preview}
             onPreview={setPreview}

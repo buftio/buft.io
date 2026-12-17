@@ -126,6 +126,7 @@
 [data-crossing]
   :is(
     .story-layer,
+    .lotus-credits,
     .journey-footer,
     .site-header,
     .story-end,

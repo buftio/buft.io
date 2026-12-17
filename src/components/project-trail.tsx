@@ -6,6 +6,7 @@ import { ProjectToken } from './project-token'
 import { projectPath, enhance } from './project-link'
 
 type Props = {
+  visited: string[]
   active: number
   preview: number | null
   onPreview: (index: number | null) => void
@@ -14,6 +15,7 @@ type Props = {
 }
 
 export function ProjectTrail({
+  visited,
   active,
   preview,
   onPreview,
@@ -130,6 +132,7 @@ export function ProjectTrail({
               active === index ? open(index) : navigate(index),
             )}
             aria-label={item.name}
+            data-visited={visited.includes(item.id) || undefined}
             {...marker(index)}
           >
             <span className="nav-title">{item.name}</span>
