@@ -224,7 +224,7 @@ export function Scene(
         />
         <Verge sky={sky} />
         <Shallows ripples={ripples} sky={sky} />
-        <Reeds reduced={still} />
+        <Reeds sky={sky} />
         {live && !behind && props.active === -1 && (
           <LakeLife
             reduced={props.reduced}

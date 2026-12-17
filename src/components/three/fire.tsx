@@ -79,6 +79,7 @@ export function FireLights() {
 
 const flameVertex = `
   varying float hidden;
+  varying float clearance;
   uniform vec3 lantern[${projects.length}];
   varying vec3 wickColor;
   uniform vec4 blooms[${projects.length}];
@@ -94,13 +95,16 @@ const flameVertex = `
     vec4 wick = instanceMatrix[3];
     wick.y += floatPose[gl_InstanceID].y;
     vec4 center = modelViewMatrix * wick;
-    center.xy += p * bloom.x * (.75+.36*bloom.y);
+    float size = bloom.x * (.75+.36*bloom.y);
+    center.xy += p * size;
+    clearance = p.y * size * viewMatrix[1][1] + floatPose[gl_InstanceID].y;
     gl_Position = projectionMatrix * center;
   }
 `
 
 const flameFragment = `
   varying float hidden;
+  varying float clearance;
   varying vec3 wickColor;
   varying vec2 p;
   varying float seed;
@@ -111,7 +115,8 @@ const flameFragment = `
     vec2 q = p-vec2(0.,.46);
     float glow = max(0., 1. - length(q)/1.74);
     if (glow <= 0.) discard;
-    vec3 light = mix(vec3(1.,.35,.046),wickColor,hidden*.74)*glow*glow*warmth;
+    float aboveWater = smoothstep(0.,.16,clearance);
+    vec3 light = mix(vec3(1.,.35,.046),wickColor,hidden*.74)*glow*glow*warmth*aboveWater;
     if (abs(p.x) > .55 || p.y < .06 || p.y > 1.45) {
       gl_FragColor = vec4(light,1.);
       return;
@@ -124,7 +129,7 @@ const flameFragment = `
       smoothstep(.06,.42,p.y)*(1.-smoothstep(.87,1.,h));
     float core = 1.-smoothstep(.015,.24,length(vec2(x,(p.y-.49)*.72)));
     vec3 tint = mix(vec3(1.,.58,.12),vec3(1.,.20,.016),h);
-    light += (tint*fire + vec3(1.,.87,.48)*core)*(1.-hidden);
+    light += (tint*fire + vec3(1.,.87,.48)*core)*(1.-hidden)*aboveWater;
     gl_FragColor = vec4(light,1.);
   }
 `

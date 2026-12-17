@@ -1,6 +1,9 @@
 import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
+import type { LakeSky } from './sunset'
+import { waterLevel } from '@/lib/projects'
+import { windMap, waterMotion } from './water'
 
 export const breeze = `
   float gust(vec3 p, float t) {
@@ -73,51 +76,102 @@ function sedge() {
       for (const c of [foot, foot, mid, mid, end]) colors.push(c.r, c.g, c.b)
     }
   }
-  return [
-    new Float32Array(vertices),
-    new Float32Array(colors),
-    new Uint16Array(indices),
-  ] as const
+  const geometry = new THREE.BufferGeometry()
+  geometry.setIndex(indices)
+  geometry.setAttribute(
+    'position',
+    new THREE.Float32BufferAttribute(vertices, 3),
+  )
+  geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3))
+  return geometry
 }
 
-export function Reeds({ reduced }: { reduced: boolean }) {
-  const [positions, colors, indices] = useMemo(() => sedge(), [])
+const vertex = `
+  uniform float time;
+  varying vec3 tint;
+  #ifdef MIRROR
+    ${waterMotion}
+    varying float opacity;
+    varying vec2 surface;
+  #endif
+  ${breeze}
+  void main() {
+    vec3 p=position;
+    float h=p.y>1. ? max(0.,p.y-2.42-.17*p.z-.05*p.x) : p.y;
+    float wind=gust(p,time);
+    p.x+=h*h*(.21*sin(p.z*3.+p.x*2.+time*1.6)+.59*wind);
+    p.z-=h*h*.32*wind;
+    p.y-=h*h*.12*wind;
+    tint=color;
+    #ifdef MIRROR
+      if (p.y>1.) {
+        gl_Position=vec4(2.,2.,2.,1.);
+        return;
+      }
+      // Project each inverted blade back onto the plane of the lake.
+      float height = cameraPosition.y - modelMatrix[3].y;
+      p.xz=mix(p.xz,cameraPosition.xz,p.y/(height+p.y));
+      vec2 windSlope=windSlopeAt(p.xz,time);
+      p.xz+=p.y*windSlope*.31;
+      surface=p.xz;
+      opacity=(1.-smoothstep(.04,.47,p.y))*.55;
+      p.y=0.;
+    #endif
+    gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
+  }`
+
+export function Reeds({ sky }: { sky: LakeSky }) {
+  const geometry = useMemo(() => sedge(), [])
   const ref = useRef<THREE.ShaderMaterial>(null)
-  const uniforms = useMemo(() => ({ time: { value: 0 } }), [])
-  useFrame((_, dt) => {
-    if (!reduced && ref.current)
-      ref.current.uniforms.time.value += Math.min(dt, 0.05)
+  const mirror = useRef<THREE.ShaderMaterial>(null)
+  const uniforms = useMemo(
+    () => ({ time: sky.time, windMap: { value: windMap } }),
+    [sky],
+  )
+  useFrame(() => {
+    ref.current!.uniforms.time.value = mirror.current!.uniforms.time.value =
+      sky.time.value
   })
   return (
-    <mesh position-y={-1.535}>
-      <bufferGeometry>
-        <bufferAttribute attach="index" args={[indices, 1]} />
-        <bufferAttribute attach="attributes-position" args={[positions, 3]} />
-        <bufferAttribute attach="attributes-color" args={[colors, 3]} />
-      </bufferGeometry>
-      <shaderMaterial
-        vertexColors
-        side={THREE.DoubleSide}
-        ref={ref}
-        uniforms={uniforms}
-        vertexShader={`uniform float time; varying vec3 tint;
-      ${breeze}
-      void main() {
-        vec3 p=position;
-        float h=p.y>1. ? max(0.,p.y-2.42-.17*p.z-.05*p.x) : p.y;
-        float wind=gust(p,time);
-        p.x+=h*h*(.21*sin(p.z*3.+p.x*2.+time*1.6)+.59*wind);
-        p.z-=h*h*.32*wind;
-        p.y-=h*h*.12*wind;
-        tint=color;
-        gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
-      }`}
-        fragmentShader={`varying vec3 tint;
-      void main(){
-        gl_FragColor=vec4(tint,1.);
-        #include <colorspace_fragment>
-      }`}
-      />
-    </mesh>
+    <group position-y={waterLevel + 0.005}>
+      <mesh geometry={geometry}>
+        <shaderMaterial
+          vertexColors
+          side={THREE.DoubleSide}
+          ref={ref}
+          uniforms={uniforms}
+          vertexShader={vertex}
+          fragmentShader={`varying vec3 tint;
+          void main(){
+            gl_FragColor=vec4(tint,1.);
+            #include <colorspace_fragment>
+          }`}
+        />
+      </mesh>
+      <mesh geometry={geometry} renderOrder={-1}>
+        <shaderMaterial
+          ref={mirror}
+          transparent
+          forceSinglePass
+          depthWrite={false}
+          vertexColors
+          side={THREE.DoubleSide}
+          uniforms={uniforms}
+          defines={{ MIRROR: 1 }}
+          vertexShader={vertex}
+          fragmentShader={`
+            varying vec3 tint;
+            varying float opacity;
+            varying vec2 surface;
+            uniform float time;
+            ${waterMotion}
+            void main(){
+              float broken = 1.-smoothstep(.04,.55,windAt(surface,time).y);
+              gl_FragColor=vec4(tint,opacity*broken);
+              #include <colorspace_fragment>
+            }`}
+        />
+      </mesh>
+    </group>
   )
 }

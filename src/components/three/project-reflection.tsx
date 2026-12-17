@@ -4,6 +4,7 @@ import * as THREE from 'three'
 import { projectPosition, projects } from '@/lib/projects'
 import type { LakeSky } from './sunset'
 import { rippleMotion, type Ripples } from './ripples'
+import { waterMotion, windMap } from './water'
 
 const vertex = `
   varying vec2 p;
@@ -18,6 +19,7 @@ const vertex = `
 
 const fragment = `
   ${rippleMotion}
+  ${waterMotion}
   varying vec2 p;
   varying vec2 surface;
   uniform float time;
@@ -28,18 +30,17 @@ const fragment = `
   void main(){
     vec2 uv=vec2(p.x,1.-p.y);
     vec2 u=uv-.5;
-    float vignette=1.-smoothstep(.25,.51,length(u*vec2(.98,.95)));
+    float vignette=1.-smoothstep(.25,.475,length(u*vec2(.98,.95)));
     if(vignette<.01)discard;
-    float a=sin(dot(surface,vec2(6.,-12.))+time*1.5+sin(surface.x*4.));
-    float b=sin(dot(surface,vec2(14.,7.))-time);
-    float line=sin(97.*uv.y-time*2.+4.*a+b);
+    float wave=waveAt(surface,time);
+    vec2 wind=windAt(surface,time);
     vec3 waves=rippleCount>0?rippleAt(surface):vec3(0.);
-    float offset=.008*a+.011*b+.008*line;
-    uv+=vec2(offset,offset*.69+.01*line)+.11*waves.xy;
+    vec2 tilt=(viewMatrix*vec4(waves.y,0.,waves.z,0.)).xz;
+    uv+=vec2(.018,.046)*wind+.009*wave+.11*tilt;
     uv=clamp(uv,.01,.99);
     vec3 scene=texture2D(view,(uv+cell)/vec2(3.,${Math.ceil(projects.length / 3)}.)).rgb;
     float light=smoothstep(.49,.96,max(scene.r,max(scene.g,scene.b)));
-    float shimmer=.79+.168*line+.104*a;
+    float shimmer=clamp(.77+.21*wind.y+.08*wave,.36,1.);
     float alpha=amount*vignette*(.76+.27*light)*shimmer;
     scene=mix(scene*vec3(1.21,1.02,.92),scene*vec3(.99,1.,1.16),moon);
     gl_FragColor=vec4(scene,alpha);
@@ -91,6 +92,7 @@ export function ProjectReflection({
       amount: { value: 0 },
       cell: { value: new THREE.Vector2() },
       view: { value: null },
+      windMap: { value: windMap },
     }),
     [sky, ripples],
   )
@@ -121,6 +123,8 @@ export function ProjectReflection({
       ? 1
       : Math.min(1, u.amount.value + Math.min(0.05, delta) * 1.9)
     if (u.amount.value < 1) invalidate()
+    u.time.value = sky.time.value
+    u.moon.value = sky.moon.value
     ripples.sync(u)
     const [x, y, z] = position[active]
     const yaw = Math.atan2(camera.position.x - x, camera.position.z - z)

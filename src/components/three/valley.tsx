@@ -3,6 +3,7 @@
 import { useFrame, useLoader, useThree } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
 import * as THREE from 'three'
+import { windMap, waterMotion } from './water'
 import { Lanterns } from './lanterns'
 import { atmosphere, frameSky, type LakeSky } from './sunset'
 import { breeze } from './reeds'
@@ -20,15 +21,8 @@ const skyVertex = `
     sightline = (unproject * gl_Position).xyz;
   }`
 
-const waterMotion = `
-  ${rippleMotion}
-  float waveAt(vec2 p, float time) {
-    return sin(dot(p,vec2(6.,-12.)) + time*1.5 + sin(p.x*4.))
-         + .5*sin(dot(p,vec2(14.,7.)) - time);
-  }
-`
-
 const landscape = `
+  ${rippleMotion}
   ${waterMotion}
   varying vec2 coord;
   varying vec3 sightline;
@@ -43,21 +37,38 @@ const landscape = `
     vec2 uv = coord*crop.xy+crop.zw;
     uv.y -= min(shore, uv.y * .36);
     float lake = smoothstep(.0,.15,.457-uv.y);
+    bool water = lake > 0. && sightline.y < 0.;
+    vec2 skyUV = uv;
     float shine = 0.;
     vec2 p = vec2(0.);
+    vec2 tilt = vec2(0.);
+    vec2 wind = vec2(0.);
     float wave = 0.;
-    if (lake > 0. && sightline.y < 0.) {
+    if (water) {
       p = cameraPosition.xz + sightline.xz * ((${waterLevel} - cameraPosition.y) / sightline.y);
       wave = waveAt(p,time);
-      uv += lake * vec2(.0019*wave,.0012*sin(p.y*8. + time + wave));
+      wind = windAt(p,time);
+      uv += lake * (vec2(.0007*wave,.0005*sin(p.y*8. + time + wave)) + wind*vec2(.0014,.0022));
       if (rippleCount > 0) {
         vec3 field = rippleAt(p);
-        vec2 tilt = (viewMatrix * vec4(field.y,0.,field.z,0.)).xz;
+        tilt = (viewMatrix * vec4(field.y,0.,field.z,0.)).xz;
         shine = (.52*field.x + .32*tilt.y) * (1. + .19*wave);
         uv += lake * vec2(.003,.008) * tilt;
       }
     }
     vec3 color = texture2D(painting, uv).rgb;
+    if (water) {
+      float incidence = -normalize(sightline).y;
+      float nearWater = smoothstep(.12,.53,incidence);
+      // Reflect the painting around its tree line, broken by the local slope.
+      float elevation = .457-skyUV.y;
+      vec2 mirror = vec2(skyUV.x,.457+elevation);
+      mirror += vec2(.013,.051) * (wind+tilt+vec2(.12,.23)*wave);
+      vec3 skyColor = textureLod(painting,mirror,2.45).rgb;
+      vec3 deep = vec3(.087,.043,.119);
+      color = mix(color, skyColor, lake*(.30+.13*nearWater));
+      color = mix(color, deep, lake*(.045+.32*nearWater));
+    }
     if (discHeight != 0.) color = movingSky(uv,color);
     if (moon>0.) {
       float value=dot(color,vec3(.36,.52,.12));
@@ -68,7 +79,10 @@ const landscape = `
       color=mix(color,mix(dusk,color,lights),moon);
     }
     color = veil(color,uv);
-    if(lake>0. && sightline.y<0.) color=mix(color,reflectedLight(color,uv,p,wave),lake);
+    if (water) {
+      vec3 surface = vec3(p.x,${waterLevel},p.y);
+      color=mix(color,reflectedLight(color,uv,surface,wave,tilt,wind),lake);
+    }
     vec2 hut = (uv-vec2(.719,.482))*vec2(2.,1.);
     if(abs(hut.x)<.04 && abs(hut.y)<.11){
       float evening=mod(time,43.);
@@ -128,6 +142,7 @@ export function Valley({
   const initial = useMemo(
     () => ({
       painting: { value: painting },
+      windMap: { value: windMap },
       unproject: { value: new THREE.Matrix4() },
       ...sky,
       ...ripples.uniforms(),
@@ -233,6 +248,7 @@ export function ReflectionMaterial({
     () => ({
       time: { value: 0 },
       stone: { value: stone },
+      windMap: { value: windMap },
       ...(lights && blooms ? { lantern: lights, blooms } : {}),
       ...ripples.uniforms(),
     }),
@@ -275,6 +291,7 @@ export function ReflectionMaterial({
           gl_Position = projectionMatrix*viewMatrix*world;
         }`}
       fragmentShader={`
+        ${rippleMotion}
         ${waterMotion}
         varying vec2 coord;
         varying vec2 surface;
@@ -286,7 +303,8 @@ export function ReflectionMaterial({
           if (r > .491) discard;
           vec3 field = rippleCount > 0 ? rippleAt(surface) : vec3(0.);
           float wave = waveAt(surface,time) + 2.4 * field.x;
-          float d = r+.007*wave;
+          vec2 wind = windAt(surface,time);
+          float d = r+.007*wave+.014*wind.y;
           vec2 direction = normalize(cameraPosition.xz - surface);
           vec2 radial = vec2(coord.x,-coord.y);
           float along = dot(direction,radial);
@@ -294,15 +312,16 @@ export function ReflectionMaterial({
           float light = 1.-smoothstep(.08,.48,d);
           float phase = (d-time*.018)*78.;
           float ripple = (stone ? .36 : .62) * pow(.5+.5*sin(phase),15.) * smoothstep(.12,.28,d);
-          ripple *= smoothstep(.1,.77,facing) * (.72 + .21*wave);
+          ripple *= smoothstep(.1,.77,facing) * clamp(.48 + .22*wave + .34*wind.x,0.,1.);
           float glow = stone ? 0. : .78*(1.-smoothstep(.01,.22,r));
           vec3 tint = mix(vec3(.062,.018,.044),gleam,glow);
           float alpha = light*(.94+ripple*.3);
           if (!stone && along>0.) {
             float crosswise = dot(direction,vec2(radial.y,-radial.x));
-            float trail = 1.-smoothstep(.012,.135,abs(crosswise+.021*wave));
-            trail *= (1.-smoothstep(.19,.47,r))*(.67+.28*sin(phase+wave));
-            tint += 1.45*gleam*trail;
+            float trail = 1.-smoothstep(.009,.091,abs(crosswise+.019*wave+.075*wind.x));
+            trail *= smoothstep(0.,.065,along);
+            trail *= (1.-smoothstep(.21,.48,r))*smoothstep(-.78,.84,wind.y+.47*sin(phase+wave));
+            tint += 1.62*gleam*trail;
             alpha = max(alpha,trail);
           }
           float shine = .52*field.x + .32*dot(direction,field.yz);
