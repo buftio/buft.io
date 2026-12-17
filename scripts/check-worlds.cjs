@@ -135,9 +135,13 @@ async function walk(browser, width, height, reducedMotion) {
         const x = area.x + area.width * (width < 500 ? 0.28 : 0.49)
         await page.mouse.move(x, y)
         await page.mouse.down()
-        await page.mouse.move(x + Math.min(220, area.width * 0.48), y, {
-          steps: 6,
-        })
+        await page.mouse.move(
+          x + (Math.min(260, area.width * 0.52) * 2) / 3,
+          y,
+          {
+            steps: 6,
+          },
+        )
         await page.mouse.up()
         await dialog.locator('.q-jigsaw').waitFor({ state: 'attached' })
         assert.equal(await dialog.locator('.q-stage .play-cover').count(), 0)

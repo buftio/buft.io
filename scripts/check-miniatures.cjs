@@ -152,6 +152,42 @@ async function inspect(browser, width, height, reduced) {
     await get('.q-stage[data-full]').waitFor()
     await page.keyboard.press('Escape')
     await get('.q-stage:not([data-full])').waitFor()
+    const area = await get('.q-stage figure').boundingBox()
+    const span = Math.min(260, area.width * 0.52)
+    const far = {
+      x: area.x + (phone ? 8 : area.width * 0.68 - (span * 11) / 6),
+      y: area.y + area.height * (phone ? 0.29 : 0.425),
+    }
+    const startX = far.x + (span * 11) / 6
+    const finger = phone ? await page.context().newCDPSession(page) : null
+    const dragTo = async (x) => {
+      if (finger)
+        await finger.send('Input.dispatchTouchEvent', {
+          type: x === startX ? 'touchStart' : 'touchMove',
+          touchPoints: [{ x, y: far.y }],
+        })
+      else {
+        await page.mouse.move(x, far.y, { steps: x === startX ? 1 : 8 })
+        if (x === startX) await page.mouse.down()
+      }
+    }
+    await dragTo(startX)
+    await dragTo(far.x + span / 6)
+    await page.waitForTimeout(120)
+    assert.match(await turns.locator('output').textContent(), /Molecule 1 of 3/)
+    await dragTo(far.x)
+    if (finger) {
+      await finger.send('Input.dispatchTouchEvent', {
+        type: 'touchEnd',
+        touchPoints: [],
+      })
+      await finger.detach()
+    } else await page.mouse.up()
+    assert.equal(
+      await turns.locator('output').textContent(),
+      'Molecule 1 of 3. Turn right once.',
+    )
+    await button('Turn left').click()
     await clue.click()
     await get('.q-clue').waitFor()
     assert.equal(
@@ -172,7 +208,7 @@ async function inspect(browser, width, height, reduced) {
     const x = board.x + board.width * (phone ? 0.28 : 0.49)
     await page.mouse.move(x, y)
     await page.mouse.down()
-    await page.mouse.move(x + Math.min(220, board.width * 0.48), y, {
+    await page.mouse.move(x + (Math.min(260, board.width * 0.52) * 2) / 3, y, {
       steps: 8,
     })
     await page.mouse.up()

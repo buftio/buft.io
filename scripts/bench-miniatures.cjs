@@ -172,7 +172,7 @@ async function quantori({ page, section, button }) {
   await section('drag and bind', 0, async () => {
     await page.mouse.move(645, 410)
     await page.mouse.down()
-    await page.mouse.move(861, 410, { steps: 12 })
+    await page.mouse.move(818, 410, { steps: 12 })
     await page.mouse.up()
     await get('.is-grail').waitFor()
   })

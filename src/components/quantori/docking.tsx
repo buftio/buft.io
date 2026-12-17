@@ -20,7 +20,7 @@ import {
 } from 'three'
 import { geo, Instanced, type Item } from '../marketdata/models/clay'
 import { Protein } from './models/specimen'
-import { distance, type Dock } from './dock'
+import { aligned, distance, type Dock } from './dock'
 import { molecules, Projection } from './projection'
 import { Flash } from './fx'
 import { type Phase, type V3 } from './layout'
@@ -138,7 +138,15 @@ function Match({ dock, reduced, dragAngle }: Props) {
     if (bound) elapsed.current += delta
     preview.current = hint ? preview.current + delta : 0
     const show = hint && (reduced || preview.current < 1.25)
-    const target = show ? 0 : (dragAngle.current ?? dock.angle + nudge)
+    const angleHeld = dragAngle.current
+    const target =
+      angleHeld !== null
+        ? aligned(angleHeld)
+          ? 0
+          : angleHeld
+        : show
+          ? 0
+          : dock.angle + nudge
     const gap = distance(target - angle.current)
     angle.current +=
       reduced || dragAngle.current !== null
