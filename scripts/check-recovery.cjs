@@ -35,6 +35,64 @@ async function retry(browser, name) {
   }
 }
 
+async function slowVisit(browser, fault) {
+  const model = fault === 'model'
+  const slug = model ? 'glite2025' : 'kontur2017'
+  const page = await browser.newPage({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+  })
+  const { promise, resolve } = Promise.withResolvers()
+  let stalled = true
+  let requests = 0
+  try {
+    page.setDefaultTimeout(8500)
+    await page.route('**/api/visit*', (r) => r.fulfill({ status: 204 }))
+    await page.goto(site + '/#' + slug)
+    await page.locator('.garden-canvas.is-live').waitFor()
+    await page.route(
+      model ? '**/glite-room.glb' : '**/_next/static/chunks/**.js',
+      async (route) => {
+        requests++
+        if (!stalled) return route.continue()
+        if (fault === 'offline') return route.abort('failed')
+        await promise
+        return route.continue()
+      },
+    )
+    await page.locator('a.enter-button').tap()
+    await page.waitForURL('**/p/' + slug)
+    await page.locator('main:not([data-crossing])').waitFor()
+    const fallback = page.locator(
+      model ? '.glite-cafe .scene-still' : '.story-print',
+    )
+    await fallback.waitFor()
+    await fallback.locator('img').evaluate((img) => img.decode())
+    await page.locator('.lake-link').waitFor()
+    assert(requests > 0)
+    if (model) assert.equal(requests, 1, 'load the café model once')
+    if (!model) {
+      assert.match(await fallback.innerText(), /Kontur/)
+      assert.equal(
+        await fallback.locator('button').count(),
+        fault === 'offline' ? 1 : 0,
+      )
+    }
+    stalled = false
+    resolve()
+    if (fault === 'offline') await fallback.locator('button').tap()
+    await page.locator('.project-window-bar:not([data-loading])').waitFor()
+    await page.locator(model ? '.glite-cafe canvas' : '.k-stamp').waitFor()
+    await fallback.waitFor({ state: 'detached' })
+    if (model) assert.equal(requests, 1)
+    console.log(slug, fault, 'illustration, navigation and recovery passed')
+  } finally {
+    resolve()
+    await page.close()
+  }
+}
+
 async function controls(browser, reducedMotion) {
   const page = await browser.newPage({
     viewport: { width: 1280, height: 720 },
@@ -121,6 +179,8 @@ async function controls(browser, reducedMotion) {
   try {
     for (const model of ['sitting', 'rock', 'valley'])
       await retry(browser, model)
+    for (const fault of ['model', 'script', 'offline'])
+      await slowVisit(browser, fault)
     for (const mode of ['reduce', 'no-preference'])
       await controls(browser, mode)
   } finally {

@@ -392,6 +392,7 @@ export function Home({ initial = null }: { initial?: number | null }) {
           <ProjectDialog
             ref={dialog}
             index={selected}
+            prerendered={initial === selected}
             reduced={reduced}
             onClose={closeProject}
             onSwitch={switchProject}

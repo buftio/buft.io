@@ -9,6 +9,7 @@ export class SceneBoundary extends Component<
   {
     children: ReactNode
     compact?: boolean
+    fallback?: ReactNode
     still?: string
     onFailure?: () => void
     onRetry?: () => void | Promise<void>
@@ -25,6 +26,7 @@ export class SceneBoundary extends Component<
   }
   render() {
     if (this.state.failed) {
+      if (this.props.fallback) return this.props.fallback
       if (this.props.compact && !this.props.still) return null
       return (
         <output className={this.props.still ? 'scene-still' : 'scene-error'}>

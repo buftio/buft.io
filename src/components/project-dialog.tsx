@@ -10,6 +10,7 @@ import { Crossing, useTravel } from './world-travel'
 import { useState, useEffect, useCallback, type Ref } from 'react'
 import { projects } from '@/lib/projects'
 import { loadSlide } from './epam/slide-data'
+import { SceneBoundary } from './scene-boundary'
 import { StoryPrint } from './story-print'
 import { ProjectToken } from './project-token'
 import { BarSteps, StoryEnd } from './story-end'
@@ -25,6 +26,7 @@ type World = {
   skin: string
   Story: React.ComponentType<StoryProps>
   warm: () => Promise<{ default: React.ComponentType<StoryProps> }>
+  ready?: React.ComponentType<StoryProps>
 }
 
 // Next extracts route CSS from literal imports inside dynamic(). The second
@@ -77,21 +79,66 @@ const worlds: Record<string, World> = {
   },
 }
 
+async function loadWorld(world: World) {
+  const entry = await world.warm()
+  world.ready = entry.default
+  return entry.default
+}
+
+// Keep the server-rendered story on direct visits. During travel we normally
+// have the module in hand already, so mount it without suspending the dialog.
+function Visit({
+  world,
+  index,
+  ...props
+}: StoryProps & { world: World; index: number }) {
+  const [Story, setStory] = useState(() => world.ready)
+  const [error, setError] = useState<Error | null>(null)
+  useEffect(() => {
+    if (Story) return
+    let active = true
+    loadWorld(world).then(
+      (page) => {
+        if (active) setStory(() => page)
+      },
+      (cause) => {
+        if (active) setError(cause)
+      },
+    )
+    return () => {
+      active = false
+    }
+  }, [Story, world])
+  if (error) throw error
+  return Story ? <Story {...props} /> : <StoryPrint index={index} />
+}
+
+function warmCafe() {
+  preload('/glite-room.glb', {
+    as: 'fetch',
+    crossOrigin: 'anonymous',
+    fetchPriority: 'low',
+  })
+}
+
 export function warmStory(index: number) {
   const { id } = projects[index]
+  if (id === 'glite') warmCafe()
   if (id === 'epam') void loadSlide().catch(() => {})
-  void worlds[id].warm().catch(() => {})
+  void loadWorld(worlds[id]).catch(() => {})
 }
 
 export function ProjectDialog({
   ref,
   index,
+  prerendered,
   reduced,
   onClose,
   onSwitch,
 }: {
   ref: Ref<HTMLDialogElement>
   index: number
+  prerendered: boolean
   reduced: boolean
   onClose: () => void
   onSwitch: OpenProject
@@ -99,12 +146,7 @@ export function ProjectDialog({
   const [focused, setFocused] = useState<number | null>(null)
   const opened = projects[index]
   const reader = useReaderReturn()
-  if (opened.id === 'glite')
-    preload('/glite-room.glb', {
-      as: 'fetch',
-      crossOrigin: 'anonymous',
-      fetchPriority: 'low',
-    })
+  if (opened.id === 'glite' && prerendered) warmCafe()
   const { Story, skin } = worlds[opened.id]
   const [loaded, markLoaded] = useState<number | null>(null)
   const [print, setPrint] = useState<number | null>(null)
@@ -119,6 +161,7 @@ export function ProjectDialog({
   useEffect(() => {
     if (loaded === index || print === index) travel.current.ready(index)
   }, [index, loaded, print, travel])
+  const props = { onSwitch, reduced, onReady, onUnavailable }
   return (
     <dialog
       open
@@ -212,12 +255,19 @@ export function ProjectDialog({
           }}
         />
       ) : (
-        <Story
-          onSwitch={onSwitch}
-          reduced={reduced}
-          onReady={onReady}
-          onUnavailable={onUnavailable}
-        />
+        <SceneBoundary
+          key={index}
+          onFailure={onReady}
+          fallback={
+            <StoryPrint index={index} retry={() => window.location.reload()} />
+          }
+        >
+          {prerendered ? (
+            <Story {...props} />
+          ) : (
+            <Visit world={worlds[opened.id]} index={index} {...props} />
+          )}
+        </SceneBoundary>
       )}
       <StoryEnd index={index} onSwitch={onSwitch} />
       <Crossing />

@@ -8,12 +8,13 @@ export function StoryPrint({
   retry,
 }: {
   index: number
-  retry: () => void
+  retry?: () => void
 }) {
   const project = projects[index]
   return (
     <article
       className="story-print"
+      aria-busy={retry ? undefined : true}
       style={{ '--accent': project.color } as CSSProperties}
     >
       <figure>
@@ -33,12 +34,14 @@ export function StoryPrint({
           {project.role} · {project.period}
         </span>
         <h1 id="project-heading">{project.name}</h1>
-        {project.details.map((line) => (
+        {(retry ? project.details : [project.summary]).map((line) => (
           <p key={line}>{line}</p>
         ))}
-        <button type="button" onClick={retry}>
-          <RotateCcw size={15} aria-hidden="true" /> Retry 3D scene
-        </button>
+        {retry && (
+          <button type="button" onClick={retry}>
+            <RotateCcw size={15} aria-hidden="true" /> Retry 3D scene
+          </button>
+        )}
       </section>
     </article>
   )

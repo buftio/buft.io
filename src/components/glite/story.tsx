@@ -6,7 +6,14 @@ import '@/app/glite-order.css'
 import '@/app/glite.css'
 
 import { glitePaper } from '@/lib/site'
-import { useSyncExternalStore, useRef, useState } from 'react'
+import Image from 'next/image'
+import {
+  useCallback,
+  useEffect,
+  useSyncExternalStore,
+  useRef,
+  useState,
+} from 'react'
 import Cafe, { clearCafe } from './cafe'
 import { ArrowUpRight, ChevronDown } from 'lucide-react'
 import { Order, useVoice } from './order'
@@ -30,6 +37,16 @@ export default function GliteStory({ reduced, onReady }: StoryProps) {
   const corrected = order ?? Boolean(invited)
   const [selection, setWord] = useState<string | null>(null)
   const [evening, setEvening] = useState(true)
+  const [stage, setStage] = useState<'loading' | 'print' | 'live'>('loading')
+  useEffect(() => {
+    if (stage !== 'loading') return
+    const timer = window.setTimeout(() => setStage('print'), 480)
+    return () => clearTimeout(timer)
+  }, [stage])
+  const reveal = useCallback(() => {
+    setStage('live')
+    onReady()
+  }, [onReady])
   const { stop, pronounce } = useVoice()
   const current = corrected ? 'dessert' : 'desert'
   const word = selection ?? current
@@ -86,7 +103,7 @@ export default function GliteStory({ reduced, onReady }: StoryProps) {
           <SceneBoundary
             compact
             still={corrected ? 'glite' : 'dunes'}
-            onFailure={onReady}
+            onFailure={reveal}
             onRetry={clearCafe}
           >
             <Cafe
@@ -95,11 +112,21 @@ export default function GliteStory({ reduced, onReady }: StoryProps) {
               corrected={corrected}
               evening={evening}
               paused={reduced}
-              onReady={onReady}
+              onReady={reveal}
               onSwap={swap}
               onLamp={() => setEvening((value) => !value)}
             />
           </SceneBoundary>
+          {stage === 'print' && (
+            <span className="scene-still" aria-hidden>
+              <Image
+                fill
+                unoptimized
+                alt=""
+                src={corrected ? '/stills/glite.webp' : '/stills/dunes.webp'}
+              />
+            </span>
+          )}
         </figure>
         <div className="glite-scene-controls">
           <button
