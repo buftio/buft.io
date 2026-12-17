@@ -111,14 +111,22 @@ export const atmosphere = `
     return color;
   }
 
-  vec3 reflectedLight(vec3 color, vec2 uv, vec2 surface, float wave) {
+  // Project the two tiers of rock.glb into the water as soft ellipsoids.
+  float stoneMask(vec3 ray, vec3 center, vec3 radii, float blur) {
+    vec3 v = ray / radii;
+    vec3 c = center / radii;
+    vec3 miss = c - v * max(0.,dot(c,v)/dot(v,v));
+    return 1.-smoothstep(.85-blur,1.+blur,length(miss));
+  }
+
+  vec3 reflectedLight(vec3 color, vec2 uv, vec3 surface, float wave, vec2 tilt) {
     vec2 eye = normalize(cameraPosition.xz - vec2(.1,-1.9));
-    vec2 fromRock = surface - vec2(.1,-1.9);
+    vec2 fromRock = surface.xz - vec2(.1,-1.9);
+    vec2 across = vec2(eye.y,-eye.x);
     float depth = dot(eye,fromRock);
-    float side = dot(vec2(eye.y,-eye.x),fromRock);
+    float side = dot(across,fromRock);
     float swell = sin(depth*28.+time*1.94+wave+side);
     float chop = .12*wave + .09*swell;
-    float slip = side+.22*wave+.14*swell;
     float path = 1.-smoothstep(.0,.128,abs(uv.x-.657+chop*.025));
     float flash = smoothstep(1.46,2.23,wave+swell);
     vec3 sky = mix(vec3(1.,.68,.34),vec3(.49,.74,1.), moon);
@@ -127,12 +135,17 @@ export const atmosphere = `
     float facets=smoothstep(.55,1.,swell)*smoothstep(.18,.86,wave)*smoothstep(.63,.99,cut);
     float sparkle=facets*path*(.24+.71*daylight);
     color+=sky*sparkle;
-    if (depth>-.4 && depth<10. && abs(side)<3.) {
-      float extent = 1.92 - .11*depth;
-      float span = 1.-smoothstep(extent-.7,extent+.45,abs(slip));
-      float ink = (1.-smoothstep(1.6,8.6,depth+chop*4.)) * span;
-      ink *= smoothstep(-.4,.5,depth);
-      color = mix(color, vec3(.063,.035,.078),ink*(.85-.12*swell));
+    if (depth > -3. && depth < 8.5 && abs(side) < 4.) {
+      vec3 ray = normalize((surface-cameraPosition)*vec3(1.,-1.,1.));
+      ray.xz += across*(.045*wave+.036*swell+.12*tilt.x);
+      ray.y += .32*chop+.045*cut+.15*tilt.y;
+      float fade = smoothstep(1.2,8.5,depth);
+      float blur = .08+.32*fade;
+      vec3 base = vec3(-fromRock.x,.46,-fromRock.y);
+      float lower = stoneMask(ray,base,vec3(1.96,1.12,1.99),blur);
+      float upper = stoneMask(ray,base+vec3(.28,1.04,.88),vec3(1.58,.9,1.36),blur);
+      float ink = max(lower,upper*.86)*(1.-fade);
+      color = mix(color, vec3(.063,.035,.078),ink*(.83-.074*swell-.036*wave));
       color += (flash*.21+sparkle*.45) * sky * ink;
     }
     return color;

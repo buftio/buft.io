@@ -45,6 +45,7 @@ const landscape = `
     float lake = smoothstep(.0,.15,.457-uv.y);
     float shine = 0.;
     vec2 p = vec2(0.);
+    vec2 tilt = vec2(0.);
     float wave = 0.;
     if (lake > 0. && sightline.y < 0.) {
       p = cameraPosition.xz + sightline.xz * ((${waterLevel} - cameraPosition.y) / sightline.y);
@@ -52,7 +53,7 @@ const landscape = `
       uv += lake * vec2(.0019*wave,.0012*sin(p.y*8. + time + wave));
       if (rippleCount > 0) {
         vec3 field = rippleAt(p);
-        vec2 tilt = (viewMatrix * vec4(field.y,0.,field.z,0.)).xz;
+        tilt = (viewMatrix * vec4(field.y,0.,field.z,0.)).xz;
         shine = (.52*field.x + .32*tilt.y) * (1. + .19*wave);
         uv += lake * vec2(.003,.008) * tilt;
       }
@@ -68,7 +69,10 @@ const landscape = `
       color=mix(color,mix(dusk,color,lights),moon);
     }
     color = veil(color,uv);
-    if(lake>0. && sightline.y<0.) color=mix(color,reflectedLight(color,uv,p,wave),lake);
+    if(lake>0. && sightline.y<0.) {
+      vec3 surface = vec3(p.x,${waterLevel},p.y);
+      color=mix(color,reflectedLight(color,uv,surface,wave,tilt),lake);
+    }
     vec2 hut = (uv-vec2(.719,.482))*vec2(2.,1.);
     if(abs(hut.x)<.04 && abs(hut.y)<.11){
       float evening=mod(time,43.);
@@ -301,6 +305,7 @@ export function ReflectionMaterial({
           if (!stone && along>0.) {
             float crosswise = dot(direction,vec2(radial.y,-radial.x));
             float trail = 1.-smoothstep(.012,.135,abs(crosswise+.021*wave));
+            trail *= smoothstep(0.,.065,along);
             trail *= (1.-smoothstep(.19,.47,r))*(.67+.28*sin(phase+wave));
             tint += 1.45*gleam*trail;
             alpha = max(alpha,trail);
