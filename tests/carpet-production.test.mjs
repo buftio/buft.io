@@ -1,3 +1,8 @@
+import {
+  combineWorkshops,
+  readWorkshop,
+} from '../src/components/marketdata/workshop-save.ts'
+import { initialDesign } from '../src/components/marketdata/design.ts'
 import { workshopCosts } from '../src/components/marketdata/estimate.ts'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -144,4 +149,32 @@ test('reduced motion lands at each stop including the party, with no moving flig
     assert.equal(stopAt(p), i)
   }
   assert.equal(nextStop(p, true), ARRIVAL_END)
+})
+
+test('an older workshop cannot lose another tab’s deliveries or undo a flight', () => {
+  const pine = { ...rug('pine', 0), design: initialDesign }
+  const night = { ...rug('night', 0), design: initialDesign }
+  const saved = { carpets: [{ ...pine, flying: true }, night], queue: [] }
+  const other = { carpets: [pine], queue: [{ ...night, progress: 0.92 }] }
+  assert.deepEqual(combineWorkshops(saved, other), saved)
+  const landed = combineWorkshops(saved, other, pine.id)
+  assert.deepEqual(landed, { carpets: [pine, night], queue: [] })
+  assert.deepEqual(
+    readWorkshop(JSON.stringify({ version: 2, ...landed })),
+    landed,
+  )
+})
+test('concurrent orders share one queue, keep the furthest truck and preserve spacing', () => {
+  const ready = combineWorkshops(
+    { carpets: [], queue: [rug('pine', 0.6), rug('cherry', 0.29)] },
+    { carpets: [], queue: [rug('pine', 0.2), rug('night', 0.58)] },
+  )
+  assert.deepEqual(
+    ready.queue.map((rug) => [rug.id, rug.progress]),
+    [
+      ['pine', 0.6],
+      ['night', 0.6 - STAGGER],
+      ['cherry', 0.29],
+    ],
+  )
 })

@@ -1,17 +1,16 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { isCarpet, workshopKey, type Carpet, type RugDesign } from './design'
+import { readWorkshop, combineWorkshops } from './workshop-save'
+import { workshopKey, type Carpet, type RugDesign } from './design'
 import {
   DURATION,
   deliveryStep,
   nextStop,
-  ARRIVAL_END,
   ORDER_COOLDOWN_MS,
   moveRuns,
   nextDeparture,
   remainingCooldown,
-  spaceRuns,
   type Run,
   type WorkshopClock,
 } from './workshop-state'
@@ -28,16 +27,18 @@ export function useWorkshop(reduced: boolean) {
   const savedCarpets = useRef<Carpet[]>([])
   const storageLoaded = useRef(false)
   const orderReadyAt = useRef(0)
-  const persist = useCallback(() => {
+  const persist = useCallback((flight?: string) => {
     if (!storageLoaded.current) return
     try {
+      const current = readWorkshop(localStorage.getItem(workshopKey))
+      const merged = combineWorkshops(
+        current,
+        { carpets: savedCarpets.current, queue: clock.current.runs },
+        flight,
+      )
       localStorage.setItem(
         workshopKey,
-        JSON.stringify({
-          version: 2,
-          carpets: savedCarpets.current,
-          queue: clock.current.runs,
-        }),
+        JSON.stringify({ version: 2, ...merged }),
       )
     } catch {
       setStorageError(true)
@@ -50,27 +51,13 @@ export function useWorkshop(reduced: boolean) {
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
       try {
-        const saved = JSON.parse(localStorage.getItem(workshopKey) ?? 'null')
-        if (saved?.version === 2) {
-          if (!Array.isArray(saved.carpets) || !Array.isArray(saved.queue))
-            throw new Error('Invalid workshop')
-          const completed = saved.carpets.filter(isCarpet) as Carpet[]
-          const seen = new Set(completed.map((rug) => rug.id))
+        const { carpets: completed, queue } = readWorkshop(
+          localStorage.getItem(workshopKey),
+        )
+        if (completed.length || queue.length) {
           savedCarpets.current = completed
-          clock.current.runs = spaceRuns(
-            saved.queue.filter((rug: Run) => {
-              if (
-                !isCarpet(rug) ||
-                !Number.isFinite(rug.progress) ||
-                rug.progress >= ARRIVAL_END ||
-                seen.has(rug.id)
-              )
-                return false
-              seen.add(rug.id)
-              return true
-            }),
-          )
-          clock.current.progress = clock.current.runs[0]?.progress ?? 0
+          clock.current.runs = queue
+          clock.current.progress = queue[0]?.progress ?? 0
           const lastOrderAt = [...completed, ...clock.current.runs].reduce(
             (latest, rug) => Math.max(latest, rug.createdAt),
             0,
@@ -150,11 +137,12 @@ export function useWorkshop(reduced: boolean) {
       if (document.hidden) persist()
     }
     document.addEventListener('visibilitychange', saveOnHide)
-    window.addEventListener('pagehide', persist)
+    const saveOnLeave = () => persist()
+    window.addEventListener('pagehide', saveOnLeave)
     return () => {
       cancelAnimationFrame(frame)
       document.removeEventListener('visibilitychange', saveOnHide)
-      window.removeEventListener('pagehide', persist)
+      window.removeEventListener('pagehide', saveOnLeave)
       persist()
     }
   }, [ready, running, reduced, persist, publish, move])
@@ -184,7 +172,7 @@ export function useWorkshop(reduced: boolean) {
         : carpet,
     )
     setGuests([...savedCarpets.current, ...clock.current.runs])
-    persist()
+    persist(id)
   }
   const advance = () => {
     const active = clock.current.runs[0]
