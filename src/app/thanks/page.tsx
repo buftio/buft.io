@@ -1,7 +1,9 @@
+import { type ReactNode } from 'react'
+import { Sketch, type SketchId } from './sketch'
 import { Engraving } from './engraving'
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { ArrowLeft, ArrowUpRight } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react'
 import { Brand } from '@/components/brand'
 import { siteUrl } from '@/lib/site'
 import { author } from '@/lib/profile'
@@ -9,6 +11,7 @@ import { projects } from '@/lib/projects'
 import { projectPath } from '@/components/project-link'
 import { ThanksAnalytics } from './analytics'
 import './thanks.css'
+import './sketch.css'
 
 const title = 'Thanks & inspirations — Igor Ostanin'
 const description =
@@ -36,9 +39,28 @@ function Source({ href, children }: { href: string; children: string }) {
   )
 }
 
-function Visit({ id }: { id: string }) {
+function Credit({
+  id,
+  source,
+  children,
+}: {
+  id: SketchId
+  source: ReactNode
+  children: ReactNode
+}) {
   const index = projects.findIndex((project) => project.id === id)
-  return <a href={projectPath(index)}>{projects[index].name}</a>
+  return (
+    <div className="credit">
+      <h3>{source}</h3>
+      <p>{children}</p>
+      <a className="visit-sketch" href={projectPath(index)}>
+        <Sketch id={id} />
+        <span>
+          {projects[index].name} <ArrowRight size={14} aria-hidden="true" />
+        </span>
+      </a>
+    </div>
+  )
 }
 
 export default function Thanks() {
@@ -66,8 +88,8 @@ export default function Thanks() {
           Thank you<span>.</span>
         </h1>
         <p>
-          A few games I love found their way into this place. The lake started
-          with someone else’s website.
+          I owe the lake to another website and the tomato delivery to a game I
+          love.
         </p>
       </header>
       <article>
@@ -83,9 +105,9 @@ export default function Thanks() {
               </Source>
             </h3>
             <p>
-              Greta Thunberg stands still while a whole year spins around her. I
-              loved that idea. Here, a traveler sits on a rock and you circle
-              the lake to find my work.
+              Greta Thunberg stands still while a whole year spins around her.
+              In my version, a traveler sits on a rock, with a different job in
+              each lotus.
             </p>
             <p>
               Thank you to{' '}
@@ -102,52 +124,66 @@ export default function Thanks() {
             Games
           </h2>
           <div>
-            <h3>
-              <Source href="https://factorio.com/">Factorio</Source>
-            </h3>
-            <p>
-              For the joy of watching the first thing roll down a belt you just
-              built. Thanks to Wube for that feeling. I wanted a little of it in{' '}
-              <Visit id="kontur" />.
-            </p>
-            <h3>
-              <Source href="https://papersplea.se/">Papers, Please</Source>
-            </h3>
-            <p>
-              Lucas Pope made a rubber stamp feel heavy. That’s where the big
-              “Approved” stamp on the business registration form came from.
-            </p>
-            <h3>
-              <Source href="https://tetris.com/about">Tetris</Source>
-            </h3>
-            <p>
-              Thank you, Alexey Pajitnov, for the pleasure of turning a piece
-              once more and seeing exactly where it fits.
-            </p>
-            <h3>Rocket jumping</h3>
-            <p>
-              To the players who found a way to fly and showed everyone else.
-              The little guy in <Visit id="sperasoft" /> dreams about it.
-            </p>
+            <Credit
+              id="kontur"
+              source={<Source href="https://factorio.com/">Factorio</Source>}
+            >
+              Thank you, Wube, for that moment when the first thing rolls down a
+              belt you just built. In my town it’s a tomato.
+            </Credit>
+            <Credit
+              id="yandex"
+              source={
+                <Source href="https://papersplea.se/">Papers, Please</Source>
+              }
+            >
+              Lucas Pope made a rubber stamp feel heavy. Mine approves a
+              business or hires a candidate. Sometimes it wakes the cat.
+            </Credit>
+            <Credit
+              id="quantori"
+              source={<Source href="https://tetris.com/about">Tetris</Source>}
+            >
+              Alexey Pajitnov taught me the pleasure of turning a piece one last
+              time. In the lab, it’s a molecule.
+            </Credit>
+            <Credit id="sperasoft" source="Level makers">
+              To everyone who’s moved a ramp by one pixel, tried the jump, then
+              moved it back.
+            </Credit>
           </div>
         </section>
         <section>
           <h2>
             <Engraving plate="lens" />
-            Under the lens
+            Real samples
           </h2>
           <div>
-            <h3>
-              <Source href="https://camelyon16.grand-challenge.org/Data/">
-                CAMELYON16
+            <Credit
+              id="epam"
+              source={
+                <Source href="https://camelyon16.grand-challenge.org/Data/">
+                  CAMELYON16
+                </Source>
+              }
+            >
+              The microscope slide is real. Thank you to Radboud UMC and UMC
+              Utrecht for sharing <code>tumor_091</code> under CC0, and to the
+              pathologists who drew the outlines. The spread in the game is
+              fictional.
+            </Credit>
+            <Credit id="glite" source="The café voice">
+              Thank you, Dvortygirl, for recording{' '}
+              <Source href="https://commons.wikimedia.org/wiki/File:En-us-desert-noun.ogg">
+                desert
+              </Source>{' '}
+              and{' '}
+              <Source href="https://commons.wikimedia.org/wiki/File:En-us-dessert.ogg">
+                dessert
               </Source>
-            </h3>
-            <p>
-              The slide in <Visit id="epam" /> is real. Thank you to the teams
-              at Radboud UMC and UMC Utrecht who shared <code>tumor_091</code>{' '}
-              under CC0, and to the pathologists who drew the outlines. The
-              spread in the game is fictional.
-            </p>
+              . A little stress on the second syllable makes all the difference
+              to a hungry guest.
+            </Credit>
           </div>
         </section>
         <section>

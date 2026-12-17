@@ -95,6 +95,25 @@ async function readers(browser, width, height) {
     await page.waitForURL(base + '/thanks')
     await settle()
     await snap('thanks')
+    const pictures = at('.visit-sketch')
+    assert.equal(await page.locator('.visit-sketch').count(), 6)
+    for (const sketch of await page.locator('.visit-sketch').all()) {
+      await sketch.focus()
+      const { target, width, height, moves } = await sketch.evaluate((el) => ({
+        target: el.getAttribute('href'),
+        width: el.clientWidth,
+        height: el.clientHeight,
+        moves: el
+          .querySelector('[data-sketch]')
+          .getAnimations({ subtree: true }).length,
+      }))
+      assert.match(target, /^\/p\//)
+      assert(width >= 44 && height >= 44, target + ' credit tap area')
+      assert.equal(moves > 0, !phone, target + ' motion preference')
+    }
+    await pictures.scrollIntoViewIfNeeded()
+    await settle()
+    await snap('sketches')
     await roundTrip('/p/kontur2017', 'Thanks')
     await hit(at('.thanks .brand'))
     await page.waitForURL(base + '/')
