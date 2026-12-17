@@ -248,19 +248,23 @@ export default function LumiprobeStory({ reduced, onReady }: StoryProps) {
   }, [lab.phase, hasLayout])
 
   useEffect(() => {
-    if (lab.phase !== 'building' || full) return
+    if (full || (lab.phase !== 'building' && !sample.middle)) return
     const bench = stage.current
     if (!bench) return
     const box = bench.getBoundingClientRect()
     const bar = bench.closest('dialog')?.querySelector('.project-window-bar')
     const top = bar?.getBoundingClientRect().bottom ?? 0
+    if (sample.middle) {
+      const tag = bench.querySelector('.lumi-next-tag')?.getBoundingClientRect()
+      if (tag && tag.top > top && tag.bottom + 48 < window.innerHeight) return
+    }
     if (box.bottom > window.innerHeight || box.top < top) {
       bench.scrollIntoView({
         block: box.height <= window.innerHeight - top ? 'start' : 'end',
         behavior: reduced ? 'instant' : 'smooth',
       })
     }
-  }, [lab.phase, full, reduced])
+  }, [lab.phase, full, reduced, sample.middle])
 
   const stageClass = [
     'lumi-stage',
@@ -362,6 +366,7 @@ export default function LumiprobeStory({ reduced, onReady }: StoryProps) {
             <>
               <div className="lumi-props lumi-board-layer">
                 <Clipboard
+                  onCompare={sample.compare}
                   view={view}
                   lab={lab}
                   hint={hintTask === lab.task}

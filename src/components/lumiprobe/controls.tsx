@@ -243,12 +243,14 @@ export function Clipboard({
   lab,
   hint,
   onHint,
+  onCompare,
   board,
 }: {
   view: View
   lab: Lab
   hint: boolean
   onHint: () => void
+  onCompare: () => void
   board: BoardPlacement
 }) {
   const style = panelStyle(board.panel, view, board.pose)
@@ -274,7 +276,8 @@ export function Clipboard({
   const done = lab.completed.includes(lab.task)
   const intro = lab.phase === 'intro'
   const complete = lab.phase === 'complete'
-  if (intro)
+  if (intro) {
+    const changed = lab.molecule.atoms[3].x === 0
     return (
       <section
         className="lumi-clipboard lumi-sample-paper"
@@ -282,29 +285,39 @@ export function Clipboard({
         aria-labelledby="lumi-clipboard-title"
       >
         <span className="lumi-eyebrow">
-          Try it
+          {changed ? 'New name' : 'Try it'}
           <FieldSketch />
         </span>
-        <h2 id="lumi-clipboard-title">Move the red bead</h2>
+        <h2 id="lumi-clipboard-title">
+          {changed ? 'propan-2-ol' : 'Move the red bead'}
+        </h2>
         <p id="lumi-sample-note" aria-live="polite">
-          {lab.molecule.atoms[3].x === 0
-            ? 'Same formula. The 2 marks the middle carbon.'
+          {changed
+            ? 'Same formula. OH moved to carbon\u00a02.'
             : 'Tap it or slide it to the ring. Watch the name change.'}
         </p>
         <div className="lumi-clipboard-actions">
-          <button
-            type="button"
-            className="is-primary lumi-board-primary"
-            onClick={lab.start}
-          >
-            Puzzles <ArrowRight size={14} aria-hidden="true" />
-          </button>
+          {changed ? (
+            <button type="button" onClick={onCompare}>
+              <RotateCcw size={12} aria-hidden="true" />
+              Compare
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="is-primary lumi-board-primary"
+              onClick={lab.start}
+            >
+              Puzzle 1 <ArrowRight size={14} aria-hidden="true" />
+            </button>
+          )}
           <button type="button" onClick={() => lab.chooseTask(-1)}>
             Free build
           </button>
         </div>
       </section>
     )
+  }
   const text = complete
     ? challenge.discovery
     : hint

@@ -1,4 +1,5 @@
 'use client'
+import { ArrowRight } from 'lucide-react'
 import { hasShortcutModifier } from '@/lib/keyboard'
 import {
   useEffect,
@@ -112,6 +113,13 @@ export function useSample(lab: Lab, view: View, reduced: boolean) {
   const top = (left.top + right.top) / 2 - arc
   const inset = Math.min(span * 0.46, diameter * 0.53)
   const slope = (right.top - left.top) / span
+  const side = view.width / 2 + (view.layout.safeWidth * view.unit) / 2
+  const room = side - left.left - diameter / 2 - 10
+  const tagWidth = Math.min(156, Math.max(58, room), Math.max(92, span * 0.92))
+  const tagLeft = Math.min(
+    side - tagWidth / 2 - 3,
+    right.left + Math.max(36, span * 0.15),
+  )
   const slide =
     active && view.width > 1 ? (
       <div
@@ -122,7 +130,7 @@ export function useSample(lab: Lab, view: View, reduced: boolean) {
         }}
       >
         <svg width={view.width} height={view.height} aria-hidden="true">
-          {moving === null && span > diameter * 1.28 && (
+          {!middle && moving === null && span > diameter * 1.28 && (
             <path
               d={
                 'M' +
@@ -141,7 +149,9 @@ export function useSample(lab: Lab, view: View, reduced: boolean) {
               strokeDasharray="3 6"
             />
           )}
-          <circle cx={target.left} cy={target.top} r={diameter * 0.375} />
+          {(!middle || moving !== null) && (
+            <circle cx={target.left} cy={target.top} r={diameter * 0.375} />
+          )}
         </svg>
         {lab.molecule.atoms.slice(0, 3).map((atom, i) => (
           <span
@@ -159,14 +169,16 @@ export function useSample(lab: Lab, view: View, reduced: boolean) {
             {3 - i}
           </span>
         ))}
-        <button
-          type="button"
-          className="lumi-destination"
-          style={{ ...target, width: diameter, height: diameter }}
-          onClick={activate}
-          aria-label={middle ? 'Move OH to the end' : 'Move OH to the middle'}
-          tabIndex={-1}
-        />
+        {!middle && (
+          <button
+            type="button"
+            className="lumi-destination"
+            style={{ ...target, width: diameter, height: diameter }}
+            onClick={activate}
+            aria-label="Move OH to the middle"
+            tabIndex={-1}
+          />
+        )}
         <button
           type="button"
           className="lumi-switch"
@@ -188,10 +200,31 @@ export function useSample(lab: Lab, view: View, reduced: boolean) {
             land(e.key === 'ArrowLeft')
           }}
         />
+        {middle && moving === null && (
+          <button
+            type="button"
+            className="lumi-next-tag lumi-board-primary"
+            onClick={(e) => {
+              // With reduced motion a touch can generate its click over the newly exposed tag.
+              if (e.detail === 0 || !handled.current) lab.start()
+            }}
+            style={{
+              left: tagLeft,
+              top: tagWidth < 82 ? left.top : (right.top + left.top) / 2,
+              width: tagWidth,
+            }}
+            aria-label="Start puzzle 1, make ethane"
+          >
+            {tagWidth > 116 ? 'Start puzzle 1' : 'Puzzle 1'}
+            {tagWidth >= 82 && <ArrowRight size={16} aria-hidden="true" />}
+          </button>
+        )}
       </div>
     ) : null
   return {
     active,
+    middle,
+    compare: () => land(false),
     slide,
     fit,
     lift,
