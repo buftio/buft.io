@@ -208,7 +208,19 @@ export function QuizPhone({ onLookup }: { onLookup: (word: string) => void }) {
         <div className="phone-status" aria-hidden="true">
           <span>9:41</span>
           <span className="phone-camera" />
-          <span>● ▰</span>
+          <svg width="27" height="10" viewBox="0 0 27 10" fill="currentColor">
+            <path d="M0 7h2v2H0zM3 5h2v4H3zM6 3h2v6H6zM9 1h2v8H9z" />
+            <rect
+              x="14"
+              y="1.5"
+              width="11"
+              height="7"
+              rx="1.5"
+              fill="none"
+              stroke="currentColor"
+            />
+            <path d="M15.5 3h7v4h-7zM26 4h1v2h-1z" />
+          </svg>
         </div>
         <div className="phone-app">
           <span>glite</span>

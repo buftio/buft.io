@@ -289,6 +289,8 @@ async function inspect(browser, width, height, reduced = false) {
       const cloth = piece('warp-output')
       return (
         cloth?.visible &&
+        // A new plane has full UVs until its first weaving frame.
+        cloth.geometry.attributes.uv.version > 0 &&
         cloth.geometry.attributes.uv.getY(0) > 0.12 &&
         getComputedStyle(document.querySelector('#market-mill')).opacity === '0'
       )

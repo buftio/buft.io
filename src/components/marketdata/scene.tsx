@@ -3,7 +3,7 @@
 import { DioramaResolution } from '../three/first-frame'
 import { AmbientFrames } from '../three/ambient-frames'
 import { useThree } from '@react-three/fiber'
-import { SceneCanvas as Canvas } from '@/components/three/scene-canvas'
+import { PreparedCanvas } from '../three/prepared-canvas'
 import { useLayoutEffect, useMemo, useState, type RefObject } from 'react'
 import { Vector3 } from 'three'
 import { type Carpet, type RugDesign } from './design'
@@ -70,9 +70,18 @@ function Environment(props: Props) {
     const route = props.route.current
     const party = props.party.current
     if (!route || !party) return
-    const observer = new ResizeObserver(() =>
-      setRegions({ route: route.offsetHeight, party: party.offsetTop }),
-    )
+    // The first shader pass needs the mill and the street in the scene.
+    const measure = () => {
+      const height = route.offsetHeight
+      const top = party.offsetTop
+      setRegions((last) =>
+        last.route === height && last.party === top
+          ? last
+          : { route: height, party: top },
+      )
+    }
+    measure()
+    const observer = new ResizeObserver(measure)
     observer.observe(route)
     observer.observe(party)
     return () => observer.disconnect()
@@ -154,7 +163,7 @@ function Environment(props: Props) {
 export default function WorkshopScene(props: Props) {
   const [dpr, setDpr] = useState(1)
   return (
-    <Canvas
+    <PreparedCanvas
       frameloop={props.queue.length && !props.reduced ? 'always' : 'demand'}
       shadows="percentage"
       resize={{ offsetSize: true, debounce: 0, scroll: false }}
@@ -165,6 +174,6 @@ export default function WorkshopScene(props: Props) {
     >
       <DioramaResolution set={setDpr} />
       <Environment {...props} />
-    </Canvas>
+    </PreparedCanvas>
   )
 }
