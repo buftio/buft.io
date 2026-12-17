@@ -193,6 +193,36 @@
   transform-origin: 50% 65%;
   animation: adrift 5.4s ease-in-out alternate infinite;
 }
+@media (prefers-reduced-motion: no-preference) {
+  .mast-light {
+    transform-origin: 279px 87px;
+    animation: lantern-wick 3.8s ease-in-out alternate infinite;
+  }
+  .hull-echo {
+    transform-origin: 220px 196px;
+    animation: boat-reflection 5.4s ease-in-out alternate infinite;
+  }
+}
+@keyframes lantern-wick {
+  0%,
+  85% {
+    opacity: 0.78;
+    transform: scale(0.9);
+  }
+  47%,
+  100% {
+    opacity: 1;
+    transform: scale(1.22);
+  }
+}
+@keyframes boat-reflection {
+  from {
+    transform: translate(-3px, -1px) skewX(4deg) scaleY(0.92);
+  }
+  to {
+    transform: translate(4px, 0) skewX(-6deg) scaleY(1.08);
+  }
+}
 @keyframes adrift {
   from {
     transform: translate(-3px, 2px) rotate(-2deg);

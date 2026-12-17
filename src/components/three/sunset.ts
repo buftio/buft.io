@@ -1,7 +1,9 @@
-import type { MeshStandardMaterial } from 'three'
+import { Vector4, type MeshStandardMaterial } from 'three'
 
 export const lakeSky = () => ({
   moon: { value: 0 },
+  sun: { value: new Vector4(0, 0, 0, 0) },
+  crop: { value: new Vector4() },
   shore: { value: 0 },
   discHeight: { value: 0 },
   daylight: { value: 1 },
@@ -9,6 +11,26 @@ export const lakeSky = () => ({
 })
 
 export type LakeSky = ReturnType<typeof lakeSky>
+
+// The sky painting, lanterns and lens share one crop. xy is its size in
+// painting coordinates and zw is the lower left corner before shore lift.
+export function frameSky(sky: LakeSky, aspect: number, drift: number) {
+  const width = Math.min(0.992, Math.max(0.17, aspect * 0.5))
+  const height = Math.min(1, 2 / aspect)
+  const shore = sky.shore.value
+  const x =
+    0.657 - (shore ? 0.54 : 0.66) * width + drift * Math.min(0.42, 1 - width)
+  const y = 0.69 * (1 - height)
+  sky.crop.value.set(width, height, x, y)
+  const center = 0.6825 + sky.discHeight.value
+  const rise = Math.min(shore, (center * 0.36) / 0.64)
+  sky.sun.value.set(
+    (0.6574 - x) / width,
+    (center + rise - y) / height,
+    0.128 / height,
+    sky.daylight.value,
+  )
+}
 
 export function backlight(
   material: MeshStandardMaterial,
@@ -55,7 +77,8 @@ export function backlight(
           : `
         float thread = smoothstep(.012,.32,diffuseColor.r);
         outgoingLight *= vec3(.85,.89,1.);
-        outgoingLight += light*edge*(.45+thread*1.12)*up;
+        outgoingLight += light*edge*(.58+thread*1.37)*up;
+        outgoingLight += light*.084*pow(grazing,5.)*daylight;
         outgoingLight += vec3(.02,.025,.044)*thread*(1.-up);
       `
       }
@@ -100,13 +123,17 @@ export const atmosphere = `
     float flash = smoothstep(1.46,2.23,wave+swell);
     vec3 sky = mix(vec3(1.,.68,.34),vec3(.49,.74,1.), moon);
     color += flash * sky * path * (.14+.54*daylight);
+    float cut=sin(depth*54.-time*1.71+sin(side*4.+swell)+wave);
+    float facets=smoothstep(.55,1.,swell)*smoothstep(.18,.86,wave)*smoothstep(.63,.99,cut);
+    float sparkle=facets*path*(.24+.71*daylight);
+    color+=sky*sparkle;
     if (depth>-.4 && depth<10. && abs(side)<3.) {
       float extent = 1.92 - .11*depth;
       float span = 1.-smoothstep(extent-.7,extent+.45,abs(slip));
       float ink = (1.-smoothstep(1.6,8.6,depth+chop*4.)) * span;
       ink *= smoothstep(-.4,.5,depth);
       color = mix(color, vec3(.063,.035,.078),ink*(.85-.12*swell));
-      color += flash * sky * .19*ink;
+      color += (flash*.21+sparkle*.45) * sky * ink;
     }
     return color;
   }

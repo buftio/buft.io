@@ -199,6 +199,8 @@ export function Scene(
 
   return (
     <Canvas
+      film="lake"
+      sun={sky.sun.value}
       className={`garden-canvas${live ? ' is-live' : ''}`}
       style={{ position: 'absolute', pointerEvents: live ? 'auto' : 'none' }}
       frameloop={visible ? 'demand' : 'never'}

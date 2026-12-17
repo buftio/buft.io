@@ -4,7 +4,7 @@ import { useFrame, useLoader, useThree } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { Lanterns } from './lanterns'
-import { atmosphere, type LakeSky } from './sunset'
+import { atmosphere, frameSky, type LakeSky } from './sunset'
 import { breeze } from './reeds'
 import { rippleMotion, type Ripples } from './ripples'
 import { advanceSky, skyMotion, skyPosition } from './daylight'
@@ -33,19 +33,14 @@ const landscape = `
   varying vec2 coord;
   varying vec3 sightline;
   uniform sampler2D painting;
-  uniform vec2 offset;
-  uniform float aspect;
+  uniform vec4 crop;
   uniform float time;
-  uniform float phone;
   uniform float shore;
   uniform float moon;
   ${skyMotion}
   ${atmosphere}
   void main() {
-    float width = clamp(aspect * .5, .17, .992);
-    float height = min(1., 2. / aspect);
-    vec2 uv = (coord - vec2(mix(.66,.54,phone), .69)) * vec2(width,height) + vec2(.657,.69);
-    uv += offset * min(.42, 1. - width);
+    vec2 uv = coord*crop.xy+crop.zw;
     uv.y -= min(shore, uv.y * .36);
     float lake = smoothstep(.0,.15,.457-uv.y);
     float shine = 0.;
@@ -125,6 +120,7 @@ export function Valley({
 }) {
   const invalidate = useThree((state) => state.invalidate)
   const progress = useRef(Number(night))
+  const drift = useRef(0)
   const keyLight = useRef<THREE.DirectionalLight>(null)
   const rim = useRef<THREE.DirectionalLight>(null)
   const painting = useLoader(PaintingLoader, '/valley.avif')
@@ -132,10 +128,7 @@ export function Valley({
   const initial = useMemo(
     () => ({
       painting: { value: painting },
-      offset: { value: new THREE.Vector2() },
       unproject: { value: new THREE.Matrix4() },
-      aspect: { value: 1 },
-      phone: { value: 0 },
       ...sky,
       ...ripples.uniforms(),
     }),
@@ -155,7 +148,7 @@ export function Valley({
       progress.current = next
       const { dusk, height, light } = skyPosition(next)
       sky.moon.value = uniforms.moon.value = dusk
-      uniforms.discHeight.value = height
+      sky.discHeight.value = uniforms.discHeight.value = height
       sky.daylight.value = uniforms.daylight.value = light
       keyLight.current!.color.lerpColors(sunColor, moonColor, dusk)
       keyLight.current!.intensity = (2.2 - 1.2 * dusk) * (0.64 + 0.36 * light)
@@ -163,8 +156,6 @@ export function Valley({
       rim.current!.intensity = 2.4 + 1.1 * light
       if (next !== target) invalidate()
     }
-    initial.aspect.value = uniforms.aspect.value = size.width / size.height
-    initial.phone.value = uniforms.phone.value = Number(sky.shore.value > 0)
     if (!reduced) {
       uniforms.time.value += dt
       ripples.advance(dt)
@@ -172,13 +163,14 @@ export function Valley({
     } else ripples.count = 0
     sky.time.value = uniforms.time.value
     ripples.sync(uniforms)
-    const v = uniforms.offset.value
-    v.x = THREE.MathUtils.damp(
-      v.x,
+    drift.current = THREE.MathUtils.damp(
+      drift.current,
       reduced ? 0 : pointer.x * 0.018 + (camera.position.x + 6.5) * 0.004,
       3,
       dt,
     )
+    frameSky(sky, size.width / size.height, drift.current)
+    uniforms.crop.value.copy(sky.crop.value)
   }, -0.5)
   return (
     <>
@@ -194,7 +186,7 @@ export function Valley({
         intensity={3.5}
         color="#ffaf78"
       />
-      <Lanterns frame={initial} />
+      <Lanterns frame={sky} />
       <mesh frustumCulled={false} renderOrder={-20}>
         <planeGeometry args={[2, 2]} />
         <shaderMaterial

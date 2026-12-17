@@ -74,6 +74,27 @@
 }
 
 @media (min-height: 501px) and ((max-width: 699px) or (max-aspect-ratio: 94/100)) {
+  .lotus-credits:has(~ .story-layer .hero-role) {
+    z-index: 9;
+  }
+  .hero-role {
+    color: #ffd4a9;
+    text-shadow: 0 1px 3px #170a1a;
+  }
+  .story-caption:has(.hero-role)::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: -54px -7vw auto;
+    height: 142px;
+    background: radial-gradient(
+      ellipse 74% 50% at 31% 46%,
+      #1b0c1fc9,
+      #1a0d2085 48%,
+      transparent 89%
+    );
+    opacity: 0.64;
+  }
   .story-caption:has(.project-company)::before {
     content: '';
     position: absolute;
@@ -87,6 +108,18 @@
     );
   }
 }
+@media (min-height: 501px) and (max-height: 752px) and (max-width: 699px) {
+  .story-caption:has(.hero-role)::before {
+    opacity: 1;
+  }
+  .scene-shade::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 97px;
+    background: linear-gradient(#160b1c60, #170b1d4f 46%, transparent);
+  }
+}
 @media (min-height: 501px) and (max-height: 685px) and (max-width: 699px) {
   .story-layer {
     bottom: 79px;
@@ -97,5 +130,21 @@
   }
   .story-caption .project-company + h1 {
     font-size: min(10.1vw, 5.43dvh);
+  }
+}
+
+@media (501px <= height <= 574px) and (width < 700px) {
+  .story-layer {
+    bottom: 67px;
+  }
+  .story-caption h1 {
+    margin-block: 0.15em 0.16em;
+  }
+  .hero-actions,
+  .story-caption > .enter-button {
+    margin-top: 9px;
+  }
+  .journey-footer {
+    bottom: 6px;
   }
 }

@@ -2,22 +2,33 @@
 
 import { Canvas, useThree } from '@react-three/fiber'
 import { useLayoutEffect, type ComponentProps, type ReactNode } from 'react'
+import type { Vector4 } from 'three'
+import { attachFilm, type Film } from './film'
 import { release } from './release'
 
-function Lifetime({ children }: { children: ReactNode }) {
+type Options = { film?: Film; sun?: Vector4 }
+
+function Lifetime({ children, film, sun }: { children: ReactNode } & Options) {
   const scene = useThree((state) => state.scene)
   const renderer = useThree((state) => state.gl)
   useLayoutEffect(() => () => release(scene, renderer), [scene, renderer])
+  useLayoutEffect(() => {
+    if (film) return attachFilm(scene, renderer, film, sun)
+  }, [scene, renderer, film, sun])
   return children
 }
 
 export function SceneCanvas({
   children,
+  film,
+  sun,
   ...props
-}: ComponentProps<typeof Canvas>) {
+}: ComponentProps<typeof Canvas> & Options) {
   return (
     <Canvas {...props}>
-      <Lifetime>{children}</Lifetime>
+      <Lifetime film={film} sun={sun}>
+        {children}
+      </Lifetime>
     </Canvas>
   )
 }

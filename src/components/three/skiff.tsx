@@ -20,7 +20,7 @@ export function hasBoat() {
 }
 
 export function Skiff() {
-  const hull = useMemo(() => launch(false), [])
+  const hull = useMemo(() => launch(), [])
   return (
     <mesh>
       <bufferGeometry {...hull} />
@@ -37,9 +37,16 @@ const spark = [
 function folds() {
   const positions: number[] = [],
     colors: number[] = []
-  const triangle = (tone: string, a: Corner, b: Corner, c: Corner) => {
-    const color = new Color(tone)
+  const color = new Color()
+  const triangle = (
+    tone: string | [string, string, string],
+    a: Corner,
+    b: Corner,
+    c: Corner,
+  ) => {
+    let i = 0
     for (const v of [a, b, c]) {
+      color.set(typeof tone === 'string' ? tone : tone[i++])
       positions.push(...v)
       colors.push(color.r, color.g, color.b)
     }
@@ -54,17 +61,46 @@ function folds() {
     const ridge: Corner = [0, 0.035, 0.087 * sign]
     const crease: Corner = [-0.22, 0.016, 0.092 * sign]
     const fold: Corner = [0.18, 0.023, 0.107 * sign]
-    triangle('#ffefac', left, crease, t)
-    triangle('#e7974d', a, left, crease)
-    triangle('#cf682e', a, crease, t)
-    triangle('#cb6034', a, fold, b)
-    triangle('#fff1a9', t, right, fold)
-    triangle('#ffb450', a, t, fold)
-    triangle('#dd773d', fold, right, b)
-    triangle('#bc5130', [-0.305, 0, 0], tip, ridge)
-    triangle('#ffd984', ridge, tip, [0.275, 0, 0])
+    triangle(['#fffcdd', '#ffd992', '#ffbd6b'], left, crease, t)
+    triangle(['#c35a2b', '#fff8b7', '#e59156'], a, left, crease)
+    triangle(['#bc4d30', '#e07a41', '#bc3c27'], a, crease, t)
+    triangle(['#86352d', '#e4914c', '#a44230'], a, fold, b)
+    triangle(['#ffc873', '#fffadb', '#ffea97'], t, right, fold)
+    triangle(['#ffe990', '#ffc477', '#f9913e'], a, t, fold)
+    triangle(['#ffc771', '#fff8bb', '#ba522c'], fold, right, b)
+    triangle(['#89312d', '#dd813d', '#872334'], [-0.305, 0, 0], tip, ridge)
+    triangle(['#ec8542', '#fffbbf', '#ffd485'], ridge, tip, [0.275, 0, 0])
+    // The lotus seal is printed on the red fold of the 404 boat.
+    const paper = (x: number, y: number): Corner => {
+      const along = 0.31 + x * 0.16 - y * 0.091
+      const up = 0.44 + y * 0.121
+      return [
+        -0.305 * (1 - along - up) - 0.026 * up,
+        0.44 * up + 0.035 * along,
+        (0.087 * along + 0.003) * sign,
+      ]
+    }
+    const gold = '#ffcf77'
+    const ring = (i: number, r: number) =>
+      paper(Math.cos((i * Math.PI) / 10) * r, Math.sin((i * Math.PI) / 10) * r)
+    for (let i = 0; i < 20; i++) {
+      triangle(gold, ring(i, 0.91), ring(i, 1), ring(i + 1, 1))
+      triangle(gold, ring(i, 0.91), ring(i + 1, 1), ring(i + 1, 0.91))
+    }
+    for (const side of [-1, 0, 1]) {
+      const top = paper(0.696 * side, side ? 0.373 : 0.756)
+      const root = paper(side * 0.042, -0.48)
+      const x = side * 0.31
+      triangle(gold, root, paper(x - 0.14, 0.006), top)
+      triangle(gold, root, top, paper(x + 0.14, 0.006))
+    }
   }
-  triangle('#ff6440', [0.22, 0.28, 0], beacon, [0.354, 0.336, 0.032])
+  triangle(
+    ['#ff8f3e', '#fff7a4', '#eb4d2f'],
+    [0.22, 0.28, 0],
+    beacon,
+    [0.354, 0.336, 0.032],
+  )
   triangle('#683229', [0.208, 0.06, 0], [0.23, 0.06, 0], beacon)
   return {
     vertices: new Float32Array(positions),
