@@ -1,6 +1,7 @@
 const { chromium } = require('playwright')
 const { strict: assert } = require('node:assert')
 const { projects } = require('../src/lib/projects.ts')
+const { assertLiveStory } = require('./live-story.cjs')
 const site = process.argv[2] || 'http://localhost:8771'
 
 async function visit(browser, phone, { reduced = false, legacy = false } = {}) {
@@ -45,6 +46,7 @@ async function visit(browser, phone, { reduced = false, legacy = false } = {}) {
         '"] .project-window-bar:not([data-loading])',
     ).waitFor()
     await locate('main:not([data-crossing])').waitFor({ state: 'attached' })
+    await assertLiveStory(page, projects[i])
     assert.equal(new URL(page.url()).pathname, '/p/' + projects[i].slug)
   }
   const back = async (i) => {
