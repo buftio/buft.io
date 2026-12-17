@@ -3,15 +3,16 @@
 import { useLayoutEffect, useRef, type ReactNode } from 'react'
 import {
   BufferAttribute,
+  BufferGeometry,
   Matrix4,
   Mesh,
   MeshStandardMaterial,
-  type BufferGeometry,
   type Group,
   type Material,
   type Object3D,
 } from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import { indexTriangles } from '../three/triangle-index'
 
 const SMALL = 0.05
 
@@ -98,14 +99,8 @@ export function Bake({
       const anchor = anchorOf(mesh, group)
       if (hidden(mesh, group)) continue
       const local = relative(mesh, anchor)
-      const part = mesh.geometry.clone()
-      if (!part.index) {
-        const count = part.attributes.position.count
-        const index =
-          count > 65535 ? new Uint32Array(count) : new Uint16Array(count)
-        for (let i = 0; i < count; i++) index[i] = i
-        part.setIndex(new BufferAttribute(index, 1))
-      }
+      const part = new BufferGeometry().copy(mesh.geometry)
+      indexTriangles(part)
       for (const name of Object.keys(part.attributes))
         if (!['position', 'normal', 'uv'].includes(name))
           part.deleteAttribute(name)

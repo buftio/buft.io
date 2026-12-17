@@ -18,17 +18,21 @@ const FLIGHT = 0.9
 /** After liftoff every diamond still arriving arcs out of the launch pad and piles up over the board. */
 export function Flood({ game }: { game: RefObject<Game> }) {
   const mesh = useRef<InstancedMesh>(null)
+  const settled = useRef(0)
   const pad = sites.rocket
   const [ox, oz] = toWorld(pad.x + (pad.w - 1) / 2, pad.y + (pad.h - 1) / 2)
   useFrame(() => {
     const m = mesh.current
     if (!m) return
     const { flood, time } = game.current
-    let n = 0
-    for (let i = 0; i < flood.length; i++) {
+    const first = Math.min(settled.current, flood.length)
+    settled.current = first
+    let n = first
+    for (let i = first; i < flood.length; i++) {
       const age = time - flood[i]
       if (age < 0) continue
       const f = Math.min(1, age / FLIGHT)
+      if (f === 1 && settled.current === i) settled.current++
       const tx = (rand(i, 1) - 0.5) * (W - 0.6)
       const tz = (rand(i, 2) - 0.5) * (H - 0.6)
       const rest = 0.02 + (i / FLOOD) * 0.55 + rand(i, 3) * 0.12
@@ -43,7 +47,11 @@ export function Flood({ game }: { game: RefObject<Game> }) {
       m.setMatrixAt(n++, dummy.matrix)
     }
     m.count = n
-    m.instanceMatrix.needsUpdate = true
+    if (n > first) {
+      m.instanceMatrix.clearUpdateRanges()
+      m.instanceMatrix.addUpdateRange(first * 16, (n - first) * 16)
+      m.instanceMatrix.needsUpdate = true
+    }
   })
   return (
     <instancedMesh

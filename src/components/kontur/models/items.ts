@@ -16,6 +16,7 @@ import {
 } from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+import { indexTriangles } from '../../three/triangle-index.ts'
 import type { Kind } from '../map'
 
 type V = [number, number, number]
@@ -41,14 +42,13 @@ const brown = '#a5764f',
 function build(kind: Kind) {
   const parts: BufferGeometry[] = []
   function add(
-    source: BufferGeometry,
+    g: BufferGeometry,
     color: string,
     position: V,
     scale: V,
     rotation: V = [0, 0, 0],
   ) {
-    const g = source.index ? source.toNonIndexed() : source.clone()
-    source.dispose()
+    indexTriangles(g)
     g.deleteAttribute('uv')
     g.applyMatrix4(
       new Matrix4().compose(

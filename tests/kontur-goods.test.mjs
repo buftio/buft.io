@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { itemGeometry, itemHeight } from '../src/components/kontur/models/items.ts'
+
+test('every conveyor good shares its vertices and sits on the belt at its advertised height', () => {
+  for (const [kind, height] of Object.entries(itemHeight)) {
+    const mesh = itemGeometry(kind)
+    const { position, color, normal } = mesh.attributes
+    assert.equal(position.count, normal.count, kind)
+    assert.equal(position.count, color.count, kind)
+    assert.ok(mesh.index.count > position.count, kind)
+    assert.equal(mesh.index.count % 3, 0, kind)
+    assert.ok(mesh.index.array.every((v) => v < position.count), kind)
+    assert.ok(Math.abs(mesh.boundingBox.min.y) < 1e-6, kind)
+    assert.ok(Math.abs(mesh.boundingBox.max.y - height) < 1e-6, kind)
+  }
+})
