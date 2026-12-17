@@ -258,8 +258,8 @@ function Office({
   })
   return (
     <>
-      <ambientLight color="#dedaff" intensity={0.43 - hour * 0.05} />
-      <hemisphereLight args={['#dee8ff', '#78558a', 1.1]} />
+      <ambientLight color="#dedaff" intensity={0.37 - hour * 0.05} />
+      <hemisphereLight args={['#d1dbff', '#855275', 1.13]} />
       <directionalLight
         position={[-6, 10, 6]}
         color={hour < 4 ? '#ffe4ba' : '#ffbd8c'}
@@ -274,9 +274,9 @@ function Office({
         shadow-bias={-0.0002}
       />
       <directionalLight
-        position={[4 - hour * 1.3, 5, -7]}
-        color={hour === 6 ? '#90b3ff' : '#ffb361'}
-        intensity={3.6 - hour * 0.26}
+        position={[4 - hour * 1.3, 3.4, -7]}
+        color={hour === 6 ? '#98caff' : '#ffc16c'}
+        intensity={5.3 - hour * 0.38}
       />
       <City hour={hour} air={air} />
       <Furniture />
@@ -337,6 +337,7 @@ function Office({
 export default function HiringOffice(props: Props) {
   return (
     <Canvas
+      film="desk"
       orthographic
       frameloop="demand"
       shadows="percentage"

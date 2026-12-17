@@ -4,6 +4,7 @@ import { useFrame } from '@react-three/fiber'
 import { useMemo, useRef, type RefObject } from 'react'
 import * as THREE from 'three'
 import { Practicals } from '../three/practicals'
+import { Wakes, reflectSignal } from './wakes'
 import { launch } from './launch'
 import { passingBoat, sail, tugCount } from './tug-route'
 
@@ -74,6 +75,7 @@ export function Shipping({
 }) {
   const boats = useRef<THREE.InstancedMesh>(null)
   const hull = useMemo(() => launch(), [])
+  const foam = useRef<THREE.ShaderMaterial>(null)
   const boat = useMemo(() => new THREE.Object3D(), [])
   const beacon = useRef<THREE.Group>(null)
   const tower = useRef<THREE.Group>(null)
@@ -120,6 +122,7 @@ export function Shipping({
     const shine = reduced && tracking
     const send = shine ? 1 : state.fromBoat ? answer : first
     const receive = shine ? 1 : state.fromBoat ? first : answer
+    if (foam.current) reflectSignal(foam.current, t, state.boat, receive)
     tower.current!.scale.setScalar(send * (reduced ? 1.12 : 1.58))
     tower.current!.visible = send > 0
     reply.current!.scale.setScalar(receive * 1.16)
@@ -127,6 +130,7 @@ export function Shipping({
   })
   return (
     <>
+      <Wakes ref={foam} />
       <instancedMesh
         name="harbor-tugs"
         ref={boats}
@@ -154,15 +158,12 @@ export function Shipping({
           <shaderMaterial
             transparent
             depthWrite={false}
-            side={THREE.DoubleSide}
-            forceSinglePass
-            blending={THREE.AdditiveBlending}
             vertexShader={`
               varying float distanceToTip;
               varying float thickness;
               void main(){
                 distanceToTip=uv.y;
-                thickness=abs((normalMatrix * normal).z);
+                thickness=abs(normalize(normalMatrix * normal).z);
                 gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
               }
             `}
@@ -171,7 +172,9 @@ export function Shipping({
               varying float thickness;
               void main(){
                 float shaft = distanceToTip * (.64 + .36*distanceToTip);
-                gl_FragColor=vec4(1.,.745,.329,shaft*(.27 + .21*thickness)*smoothstep(.0,.4,thickness));
+                float haze=shaft*(.26+.33*thickness)*smoothstep(.0,.51,thickness);
+                float hot=shaft*pow(thickness,5.);
+                gl_FragColor=vec4(1.,.76+.14*hot,.39+.27*hot,haze);
               }
             `}
           />

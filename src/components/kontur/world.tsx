@@ -109,6 +109,7 @@ export default function World(props: Props) {
   const paused = props.inspecting || (props.reduced && !props.registered)
   return (
     <PreparedCanvas
+      film="town"
       shadows="percentage"
       frameloop={paused ? 'demand' : 'always'}
       dpr={[1, 1.5]}

@@ -97,8 +97,9 @@ function Environment(props: Props) {
   return (
     <>
       <AmbientFrames paused={props.reduced || busy} fps={24} />
-      <ambientLight color="#f9dfef" intensity={0.43} />
-      <hemisphereLight args={['#ffefeb', '#ad7195', 1.38]} />
+      <ambientLight color="#f0dfef" intensity={0.29} />
+      <hemisphereLight args={['#e3edff', '#ad7195', 1.27]} />
+      <directionalLight position={[8, 6, -9]} color="#ffd099" intensity={1.8} />
       <directionalLight
         position={[-42, 50 + height, 18 + height]}
         intensity={3.1}

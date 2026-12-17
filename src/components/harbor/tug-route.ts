@@ -1,11 +1,15 @@
 import type { OrthographicCamera, Vector3 } from 'three'
 
 export const tugCount = 4
-const width = 4.93
-const depth = 3.78
+export const course = { width: 4.93, depth: 3.78, rate: 0.14 }
+const { width, depth, rate } = course
+
+export function heading(index: number, time: number) {
+  return 1.95 - (index * 2 * Math.PI) / tugCount - time * rate
+}
 
 export function sail(point: Vector3, index: number, time: number) {
-  const angle = 1.95 - (index * 2 * Math.PI) / tugCount - time * 0.14
+  const angle = heading(index, time)
   const x = Math.cos(angle)
   const z = Math.sin(angle)
   point.set(width * x, -0.28, depth * z)

@@ -1,5 +1,6 @@
 import { BufferAttribute, Color, MathUtils, PlaneGeometry } from 'three'
 import { Clay, type Piece } from './clay'
+import { sandstone } from './sand'
 import { StillLife } from './miniature'
 
 const plants = [
@@ -179,7 +180,13 @@ for (const [cx, cz, scale] of [
 export function Dunes() {
   return (
     <>
-      <StillLife build={sand} />
+      <StillLife build={sand}>
+        <meshStandardMaterial
+          vertexColors
+          roughness={0.92}
+          onBeforeCompile={sandstone}
+        />
+      </StillLife>
       <Clay pieces={branches} />
       <Clay pieces={pebbles} shape="grain" />
     </>

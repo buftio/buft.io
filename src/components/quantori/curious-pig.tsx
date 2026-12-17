@@ -4,6 +4,7 @@ import { MathUtils, type Group } from 'three'
 import { Slim } from './bake'
 import type { Dock } from './dock'
 import { ARENA, PIG, type Phase } from './layout'
+import { BaseShadow } from '../three/base-shadow'
 import { Pig } from './models'
 import { Poke } from './poke'
 
@@ -23,6 +24,7 @@ export function CuriousPig({
   onPoke: (streak: number) => void
 }) {
   const root = useRef<Group>(null)
+  const body = useRef<Group>(null)
   const invalidate = useThree((s) => s.invalidate)
   const walk = useRef({ step: 0, stride: 0, sniff: 0 })
   const time = useRef({ enter: 0, leave: 0, turn: 10 })
@@ -31,11 +33,12 @@ export function CuriousPig({
   }, [dock])
   useFrame((_, delta) => {
     const pig = root.current
-    if (!pig) return
+    if (!pig || !body.current) return
     const action = walk.current
     const clock = time.current
     if ((reduced && phase !== 'dock') || phase === 'papers') {
       pig.position.set(0, 0, 0)
+      body.current.position.y = 0
       pig.rotation.y = 0
       action.stride = action.sniff = 0
       return
@@ -62,11 +65,8 @@ export function CuriousPig({
       (smoothstep(nose, 0, 0.16) - smoothstep(nose, 0.4, 1.08)) *
       (0.78 + Math.sin(nose * 20) * 0.22) *
       (1 - leave)
-    pig.position.set(
-      (x - homeX) * (1 - leave),
-      Math.abs(Math.sin(step)) * 0.057 * action.stride,
-      (z - homeZ) * (1 - leave),
-    )
+    body.current.position.y = Math.abs(Math.sin(step)) * 0.057 * action.stride
+    pig.position.set((x - homeX) * (1 - leave), 0, (z - homeZ) * (1 - leave))
     const face = -0.62 - 0.96 * walkOut - 1.13 * smoothstep(enter, 0.62, 1)
     pig.rotation.y =
       (face + 1.92 * smoothstep(clock.leave, 0, 0.34)) * (1 - leave)
@@ -74,21 +74,24 @@ export function CuriousPig({
   return (
     <group position={PIG}>
       <group ref={root} name="pig-walk">
-        <Poke
-          enabled={phase === 'papers' || phase === 'dock'}
-          position={[0, 0, 0]}
-          reduced={reduced}
-          onPoke={(streak) => {
-            if (phase === 'papers') return onPoke(streak)
-            const t = time.current
-            t.turn = reduced ? (t.turn === 0.36 ? 10 : 0.36) : 0
-            invalidate()
-          }}
-        >
-          <Slim>
-            <Pig curious={walk} still={reduced} />
-          </Slim>
-        </Poke>
+        <BaseShadow width={1.61} depth={0.96} height={0.009} />
+        <group ref={body}>
+          <Poke
+            enabled={phase === 'papers' || phase === 'dock'}
+            position={[0, 0, 0]}
+            reduced={reduced}
+            onPoke={(streak) => {
+              if (phase === 'papers') return onPoke(streak)
+              const t = time.current
+              t.turn = reduced ? (t.turn === 0.36 ? 10 : 0.36) : 0
+              invalidate()
+            }}
+          >
+            <Slim>
+              <Pig curious={walk} still={reduced} />
+            </Slim>
+          </Poke>
+        </group>
       </group>
     </group>
   )

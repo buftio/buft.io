@@ -6,45 +6,26 @@ import { Group } from 'three'
 import { Practicals, type Glow } from '../three/practicals'
 import { glaze, join, oval, turned } from './pottery'
 import { geo } from '../marketdata/models/clay'
-import { tones, glowMaterial } from './palette'
+import { recipes, tones, glowMaterial } from './palette'
 import { SHELF_Y, bottles, bottleX, type View } from './projection'
 
-const recipes = [
-  {
-    base: '#8551b4',
-    shoulder: '#cfafff',
-    width: 1.19,
-    taper: 0.98,
-    neck: 0.14,
-  },
-  {
-    base: '#178d86',
-    shoulder: '#89e9c7',
-    width: 1.27,
-    taper: 0.68,
-    neck: 0.12,
-  },
-  { base: '#c46a20', shoulder: '#ffcf67', width: 1.1, taper: 1.02, neck: 0.19 },
-  {
-    base: '#b24160',
-    shoulder: '#ff988a',
-    width: 1.34,
-    taper: 0.83,
-    neck: 0.13,
-  },
-  {
-    base: '#3f699c',
-    shoulder: '#a2ddef',
-    width: 1.21,
-    taper: 0.94,
-    neck: 0.16,
-  },
-]
-
 const enamel = glaze.clone()
-enamel.roughness = 0.25
+enamel.roughness = 0.21
+const glass: typeof enamel.onBeforeCompile = (shader) => {
+  shader.fragmentShader = shader.fragmentShader.replace(
+    '#include <opaque_fragment>',
+    `float edge=1.-max(0.,normal.z);
+    float window=abs(normal.x-.22*normal.y+.52);
+    vec3 light=mix(vec3(.32,.69,.83),vec3(1.,.64,.28),smoothstep(.0,.41,normal.x));
+    outgoingLight+=light*edge*edge*(.42+.28*normal.y);
+    outgoingLight+=vec3(.41,.55,.56)*smoothstep(.0,.32,normal.y)*(1.-smoothstep(.02,.077,window));
+    #include <opaque_fragment>`,
+  )
+}
+enamel.onBeforeCompile = glass
 const luminous = recipes.map(({ shoulder }) => {
   const material = enamel.clone()
+  material.onBeforeCompile = glass
   material.emissive.set(shoulder)
   material.emissiveIntensity = 0.21
   return material

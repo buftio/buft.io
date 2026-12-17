@@ -241,14 +241,14 @@ function Scene({
         fps={25}
       />
       <fog ref={fog} attach="fog" args={['#456996', 9, 27]} />
-      <hemisphereLight args={['#caecff', '#b38ee0', 1.32]} />
+      <hemisphereLight args={['#bfdcff', '#b886df', 1.19]} />
       <directionalLight
         color="#76edff"
-        position={[-5, 4, -9]}
-        intensity={3.5}
+        position={[-6, 3, -8]}
+        intensity={4.1}
       />
       <directionalLight
-        color="#ffe8d7"
+        color="#ffe4cf"
         shadow-normalBias={0.019}
         position={[6, 10, 6]}
         intensity={2.1}
@@ -370,6 +370,7 @@ function Scene({
 export default function World(props: Props) {
   return (
     <PreparedCanvas
+      film="lab"
       shadows="percentage"
       frameloop="demand"
       dpr={[1, 1.5]}

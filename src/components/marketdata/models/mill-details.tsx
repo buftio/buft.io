@@ -18,6 +18,7 @@ import { useRugTexture } from '../rug'
 import { Figurine, joints } from './figurine'
 import { Clay } from './clay'
 import { Mill, weaversTea } from './buildings'
+import { Plume } from '../../three/plume'
 import { Steam as TeaSteam } from '../../three/steam'
 
 function liftHem(cloth: PlaneGeometry, t: number) {
@@ -46,6 +47,7 @@ function Steam({
   useFrame(({ clock }) => {
     const batch = smoke.current
     if (!batch) return
+    const density = batch.geometry.attributes.density
     const wind =
       1 -
       MathUtils.smoothstep(whistle.current, 0.16, 0.46) +
@@ -53,14 +55,15 @@ function Steam({
     for (let i = 0; i < 6; i++) {
       const age = ((still ? 0 : clock.elapsedTime * 0.24) + i / 6) % 1
       steamPuff.position.set(
-        1.45 + age * age * 0.85,
+        1.45 + age * age * 0.88 + 0.048 * Math.sin(age * 14),
         2.56 + age * 0.99,
         -0.6 - age * 0.3,
       )
       steamPuff.scale.setScalar(
-        wind * Math.sin(age * Math.PI) * (0.16 + 0.28 * age),
+        wind * MathUtils.smoothstep(age, 0, 0.15) * (0.135 + 0.42 * age),
       )
       steamPuff.updateMatrix()
+      density.setX(i, 0.86 * (1 - MathUtils.smoothstep(age, 0.18, 1)))
       batch.setMatrixAt(i, steamPuff.matrix)
     }
     let count = 6
@@ -78,9 +81,11 @@ function Steam({
         )
         steamPuff.scale.setScalar(size * (1 + 0.1 * Math.sin(4 * angle)))
         steamPuff.updateMatrix()
+        density.setX(count, 1 - MathUtils.smoothstep(p, 0.8, 1))
         batch.setMatrixAt(count++, steamPuff.matrix)
       }
     }
+    density.needsUpdate = true
     batch.count = count
     batch.instanceMatrix.needsUpdate = true
   })
@@ -91,13 +96,7 @@ function Steam({
       args={[undefined, undefined, 46]}
       frustumCulled={false}
     >
-      <sphereGeometry args={[0.5, 12, 8]} />
-      <meshBasicMaterial
-        color="#fff8e4"
-        transparent
-        opacity={0.88}
-        depthWrite={false}
-      />
+      <Plume count={46} />
     </instancedMesh>
   )
 }

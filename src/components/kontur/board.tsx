@@ -1,9 +1,16 @@
 'use client'
 
-import { useEffect, useMemo } from 'react'
-import { CanvasTexture, SRGBColorSpace } from 'three'
+import { useEffect, useMemo, useLayoutEffect, useRef } from 'react'
+import {
+  CanvasTexture,
+  SRGBColorSpace,
+  Color,
+  Matrix4,
+  Vector2,
+  type InstancedMesh,
+} from 'three'
 import { tints } from './items'
-import { BORDER, H, sites, W } from './map'
+import { BORDER, H, sites, W, toWorld } from './map'
 
 const cell = 48
 const mint = ['#90bbb8', '#9fc2bf', '#a4c8c1', '#95bcb7']
@@ -25,30 +32,52 @@ function tile(ctx: CanvasRenderingContext2D, x: number, y: number) {
   ctx.strokeStyle = '#ffffff40'
   ctx.lineWidth = 1.2
   ctx.stroke()
-  ctx.fillStyle = '#fff4d6a8'
-  ctx.fillRect(3, cell - 6, 2, 2)
-  ctx.fillStyle = '#283d5238'
-  ctx.fillRect(cell - 6, 4, 2, 2)
+  const rivet = ctx.createLinearGradient(cell - 6, 3, cell - 4, 7)
+  rivet.addColorStop(0, '#54516480')
+  rivet.addColorStop(0.4, '#79736c')
+  rivet.addColorStop(0.63, '#ffefcf')
+  rivet.addColorStop(1, '#e1b391')
+  ctx.fillStyle = rivet
+  ctx.beginPath()
+  ctx.arc(cell - 5, 5, 1.12, 0, 2 * Math.PI)
+  ctx.fill()
 }
 
-function port(ctx: CanvasRenderingContext2D, tint: string) {
-  const band = (r: number, width: number, color: string) => {
-    ctx.beginPath()
-    ctx.arc(0, 0, r, 0, Math.PI * 2)
-    ctx.strokeStyle = color
-    ctx.lineWidth = width
-    ctx.stroke()
-  }
-  const socket = ctx.createLinearGradient(0, -14, 0, 14)
-  socket.addColorStop(0, '#2030409c')
-  socket.addColorStop(1, '#ffffff2a')
-  ctx.fillStyle = socket
-  ctx.beginPath()
-  ctx.arc(0, 0, 15, 0, Math.PI * 2)
-  ctx.fill()
-  band(17, 9, '#233651ad')
-  band(17, 6, tint)
-  band(18.8, 1.5, '#fffcec99')
+const ports = Object.values(sites).flatMap((site) => site.ports)
+const bevel = [
+  new Vector2(0.42, 0),
+  new Vector2(0.406, 0.018),
+  new Vector2(0.39, 0.022),
+  new Vector2(0.318, 0.022),
+  new Vector2(0.296, 0.014),
+  new Vector2(0.29, 0),
+]
+
+function Sockets() {
+  const rims = useRef<InstancedMesh>(null)
+  useLayoutEffect(() => {
+    const mesh = rims.current!
+    const matrix = new Matrix4()
+    const tint = new Color()
+    ports.forEach(({ x, y, kind }, index) => {
+      const [left, back] = toWorld(x, y)
+      mesh.setMatrixAt(index, matrix.makeTranslation(left, 0, back))
+      mesh.setColorAt(index, tint.set(tints[kind]))
+    })
+    mesh.instanceMatrix.needsUpdate = true
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true
+  }, [])
+  return (
+    <instancedMesh
+      ref={rims}
+      args={[undefined, undefined, ports.length]}
+      receiveShadow
+      raycast={() => {}}
+    >
+      <latheGeometry args={[bevel, 48]} />
+      <meshStandardMaterial roughness={0.38} metalness={0.13} />
+    </instancedMesh>
+  )
 }
 
 function board() {
@@ -69,9 +98,16 @@ function board() {
   }
 
   ctx.resetTransform()
+  const border = ctx.createLinearGradient(0, 0, 0, canvas.height)
+  border.addColorStop(0, '#10143892')
+  border.addColorStop(0.12, '#2933580a')
+  border.addColorStop(0.85, '#32235b00')
+  border.addColorStop(1, '#30153d67')
+  ctx.fillStyle = border
+  ctx.fillRect(0, 0, canvas.width, canvas.height)
   const sun = ctx.createLinearGradient(0, 0, canvas.width, canvas.height)
   sun.addColorStop(0, '#10214b4f')
-  sun.addColorStop(0.28, '#ffc56812')
+  sun.addColorStop(0.28, '#ffc36826')
   sun.addColorStop(0.42, '#e7fff626')
   sun.addColorStop(0.7, '#0f244a24')
   sun.addColorStop(1, '#ffe98412')
@@ -94,18 +130,19 @@ function board() {
     ctx.fill()
     ctx.restore()
   }
-  for (const site of Object.values(sites)) {
-    for (const point of site.ports) {
-      ctx.setTransform(
-        1,
-        0,
-        0,
-        1,
-        (point.x + 0.5) * cell,
-        (point.y + 0.5) * cell,
-      )
-      port(ctx, tints[point.kind])
-    }
+  const socket = ctx.createLinearGradient(0, -16, 0, 16)
+  socket.addColorStop(0, '#192331ee')
+  socket.addColorStop(0.43, '#20304087')
+  socket.addColorStop(1, '#c1eeff36')
+  for (const { x, y } of ports) {
+    ctx.setTransform(1, 0, 0, 1, (x + 0.5) * cell, (y + 0.5) * cell)
+    ctx.beginPath()
+    ctx.arc(0, 0, 17, 0, Math.PI * 2)
+    ctx.fillStyle = socket
+    ctx.fill()
+    ctx.strokeStyle = '#162a42de'
+    ctx.lineWidth = 9
+    ctx.stroke()
   }
   const texture = new CanvasTexture(canvas)
   texture.colorSpace = SRGBColorSpace
@@ -117,9 +154,10 @@ export function Floor() {
   useEffect(() => () => grid.dispose(), [grid])
   return (
     <>
+      <Sockets />
       <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
         <planeGeometry args={[W, H]} />
-        <meshStandardMaterial map={grid} roughness={0.72} />
+        <meshStandardMaterial map={grid} roughness={0.58} />
       </mesh>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.16, 0]}>
         <planeGeometry args={[80, 60]} />

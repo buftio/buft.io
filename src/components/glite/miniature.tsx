@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, type ReactNode } from 'react'
 import {
   BoxGeometry,
   BufferAttribute,
@@ -113,12 +113,18 @@ export function mountMiniatures(
   }
 }
 
-export function StillLife({ build }: { build: () => BufferGeometry }) {
+export function StillLife({
+  build,
+  children,
+}: {
+  build: () => BufferGeometry
+  children?: ReactNode
+}) {
   const geometry = useMemo(() => build(), [build])
   useEffect(() => () => geometry.dispose(), [geometry])
   return (
     <mesh geometry={geometry}>
-      <meshStandardMaterial vertexColors roughness={0.92} />
+      {children ?? <meshStandardMaterial vertexColors roughness={0.92} />}
     </mesh>
   )
 }

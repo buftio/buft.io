@@ -209,6 +209,7 @@ function Camera({
 export default function Port(props: Props) {
   return (
     <Canvas
+      film="port"
       orthographic
       camera={{ position: start, near: 0.1, far: 80 + setback }}
       dpr={[1, 1.5]}

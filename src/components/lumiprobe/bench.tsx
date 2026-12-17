@@ -209,11 +209,11 @@ function Stage(props: Props) {
   return (
     <>
       <Camera view={view} />
-      <ambientLight color="#d3dfff" intensity={0.35} />
+      <ambientLight color="#d3dfff" intensity={0.29} />
       <directionalLight
         position={[-7, 4, -6]}
-        intensity={1.31}
-        color="#9cd8ff"
+        intensity={1.68}
+        color="#98d8ff"
       />
       <hemisphereLight args={['#ffe8db', '#82578f', 1.05]} />
       <directionalLight
@@ -260,6 +260,7 @@ function Stage(props: Props) {
 export default function Bench(props: Props) {
   return (
     <PreparedCanvas
+      film="bench"
       orthographic
       shadows="percentage"
       frameloop="demand"

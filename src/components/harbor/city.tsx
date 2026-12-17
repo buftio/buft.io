@@ -85,12 +85,12 @@ function skyline(model: Clay) {
     if (id === 7) {
       drum(x, h + 0.18, z, 0.235, 0.235, 0.12, iron)
       drum(x, h + 0.25, z, 0.205, 0.205, 0.05, glass)
-      oval(x, h + 0.29, z, 0.35, 0.34, 0.35, paint)
+      oval(x, h + 0.29, z, 0.35, 0.34, 0.35, '#94ccdc')
       model.lights.push({
         position: [x, h + 0.35, z],
-        color: '#88ffec',
-        radius: 0.94,
-        strength: 0.65,
+        color: '#8efefc',
+        radius: 1.1,
+        strength: 0.47,
       })
       return
     }

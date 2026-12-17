@@ -4,17 +4,18 @@ import { useFrame } from '@react-three/fiber'
 import { useRef } from 'react'
 import {
   AdditiveBlending,
+  MathUtils,
   Object3D,
   type Group,
   type InstancedMesh,
 } from 'three'
 import type { ModelProps } from './kit'
 import { Miniatures, miniatures } from './miniatures'
+import { Plume } from '../../three/plume'
 import { Practicals } from '../../three/practicals'
-import { freightTrain, stacks, track } from './railway'
+import { enginePosition, freightTrain, speed, stacks, track } from './railway'
 
 const train = freightTrain()
-const speed = 1.15
 const drive = miniatures()
 for (const side of [-1, 1]) {
   drive.slab('#f5c16b', [0, 0, side * 0.436], [1.02, 0.049, 0.038])
@@ -47,7 +48,7 @@ export function SceneryLife({ game, reduced }: ModelProps) {
     still.current = !!reduced
     const t = reduced ? 0 : game.current.time
     const distance = t * speed
-    const x = ((distance + 17.5) % 48) - 24
+    const x = enginePosition(t)
     const spin = -distance / 0.185
     coupling.current!.position.set(
       Math.cos(spin) * 0.094,
@@ -55,11 +56,20 @@ export function SceneryLife({ game, reduced }: ModelProps) {
       0,
     )
     engine.current.position.x = x
+    const density = mesh.geometry.attributes.density
     for (let i = 0; i < mesh.count; i++) {
       const stack = Math.floor(i / count)
       const moving = stack === stacks.length
       const age = (t * (moving ? 0.56 : 0.26) + i / count + stack * 0.32) % 1
-      const size = (moving ? 0.36 : 0.59) * Math.sin(age * Math.PI) + 0.001
+      const size =
+        (moving ? 0.47 : 0.86) *
+          (0.43 + 0.76 * age) *
+          MathUtils.smoothstep(age, 0, 0.16) +
+        0.001
+      density.setX(
+        i,
+        (moving ? 0.84 : 0.69) * (1 - MathUtils.smoothstep(age, 0.12, 1)),
+      )
       puff.position.set(
         (moving ? x + 0.45 : stacks[stack][0]) -
           age * (moving ? speed / 0.56 + 0.33 : 0.74),
@@ -72,6 +82,7 @@ export function SceneryLife({ game, reduced }: ModelProps) {
       mesh.setMatrixAt(i, puff.matrix)
     }
     mesh.instanceMatrix.needsUpdate = true
+    density.needsUpdate = true
   })
   return (
     <>
@@ -83,22 +94,24 @@ export function SceneryLife({ game, reduced }: ModelProps) {
         <Practicals lights={headlights} />
         <mesh
           position={[2.22, 0.59, 0]}
-          rotation={[0, 0, -0.17]}
+          rotation={[0, 0, Math.PI / 2 - 0.17]}
           renderOrder={3}
         >
-          <planeGeometry args={[2.9, 1.31]} />
+          <cylinderGeometry args={[0.082, 0.64, 2.9, 18, 1, true]} />
           <shaderMaterial
             transparent
             depthWrite={false}
             blending={AdditiveBlending}
             toneMapped={false}
             vertexShader={`varying vec2 v;
-         void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`}
+         void main(){
+           v=vec2(uv.y,abs((normalMatrix*normal).z));
+           gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+         }`}
             fragmentShader={`varying vec2 v;
           void main(){
-           float falloff=1.-smoothstep(.0,1.,v.x);
-           float cone=1.-smoothstep(.0,.05+v.x*.4,abs(v.y-.5));
-           gl_FragColor=vec4(vec3(1.,.74,.36),cone*falloff*.37);
+           float cone=smoothstep(.0,.75,v.y)*(.46+.54*v.y);
+           gl_FragColor=vec4(1.,.74,.35,cone*v.x*v.x*.71);
          }`}
           />
         </mesh>
@@ -108,8 +121,7 @@ export function SceneryLife({ game, reduced }: ModelProps) {
         args={[undefined, undefined, count * (stacks.length + 1)]}
         frustumCulled={false}
       >
-        <sphereGeometry args={[0.5, 9, 6]} />
-        <meshStandardMaterial color="#fff4e4" roughness={1} />
+        <Plume count={count * (stacks.length + 1)} />
       </instancedMesh>
     </>
   )

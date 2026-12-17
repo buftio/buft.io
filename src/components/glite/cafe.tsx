@@ -2,6 +2,7 @@
 import { useFirstFrame } from '../three/first-frame'
 import { useTravelCamera } from '../three/travel-camera'
 
+import { BaseShadow } from '../three/base-shadow'
 import { AmbientFrames } from '../three/ambient-frames'
 import { Steam } from '../three/steam'
 import { PreparedCanvas } from '../three/prepared-canvas'
@@ -238,6 +239,7 @@ function Characters({
         </>,
         salon,
       )}
+      <BaseShadow width={8.25} depth={6.17} height={-0.54} />
       <DesertEnvironment phase={phase} paused={paused} onSun={onSwap} />
       <primitive
         object={scene}
@@ -403,6 +405,7 @@ function Lighting({
 export default function Cafe(props: Props) {
   return (
     <PreparedCanvas
+      film="cafe"
       frameloop="demand"
       resize={{ offsetSize: true, debounce: 0, scroll: false }}
       orthographic

@@ -29,6 +29,11 @@ function Glass() {
         <stop offset=".55" stopColor="#ffb151" stopOpacity=".2" />
         <stop offset="1" stopColor="#f49b4c" stopOpacity="0" />
       </radialGradient>
+      <linearGradient id="lumi-mist" x2="0" y2="1">
+        <stop stopColor="#ffdd9b" stopOpacity="0" />
+        <stop offset=".6" stopColor="#fbe5a0" stopOpacity=".38" />
+        <stop offset="1" stopColor="#a4e2d8" stopOpacity="0" />
+      </linearGradient>
       <g id="lumi-sprig">
         <path
           d="M-2 0Q-3-72 19-121 3-75 2 0ZM1-18Q-3-63-33-60-33-34 1-18ZM2-22Q7-59 36-54 32-35 2-22ZM3-52Q3-91-22-95-24-68 3-52ZM8-70Q15-94 41-92 30-70 8-70ZM14-107Q10-132 26-147 36-129 14-107Z"
@@ -53,6 +58,22 @@ function Glass() {
         <path d="M-32-44H32Q39-13 11-2H-11Q-39-13-32-44Z" fill="currentColor" />
         <ellipse cy="-44" rx="32" ry="3" fill="#eaf1c1" fillOpacity=".4" />
         <circle cy="-35" r="36" fill="url(#lumi-glass)" />
+        <path
+          d="M-28-38a28 28 0 0 0 43 29M8-84V-112M-31-42h18"
+          stroke="#ffeca9"
+          strokeOpacity=".69"
+          strokeWidth="1.8"
+          fill="none"
+        />
+        <ellipse
+          cx="10"
+          cy="-12"
+          rx="9"
+          ry="3"
+          fill="#ffe29e"
+          opacity=".5"
+          transform="rotate(-14)"
+        />
         <path
           d="M-6-110V-81M-26-50Q-23-56-17-59M28-48Q33-26 19-18"
           stroke="#ffefcc"
@@ -131,6 +152,17 @@ export const Conservatory = memo(function Conservatory() {
         d="M0 230 123 191 192 216 307 169 355 185 368 181 417 205 536 169 594 205 663 145 715 173 800 117V380H0Z"
       />
       <path
+        fill="#71a0a0"
+        opacity=".54"
+        d="m123 191 68 25-53-14 17 12zm184-22 47 16-34-7 19 15zm357-24 51 28-47-16 6 8-39 3z"
+      />
+      <rect y="94" width="800" height="156" fill="url(#lumi-mist)" />
+      <path
+        d="M140 196l146-6 103 9-116-4zm414-43 178-9-79 7zm-29 39 174-7 27 5-107-1z"
+        fill="#fff0b6"
+        opacity=".41"
+      />
+      <path
         fill="#213648"
         d="M0 188Q162 290 297 238T516 233Q686 269 800 151V380H0Z"
       />
@@ -203,6 +235,14 @@ export const Conservatory = memo(function Conservatory() {
           color="#4e754b"
         />
       </g>
+      <ellipse
+        cx="482"
+        cy="328"
+        rx="344"
+        ry="80"
+        fill="url(#lumi-halo)"
+        opacity=".68"
+      />
       <ellipse cx="500" cy="208" rx="287" ry="186" fill="url(#lumi-halo)" />
       <g
         className="lumi-motes"

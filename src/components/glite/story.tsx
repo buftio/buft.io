@@ -40,7 +40,10 @@ export default function GliteStory({ reduced, onReady }: StoryProps) {
   const [stage, setStage] = useState<'loading' | 'print' | 'live'>('loading')
   useEffect(() => {
     if (stage !== 'loading') return
-    const timer = window.setTimeout(() => setStage('print'), 480)
+    const timer = window.setTimeout(
+      () => setStage((current) => (current === 'loading' ? 'print' : current)),
+      480,
+    )
     return () => clearTimeout(timer)
   }, [stage])
   const reveal = useCallback(() => {
@@ -121,6 +124,7 @@ export default function GliteStory({ reduced, onReady }: StoryProps) {
                 fill
                 unoptimized
                 alt=""
+                loading="eager"
                 src={corrected ? '/stills/glite.webp' : '/stills/dunes.webp'}
               />
             </span>

@@ -48,7 +48,7 @@ export function Embroidery({ stop }: { stop: Stop }) {
           <stop offset="1" stopColor="#1a0d27" stopOpacity="0" />
         </radialGradient>
         <linearGradient id={`gold-${stop}`} x2="0" y2="1">
-          <stop stopColor="#ffe7a4" />
+          <stop stopColor="#fff7ce" />
           <stop offset="1" stopColor="var(--thread-light)" />
         </linearGradient>
       </defs>
@@ -62,7 +62,12 @@ export function Embroidery({ stop }: { stop: Stop }) {
         ))}
       </g>
       <g transform={`translate(${x} 130)`}>
-        <circle r="145" fill={`url(#halo-${stop})`} />
+        <circle r="188" fill={`url(#halo-${stop})`} />
+        {!dusk && (
+          <g fill="var(--thread-light)" opacity=".17">
+            <path d="m-48-20-102-67 20 43zm92 8 125-68-14 34zm-19-14 33-116 16 9zm-33-8-65-98 20-8zm31 69 124 52-55 13zm-57-33-86 33 1-13z" />
+          </g>
+        )}
         <circle
           r="78"
           stroke="var(--thread-light)"
@@ -118,6 +123,14 @@ export function Embroidery({ stop }: { stop: Stop }) {
       <path
         d="M0 240Q162 204 253 252T500 216v137H0Z"
         fill="var(--thread-pine)"
+      />
+      <ellipse
+        cx={x}
+        cy="186"
+        rx="171"
+        ry="53"
+        fill={`url(#halo-${stop})`}
+        opacity={dusk ? 0.23 : 0.58}
       />
       {firs.map(([x, y, s]) => (
         <g key={x} transform={`translate(${x} ${y}) scale(${s})`}>

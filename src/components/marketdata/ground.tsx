@@ -2,6 +2,8 @@
 
 import { useEffect, useMemo } from 'react'
 import { Instanced, type Item } from './models/clay'
+import { embroidery } from './felt'
+import { BaseShadow } from '../three/base-shadow'
 import { Beads } from './models/studio'
 import { CatmullRomCurve3, TubeGeometry } from 'three'
 
@@ -113,9 +115,14 @@ export function Island({
   )
   return (
     <group>
+      <BaseShadow width={radius * 3.14} depth={radius * 2.25} height={-0.38} />
       <mesh position={[0, -0.12, 0]} scale={[1, 1, 0.7]} receiveShadow>
-        <cylinderGeometry args={[radius, radius * 0.94, 0.2, 48]} />
-        <meshStandardMaterial color={color} roughness={1} />
+        <cylinderGeometry args={[radius, radius * 0.96, 0.2, 72]} />
+        <meshStandardMaterial
+          color={color}
+          roughness={1}
+          onBeforeCompile={embroidery}
+        />
       </mesh>
       <Beads items={garden} />
       <Instanced shape="cylinder" items={trunks} />

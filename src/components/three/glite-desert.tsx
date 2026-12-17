@@ -5,7 +5,7 @@ import { Billboard } from '@react-three/drei'
 import { useRef, type RefObject } from 'react'
 import { Group, MathUtils } from 'three'
 import { Dunes, tumbleHeight } from '../glite/dunes'
-import { Practicals, type Glow } from './practicals'
+import { Sunlight } from '../glite/sunlight'
 import { Clay, type Piece } from '../glite/clay'
 
 type Setting = { phase: RefObject<number> }
@@ -48,23 +48,12 @@ export function DesertHat({ phase }: Setting) {
   )
 }
 
-const sunlight: Glow[] = [
-  {
-    position: [0, 0, 0],
-    radius: 1.32,
-    bias: 0,
-    strength: 0.93,
-    color: '#ffd253',
-  },
-]
-
 const sun: Piece[] = [
-  ['#ffbb36', [0, 0, 0], [0.4, 0.4, 0.15]],
   ['#a06030', [0.04, -0.15, 0.147], [0.065, 0.025, 0.015]],
   ...Array.from({ length: 10 }, (_, i): Piece => {
     const a = (i * Math.PI) / 5
     return [
-      '#eca14a',
+      '#ffbf3f',
       [Math.sin(a) * 0.55, Math.cos(a) * 0.55, 0],
       [0.035, 0.09, 0.035],
       [0, 0, -a],
@@ -81,7 +70,7 @@ function Sun({ onSun }: { onSun: () => void }) {
       }}
     >
       <Clay pieces={sun} shape="smooth" />
-      <Practicals lights={sunlight} />
+      <Sunlight />
       <group position={[0, 0.07, 0.15]} scale={1.15}>
         <Clay pieces={sunglasses} />
       </group>

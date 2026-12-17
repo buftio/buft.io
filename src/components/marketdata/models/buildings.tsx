@@ -179,10 +179,17 @@ const roller = [
 ]
 
 const millLights: Glow[] = [
+  {
+    position: [-1.65, 2.24, -0.75],
+    radius: 1.46,
+    bias: 0.06,
+    color: '#ffad55',
+    strength: 0.74,
+  },
   ...sides.map((s): Glow => ({
     position: [s * 1.49, 1.05, 1.076],
-    radius: 0.82,
-    color: '#ff8736',
+    radius: 1.02,
+    color: '#ff9141',
     strength: 0.86,
   })),
   ...[-0.55, 0, 0.55].map((z): Glow => ({

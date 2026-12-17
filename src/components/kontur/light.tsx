@@ -10,12 +10,12 @@ import {
 import { ascent, padX, padZ } from './flight'
 import type { Game } from './factory'
 
-const moon = new Color('#a2c2ff')
+const moon = new Color('#a1cdff')
 const sun = new Color('#ffda9d')
-const evening = new Color('#8fa2ff')
+const evening = new Color('#8899ec')
 const sky = new Color('#bad5ff')
 const ground = new Color('#c6765c')
-const dusk = new Color('#764e99')
+const dusk = new Color('#773971')
 
 export function Mood({
   game,
@@ -26,6 +26,7 @@ export function Mood({
 }) {
   const fill = useRef<HemisphereLight>(null)
   const key = useRef<DirectionalLight>(null)
+  const rim = useRef<DirectionalLight>(null)
   const warm = useRef<PointLight>(null)
   const orchard = useRef<PointLight>(null),
     stall = useRef<PointLight>(null)
@@ -71,7 +72,8 @@ export function Mood({
     const t = MathUtils.smootherstep(day.current, 0, 1)
     fill.current.color.lerpColors(evening, sky, t)
     fill.current.groundColor.lerpColors(dusk, ground, t)
-    fill.current.intensity = 1.03 + t * 0.53
+    fill.current.intensity = 0.98 + t * 0.45
+    if (rim.current) rim.current.intensity = 0.86 - 0.41 * t
     key.current.color.lerpColors(moon, sun, t)
     key.current.intensity = 1.34 + t * 1.96
     warm.current.intensity = 10.4 * (1 - t)
@@ -82,7 +84,7 @@ export function Mood({
     <>
       <color attach="background" args={['#777898']} />
       <fog attach="fog" args={['#b8a3b9', 40, 78]} />
-      <hemisphereLight ref={fill} args={['#8fa2ff', '#764e99', 1.03]} />
+      <hemisphereLight ref={fill} args={['#8899ec', '#773971', 1.03]} />
       <pointLight
         ref={warm}
         color="#ffac58"
@@ -103,8 +105,14 @@ export function Mood({
         distance={4}
       />
       <directionalLight
+        ref={rim}
+        position={[7, 3, -11]}
+        color="#ffba79"
+        intensity={0.86}
+      />
+      <directionalLight
         ref={key}
-        color="#a2c2ff"
+        color="#a1cdff"
         position={[-14, 11, 5]}
         intensity={1.34}
         castShadow

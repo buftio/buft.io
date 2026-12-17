@@ -1,6 +1,7 @@
 import { useFrame } from '@react-three/fiber'
 import { useEffect, useMemo, type RefObject } from 'react'
 import { CanvasTexture, SRGBColorSpace, Vector3 } from 'three'
+import { WindowLight } from './window-light'
 import { clouds, rooftops, shafts } from './rooftops'
 import { Clay, Instanced, type Item } from '../marketdata/models/clay'
 
@@ -169,7 +170,7 @@ function skyline(hour: number) {
 
 const coffee = 0.348
 const cup: Item[] = [
-  { position: [0, 0.17, 0], scale: [0.38, 0.34, 0.38], color: '#e25837' },
+  { position: [0, 0.17, 0], scale: [0.38, 0.34, 0.38], color: '#f65a38' },
   { position: [0, 0.33, 0], scale: [0.39, 0.033, 0.39], color: '#fff1d3' },
   { position: [0, coffee, 0], scale: [0.326, 0.009, 0.326], color: '#502938' },
   { position: [0, 0.057, 0], scale: [0.383, 0.025, 0.383], color: '#ffb84d' },
@@ -209,6 +210,7 @@ export function City({
         <planeGeometry args={[10.8, 4.8]} />
         <meshBasicMaterial toneMapped={false} map={texture} />
       </mesh>
+      <WindowLight cupX={cupX} cupZ={cupZ} hour={hour} />
       <group position={[1.27, 0.892, 1.32]}>
         {[0, 0.013].map((r, i) => (
           <mesh
@@ -233,7 +235,7 @@ export function City({
       <group position={[cupX, 0.89, cupZ]}>
         <Instanced items={cup} shape="cylinder" />
         <Clay
-          color="#db6844"
+          color="#e66944"
           shape="torus"
           position={[0.21, 0.18, 0]}
           size={0.2}
