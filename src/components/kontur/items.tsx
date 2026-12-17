@@ -32,6 +32,17 @@ export const tints: Record<Kind, string> = {
   diamond: '#7fe3ff',
 }
 const kinds = Object.keys(tints) as Kind[]
+
+// This chunk starts loading during the incoming trip. Build one conveyor
+// model per frame so opening the town doesn't have to make all twelve at once.
+if (typeof window !== 'undefined') {
+  let next = 0
+  requestAnimationFrame(function prepare() {
+    itemGeometry(kinds[next++])
+    if (next < kinds.length) requestAnimationFrame(prepare)
+  })
+}
+
 const itemScale = ({ kind, n }: Item) => {
   if (kind === 'van' || kind === 'car') return 1.08
   if (kind === 'diamond') return 0.9 + n * 0.044

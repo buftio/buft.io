@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import type { ThreeElements } from '@react-three/fiber'
-import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
+import { roundedCube } from '../../three/triangle-index'
 
 export type Vec3 = [number, number, number]
 export type GroupProps = ThreeElements['group']
@@ -52,7 +52,7 @@ export function clay(color: string, key = ''): THREE.MeshStandardMaterial {
 }
 
 export const geo = {
-  box: new RoundedBoxGeometry(1, 1, 1, 1, 0.06),
+  box: roundedCube(0.06),
   slab: new THREE.BoxGeometry(1, 1, 1),
   bead: new THREE.SphereGeometry(0.5, 10, 6),
   sphere: new THREE.SphereGeometry(0.5, 14, 10),
