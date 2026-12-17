@@ -106,6 +106,7 @@ export function Overlay({
     }),
   )
   const labelWidth = Math.min(120, shelfSpacing(view) * view.unit - 8)
+  const showNames = task >= 0 && labelWidth >= 108
   return (
     <div className="lumi-overlay">
       {!blocked &&
@@ -124,9 +125,14 @@ export function Overlay({
               key={challenge.target}
               type="button"
               className={`lumi-label${index === task ? ' is-current' : ''}${done ? ' is-done' : ''}${locked ? ' is-locked' : ''}`}
-              style={{ left: point.left, top: point.top, width: labelWidth }}
+              style={{
+                left: point.left,
+                top: point.top,
+                width: showNames ? labelWidth : Math.min(64, labelWidth),
+              }}
               aria-current={index === task ? 'true' : undefined}
               aria-label={`Bottle 0${index + 1} ${challenge.target}${done ? ', made' : ''}${locked ? `, locked. Complete bottle ${index} first.` : ''}`}
+              title={challenge.target}
               disabled={locked}
               onClick={() => onChoose(index)}
             >
@@ -139,7 +145,7 @@ export function Overlay({
                   `0${index + 1}`
                 )}
               </span>{' '}
-              <b>{challenge.target}</b>
+              {showNames && <b>{challenge.target}</b>}
             </button>
           )
         })}

@@ -1,4 +1,4 @@
-import { BookOpen, Volume2 } from 'lucide-react'
+import { BookOpen, ConciergeBell, Volume2 } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 
 export const sounds = {
@@ -49,7 +49,11 @@ export function Order({
             onClick={() => onOrder(word)}
             aria-pressed={current === word}
           >
-            <Volume2 size={17} aria-hidden />
+            {current === word ? (
+              <Volume2 size={17} aria-hidden />
+            ) : (
+              <ConciergeBell size={18} aria-hidden />
+            )}
             <span>
               {word}
               <small>{sounds[word]}</small>

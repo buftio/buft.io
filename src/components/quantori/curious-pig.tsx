@@ -1,5 +1,5 @@
 import { useFrame, useThree } from '@react-three/fiber'
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 import { MathUtils, type Group } from 'three'
 import { Slim } from './bake'
 import type { Dock } from './dock'
@@ -24,7 +24,6 @@ export function CuriousPig({
 }) {
   const root = useRef<Group>(null)
   const invalidate = useThree((s) => s.invalidate)
-  const [arrived, setArrived] = useState(reduced)
   const walk = useRef({ step: 0, stride: 0, sniff: 0 })
   const time = useRef({ enter: 0, leave: 0, turn: 10 })
   useLayoutEffect(() => {
@@ -48,10 +47,10 @@ export function CuriousPig({
     } else clock.leave += dt
     clock.turn += dt
     const enter = reduced ? 1 : smoothstep(clock.enter, 0.8, 2.21)
-    if (enter > 0.5 && !arrived) setArrived(true)
     const leave = smoothstep(clock.leave, 0.12, 1.79)
     const walkOut = smoothstep(enter, 0, 0.54)
-    const x = 1.03 + 1.19 * walkOut - 0.31 * smoothstep(enter, 0.55, 1)
+    const x =
+      MathUtils.lerp(1.7, 2.22, walkOut) - 0.31 * smoothstep(enter, 0.55, 1)
     const z = -5.5 + 3.08 * enter
     const step = enter * 23 + leave * 33
     action.step = step
@@ -73,22 +72,24 @@ export function CuriousPig({
       (face + 1.92 * smoothstep(clock.leave, 0, 0.34)) * (1 - leave)
   }, -1)
   return (
-    <Poke
-      enabled={phase === 'papers' || (phase === 'dock' && arrived)}
-      position={PIG}
-      reduced={reduced}
-      onPoke={(streak) => {
-        if (phase === 'papers') return onPoke(streak)
-        const t = time.current
-        t.turn = reduced ? (t.turn === 0.36 ? 10 : 0.36) : 0
-        invalidate()
-      }}
-    >
+    <group position={PIG}>
       <group ref={root} name="pig-walk">
-        <Slim>
-          <Pig curious={walk} still={reduced} />
-        </Slim>
+        <Poke
+          enabled={phase === 'papers' || phase === 'dock'}
+          position={[0, 0, 0]}
+          reduced={reduced}
+          onPoke={(streak) => {
+            if (phase === 'papers') return onPoke(streak)
+            const t = time.current
+            t.turn = reduced ? (t.turn === 0.36 ? 10 : 0.36) : 0
+            invalidate()
+          }}
+        >
+          <Slim>
+            <Pig curious={walk} still={reduced} />
+          </Slim>
+        </Poke>
       </group>
-    </Poke>
+    </group>
   )
 }

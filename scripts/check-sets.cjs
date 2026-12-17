@@ -279,6 +279,7 @@ async function check(browser, width, height, reducedMotion) {
     await checkName(true)
     await hit(at('.lumi-destination'))
     await checkName(false)
+    assert.equal(await at('.lumi-label[aria-current]').count(), 0)
     await bead.press('ArrowLeft')
     await checkName(true)
     await bead.press('ArrowRight')
@@ -296,6 +297,15 @@ async function check(browser, width, height, reducedMotion) {
     await hit(at('[aria-label="Hide hint"]'))
     for (let i = 0; i < 5; i++) {
       assert.equal(await at('.lumi-label.is-locked').count(), 4 - i)
+      assert.equal(
+        await at('.lumi-label').nth(i).getAttribute('aria-current'),
+        'true',
+      )
+      assert(
+        await at('.lumi-label').evaluateAll((labels) =>
+          labels.every((l) => l.scrollWidth <= l.clientWidth + 1),
+        ),
+      )
       await drag(carbon, atom(0), 'connect-' + i)
       assert.equal(await at('.lumi-first-move').count(), 0)
       if (i > 0) assert.equal(await at('.lumi-recipe [data-filled]').count(), 2)

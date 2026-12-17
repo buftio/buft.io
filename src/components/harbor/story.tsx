@@ -12,15 +12,15 @@ import { SceneBoundary } from '../scene-boundary'
 const steps = [
   [
     'Audit',
-    'MarketData helped sellers track their shops. I audited the software behind it.',
+    'Sellers could track their shops. I audited the service they relied on. How would the team spot a failure?',
   ],
   [
     'Roadmap',
-    'I laid out what to fix first and gave the engineers a shared workflow for shipping changes.',
+    'I ranked the fixes and helped the engineers agree on one way to ship changes.',
   ],
   [
     'Monitoring',
-    'The team needed a view of their own service, too. I set up monitoring and shared logs.',
+    'I set up monitoring so the team could spot trouble, and shared logs so they could trace it.',
   ],
 ]
 const icons = [Package, Building2, RadioTower]

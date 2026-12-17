@@ -59,8 +59,10 @@ export default function GliteStory({ reduced, onReady }: StoryProps) {
           <span className="world-role">Lead full-stack engineer</span>
           <h1 id="project-heading">Glite</h1>
           <p>
-            I built speech evaluation for an English tutor. In our Image Test
-            you could see what the tutor heard.
+            I built the Image Test to show what our AI tutor heard.{' '}
+            <strong className="glite-prompt">
+              {corrected ? 'Cake for two.' : 'Can you order cake?'}
+            </strong>
           </p>
           <Order
             current={current}
@@ -149,11 +151,12 @@ export default function GliteStory({ reduced, onReady }: StoryProps) {
 
         <footer className="glite-outro">
           <p>
-            I led three developers and ran the tutor’s voice pipeline. I also
-            co-authored the <a href={glitePaper.url}>Glite ARF paper</a>. We
-            used parallel coding agents to study which words learners find hard.
-            Our system placed first in the closed track for Spanish, German and
-            Mandarin at BEA 2026.
+            I led three developers, ran the tutor’s voice pipeline and built
+            pronunciation feedback. I also co-authored the{' '}
+            <a href={glitePaper.url}>Glite ARF paper</a>. We used parallel
+            coding agents to study which words learners find hard. Our system
+            placed first in the closed track for Spanish, German and Mandarin at
+            BEA 2026.
           </p>
           <a href="https://glite.ai" target="_blank" rel="noreferrer">
             Visit Glite <ArrowUpRight size={16} />

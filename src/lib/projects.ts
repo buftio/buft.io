@@ -109,7 +109,7 @@ export const projects: Project[] = [
     summary:
       'I audited an analytics product and helped the team see where it broke and what to fix first.',
     story:
-      'I joined a marketplace analytics team to work out what needed attention and make the next steps practical. Better workflows and shared monitoring gave the team a clearer view of its own product.',
+      'I audited a marketplace analytics service, ranked the fixes and set up shared monitoring and logs so the team could trace problems.',
     details: [
       'Audited a marketplace analytics product, prioritized fixes and set up shared logs and monitoring for the team.',
     ],

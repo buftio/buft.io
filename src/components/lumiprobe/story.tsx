@@ -100,6 +100,7 @@ export default function LumiprobeStory({ reduced, onReady }: StoryProps) {
     [view],
   )
   const sample = useSample(lab, view, reduced)
+  const bottle = sample.active ? -1 : lab.task
   useVisibleMotion(stage, !reduced && sample.active)
   /* Refit only when the lab says the layout changed (add, remove, reconnect,
    * undo, new task) or the stage resizes. Plain moves keep the current fit so
@@ -312,7 +313,7 @@ export default function LumiprobeStory({ reduced, onReady }: StoryProps) {
                   selected={sample.active ? -1 : lab.selected}
                   lift={sample.lift}
                   fit={fit}
-                  task={lab.task}
+                  task={bottle}
                   completed={lab.completed}
                   solved={lab.solved}
                   celebration={lab.celebration}
@@ -349,7 +350,7 @@ export default function LumiprobeStory({ reduced, onReady }: StoryProps) {
             linking={linking}
             sockets={sockets}
             hot={drag?.target ?? null}
-            task={lab.task}
+            task={bottle}
             completed={lab.completed}
             blocked={blocked}
             onChoose={choose}

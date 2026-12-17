@@ -175,6 +175,8 @@
 }
 .lumi-label b {
   font-weight: 500;
+  font-size: 9px;
+  white-space: nowrap;
 }
 .lumi-label:hover {
   background: #fff;

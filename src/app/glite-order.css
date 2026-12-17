@@ -1,3 +1,9 @@
+.glite-prompt {
+  display: inline-block;
+  min-width: 10em;
+  white-space: nowrap;
+  color: #ffcf89;
+}
 .glite-dialogue {
   font:
     500 clamp(24px, 2.25vw, 36px)/1.1 Cormorant,
