@@ -1,6 +1,6 @@
 # buft.io
 
-Igor Ostanin's portfolio. Scroll, drag or use the arrow keys to move between nine glowing lotuses. Each opens a full-screen world you can play with. View CV lists the same work with links to each story and to the standalone Stone Shrine toy.
+Igor Ostanin's portfolio. Scroll, drag or use the arrow keys to move between nine glowing lotuses. Each opens a full-screen world you can play with. View CV lists the same work with links to each story and to a stone carving bench.
 
 ## Run locally
 
@@ -33,8 +33,14 @@ Use the project logos or previous/next buttons as an alternative to scrolling. S
 
 With Playwright and Chrome available, run `node scripts/check-worlds.cjs http://localhost:8771` against the local build. It walks all nine worlds on desktop and two phone layouts, checks keyboard and history navigation, and exercises the café, lab, port and microscope. The portrait run uses reduced motion.
 
+## Stone carving
+
+At `/play/carving`, drag the mat to turn the block. Select Turn and tap a face to square it up. Cut makes a narrow groove. Draw straight across two edges to split off a piece. Shape takes out a larger scoop each time you retrace a hollow. After carving, choose Turn to download a 3D model as a GLB file.
+
+The Water garden is at `/play/carving#water`. The [original relief](docs/stone-relief.md) is still playable. All three keep their own progress in the browser. With Playwright and Chrome available, run `node scripts/check-carving.cjs http://localhost:8771` to exercise carving, recovery and the exported geometry.
+
 ## Traffic
 
-[PostHog events and SQL queries](docs/posthog.md) cover visits, project opens, CV views, contact links and the Stone Shrine.
+[PostHog events and SQL queries](docs/posthog.md) cover visits, project opens, CV views, contact links and stone carving.
 
 View CV opens the [CV page](https://buft.io/cv), which also works without JavaScript and in print. After a production build, run `node scripts/check-search.mjs` to check headings, author data, links and canonical URLs in the generated HTML.

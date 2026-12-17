@@ -1,4 +1,4 @@
-# Stone Shrine
+# Stone Shrine relief
 
 Drag inside the arch to uncover the shrine. A gold glint marks stone that still needs a pass when you pause near the end or carve outside the arch. With the stone focused, the arrow keys carve a path and holding Space deepens a spot.
 
@@ -10,6 +10,6 @@ From the `buft.io` repository, run the build-free preview with:
 uv run --no-project python -m http.server 4173 --bind 127.0.0.1 --directory public
 ```
 
-Open <http://127.0.0.1:4173/play/carving/>. The site's Next.js dev server also serves it at `/play/carving`.
+Open <http://127.0.0.1:4173/play/carving/relief.html>. The Next.js dev server serves the same file at `/play/carving/relief.html` and the 3D carving bench at `/play/carving`.
 
 Run the carving and pacing checks with `node --test tests/carving-pace.test.mjs`.

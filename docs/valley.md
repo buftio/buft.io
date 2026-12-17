@@ -14,7 +14,9 @@ The sky, rock, traveler, lilies and lanterns use the same time of day. The lante
 
 Visit MarketData and return home. A boat crosses from behind the rock. With reduced motion it stays at anchor. A fish breaks the surface twice per jump, sending waves from its takeoff and landing points through the same system as taps. A gust moves through the reeds and the grass at the seat, and a window on the far bank casts a little light on the water.
 
-A finished AKTS carpet appears under the café table after the spelling correction. In Quantori, turn each molecule to fit its shadow into the gold outline. The agent previews the matching angle. All three fitted fragments appear on the Lumiprobe clipboard in the order you solved them. The stone keeps the chisel depth at each pixel so you can resume carving. The lake reads a smaller relief for the engraving. Reset stone clears both. These details use local browser storage and fall back to the original scenes when it's unavailable.
+A finished AKTS carpet appears under the café table after the spelling correction. In Quantori, turn each molecule and release it with the shadow inside the gold outline. Passing through a match during a drag leaves it loose. The agent previews the matching angle. All three fitted fragments appear on the Lumiprobe clipboard in the order you solved them.
+
+The carving bench saves the altered parts of the solid block and its rotation. The lake reads a small impression of the carving from the same angle. Reset removes the saved cube and its impression. Water garden and the original relief have separate saves. These details use local browser storage and fall back to the original scenes when it's unavailable.
 
 ## Measuring the home page
 
@@ -95,14 +97,14 @@ export NODE_PATH="$tools_dir/node_modules"
 site=http://localhost:8771
 node --test tests/*.test.mjs
 node scripts/check-search.mjs
-for scene in controls lake worlds miniatures port-town epam sets; do
+for scene in controls lake worlds miniatures port-town epam sets carving spring; do
   node "scripts/check-$scene.cjs" "$site" || break
 done
 ```
 
-The controls check swipes across the water and slides along the project marks with mouse and touch. A quick phone swipe moves one stop. The strip lets you cross multiple projects and lift your finger to stay on a preview. The check also follows focus into and out of full screen, carves with the keyboard and verifies that undo restores the exact stone pixels.
+The controls check swipes across the water and slides along the project marks with mouse and touch. A quick phone swipe moves one stop. The strip lets you cross multiple projects and lift your finger to stay on a preview. The check also follows focus into and out of full screen, plays the original relief with the keyboard and verifies that undo restores the exact stone pixels.
 
-The lake check reads the ripple uniforms sent to WebGL and carves the shrine with mouse and touch. The worlds check covers direct links before JavaScript, keyboard navigation, browser history and the trip home. The other checks play through the individual stories. Run the performance scripts separately so the other Chrome instances do not compete for frames.
+The lake check reads the ripple uniforms sent to WebGL and checks the separate saves for the cube, Water garden and relief with mouse and touch. The worlds check covers direct links before JavaScript, keyboard navigation, browser history and the trip home. The other checks play through the individual stories. Run the performance scripts separately so the other Chrome instances do not compete for frames.
 
 In Quantori, assemble the paper after binding all three fragments. Selecting a piece leaves the frame blank. A wrong drag should return the piece to the tray. Try a tap on a piece followed by a tap in the frame. With a keyboard, pick up a piece with Enter or Space, use the arrows to choose a position, then confirm with Enter or Space. Escape cancels the choice. Only a matching piece should stay in the frame.
 
@@ -122,7 +124,7 @@ Let each page sit for a moment, then try these actions with a mouse and a finger
 | Sperasoft    | At the pitch, tap a spectator in either stand.             | A wave reaches the opposite stand and one fan is late. Play can still start from blue.                                                                                         |
 | Kontur       | Watch the rabbit's ears. Tap the rabbit or the tomato.     | The rabbit hops out to fetch the tomato and takes it back to the orchard. The business stays unregistered.                                                                     |
 | Lumiprobe    | Disturb the moth on the shade, then tap again.             | The moth flutters through the light and changes perches. No puzzle move is spent.                                                                                              |
-| Stone Shrine | Make one cut. Watch the top of the slab and the gold sill. | The redstart changes perches and a few flakes bounce and settle. Tap the bird again without carving.                                                                           |
+| Water garden | Make one cut. Watch the top of the slab and the gold sill. | The redstart changes perches and a few flakes bounce and settle. Tap the bird again without carving.                                                                           |
 | Thanks       | Hover or focus a link in each section.                     | The engraved birds, die, lens and pen each move once.                                                                                                                          |
 
 ## Idle motion
@@ -141,7 +143,7 @@ Leave the controls alone for a few seconds, then play. Compare the same view on 
 | Sperasoft    | The little moon passes behind its planet. The football waits for kickoff.                                     |
 | Kontur       | A gust catches the letter. Stamping takes it inside and lowers the flag. The train’s rods follow the wheels.  |
 | Lumiprobe    | The electron traces the laptop’s oval. Watch the bubbles and dust once the puzzle opens.                      |
-| Stone Shrine | The bird breathes and blinks between cuts. Light catches the chisel.                                          |
+| Water garden | The bird breathes and blinks between cuts. Light catches the chisel.                                          |
 
 In Kontur, open the inspector while the train is moving. The model keeps turning while the factory rests. Close the inspector and check that the train continues where it stopped. Compare `drawHz` with `rafHz` in the port benchmark during the opening, stamp and inspection. A steady browser callback rate can hide gaps in the actual animation.
 
