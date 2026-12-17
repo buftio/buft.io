@@ -17,6 +17,7 @@ import { Valley } from './valley'
 import { Embroidery } from './embroidery'
 import { Designer } from './designer'
 import { colorsFor, initialDesign } from './design'
+import { loomSlot } from './loom-motion'
 import { useWorkshop } from './workshop'
 import { partyLayout } from './party-layout'
 import Collection from './collection'
@@ -119,7 +120,11 @@ export default function CarpetFactoryStory({
               className="market-carpet-position"
               aria-hidden="true"
             />
-            <div id="market-mill" className="market-stop market-stop-mill">
+            <div
+              id="market-mill"
+              className="market-stop market-stop-mill"
+              data-weaving={loomSlot(workshop.queue).rug ? true : undefined}
+            >
               <span>01</span> The mill
             </div>
             <div

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { readWorkshop, combineWorkshops } from './workshop-save'
+import { loomSlot } from './loom-motion'
 import { workshopKey, type Carpet, type RugDesign } from './design'
 import {
   DURATION,
@@ -103,6 +104,7 @@ export function useWorkshop(reduced: boolean) {
     const tick = (now: number) => {
       const delta = Math.min((now - previous) / 1000, 0.05)
       previous = now
+      const weaving = loomSlot(clock.current.runs).rug?.id
       if (!reduced && !document.hidden) {
         const lead = clock.current.runs[0]
         if (
@@ -126,7 +128,10 @@ export function useWorkshop(reduced: boolean) {
           savedAt = now
         }
       }
-      if (now - announced > 180) {
+      if (
+        now - announced > 180 ||
+        weaving !== loomSlot(clock.current.runs).rug?.id
+      ) {
         publish()
         announced = now
       }

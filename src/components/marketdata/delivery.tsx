@@ -5,6 +5,7 @@ import { useLayoutEffect, useMemo, useRef, type RefObject } from 'react'
 import { Group, MathUtils, Vector3, type Object3D } from 'three'
 import { DeliveryTruck, Cart } from './models/vehicles'
 import { Figurine, joints } from './models/figurine'
+import { apron, pickup, rugWidth } from './loom-motion'
 import { Rug } from './rug'
 import { colorsFor } from './design'
 import { type Run, type WorkshopClock } from './workshop-state'
@@ -17,7 +18,7 @@ const truckClearance = truckSize * 1.48
 
 function stops(layout: JourneyLayout, narrow: boolean) {
   const millSize = narrow ? 0.97 : 1
-  const fromMill = new Vector3(0, 0.265, 0.728)
+  const fromMill = new Vector3(0, 0.26, apron)
     .multiplyScalar(millSize)
     .applyAxisAngle(up, -0.35)
     .add(new Vector3(...layout.mill))
@@ -107,7 +108,7 @@ export function Delivery({
     van.visible = p >= 0.186 && p < 0.46
     shopper.visible = p >= 0.675 && p < 0.95
     sheet.visible = p >= 0.493 && p < 0.742
-    bundle.visible = (p >= 0.186 && p < 0.51) || (p >= 0.725 && p < 0.95)
+    bundle.visible = (p >= pickup && p < 0.51) || (p >= 0.725 && p < 0.95)
     if (p < 0.186 || p >= 0.95) return
 
     if (van.visible) {
@@ -128,18 +129,16 @@ export function Delivery({
         .multiplyScalar(scale)
         .applyAxisAngle(up, van.rotation.y)
         .add(van.position)
-      if (p < 0.207) {
-        const fold = smoothstep(p, 0.186, 0.207)
-        bundle.position
-          .set(0, 0, 1.65 * (1 - fold) * (narrow ? 0.97 : 1))
-          .applyAxisAngle(up, -0.35)
-          .add(stop.fromMill)
-        bundle.rotation.y = -0.35
-        bundle.scale.set(1.05, fold, fold)
-      } else if (p < 0.43) {
-        const load = smoothstep(p, 0.207, 0.23)
+      if (p < 0.43) {
+        const load = smoothstep(p, pickup, 0.23)
+        const unit = narrow ? 0.97 : 1
+        const size = lerp(unit, truckSize, load)
         toss(bundle, stop.fromMill, v, -0.35, van.rotation.y, load)
-        bundle.scale.setScalar(lerp(1, truckSize, load))
+        bundle.scale.set(
+          lerp((unit * rugWidth) / 0.8, truckSize, load),
+          size,
+          size,
+        )
       } else {
         const unload = smoothstep(p, 0.43, 0.45)
         toss(bundle, v, stop.stock, van.rotation.y, -0.25, unload)
@@ -199,7 +198,7 @@ export function Delivery({
         }
       }
     }
-    if (focused && marker.current && progress >= 0.207) {
+    if (focused && marker.current && progress >= pickup) {
       const target = sheet.visible ? sheet : bundle
       target.getWorldPosition(v).project(camera)
       marker.current.style.transform = `translate(${((v.x + 1) * size.width) / 2}px, ${((1 - v.y) * size.height) / 2}px)`
@@ -210,7 +209,7 @@ export function Delivery({
       <group ref={truck} visible={false}>
         <DeliveryTruck />
       </group>
-      <group ref={roll} visible={false}>
+      <group ref={roll} name="rug-roll" visible={false}>
         <Rug design={rug.design} width={0.8} rolled />
       </group>
       <group ref={cloth} visible={false}>

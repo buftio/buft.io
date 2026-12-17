@@ -285,6 +285,47 @@ async function inspect(browser, width, height, reduced = false) {
       ),
       3,
     )
+    await page.waitForFunction(() => {
+      const cloth = piece('warp-output')
+      return (
+        cloth?.visible &&
+        cloth.geometry.attributes.uv.getY(0) > 0.12 &&
+        getComputedStyle(document.querySelector('#market-mill')).opacity === '0'
+      )
+    })
+    if (reduced) {
+      assert.equal(
+        await page.evaluate(() =>
+          piece('warp-output').geometry.attributes.uv.getY(0),
+        ),
+        1,
+      )
+      await hold(() => [
+        piece('loom-reed').position.y,
+        piece('loom-shuttle').position.x,
+        piece('loom-roller').rotation.x,
+      ])
+    } else {
+      await page.waitForFunction(() => piece('loom-reed').position.y < 0.8)
+      const printed = await page.evaluate(() =>
+        piece('warp-output').geometry.attributes.uv.getY(0),
+      )
+      assert(printed > 0 && printed < 0.8)
+      await shot('akts-loom')
+      await page.waitForFunction(() => {
+        const cloth = piece('warp-output')
+        return (
+          cloth &&
+          cloth.geometry.attributes.uv.getY(0) === 1 &&
+          piece('loom-roller').rotation.x < -18
+        )
+      })
+      await shot('akts-finished')
+      await page.waitForFunction(
+        () => piece('rug-roll').visible && !piece('warp-output')?.visible,
+      )
+      await shot('akts-picked-up')
+    }
     console.log(id, 'AKTS weaving, drawing, mill and submitted pattern passed')
     assert.deepEqual(errors, [])
   } catch (error) {

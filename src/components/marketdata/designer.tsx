@@ -42,8 +42,7 @@ function RugPreview({
     if (!ctx) return
     const previous = last.current
     last.current = design
-    if (animate && design !== previous)
-      return weavePreview(ctx, previous, design)
+    if (animate && design !== previous) return weavePreview(ctx, design)
     paintRug(ctx, design, 270, 390)
   }, [design, animate])
   return (

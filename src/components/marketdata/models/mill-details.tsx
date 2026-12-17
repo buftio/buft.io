@@ -11,6 +11,9 @@ import {
   MathUtils,
 } from 'three'
 import { type RugDesign } from '../design'
+import { LoomCloth } from '../loom-cloth'
+import { Weaving } from './weaving'
+import type { LoomPose } from '../loom-motion'
 import { useRugTexture } from '../rug'
 import { Figurine, joints } from './figurine'
 import { Clay } from './clay'
@@ -99,10 +102,14 @@ function Steam({
   )
 }
 export function MillDetails({
+  motion,
+  working,
   design,
   still,
 }: {
   design: RugDesign
+  motion: RefObject<LoomPose>
+  working: boolean
   still: boolean
 }) {
   const map = useRugTexture(design)
@@ -134,8 +141,15 @@ export function MillDetails({
         tug * 1.21 +
         Math.sin(t * 6) * 0.24 * (0.5 + 0.5 * Math.cos(t * 1.1)) * (1 - tug)
     if (cord.current) cord.current.scale.y = 1 + tug * 0.54
-    if (upper.current)
-      upper.current.rotation.set(-0.26 * look, 0.75 * look, 0.18 * look)
+    if (upper.current) {
+      const { focus, packing, shuttle } = motion.current
+      const watch = focus * (1 - look)
+      upper.current.rotation.set(
+        (0.19 + 0.03 * packing) * watch - 0.26 * look,
+        (0.39 + 0.058 * shuttle) * watch + 0.75 * look,
+        -0.13 * watch + 0.18 * look,
+      )
+    }
   })
   const trim = useRef<InstancedMesh>(null)
   useLayoutEffect(() => {
@@ -156,6 +170,8 @@ export function MillDetails({
       }}
     >
       <Mill />
+      <Weaving design={design} motion={motion} working={working} />
+      {working && <LoomCloth design={design} motion={motion} map={map} />}
       <TeaSteam vents={weaversTea} paused={still} />
       <group ref={cord} name="whistle-cord" position={[-0.84, 1.3, 1.12]}>
         <Clay
