@@ -103,7 +103,7 @@ export function Dictionary({
       <div className="book-page book-definition" aria-live="polite">
         <span className="book-tab" aria-hidden="true" />
         <span className="object-caption">{entry.kind}</span>
-        <h3>{entry.word}</h3>
+        <h2>{entry.word}</h2>
         {clip && (
           <button
             className="word-sound"
@@ -245,10 +245,10 @@ export function QuizPhone({ onLookup }: { onLookup: (word: string) => void }) {
                   <span>%</span>
                 </strong>
               </div>
-              <h3 ref={heading} tabIndex={-1}>
+              <h2 ref={heading} tabIndex={-1}>
                 <span className="sr-only">{percent}% correct. </span>
                 {score} of {questions.length} correct
-              </h3>
+              </h2>
               <p>{encouragement}</p>
               <ul className="quiz-recap" aria-label="Your answers">
                 {questions.map((item, i) => (
@@ -267,9 +267,9 @@ export function QuizPhone({ onLookup }: { onLookup: (word: string) => void }) {
             </>
           ) : (
             <>
-              <h3 ref={heading} tabIndex={-1}>
+              <h2 ref={heading} tabIndex={-1}>
                 {question.sentence}
-              </h3>
+              </h2>
               <p>What does it mean?</p>
               <div className="quiz-choices">
                 {question.choices.map((choice, i) => (

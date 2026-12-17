@@ -21,7 +21,7 @@
   width: 56%;
   pointer-events: none;
 }
-.spera-narrative h3 {
+.spera-narrative h2 {
   margin: 0 0 8px;
   font-size: clamp(10px, 1vw, 12px);
   text-transform: uppercase;

@@ -132,10 +132,13 @@ async function inspect(browser, width, height, reduced = false) {
     await last('dessert')
     assert.equal(await at('.glite-dialogue button').textContent(), 'dessert')
     assert.equal(
-      await at('.glite-orders button[aria-pressed=true]').getAttribute(
-        'aria-label',
-      ),
-      'Hear dessert again',
+      await page
+        .getByRole('button', {
+          name: /(?=.*dessert)(?=.*hear)(?=.*again)/i,
+          pressed: true,
+        })
+        .count(),
+      1,
     )
     await shot('glite-cake')
     await tap(...(phone ? [190, 317] : [935, 490]))

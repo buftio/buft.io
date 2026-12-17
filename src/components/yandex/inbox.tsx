@@ -37,7 +37,7 @@ export function VacancyBrief({
         <small>
           {vacancy.checks} CHECKS · {vacancy.budget} CREDITS · {vacancy.cap} MAX
         </small>
-        <h3 tabIndex={-1}>{vacancy.role}</h3>
+        <h2 tabIndex={-1}>{vacancy.role}</h2>
         <p>
           Hire <b>{vacancy.seats} people</b> with <b>{vacancy.years}+ years</b>{' '}
           in production.

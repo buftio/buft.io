@@ -175,12 +175,12 @@
 .hiring-paper p {
   margin: 8px 0;
 }
-.hiring-paper h3,
+.hiring-paper h2,
 .hiring-paper h4 {
   line-height: 1.3;
   margin: 8px 0 14px;
 }
-.hiring-paper h3 {
+.hiring-paper h2 {
   font-size: 22px;
   letter-spacing: -0.035em;
   font-weight: 800;
@@ -408,7 +408,7 @@
   border-bottom: 5px dotted #a08054;
   animation: hiring-paper-in 220ms ease-out;
 }
-.hiring-receipt h3 {
+.hiring-receipt h2 {
   margin: 0 0 10px;
   font-size: 21px;
   letter-spacing: -0.025em;
@@ -436,7 +436,7 @@
   max-width: 810px;
   margin: 0 auto;
 }
-.hiring-results h3 {
+.hiring-results h2 {
   font-size: 29px;
 }
 .hiring-result-numbers {

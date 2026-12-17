@@ -35,7 +35,7 @@ export function Vacancy() {
       aria-label="Vacancy requirements"
     >
       <small>VACANCY / FS-03</small>
-      <h3>{vacancy.role}</h3>
+      <h2>{vacancy.role}</h2>
       <div className="hiring-tags">
         {vacancy.tags.map((tag) => (
           <span className="hiring-tag" key={tag}>
@@ -123,7 +123,7 @@ export function CandidateFile({
       <div className="hiring-file-top">
         <div>
           <EvidenceNote game={game} kind="application" dispatch={dispatch} />
-          <h3 tabIndex={-1}>{candidate.name}</h3>
+          <h2 tabIndex={-1}>{candidate.name}</h2>
         </div>
         <Portrait index={game.current} />
       </div>

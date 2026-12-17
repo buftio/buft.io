@@ -133,7 +133,7 @@
   position: absolute;
   inset: -6px;
 }
-.hiring-file-top h3 {
+.hiring-file-top h2 {
   margin: 8px 0 0;
 }
 .hiring-extras {
@@ -168,7 +168,7 @@
   position: relative;
   margin-bottom: 16px;
 }
-.hiring-mark h3 {
+.hiring-mark h2 {
   font-weight: 700;
   margin: 0;
 }
@@ -205,7 +205,7 @@
     padding: 18px;
     gap: 18px;
   }
-  .hiring-brief h3 {
+  .hiring-brief h2 {
     font-size: 21px;
   }
   .hiring-sort {

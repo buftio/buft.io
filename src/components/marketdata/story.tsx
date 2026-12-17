@@ -45,6 +45,8 @@ export default function CarpetFactoryStory({
   const last =
     workshop.guests[workshop.guests.length - workshop.queue.length - 1]
   const cafe = projects.findIndex((project) => project.id === 'glite')
+  const invitation: `#${string}` =
+    last && /^[a-z0-9-]+$/i.test(last.id) ? `#cafe/${last.id}` : '#cafe'
   const shown = workshop.active?.design ?? design
   return (
     <article
@@ -181,8 +183,8 @@ export default function CarpetFactoryStory({
       {last && !workshop.storageError && (
         <a
           className="rug-invitation"
-          href={projectPath(cafe) + '#cafe'}
-          onClick={enhance(() => onSwitch(cafe, '#cafe'))}
+          href={projectPath(cafe) + invitation}
+          onClick={enhance(() => onSwitch(cafe, invitation))}
         >
           <Coffee size={19} />
           <span>

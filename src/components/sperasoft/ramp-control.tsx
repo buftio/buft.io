@@ -48,7 +48,11 @@ export function RampControl({
       ref={handle}
       className="spera-ramp"
       data-lifting={jump === 'adjusting' || undefined}
-      aria-label="Lift the end of the ski jump and release the ball"
+      aria-label={
+        missed
+          ? 'A little higher. Lift the ramp and release the ball'
+          : 'Lift the ramp and release the ball'
+      }
       aria-describedby="spera-ramp-help"
       aria-disabled={busy}
       tabIndex={jump === 'delivered' ? -1 : undefined}

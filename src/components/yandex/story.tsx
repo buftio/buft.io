@@ -121,14 +121,14 @@ export default function YandexStory({ reduced, onReady }: StoryProps) {
   }, [said, file.reply, scroll])
   useEffect(() => {
     if (!file.decision) return
-    feedback.current?.querySelector('h3')?.focus({ preventScroll: true })
+    feedback.current?.querySelector('h2')?.focus({ preventScroll: true })
     story.current?.scrollIntoView({ block: 'start', behavior: scroll })
   }, [file.decision, scroll])
   useEffect(() => {
     const heading = finished
-      ? desk.current?.querySelector<HTMLElement>('.hiring-results h3')
+      ? desk.current?.querySelector<HTMLElement>('.hiring-results h2')
       : inOffice
-        ? paper.current?.querySelector<HTMLElement>('.hiring-file h3')
+        ? paper.current?.querySelector<HTMLElement>('.hiring-file h2')
         : null
     heading?.focus({ preventScroll: true })
     if (finished) desk.current?.scrollIntoView({ behavior: scroll })

@@ -49,13 +49,13 @@
   .hiring-vacancy {
     transform: none;
   }
-  .hiring-vacancy h3 {
+  .hiring-vacancy h2 {
     font-size: 19px;
   }
   .hiring-file {
     line-height: 1.45;
   }
-  .hiring-file h3,
+  .hiring-file h2,
   .hiring-file .hiring-facts {
     margin-block: 6px;
   }
@@ -219,7 +219,7 @@
     width: 100%;
     justify-content: center;
   }
-  .hiring-brief h3 {
+  .hiring-brief h2 {
     margin: 3px 0;
   }
   .hiring-brief .hiring-tags {
@@ -249,7 +249,7 @@
     padding-inline: 9px;
     font-size: 10px;
   }
-  .hiring-receipt h3 {
+  .hiring-receipt h2 {
     font-size: 17px;
   }
   .hiring-mark {
@@ -280,7 +280,7 @@
   .hiring-file p {
     margin-block: 5px;
   }
-  .hiring-file h3 {
+  .hiring-file h2 {
     font-size: 20px;
   }
 }

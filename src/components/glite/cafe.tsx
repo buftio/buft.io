@@ -28,6 +28,7 @@ import { Clay, type Piece } from './clay'
 import { DesertEnvironment, DesertHat } from '../three/glite-desert'
 
 type Props = {
+  carpet: string
   handle: RefObject<HTMLButtonElement | null>
   corrected: boolean
   evening: boolean
@@ -125,6 +126,7 @@ function Plate({
 
 function Characters({
   corrected,
+  carpet,
   paused,
   onReady,
   evening,
@@ -133,7 +135,7 @@ function Characters({
   onSwap,
 }: Props) {
   const source = useGLTF('/glite-room.glb')
-  const rug = useMemo(() => deliveredDesign(), [])
+  const rug = useMemo(() => deliveredDesign(carpet), [carpet])
   const { scene, salon, rig } = useMemo(() => {
     const result = clone(source.scene)
     if (rug) {

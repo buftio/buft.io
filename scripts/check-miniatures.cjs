@@ -94,7 +94,7 @@ async function inspect(browser, width, height, reduced) {
     await pull.press('Enter')
     await get('.glite-story.is-lit').waitFor()
     await get('.glite-dialogue button').click()
-    const word = get('.book-definition h3')
+    const word = get('.book-definition h2')
     assert.equal(await word.textContent(), 'desert')
     const query = get('.dictionary-search input')
     await query.fill('xyz')
@@ -133,7 +133,7 @@ async function inspect(browser, width, height, reduced) {
       }
       await get('.quiz-result').waitFor()
       assert.match(
-        await get('.quiz-result h3').textContent(),
+        await get('.quiz-result h2').textContent(),
         run === 1 ? /2 of 4/ : /4 of 4/,
       )
       await shot('quiz-' + run, 150)
@@ -437,7 +437,7 @@ async function inspect(browser, width, height, reduced) {
     await invite.click()
     await get('.glite-story:not(.is-desert)').waitFor()
     await get('.project-window-bar:not([data-loading])').waitFor()
-    assert.match(page.url(), /glite2025#cafe$/)
+    assert.equal(new URL(page.url()).hash, '#cafe/' + saved.carpets[1].id)
     await shot('returned-rug', reduced ? 150 : 950)
     console.log(
       width,

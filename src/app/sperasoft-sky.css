@@ -174,7 +174,7 @@
   }
 }
 .spera-intro span,
-.spera-halo h3 {
+.spera-halo h2 {
   font:
     12px 'DM Mono',
     monospace;
@@ -205,7 +205,7 @@
   margin-top: 20px;
   color: #ffeddc;
 }
-.spera-halo h3 {
+.spera-halo h2 {
   font-size: 11px;
   margin-bottom: 4px;
 }
@@ -238,7 +238,7 @@
     max-width: 460px;
   }
   .spera-intro span,
-  .spera-halo h3 {
+  .spera-halo h2 {
     font-size: 10px;
   }
   .spera-halo p {

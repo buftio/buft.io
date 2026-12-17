@@ -29,7 +29,7 @@ export function Receipt({
       <div className="hiring-mark">
         <Portrait index={game.current} />
         <div>
-          <h3 tabIndex={-1}>{candidate.name}</h3>
+          <h2 tabIndex={-1}>{candidate.name}</h2>
           <strong className="hiring-ink" data-hired={decision.kind === 'hire'}>
             {decision.kind === 'hire' ? 'HIRED' : 'REJECTED'}
           </strong>
@@ -92,11 +92,11 @@ export function DayReview({
       aria-label="End of day review"
     >
       <small>END OF DAY / RECRUITMENT</small>
-      <h3 tabIndex={-1}>
+      <h2 tabIndex={-1}>
         {names.length
           ? `Hired ${names.join(' and ')} for ${score.total} credits`
           : 'No hires today'}
-      </h3>
+      </h2>
       <button className="hiring-next" onClick={replay}>
         <RotateCcw size={17} />
         Another day

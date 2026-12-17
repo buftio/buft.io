@@ -24,7 +24,7 @@ async function portraits() {
     const width = 144,
       height = 180
     for (const { name } of candidates) {
-      await page.locator('.hiring-file h3').filter({ hasText: name }).waitFor()
+      await page.locator('.hiring-file h2').filter({ hasText: name }).waitFor()
       await page
         .locator('dialog')
         .evaluate((el) => el.scrollTo({ top: 0, behavior: 'instant' }))

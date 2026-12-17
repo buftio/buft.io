@@ -60,6 +60,9 @@ test('the cafe uses the latest finished carpet, including edits to individual sq
   assert.equal(deliveredDesign(), null)
   save([rug(1), rug(2), { ...rug(3), design: { pixels: [] } }])
   assert.deepEqual(deliveredDesign(), rug(2).design)
+  assert.deepEqual(deliveredDesign('1'), rug(1).design)
+  assert.deepEqual(deliveredDesign('3'), rug(2).design)
+  assert.deepEqual(deliveredDesign('unknown'), rug(2).design)
 })
 
 test('the notebook keeps the three fitted shadows in order through another attempt', () => {

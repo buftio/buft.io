@@ -261,7 +261,7 @@ export function Clipboard({
         aria-labelledby="lumi-clipboard-title"
       >
         <span className="lumi-eyebrow">Free build</span>
-        <h3 id="lumi-clipboard-title">Your bench</h3>
+        <h2 id="lumi-clipboard-title">Your bench</h2>
         <p>Up to eight carbons and one OH group. The screen reads it back.</p>
         <div className="lumi-clipboard-actions">
           <button type="button" onClick={() => lab.chooseTask(0)}>
@@ -285,7 +285,7 @@ export function Clipboard({
           Try it
           <FieldSketch />
         </span>
-        <h3 id="lumi-clipboard-title">Move the red bead</h3>
+        <h2 id="lumi-clipboard-title">Move the red bead</h2>
         <p id="lumi-sample-note" aria-live="polite">
           {lab.molecule.atoms[3].x === 0
             ? 'Same formula. The 2 marks the middle carbon.'
@@ -325,9 +325,9 @@ export function Clipboard({
         Bottle {lab.task + 1} of {challenges.length}
         {done ? ' · made' : ''}
       </span>
-      <h3 id="lumi-clipboard-title">
+      <h2 id="lumi-clipboard-title">
         {complete ? 'Made' : 'Make'} {challenge.target}
-      </h3>
+      </h2>
       {!complete && !hint && (
         <Recipe goal={challenge.goal} built={lab.molecule} />
       )}

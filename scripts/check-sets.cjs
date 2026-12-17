@@ -101,7 +101,7 @@ async function check(browser, width, height, reducedMotion) {
     await hit(react)
     assert.match(await at('.hiring-next').first().innerText(), /Mira/)
     await hit(at('.hiring-brief .hiring-next'))
-    assert.equal(await at('.hiring-file h3').innerText(), 'Mira Solano')
+    assert.equal(await at('.hiring-file h2').innerText(), 'Mira Solano')
     assert.equal(await at('.hiring-file [data-listed=true]').count(), 1)
     if (reducedMotion !== 'reduce') assert(await at('.hiring-skip').isVisible())
     if (!phone) {
@@ -220,7 +220,7 @@ async function check(browser, width, height, reducedMotion) {
       '100%',
     )
     assert.match(
-      await at('.hiring-results h3').innerText(),
+      await at('.hiring-results h2').innerText(),
       /Aiko and Samuel for 215/,
     )
     await snap('hiring-day')

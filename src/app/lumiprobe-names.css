@@ -70,7 +70,7 @@
   font-size: 12px;
   line-height: 1.38;
 }
-.lumi-stage.is-stacked .lumi-clipboard h3 {
+.lumi-stage.is-stacked .lumi-clipboard h2 {
   font-size: 16px;
 }
 .lumi-stage.is-stacked .lumi-clipboard .lumi-eyebrow {
@@ -161,7 +161,7 @@
     padding: 9px;
     gap: 4px;
   }
-  .lumi-stage.is-stacked .lumi-clipboard h3 {
+  .lumi-stage.is-stacked .lumi-clipboard h2 {
     font-size: 14px;
   }
   .lumi-stage.is-stacked .lumi-clipboard p {
@@ -182,7 +182,7 @@
     font-size: 11px;
     line-height: 1.28;
   }
-  .lumi-stage.is-compact.is-sample .lumi-clipboard h3 {
+  .lumi-stage.is-compact.is-sample .lumi-clipboard h2 {
     font-size: 14px;
   }
   .lumi-stage.is-compact.is-sample .lumi-clipboard-actions {
@@ -267,7 +267,7 @@
     padding: 6px;
     gap: 2px;
   }
-  .lumi-stage:not(.is-stacked) .lumi-clipboard h3 {
+  .lumi-stage:not(.is-stacked) .lumi-clipboard h2 {
     font-size: 13px;
   }
   .lumi-stage:not(.is-stacked) .lumi-eyebrow {

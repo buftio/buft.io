@@ -105,7 +105,7 @@ export function Designer({
   return (
     <div className="carpet-designer" ref={designer}>
       <div className="designer-heading">
-        <h3>Design a rug</h3>
+        <h2>Design a rug</h2>
         <svg
           className="designer-needle"
           viewBox="0 0 108 36"

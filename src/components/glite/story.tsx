@@ -18,13 +18,16 @@ function followHash(notify: () => void) {
   window.addEventListener('hashchange', notify)
   return () => window.removeEventListener('hashchange', notify)
 }
-const inCafe = () => window.location.hash === '#cafe'
+const invitation = () => {
+  const hash = window.location.hash
+  return hash === '#cafe' || hash.startsWith('#cafe/') ? hash : ''
+}
 
 export default function GliteStory({ reduced, onReady }: StoryProps) {
   const handle = useRef<HTMLButtonElement>(null)
-  const invited = useSyncExternalStore(followHash, inCafe, () => false)
+  const invited = useSyncExternalStore(followHash, invitation, () => '')
   const [order, setOrder] = useState<boolean | null>(null)
-  const corrected = order ?? invited
+  const corrected = order ?? Boolean(invited)
   const [selection, setWord] = useState<string | null>(null)
   const [evening, setEvening] = useState(true)
   const { stop, pronounce } = useVoice()
@@ -85,6 +88,7 @@ export default function GliteStory({ reduced, onReady }: StoryProps) {
             onRetry={clearCafe}
           >
             <Cafe
+              carpet={invited.slice(6)}
               handle={handle}
               corrected={corrected}
               evening={evening}

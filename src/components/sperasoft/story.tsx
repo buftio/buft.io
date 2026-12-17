@@ -117,7 +117,7 @@ export default function SperasoftStory({
         </header>
         <Cable />
         <aside className="spera-narrative spera-halo">
-          <h3>Test run</h3>
+          <h2>Test run</h2>
           <p>
             My tests ran inside the game editor. Here you can change the jump
             and send the match ball down to the stadium.
@@ -146,7 +146,7 @@ export default function SperasoftStory({
             </SceneBoundary>
           </figure>
           <aside className="spera-narrative spera-artists">
-            <h3>For the artists</h3>
+            <h2>For the artists</h2>
             <p>I linked Maya to Perforce and cut a four-hour task in half.</p>
           </aside>
           <button
@@ -167,7 +167,7 @@ export default function SperasoftStory({
             </span>
           </button>
           <aside className="spera-narrative spera-fifa">
-            <h3>Pick your captain</h3>
+            <h2>Pick your captain</h2>
             <p>I built FIFA 22 squad menus with designers and QA.</p>
           </aside>
           {squad.map(({ kit, x, number }) => (
