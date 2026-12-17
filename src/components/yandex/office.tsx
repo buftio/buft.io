@@ -1,7 +1,8 @@
 'use client'
 import { useFirstFrame } from '../three/first-frame'
 
-import { Canvas, useFrame, useThree } from '@react-three/fiber'
+import { useFrame, useThree } from '@react-three/fiber'
+import { SceneCanvas as Canvas } from '@/components/three/scene-canvas'
 import { useCallback, useLayoutEffect, useRef, type RefObject } from 'react'
 import { type Object3D, Group, MathUtils, Vector3 } from 'three'
 import { Clay } from '../marketdata/models/clay'

@@ -1,7 +1,8 @@
 'use client'
 import { useFirstFrame, DioramaResolution } from '../three/first-frame'
 
-import { Canvas, useThree } from '@react-three/fiber'
+import { useThree } from '@react-three/fiber'
+import { SceneCanvas as Canvas } from '@/components/three/scene-canvas'
 import { useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import { Workshop } from './workshop'
 import { SkiJump } from './ski-jump'

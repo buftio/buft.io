@@ -1,7 +1,8 @@
 'use client'
 import { useTravel } from '@/components/world-travel'
 
-import { Canvas, useFrame } from '@react-three/fiber'
+import { useFrame } from '@react-three/fiber'
+import { SceneCanvas as Canvas } from '@/components/three/scene-canvas'
 import {
   Suspense,
   useCallback,

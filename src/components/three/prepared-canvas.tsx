@@ -1,6 +1,7 @@
 'use client'
 
-import { Canvas, useThree } from '@react-three/fiber'
+import { useThree } from '@react-three/fiber'
+import { SceneCanvas as Canvas } from '@/components/three/scene-canvas'
 import { Suspense, useLayoutEffect, useState, type ComponentProps } from 'react'
 
 // Give the browser a paint between assembling the models and compiling their

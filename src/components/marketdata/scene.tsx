@@ -2,7 +2,8 @@
 
 import { DioramaResolution } from '../three/first-frame'
 import { AmbientFrames } from '../three/ambient-frames'
-import { Canvas, useThree } from '@react-three/fiber'
+import { useThree } from '@react-three/fiber'
+import { SceneCanvas as Canvas } from '@/components/three/scene-canvas'
 import { useLayoutEffect, useMemo, useState, type RefObject } from 'react'
 import { Vector3 } from 'three'
 import { type Carpet, type RugDesign } from './design'
