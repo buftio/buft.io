@@ -108,7 +108,7 @@ export function Flower({
     )
     state.scale = follow(
       scale,
-      active ? 0.55 : near ? 0.52 : first ? 0.48 : 0.39,
+      active ? 0.59 : near ? 0.56 : first ? 0.515 : 0.39,
       delta,
       7,
       reduced,
@@ -118,7 +118,8 @@ export function Flower({
       const { x, z } = root.position
       ripples.add(x, z, 0.29)
     }
-    const base = index * 3
+    // One vec4 per lotus holds size, opening, model scale and clearance angle.
+    const base = index * 4
     blooms[base] = state.scale
     blooms[base + 1] = state.bloom
     const raised = Math.fround(
@@ -138,30 +139,31 @@ export function Flower({
     const w = radius * state.scale
     const h = Math.max(
       THREE.MathUtils.clamp(23 / pixels, 0.52 * w, w),
-      0.731 * raised,
+      0.798 * raised,
     )
     area.scale.set(w, h, w)
-    area.position.y = 0.53 * state.scale + 0.367 * raised
+    area.position.y = 0.53 * state.scale + 0.414 * raised
     plinth.visible = raised > 0.018
     if (!model.current) return
     if (!plinth.visible) return void model.current.body.removeFromParent()
     if (!model.current.body.parent) plinth.add(model.current.body)
     const time = sky.time.value
     const a = state.attention
-    plinth.position.y = motion[3 * index + 1] + 0.21 * raised + 0.014 * a
+    plinth.position.y = motion[index * 3 + 1]
     plinth.scale.setScalar(raised * (1 + 0.085 * a))
     plinth.rotation.set(
-      motion[3 * index],
+      motion[index * 3],
       projectAngle(index) -
         0.24 -
         (index === 0
           ? THREE.MathUtils.clamp(-camera.position.x * 0.074, 0, 0.55)
           : 0) +
-        0.075 * Math.sin(0.87 * time) +
-        0.19 * a,
-      motion[3 * index + 2],
+        0.036 * Math.sin(0.87 * time) +
+        0.15 * a,
+      motion[index * 3 + 2],
+      'ZXY',
     )
-    model.current.tick(time, a, sky.moon.value)
+    blooms[base + 3] = model.current.tick(time, a, sky.moon.value)
   })
   return (
     <group position={projectPosition(index)} ref={group}>

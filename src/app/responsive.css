@@ -1,13 +1,6 @@
 @media (max-width: 600px) {
-  .project-mark {
-    width: 16px;
-    height: 16px;
-  }
-  .rug-mark {
-    width: 12px;
-  }
-  .monogram-mark {
-    font-size: 12px;
+  .project-tabs {
+    --mark-size: clamp(17px, 5.1vw, 20px);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -106,6 +99,20 @@
       #170f1cdd 78%,
       transparent
     );
+  }
+}
+@media (width < 700px) and (height > 685px) {
+  .story-layer:has(.hero-role) {
+    bottom: clamp(80px, 13dvh - clamp(0px, 30vw - 13.5dvh, 21px), 125px);
+  }
+}
+@media (width < 390px) and (height > 500px) {
+  .hero-role {
+    letter-spacing: 0.09em;
+    gap: 6px;
+  }
+  .hero-role::before {
+    width: 17px;
   }
 }
 @media (min-height: 501px) and (max-height: 752px) and (max-width: 699px) {

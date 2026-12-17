@@ -103,15 +103,33 @@ async function run(page) {
         ? page.keyboard.press('Escape')
         : hit(page.locator('.lake-link')),
     )
+  const models = ['/rock.glb', '/sitting.glb']
+  const requests = []
+  page.on('request', (request) => {
+    const path = new URL(request.url()).pathname
+    if (models.includes(path)) requests.push(path)
+  })
   if (mode === 'direct') {
     for (const [i, p] of projects.entries()) {
+      requests.length = 0
       await page.goto(site + '/p/' + p.slug)
       await ready(i)
+      assert.deepEqual(requests, [], 'Direct visits skip the lake models')
       await leave(i)
+      assert.deepEqual(
+        requests.sort(),
+        models,
+        'Request each lake model once on return',
+      )
     }
   } else {
     await page.goto(site + '/#' + projects[start].slug)
     await ready(null)
+    assert.deepEqual(
+      requests.sort(),
+      models,
+      'Request each lake model once on arrival',
+    )
     await page.waitForTimeout(800)
     if (mode === 'lake') {
       for (let i = 0; i <= last; i++) {
@@ -132,6 +150,11 @@ async function run(page) {
       await leave(last - start)
     }
   }
+  assert.deepEqual(
+    requests.sort(),
+    models,
+    'Keep the same lake models through transitions',
+  )
   assert.deepEqual(errors, [])
   assert.deepEqual(
     issues,

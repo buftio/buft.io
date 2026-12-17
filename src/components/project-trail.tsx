@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { House, Mouse } from 'lucide-react'
 import { useRef, type PointerEvent } from 'react'
 import { projects } from '@/lib/projects'
-import { ProjectToken } from './project-token'
+import { ProjectMark } from './project-mark'
 import { projectPath, enhance } from './project-link'
 
 type Props = {
@@ -136,7 +136,7 @@ export function ProjectTrail({
             {...marker(index)}
           >
             <span className="nav-title">{item.name}</span>
-            <ProjectToken index={index} />
+            <ProjectMark project={item} />
             <i />
           </a>
         ))}

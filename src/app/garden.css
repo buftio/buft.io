@@ -401,11 +401,6 @@
 .project-nav > .is-preview .nav-title {
   opacity: 1;
 }
-.project-nav > .is-preview .project-mark {
-  opacity: 1;
-  filter: none;
-  transform: translateY(-3px);
-}
 .project-nav > .is-preview i {
   background: linear-gradient(90deg, transparent, #ffbe7caa, transparent);
 }
@@ -457,17 +452,8 @@
     transparent 70%
   );
 }
-.project-tabs .project-mark {
-  transition:
-    transform 0.26s ease-out,
-    filter 0.18s,
-    opacity 0.18s;
-}
 .home-mark {
   color: #ffb989;
-}
-.project-tabs > :is(:hover, :focus-visible) .project-mark {
-  transform: translate(var(--hover-x, 0), var(--hover-y, -2px));
 }
 .project-tabs .nav-title {
   position: absolute;

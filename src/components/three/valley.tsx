@@ -259,7 +259,7 @@ export function ReflectionMaterial({
         varying vec3 gleam;
         #ifdef USE_INSTANCING
           uniform vec3 lantern[${projects.length}];
-          uniform vec3 blooms[${projects.length}];
+          uniform vec4 blooms[${projects.length}];
         #endif
         void main(){
           gleam=vec3(1.,.32,.064);

@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 import { preload } from 'react-dom'
 import { shrinePath } from '@/lib/site'
 import type { SceneProps } from '../scene'
+import { warmModels } from './lake-models'
 import { GardenPoster } from './garden-poster'
 import { SceneBoundary } from '../scene-boundary'
 
@@ -50,13 +51,7 @@ export function GardenStart({
   const stoneLink = useRef<HTMLAnchorElement>(null)
   const [showScene, setShowScene] = useState(landing)
   useEffect(() => {
-    if (!landing) return
-    for (const model of ['/sitting.glb', '/rock.glb'])
-      preload(model, {
-        as: 'fetch',
-        crossOrigin: 'anonymous',
-        fetchPriority: 'low',
-      })
+    if (landing) warmModels()
   }, [landing])
   // Mount on the first return and keep that canvas for later crossings.
   if (!showScene && scene.selected === null) setShowScene(true)

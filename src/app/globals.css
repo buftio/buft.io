@@ -118,57 +118,67 @@ html.is-spinning .world {
   cursor: grabbing;
 }
 .project-mark {
-  display: grid;
+  display: inline-grid;
   place-items: center;
-  width: 20px;
-  height: 20px;
-  object-fit: contain;
-  filter: grayscale(1) brightness(1.2);
-  opacity: 0.74;
-  transition:
-    opacity 0.2s,
-    filter 0.2s;
-}
-.rug-mark {
-  width: 15px;
-}
-.monogram-mark::before {
-  content: attr(data-mark);
-}
-.monogram-mark {
-  justify-content: center;
-  font-family: 'Manrope', sans-serif;
-  font-weight: 800;
-  font-size: 15px;
+  place-content: center;
+  flex: none;
+  width: 1em;
+  height: 1em;
+  font:
+    800 var(--mark-size, 20px)/1 Manrope,
+    sans-serif;
   letter-spacing: 0;
-  white-space: nowrap;
+  vertical-align: middle;
   color: var(--project-color);
 }
-.project-tabs > :is(:hover, :focus-visible, .current) .project-mark {
-  filter: none;
-  opacity: 1;
+.project-mark > :is(img, svg) {
+  width: 1em;
+  height: 1em;
+  object-fit: contain;
 }
-.project-tabs .project-token {
-  width: min(7.25vw, 34px);
-  height: auto;
-  aspect-ratio: 1;
-  background-image: url('/stills/lotuses.webp');
-  background-repeat: no-repeat;
-  filter: saturate(0.65);
-  opacity: 0.85;
+.project-mark[data-mark]::before {
+  content: attr(data-mark);
+  text-box: trim-both cap alphabetic;
+}
+.project-mark[data-company='epam']::before {
+  font-size: 0.76em;
+  letter-spacing: -0.04em;
+  padding-right: 0.04em;
+  text-box-edge: ex alphabetic;
+}
+.project-mark[data-company='kontur'] img {
+  scale: 0.86;
+  outline: 1px solid #ffdfbb5e;
+  border-radius: 25%;
+}
+.project-mark[data-company='glite'] img {
+  scale: 0.9;
+}
+.project-mark[data-company='quantori'] img {
+  scale: 1.03;
+  translate: -2% -2%;
+}
+.project-mark[data-company='sperasoft'] img {
+  translate: 0 -5%;
+}
+.project-mark[data-company='lumiprobe'] img {
+  translate: 4% 0;
+}
+.project-tabs {
+  --mark-size: 23px;
+}
+.project-tabs .project-mark {
+  opacity: 0.87;
+  filter: saturate(0.75);
+  transition:
+    filter 0.18s,
+    opacity 0.18s;
 }
 .project-tabs
-  > :is(.current, :focus-visible, :hover, .is-preview)
-  .project-token {
+  > :is(:hover, :focus-visible, .current, .is-preview)
+  .project-mark {
+  filter: drop-shadow(0 1px 5px #ffa24c55);
   opacity: 1;
-  filter: drop-shadow(0 2px 8px #ff9b414d);
-}
-@media (min-width: 760px) {
-  .project-tabs
-    > :is(.current, :focus-visible, :hover, .is-preview)
-    .project-token {
-    transform: translateY(-3px) scale(1.14);
-  }
 }
 .scroll-track {
   pointer-events: none;
