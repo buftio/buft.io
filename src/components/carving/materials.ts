@@ -26,6 +26,9 @@ const timber = /* glsl */ `
   vec2 toLamp = p-lamp.xy;
   float amber = exp(-.29*dot(toLamp,toLamp))*lamp.z;
   walnut *= vec3(.86,.76,.88)+vec3(4.9,3.56,1.87)*amber;
+  vec2 gleam=toLamp-vec2(0.,1.02);
+  float polish=exp(-dot(gleam*gleam,vec2(2.23,.403)));
+  walnut+=vec3(.53,.172,.024)*polish*lamp.z*(.25+.75*grain.r)*smoothstep(.0,.018,space);
   diffuseColor.rgb=walnut;
 `
 
@@ -65,7 +68,7 @@ function plane(
   depth: number,
   z: number,
   body: string,
-  lamp: THREE.Vector3,
+  lamp: THREE.Vector4,
   hover: { value: number },
 ) {
   const mat = new THREE.MeshLambertMaterial()
@@ -83,7 +86,7 @@ function plane(
     shader.fragmentShader =
       /*glsl*/ `
       uniform sampler2D grainMap;
-      uniform vec3 lamp;
+      uniform vec4 lamp;
       uniform float hover;
       varying vec2 grainUV;
       vec3 noiseAt(vec2 p){return texture2D(grainMap,p/256.).rgb;}
@@ -106,7 +109,7 @@ function plane(
 export function desk(
   root: THREE.Group,
   noise: THREE.Texture,
-  lamp: THREE.Vector3,
+  lamp: THREE.Vector4,
   hover: { value: number },
 ) {
   plane(root, noise, bench - 0.018, 34, 11.39, timber, lamp, hover)

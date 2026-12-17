@@ -128,7 +128,7 @@ export function fireside(
   root: THREE.Group,
   table: Table,
   glow: THREE.Texture,
-  light: THREE.Vector3,
+  light: THREE.Vector4,
 ) {
   const { cup, teaLeaf, steam } = tea(root, glow)
   const { lamp, shade, bloom, fleck } = lantern(root, glow)
@@ -143,7 +143,7 @@ export function fireside(
     const flame =
       (0.977 + 0.036 * Math.cos(t * 3.73) + 0.019 * Math.sin(t * 7.689)) *
       (1 - dim * 0.779)
-    light.set(lampX, lampZ, flame)
+    light.set(lampX, lampZ, flame, bench + 0.79 * lampSize)
     lamp.position.set(lampX, bench, lampZ)
     lamp.scale.setScalar(lampSize)
     lamp.rotation.y = -0.18

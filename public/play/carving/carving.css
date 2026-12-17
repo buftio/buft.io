@@ -60,7 +60,9 @@ body {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(130deg, #231835, #281936bd 35%, #100e20);
+  background:
+    radial-gradient(ellipse at 54% 23%, #ff995939 2%, transparent 42%),
+    linear-gradient(130deg, #1a1736, #291a3cde 57%, #100e20);
   opacity: var(--shadow, 0.68);
   pointer-events: none;
 }
@@ -164,6 +166,7 @@ button:focus-visible {
   inset: 15% 0 0;
   border-radius: 34%;
   background: #0e0818;
+  box-shadow: -14px -56px 84px #ffaf5045;
   filter: blur(22px);
   opacity: 0.86;
   transform: translate(2.5%, 4%);

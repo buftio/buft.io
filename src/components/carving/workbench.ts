@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import { redstart } from '../spring/bird'
 import { bed, pools } from '../spring/channels'
 import { grain } from '../spring/slate'
+import { attachFilm } from '../three/film'
 import { release } from '../three/release'
 import { glowMap } from '../spring/sculpt'
 import type { Block } from './block'
@@ -64,6 +65,7 @@ export async function workbench(
   camera.position.set(0, cos * 20, sin * 20)
   camera.lookAt(0, 0, 0)
   const scene = new THREE.Scene()
+  const finish = attachFilm(scene, renderer, 'stone')
   scene.background = new THREE.Color('#292039')
   const root = new THREE.Group()
   const key = new THREE.DirectionalLight('#ffd19e', 3.12)
@@ -91,7 +93,7 @@ export async function workbench(
   renderer.shadowMap.type = THREE.PCFShadowMap
   const noise = grain(),
     glow = glowMap()
-  const lamp = new THREE.Vector3()
+  const lamp = new THREE.Vector4()
   const hover = { value: 0 }
   const water = desk(root, noise, lamp, hover)
   const rock = soapstone(root, stone, pose, noise, lamp)
@@ -162,6 +164,7 @@ export async function workbench(
     cancelAnimationFrame(warm)
     lens.dispose()
     key.shadow.dispose()
+    finish()
     release(scene, renderer)
     renderer.dispose()
   }

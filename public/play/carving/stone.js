@@ -24,6 +24,7 @@ export function createStoneRenderer(canvas, carving) {
   const texture = new Float32Array(n)
   const { trim, seal, gold } = gilding(carving)
   const glimmer = new Float32Array(n)
+  const reflection = new Float32Array(n)
   const edges = outline.map(([x, y], i) => {
     const next = outline[(i + 1) % outline.length]
     const dx = (next[0] - x) * W
@@ -75,8 +76,11 @@ export function createStoneRenderer(canvas, carving) {
         (start[i] - 1.02) * 746 +
         7 * strata +
         quartz * (13 + 8 * noise)
+      const slant = x / W + y / H * 0.47
+      const band = Math.max(0, 1 - Math.abs(slant - 0.56) * 3.4)
+      reflection[i] = band * band * (0.82 + 0.18 * strata)
       glimmer[i] =
-        (0.88 + noise * 0.16 + 0.15 * Math.sin(x * 0.039 + y * 0.027)) / 255
+        (0.86 + 0.26 * reflection[i] + noise * 0.11 + 0.16 * Math.sin(x * 0.039 + y * 0.027)) / 255
       if (
         !zone[i] &&
         (zone[i - 2] || zone[i + 2] || zone[i - W * 2] || zone[i + W * 2])
@@ -86,7 +90,7 @@ export function createStoneRenderer(canvas, carving) {
   }
 
   return function drawStone(revealed) {
-    const shine = 0.8 + revealed * 0.3
+    const shine = 0.92 + revealed * 0.25
     for (let y = 1; y < H - 1; y++) {
       const above = Math.max(0, y - 5) * W
       for (let x = 1; x < W - 1; x++) {
@@ -100,28 +104,29 @@ export function createStoneRenderer(canvas, carving) {
         const right = cur[i + 1] - cur[i - 1]
         const down = cur[i + W] - cur[i - W]
         const slope =
-          (right * 320 + down * 390) / (1 + (right * right + down * down) * 32)
+          (right * 420 + down * 462) / (1 + (right * right + down * down) * 32)
         const shadow = Math.max(
           0,
           Math.max(cur[above + x], cur[i - Math.min(x, 4)]) - height,
         )
         const patina = texture[i] * (1 - polished * 0.66)
         const brightness =
-          face[i] + patina + slope + 64 * polished - 77 * cut - 62 * shadow
+          face[i] + patina + slope + 74 * polished - 83 * cut - 75 * shadow
         const warm = Math.max(0, brightness - 86)
         const worn = Math.max(0, 1 - cut * 16)
         const leaf =
           (trim[i] + seal[i] * worn + gold[i] * polished) * glimmer[i]
         const foil = Math.min(1, leaf)
         const honey = leaf * shine
+        const veil = reflection[i] * (1 - polished * 0.7)
         pixels[p] =
-          (brightness + warm * 0.37 - 5 + polished * 29) * (1 - foil) +
+          (brightness + warm * 0.46 - 32 + polished * 44 + veil * 14) * (1 - foil) +
           289 * honey
         pixels[p + 1] =
-          (brightness + warm * 0.08 + polished * 9) * (1 - foil) + 193 * honey
+          (brightness + warm * 0.17 - 2 + polished * 11 + veil * 32) * (1 - foil) + 191 * honey
         pixels[p + 2] =
-          (brightness + 13 - warm * 0.24 - polished * 22) * (1 - foil) +
-          91 * honey
+          (brightness + 12 - warm * 0.33 - polished * 12 + veil * 26) * (1 - foil) +
+          (77 + 49 * reflection[i]) * honey
       }
     }
     context.putImageData(image, 0, 0)

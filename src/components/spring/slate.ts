@@ -28,7 +28,7 @@ export function grain() {
 
 const slate = /* glsl */ `
   varying vec2 stone;
-  varying vec3 cut;
+  varying vec4 cut;
   varying float t;
   uniform sampler2D mineral;
   uniform vec3 basins[4];
@@ -77,22 +77,26 @@ const finish = /* glsl */ `
     dark+=.32*exp(-max(r,0.)*5.)+.22*seam(r-.097,.045);
   }
   float gash=cut.x;
-  float wet=cut.z;
+  float wet=smoothstep(.004,.38,cut.z);
   float basin=1.-smoothstep(-.13,.1,nearest);
-  float lip=seam(gash-.14,.105);
-  float slope=clamp(dFdx(gash)*32.+dFdy(gash)*34.,-1.,1.);
+  float lip=smoothstep(.004,.161,gash)*(1.-smoothstep(.186,.38,gash));
+  float slope=cut.w;
   vec3 slate=mix(vec3(.066,.097,.169),vec3(.201,.218,.276),clamp(.68*grain-.11*p.y+.02,0.,1.));
   slate=mix(slate,vec3(.084,.075,.12),.64*(1.-taper));
   slate*=1.-clamp(dark,0.,.75);
-  vec3 engraved=vec3(.81,.42,.136);
+  vec3 engraved=vec3(.85,.438,.126);
+  float bevel=seam(nearest-.089,.028)*(.48+.34*vein);
+  float gilt=.5+.5*dot((p-pool.xy)/max(.001,length(p-pool.xy)),vec2(.84,.54));
+  slate*=1.-.43*bevel*gilt;
+  engraved*=.68+gilt*.79;
   slate+=vec3(.19,.12,.07)*ore;
   slate+=vec3(.224,.172,.147)*edge;
   slate=mix(slate,engraved,clamp(lines*.84+rings,0.,1.)*(.43+.41*flecks));
   slate=mix(slate,vec3(.067,.044,.073)+.022*vec3(fine),smoothstep(.04,.81,gash));
   vec3 walls=vec3(.24,.17,.11)*max(slope,0.)+lip*vec3(.235,.156,.108);
-  slate+=walls*(1.-wet);
+  slate+=walls*(1.-wet*.59);
   slate*=1.-.36*max(-slope,0.);
-  float flow=cut.y;
+  float flow=cut.y/max(.003,cut.z);
   vec2 run=vec2(p.x+flow*.4,p.y*.86+flow*.2-t*.53);
   vec3 foam=texture2D(mineral,run*.036).rgb;
   float wave=sin((flow-t*.99)*14.5+foam.r*.91);
@@ -104,19 +108,28 @@ const finish = /* glsl */ `
   float age=clamp(t-ripple.z,0.,1.5);
   float pulse=seam(ring-.88*age,.018)*(1.-smoothstep(.0,1.32,age));
   float light=pow(trough,8.)*smoothstep(.34,.79,foam.b);
+  float ledge=1.-smoothstep(.57,.94,gash);
+  float fleck=seam(sin(flow*12.7-t*6.3+foam.b*3.2)+sin(dot(p,vec2(7.,-11.))+foam.g*2.7-t*2.),.038);
+  float caustic=fleck*(.08+.34*trough+.16*foam.g);
   vec3 blue=mix(vec3(.003,.071,.176),vec3(.031,.584,.593),.127+.23*foam.b+.48*trough);
   blue=mix(blue,vec3(.41,.904,.819),min(1.,.53*shoal+light+.8*pulse));
-  blue+=vec3(.91,.69,.32)*smoothstep(.945,.995,foam.g);
-  float depth=smoothstep(.27,.66,gash);
-  float stream=depth*smoothstep(.18,.81,wet);
+  blue+=vec3(.76,.96,.764)*caustic*(.19+.51*ledge);
+  blue+=vec3(.91,.69,.32)*smoothstep(.918,.995,foam.g);
+  blue=mix(blue,vec3(.659,1.,.94),.46*ledge*(.28+.7*trough));
+  float depth=smoothstep(.347,.698,gash);
+  float stream=depth*wet;
   float glint=exp(-21.*length(p-vec2(-.37,-1.57+.137*sin(3.*t))));
   blue+=vec3(.78,.99,.83)*glint;
   diffuseColor.rgb=mix(slate*shade,.33*blue,stream);
   totalEmissiveRadiance=blue*stream*(.68+.25*trough);
-  totalEmissiveRadiance+=vec3(.109,.051,.012)*lines*(1.-depth);
+  totalEmissiveRadiance+=vec3(.038,.192,.233)*wet*4.*depth*(1.-depth)*(.43+trough);
+  totalEmissiveRadiance+=vec3(.146,.059,.012)*(lines+.67*rings)*(1.-depth)*(.51+.76*gilt);
+  totalEmissiveRadiance+=vec3(.212,.127,.051)*bevel*(1.-gilt)*(1.-depth);
+  totalEmissiveRadiance+=vec3(.036,.161,.18)*wet*seam(gash-.356,.093)*(.27+.71*foam.r);
   float flash=sin(t*2.+p.x*2.);
   float warmth=exp(-3.*distance(p,vec2(-2.69,-1.38)))+exp(-3.*distance(p,vec2(2.86,.83)));
-  totalEmissiveRadiance+=vec3(.51,.149,.026)*warmth*(.85+.1*flash);
+  totalEmissiveRadiance+=vec3(.648,.192,.036)*warmth*(.89+.071*flash);
+  totalEmissiveRadiance+=vec3(.17,.057,.015)*warmth*(.094+.99*silt);
   totalEmissiveRadiance+=vec3(.18,.496,.51)*glint*(1.-depth);
   totalEmissiveRadiance+=vec3(.17,.055,.013)*max(0.,lines)*exp(-3.*abs(distance(p,basins[1].xy)-.67));
 `
@@ -131,9 +144,28 @@ export function tablet(
   const pos = geometry.getAttribute('position')
   for (let i = 0; i < pos.count; i++) pos.setXYZ(i, atX(i), bed(atZ(i)), atZ(i))
   geometry.computeVertexNormals()
-  const state = new THREE.BufferAttribute(channels.surface, 3).setUsage(
-    THREE.DynamicDrawUsage,
-  )
+  const state = new THREE.BufferAttribute(
+    new Float32Array(pos.count * 4),
+    4,
+  ).setUsage(THREE.DynamicDrawUsage)
+  // Keep the channel banks smooth across triangles at every pixel density.
+  function profile() {
+    const grid = channels.surface
+    const row = width * 3
+    for (let i = 0, k = 0; i < pos.count; i++, k += 3) {
+      const dx = (grid[k - 3] ?? 0) - (grid[k + 3] ?? 0)
+      const dz = (grid[k - row] ?? 0) - (grid[k + row] ?? 0)
+      state.setXYZW(
+        i,
+        grid[k],
+        grid[k + 1],
+        grid[k + 2],
+        1.43 * (0.81 * dx + 0.59 * dz),
+      )
+    }
+    state.needsUpdate = true
+  }
+  profile()
   geometry.setAttribute('channel', state)
   const clock = { value: 0 }
   const ripple = { value: new THREE.Vector3(0, 0, -10) }
@@ -149,9 +181,9 @@ export function tablet(
     }
     shader.vertexShader =
       /* glsl */ `
-      attribute vec3 channel;
+      attribute vec4 channel;
       uniform float clock;
-      varying vec3 cut;
+      varying vec4 cut;
       varying vec2 stone;
       varying float t;
     ` +
@@ -161,7 +193,8 @@ export function tablet(
       float wet=smoothstep(-.04,.14,clock-channel.z);
       vec3 transformed=position;
       transformed.y-=mix(.125*channel.x,min(.125*channel.x,.042),wet);
-      cut=vec3(channel.xy,wet);
+      // Interpolate travel only between wet samples along the bank.
+      cut=vec4(channel.x,channel.y*wet,wet,channel.w);
       stone=position.xz;
       t=clock;
     `,
@@ -180,7 +213,7 @@ export function tablet(
     update(now: number) {
       clock.value = now
       if (version === channels.version) return
-      state.needsUpdate = true
+      profile()
       version = channels.version
     },
   }

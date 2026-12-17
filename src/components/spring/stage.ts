@@ -17,6 +17,7 @@ import { skyLights, fireflies } from './lanterns'
 import { island } from './island'
 import { sanctuary } from './shrine'
 import { grain, tablet } from './slate'
+import { attachFilm } from '../three/film'
 import { release } from '../three/release'
 import { glowMap } from './sculpt'
 import { tarn } from './tarn'
@@ -54,6 +55,7 @@ export async function stage(
   renderer.shadowMap.autoUpdate = false
   renderer.shadowMap.needsUpdate = true
   const scene = new THREE.Scene()
+  const finish = attachFilm(scene, renderer, 'spring')
   scene.background = new THREE.Color('#54335b')
   scene.fog = new THREE.Fog('#853446', 23.4, 41)
   const world = new THREE.Group(),
@@ -237,6 +239,7 @@ export async function stage(
   }
   function dispose() {
     lamp.shadow.dispose()
+    finish()
     release(scene, renderer)
     water.dispose()
     renderer.dispose()

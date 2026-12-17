@@ -72,30 +72,46 @@ export function skyLights(parent: THREE.Group) {
       vertexShader: /*glsl*/ `
       varying vec2 v;
       varying float reflection;
+      varying float wind;
+      uniform float surface;
       void main(){
         reflection=step(0.5,mod(float(gl_InstanceID),2.));
-        vec4 pivot=modelViewMatrix*instanceMatrix*vec4(0.,0.,0.,1.);
-        float r=length(instanceMatrix[0].xyz);
-        pivot.xy+=position.xy*r*mix(vec2(2.55),vec2(.63,2.09),reflection);
-        gl_Position=projectionMatrix*pivot;
+        vec3 lamp=(modelMatrix*instanceMatrix[3]).xyz;
+        wind=lamp.x*5.42+lamp.z*2.11;
+        vec2 uv=position.xy*length(instanceMatrix[0].xyz);
+        if (reflection>.5){
+          // Project the mirrored lantern back onto the water, so the bank
+          // hides the glint whenever it crosses that sightline.
+          lamp.y=2.*surface-lamp.y;
+          lamp+=transpose(mat3(viewMatrix))*vec3(uv*vec2(.97,2.66),0.);
+          float reach=(cameraPosition.y-surface-.012)/(cameraPosition.y-lamp.y);
+          lamp=mix(cameraPosition,lamp,reach);
+        }else{
+          lamp+=transpose(mat3(viewMatrix))*vec3(uv*2.56,0.);
+        }
+        gl_Position=projectionMatrix*viewMatrix*vec4(lamp,1.);
         v=position.xy*2.;
       }`,
       fragmentShader: /*glsl*/ `
       varying vec2 v;
       varying float reflection;
+      varying float wind;
       uniform float time;
       void main(){
         float d=length(v);
         vec3 tone=vec3(1.,.34,.026)+vec3(.19,.21,.084)*exp(-d*9.);
         float fade=pow(max(0.,1.-d),3.7);
         if(reflection>.5) {
-          float x=v.x+.096*sin(v.y*46.+time*3.)+.091*sin(v.y*24.-time*1.6);
-          float s=.36+.26*cos(v.y*22.-time*3.6)+.19*sin(v.y*62.+time*3.);
-          fade=s*exp(-abs(x)*4.)*(1.-smoothstep(.0,.84,abs(v.y)));
+          float phase=wind+time*2.74;
+          float tide=sin(v.y*38.+phase);
+          float x=v.x+.12*tide+.17*sin(v.y*17.-time*1.6+wind);
+          float s=.54+.33*cos(v.y*24.-phase)+.24*sin(v.y*57.+phase);
+          fade=max(0.,s)*exp(-abs(x)*3.)*(1.-smoothstep(.04,1.,abs(v.y)));
+          tone+=vec3(.53,.319,.107)*max(0.,s-.57);
         }
         gl_FragColor=vec4(tone,fade*.61);
       }`,
-      uniforms: { time: { value: 0 } },
+      uniforms: { time: { value: 0 }, surface: { value: waterLevel } },
     }),
     count * 2,
   )
@@ -128,9 +144,6 @@ export function skyLights(parent: THREE.Group) {
       pivot.updateMatrix()
       lanterns.setMatrixAt(i, pivot.matrix)
       halo.setMatrixAt(i * 2, pivot.matrix)
-      pivot.position.y = waterLevel + 0.066
-      pivot.position.z += 0.12 + h * 0.16
-      pivot.updateMatrix()
       halo.setMatrixAt(i * 2 + 1, pivot.matrix)
     }
     lanterns.instanceMatrix.needsUpdate = halo.instanceMatrix.needsUpdate = true

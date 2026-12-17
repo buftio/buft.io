@@ -34,25 +34,45 @@ const materialCode = /* glsl */ `
   float grainOre = step(.86,sand.r)*step(.67,flecks.g)*marble.b;
   float rough = .04*grit.b+.07*sand.r+.042*flecks.g;
   float hue=clamp(.052+.44*marble.r+.17*quartz.r+.25*cloud.b+.16*band+rough,0.,1.);
-  vec3 base=mix(vec3(.007,.028,.044),vec3(.169,.367,.335),hue);
+  vec3 base=mix(vec3(.003,.011,.032),vec3(.122,.385,.34),hue);
   float salt=smoothstep(.76,.94,marble.g)*(.13+.44*band+.24*quartz.g);
   base=mix(base,vec3(.42,.59,.48),salt);
   base+=vec3(.17,.26,.247)*(.61*silk+.42*thread);
-  base*=1.+1.36*(rough-.076);
-  vec3 chalk = mix(vec3(.36,.54,.435),vec3(.074,.192,.211),depth);
+  base*=.88+.21*cloud.b+1.98*(rough-.076);
+  vec3 chalk = mix(vec3(.35,.59,.511),vec3(.043,.14,.18),depth);
   chalk *= .74+.23*flecks.b+.21*grit.r;
   vec3 fresh = mix(base, chalk,inside*.81);
   fresh*=1.-.27*depth;
   fresh*=.903+.193*mineral.g;
   fresh+=vec3(.68,.307,.083)*(bronze+grainOre*.49);
   vec3 toLamp=modelLamp-worldStone;
-  fresh+=vec3(.527,.192,.042)*exp(-.15*dot(toLamp,toLamp))*lantern;
+
   float lip=seam(margin-.345,.18)*smoothstep(.058,.29,margin);
   fresh+=vec3(.22,.214,.12)*lip;
   diffuseColor.rgb=fresh;
 `
 
-function jade(noise: THREE.Texture, lamp: THREE.Vector3) {
+const glints = /* glsl */ `
+  vec3 face=inverseTransformDirection(normal,viewMatrix);
+  vec3 bounce=inverseTransformDirection(reflect(vec3(0.,0.,-1.),normal),viewMatrix);
+  float glaze=(1.-inside*.67)*(.82+.26*quartz.r+.21*flecks.r);
+  float frost=1.-smoothstep(.01,.56,abs(normal.z));
+  float sky=smoothstep(.02,.88,bounce.y);
+  float window=smoothstep(.76,1.,dot(bounce,vec3(-.25,.82,-.511)));
+  float gold=smoothstep(.6,.98,dot(bounce,vec3(-.761,.45,-.468)));
+  float wick=lantern/(2.+dot(toLamp,toLamp));
+  float candle=wick*max(.0,dot(face,normalize(toLamp)));
+  float specular=wick*smoothstep(.73,1.,dot(bounce,normalize(toLamp)));
+  float ore=bronze+grainOre*.76+lip*.54;
+
+  outgoingLight*=.73+.27*smoothstep(-.42,1.18,worldStone.y);
+  outgoingLight+=vec3(.062,.154,.203)*(glaze*(.58*frost+.136*sky)+frost*.13);
+  outgoingLight+=vec3(.77,.815,.76)*glaze*window*window*.091;
+  outgoingLight+=vec3(1.,.391,.066)*(1.31*candle+.71*specular+.097*gold*glaze);
+  outgoingLight+=vec3(.81,.43,.112)*ore*(.135+.64*gold+.53*window+.21*frost);
+`
+
+function jade(noise: THREE.Texture, lamp: THREE.Vector4) {
   const mat = new THREE.MeshStandardMaterial({
     roughness: 0.61,
     metalness: 0.046,
@@ -72,15 +92,19 @@ function jade(noise: THREE.Texture, lamp: THREE.Vector3) {
       varying +
       /*glsl*/ `
       uniform sampler2D ore;
-      uniform vec3 lightSource;
+      uniform vec4 lightSource;
       vec3 stone(vec2 p){return texture2D(ore,p/256.).rgb;}
       float seam(float x,float w){return 1.-smoothstep(w,w+max(.002,fwidth(x)),abs(x));}
     ` +
       shader.fragmentShader
         .replace(
           '#include <color_fragment>',
-          'vec3 modelLamp=vec3(lightSource.x,.74,lightSource.y); float lantern=lightSource.z;\n' +
+          'vec3 modelLamp=lightSource.xwy; float lantern=lightSource.z;\n' +
             materialCode,
+        )
+        .replace(
+          '#include <opaque_fragment>',
+          glints + '\n#include <opaque_fragment>',
         )
         .replace(
           '#include <roughnessmap_fragment>',
@@ -147,7 +171,7 @@ export function soapstone(
   block: Block,
   pose: Pose,
   noise: THREE.Texture,
-  lamp: THREE.Vector3,
+  lamp: THREE.Vector4,
 ) {
   const group = new THREE.Group()
   group.name = 'soapstone'
