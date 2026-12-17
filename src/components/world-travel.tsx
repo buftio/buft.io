@@ -40,6 +40,7 @@ export class WorldTravel {
   private light: HTMLElement | null = null
   private wakeCamera?: () => void
   private lastLight = ''
+  private fadeOnly = false
 
   follow(invalidate: () => void) {
     this.wakeCamera = invalidate
@@ -87,6 +88,13 @@ export class WorldTravel {
     const root = this.root
     if (!root) return
     const id = index === null ? 'lake' : projects[index].id
+    if (
+      root.toggleAttribute('data-fade-only', this.fadeOnly && this.matching)
+    ) {
+      this.light = null
+      root.dataset.scene = id
+      return
+    }
     const mobile = innerWidth < 760 || innerHeight > innerWidth
     const selectors: Record<string, string> = {
       yandex:
@@ -175,7 +183,11 @@ export class WorldTravel {
     root.style.setProperty('--direction', leaving ? 'normal' : 'reverse')
     this.projectLight()
     let start: number | undefined
+    let last: number | undefined
+    let late = 0
     const tick = (now: number) => {
+      if (last !== undefined && now - last > 26) late++
+      last = now
       start ??= now
       const t = Math.min(1, (now - start) / duration)
       const p = leaving ? t : 1 - t
@@ -189,7 +201,13 @@ export class WorldTravel {
         this.root.dataset.landed = ''
       this.draw(eased)
       if (t < 1) this.frame = requestAnimationFrame(tick)
-      else done()
+      else {
+        // Only adapt between moves. A slow scene mount or a single missed
+        // frame shouldn't cancel the zoom, and a smooth move restores it.
+        if (late >= 2) this.fadeOnly = true
+        else if (late === 0) this.fadeOnly = false
+        done()
+      }
     }
     this.frame = requestAnimationFrame(tick)
   }
@@ -273,6 +291,7 @@ export class WorldTravel {
     }
     if (this.root) {
       delete this.root.dataset.match
+      delete this.root.dataset.fadeOnly
       delete this.root.dataset.crossing
       delete this.root.dataset.scene
       delete this.root.dataset.landed

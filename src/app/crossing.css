@@ -279,6 +279,15 @@
 [data-match][data-scene] .crossing {
   animation-name: passage-glow;
 }
+[data-match][data-fade-only] .crossing {
+  background: var(--light);
+}
+[data-match][data-fade-only] .crossing i {
+  display: none;
+}
+[data-crossing][data-match][data-fade-only] .project-dialog > article {
+  animation: none;
+}
 @keyframes passage-glow {
   0%,
   43% {

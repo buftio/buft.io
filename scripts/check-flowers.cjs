@@ -200,12 +200,56 @@ async function visit(browser, phone, { reduced = false, legacy = false } = {}) {
   }
 }
 
+async function checkPacing(browser) {
+  const page = await browser.newPage({ reducedMotion: 'no-preference' })
+  try {
+    await page.route('**/api/visit*', (r) => r.fulfill({ status: 204 }))
+    const now = Date.now()
+    await page.clock.install({ time: now })
+    await page.goto(site + '/#sperasoft2019')
+    await page.locator('.garden-canvas.is-live').waitFor()
+    await page.clock.pauseAt(now + 30000)
+    const main = page.locator('main')
+    await page
+      .locator('a.enter-button')
+      .first()
+      .evaluate((link) => link.click())
+    for (let i = 0; i < 4; i++) await page.clock.fastForward(64)
+    assert.equal(await main.getAttribute('data-scene'), 'lake')
+    assert.equal(await main.getAttribute('data-fade-only'), null)
+
+    // The real compositor takes the snapshot between virtual camera frames.
+    await page.clock.runFor(300)
+    for (let i = 0; i < 180; i++) {
+      if ((await main.getAttribute('data-scene')) === 'sperasoft') break
+      await page.clock.runFor(16)
+      await page.waitForTimeout(16)
+    }
+    assert.equal(await main.getAttribute('data-scene'), 'sperasoft')
+    const zoom = () =>
+      page
+        .locator('.project-dialog > article')
+        .evaluate((el) => getComputedStyle(el).animationName)
+    assert.equal(await main.getAttribute('data-fade-only'), '')
+    assert.equal(await zoom(), 'none')
+    await page.clock.runFor(640)
+    assert.equal(await main.getAttribute('data-fade-only'), null)
+    await page.locator('.lake-link').evaluate((link) => link.click())
+    assert.equal(await main.getAttribute('data-match'), 'sperasoft')
+    assert.equal(await zoom(), 'travel-zoom')
+    console.log('Passed adaptive camera pacing')
+  } finally {
+    await page.close()
+  }
+}
+
 async function main() {
   const browser = await chromium.launch({
     channel: 'chrome',
     args: ['--ignore-gpu-blocklist', '--enable-unsafe-swiftshader'],
   })
   try {
+    await checkPacing(browser)
     await visit(browser, false)
     await visit(browser, true)
     await visit(browser, false, { legacy: true })
