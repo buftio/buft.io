@@ -1,4 +1,4 @@
-import { useFrame } from '@react-three/fiber'
+import { useFrame, useThree } from '@react-three/fiber'
 import { useLayoutEffect, useRef } from 'react'
 
 // Fiber runs frame callbacks before gl.render. Wait until the following paint
@@ -28,4 +28,14 @@ export function dioramaDpr(width: number, height: number, maxSize: number) {
     maxSize / Math.max(1, width, height),
     Math.max(1, Math.sqrt(5_800_000 / pixels)),
   )
+}
+
+// The Canvas prop is reapplied on each render, including every match update.
+export function DioramaResolution({ set }: { set: (dpr: number) => void }) {
+  const { width, height } = useThree((s) => s.size)
+  const limit = useThree((s) => s.gl.capabilities.maxTextureSize)
+  useLayoutEffect(() => {
+    set(dioramaDpr(width, height, limit))
+  }, [width, height, limit, set])
+  return null
 }

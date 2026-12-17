@@ -9,7 +9,7 @@ import '@/app/sperasoft-sky.css'
 import '@/app/sperasoft-ramp.css'
 
 import GameScene from './scene'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ArrowDown, Snowflake, Sun, MoveRight } from 'lucide-react'
 import { FullscreenButton, useFullscreen } from '../fullscreen'
 import { SceneBoundary } from '../scene-boundary'
@@ -58,6 +58,27 @@ export default function SperasoftStory({
   const planet = useRef<HTMLDivElement>(null)
   useVisibleMotion(planet, !reduced)
   const pitch = useRef<HTMLDivElement>(null)
+  const ramp = useRef<HTMLDivElement>(null)
+  const studio = useRef<HTMLDivElement>(null)
+  const [showRamp, setShowRamp] = useState(true)
+  const [showStudio, setShowStudio] = useState(true)
+  useEffect(() => {
+    const top = ramp.current
+    const middle = studio.current
+    if (!top || !middle) return
+    const watch = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          const set = entry.target === top ? setShowRamp : setShowStudio
+          set(entry.isIntersecting)
+        }
+      },
+      { root: top.closest('dialog'), rootMargin: '100px 0px' },
+    )
+    watch.observe(top)
+    watch.observe(middle)
+    return () => watch.disconnect()
+  }, [])
   const { setPitchLive } = game
   useEffect(() => {
     const zone = pitch.current
@@ -136,6 +157,21 @@ export default function SperasoftStory({
           data-floodlights={game.scene.pitchLive || undefined}
           data-snow={game.scene.snow || undefined}
         >
+          <div
+            className="spera-band"
+            ref={ramp}
+            aria-hidden="true"
+            style={{ top: 0, bottom: 100 - worldPercent(72) + '%' }}
+          />
+          <div
+            className="spera-band"
+            ref={studio}
+            aria-hidden="true"
+            style={{
+              top: worldPercent(84) + '%',
+              bottom: 100 - worldPercent(126) + '%',
+            }}
+          />
           <div className="spera-pitch-zone" ref={pitch} aria-hidden="true" />
           <figure
             className="spera-canvas"
@@ -144,7 +180,12 @@ export default function SperasoftStory({
             <Valley />
             <Night />
             <SceneBoundary compact onFailure={onUnavailable}>
-              <GameScene state={game.scene} onReady={onReady} />
+              <GameScene
+                state={game.scene}
+                ramp={showRamp}
+                workshop={showStudio}
+                onReady={onReady}
+              />
             </SceneBoundary>
           </figure>
           <aside className="spera-narrative spera-artists">

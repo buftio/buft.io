@@ -1,6 +1,6 @@
 'use client'
 
-import { dioramaDpr } from '../three/first-frame'
+import { DioramaResolution } from '../three/first-frame'
 import { AmbientFrames } from '../three/ambient-frames'
 import { Canvas, useThree } from '@react-three/fiber'
 import { useLayoutEffect, useMemo, useState, type RefObject } from 'react'
@@ -32,7 +32,7 @@ type Props = {
 const tilt = Math.atan2(30, 38) - Math.atan2(30, 44)
 
 function Environment(props: Props) {
-  const { camera, size, gl, setDpr } = useThree()
+  const { camera, size } = useThree()
   const invalidate = useThree((store) => store.invalidate)
   const busy = props.queue.length > 0
   useLayoutEffect(() => {
@@ -82,8 +82,7 @@ function Environment(props: Props) {
     camera.lookAt(0, 0, 0)
     camera.zoom = unit
     camera.updateProjectionMatrix()
-    setDpr(dioramaDpr(size.width, size.height, gl.capabilities.maxTextureSize))
-  }, [camera, unit, height, gl, setDpr, size.width, size.height])
+  }, [camera, unit, height, size.width, size.height])
   if (!regions.route) return null
   return (
     <>
@@ -152,6 +151,7 @@ function Environment(props: Props) {
 }
 
 export default function WorkshopScene(props: Props) {
+  const [dpr, setDpr] = useState(1)
   return (
     <Canvas
       frameloop={props.queue.length && !props.reduced ? 'always' : 'demand'}
@@ -159,9 +159,10 @@ export default function WorkshopScene(props: Props) {
       resize={{ offsetSize: true, debounce: 0, scroll: false }}
       orthographic
       camera={{ position: [0, 100, 150], zoom: 70, near: 0.1, far: 2000 }}
-      dpr={1}
+      dpr={dpr}
       gl={{ alpha: true, antialias: true }}
     >
+      <DioramaResolution set={setDpr} />
       <Environment {...props} />
     </Canvas>
   )

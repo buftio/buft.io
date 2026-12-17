@@ -79,6 +79,7 @@ export function tarn(
   })
   const plane = new THREE.Mesh(geo, mat)
   plane.position.y = waterLevel
+  plane.renderOrder = 1
   root.add(plane)
 
   // The camera is still while playing. Cache the reflection at this aspect

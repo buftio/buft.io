@@ -1,8 +1,8 @@
 'use client'
-import { useFirstFrame, dioramaDpr } from '../three/first-frame'
+import { useFirstFrame, DioramaResolution } from '../three/first-frame'
 
 import { Canvas, useThree } from '@react-three/fiber'
-import { memo, useEffect, useLayoutEffect, useMemo } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import { Workshop } from './workshop'
 import { SkiJump } from './ski-jump'
 import { Celebration } from './celebration'
@@ -16,16 +16,15 @@ import { WORLD_HEIGHT, WORLD_TOP, type Point, type SceneState } from './types'
 import { at, Ground, Rails, Surroundings } from './stage'
 
 function Rig() {
-  const { get, size, setDpr, invalidate } = useThree()
+  const { get, size, invalidate } = useThree()
   useLayoutEffect(() => {
-    const { camera, gl } = get()
+    const { camera } = get()
     camera.position.set(0, 135 - WORLD_TOP - WORLD_HEIGHT / 2, 300)
     camera.lookAt(0, 135 - WORLD_TOP - WORLD_HEIGHT / 2, 0)
     camera.zoom = Math.min(size.width / 100, size.height / WORLD_HEIGHT)
     camera.updateProjectionMatrix()
-    setDpr(dioramaDpr(size.width, size.height, gl.capabilities.maxTextureSize))
     invalidate()
-  }, [get, size.width, size.height, setDpr, invalidate])
+  }, [get, size.width, size.height, invalidate])
   return null
 }
 
@@ -75,18 +74,11 @@ function Trace({ points }: { points: Point[] }) {
   ) : null
 }
 
-const Terrain = memo(function Terrain() {
-  return (
-    <>
-      <Ground />
+type View = { state: SceneState; ramp: boolean; workshop: boolean }
 
-      <Rails />
-    </>
-  )
-})
-function World({ state }: { state: SceneState }) {
+function World({ state, ramp, workshop }: View) {
   const invalidate = useThree((s) => s.invalidate)
-  useEffect(() => invalidate(), [state, invalidate])
+  useEffect(() => invalidate(), [state, ramp, workshop, invalidate])
   const open = state.jump === 'delivered'
   const feeding = open && state.arrivedAt === null
   const stadium = state.reduced || state.pitchLive || open
@@ -94,11 +86,16 @@ function World({ state }: { state: SceneState }) {
   const active = !state.reduced && state.outcome === 'playing'
   return (
     <group>
-      <Terrain />
-      <Surroundings snow={state.snow} />
-      <Workshop snow={state.snow} />
+      <group visible={ramp}>
+        <Ground />
+        <Surroundings snow={state.snow} />
+        <SkiJump state={state} />
+      </group>
+      <group visible={workshop}>
+        <Workshop snow={state.snow} />
+      </group>
+      <Rails />
       <Squad captain={state.captain} />
-      <SkiJump state={state} />
       <Balls
         orbs={state.balls}
         open={open}
@@ -142,12 +139,10 @@ function World({ state }: { state: SceneState }) {
 }
 
 export default function Scene({
-  state,
   onReady,
-}: {
-  state: SceneState
-  onReady: () => void
-}) {
+  ...view
+}: View & { onReady: () => void }) {
+  const [dpr, setDpr] = useState(1)
   return (
     <Canvas
       orthographic
@@ -155,13 +150,14 @@ export default function Scene({
       frameloop="demand"
       resize={{ offsetSize: true, scroll: false }}
       camera={{ position: [0, 0, 300], zoom: 8, near: 1, far: 600 }}
-      dpr={1}
+      dpr={dpr}
       gl={{ alpha: true, antialias: true }}
     >
+      <DioramaResolution set={setDpr} />
       <Rig />
       <Ready onReady={onReady} />
       <Lights />
-      <World state={state} />
+      <World {...view} />
     </Canvas>
   )
 }

@@ -147,6 +147,7 @@
   outline-width: 1px;
 }
 
+.spera-band,
 .spera-pitch-zone {
   position: absolute;
   inset: 66% 0 -60px;
