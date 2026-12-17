@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { useFrame } from '@react-three/fiber'
 import { floatLotus } from './buoyancy'
@@ -10,12 +10,7 @@ import { Flower } from './flower'
 import type { Ripples } from './ripples'
 import { ReflectionMaterial } from './valley'
 import { FlameMaterial } from './fire'
-import {
-  petalCount,
-  etchPetal,
-  petalGeometry,
-  petalTilt,
-} from './lotus-geometry'
+import { petalCount, etchPetal, petalGeometry } from './lotus-geometry'
 
 const count = projects.length
 const lantern = {
@@ -35,7 +30,7 @@ export function Lotuses({
   ripples,
   sky,
 }: SceneProps & { ripples: Ripples; sky: LakeSky }) {
-  const showing = useMemo(() => ({ value: new Float32Array(count) }), [])
+  const blooms = useMemo(() => ({ value: new Float32Array(count * 3) }), [])
   const motion = useMemo(() => ({ value: new Float32Array(3 * count) }), [])
   useFrame(() => {
     if (reduced) return void motion.value.fill(0)
@@ -47,44 +42,35 @@ export function Lotuses({
   const petals = useRef<THREE.InstancedMesh>(null)
   const flames = useRef<THREE.InstancedMesh>(null)
   const water = useRef<THREE.InstancedMesh>(null)
-  const pivot = useMemo(() => new THREE.Object3D(), [])
   const geometry = useMemo(() => petalGeometry(), [])
   useEffect(() => () => geometry.dispose(), [geometry])
 
-  function update(
-    index: number,
-    position: THREE.Vector3,
-    scale: number,
-    bloom: number,
-  ) {
-    const flower = petals.current!,
-      fire = flames.current!,
-      reflection = water.current!
-    pivot.position.copy(position)
-    pivot.rotation.set(-Math.PI / 2, 0, 0)
-    pivot.scale.setScalar(scale * 4.8)
-    pivot.updateMatrix()
-    reflection.setMatrixAt(index, pivot.matrix)
-    reflection.instanceMatrix.needsUpdate = true
-
-    for (let i = 0; i < petalCount; i++) {
-      const outer = i < 9
-      const a = outer
-        ? (i / 9) * 2 * Math.PI
-        : ((i - 9) / 7) * 2 * Math.PI + 0.3
-      pivot.rotation.set(petalTilt(outer, bloom), a, 0, 'YXZ')
-      pivot.scale.setScalar(scale * (outer ? 1 : 0.76))
+  useLayoutEffect(() => {
+    const pivot = new THREE.Object3D()
+    for (const [index, center] of centres.entries()) {
+      pivot.position.set(...center)
+      pivot.rotation.set(0, 0, 0)
+      pivot.scale.setScalar(1)
       pivot.updateMatrix()
-      flower.setMatrixAt(index * petalCount + i, pivot.matrix)
+      flames.current!.setMatrixAt(index, pivot.matrix)
+      pivot.rotation.x = -Math.PI / 2
+      pivot.scale.setScalar(4.8)
+      pivot.updateMatrix()
+      water.current!.setMatrixAt(index, pivot.matrix)
+      for (let i = 0; i < petalCount; i++) {
+        const outer = i < 9
+        const yaw = outer
+          ? (i / 9) * 2 * Math.PI
+          : ((i - 9) / 7) * 2 * Math.PI + 0.3
+        pivot.rotation.set(0, yaw, 0)
+        pivot.scale.setScalar(outer ? 1 : 0.76)
+        pivot.updateMatrix()
+        petals.current!.setMatrixAt(index * petalCount + i, pivot.matrix)
+      }
     }
-    flower.instanceMatrix.needsUpdate = true
-
-    pivot.rotation.set(0, 0, 0)
-    pivot.scale.setScalar(scale * (0.75 + 0.36 * bloom))
-    pivot.updateMatrix()
-    fire.setMatrixAt(index, pivot.matrix)
-    fire.instanceMatrix.needsUpdate = true
-  }
+    for (const mesh of [petals, flames, water])
+      mesh.current!.instanceMatrix.needsUpdate = true
+  }, [])
 
   return (
     <>
@@ -94,7 +80,7 @@ export function Lotuses({
         frustumCulled={false}
       >
         <meshStandardMaterial
-          onBeforeCompile={(shader) => etchPetal(shader, motion, showing)}
+          onBeforeCompile={(shader) => etchPetal(shader, motion, blooms)}
           vertexColors
           metalness={0.1}
           roughness={0.4}
@@ -112,7 +98,7 @@ export function Lotuses({
         <planeGeometry />
         <ReflectionMaterial
           lights={lantern}
-          showing={showing}
+          blooms={blooms}
           ripples={ripples}
           reduced={reduced}
         />
@@ -125,7 +111,7 @@ export function Lotuses({
         <planeGeometry />
         <FlameMaterial
           lantern={lantern}
-          showing={showing}
+          blooms={blooms}
           motion={motion}
           reduced={reduced}
         />
@@ -143,7 +129,7 @@ export function Lotuses({
           index={index}
           active={active === index}
           home={active === -1}
-          showing={showing.value}
+          blooms={blooms.value}
           sky={sky}
           motion={motion.value}
           open={selected === index}
@@ -152,7 +138,6 @@ export function Lotuses({
           reduced={reduced}
           onOpen={onOpen}
           ripples={ripples}
-          update={update}
         />
       ))}
     </>

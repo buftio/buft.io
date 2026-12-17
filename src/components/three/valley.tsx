@@ -227,24 +227,24 @@ export function ReflectionMaterial({
   reduced,
   stone = false,
   lights,
-  showing,
+  blooms,
   ripples,
 }: {
   ripples: Ripples
   reduced: boolean
   stone?: boolean
   lights?: { value: Float32Array }
-  showing?: { value: Float32Array }
+  blooms?: { value: Float32Array }
 }) {
   const ref = useRef<THREE.ShaderMaterial>(null)
   const uniforms = useMemo(
     () => ({
       time: { value: 0 },
       stone: { value: stone },
-      ...(lights && showing ? { lantern: lights, showing } : {}),
+      ...(lights && blooms ? { lantern: lights, blooms } : {}),
       ...ripples.uniforms(),
     }),
-    [stone, ripples, lights, showing],
+    [stone, ripples, lights, blooms],
   )
   useFrame((_, dt) => {
     if (!ref.current) return
@@ -267,14 +267,15 @@ export function ReflectionMaterial({
         varying vec3 gleam;
         #ifdef USE_INSTANCING
           uniform vec3 lantern[${projects.length}];
-          uniform float showing[${projects.length}];
+          uniform vec3 blooms[${projects.length}];
         #endif
         void main(){
           gleam=vec3(1.,.32,.064);
           coord = uv-.5;
           vec4 world = vec4(position,1.);
           #ifdef USE_INSTANCING
-            gleam=mix(gleam,lantern[gl_InstanceID],showing[gl_InstanceID]);
+            gleam=mix(gleam,lantern[gl_InstanceID],blooms[gl_InstanceID].z);
+            world.xyz *= blooms[gl_InstanceID].x;
             world = instanceMatrix*world;
           #endif
           world = modelMatrix*world;

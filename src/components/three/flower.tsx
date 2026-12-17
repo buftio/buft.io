@@ -23,7 +23,6 @@ const follow = (
 
 export function Flower({
   ripples,
-  update,
   project,
   index,
   active,
@@ -35,15 +34,9 @@ export function Flower({
   onOpen,
   sky,
   motion,
-  showing,
+  blooms,
 }: {
   ripples: Ripples
-  update: (
-    index: number,
-    position: THREE.Vector3,
-    scale: number,
-    bloom: number,
-  ) => void
   project: Project
   index: number
   active: boolean
@@ -55,7 +48,7 @@ export function Flower({
   onOpen: (index: number) => void
   sky: LakeSky
   motion: Float32Array
-  showing: Float32Array
+  blooms: Float32Array
 }) {
   const travel = useTravel()
   const flower = useRef({ bloom: 0, scale: 0.39, attention: 0 })
@@ -70,7 +63,9 @@ export function Flower({
   const first = home && index === 0
   useEffect(
     () => () => {
+      model.current?.body.removeFromParent()
       model.current?.dispose()
+      model.current = null
     },
     [],
   )
@@ -98,10 +93,8 @@ export function Flower({
     const near = hovered || preview || open || approaching
     const amount =
       active || open || approaching ? 1 : near ? 0.91 : first ? 0.78 : 0
-    if (amount > 0 && !model.current) {
+    if (amount > 0 && !model.current)
       model.current = miniature(project.id, project.color)
-      if (model.current) plinth.add(model.current.body)
-    }
     const previous = state.bloom
     const scale = state.scale
     state.bloom = follow(
@@ -123,19 +116,20 @@ export function Flower({
       const { x, z } = root.position
       ripples.add(x, z, 0.29)
     }
-    if (state.bloom !== previous || state.scale !== scale)
-      update(index, root.position, state.scale, state.bloom)
+    const base = index * 3
+    blooms[base] = state.scale
+    blooms[base + 1] = state.bloom
     const raised = Math.fround(
-      follow(showing[index], model.current ? amount : 0, delta, 8, reduced),
+      follow(blooms[base + 2], model.current ? amount : 0, delta, 8, reduced),
     )
     if (
       !reduced &&
       (state.bloom !== previous ||
         state.scale !== scale ||
-        raised !== showing[index])
+        raised !== blooms[base + 2])
     )
       invalidate()
-    showing[index] = raised
+    blooms[base + 2] = raised
     const distance = camera.position.distanceTo(root.position)
     const pixels =
       (size.height * camera.projectionMatrix.elements[5]) / (2 * distance)
@@ -147,7 +141,9 @@ export function Flower({
     area.scale.set(w, h, w)
     area.position.y = 0.53 * state.scale + 0.367 * raised
     plinth.visible = raised > 0.018
-    if (!plinth.visible || !model.current) return
+    if (!model.current) return
+    if (!plinth.visible) return void model.current.body.removeFromParent()
+    if (!model.current.body.parent) plinth.add(model.current.body)
     const time = sky.time.value
     const a = state.attention
     plinth.position.y = motion[3 * index + 1] + 0.21 * raised + 0.014 * a
@@ -170,6 +166,7 @@ export function Flower({
       <group ref={holder} />
       <mesh
         ref={hit}
+        visible={false}
         onClick={(event) => {
           if (event.delta > 7) return
           event.stopPropagation()
@@ -188,7 +185,6 @@ export function Flower({
         }}
       >
         <sphereGeometry args={[1, 14, 9]} />
-        <meshBasicMaterial visible={false} />
       </mesh>
     </group>
   )

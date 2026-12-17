@@ -81,19 +81,20 @@ const flameVertex = `
   varying float hidden;
   uniform vec3 lantern[${projects.length}];
   varying vec3 wickColor;
-  uniform float showing[${projects.length}];
+  uniform vec3 blooms[${projects.length}];
   uniform vec3 floatPose[${projects.length}];
   varying vec2 p;
   varying float seed;
   void main(){
     wickColor=lantern[gl_InstanceID];
-    hidden = smoothstep(.12,.61,showing[gl_InstanceID]);
+    vec3 bloom = blooms[gl_InstanceID];
+    hidden = smoothstep(.12,.61,bloom.z);
     seed = float(gl_InstanceID) * 7.23;
     p = position.xy * 3.8 + vec2(0., .6);
     vec4 wick = instanceMatrix[3];
     wick.y += floatPose[gl_InstanceID].y;
     vec4 center = modelViewMatrix * wick;
-    center.xy += p * instanceMatrix[0].x;
+    center.xy += p * bloom.x * (.75+.36*bloom.y);
     gl_Position = projectionMatrix * center;
   }
 `
@@ -131,18 +132,18 @@ const flameFragment = `
 export function FlameMaterial({
   reduced,
   motion,
-  showing,
+  blooms,
   lantern,
 }: {
   lantern: { value: Float32Array }
-  showing: { value: Float32Array }
+  blooms: { value: Float32Array }
   reduced: boolean
   motion: { value: Float32Array }
 }) {
   const ref = useRef<THREE.ShaderMaterial>(null)
   const uniforms = useMemo(
-    () => ({ time: { value: 0 }, floatPose: motion, showing, lantern }),
-    [motion, showing, lantern],
+    () => ({ time: { value: 0 }, floatPose: motion, blooms, lantern }),
+    [motion, blooms, lantern],
   )
   useFrame((_, delta) => {
     if (ref.current && !reduced)

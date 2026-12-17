@@ -2,23 +2,31 @@ import * as THREE from 'three'
 
 // Painted pieces keep the same soft shadows as the harbour. Two live glints
 // catch the sky and the wick as the camera goes around the flower.
-export function glaze(color: string) {
+export function glaze(color: string, split = 0, actor = new THREE.Matrix4()) {
   return new THREE.ShaderMaterial({
     vertexColors: true,
     toneMapped: false,
     uniforms: {
+      actor: { value: actor },
+      actorNormal: { value: new THREE.Matrix3() },
+      split: { value: split },
       wick: { value: new THREE.Color(color) },
       moon: { value: 0 },
       attention: { value: 0 },
     },
     vertexShader: `
+      uniform mat4 actor;
+      uniform mat3 actorNormal;
+      uniform int split;
       varying vec3 paint;
       varying vec3 axis;
       varying vec3 eye;
       void main() {
-        vec4 v = modelViewMatrix*vec4(position,1.);
+        bool moving=split>0 && gl_VertexID>=split;
+        vec4 p=vec4(position,1.);
+        vec4 v = modelViewMatrix*(moving ? actor*p : p);
         eye=-v.xyz;
-        axis=normalMatrix*normal;
+        axis=normalMatrix*(moving ? actorNormal*normal : normal);
         paint=color;
         gl_Position=projectionMatrix*v;
       }`,

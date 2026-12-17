@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { clay, type Sculptor } from './craft'
 import { glaze } from './glaze'
 import { desk, lantern } from './night-desk'
@@ -25,21 +26,25 @@ export function miniature(id: string, color: string) {
   const sculpt = builds[id]
   if (!sculpt) return null
   const pose = sculpt(still, moving)
-  const body = new THREE.Group()
-  const material = glaze(color)
-  const base = new THREE.Mesh(still.bake(), material),
-    actor = new THREE.Mesh(moving.bake(), material)
-  body.add(base, actor)
+  const base = still.bake(),
+    part = moving.bake()
+  const actor = new THREE.Object3D()
+  const material = glaze(color, base.attributes.position.count, actor.matrix)
+  const body = new THREE.Mesh(mergeGeometries([base, part])!, material)
+  body.frustumCulled = false
+  base.dispose()
+  part.dispose()
   return {
     body,
     tick(t: number, attention: number, moon: number) {
       material.uniforms.moon.value = moon
       material.uniforms.attention.value = attention
       pose(actor, t, attention)
+      actor.updateMatrix()
+      material.uniforms.actorNormal.value.getNormalMatrix(actor.matrix)
     },
     dispose() {
-      base.geometry.dispose()
-      actor.geometry.dispose()
+      body.geometry.dispose()
       material.dispose()
     },
   }
