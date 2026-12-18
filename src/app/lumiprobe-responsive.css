@@ -26,21 +26,18 @@
   .lumi-intro {
     padding-bottom: 18px;
   }
-  .lumi-intro h1 {
-    font-size: clamp(39px, 11vw, 66px);
-  }
   .lumi-intro p {
     position: relative;
     max-width: 510px;
-    font-size: 14px;
+    font-size: var(--text-sm);
   }
   .lumi-intro > span {
-    font-size: 10px;
+    font-size: var(--text-xs);
   }
 }
 @media (max-width: 650px) {
   .lumi-label {
-    font-size: 12px;
+    font-size: var(--text-xs);
     padding: 4px;
     min-height: 32px;
   }
@@ -48,10 +45,10 @@
     display: none;
   }
   .lumi-label > span {
-    font-size: 12px;
+    font-size: var(--text-xs);
   }
   .lumi-notes p {
-    font-size: 14px;
+    font-size: var(--text-sm);
   }
 }
 @media (max-height: 680px) {

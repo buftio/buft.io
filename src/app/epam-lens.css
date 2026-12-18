@@ -16,7 +16,7 @@
     radial-gradient(ellipse at 72% 15%, #428189, transparent 48%),
     radial-gradient(ellipse at 63% 95%, #7b354e, transparent 48%), #100c21;
   color: var(--e-ink);
-  font-family: Manrope, sans-serif;
+  font-family: var(--font-text);
 }
 .e-intro {
   position: absolute;
@@ -34,16 +34,14 @@
 .e-intro h1 {
   margin: 2.5dvh 0;
   color: #fff0df;
-  font:
-    500 clamp(48px, 8vw, 120px)/0.91 Cormorant,
-    Georgia,
-    serif;
-  letter-spacing: -0.06em;
+  font: var(--weight-display) var(--display-title)/var(--leading-display)
+    var(--font-display);
+  letter-spacing: var(--track-display);
 }
 .e-intro p {
   margin: 0;
-  font-size: clamp(14px, 1.36vw, 20px);
-  line-height: 1.55;
+  font-size: var(--text-lede);
+  line-height: var(--leading-copy);
   color: #f5e7f6;
   text-wrap: pretty;
 }
@@ -302,7 +300,6 @@
     max-width: 580px;
   }
   .e-intro h1 {
-    font-size: clamp(40px, min(12vw, 7dvh), 80px);
     margin: 1.2dvh 0;
   }
   .e-stage {
@@ -325,7 +322,7 @@
     display: none;
   }
   .e-intro p {
-    font-size: 13px;
+    font-size: var(--text-sm);
   }
   .e-stage {
     --e-y: calc(50% - 57px);
@@ -352,11 +349,10 @@
     display: none;
   }
   .e-intro h1 {
-    font-size: 34px;
     margin: 8px 0;
   }
   .e-intro p {
-    font-size: 12px;
+    font-size: var(--text-xs);
   }
   :root,
   .e-stage {

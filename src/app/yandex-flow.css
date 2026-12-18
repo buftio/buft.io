@@ -50,7 +50,7 @@
   scroll-margin-bottom: 12px;
 }
 .hiring-brief small {
-  letter-spacing: 0.08em;
+  letter-spacing: var(--track-caps);
   color: #84412f;
 }
 @media (min-width: 701px) {
@@ -60,7 +60,7 @@
   }
 }
 .hiring-brief h2 {
-  font-size: 26px;
+  font-size: var(--text-xl);
 }
 .hiring-brief .hiring-next {
   margin-top: 14px;
@@ -82,14 +82,14 @@
   align-items: center;
   gap: 6px;
   color: #235440;
-  font-size: 12px;
-  font-weight: 500;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-regular);
 }
 .hiring-question span {
   display: block;
   margin: 2px 0 0;
-  font-size: 13px;
-  line-height: 1.45;
+  font-size: var(--text-sm);
+  line-height: var(--leading-ui);
 }
 .hiring-question.is-asked {
   display: none;
@@ -109,7 +109,7 @@
 }
 .hiring-source {
   color: #253d33;
-  font-weight: 800;
+  font-weight: var(--weight-strong);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -127,9 +127,7 @@
   border-radius: 5px;
   padding: 3px 10px;
   color: #9b453a;
-  font:
-    500 18px 'DM Mono',
-    monospace;
+  font: var(--text-lg) var(--font-data);
   transform: rotate(6deg);
 }
 .hiring-points[data-perfect='true'] {
@@ -137,9 +135,9 @@
 }
 .hiring-receipt summary {
   cursor: pointer;
-  font-size: 14px;
+  font-size: var(--text-sm);
   color: #385341;
-  font-weight: 700;
+  font-weight: var(--weight-strong);
   min-height: 44px;
 }
 .hiring-receipt details {
@@ -164,8 +162,8 @@
   background: #fffaea;
   color: #2d3d33;
   box-shadow: 0 6px 18px #2d3d3330;
-  font-size: 13px;
-  line-height: 1.45;
+  font-size: var(--text-sm);
+  line-height: var(--leading-ui);
   animation: hiring-bubble-in 260ms ease-out;
   pointer-events: none;
 }
@@ -180,9 +178,7 @@
 }
 .hiring-bubble small {
   display: block;
-  font:
-    11px 'DM Mono',
-    monospace;
+  font: var(--text-xs) var(--font-data);
   color: #6d715d;
   margin-bottom: 3px;
 }
@@ -201,9 +197,7 @@
   border-radius: 4px;
   background: #31473dd9;
   color: #eef0de;
-  font:
-    12px 'DM Mono',
-    monospace;
+  font: var(--text-xs) var(--font-data);
 }
 @keyframes hiring-file-rise {
   from {

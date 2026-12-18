@@ -1,7 +1,7 @@
 @font-face {
-  font-family: Cormorant;
-  src: url('/fonts/cormorant.woff2') format('woff2');
-  font-weight: 500;
+  font-family: Fraunces;
+  src: url('/fonts/fraunces-light.woff2') format('woff2');
+  font-weight: 300;
   font-display: swap;
 }
 
@@ -100,7 +100,7 @@ body {
 h1 {
   margin: 0;
   font:
-    500 clamp(27px, 5vw, 46px) / 1 Cormorant,
+    300 clamp(24px, 4.4vw, 40px) / 1 Fraunces,
     Georgia,
     serif;
   letter-spacing: -0.045em;

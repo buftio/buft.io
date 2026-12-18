@@ -198,20 +198,16 @@
 }
 .spera-intro span,
 .spera-halo h2 {
-  font:
-    12px 'DM Mono',
-    monospace;
+  font: var(--text-xs) var(--font-label);
   text-transform: uppercase;
-  letter-spacing: 0.12em;
+  letter-spacing: var(--track-caps);
   color: #ffcf88;
 }
 .spera-intro h1 {
   margin: 8px 0 12px;
-  font:
-    500 clamp(62px, 7.7vw, 118px)/0.95 Cormorant,
-    Georgia,
-    serif;
-  letter-spacing: -0.055em;
+  font: var(--weight-display) var(--display-title)/var(--leading-display)
+    var(--font-display);
+  letter-spacing: var(--track-display);
 }
 .spera-intro p,
 .spera-halo {
@@ -220,8 +216,8 @@
   margin: 0;
 }
 .spera-intro p {
-  font-size: clamp(15px, 1.3vw, 20px);
-  line-height: 1.5;
+  font-size: var(--text-lede);
+  line-height: var(--leading-copy);
 }
 .spera-halo {
   position: relative;
@@ -229,7 +225,7 @@
   color: #ffeddc;
 }
 .spera-halo h2 {
-  font-size: 11px;
+  font-size: var(--text-xs);
   margin-bottom: 4px;
 }
 .spera-frame {
@@ -241,9 +237,6 @@
   );
 }
 @media (max-width: 700px) {
-  .spera-intro h1 {
-    font-size: clamp(38px, 12vw, 62px);
-  }
   .spera-sky {
     padding-top: calc(var(--world-top) + 3dvh);
   }
@@ -254,7 +247,7 @@
   }
   .spera-intro p {
     max-width: min(85%, 450px);
-    font-size: 14px;
+    font-size: var(--text-sm);
   }
   .spera-halo {
     width: 100%;
@@ -262,18 +255,15 @@
   }
   .spera-intro span,
   .spera-halo h2 {
-    font-size: 10px;
+    font-size: var(--text-xs);
   }
   .spera-halo p {
-    font-size: 13px;
+    font-size: var(--text-sm);
   }
 }
 @media (max-height: 500px) and (orientation: landscape) {
-  .spera-intro h1 {
-    font-size: 40px;
-  }
   .spera-intro p {
-    font-size: 14px;
+    font-size: var(--text-sm);
   }
   .spera-halo {
     margin-top: 12px;
@@ -289,9 +279,6 @@
     justify-content: start;
     grid-template-columns: 32vw 25vw;
     gap: 4vw;
-  }
-  .spera-intro h1 {
-    font-size: clamp(64px, 7vw, 108px);
   }
   .spera-halo {
     width: auto;

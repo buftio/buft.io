@@ -33,15 +33,15 @@
   }
   .k-step p,
   .k-step.is-intro p {
-    font-size: 13px;
+    font-size: var(--text-sm);
   }
   .k-step button.k-stamp {
     margin-top: 10px;
     padding: 9px 16px 9px 14px;
-    font-size: 15px;
+    font-size: var(--text-md);
   }
   .k-approved {
-    font-size: 20px;
+    font-size: var(--text-lg);
   }
   .k-hud {
     top: auto;
@@ -54,7 +54,7 @@
   }
   .k-hud > * {
     padding: 6px 10px;
-    font-size: 12px;
+    font-size: var(--text-xs);
   }
   .k-hud .k-wallet em {
     top: auto;
@@ -79,10 +79,10 @@
     padding: 14px;
   }
   .k-inspect h3 {
-    font-size: 20px;
+    font-size: var(--text-lg);
   }
   .k-inspect p {
-    font-size: 14px;
+    font-size: var(--text-sm);
   }
 }
 @media (max-height: 500px) {
@@ -109,9 +109,7 @@
   border-radius: 8px;
   background: #e8574a;
   color: #fff;
-  font:
-    600 12px Manrope,
-    sans-serif;
+  font: var(--text-xs) var(--font-text);
   white-space: nowrap;
   pointer-events: none;
   animation: k-fade 1.8s ease forwards;
@@ -160,14 +158,10 @@
     width: min(88vw, 560px);
   }
   .k-intro h1 {
-    font-size: clamp(46px, 11vw, 78px);
     margin: 7px 0 12px;
   }
-  .k-intro p {
-    font-size: clamp(14px, 3.4vw, 18px);
-  }
   .k-intro span {
-    font-size: 10px;
+    font-size: var(--text-xs);
   }
 }
 @media (max-height: 625px) and (orientation: landscape) {
@@ -175,12 +169,11 @@
     width: 42vw;
   }
   .k-intro h1 {
-    font-size: clamp(34px, 8dvh, 48px);
     margin: 6px 0;
   }
   .k-intro p {
-    font-size: 13px;
-    line-height: 1.4;
+    font-size: var(--text-sm);
+    line-height: var(--leading-ui);
   }
   .k-intro span {
     display: none;

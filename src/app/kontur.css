@@ -9,7 +9,7 @@
   background: #182c29;
   --k-gutter: clamp(18px, 5.5vw, 110px);
   --k-top: var(--world-top, 72px);
-  font-family: Manrope, sans-serif;
+  font-family: var(--font-text);
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
@@ -26,25 +26,21 @@
   text-shadow: 0 2px 14px #15221c44;
 }
 .k-intro span {
-  font:
-    12px 'DM Mono',
-    monospace;
-  letter-spacing: 0.12em;
+  font: var(--text-xs) var(--font-label);
+  letter-spacing: var(--track-caps);
   text-transform: uppercase;
   color: #ffd78c;
 }
 .k-intro h1 {
   margin: 14px 0 18px;
-  font:
-    500 clamp(58px, 7.7vw, 118px)/0.94 Cormorant,
-    Georgia,
-    serif;
-  letter-spacing: -0.055em;
+  font: var(--weight-display) var(--display-title)/var(--leading-display)
+    var(--font-display);
+  letter-spacing: var(--track-display);
 }
 .k-intro p {
   margin: 0;
-  font-size: clamp(15px, 1.3vw, 20px);
-  line-height: 1.55;
+  font-size: var(--text-lede);
+  line-height: var(--leading-copy);
   text-wrap: pretty;
 }
 .k-stage:not([data-full]) {
@@ -79,8 +75,8 @@
   border-radius: 10px;
   background: #ffffffd0;
   backdrop-filter: blur(6px);
-  font-size: 13px;
-  line-height: 1.45;
+  font-size: var(--text-sm);
+  line-height: var(--leading-ui);
   color: var(--k-muted);
   z-index: 2;
   pointer-events: none;
@@ -99,9 +95,7 @@
   border-radius: 14px;
   background: #fff;
   box-shadow: 0 3px 10px #1f2a3d33;
-  font:
-    800 14px/1 Manrope,
-    sans-serif;
+  font: var(--weight-strong) var(--text-sm)/1 var(--font-text);
   color: var(--k-ink);
   white-space: nowrap;
   opacity: 0;
@@ -237,8 +231,8 @@
   outline: 3px solid #c63d32;
   outline-offset: 0;
   background: radial-gradient(ellipse at 35% 0, #ef664b, #c43b30 74%, #ad3028);
-  font-size: 16px;
-  letter-spacing: 0.01em;
+  font-size: var(--text-md);
+  letter-spacing: 0;
   box-shadow:
     0 5px 0 #81231b,
     0 10px 18px #09191580,
@@ -266,11 +260,9 @@
   border: 4px double #c63d32;
   border-radius: 8px;
   color: #c63d32;
-  font:
-    800 26px 'DM Mono',
-    monospace;
+  font: var(--weight-strong) var(--text-xl) var(--font-label);
   font-style: normal;
-  letter-spacing: 0.12em;
+  letter-spacing: var(--track-caps);
   text-transform: uppercase;
   background: #ffeed4;
   pointer-events: none;
@@ -308,16 +300,16 @@
   }
 }
 .k-step span {
-  font-family: 'DM Mono', monospace;
-  font-size: 10px;
-  letter-spacing: 0.14em;
+  font-family: var(--font-label);
+  font-size: var(--text-xs);
+  letter-spacing: var(--track-caps);
   text-transform: uppercase;
   color: var(--k-muted);
 }
 .k-step p {
   margin: 4px 0 0;
-  font-size: 14px;
-  line-height: 1.45;
+  font-size: var(--text-sm);
+  line-height: var(--leading-ui);
 }
 .k-step button {
   margin-top: 10px;
@@ -326,9 +318,7 @@
   border-radius: 10px;
   background: var(--k-blue);
   color: #fff;
-  font:
-    700 14px Manrope,
-    sans-serif;
+  font: var(--weight-strong) var(--text-sm) var(--font-text);
   cursor: pointer;
   box-shadow: 0 4px 0 #2a4274;
 }
@@ -356,9 +346,7 @@
   border-radius: 999px;
   border: 0;
   background: #ffffffe0;
-  font:
-    600 13px 'DM Mono',
-    monospace;
+  font: var(--text-sm) var(--font-data);
   color: var(--k-ink);
 }
 .k-wallet svg {
@@ -423,14 +411,14 @@
 }
 .k-inspect h3 {
   margin: 0;
-  font-size: 24px;
-  font-weight: 800;
-  letter-spacing: -0.03em;
+  font-size: var(--text-xl);
+  font-weight: var(--weight-strong);
+  letter-spacing: var(--track-head);
 }
 .k-inspect p {
   margin: 8px 0 0;
-  font-size: 15px;
-  line-height: 1.55;
+  font-size: var(--text-md);
+  line-height: var(--leading-copy);
   color: var(--k-muted);
 }
 .k-inspect-close {
@@ -466,7 +454,7 @@
   top: 10px;
   right: 16px;
   translate: 0;
-  font-size: 13px;
+  font-size: var(--text-sm);
   rotate: -5deg;
 }
 .k-step.is-done p {

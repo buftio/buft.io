@@ -52,11 +52,9 @@
   color: #8ff7de;
 }
 .harbor h1 {
-  font:
-    500 clamp(42px, 6.3vw, 124px)/0.94 Cormorant,
-    Georgia,
-    serif;
-  letter-spacing: -0.06em;
+  font: var(--weight-display) var(--display-title)/var(--leading-display)
+    var(--font-display);
+  letter-spacing: var(--track-display);
   margin: 2.6dvh 0;
 }
 .port-controls {
@@ -126,8 +124,8 @@
 }
 .harbor-notes p {
   max-width: 39ch;
-  font-size: clamp(14px, 1.36vw, 20px);
-  line-height: 1.55;
+  font-size: var(--text-lede);
+  line-height: var(--leading-copy);
   min-height: 4.65em;
 }
 .harbor-notes fieldset {
@@ -143,7 +141,7 @@
   gap: 6px;
   cursor: pointer;
   min-height: 44px;
-  font-size: clamp(13px, 1.18vw, 17px);
+  font-size: var(--text-md);
   color: #cae3ef;
   border-radius: 0;
   border-bottom: 1px solid #b3dfe966;
@@ -224,11 +222,7 @@
     width: auto;
     margin: 0 6% max(6dvh, 32px);
   }
-  .harbor-notes p {
-    font-size: clamp(14px, 3.6vw, 18px);
-  }
   .harbor h1 {
-    font-size: clamp(46px, min(13vw, 8dvh), 96px);
     margin: 1.2dvh 0;
   }
   .harbor-notes fieldset {
@@ -236,7 +230,7 @@
     margin-top: 1dvh;
   }
   .harbor-notes button {
-    font-size: clamp(12px, 3.7vw, 15px);
+    font-size: var(--text-md);
   }
 }
 @media (max-width: 360px), (max-height: 500px) {
@@ -247,7 +241,6 @@
 @media (max-height: 650px) {
   .harbor h1 {
     margin: 7px 0;
-    font-size: max(36px, min(7vw, 10dvh));
   }
   .harbor-notes fieldset {
     margin-top: 5px;
@@ -259,13 +252,13 @@
     margin: 4vh 0 0 5%;
   }
   .harbor-notes p {
-    font-size: 13px;
+    font-size: var(--text-sm);
   }
   .harbor header span {
-    font-size: 9px;
+    font-size: var(--text-xs);
   }
   .harbor-notes button {
-    font-size: 12px;
+    font-size: var(--text-xs);
   }
   .port-orbit {
     display: none;

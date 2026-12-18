@@ -80,13 +80,13 @@
   color: #f9e3c7;
 }
 .carving-rack button span {
-  font-size: clamp(13px, calc(var(--pitch) * 0.17), 16px);
-  font-weight: 550;
-  letter-spacing: 0.025em;
+  font-size: clamp(var(--text-sm), calc(var(--pitch) * 0.17), var(--text-md));
+  font-weight: var(--weight-regular);
+  letter-spacing: 0;
   text-shadow:
     0 1px 3px #17071b,
     0 0 7px #17071b;
-  line-height: 1.1;
+  line-height: var(--leading-tight);
 }
 .carving-rack button[aria-pressed='true'] span {
   color: #ffe194;
@@ -115,9 +115,9 @@
   gap: 8px;
   height: 44px;
   padding-inline: 16px;
-  font-size: 14px;
+  font-size: var(--text-sm);
   line-height: 1;
-  font-weight: 500;
+  font-weight: var(--weight-regular);
   background: #150d20b8;
   backdrop-filter: blur(14px);
   color: #ffebcb;
@@ -166,7 +166,7 @@
   border-radius: 12px;
   padding: 7px 14px;
   background: #150d20cb;
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 @media (max-width: 790px) {
   .spring:not(.carving) .switch-studio {
@@ -177,14 +177,11 @@
   .spring:not(.carving) :is(p, .spring-return) {
     bottom: calc(max(10px, env(safe-area-inset-bottom)) + 54px);
   }
-  .spring.carving header h1 {
-    font-size: clamp(22px, 6.45vw, 30px);
-  }
 }
 @media (max-width: 367px) {
   .carving-links button {
     padding-inline: 12px;
-    font-size: 13px;
+    font-size: var(--text-sm);
     gap: 6px;
   }
   .spring.carving header h1 span {
@@ -215,7 +212,7 @@
   .carving-links .switch-studio {
     height: 39px;
     padding-inline: 9px;
-    font-size: 13px;
+    font-size: var(--text-sm);
     gap: 5px;
   }
   .carving-links button:last-child {
@@ -234,9 +231,6 @@
   }
   .spring.carving header {
     margin: 9px 12px;
-  }
-  .spring.carving header h1 {
-    font-size: 24px;
   }
   .spring.carving header :is(button, a) {
     height: 38px;
@@ -346,10 +340,10 @@
 }
 .carving-rack button small {
   display: none;
-  font-size: clamp(11px, calc(var(--pitch) * 0.154), 15px);
-  font-weight: 530;
+  font-size: clamp(var(--text-xs), calc(var(--pitch) * 0.154), var(--text-md));
+  font-weight: var(--weight-regular);
   color: #ffdfab;
-  line-height: 1.13;
+  line-height: var(--leading-tight);
   text-shadow: 0 1px 3px #17071b;
 }
 .carving-rack button:is(:hover, :focus) small {

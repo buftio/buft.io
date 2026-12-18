@@ -7,8 +7,8 @@
   gap: 6px;
 }
 .k-receipt span {
-  font-size: 11px;
-  letter-spacing: 0.02em;
+  font-size: var(--text-xs);
+  letter-spacing: 0;
   padding: 3px 8px;
   text-transform: none;
   background: #e1e5eb;
@@ -38,9 +38,7 @@
   background: #203649;
   color: #fff8e0;
   box-shadow: 0 2px 6px #15192938;
-  font:
-    700 12px Manrope,
-    sans-serif;
+  font: var(--weight-strong) var(--text-xs) var(--font-text);
   white-space: nowrap;
 }
 .k-guide b::after {
@@ -99,7 +97,7 @@
 
 @media (max-width: 700px) {
   .k-guide b {
-    font-size: 11px;
+    font-size: var(--text-xs);
     padding: 3px 7px;
     translate: -50% calc(-100% - 7px);
   }

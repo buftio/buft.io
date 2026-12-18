@@ -15,7 +15,7 @@
   border-top: 1px solid #ffc7a136;
   background: linear-gradient(106deg, #281824, #17121f 60%, #2e1c27);
   color: #f1dcc7;
-  font-family: Manrope, sans-serif;
+  font-family: var(--font-text);
   --focus-ring: #ffad68;
 }
 .story-end-talk {
@@ -25,9 +25,9 @@
   gap: 0 20px;
 }
 .story-end-talk > span {
-  font-family: 'DM Mono', monospace;
-  font-size: 11px;
-  letter-spacing: 0.12em;
+  font-family: var(--font-label);
+  font-size: var(--text-xs);
+  letter-spacing: var(--track-caps);
   text-transform: uppercase;
   opacity: 0.75;
 }
@@ -36,8 +36,8 @@
   align-items: center;
   gap: 4px;
   min-height: 44px;
-  font-size: 14px;
-  font-weight: 600;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-regular);
   text-underline-offset: 4px;
 }
 .story-end-talk a:hover {
@@ -199,8 +199,8 @@
   text-wrap: balance;
 }
 .lost-caption h1 {
-  font-size: clamp(46px, min(6vw, 12vh), 84px);
-  line-height: 1.02;
+  font-size: var(--display-title);
+  line-height: 1;
   margin: 22px 0;
 }
 @media (max-aspect-ratio: 1/1) {
@@ -227,7 +227,6 @@
   }
   .lost-caption h1 {
     margin: 12px 0;
-    font-size: clamp(42px, 10vw, 72px);
   }
 }
 @media (max-height: 500px) and (orientation: landscape) {
@@ -238,7 +237,6 @@
     top: 10px;
   }
   .lost-caption h1 {
-    font-size: 10dvh;
     margin-block: 9px;
   }
 

@@ -51,9 +51,7 @@
     border-radius: 999px;
     background: #1f2a3d;
     color: #fff;
-    font:
-      600 15px Manrope,
-      sans-serif;
+    font: var(--text-md) var(--font-text);
     box-shadow: 0 10px 30px #1f2a3d40;
   }
   dialog.project-dialog :has(> .play-cover) {
@@ -108,7 +106,7 @@
 }
 @media (width < 390px) and (height > 500px) {
   .hero-role {
-    letter-spacing: 0.09em;
+    letter-spacing: var(--track-caps);
     gap: 6px;
   }
   .hero-role::before {
@@ -132,11 +130,11 @@
     bottom: 79px;
   }
   .story-caption p {
-    font-size: 13px;
-    line-height: 1.39;
+    font-size: var(--text-sm);
+    line-height: var(--leading-ui);
   }
   .story-caption .project-company + h1 {
-    font-size: min(10.1vw, 5.43dvh);
+    font-size: min(9.3vw, 5dvh);
   }
 }
 

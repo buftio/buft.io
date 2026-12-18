@@ -20,7 +20,7 @@
   padding-bottom: 5px;
   border-bottom: 1px dashed #bc996d;
   color: #854a36;
-  font-size: 11px;
+  font-size: var(--text-xs);
 }
 .k-step[data-paid] p {
   padding-right: 64px;
@@ -37,9 +37,7 @@
   border-radius: 4px;
   line-height: 1;
   padding: 3px;
-  font:
-    600 15px 'DM Mono',
-    monospace;
+  font: var(--weight-strong) var(--text-md) var(--font-label);
 }
 .k-guide:not([data-hint]) b,
 .k-guide:not([data-hint]) i::after {
@@ -86,7 +84,7 @@
 }
 .k-guide:not([data-link]) button:focus-visible::after {
   content: '↵';
-  font-size: 20px;
+  font-size: var(--text-lg);
 }
 .k-guide:has(:focus-visible) b:not([data-side]) {
   translate: -50% calc(-100% - 32px);
@@ -97,7 +95,7 @@
 }
 @media (max-width: 360px) {
   .k-step.is-done .k-paid {
-    font-size: 11px;
+    font-size: var(--text-xs);
     right: 10px;
   }
 }

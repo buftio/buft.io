@@ -12,9 +12,7 @@
     1px 2px #b6985b,
     2px 4px #ffe7b2,
     3px 6px 12px #190b18a1;
-  font:
-    12px/1.35 'DM Mono',
-    monospace;
+  font: var(--text-xs)/var(--leading-ui) var(--font-data);
   border-block: 1px dashed #6e482b80;
 }
 .loom-ticket summary {
@@ -64,7 +62,7 @@
 }
 .loom-amount b {
   display: inline-block;
-  font-weight: 500;
+  font-weight: var(--weight-regular);
   font-size: 1.35em;
   color: #194839;
 }
@@ -93,7 +91,7 @@
 }
 @media (max-width: 960px) {
   .loom-ticket {
-    font-size: 11px;
+    font-size: var(--text-xs);
   }
 }
 @media (max-width: 389px), (min-width: 651px) and (max-width: 775px) {
@@ -179,7 +177,7 @@
     display: none;
   }
   .workshop-status-text {
-    font-size: 11px;
+    font-size: var(--text-xs);
   }
 }
 @media (max-width: 355px) {
@@ -347,10 +345,10 @@
 @media (max-width: 650px) {
   .party-hit:last-child:not(:disabled) > span b {
     max-width: 7ch;
-    font-size: 11px;
+    font-size: var(--text-xs);
   }
   .loom-ticket {
-    font-size: 12px;
+    font-size: var(--text-xs);
   }
   .lantern-parade i:nth-child(2) {
     --sail: -52cqw;
@@ -371,7 +369,7 @@
     display: none;
   }
   .loom-ticket {
-    font-size: 11px;
+    font-size: var(--text-xs);
   }
   .loom-ticket summary {
     padding: 8px 6px;
@@ -385,13 +383,13 @@
 }
 @media (max-width: 355px) {
   .market-designer-position .rug-patterns button {
-    font-size: 12px;
+    font-size: var(--text-xs);
   }
   .loom-stitches {
-    font-size: 9px;
+    font-size: var(--text-xs);
   }
   .loom-ticket {
-    font-size: 10px;
+    font-size: var(--text-xs);
   }
   .loom-swatches svg {
     display: none;

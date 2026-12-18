@@ -22,9 +22,7 @@
   border-radius: 999px;
   background: #7dffe6;
   color: var(--e-ink);
-  font:
-    700 14px Manrope,
-    sans-serif;
+  font: var(--weight-strong) var(--text-sm) var(--font-text);
   cursor: pointer;
   pointer-events: auto;
   box-shadow: 0 6px 18px rgb(43 31 51 / 0.25);
@@ -39,9 +37,7 @@
   padding: 8px 10px;
   border-radius: 10px;
   background: rgb(255 255 255 / 0.78);
-  font:
-    700 12px Manrope,
-    sans-serif;
+  font: var(--weight-strong) var(--text-xs) var(--font-text);
   font-variant-numeric: tabular-nums;
 }
 .e-bar {
@@ -56,7 +52,7 @@
   right: var(--e-gutter);
   bottom: calc(10px + env(safe-area-inset-bottom));
   margin: 0;
-  font-size: 11px;
+  font-size: var(--text-xs);
   color: #fff;
   text-shadow: 0 1px 1px #1f0e28;
   touch-action: pan-y;
@@ -93,23 +89,17 @@
   animation: e-won-in 0.6s cubic-bezier(0.2, 1.6, 0.4, 1) both;
 }
 .e-won strong {
-  font:
-    800 40px/1 Manrope,
-    sans-serif;
-  letter-spacing: -0.02em;
+  font: var(--weight-strong) var(--text-2xl)/1 var(--font-text);
+  letter-spacing: var(--track-head);
   color: #ffd166;
   text-shadow: 0 0 24px rgb(255 209 102 / 0.6);
   animation: e-won-glow 1.6s ease-in-out infinite alternate;
 }
 .e-won > span:not([class]) {
-  font:
-    800 18px Manrope,
-    sans-serif;
+  font: var(--weight-strong) var(--text-lg) var(--font-text);
 }
 .e-won small {
-  font:
-    600 13px Manrope,
-    sans-serif;
+  font: var(--text-sm) var(--font-text);
   opacity: 0.8;
 }
 .e-won-actions {
@@ -177,9 +167,7 @@
   border-radius: 999px;
   background: #7dffe6;
   color: #2b1f33;
-  font:
-    700 13px Manrope,
-    sans-serif;
+  font: var(--weight-strong) var(--text-sm) var(--font-text);
   cursor: pointer;
 }
 .e-ask {
@@ -191,9 +179,7 @@
   border-radius: 999px;
   background: rgb(43 31 51 / 0.9);
   color: #fff;
-  font:
-    800 13px/1 Manrope,
-    sans-serif;
+  font: var(--weight-strong) var(--text-sm)/1 var(--font-text);
   white-space: nowrap;
   translate: 0 calc(-50% - 8px);
   animation: e-ask 2.4s cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
@@ -217,11 +203,11 @@
 }
 .e-ask small {
   color: #f2b938;
-  font-size: 11px;
+  font-size: var(--text-xs);
 }
 .e-ask b {
   color: #ffd84d;
-  font-size: 14px;
+  font-size: var(--text-sm);
 }
 @keyframes e-ask {
   0% {
@@ -256,9 +242,7 @@
   border-radius: 14px;
   background: rgb(43 31 51 / 0.92);
   color: #fff;
-  font:
-    500 13px/1.45 Manrope,
-    sans-serif;
+  font: var(--text-sm)/var(--leading-ui) var(--font-text);
   translate: 0 calc(-50% - 18px);
   user-select: text;
 }
@@ -267,17 +251,13 @@
 }
 .e-lore h3 {
   margin: 0 32px 6px 0;
-  font:
-    800 15px Manrope,
-    sans-serif;
+  font: var(--weight-strong) var(--text-md) var(--font-text);
 }
 .e-lore small {
   display: block;
   margin: -2px 0 8px;
   color: #ffd36b;
-  font:
-    700 11px Manrope,
-    sans-serif;
+  font: var(--weight-strong) var(--text-xs) var(--font-text);
 }
 .e-lore p {
   margin: 0;
@@ -321,9 +301,7 @@
 }
 .e-garrison h4 {
   margin: 0;
-  font:
-    800 14px Manrope,
-    sans-serif;
+  font: var(--weight-strong) var(--text-sm) var(--font-text);
 }
 .e-garrison small {
   margin: 2px 0 6px;
@@ -363,20 +341,17 @@
     right: 0;
     bottom: calc(100% + 8px);
     padding: 5px 8px;
-    font-size: 11px;
+    font-size: var(--text-xs);
   }
   .e-credit {
     bottom: calc(6px + env(safe-area-inset-bottom));
-    font-size: 10px;
-    line-height: 1.35;
+    font-size: var(--text-xs);
+    line-height: var(--leading-ui);
   }
   .e-won {
     width: max-content;
     max-width: calc(100% - 24px);
     padding: 18px 20px 16px;
-  }
-  .e-won strong {
-    font-size: 32px;
   }
   .e-lore,
   .e-lore[data-below] {
@@ -392,9 +367,6 @@
   .e-won {
     gap: 8px;
     padding: 12px 18px;
-  }
-  .e-won strong {
-    font-size: 26px;
   }
 }
 

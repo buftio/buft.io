@@ -16,10 +16,9 @@
   width: max-content;
   padding: 11px 14px;
   color: #fff2d4;
-  font:
-    800 14px/1.1 Manrope,
-    sans-serif;
-  letter-spacing: 0.025em;
+  font: var(--weight-strong) var(--text-sm)/var(--leading-tight)
+    var(--font-text);
+  letter-spacing: 0;
   text-shadow:
     0 1px 3px #160a17,
     0 0 8px #150614,
@@ -47,7 +46,7 @@
   rotate: 180deg;
 }
 .lotus-credit[data-near] {
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: #ffe0b6;
 }
 .lotus-credit[data-near] .project-mark,
@@ -58,7 +57,7 @@
 @media (width < 700px), (height < 560px) {
   .lotus-credit {
     --mark-size: 16px;
-    font-size: 13px;
+    font-size: var(--text-sm);
   }
   .lotus-credit::before,
   .lotus-credit::after {
@@ -85,10 +84,8 @@
     .nav-title {
     color: #ffedd8;
     opacity: 0.8;
-    font:
-      400 12px Manrope,
-      sans-serif;
-    letter-spacing: 0.015em;
+    font: var(--text-xs) var(--font-text);
+    letter-spacing: 0;
   }
 }
 

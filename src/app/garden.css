@@ -130,9 +130,7 @@
   }
 }
 .brand-name {
-  font:
-    800 23px Manrope,
-    sans-serif;
+  font: var(--weight-strong) var(--text-xl) var(--font-text);
   letter-spacing: -0.055em;
   color: #fff1dc;
 }
@@ -146,7 +144,7 @@
 .view-cv {
   gap: 6px;
   min-height: 44px;
-  font-size: 14px;
+  font-size: var(--text-sm);
   color: #fff2e1;
   text-shadow: 0 1px 5px #1b0c12;
 }
@@ -234,10 +232,8 @@
 .scroll-note,
 .project-window-bar,
 .project-tabs .nav-title {
-  font:
-    400 12px 'DM Mono',
-    monospace;
-  letter-spacing: 0.14em;
+  font: var(--text-xs) var(--font-label);
+  letter-spacing: var(--track-caps);
 }
 .eyebrow,
 .scroll-note {
@@ -266,21 +262,19 @@
 }
 .story-caption h1,
 .lost-caption h1 {
-  font:
-    500 clamp(82px, min(10.5vw, 16dvh), 190px)/0.945 Cormorant,
-    Georgia,
-    serif;
+  font: var(--weight-display) clamp(74px, min(9.4vw, 14.4dvh), 170px) /
+    var(--leading-display) var(--font-display);
   text-shadow: 0 6px 26px #2c111f40;
-  letter-spacing: -0.041em;
+  letter-spacing: var(--track-display);
   margin: 0.14em 0 0.18em -0.044em;
 }
 .hot-dot {
   color: #ff9c69;
 }
 .story-caption p {
-  font-size: clamp(16px, 1.28vw, 22px);
+  font-size: var(--text-lede);
   color: #edd8c9;
-  line-height: 1.55;
+  line-height: var(--leading-copy);
   max-width: 21em;
   text-wrap: balance;
 }
@@ -299,8 +293,8 @@
   width: fit-content;
   justify-content: space-between;
   gap: 26px;
-  font-size: 14px;
-  font-weight: 800;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-strong);
   min-height: 51px;
   padding: 0 22px 0 25px;
   color: #351d1a;
@@ -329,13 +323,13 @@
 }
 .project-company {
   display: block;
-  font-size: 16px;
+  font-size: var(--text-md);
   margin-top: 22px;
   color: #ffe1cc;
 }
 .project-company + h1 {
   font-size: clamp(45px, min(6.3vw, 11dvh), 110px);
-  line-height: 0.97;
+  line-height: var(--leading-display);
   text-wrap: balance;
 }
 .journey-footer {
@@ -458,8 +452,8 @@
 .project-tabs .nav-title {
   position: absolute;
   inset-block-end: 100%;
-  font-size: 11px;
-  letter-spacing: 0.035em;
+  font-size: var(--text-xs);
+  letter-spacing: 0;
   color: #ffd0a9;
   opacity: 0;
   pointer-events: none;
@@ -518,7 +512,7 @@
     gap: 9px;
   }
   .site-header a {
-    font-size: 13px;
+    font-size: var(--text-sm);
   }
   .brand {
     gap: 6px;
@@ -527,7 +521,7 @@
     width: 29px;
   }
   .brand-name {
-    font-size: 19px;
+    font-size: var(--text-lg);
   }
   .site-header a svg,
   .site-header a[href^='mailto'] span {
@@ -563,7 +557,7 @@
   .story-caption h1 {
     font-size: min(16vw, 9dvh, 84px);
     margin-block: 0.19em 0.24em;
-    line-height: 0.95;
+    line-height: var(--leading-display);
   }
   .story-caption h1 br {
     display: none;
@@ -572,14 +566,14 @@
     font-size: min(11vw, 6dvh);
   }
   .eyebrow {
-    font-size: 10px;
+    font-size: var(--text-xs);
     gap: 9px;
   }
   .eyebrow:before {
     width: 30px;
   }
   .story-caption p {
-    font-size: 14px;
+    font-size: var(--text-sm);
     max-width: 26em;
   }
   .project-company {
@@ -594,7 +588,7 @@
   }
   .enter-button {
     min-height: 45px;
-    font-size: 13px;
+    font-size: var(--text-sm);
   }
   .journey-footer {
     bottom: max(15px, env(safe-area-inset-bottom));
@@ -606,7 +600,7 @@
     display: none;
   }
   .project-nav .nav-title {
-    font-size: 10px;
+    font-size: var(--text-xs);
   }
   .project-nav a:last-child .nav-title {
     right: 0;
@@ -621,7 +615,7 @@
     margin-top: 14px;
   }
   .story-caption p {
-    font-size: 14px;
+    font-size: var(--text-sm);
   }
   .journey-footer {
     bottom: 12px;
@@ -652,10 +646,10 @@
   }
   .project-company {
     margin-top: 5px;
-    font-size: 13px;
+    font-size: var(--text-sm);
   }
   .eyebrow {
-    font-size: 10px;
+    font-size: var(--text-xs);
   }
   .enter-button {
     min-height: 42px;
@@ -673,7 +667,7 @@
   .hero-actions .view-cv {
     padding-inline: 9px;
     gap: 6px;
-    font-size: 13px;
+    font-size: var(--text-sm);
   }
 }
 .stone-door {

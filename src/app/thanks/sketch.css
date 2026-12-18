@@ -14,7 +14,7 @@
   justify-items: center;
   gap: 6px;
   padding-block: 5px;
-  font-size: 14px;
+  font-size: var(--text-sm);
 }
 .thanks .visit-sketch [data-sketch] {
   overflow: visible;
@@ -36,7 +36,7 @@
   .thanks .visit-sketch {
     grid-row: 1;
     gap: 2px;
-    font-size: 12px;
+    font-size: var(--text-xs);
   }
   .thanks .visit-sketch [data-sketch] {
     width: 65px;
@@ -48,9 +48,6 @@
   }
   .thanks .credit + .credit {
     margin-top: 30px;
-  }
-  .thanks .credit h3 {
-    font-size: clamp(23px, 7.6vw, 36px);
   }
 }
 @media (prefers-reduced-motion: no-preference) {
