@@ -132,6 +132,24 @@ function Visit({
   return Story ? <Story {...props} /> : <StoryPrint index={index} />
 }
 
+// The first child moves the dialog into the top layer before React measures
+// the room inside it, so the room is styled once, and marks a scrolled page.
+function openTop(mark: HTMLElement | null) {
+  const dialog = mark?.parentElement
+  if (!mark || !(dialog instanceof HTMLDialogElement)) return
+  if (!dialog.matches(':modal')) {
+    dialog.close()
+    dialog.showModal()
+  }
+  const observer = new IntersectionObserver(
+    (entries) =>
+      dialog.toggleAttribute('data-scrolled', !entries.at(-1)?.isIntersecting),
+    { root: dialog },
+  )
+  observer.observe(mark)
+  return () => observer.disconnect()
+}
+
 function warmCafe() {
   preload(cafeModel, {
     as: 'fetch',
@@ -207,10 +225,6 @@ export function ProjectDialog({
       className={`project-dialog ${skin}`}
       ref={ref}
       data-project={opened.slug}
-      onScroll={(event) => {
-        const dialog = event.currentTarget
-        dialog.toggleAttribute('data-scrolled', dialog.scrollTop > 8)
-      }}
       onCancel={(event) => {
         event.preventDefault()
         if (reader) window.history.back()
@@ -218,6 +232,11 @@ export function ProjectDialog({
       }}
       aria-labelledby="project-heading"
     >
+      <i
+        ref={openTop}
+        aria-hidden="true"
+        style={{ position: 'absolute', top: 0, width: 1, height: 8 }}
+      />
       <div
         className="project-window-bar"
         data-loading={(loaded !== index && print !== index) || undefined}

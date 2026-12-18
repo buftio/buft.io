@@ -11,9 +11,9 @@ export function Visitor({ blink }: { blink: string }) {
   )
 }
 
-export function Observer() {
+export function Observer({ className }: { className?: string }) {
   return (
-    <svg viewBox="-55 -55 110 110" aria-hidden="true">
+    <svg className={className} viewBox="-55 -55 110 110" aria-hidden="true">
       <g className="e-sight" stroke="#ffdf94" fill="none" strokeLinecap="round">
         <circle
           r="42"

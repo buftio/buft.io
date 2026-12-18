@@ -1,16 +1,22 @@
 export function Crossing() {
   return (
     <div aria-hidden="true" className="crossing">
-      <i>
-        <b />
+      <i className="crossing-glow">
+        <b className="crossing-rings" />
       </i>
-      <svg viewBox="0 0 1000 600" preserveAspectRatio="none" focusable="false">
+      <svg
+        className="crossing-art"
+        viewBox="0 0 1000 600"
+        preserveAspectRatio="none"
+        focusable="false"
+      >
         <g className="crossing-yarn">
           {[-3, -2, -1, 0, 1, 2, 3].map((i) => (
             <path
               key={i}
               d={`M-20 ${430 + 35 * i} C285 ${530 + 20 * i} 320 ${115 - 12 * i} 560 ${280 + 4 * i} S870 ${375 + 28 * i} 1020 ${110 + 37 * i}`}
               pathLength={1}
+              className={i === 0 ? 'crossing-knot' : undefined}
             />
           ))}
         </g>

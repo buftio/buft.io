@@ -118,147 +118,170 @@ function Atmosphere() {
 }
 
 export const Valley = memo(function Valley() {
-  const valley = useRef<SVGSVGElement>(null)
+  const valley = useRef<HTMLDivElement>(null)
   useVisibleMotion(valley)
   return (
     <>
       <Strata />
-      <svg
-        ref={valley}
-        className="spera-valley"
-        viewBox="0 0 1200 360"
-        preserveAspectRatio="none"
-        aria-hidden="true"
-      >
-        <Atmosphere />
-        <g className="spera-clouds">
+      <div ref={valley} className="spera-valley">
+        <svg
+          className="spera-clouds"
+          viewBox="0 0 2400 360"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
           <use href="#spera-clouds" />
           <use href="#spera-clouds" x="1200" />
-        </g>
-        <path
-          fill="#ffdd98"
-          opacity=".7"
-          d="M40 93 360 88 175 95ZM335 62 616 59 466 65ZM765 64 1151 49 1000 60ZM227 22 421 26 333 27Z"
-        />
-        <path
-          fill="#ef846c"
-          d="M0 174 215 129 409 129 485 116 510 129 530 122 581 154 724 125 765 129 800 102 817 106 856 79 935 102 1170 79 1200 86V300H0Z"
-        />
-        <path fill="url(#alpenglow)" d={peaks} />
-        <path
-          fill="#ffab7c"
-          d="M316 61 361 94 373 91 411 121 385 108 420 147 348 116 370 140 329 115 333 124 309 94ZM446 107 493 144 457 126 473 147 441 121ZM1026 76 1005 91 988 88 949 104 923 93 845 126 928 107 902 129 971 107 953 126 998 102 975 128 1015 104 1005 121Z"
-        />
-        <path
-          fill="#fff5ca"
-          d="M248 120 316 61 361 94 337 84 354 104 328 91 329 102 310 88 289 109 296 92ZM410 122 446 107 475 130 448 118 436 123 437 117ZM972 95 988 88 1005 91 1026 76 1069 102 1036 94 1046 105 1018 90 1017 98 1004 94 992 102 993 94Z"
-        />
-        <path
-          fill="#653f68"
-          opacity=".43"
-          d="M229 156 305 94 273 137 302 124 196 185ZM1042 101 1124 130 1142 167 1074 129 1080 142Z"
-        />
-        <path
-          d={peaks}
-          fill="none"
-          stroke="#ffecb2"
-          strokeOpacity=".72"
-          strokeWidth="1.6"
-        />
-        <path
-          d="M403 93l84-4 139 2 70-8 174-3-158 6-28 10-126-3zM519 114l88-5 44 1-64 3zm222-15 106-4-27 3z"
-          fill="#fff5b9"
-          opacity=".76"
-        />
-        <path fill="url(#foothills)" d={foothills} />
-        <path
-          fill="#fa9673"
-          d="m446 134 49 32 19-1 75 50-120-46 8 15-38-29ZM927 137 888 160 865 155 844 173 800 177 737 203 881 176 896 159Z"
-        />
-        <path
-          fill="#623f61"
-          d="M0 184Q82 164 198 213T417 227L547 244Q671 188 792 224T1018 190Q1100 153 1200 169V350H0Z"
-        />
-        <path d={peaks} fill="url(#mountain-haze)" />
-        <rect width="1200" y="182" height="85" fill="url(#hanging-mist)" />
-        <use
-          href="#valley-ridge"
-          transform="translate(-20 177) skewY(8) scale(.45 .65)"
-          opacity=".61"
-        />
-        <use
-          href="#valley-ridge"
-          transform="translate(1200 175) skewY(-8) scale(-.49 .69)"
-          opacity=".61"
-        />
-        <g>
+        </svg>
+        <svg
+          viewBox="0 0 1200 360"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <Atmosphere />
           <path
-            d="M306 239q79-29 144-12t145 9q83-14 150-5t160-25v84H306Z"
-            fill="#774463"
+            fill="#ffdd98"
+            opacity=".7"
+            d="M40 93 360 88 175 95ZM335 62 616 59 466 65ZM765 64 1151 49 1000 60ZM227 22 421 26 333 27Z"
           />
           <path
-            d="M340 230q50-17 108-4t107 13q159-27 207-5l-35-3q-25-3-40 0l-102 10-56 1-87-14-64-5Z"
-            fill="#ffbe77"
-            opacity=".57"
+            fill="#ef846c"
+            d="M0 174 215 129 409 129 485 116 510 129 530 122 581 154 724 125 765 129 800 102 817 106 856 79 935 102 1170 79 1200 86V300H0Z"
           />
-          <use href="#spera-chalet" transform="translate(413 225) scale(.81)" />
-          <use
-            href="#spera-chalet"
-            transform="translate(447 231) scale(1.15)"
+          <path fill="url(#alpenglow)" d={peaks} />
+          <path
+            fill="#ffab7c"
+            d="M316 61 361 94 373 91 411 121 385 108 420 147 348 116 370 140 329 115 333 124 309 94ZM446 107 493 144 457 126 473 147 441 121ZM1026 76 1005 91 988 88 949 104 923 93 845 126 928 107 902 129 971 107 953 126 998 102 975 128 1015 104 1005 121Z"
           />
-          <use href="#spera-chalet" transform="translate(461 230) scale(.65)" />
-          <use href="#spera-chalet" transform="translate(710 234) scale(.85)" />
-          <use
-            href="#spera-chalet"
-            transform="translate(732 236) scale(1.26)"
+          <path
+            fill="#fff5ca"
+            d="M248 120 316 61 361 94 337 84 354 104 328 91 329 102 310 88 289 109 296 92ZM410 122 446 107 475 130 448 118 436 123 437 117ZM972 95 988 88 1005 91 1026 76 1069 102 1036 94 1046 105 1018 90 1017 98 1004 94 992 102 993 94Z"
           />
-          <use href="#spera-chalet" transform="translate(758 236) scale(.71)" />
-          <path d="M436 229v-29l3-10 3 10v29Z" fill="#8d5068" />
-          <path d="M439 200v6" stroke="#ffea8d" strokeWidth="2" />
-        </g>
-        <rect width="1200" y="217" height="100" fill="url(#hanging-mist)" />
-        <use
-          href="#valley-ridge"
-          transform="translate(110 241) skewY(2) scale(.78 .85)"
-          opacity=".84"
-        />
-        <use href="#valley-ridge" transform="translate(0 193) skewY(12)" />
-        <use
-          href="#valley-ridge"
-          transform="translate(1200 215) skewY(-8) scale(-1 1)"
-        />
-        <path
-          fill="#27253e"
-          d="M0 285 202 314 664 335 1093 303 1200 268V360H0Z"
-        />
-        <ellipse
-          cx="660"
-          cy="132"
-          rx="467"
-          ry="129"
-          fill="url(#spera-sunshaft)"
-          opacity=".49"
-        />
-        <path
-          fill="url(#spera-rays)"
-          opacity=".41"
-          d="M616 119 283 247l42 8 315-129-206 107 88 20 126-125-54 155 78-12-7-129 77 124 44 3-103-148 307 82 35-5-328-84z"
-        />
-        <g fill="#27253e">
-          <use href="#valley-pine" transform="translate(8 149) scale(2.6)" />
-          <use href="#valley-pine" transform="translate(58 207) scale(1.55)" />
-          <use href="#valley-pine" transform="translate(85 243)" />
+          <path
+            fill="#653f68"
+            opacity=".43"
+            d="M229 156 305 94 273 137 302 124 196 185ZM1042 101 1124 130 1142 167 1074 129 1080 142Z"
+          />
+          <path
+            d={peaks}
+            fill="none"
+            stroke="#ffecb2"
+            strokeOpacity=".72"
+            strokeWidth="1.6"
+          />
+          <path
+            d="M403 93l84-4 139 2 70-8 174-3-158 6-28 10-126-3zM519 114l88-5 44 1-64 3zm222-15 106-4-27 3z"
+            fill="#fff5b9"
+            opacity=".76"
+          />
+          <path fill="url(#foothills)" d={foothills} />
+          <path
+            fill="#fa9673"
+            d="m446 134 49 32 19-1 75 50-120-46 8 15-38-29ZM927 137 888 160 865 155 844 173 800 177 737 203 881 176 896 159Z"
+          />
+          <path
+            fill="#623f61"
+            d="M0 184Q82 164 198 213T417 227L547 244Q671 188 792 224T1018 190Q1100 153 1200 169V350H0Z"
+          />
+          <path d={peaks} fill="url(#mountain-haze)" />
+          <rect width="1200" y="182" height="85" fill="url(#hanging-mist)" />
           <use
-            href="#valley-pine"
-            transform="translate(1124 224) scale(1.36)"
+            href="#valley-ridge"
+            transform="translate(-20 177) skewY(8) scale(.45 .65)"
+            opacity=".61"
           />
           <use
-            href="#valley-pine"
-            transform="translate(1161 182) scale(1.88)"
+            href="#valley-ridge"
+            transform="translate(1200 175) skewY(-8) scale(-.49 .69)"
+            opacity=".61"
           />
-          <use href="#valley-pine" transform="translate(1194 114) scale(2.8)" />
-        </g>
-      </svg>
+          <g>
+            <path
+              d="M306 239q79-29 144-12t145 9q83-14 150-5t160-25v84H306Z"
+              fill="#774463"
+            />
+            <path
+              d="M340 230q50-17 108-4t107 13q159-27 207-5l-35-3q-25-3-40 0l-102 10-56 1-87-14-64-5Z"
+              fill="#ffbe77"
+              opacity=".57"
+            />
+            <use
+              href="#spera-chalet"
+              transform="translate(413 225) scale(.81)"
+            />
+            <use
+              href="#spera-chalet"
+              transform="translate(447 231) scale(1.15)"
+            />
+            <use
+              href="#spera-chalet"
+              transform="translate(461 230) scale(.65)"
+            />
+            <use
+              href="#spera-chalet"
+              transform="translate(710 234) scale(.85)"
+            />
+            <use
+              href="#spera-chalet"
+              transform="translate(732 236) scale(1.26)"
+            />
+            <use
+              href="#spera-chalet"
+              transform="translate(758 236) scale(.71)"
+            />
+            <path d="M436 229v-29l3-10 3 10v29Z" fill="#8d5068" />
+            <path d="M439 200v6" stroke="#ffea8d" strokeWidth="2" />
+          </g>
+          <rect width="1200" y="217" height="100" fill="url(#hanging-mist)" />
+          <use
+            href="#valley-ridge"
+            transform="translate(110 241) skewY(2) scale(.78 .85)"
+            opacity=".84"
+          />
+          <use href="#valley-ridge" transform="translate(0 193) skewY(12)" />
+          <use
+            href="#valley-ridge"
+            transform="translate(1200 215) skewY(-8) scale(-1 1)"
+          />
+          <path
+            fill="#27253e"
+            d="M0 285 202 314 664 335 1093 303 1200 268V360H0Z"
+          />
+          <ellipse
+            cx="660"
+            cy="132"
+            rx="467"
+            ry="129"
+            fill="url(#spera-sunshaft)"
+            opacity=".49"
+          />
+          <path
+            fill="url(#spera-rays)"
+            opacity=".41"
+            d="M616 119 283 247l42 8 315-129-206 107 88 20 126-125-54 155 78-12-7-129 77 124 44 3-103-148 307 82 35-5-328-84z"
+          />
+          <g fill="#27253e">
+            <use href="#valley-pine" transform="translate(8 149) scale(2.6)" />
+            <use
+              href="#valley-pine"
+              transform="translate(58 207) scale(1.55)"
+            />
+            <use href="#valley-pine" transform="translate(85 243)" />
+            <use
+              href="#valley-pine"
+              transform="translate(1124 224) scale(1.36)"
+            />
+            <use
+              href="#valley-pine"
+              transform="translate(1161 182) scale(1.88)"
+            />
+            <use
+              href="#valley-pine"
+              transform="translate(1194 114) scale(2.8)"
+            />
+          </g>
+        </svg>
+      </div>
     </>
   )
 })

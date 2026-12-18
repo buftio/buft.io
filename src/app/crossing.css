@@ -1,32 +1,32 @@
 .crossing {
   display: none;
 }
-.portfolio[data-crossing] {
+.portfolio[data-crossing] .crossing {
   --light: #ffb053;
   --core: #ffefc2;
   --sky: #783526;
 }
-.portfolio[data-crossing='sky'] {
+.portfolio[data-crossing='sky'] .crossing {
   --light: #b3d6fa;
   --core: #fff6dc;
   --sky: #4f699f;
 }
-.portfolio:is([data-crossing='paper'], [data-crossing='thread']) {
+.portfolio:is([data-crossing='paper'], [data-crossing='thread']) .crossing {
   --light: #f8c48e;
   --core: #fbe2bb;
   --sky: #b76a4e;
 }
-.portfolio:is([data-crossing='lens'], [data-crossing='glass']) {
+.portfolio:is([data-crossing='lens'], [data-crossing='glass']) .crossing {
   --light: #99f2eb;
   --core: #d3f5ee;
   --sky: #3766a4;
 }
-.portfolio[data-crossing='dawn'] {
+.portfolio[data-crossing='dawn'] .crossing {
   --light: #ffad74;
   --core: #fff3c8;
   --sky: #613659;
 }
-.portfolio[data-crossing='town'] {
+.portfolio[data-crossing='town'] .crossing {
   --light: #ffdda4;
   --core: #fff4d7;
   --sky: #aa8752;
@@ -48,19 +48,19 @@
 .portfolio:has(.project-dialog) > .crossing {
   display: none;
 }
-.crossing i,
-.crossing b {
+.crossing-glow,
+.crossing-rings {
   position: absolute;
   inset: 0;
 }
-.crossing i {
+.crossing-glow {
   background: radial-gradient(
     ellipse closest-side,
     var(--core) 2%,
     transparent 100%
   );
 }
-.crossing b {
+.crossing-rings {
   transform: scale(1.5);
   opacity: 0.16;
   background: repeating-radial-gradient(
@@ -78,7 +78,7 @@
 [data-crossing][data-scene] .crossing {
   animation: travel-light var(--flight) linear var(--direction) both;
 }
-[data-crossing][data-scene] .crossing b {
+[data-crossing][data-scene] .crossing-rings {
   animation: travel-rings var(--flight) ease-in var(--direction) both;
 }
 @keyframes travel-light {
@@ -131,7 +131,8 @@
     .site-header,
     .story-end,
     .project-dialog article:not(.harbor) header:not(.lumi-intro),
-    .lumi-intro > :is(span, h1, p),
+    .lumi-words,
+    .lumi-intro > h1,
     .glite-scene-controls,
     .q-intro,
     .q-turns,
@@ -139,7 +140,7 @@
     .port-controls,
     .full-toggle,
     .e-story[data-playing] .e-hud,
-    .e-story:not([data-playing]) .e-hud :is(.e-scale, .e-scan span),
+    .e-story:not([data-playing]) .e-hud :is(.e-scale, span.e-scan-label),
     .e-atlas,
     .e-guide,
     .e-zoom,
@@ -230,7 +231,7 @@
 [data-crossing][data-shore] .project-dialog > .crossing {
   background: transparent;
 }
-[data-crossing][data-shore] .crossing :is(svg, i) {
+[data-crossing][data-shore] :is(.crossing-art, .crossing-glow) {
   display: none;
 }
 [data-shore] .crossing canvas {
@@ -241,16 +242,14 @@
 .portfolio[data-landed] .crossing {
   pointer-events: none;
 }
-.crossing svg,
-.crossing g,
+.crossing-art,
+.crossing-art > g,
 :is([data-crossing='sky'], [data-crossing='paper'], [data-crossing='thread'])
-  .crossing
-  b {
+  .crossing-rings {
   display: none;
 }
 :is([data-crossing='paper'], [data-crossing='thread'], [data-crossing='sky'])
-  .crossing
-  svg {
+  .crossing-art {
   display: block;
   position: absolute;
   inset: 0;
@@ -268,7 +267,7 @@
   stroke: #a23b2755;
   stroke-width: 3;
 }
-[data-crossing='thread'] .crossing-yarn path:nth-child(4) {
+[data-crossing='thread'] .crossing-knot {
   stroke-width: 5;
   stroke-linecap: round;
   stroke-dasharray: 0.005 0.02;
@@ -279,17 +278,16 @@
   opacity: 0.6;
   transform-origin: 50% 100%;
 }
-:is([data-crossing='glass'], [data-crossing='lens']) .crossing b {
+:is([data-crossing='glass'], [data-crossing='lens']) .crossing-rings {
   opacity: 0.7;
 }
 
-[data-scene][data-crossing='sky'] .crossing svg {
+[data-scene][data-crossing='sky'] .crossing-art {
   transform-origin: 50% 100%;
   animation: travel-sky var(--flight) ease-in var(--direction) both;
 }
 [data-scene]:is([data-crossing='paper'], [data-crossing='thread'])
-  .crossing
-  svg {
+  .crossing-art {
   animation: travel-thread var(--flight) ease-in var(--direction) both;
 }
 @keyframes travel-sky {
@@ -309,21 +307,23 @@
   }
 }
 
-[data-crossing][data-match] {
+[data-crossing][data-match] .crossing {
   --sky: #30152e;
   --core: #ffdcc7;
   --light: #cf703c;
 }
 [data-crossing]:is(
-  [data-match='quantori'],
-  [data-match='marketdata'],
-  [data-match='epam']
-) {
+    [data-match='quantori'],
+    [data-match='marketdata'],
+    [data-match='epam']
+  )
+  .crossing {
   --sky: #102040;
   --core: #fff2be;
   --light: #69acb9;
 }
-[data-crossing]:is([data-match='lumiprobe'], [data-match='sperasoft']) {
+[data-crossing]:is([data-match='lumiprobe'], [data-match='sperasoft'])
+  .crossing {
   --sky: #211733;
   --core: #ffddc7;
   --light: #925a93;
@@ -334,7 +334,7 @@
 [data-match][data-fade-only] .crossing {
   background: var(--light);
 }
-[data-match][data-fade-only] .crossing i {
+[data-match][data-fade-only] .crossing-glow {
   display: none;
 }
 [data-crossing][data-match][data-fade-only]
@@ -368,8 +368,8 @@ html[data-passage]::view-transition-old(root) {
   z-index: 2;
   mix-blend-mode: normal;
 }
-[data-match] .crossing :is(svg, b),
-[data-match][data-shortcut] .crossing i {
+[data-match] :is(.crossing-art, .crossing-rings),
+[data-match][data-shortcut] .crossing-glow {
   display: none;
 }
 html[data-passage]:has([data-assembling])::view-transition-old(root) {
@@ -422,7 +422,7 @@ html[data-passage='holding']::view-transition-old(root) {
     opacity: 0.21;
   }
 }
-[data-match='marketdata'] .crossing i::after {
+[data-match='marketdata'] .crossing-glow::after {
   content: '';
   position: absolute;
   inset: -20%;
@@ -438,7 +438,7 @@ html[data-passage='holding']::view-transition-old(root) {
     radial-gradient(circle, #fffef3, transparent 27%);
   transform: rotate(9deg);
 }
-[data-match='marketdata'][data-scene] .crossing i::after {
+[data-match='marketdata'][data-scene] .crossing-glow::after {
   animation: beacon-sweep var(--flight) linear var(--direction) both;
 }
 @keyframes beacon-sweep {

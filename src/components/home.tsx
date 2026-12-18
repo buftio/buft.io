@@ -310,16 +310,14 @@ export function Home({ initial = null }: { initial?: number | null }) {
   const spin = useSpin(navigate, selected === null)
   useGardenInput(navigate, openProject, selected === null, travel)
   const isOpen = selected !== null
-  // Move the dialog into the top layer in the same paint that switches
-  // the transition cover. Closing it before React removes it exposes the lake.
+  // The dialog enters the top layer in the same paint that switches the
+  // transition cover. Closing it before React removes it exposes the lake.
   useLayoutEffect(() => {
     if (!isOpen) return
     const element = dialog.current
     const focus = previousFocus.current
     const oldOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
-    element?.close()
-    element?.showModal()
     const stopFocus = element ? focusHeading(element) : undefined
     return () => {
       stopFocus?.()
