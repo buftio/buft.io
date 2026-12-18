@@ -1,0 +1,17 @@
+import { still } from '../glite/miniature'
+import { shortcake } from '../glite/patisserie'
+import { football, shoe } from '../paths/kickabout'
+import { stall, strawberries, tutor } from './cake-cart'
+import { shuttle, skein, spinner } from './spinner'
+
+export const shelf = [
+  shuttle,
+  spinner,
+  skein,
+  stall,
+  shortcake,
+  tutor,
+  strawberries,
+  football,
+  shoe,
+].map((build) => () => still(build))

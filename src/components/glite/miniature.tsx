@@ -1,4 +1,4 @@
-import { useEffect, useMemo, type ReactNode } from 'react'
+import { useEffect, type ReactNode } from 'react'
 import {
   BoxGeometry,
   BufferAttribute,
@@ -88,21 +88,39 @@ export class Miniature {
 }
 
 export type Attach = (name: string, geometry: BufferGeometry) => void
+type Details = [name: string, geometry: BufferGeometry][]
 
-export function mountMiniatures(
-  scene: Object3D,
-  build: (attach: Attach) => void,
-) {
+const stills = new WeakMap<() => BufferGeometry, BufferGeometry>()
+const sets = new WeakMap<object, Details>()
+
+// Each model is built once per document. Unmounting only frees its GPU
+// buffers, so the next visit uploads the same arrays again.
+export function still(build: () => BufferGeometry) {
+  let geometry = stills.get(build)
+  if (!geometry) stills.set(build, (geometry = build()))
+  return geometry
+}
+
+export function details(build: (attach: Attach) => void, key: object = build) {
+  let set = sets.get(key)
+  if (!set) {
+    const built: Details = []
+    build((name, geometry) => built.push([name, geometry]))
+    sets.set(key, (set = built))
+  }
+  return set
+}
+
+export function mountMiniatures(scene: Object3D, details: Details) {
   const material = new MeshStandardMaterial({
     vertexColors: true,
     roughness: 0.93,
   })
-  const pieces: Mesh[] = []
-  build((name, geometry) => {
+  const pieces = details.map(([name, geometry]) => {
     const mesh = new Mesh(geometry, material)
     mesh.name = name + 'Detail'
     scene.getObjectByName(name)?.add(mesh)
-    pieces.push(mesh)
+    return mesh
   })
   return () => {
     for (const mesh of pieces) {
@@ -120,7 +138,7 @@ export function StillLife({
   build: () => BufferGeometry
   children?: ReactNode
 }) {
-  const geometry = useMemo(() => build(), [build])
+  const geometry = still(build)
   useEffect(() => () => geometry.dispose(), [geometry])
   return (
     <mesh geometry={geometry}>

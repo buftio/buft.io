@@ -28,7 +28,7 @@ function dune(x: number, z: number) {
   return slope * (1 - 0.7 * lip) - 0.21 * lip
 }
 
-function sand() {
+export function sand() {
   const rings = 45
   const steps = 112
   const shape = new PlaneGeometry(1, 1, steps, rings)

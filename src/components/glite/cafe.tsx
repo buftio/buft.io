@@ -24,7 +24,7 @@ import { Group, MathUtils, Vector3, type Object3D } from 'three'
 import { Rug } from '../marketdata/rug'
 import { swatch } from '../paths/weave'
 import { dressFriends } from './friends'
-import { mountMiniatures, StillLife } from './miniature'
+import { details, mountMiniatures, StillLife } from './miniature'
 import { dressCafe, shortcake, strawberry, teapotAndCoffee } from './patisserie'
 import { tableRig, useTableTalk } from './table-talk'
 import { LampLight, CafeFloor, CafeShadows } from './lighting'
@@ -181,10 +181,10 @@ function Characters({
   }, [source.scene, rug])
   useLayoutEffect(
     () =>
-      mountMiniatures(scene, (attach) => {
-        dressFriends(attach)
-        dressCafe(source.scene, attach)
-      }),
+      mountMiniatures(scene, [
+        ...details(dressFriends),
+        ...details((attach) => dressCafe(source.scene, attach), source.scene),
+      ]),
     [scene, source.scene],
   )
 
