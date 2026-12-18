@@ -83,7 +83,7 @@ async function run(page) {
     await page.waitForTimeout(100)
     await cdp.send('Page.stopScreencast')
     assert(shots.length >= 12, 'Too few frames captured for ' + label)
-    const burst = await flashes(shots)
+    const burst = await flashes(shots.toSorted((a, b) => a.time - b.time))
     if (burst) issues.push({ label, burst })
     console.log(
       label,

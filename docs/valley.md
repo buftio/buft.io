@@ -38,7 +38,7 @@ The waterfront uses one Three.js scene with a separate reflection pass. The bank
 
 Follow a building or its ferry and that same canvas fills the screen. The next project starts loading once the water covers the page. On arrival, the building splits along the seams marked in its model. The roof lifts and the walls open as the room behind them takes shape. Both sets share a clock until the waterfront releases its renderer. If the canvas is unavailable, the links still take you to the same rooms.
 
-From the lake the camera keeps moving toward the flower as the room loads. The index goes straight to the finished room.
+Tap a lotus or follow the link beside its story and the camera skims across the water as the room loads. The petals spread and the little model on the flower opens along seams in the clay. The lighthouse lifts its roof to sweep a beam over the harbor. The loom opens sideways and its woven sample grows into the rug on the workbench. The sleeping cat rides its papers onto the office desk. The lake keeps its own canvas until the room takes over. The project index goes straight to the finished room. With reduced motion the same link skips the flight.
 
 Inside a room, choosing an object follows it into the next scene. The cat jumps through the office window. On the next trip a paw-stamped letter takes its place. The kids kick their ball onto the pitch and leave their kit bags behind. The trip from the workbench follows the bead juggler through a lens. The yarn cart leaves from the microscope rim. In the Weavers’ Quarter the apprentice takes the patterned rug off the mill roof and rides it home.
 

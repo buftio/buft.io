@@ -13,6 +13,14 @@ const lab = projects.find((project) => project.id === 'lumiprobe')
 // Sample the actual canvas and the hinges on the live room in the same frame.
 function instrument() {
   const scenes = []
+  let lake
+  const gl = WebGL2RenderingContext.prototype
+  const link = gl.linkProgram
+  gl.linkProgram = function (program) {
+    if (this.canvas === lake && document.querySelector('main[data-launch]'))
+      window.bloom.links++
+    return link.call(this, program)
+  }
   window.__THREE_DEVTOOLS__ = new EventTarget()
   window.__THREE_DEVTOOLS__.addEventListener('observe', ({ detail }) => {
     if (detail.isScene) scenes.push(detail)
@@ -22,10 +30,18 @@ function instrument() {
     (e) => {
       if (e.target.closest('.enter-button')) {
         const zoom = (window.flight = [])
+        const sizes = (window.shelfBottle = [])
+        lake = document.querySelector('.garden-canvas canvas')
+        const bloom = (window.bloom = { shared: true, opened: 0, links: 0 })
         function watch() {
           const root = document.querySelector('main[data-launch]')
           if (!root) return
           if (root.querySelector('dialog')) {
+            const flower = root.querySelector('dialog > .crossing canvas')
+            if (flower) {
+              bloom.shared &&= flower === lake
+              bloom.opened++
+            }
             if (root.hasAttribute('data-assembling') && !window.flask) {
               const label = root.querySelector('.lumi-label:first-child')
               if (label) {
@@ -40,6 +56,10 @@ function instrument() {
               const view = scene.__r3f?.root.getState()
               if (view?.gl.domElement.closest('.garden-canvas'))
                 zoom.push(view.camera.zoom)
+              if (flower && root.dataset.match === 'lumiprobe') {
+                const bottle = scene.getObjectByName('shelf-bottle-0')
+                if (bottle) sizes.push(bottle.scale.x)
+              }
             }
           }
           requestAnimationFrame(watch)
@@ -129,7 +149,12 @@ async function test(browser, phone) {
     await page.locator('.garden-canvas.is-live').waitFor()
     await tap(page.locator('a.enter-button'))
     await land(cafe)
-    const zoom = await page.evaluate(() => window.flight)
+    const { zoom, bloom } = await page.evaluate(() => ({
+      zoom: window.flight,
+      bloom: window.bloom,
+    }))
+    assert(bloom.shared && bloom.opened >= 3, 'The flower left the lake canvas')
+    assert.equal(bloom.links, 0, 'A lake shader linked during the crossing')
     assert(
       zoom.some((z) => z > 1.05) && Math.max(...zoom) > Math.min(...zoom),
       'The garden camera froze while the café loaded',
@@ -145,6 +170,26 @@ async function test(browser, phone) {
     assert(
       flask?.every((p) => Math.abs(p - 0.5) < 0.2),
       'Lost the purple bottle on arrival at the bench: ' + flask,
+    )
+    const sizes = await page.evaluate(() => window.shelfBottle)
+    assert(
+      sizes.some((s) => s < 0.1) && sizes.at(-1) === 1,
+      'The shelf bottle should grow into the place of the flower’s flask',
+    )
+
+    await page.goto(site + '/#' + mill.slug)
+    await page.locator('.garden-canvas.is-live').waitFor()
+    await tap(page.locator('a.enter-button'))
+    await page
+      .locator('main[data-launch][data-assembling] .crossing canvas')
+      .waitFor()
+    await page.keyboard.press('Escape')
+    await page
+      .locator('main:not([data-crossing]) .garden-canvas.is-live canvas')
+      .waitFor()
+    assert.equal(
+      await page.locator('dialog, .crossing canvas, main[data-launch]').count(),
+      0,
     )
 
     await page.goto(site + '/p/' + mill.slug)

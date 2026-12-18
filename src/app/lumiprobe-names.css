@@ -87,6 +87,13 @@
     transparent 90%
   );
 }
+.lumi-label b {
+  font-family: var(--font-label);
+  font-weight: var(--weight-regular);
+  font-size: var(--text-xs);
+  letter-spacing: var(--track-head);
+  white-space: nowrap;
+}
 .lumi-label:not(:has(b)) {
   min-height: 26px;
   justify-content: center;

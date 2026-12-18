@@ -9,15 +9,16 @@ import {
   marine,
   pearl,
   type Sculptor,
-} from './craft'
+} from './craft.ts'
 
-export const loom: Sculptor = (frame, shuttle) => {
+export const loom: Sculptor = (frame, shuttle, cut) => {
   const wood = '#b55634',
     walnut = '#59314a',
     wine = '#aa1744',
     rose = '#ff618e'
   frame.slab(0, 0.049, 0, 0.963, 0.111, 0.395, walnut)
   for (const side of [-1, 1]) {
+    cut(side < 0 ? 'west' : 'east')
     const x = side * 0.411
     frame.soft(x, 0.459, 0, 0.082, 0.84, 0.109, wood)
     frame.soft(x, 0.14, 0, 0.151, 0.091, 0.235, brass)
@@ -27,9 +28,11 @@ export const loom: Sculptor = (frame, shuttle) => {
     for (const y of [0.241, 0.705])
       frame.soft(x, y, 0.066, 0.115, 0.056, 0.022, brass)
   }
+  cut('roof')
   frame.slab(0, 0.842, 0, 1.014, 0.091, 0.105, brass)
   for (let i = -6; i <= 6; i++)
     frame.box(i * 0.049, 0.712, 0.023, 0.012, 0.275, 0.022, light('#ffd19a'))
+  cut('front')
   frame.box(0, 0.286, 0.007, 0.669, 0.093, 0.093, wood)
   frame.slab(0, 0.439, 0.081, 0.667, 0.495, 0.073, wine)
   for (const side of [-1, 1]) {
@@ -74,16 +77,22 @@ export const loom: Sculptor = (frame, shuttle) => {
   }
 }
 
-export const shop: Sculptor = (stall, coin) => {
+export const shop: Sculptor = (stall, coin, cut) => {
   const wood = '#e9a668',
     mid = '#366a6c',
     shade = '#1b3543',
     aqua = '#2caca5'
   stall.slab(0, 0.049, 0, 0.931, 0.098, 0.588, mid)
-  stall.slab(0, 0.411, -0.176, 0.823, 0.612, 0.129, shade)
+  for (const side of [-1, 1]) {
+    cut(side < 0 ? 'west' : 'east')
+    stall.slab(side * 0.206, 0.411, -0.176, 0.412, 0.612, 0.129, shade)
+    stall.slab(side * 0.399, 0.42, 0.123, 0.072, 0.718, 0.079, wood)
+    for (const y of [0.195, 0.688])
+      stall.slab(side * 0.399, y, -0.022, 0.059, 0.063, 0.29, wood)
+  }
+  cut('front')
   stall.slab(0, 0.167, 0.116, 0.917, 0.222, 0.348, wood)
   for (const x of [-0.399, 0.399]) {
-    stall.slab(x, 0.42, 0.123, 0.072, 0.718, 0.079, wood)
     stall.soft(x, 0.173, 0.301, 0.086, 0.211, 0.033, '#a95033')
   }
   stall.slab(0, 0.274, 0.112, 0.951, 0.067, 0.388, brass)
@@ -108,6 +117,9 @@ export const shop: Sculptor = (stall, coin) => {
       -0.45,
     )
   }
+  stall.box(0, 0.173, 0.299, 0.159, 0.124, 0.018, marine)
+  enamelStar(stall, 0, 0.174, 0.324, 0.051, pearl)
+  cut('roof')
   for (let i = -3; i <= 3; i++) {
     const x = i * 0.138,
       paint = i % 2 ? aqua : enamel
@@ -115,8 +127,6 @@ export const shop: Sculptor = (stall, coin) => {
     stall.oval(x, 0.688, 0.316, 0.145, 0.139, 0.106, paint)
   }
   stall.drum(0, 0.87, -0.119, 0.229, 0.251, 0.073, mid, 18)
-  stall.box(0, 0.173, 0.299, 0.159, 0.124, 0.018, marine)
-  enamelStar(stall, 0, 0.174, 0.324, 0.051, pearl)
   coin.place(new THREE.CylinderGeometry(0.202, 0.202, 0.049, 24))(
     0,
     0,

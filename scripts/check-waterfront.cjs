@@ -24,6 +24,26 @@ async function check(browser, phone) {
   await page.route('**/api/visit*', (r) => r.fulfill({ status: 204 }))
   await page.addInitScript(() => {
     window.waterFrames = 0
+    const firstSize = new MutationObserver((changes) => {
+      const sizes = changes.filter(
+        ({ target }) =>
+          target instanceof HTMLCanvasElement &&
+          target.closest('.market-canvas, .spera-canvas'),
+      )
+      if (!sizes.length) return
+      firstSize.disconnect()
+      window.intermediateSizes = sizes.flatMap(
+        ({ target, attributeName: side, oldValue }) =>
+          oldValue && Number(oldValue) !== target[side]
+            ? [`${side} ${oldValue} → ${target[side]}`]
+            : [],
+      )
+    })
+    firstSize.observe(document, {
+      subtree: true,
+      attributeFilter: ['width', 'height'],
+      attributeOldValue: true,
+    })
     const clear = WebGL2RenderingContext.prototype.clear
     WebGL2RenderingContext.prototype.clear = function (mask) {
       if (this.canvas.closest?.('.river')) window.waterFrames++
@@ -53,6 +73,13 @@ async function check(browser, phone) {
       await page.goto(base + '/p/' + slug)
       await page.locator('.project-window-bar:not([data-loading])').waitFor()
       assert.equal(await river.getAttribute('data-hour'), id)
+      if (id === 'akts' || id === 'sperasoft') {
+        assert.deepEqual(
+          await page.evaluate(() => window.intermediateSizes),
+          [],
+          id + ' allocated extra drawing buffers at startup',
+        )
+      }
       await page.waitForTimeout(120)
       if (
         await river.evaluate(
@@ -66,7 +93,14 @@ async function check(browser, phone) {
         )
       }
       await bottom()
-      await river.locator('img').evaluate((img) => img.decode())
+      await page.waitForFunction(
+        () => document.querySelector('dialog .river img')?.complete,
+      )
+      const width = await river.locator('img').evaluate(async (img) => {
+        await img.decode()
+        return img.naturalWidth
+      })
+      assert(width > 0, id + ' failed to decode its waterfront')
       await page.waitForSelector('.river[data-live] canvas')
       const pixels = await river
         .locator('canvas')

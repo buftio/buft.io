@@ -183,8 +183,9 @@ export function Home({ initial = null }: { initial?: number | null }) {
     // during the departure, before the dialog gives up its canvas.
     if (!root.current?.querySelector('.garden-canvas'))
       void import('./scene').catch(() => {})
+    const interrupted = !!travel.current.bloom
     travel.current.cancel()
-    travel.current.go(here, null, reduced || flat, () => {
+    travel.current.go(here, null, reduced || flat || interrupted, () => {
       setSelected(null)
       const { dialog: fromLake, hops = 0 } = window.history.state ?? {}
       const steps = hops + Number(Boolean(fromLake))

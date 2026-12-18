@@ -52,8 +52,14 @@ const shapes = {
 const amber = clay('#ffffff', 'kontur-lamps')
 amber.emissive.set('#ffad47')
 amber.emissiveIntensity = 0.82
+const unbakedClay = clay('#ffffff', 'kontur-instances')
 const painted = clay('#ffffff', 'kontur-miniatures')
 painted.vertexColors = true
+
+export function releaseUnbaked() {
+  unbakedClay.dispose()
+  for (const shape of new Set(Object.values(shapes))) geo[shape].dispose()
+}
 
 const dummy = new Object3D()
 const turn = new Matrix3()
@@ -184,6 +190,7 @@ export function Miniatures({ parts }: { parts: SetPieces }) {
               key={shape}
               shape={shapes[shape]}
               items={parts[shape].items}
+              finish={unbakedClay}
             />
           ) : null,
         )

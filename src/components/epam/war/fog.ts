@@ -1,11 +1,8 @@
 import * as THREE from 'three'
 import { CELL, type War } from './sim'
 
-const blank = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1)
-blank.needsUpdate = true
-
 export const fog = {
-  uFog: { value: blank as THREE.DataTexture },
+  uFog: { value: null as THREE.DataTexture | null },
   uFogOn: { value: 0 },
   uFogSize: { value: new THREE.Vector2(1, 1) },
 }
@@ -43,7 +40,7 @@ export function aimFog(war: War, texture: THREE.DataTexture) {
 }
 
 export function clearFog() {
-  fog.uFog.value = blank
+  fog.uFog.value = null
   fog.uFogOn.value = 0
 }
 

@@ -3,7 +3,9 @@
 import { useFrame } from '@react-three/fiber'
 import { useRef } from 'react'
 import { Group } from 'three'
+import { bottleFill } from '../three/launch'
 import { Practicals, type Glow } from '../three/practicals'
+import { useTravel } from '../world-travel'
 import { glaze, join, oval, turned } from './pottery'
 import { geo } from '../marketdata/models/clay'
 import { recipes, tones, glowMaterial } from './palette'
@@ -133,12 +135,18 @@ export function Bottle({
   reduced: boolean
 }) {
   const { radius } = bottles[index]
+  const travel = useTravel()
+  const vessel = useRef<Group>(null)
   const cap = useRef<Group>(null)
   const gleam = useRef<Group>(null)
   const capTone = done ? tones.ring : current ? tones.oxygen : tones.carbon
   const capY = capHeight(index)
   useFrame(({ invalidate }) => {
     if (!cap.current) return
+    if (index === 0 && vessel.current) {
+      const open = travel.current.bloom?.open ?? 1
+      vessel.current.scale.setScalar(0.02 + 0.98 * bottleFill(open))
+    }
     const t = reduced || hop === null ? Infinity : performance.now() - hop
     const first = t < 440
     const arc = first ? rebound(t, 440) : rebound(t - 440, 180)
@@ -149,7 +157,11 @@ export function Bottle({
     if (t < 620) invalidate()
   })
   return (
-    <group position={[bottleX(index, view), SHELF_Y, view.layout.shelfZ]}>
+    <group
+      ref={vessel}
+      name={'shelf-bottle-' + index}
+      position={[bottleX(index, view), SHELF_Y, view.layout.shelfZ]}
+    >
       {done && (
         <group ref={gleam}>
           <Practicals lights={lights[index]} />

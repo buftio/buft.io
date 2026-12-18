@@ -16,6 +16,8 @@ import {
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 
+import { parts, type Part } from '../joints'
+
 export type XYZ = [number, number, number]
 export const ink = '#27203c',
   wood = '#904944',
@@ -52,9 +54,6 @@ function dye(color: string): XYZ {
   }
   return c
 }
-
-export const parts = ['pier', 'west', 'east', 'roof', 'front', 'sign'] as const
-export type Part = (typeof parts)[number]
 
 export type Finish = { clay: Material; lights: Material }
 export const zero: XYZ = [0, 0, 0]

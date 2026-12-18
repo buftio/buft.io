@@ -38,11 +38,14 @@ import { GardenFrames } from './three/garden-frames'
 import { Ripples } from './three/ripples'
 import {
   aboveWords,
+  approachLotus,
   arrivalAngle,
   shortScreen,
   shoreRise,
 } from './three/framing'
 import { advanceOrbit } from './three/rail-motion'
+import { LakeLight } from './three/lake-light'
+import { lakeClear } from './three/launch'
 
 export function clearLake() {
   clearModels()
@@ -82,15 +85,19 @@ function CameraRail(
   const parallax = useRef(0)
   useFrame(({ camera, size, pointer, invalidate }, delta) => {
     const passage = travel.current
-    const approach = passage.approach
+    const launch = passage.bloom
+    const aspect = size.width / size.height
+    launch?.advance(sky.time.value, aspect)
+    const approach = launch?.approach
     const target = selected ?? progress.current
     const still = reduced || (selected !== null && approach === undefined)
     if (still) {
       current.current.position = target
       current.current.velocity = 0
-    } else advanceOrbit(current.current, target, delta, projectAngle(1))
+    } else if (!launch)
+      advanceOrbit(current.current, target, delta, projectAngle(1))
 
-    const offset = still ? 0 : pointer.x * 0.35
+    const offset = launch ? parallax.current : still ? 0 : pointer.x * 0.35
     parallax.current =
       still || Math.abs(parallax.current - offset) < 0.005
         ? offset
@@ -103,7 +110,6 @@ function CameraRail(
     moving.current =
       current.current.position !== target || parallax.current !== offset
 
-    const aspect = size.width / size.height
     const mobile = aboveWords(size)
     const orbit = projectAngle(current.current.position)
     const home = THREE.MathUtils.smoothstep(
@@ -137,36 +143,45 @@ function CameraRail(
       cos * 1.2 - sin * shift,
     )
 
-    const depth = still
-      ? 0
-      : approach !== undefined
-        ? approach * 0.74
-        : passage.depth
-    if (approach !== undefined && approach < 1) invalidate()
+    const depth = still ? 0 : (approach ?? passage.depth)
+    if (launch && launch.open < (launch.target ? 0.71 : lakeClear)) invalidate()
     if (depth > 0) {
       const angle = projectAngle(passage.lotus)
       const flower = focus.current.fromArray(projectPosition(passage.lotus))
-      // Match the port's beacon above the center of the miniature tower.
-      flower.y += projects[passage.lotus].id === 'marketdata' ? 1.16 : 0.873
       const direction = desired.current.sub(camera.position).normalize()
-      const eye = offsetEye.current.copy(flower).setY(waterLevel + 1.13)
-      eye.x += Math.sin(angle) * 0.88
-      eye.z += Math.cos(angle) * 0.88
-      camera.position.lerp(eye, depth)
+      const eye = offsetEye.current
+      if (launch) {
+        flower.y += 0.83 + launch.rise
+        launch.face = approachLotus(
+          camera.position,
+          flower,
+          direction,
+          angle,
+          aspect,
+          depth,
+        )
+      } else {
+        // Match the port's beacon above the center of the miniature tower.
+        flower.y += projects[passage.lotus].id === 'marketdata' ? 1.16 : 0.873
+        eye.copy(flower).setY(waterLevel + 1.13)
+        eye.x += Math.sin(angle) * 0.88
+        eye.z += Math.cos(angle) * 0.88
+        camera.position.lerp(eye, depth)
+      }
       direction.lerp(
         eye.copy(flower).sub(camera.position).normalize(),
         1 - (1 - (approach ?? passage.focusAmount)) ** 2,
       )
       desired.current.add(camera.position)
-      moving.current = true
+      moving.current = !launch
     }
     camera.lookAt(desired.current)
-    const zoom = 1 + depth ** 3 * 1.7
+    const zoom = launch?.zoom ?? 1 + depth ** 3 * 1.7
     if (camera.zoom !== zoom) {
       camera.zoom = zoom
       camera.updateProjectionMatrix()
     }
-    if (depth > 0) {
+    if (depth > 0 && !launch) {
       camera.updateMatrixWorld()
       const p = focus.current.project(camera)
       passage.aim((1 + p.x) / 2, (1 - p.y) / 2)
@@ -220,11 +235,10 @@ export function Scene(
       camera={{ position: [-6.5, 2.5, 10], fov: 43 }}
       gl={{
         antialias: true,
-        alpha: false,
+        alpha: true,
         powerPreference: 'high-performance',
       }}
     >
-      <color attach="background" args={['#10090b']} />
       <ambientLight intensity={0.36} color="#e5d2c9" />
       <hemisphereLight args={['#b9d6ff', '#382015', 0.7]} />
       <Suspense fallback={null}>
@@ -280,6 +294,7 @@ export function Scene(
       </Suspense>
       <FireLights />
       <CameraRail {...props} sky={sky} moving={moving} />
+      <LakeLight reduced={props.reduced || behind} />
       <GardenFrames
         visible={visible}
         moving={moving}

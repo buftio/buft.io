@@ -5,6 +5,7 @@ import { floatLotus } from './buoyancy'
 import type { LakeSky } from './sunset'
 import { projects, projectPosition } from '@/lib/projects'
 import type { SceneProps } from '../scene'
+import { useTravel } from '../world-travel'
 import { ProjectReflection } from './project-reflection'
 import { Flower } from './flower'
 import type { Ripples } from './ripples'
@@ -31,11 +32,15 @@ export function Lotuses({
   sky,
 }: SceneProps & { ripples: Ripples; sky: LakeSky }) {
   const blooms = useMemo(() => ({ value: new Float32Array(count * 4) }), [])
+  const travel = useTravel()
   const motion = useMemo(() => ({ value: new Float32Array(3 * count) }), [])
   // Sample after Valley advances the ripples (-0.5) and before each
   // Flower reads the pose (0), including on the first frame of a tap.
   useFrame(() => {
-    if (reduced) return void motion.value.fill(0)
+    if (reduced) {
+      if (!travel.current.bloom) motion.value.fill(0)
+      return
+    }
     for (let i = 0; i < count; i++) {
       const [x, , z] = centres[i]
       floatLotus(motion.value, i, x, z, sky.time.value, ripples)

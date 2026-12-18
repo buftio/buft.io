@@ -241,9 +241,10 @@ function Environment(props: Props) {
 }
 
 export default function WorkshopScene(props: Props) {
-  const { dpr, setDpr, measure } = useDioramaResolution()
+  const { gl, dpr, setDpr, measure } = useDioramaResolution()
   return (
     <PreparedCanvas
+      gl={gl}
       frameloop={props.queue.length && !props.reduced ? 'always' : 'demand'}
       shadows="percentage"
       resize={{ offsetSize: true, debounce: 0, scroll: false }}

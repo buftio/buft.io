@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { setImmediate as tick, setTimeout as later } from 'node:timers/promises'
+import { setTimeout as later } from 'node:timers/promises'
 import { Scene, PerspectiveCamera, RGBFormat, RGBAFormat } from 'three'
 import { attachFilm } from '../src/components/three/film.ts'
 import { frameSky, lakeSky } from '../src/components/three/sunset.ts'

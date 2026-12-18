@@ -16,6 +16,7 @@ import { step, FACTORY, type Game } from './factory'
 import { Flood } from './flood'
 import { Input, type Look } from './input'
 import { Belts } from './items'
+import { releaseUnbaked } from './models/miniatures'
 import { Orchard } from './models/orchard'
 import { Rabbit, rabbitState } from './models/rabbit'
 import { Mood } from './light'
@@ -114,6 +115,7 @@ function Scene({
   const tick = useRef(0)
   const rabbit = useRef(rabbitState())
   useFirstFrame(onReady)
+  useEffect(() => releaseUnbaked, [])
   useFrame((_, dt) => {
     if (inspecting) return
     const state = game.current

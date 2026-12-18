@@ -1,5 +1,7 @@
 import { BufferAttribute, BufferGeometry, Group, Mesh } from 'three'
-import { parts } from './model'
+import { parts, ease } from '../joints'
+
+export { ease }
 
 // Each section keeps the original vertex buffers. Only the order of the
 // triangles changes when the house opens. Keep the lamps on their fixtures.
@@ -39,11 +41,6 @@ function joints(root: Group) {
   }
   root.add(...groups)
   return groups
-}
-
-export function ease(t: number) {
-  t = Math.min(1, Math.max(0, t))
-  return t * t * (3 - 2 * t)
 }
 
 // The sill tips toward the viewer, the eaves lift first, then the two

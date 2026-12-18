@@ -210,17 +210,28 @@
   visibility: hidden;
 }
 [data-launch]:not([data-scene]) .scene-shade {
-  opacity: 0.21;
+  opacity: 0;
 }
-[data-launch][data-assembling] .project-dialog {
-  animation: enter-lotus 85ms ease-in-out both;
+[data-crossing][data-launch] .project-dialog > .crossing {
+  background: transparent;
+  animation: none;
 }
-@keyframes enter-lotus {
-  from {
-    opacity: 0;
-  }
-  to {
+[data-launch] .crossing-glow {
+  display: none;
+}
+[data-launch] .crossing canvas {
+  display: block;
+  pointer-events: none;
+  animation: leave-flower var(--flight) ease-in-out both;
+}
+@keyframes leave-flower {
+  0%,
+  43% {
     opacity: 1;
+  }
+  69%,
+  100% {
+    opacity: 0;
   }
 }
 
@@ -412,6 +423,10 @@ html[data-passage='holding']::view-transition-old(root) {
 }
 [data-match][data-scene='lake'] .scene-shade {
   animation: relax-shade var(--flight) ease-in-out var(--direction) both;
+}
+[data-launch][data-scene='lake'] .scene-shade {
+  animation-name: travel-chrome;
+  animation-duration: calc(2.2 * var(--flight));
 }
 @keyframes relax-shade {
   0%,

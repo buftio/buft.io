@@ -171,9 +171,10 @@ export default function Scene({
   onReady,
   ...view
 }: View & { onReady: () => void }) {
-  const { dpr, setDpr, measure } = useDioramaResolution()
+  const { gl, dpr, setDpr, measure } = useDioramaResolution()
   return (
     <Canvas
+      gl={gl}
       orthographic
       shadows="percentage"
       frameloop="demand"

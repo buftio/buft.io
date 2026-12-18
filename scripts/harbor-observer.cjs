@@ -7,11 +7,15 @@ module.exports = (page) =>
     window.__THREE_DEVTOOLS__.addEventListener('observe', ({ detail }) => {
       if (detail.isScene) scenes.push(detail)
     })
-    const harbor = () => scenes.findLast((s) => s.__r3f)
+    const harbor = () =>
+      scenes.findLast((scene) =>
+        scene.__r3f?.root.getState().gl.domElement.closest('.harbor-stage'),
+      )
     window.portObject = (name) => harbor().getObjectByName(name)
     window.portPoint = (name, local = [0, 0, 0]) => {
-      const item = name ? portObject(name) : harbor()
-      const { camera, size } = harbor().__r3f.root.getState()
+      const scene = harbor()
+      const item = name ? scene.getObjectByName(name) : scene
+      const { camera, size } = scene.__r3f.root.getState()
       const point = item.position.clone().set(...local)
       item.localToWorld(point).project(camera)
       return [

@@ -1,6 +1,6 @@
 const { chromium } = require('playwright')
 const { strict: assert } = require('node:assert')
-const { projects } = require('../src/lib/projects.ts')
+const { projects, projectPosition } = require('../src/lib/projects.ts')
 const { assertLiveStory } = require('./live-story.cjs')
 const site = process.argv[2] || 'http://localhost:8771'
 
@@ -99,12 +99,16 @@ async function visit(browser, phone, { reduced = false, legacy = false } = {}) {
     await page.addInitScript(() => {
       const tracker = (window.__THREE_DEVTOOLS__ = new EventTarget())
       tracker.addEventListener('observe', ({ detail }) => {
-        if (detail.isScene) window.garden = detail
+        if (detail.isScene) window.garden ??= detail
       })
     })
   const watch = () =>
     page.evaluate(() => {
       window.journeys = []
+      const main = document.querySelector('main')
+      new MutationObserver(() => {
+        if (main.hasAttribute('data-launch')) window.journeys.push('launch')
+      }).observe(main, { attributes: true, attributeFilter: ['data-launch'] })
       new MutationObserver(() => {
         const step = document.documentElement.dataset.passage
         if (step && step !== window.journeys.at(-1)) window.journeys.push(step)
@@ -145,7 +149,18 @@ async function visit(browser, phone, { reduced = false, legacy = false } = {}) {
       false,
     )
   }
-  const tap = async (x, y) => {
+  const tap = async (index) => {
+    const [x, y] = await page.evaluate((center) => {
+      const { camera, gl } = window.garden.__r3f.root.getState()
+      const r = gl.domElement.getBoundingClientRect()
+      const point = camera.position.clone().fromArray(center)
+      point.y += 0.61
+      point.project(camera)
+      return [
+        r.left + (r.width * (1 + point.x)) / 2,
+        r.top + (r.height * (1 - point.y)) / 2,
+      ]
+    }, projectPosition(index))
     if (phone) return page.touchscreen.tap(x, y)
     await page.mouse.move(x, y)
     await page.waitForTimeout(190)
@@ -154,7 +169,6 @@ async function visit(browser, phone, { reduced = false, legacy = false } = {}) {
   try {
     await page.goto(site)
     await locate('.garden-canvas.is-live').waitFor()
-    await watch()
     await page.waitForTimeout(920)
     if (checkWaves) await checkWaterline(page)
     await checkMarks(locate('.project-nav'))
@@ -193,9 +207,11 @@ async function visit(browser, phone, { reduced = false, legacy = false } = {}) {
     await locate('.visitor-call[aria-pressed="false"]').waitFor()
     await page.evaluate(() => document.activeElement.blur())
     if (!phone && !legacy) {
+      const departing = locate('main[data-scene="lake"][data-launch]').waitFor({
+        state: 'attached',
+      })
       await page.keyboard.press('Enter')
-      await locate('main[data-crossing]').waitFor({ state: 'attached' })
-      await page.waitForTimeout(150)
+      await departing
       await page.keyboard.press('Escape')
       await page.waitForTimeout(525)
       assert.equal(
@@ -204,28 +220,22 @@ async function visit(browser, phone, { reduced = false, legacy = false } = {}) {
         'Escape during departure cancels the journey',
       )
     }
+    await watch()
     if (legacy) await page.keyboard.press('Enter')
     else if (reduced) await locate('.lotus-credit:visible').tap()
-    else if (phone) await tap(309, 456)
-    else await tap(1298, 662)
+    else await tap(0)
     await enter(0)
     await back(0)
     const journeys = await page.evaluate(() => window.journeys)
-    if (reduced || legacy) assert.deepEqual(journeys, [])
-    else
-      assert.deepEqual(journeys, [
-        'holding',
-        'revealing',
-        'holding',
-        'revealing',
-      ])
+    if (reduced) assert.deepEqual(journeys, [])
+    else if (legacy) assert.deepEqual(journeys, ['launch'])
+    else assert.deepEqual(journeys, ['launch', 'holding', 'revealing'])
     if (!legacy && !reduced) {
       for (const [i, p] of projects.entries()) {
         if (i > 0) await page.keyboard.press('ArrowRight')
         await page.waitForURL(site + '/#' + p.slug)
         await page.waitForTimeout(810)
-        if (phone) await tap(186, 402)
-        else await tap(938, 664)
+        await tap(i)
         await enter(i)
         await back(i)
         if (!phone) await page.mouse.move(60, 275)
@@ -296,11 +306,10 @@ async function checkPacing(browser) {
       .locator('a.enter-button')
       .first()
       .evaluate((link) => link.click())
-    for (let i = 0; i < 4; i++) await page.clock.fastForward(64)
+    for (let i = 0; i < 3; i++) await page.clock.fastForward(48)
     assert.equal(await main.getAttribute('data-scene'), 'lake')
     assert.equal(await main.getAttribute('data-fade-only'), null)
 
-    // The real compositor takes the snapshot between virtual camera frames.
     await page.clock.runFor(300)
     for (let i = 0; i < 180; i++) {
       if ((await main.getAttribute('data-scene')) === 'sperasoft') break
@@ -308,6 +317,7 @@ async function checkPacing(browser) {
       await page.waitForTimeout(16)
     }
     assert.equal(await main.getAttribute('data-scene'), 'sperasoft')
+    assert.equal(await main.locator('dialog > .crossing canvas').count(), 1)
     const zoom = () =>
       page
         .locator('.project-dialog > article')
@@ -316,6 +326,7 @@ async function checkPacing(browser) {
     assert.equal(await zoom(), 'none')
     await page.clock.runFor(640)
     assert.equal(await main.getAttribute('data-fade-only'), null)
+    // The real compositor takes the snapshot between virtual camera frames.
     await page.locator('.lake-link').evaluate((link) => link.click())
     assert.equal(await main.getAttribute('data-match'), 'sperasoft')
     assert.equal(await zoom(), 'travel-zoom')

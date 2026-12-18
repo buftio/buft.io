@@ -10,7 +10,14 @@ import {
 import * as THREE from 'three'
 import { useTravelCamera } from '../three/travel-camera'
 
-import { home, shots, target, framing as fit } from './framing'
+import {
+  beaconMarker,
+  harborZoom,
+  home,
+  shots,
+  target,
+  framing as fit,
+} from './framing'
 
 const { lerp, damp, euclideanModulo, smootherstep } = THREE.MathUtils
 type Aim = {
@@ -39,6 +46,7 @@ export function useHarborView(
     origin: new THREE.Spherical().copy(home),
   })
   const get = useThree((s) => s.get)
+  const beacon = useRef<ReturnType<typeof beaconMarker> | null>(null)
   useLayoutEffect(() => {
     const controls = ref.current
     if (!controls) return
@@ -113,12 +121,23 @@ export function useHarborView(
     const tilt = ref.current.getPolarAngle()
     const { zoom, x, y } = fit(width, height, tilt, blend, m.size)
     const priorZoom = camera.zoom
-    camera.zoom = zoom * (1 + 5 * travel.current.depth ** 2)
+    camera.zoom = harborZoom(zoom, travel.current.depth)
     if (depth > 0) {
       camera.updateMatrixWorld()
       lamp.set(2.2, 1.68, 0.42).applyMatrix4(camera.matrixWorldInverse)
       const toX = x - zoom * lamp.x
       const toY = y + zoom * lamp.y
+      const bloom = travel.current.bloom
+      if (bloom) {
+        const marker = (beacon.current ??= beaconMarker(
+          () => gl.domElement.getBoundingClientRect(),
+          travel.current,
+        ))
+        marker.offsetX = toX
+        marker.offsetY = toY
+        marker.zoom = zoom
+        bloom.track(marker)
+      }
       camera.setViewOffset(
         width,
         height,

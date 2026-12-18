@@ -1,5 +1,6 @@
-import { useFrame, useThree } from '@react-three/fiber'
-import { useCallback, useLayoutEffect, useRef, useState } from 'react'
+import { useFrame, useThree, type GLProps } from '@react-three/fiber'
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { WebGLRenderer, type WebGLRendererParameters } from 'three'
 
 // Fiber runs frame callbacks before gl.render. Wait until the following paint
 // opportunity so first-use shader compilation cannot consume the camera move.
@@ -34,14 +35,23 @@ export function dioramaDpr(width: number, height: number, maxSize: number) {
 // ratio before it allocates a multi-screen drawing buffer at the wrong size.
 export function useDioramaResolution() {
   const [dpr, setDpr] = useState(1)
-  const measured = useRef(false)
+  const measured = useRef<[number, number] | null>(null)
   const measure = useCallback((canvas: HTMLCanvasElement | null) => {
     const box = canvas?.parentElement
     if (measured.current || !box?.clientWidth || !box.clientHeight) return
-    measured.current = true
-    setDpr(dioramaDpr(box.clientWidth, box.clientHeight, 8192))
+    measured.current = [box.clientWidth, box.clientHeight]
+    setDpr(dioramaDpr(...measured.current, 8192))
   }, [])
-  return { measure, dpr, setDpr }
+  const gl = useMemo<GLProps>(
+    () => (options) => {
+      const renderer = new WebGLRenderer(options as WebGLRendererParameters)
+      if (measured.current)
+        renderer.setDrawingBufferSize(...measured.current, dpr)
+      return renderer
+    },
+    [dpr],
+  )
+  return { gl, measure, dpr, setDpr }
 }
 
 // The Canvas prop is reapplied on each render, including every match update.

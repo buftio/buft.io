@@ -1,12 +1,16 @@
 import * as THREE from 'three'
+import { parts } from '../../paths/joints.ts'
 
 // Painted pieces keep the same soft shadows as the harbour. Two live glints
 // catch the sky and the wick as the camera goes around the flower.
 export function glaze(color: string, split = 0, actor = new THREE.Matrix4()) {
   return new THREE.ShaderMaterial({
     vertexColors: true,
+    blending: THREE.NoBlending,
+    defines: split ? { LOTUS: 1 } : {},
     toneMapped: false,
     uniforms: {
+      joints: { value: split ? parts.map(() => new THREE.Matrix4()) : [] },
       actor: { value: actor },
       actorNormal: { value: new THREE.Matrix3() },
       split: { value: split },
@@ -15,6 +19,10 @@ export function glaze(color: string, split = 0, actor = new THREE.Matrix4()) {
       attention: { value: 0 },
     },
     vertexShader: `
+      #ifdef LOTUS
+      attribute float joint;
+      uniform mat4 joints[${parts.length}];
+      #endif
       uniform mat4 actor;
       uniform mat3 actorNormal;
       uniform int split;
@@ -24,9 +32,19 @@ export function glaze(color: string, split = 0, actor = new THREE.Matrix4()) {
       void main() {
         bool moving=split>0 && gl_VertexID>=split;
         vec4 p=vec4(position,1.);
-        vec4 v = modelViewMatrix*(moving ? actor*p : p);
+        vec3 n=normal;
+        if(moving){
+          p=actor*p;
+          n=actorNormal*n;
+        }
+        #ifdef LOTUS
+        mat4 hinge=joints[int(joint)];
+        p=hinge*p;
+        n=mat3(hinge)*n;
+        #endif
+        vec4 v = modelViewMatrix*p;
         eye=-v.xyz;
-        axis=normalMatrix*(moving ? actorNormal*normal : normal);
+        axis=normalMatrix*n;
         paint=color;
         gl_Position=projectionMatrix*v;
       }`,

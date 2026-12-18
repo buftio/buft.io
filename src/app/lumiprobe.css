@@ -206,11 +206,6 @@
   font-size: var(--text-xs);
   color: var(--lumi-accent);
 }
-.lumi-label b {
-  font-weight: var(--weight-regular);
-  font-size: var(--text-xs);
-  white-space: nowrap;
-}
 .lumi-label:hover {
   background: #fff;
 }

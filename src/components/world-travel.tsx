@@ -6,6 +6,7 @@ import { follow, type Flight } from './paths/flight/director'
 import { teamAtMatch } from './paths/memory'
 import { crossings, frameShot, matchShots, splitShot } from './paths/framing'
 import { arrivalShot, landmark, sceneTarget } from './paths/journey'
+import { launch, type Launch } from './three/launch'
 import { projects } from '@/lib/projects'
 
 type Place = number | null
@@ -24,7 +25,7 @@ export class WorldTravel {
   flight?: Flight
   private setting = 1
   private preview = false
-  private takeoff = 0
+  bloom?: Launch
 
   private timer = 0
   private destination: Place = null
@@ -35,15 +36,6 @@ export class WorldTravel {
   private lastLight = ''
   private fadeOnly = false
   private shortcut = false
-
-  // While the new WebGL context starts, the camera in the lake keeps
-  // moving. Give it its own clock so the new scene can already face home.
-  get approach() {
-    if (!this.takeoff || (this.stage === 'arriving' && this.setting > 0.32))
-      return
-    const t = Math.min(1, (performance.now() - this.takeoff) / 436)
-    return t * t * (2.51 - 1.51 * t)
-  }
 
   get arrival() {
     if (this.stage === 'leaving' || this.preview) return 1
@@ -96,6 +88,13 @@ export class WorldTravel {
     const root = this.root
     if (!root) return
     const id = index === null ? 'lake' : projects[index].id
+    const link = root.dataset.through
+    const shot =
+      root.dataset.match && !link && !this.shortcut ? matchShots[id] : undefined
+    const selector = shot?.target ?? sceneTarget(id, root.dataset.crossing)
+    const marker =
+      !link && selector ? root.querySelector<HTMLElement>(selector) : null
+    if (shot?.target) this.bloom?.track(marker)
     if (
       root.toggleAttribute(
         'data-fade-only',
@@ -108,10 +107,6 @@ export class WorldTravel {
     }
     const { innerWidth: width, innerHeight: height } = window
     const mobile = width < 760 || height > width
-    const link = root.dataset.through
-    const shot =
-      root.dataset.match && !link && !this.shortcut ? matchShots[id] : undefined
-    const selector = shot?.target ?? sceneTarget(id, root.dataset.crossing)
     const object =
       through?.querySelector('.river-ferry:hover') ??
       through?.querySelector('.river-houses') ??
@@ -119,7 +114,7 @@ export class WorldTravel {
     const target = link && !through ? landmark(root, id) : null
     const box = link
       ? (object?.getBoundingClientRect() ?? arrivalShot(id, root, target))
-      : selector && root.querySelector(selector)?.getBoundingClientRect()
+      : marker?.getBoundingClientRect()
     if (this.flight && !through && box) this.flight.land(box, target)
     const framed =
       box && (link || (box.width && box.top >= 0 && box.bottom <= height))
@@ -201,13 +196,14 @@ export class WorldTravel {
       }
     }
     this.lastLight = ''
-    this.light = this.flight
-      ? null
-      : root.querySelector(
-          index === null
-            ? ':scope > .crossing i'
-            : '.project-dialog > .crossing i',
-        )
+    this.light =
+      this.flight || this.bloom
+        ? null
+        : root.querySelector(
+            index === null
+              ? ':scope > .crossing i'
+              : '.project-dialog > .crossing i',
+          )
     root.dataset.scene = id
   }
 
@@ -253,6 +249,7 @@ export class WorldTravel {
         this.wakeCamera?.()
       }
       if (!leaving && this.setting < 1) this.setting = t
+      if (!leaving && this.bloom) this.bloom.open = t
       const p = leaving ? t : 1 - t
       const eased = p * p * (root.dataset.match ? 2.45 - 1.45 * p : 1)
       if (
@@ -309,11 +306,12 @@ export class WorldTravel {
     root.dataset.crossing = crossings[pair] ?? 'light'
     if (through && from !== null) root.dataset.through = projects[from].id
     if (this.flight) root.dataset.flight = this.flight.prop
+    if (from === null) this.bloom = launch(root)
     const assemble =
       to !== null &&
       !this.shortcut &&
       !this.pass &&
-      (!this.fadeOnly || !!this.flight)
+      (!this.fadeOnly || !!this.flight || !!this.bloom)
     const swap = () => {
       this.stage = 'loading'
       this.setting = assemble ? 0 : 1
@@ -336,16 +334,10 @@ export class WorldTravel {
         return
       }
     }
-    if (
-      from === null &&
-      !this.fadeOnly &&
-      root.querySelector('.garden-canvas.is-live')
-    ) {
-      this.takeoff = performance.now()
-      root.dataset.launch = ''
+    if (this.bloom) {
       root.dataset.match = projects[this.lotus].id
-      this.focus(null)
-      this.animate(126, true, swap)
+      root.dataset.scene = 'lake'
+      this.animate(144, true, swap)
       return
     }
     if (match) root.dataset.match = projects[this.lotus].id
@@ -406,8 +398,7 @@ export class WorldTravel {
     if (this.stage !== 'loading' || this.destination !== at) return
     clearTimeout(this.timer)
     const wait =
-      (this.flight?.revealAt ?? (this.takeoff ? this.takeoff + 304 : 0)) -
-      performance.now()
+      (this.flight?.revealAt ?? this.bloom?.revealAt ?? 0) - performance.now()
     if (wait > 0) {
       this.timer = window.setTimeout(
         () => this.ready(at, preview),
@@ -429,16 +420,16 @@ export class WorldTravel {
       })
       return
     }
+    this.bloom?.reveal()
     if (root && this.setting === 0) root.dataset.assembling = ''
     this.focus(at)
-    if (this.takeoff || this.dissolve) this.draw(1)
+    if (this.bloom || this.dissolve) this.draw(1)
     if (this.dissolve) document.documentElement.dataset.passage = 'revealing'
-    this.animate(
+    const duration =
       this.flight?.descent ??
-        (this.pass ? 520 : this.shortcut ? 190 : at === null ? 360 : 358),
-      false,
-      () => this.cancel(),
-    )
+      this.bloom?.descent ??
+      (this.pass ? 520 : this.shortcut ? 190 : at === null ? 360 : 358)
+    this.animate(duration, false, () => this.cancel())
   }
 
   cancelDeparture() {
@@ -454,7 +445,8 @@ export class WorldTravel {
     this.stage = null
     this.setting = 1
     this.preview = false
-    this.takeoff = 0
+    this.bloom?.stop()
+    this.bloom = undefined
     this.shortcut = false
     this.flight?.stop()
     this.flight = undefined
@@ -474,7 +466,6 @@ export class WorldTravel {
         delete this.root.dataset.follow
         document.documentElement.style.removeProperty('--close-up')
       }
-      delete this.root.dataset.launch
       delete this.root.dataset.assembling
       delete this.root.dataset.shore
       delete this.root.dataset.flight
