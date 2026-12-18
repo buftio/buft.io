@@ -19,12 +19,13 @@ function compileInSlices(
   const slice = new Object3D()
   slice.traverseVisible = () => {}
   let next = 0
+  let budget = 6
   slice.traverse = (visit) => {
-    const end = performance.now() + 6
+    const end = performance.now() + budget
     while (next < queue.length && performance.now() < end) visit(queue[next++])
   }
   const compiled: Promise<unknown>[] = []
-  return new Promise<void>((resolve) => {
+  const finished = new Promise<void>((resolve) => {
     function step() {
       if (!active()) return resolve()
       try {
@@ -37,6 +38,15 @@ function compileInSlices(
     }
     step()
   })
+  // Out of time: hand the driver the rest now rather than in the first frame.
+  function rest() {
+    if (next >= queue.length) return
+    budget = Infinity
+    try {
+      gl.compile(slice, camera, scene)
+    } catch {}
+  }
+  return { finished, rest }
 }
 
 // Give the browser a paint between assembling the models and compiling their
@@ -46,6 +56,7 @@ function Prepare({ done }: { done: (ready: boolean) => void }) {
   useLayoutEffect(() => {
     let active = true
     let timer = 0
+    let rest = () => {}
     function finish() {
       if (active) done(true)
     }
@@ -55,10 +66,15 @@ function Prepare({ done }: { done: (ready: boolean) => void }) {
         if (!gl.extensions.has('KHR_parallel_shader_compile')) return finish()
         // Textures ask the driver for this limit on their first upload.
         gl.capabilities.getMaxAnisotropy()
-        compileInSlices(gl, scene, camera, () => active).then(finish, finish)
+        const slices = compileInSlices(gl, scene, camera, () => active)
+        rest = slices.rest
+        slices.finished.then(finish, finish)
       })
     })
-    const fallback = window.setTimeout(finish, 350)
+    const fallback = window.setTimeout(() => {
+      rest()
+      finish()
+    }, 350)
     return () => {
       active = false
       cancelAnimationFrame(frame)
