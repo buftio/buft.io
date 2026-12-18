@@ -1,5 +1,10 @@
 'use client'
 
+import { Kickabout } from '../paths/kickabout'
+import type { PathPin } from '../paths/pin'
+import { Spinner } from './spinner'
+import { CakeCart } from './cake-cart'
+import { initialDesign } from './design'
 import { DioramaResolution } from '../three/first-frame'
 import { AmbientFrames } from '../three/ambient-frames'
 import { useThree } from '@react-three/fiber'
@@ -15,6 +20,9 @@ import { PartyDecor } from './party-decor'
 import { PartyGuest } from './party-guest'
 
 type Props = {
+  yarn: PathPin
+  coffee: PathPin
+  kids: PathPin
   design: RugDesign
   queue: Run[]
   guests: Carpet[]
@@ -35,12 +43,18 @@ const tilt = Math.atan2(30, 38) - Math.atan2(30, 44)
 function Environment(props: Props) {
   const { camera, size } = useThree()
   const invalidate = useThree((store) => store.invalidate)
+  const sample = props.guests.at(-1)?.design ?? initialDesign
   const busy = props.queue.length > 0
   useLayoutEffect(() => {
     invalidate()
   }, [props.design, props.queue, props.guests, props.reduced, invalidate])
   const [regions, setRegions] = useState({ route: 0, party: 0 })
   const narrow = window.matchMedia('(max-width: 650px)').matches
+  const [cartX, cartZ, cartScale] = narrow
+    ? [2.68, 1.57, 0.88]
+    : window.matchMedia('(max-width: 960px)').matches
+      ? [2.32, 1.89, 0.79]
+      : [2.57, 1.42, 0.85]
   const width = narrow ? 6.7 : 11
   const unit = size.width / width
   const height = size.height / unit
@@ -116,6 +130,27 @@ function Environment(props: Props) {
         shadow-radius={4}
       />
       <group position={[0, 0, routeZ]}>
+        <group
+          position={[
+            route.mill[0] - (narrow ? 2.04 : 1.81),
+            0,
+            route.mill[2] + 2.43,
+          ]}
+          scale={narrow ? 0.86 : 0.945}
+        >
+          <Spinner link={props.yarn} paused={props.reduced} working={busy} />
+        </group>
+        <group
+          position={[route.mill[0] + cartX, 0, route.mill[2] - cartZ]}
+          rotation={[0, -0.18, 0]}
+          scale={cartScale}
+        >
+          <CakeCart
+            link={props.coffee}
+            paused={props.reduced}
+            design={sample}
+          />
+        </group>
         <Journey
           design={props.design}
           queue={props.queue}
@@ -136,6 +171,13 @@ function Environment(props: Props) {
       >
         <group position={[0, 0, -party.focus]}>
           <PartyDecor layout={party} />
+          <group position={[0, 0.03, 0.31]} scale={0.903}>
+            <Kickabout
+              design={sample}
+              link={props.kids}
+              paused={props.reduced}
+            />
+          </group>
           {props.guests.map((carpet, index) => (
             <PartyGuest
               key={carpet.id}

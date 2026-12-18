@@ -21,4 +21,60 @@ async function assertLiveStory(page, project) {
   )
   assert(live, project.name + ' did not settle on a playable scene')
 }
-module.exports = { assertLiveStory }
+// Follow the same visible objects in routing, frame and performance checks.
+const storyLoop = [
+  'akts',
+  'glite',
+  'sperasoft',
+  'kontur',
+  'marketdata',
+  'yandex',
+  'quantori',
+  'lumiprobe',
+  'epam',
+  'akts',
+]
+// The two kicks and the wave finish once. Measure the idle pitch only after
+// that animation stops. A continuing render loop should fail the check.
+async function settledPitch(page) {
+  await page.locator('.spera-world[data-floodlights]').waitFor()
+  await page
+    .locator('.spera-world canvas')
+    .first()
+    .evaluate(async (canvas) => {
+      const gl = canvas.getContext('webgl2')
+      const original = gl.clear
+      const start = performance.now()
+      let last = start
+      gl.clear = function (mask) {
+        last = performance.now()
+        return original.call(this, mask)
+      }
+      try {
+        for (;;) {
+          await new Promise((resolve) => setTimeout(resolve, 100))
+          const now = performance.now()
+          if (now - start > 850 && now - last > 240) return
+          if (now - start > 5400)
+            throw Error(
+              'Pitch kept rendering after the children finished playing',
+            )
+        }
+      } finally {
+        gl.clear = original
+      }
+    })
+}
+
+async function assertRemembered(page, what) {
+  assert.equal(
+    await page.evaluate(
+      (key) => localStorage.getItem('buft.valley.v1.' + key),
+      what,
+    ),
+    '1',
+    'Missing progress for ' + what,
+  )
+}
+
+module.exports = { assertLiveStory, storyLoop, settledPitch, assertRemembered }

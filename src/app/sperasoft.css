@@ -147,6 +147,18 @@
   outline-offset: 1px;
   outline-width: 1px;
 }
+.spera-world .spera-fruit-stall {
+  left: 10%;
+  width: 19%;
+  height: 9.2%;
+  border-radius: 35% 35% 10% 10%;
+  z-index: 1;
+}
+.spera-fruit-stall::before {
+  content: '';
+  position: absolute;
+  inset: 66% -48% 0 96%;
+}
 
 .spera-band,
 .spera-pitch-zone {

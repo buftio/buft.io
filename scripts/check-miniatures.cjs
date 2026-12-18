@@ -1,3 +1,4 @@
+const { assertRemembered } = require('./live-story.cjs')
 const assert = require('node:assert/strict')
 const { chromium } = require('playwright')
 const { trackDelivery, assertDelivery } = require('./quantori-delivery.cjs')
@@ -106,6 +107,7 @@ async function inspect(browser, width, height, reduced) {
     }
     await query.clear()
     await get('.glite-correction').click()
+    await assertRemembered(page, 'dessert')
     await button('Open dictionary').click()
     assert.equal(await word.textContent(), 'dessert')
     for (const [run, choices] of [
@@ -449,7 +451,11 @@ async function inspect(browser, width, height, reduced) {
     )
     assert.equal(saved.queue.length, 0)
     const invite = get('.rug-invitation')
-    assert.match(await invite.innerText(), /Moonlight/)
+    assert.equal(await invite.innerText(), '')
+    assert.equal(
+      await invite.getAttribute('href'),
+      '/p/glite2025#cafe/' + saved.carpets[1].id,
+    )
     await button('Send up lanterns from the cottage').click()
     assert.equal(await get('.lantern-parade i').count(), 5)
     await shot('valley', reduced ? 60 : 1650)

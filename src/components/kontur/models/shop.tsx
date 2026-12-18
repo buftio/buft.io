@@ -2,7 +2,10 @@
 
 import { useFrame } from '@react-three/fiber'
 import { useRef } from 'react'
-import type { Group } from 'three'
+import { MathUtils, type Group } from 'three'
+import { StillLife } from '../../glite/miniature'
+import { football } from '../../paths/kickabout'
+import { useMemory } from '../../paths/memory'
 import {
   Bake,
   Clay,
@@ -25,6 +28,8 @@ const lamps = [-0.62, -0.32, 0, 0.32, 0.62].map((x) => ({
 }))
 
 export function Shop({ game, reduced }: ModelProps) {
+  const scored = useMemory('goal')
+  const ball = useRef<Group>(null)
   const bear = useRef<Group>(null)
   const keeper = useRef<Group>(null),
     arm = useRef<Group>(null),
@@ -38,10 +43,30 @@ export function Shop({ game, reduced }: ModelProps) {
     if (arm.current)
       arm.current.rotation.set(-1.65 - p * 0.27, 0, 0.24 + p * 0.16)
     if (drawer.current) drawer.current.position.z = 0.65 + p * 0.15
+    const t = reduced ? 3 : game.current.time
+    const jump = scored ? MathUtils.smoothstep(t, 0.68, 1.52) : 0
+    const bounce = scored
+      ? pulse(t - 0.68, 0.84) * 0.61 + pulse(t - 1.52, 0.34) * 0.12
+      : 0
+    const x = -0.688 * (1 - jump)
+    ball.current!.position.set(
+      x,
+      1.665 + 0.373 * jump + bounce + p * 0.153,
+      -0.16 - jump * 0.19,
+    )
+    ball.current!.rotation.z = -x / 0.198 - p * 0.41
   })
   return (
     <Slim>
       <Practicals lights={lamps} />
+      <group
+        name="match-ball"
+        ref={ball}
+        scale={0.198}
+        rotation={[0.35, 0.52, 0]}
+      >
+        <StillLife build={football} />
+      </group>
       <Bake>
         <Plinth color="#d7e5ce" />
         <Clay
@@ -179,19 +204,29 @@ export function Shop({ game, reduced }: ModelProps) {
           position={[0.2, 0.245, 0.265]}
           scale={0.78}
         >
-          <Person outfit="#a9c7a0" rightArm={arm} />
+          <Person
+            outfit="#a9c7a0"
+            hat={scored ? 'cap' : 'none'}
+            rightArm={arm}
+          />
         </group>
         {Array.from({ length: 9 }, (_, i) => (
           <group key={i} position={[-0.72 + i * 0.18, 1.28, 0.188]}>
             <Clay
-              color={i % 2 ? '#fff9ef' : palette.terracotta}
+              color={i % 2 ? '#fff1cf' : '#d6382c'}
               size={[0.18, 0.07, 0.32]}
               rotation={[-0.18, 0, 0]}
             />
             <Clay
-              color={i % 2 ? '#fff9ef' : palette.terracotta}
-              size={[0.18, 0.16, 0.06]}
-              position={[0, -0.095, 0.146]}
+              color={i % 2 ? '#fff1cf' : '#d6382c'}
+              size={[0.18, 0.116, 0.06]}
+              position={[0, -0.078, 0.146]}
+            />
+            <Clay
+              shape="bead"
+              color={i % 2 ? '#fff1cf' : '#d6382c'}
+              size={[0.18, 0.125, 0.065]}
+              position={[0, -0.127, 0.146]}
             />
           </group>
         ))}

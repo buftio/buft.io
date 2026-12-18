@@ -28,7 +28,7 @@ async function revisit(browser) {
       const next =
         index === 0
           ? '.hero-actions .enter-button'
-          : '.bar-steps button:last-child'
+          : '.dialog-nav button:nth-child(' + (index + 1) + ')'
       await page.locator(next).evaluate((button) => button.click())
       const dialog = page.locator('dialog[data-project="' + project.slug + '"]')
       await dialog.locator('.project-window-bar:not([data-loading])').waitFor()

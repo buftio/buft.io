@@ -2,6 +2,7 @@ const assert = require('node:assert/strict')
 const { mkdirSync } = require('node:fs')
 const { chromium } = require('playwright')
 const sharp = require('sharp')
+const { settledPitch } = require('./live-story.cjs')
 const base = process.argv[2] || 'http://localhost:8771'
 const output = process.argv[3]
 if (output) mkdirSync(output, { recursive: true })
@@ -198,8 +199,7 @@ async function check(browser, width, height, reduced = false) {
     if (reduced) assert.deepEqual(before, after)
     else assert(before.x - after.x > 3, 'moon did not move')
     await hit('.spera-to-match')
-    await at('.spera-world[data-floodlights]').waitFor()
-    await wait(1050)
+    await settledPitch(page)
     for (const selector of ['.spera-orbit i', '.spera-clouds']) {
       assert(
         await at(selector).evaluate((el) =>

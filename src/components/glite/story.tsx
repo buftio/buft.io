@@ -18,6 +18,8 @@ import Cafe, { clearCafe } from './cafe'
 import { ArrowUpRight, ChevronDown } from 'lucide-react'
 import { Order, useVoice } from './order'
 import { SceneBoundary } from '../scene-boundary'
+import { Passage } from '../paths/passage'
+import { remember, useAtMatch } from '../paths/memory'
 import { Horizon } from './horizon'
 import { Dictionary, type OpenDictionary } from './dictionary'
 import { QuizPhone } from './exercises'
@@ -32,6 +34,8 @@ const invitation = () => {
 }
 
 export default function GliteStory({ reduced, onReady }: StoryProps) {
+  const away = useAtMatch()
+  const childrenLink = useRef<HTMLAnchorElement>(null)
   const handle = useRef<HTMLButtonElement>(null)
   const invited = useSyncExternalStore(followHash, invitation, () => '')
   const [order, setOrder] = useState<boolean | null>(null)
@@ -54,6 +58,7 @@ export default function GliteStory({ reduced, onReady }: StoryProps) {
   const { stop, pronounce } = useVoice()
   const current = corrected ? 'dessert' : 'desert'
   const swap = () => {
+    if (!corrected) remember('dessert')
     setOrder(!corrected)
     stop()
   }
@@ -99,6 +104,7 @@ export default function GliteStory({ reduced, onReady }: StoryProps) {
             onRetry={clearCafe}
           >
             <Cafe
+              childrenLink={childrenLink}
               carpet={invited.slice(6)}
               handle={handle}
               corrected={corrected}
@@ -109,6 +115,17 @@ export default function GliteStory({ reduced, onReady }: StoryProps) {
               onLamp={() => setEvening((value) => !value)}
             />
           </SceneBoundary>
+          <Passage
+            pin={childrenLink}
+            to="sperasoft"
+            className="cafe-kickabout"
+            anchor="#pitch"
+            label={
+              away
+                ? 'Join the children at the Sperasoft pitch'
+                : "Follow the children's ball to the Sperasoft pitch"
+            }
+          />
           {stage === 'print' && (
             <span className="scene-still" aria-hidden>
               <Image

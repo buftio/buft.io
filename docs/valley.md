@@ -14,11 +14,27 @@ The sky, rock, traveler, lilies and lanterns use the same time of day. The lante
 
 ## Revisiting the lake
 
-Visit MarketData and return home. A boat crosses from behind the rock. With reduced motion it stays at anchor. A fish breaks the surface twice per jump, sending waves from its takeoff and landing points through the same system as taps. A gust moves through the reeds and the grass at the seat, and a window on the far bank casts a little light on the water.
+Signal the tug in MarketData and return home. A boat carrying the mill’s pattern crosses from behind the rock. With reduced motion it stays at anchor. A fish breaks the surface twice per jump, sending waves from its takeoff and landing points through the same system as taps. A gust moves through the reeds and the grass at the seat, and a window on the far bank casts a little light on the water.
 
-A finished AKTS carpet appears under the café table after the spelling correction. In Quantori, turn each molecule and release it with the shadow inside the gold outline. Passing through a match during a drag leaves it loose. The agent previews the matching angle. All three fitted fragments appear on the Lumiprobe clipboard in the order you solved them.
+In Quantori, turn each molecule and release it with the shadow inside the gold outline. Passing through a match during a drag leaves it loose. The agent previews the matching angle. All three fitted fragments appear on the Lumiprobe clipboard in the order you solved them.
 
 The carving bench saves the altered parts of the solid block and its rotation. The lake reads a small impression of the carving from the same angle. Reset removes the saved cube and its impression. Water garden and the original relief have separate saves. These details use local browser storage and fall back to the original scenes when it's unavailable.
+
+## Following the river
+
+The order here follows the work. The project index and CV stay chronological. You can enter at any point. Each place has something to borrow even on a first visit.
+
+1. Order a rug at AKTS and take the cake cart to Glite. A sample leaves with the order while the full rug goes through the factory.
+2. Follow the children's ball from the café terrace to Sperasoft. Look at the grass and the fringe behind the goals. Go back and the children have left their bags. Score for blue to bring them home.
+3. Follow the fruit stall into Kontur. Open a shop, then take the train to MarketData and look at the cargo.
+4. Signal the tug at the harbor and watch the crane unload. Follow the cat to the Yandex office. When you return, look for a paw print.
+5. Look out of the office window. The lighthouse and observatory each lead across the bay. Hire Samuel to staff the port or Aiko to join the lab.
+6. From Quantori follow the moth to Lumiprobe. Finish Night Watch before you go and see how the pig is doing.
+7. Look through the loupe for a villager from the EPAM slide. Follow the yarn back to the mill. There is a second way out through the Weavers’ Quarter on the kingdom tour.
+
+The two riverbanks and the ferry are ordinary links, available without JavaScript. The same destinations have named links over the 3D props for keyboard and touch. Following a path adds a history entry. Switching from the project index replaces the current stop. Reduced motion keeps the destination and skips the flight.
+
+The rug comes from the existing workshop orders. A handful of local flags record outcomes such as a goal or a lit lighthouse. The children's trip and the cat's move last for the current document. If storage is blocked, the current visit can still carry an order sample and the outcomes between scenes.
 
 ## Measuring the home page
 
@@ -52,17 +68,17 @@ Run `NODE_PATH="$tools_dir/node_modules" node scripts/bench-crossings.cjs` to tr
 
 ### Checking each transition
 
-Use a local production URL. Run one browser at a time for timing. The lake route visits every project from home and returns after each one. The tour moves through adjacent projects, and reverse retraces it. The direct test opens each project in a new document before returning to the lake.
+Use a local production URL. Run one browser at a time for timing. The lake route visits every project from home and returns after each one. The tour moves through adjacent projects, and reverse retraces it. The direct test opens each project in a new document before returning to the lake. The paths check follows the objects from the mill all the way around and back to the lake.
 
 ```sh
 export NODE_PATH="$tools_dir/node_modules"
 site=http://localhost:8771
-for route in lake tour reverse; do
+for route in lake tour reverse paths; do
   node scripts/bench-crossings.cjs "$site" "$route" || break
   node scripts/check-transitions.cjs "$site" desktop "$route" || break
 done
 node scripts/check-transitions.cjs "$site" desktop direct
-for route in lake tour reverse direct; do
+for route in lake tour reverse direct paths; do
   node scripts/check-transitions.cjs "$site" phone "$route" || break
 done
 for story in glite quantori akts; do
@@ -99,14 +115,14 @@ export NODE_PATH="$tools_dir/node_modules"
 site=http://localhost:8771
 node --test tests/*.test.mjs
 node scripts/check-search.mjs
-for scene in controls lake worlds miniatures port-town epam sets carving spring; do
+for scene in controls lake worlds paths workshop miniatures port-town epam sets carving spring; do
   node "scripts/check-$scene.cjs" "$site" || break
 done
 ```
 
 The controls check swipes across the water and slides along the project marks with mouse and touch. A quick phone swipe moves one stop. The strip lets you cross multiple projects and lift your finger to stay on a preview. The check also follows focus into and out of full screen, plays the original relief with the keyboard and verifies that undo restores the exact stone pixels.
 
-The lake check reads the ripple uniforms sent to WebGL and checks the separate saves for the cube, Water garden and relief with mouse and touch. The worlds check covers direct links before JavaScript, keyboard navigation, browser history and the trip home. The other checks play through the individual stories. Run the performance scripts separately so the other Chrome instances do not compete for frames.
+The lake check reads the ripple uniforms sent to WebGL and checks the separate saves for the cube, Water garden and relief with mouse and touch. The worlds check covers direct links before JavaScript, keyboard navigation, browser history and the trip home. The paths check orders a new rug, follows it through the worlds, retraces the route, checks the shortcuts across the bay, and goes by river with JavaScript disabled. The other checks play through the individual stories. Run the performance scripts separately so the other Chrome instances do not compete for frames.
 
 In Quantori, assemble the paper after binding all three fragments. Selecting a piece leaves the frame blank. A wrong drag should return the piece to the tray. Try a tap on a piece followed by a tap in the frame. With a keyboard, pick up a piece with Enter or Space, use the arrows to choose a position, then confirm with Enter or Space. Escape cancels the choice. Only a matching piece should stay in the frame.
 

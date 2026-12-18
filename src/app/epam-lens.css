@@ -99,13 +99,15 @@
   background: linear-gradient(to top, #20122e, transparent 68px);
 }
 .e-objective,
+.e-weavers,
 .e-story:not([data-playing]) .e-stage figure {
   width: var(--diameter);
   height: var(--diameter);
   inset: var(--e-y) auto auto var(--e-x);
   translate: -50% -50%;
 }
-.e-objective {
+.e-objective,
+.e-weavers {
   position: absolute;
   pointer-events: none;
   container-type: size;

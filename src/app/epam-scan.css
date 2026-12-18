@@ -6,6 +6,10 @@
     position: absolute;
     right: var(--e-gutter);
     bottom: var(--e-bottom);
+    @media (max-height: 500px) and (min-aspect-ratio: 23/20) and (max-aspect-ratio: 12/5) {
+      right: auto;
+      left: 38vw;
+    }
   }
   .e-command {
     position: absolute;

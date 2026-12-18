@@ -138,7 +138,8 @@
     .harbor-notes,
     .port-controls,
     .full-toggle,
-    .e-hud,
+    .e-story[data-playing] .e-hud,
+    .e-story:not([data-playing]) .e-hud :is(.e-scale, .e-scan span),
     .e-atlas,
     .e-guide,
     .e-zoom,
@@ -149,7 +150,7 @@
   animation: var(--chrome, none) var(--flight) ease-in var(--direction) both;
   transition: none;
 }
-[data-match]
+:is([data-match], [data-through])
   :is(
     .lumi-clipboard,
     .lumi-tools,
@@ -157,7 +158,14 @@
     .hiring-brief,
     .hiring-light,
     .k-stamp,
+    .workshop-status,
     .designer-tools,
+    .rug-preview,
+    .spera-match,
+    .spera-captain,
+    .spera-field,
+    .spera-narrative,
+    .spera-season,
     .designer-heading,
     .carpet-name,
     .rug-edit
@@ -169,18 +177,22 @@
 [data-crossing][data-scene] {
   --chrome: travel-chrome;
 }
+[data-through][data-scene] .project-dialog > :is(article, .river),
 [data-crossing][data-scene]:not(
     [data-scene='glite'],
     [data-scene='quantori'],
     [data-scene='marketdata']
   )
   .project-dialog
-  > article {
+  > :is(article, .river) {
   transform-origin: var(--pivot, center);
   animation: travel-zoom var(--flight) cubic-bezier(0.33, 0, 0.67, 0.33)
     var(--direction) both;
 }
-[data-match][data-scene][data-crossing] .project-dialog > article {
+[data-crossing][data-scene] .project-dialog > .river.river {
+  transform-origin: var(--river-pivot, center);
+}
+[data-match][data-scene][data-crossing] .project-dialog > :is(article, .river) {
   animation-timing-function: cubic-bezier(0.4, 0.08, 0.58, 0.97);
 }
 [data-crossing] .project-dialog {
@@ -285,7 +297,9 @@
 [data-match][data-fade-only] .crossing i {
   display: none;
 }
-[data-crossing][data-match][data-fade-only] .project-dialog > article {
+[data-crossing][data-match][data-fade-only]
+  .project-dialog
+  > :is(article, .river) {
   animation: none;
 }
 @keyframes passage-glow {

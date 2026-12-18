@@ -151,6 +151,31 @@
   margin: 0;
   touch-action: none;
 }
+.k-stage .k-harbor {
+  width: clamp(92px, 15vw, 230px);
+  height: clamp(78px, min(17vw, 17dvh), 163px);
+  z-index: 1;
+  border-radius: 28%;
+}
+@media (max-aspect-ratio: 4/5) {
+  .k-stage .k-harbor {
+    width: clamp(82px, 26vw, 152px);
+    height: clamp(118px, 37vw, 210px);
+  }
+}
+.k-story[data-playing] .k-harbor {
+  width: clamp(44px, 6vw, 96px);
+  height: clamp(44px, min(9vw, 14dvh), 126px);
+}
+@media (max-aspect-ratio: 4/5) {
+  .k-story[data-playing] .k-harbor {
+    width: clamp(44px, 14vw, 96px);
+    height: clamp(66px, 23vw, 126px);
+  }
+}
+.k-stage[data-flight] .k-harbor {
+  visibility: hidden;
+}
 .k-step {
   position: absolute;
   left: var(--k-gutter);

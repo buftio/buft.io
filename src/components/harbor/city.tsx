@@ -1,7 +1,9 @@
 import { brass } from '../three/finishes'
 import { WaterLights } from './waterlights'
 import { Practicals } from '../three/practicals'
-import { Crane, dock, container } from './crane'
+import { Crane, dock } from './crane'
+import type { Channel } from './channel'
+import { Railway, rails } from './railway'
 import { useMemo } from 'react'
 import * as THREE from 'three'
 import { clay, light, type Clay } from './clay'
@@ -28,7 +30,6 @@ const red = light('#ff735d', { color: '#ff3f34', radius: 0.28, strength: 0.61 })
 const iron = '#27344e'
 const paint = '#fff0ce'
 const roofs = ['#598996', '#586390', '#658aa8', '#97768d', '#417d8a']
-const freight = ['#e76350', '#47b3a9', '#efab4d', '#6375ae']
 
 function quay(model: Clay, x: number, z: number, w: number, d: number) {
   const { slab, drum, tire } = model
@@ -278,23 +279,22 @@ function waterfront() {
     for (const x of [0.95, 1.28, 1.61])
       box(x, 0.123, z, 0.04, 0.119, 0.04, iron)
   }
-  ;[1, 2, 2, 3].forEach((count, i) => {
-    for (let j = 0; j < count; j++)
-      container(
-        model,
-        -2.707 + i * 0.427,
-        0.104 + j * 0.219,
-        1.92,
-        freight[(i + j) % 4],
-      )
-  })
+  rails(model)
   dock(model)
   lighthouse(model)
   walkways(model)
   return { geometry: model.finish(), lights: model.lights }
 }
 
-export function City({ step, reduced }: { step: number; reduced: boolean }) {
+export function City({
+  channel,
+  reduced,
+  trading,
+}: {
+  channel: Channel
+  reduced: boolean
+  trading: boolean
+}) {
   const { geometry, lights } = useMemo(() => waterfront(), [])
   return (
     <>
@@ -304,7 +304,8 @@ export function City({ step, reduced }: { step: number; reduced: boolean }) {
       </mesh>
       <Practicals lights={lights} />
       <WaterLights lights={lights} reduced={reduced} />
-      <Crane step={step} reduced={reduced} />
+      <Railway channel={channel} reduced={reduced} trading={trading} />
+      <Crane channel={channel} trading={trading} />
     </>
   )
 }

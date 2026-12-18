@@ -6,6 +6,7 @@ import './project.css'
 import './responsive.css'
 import './frame.css'
 import './crossing.css'
+import './passages.css'
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

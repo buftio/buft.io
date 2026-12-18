@@ -66,12 +66,21 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  z-index: 2;
+  z-index: 4;
+}
+.harbor-stage .port-office {
+  width: clamp(70px, min(24vw, 24dvh), 245px);
+  height: clamp(48px, min(14vw, 14dvh), 132px);
+  border-radius: 26%;
+}
+.harbor-stage .port-dome {
+  width: clamp(46px, 6.4vw, 120px);
+  height: clamp(44px, 5vw, 80px);
 }
 .port-orbit {
   position: absolute;
   left: 66.5%;
-  top: 75%;
+  top: 84%;
   width: clamp(84px, 13vmin, 130px);
   translate: -50%;
   color: #c1f7f7c7;
@@ -108,7 +117,7 @@
 }
 .harbor-notes {
   position: relative;
-  z-index: 1;
+  z-index: 4;
   cursor: auto;
   width: 32vw;
   max-width: 630px;
@@ -178,6 +187,14 @@
   border-radius: 22px;
   margin: 0;
 }
+@media (min-aspect-ratio: 4/5) {
+  .harbor-stage[data-full] .harbor-notes {
+    align-self: start;
+    justify-self: start;
+    margin: max(12px, env(safe-area-inset-top)) 0 0
+      max(3vw, env(safe-area-inset-left));
+  }
+}
 @media (max-width: 820px) {
   .harbor-stage[data-full] .port-controls {
     top: max(12px, env(safe-area-inset-top));
@@ -201,7 +218,7 @@
   }
   .port-orbit {
     left: 50%;
-    top: 55%;
+    top: 61%;
   }
   .harbor-notes {
     width: auto;

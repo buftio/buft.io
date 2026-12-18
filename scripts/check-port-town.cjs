@@ -1,3 +1,4 @@
+const { assertRemembered } = require('./live-story.cjs')
 const { chromium } = require('playwright')
 const sharp = require('sharp')
 const fs = require('node:fs')
@@ -144,6 +145,7 @@ async function town(browser) {
   await page.locator('.k-wallet').waitFor()
   await wait(280)
   await shot('register')
+  await assertRemembered(page, 'trading')
   await wait(420)
   await shot('printing')
   await wait(140)
@@ -380,7 +382,9 @@ async function port(browser, mobile = false) {
       .waitFor({ timeout: 1200 })
     await wait(mobile ? 120 : 1070)
   }
-  await wait(2350)
+  await page.waitForFunction(() => !portObject('fairway-wake').visible)
+  await assertRemembered(page, 'beacon')
+  await wait(530)
   if (!mobile) {
     await orbit.press('ArrowLeft')
     const reset = page.getByRole('button', { name: 'Reset scene view' })
@@ -401,13 +405,22 @@ async function port(browser, mobile = false) {
   await wait(mobile ? 130 : 611)
   await shot('1-lifting')
   if (!mobile) {
+    await page.waitForFunction(
+      () => portObject('fairway-wake').material.uniforms.progress.value > 0.4,
+    )
+    await shot('1-channel')
     await page.waitForFunction(() => portObject('quay-boom').rotation.y < -1.35)
+    assert(
+      await page.evaluate(() => portObject('freight').position.y > 0.7),
+      'Crane never lifted the crate',
+    )
     await shot('3-travel')
   }
   await page.waitForFunction(
     () =>
       portObject('quay-boom').rotation.y === -Math.PI &&
-      Math.abs(portObject('hoist-lines').scale.y - 0.723) < 0.0001,
+      portObject('fairway-wake').material.uniforms.age.value >= 9.8 &&
+      Math.abs(portObject('hoist-lines').scale.y - 0.26) < 0.0001,
   )
   const bottom = await page.evaluate(() => {
     const container = portObject('freight')
@@ -431,9 +444,20 @@ async function port(browser, mobile = false) {
   await page.waitForFunction(
     () =>
       portObject('quay-boom').rotation.y === 0 &&
-      portObject('hoist-lines').scale.y > 0.74,
+      !portObject('fairway-wake').visible &&
+      Math.abs(portObject('hoist-lines').scale.y - 0.26) < 0.0001,
   )
   await shot('7-rest')
+  const back = await page.evaluate(() => {
+    const load = portObject('freight')
+    return portObject('harbor-freighter')
+      .worldToLocal(load.getWorldPosition(load.position.clone()))
+      .toArray()
+  })
+  assert(
+    Math.hypot(back[0], back[1] - 0.116, back[2] + 0.071) < 0.002,
+    'Cargo did not return with the boat',
+  )
   for (const label of ['Monitoring', 'Roadmap', 'Audit', 'Monitoring']) {
     await select(label)
     await wait(90)

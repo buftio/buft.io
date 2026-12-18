@@ -71,9 +71,9 @@ export default function Journey({
       motion.current = pose
       const focus = weaver?.id === focused && !paused ? pose.focus : 0
       const base = narrow ? 0.97 : 1
-      mill.scale.setScalar(base * (1 + (narrow ? 0.38 : 0.27) * focus))
-      mill.position.x = layout.mill[0] + focus * (narrow ? 0.18 : 0.41)
-      mill.rotation.y = -0.35 + focus * 0.252
+      mill.scale.setScalar(base * (1 + (narrow ? 0.15 : 0.12) * focus))
+      mill.position.x = layout.mill[0] - focus * 0.12
+      mill.rotation.y = -0.35 + focus * 0.135
       if (roller.current)
         roller.current.rotation.x = (-pose.woven * rugLength) / drumRadius
       if (current && weaver?.id === focused && marker.current) {

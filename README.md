@@ -29,7 +29,9 @@ Project summaries live in `src/lib/projects.ts`. The [content notes](docs/conten
 
 The seated traveler and rock use simplified meshes and WebP textures. Together they weigh 293,776 bytes, down from 617,256 bytes. Run `node scripts/optimize-garden.mjs` with commit `a89b938` available locally to regenerate them. The original scene was inspired by The Year of Greta. See the [lake notes](docs/valley.md) for the repeatable Chrome benchmark.
 
-Use the project logos or previous/next buttons as an alternative to scrolling. Select the lotus in the header or press Escape to return to the lake. The worlds share one native dialog for keyboard focus. Direct links and reduced motion skip the camera transitions. The stories remain usable if WebGL is unavailable.
+Take the cake cart from the AKTS mill to Glite. The children play football on a sample of the rug you ordered. Follow the ball to the stadium and look for the same pattern in the grass. Each world has a way into the next one, and both banks of the river at the foot of each project are ordinary links. The [lake notes](docs/valley.md#following-the-river) trace the full route.
+
+The project logos stay in CV order. On narrow screens the compass opens the same index. Back retraces a trip, including where you were on the page. Select the lotus in the header or press Escape to return to the lake. The worlds share one native dialog for keyboard focus. Direct links and reduced motion skip the camera transitions. The stories remain usable if WebGL is unavailable.
 
 With Playwright and Chrome available, run `node scripts/check-worlds.cjs http://localhost:8771` against the local build. It walks all nine worlds on desktop and two phone layouts, checks keyboard and history navigation, and exercises the café, lab, port and microscope. The portrait run uses reduced motion.
 

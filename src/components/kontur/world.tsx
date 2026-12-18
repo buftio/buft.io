@@ -1,5 +1,6 @@
 'use client'
 import { useFirstFrame } from '../three/first-frame'
+import type { PathPin } from '../paths/pin'
 
 import { PreparedCanvas } from '../three/prepared-canvas'
 import { useFrame } from '@react-three/fiber'
@@ -15,6 +16,7 @@ import { Orchard } from './models/orchard'
 import { Rabbit, rabbitState } from './models/rabbit'
 import { Mood } from './light'
 import { Scenery } from './models/scenery'
+import { Port } from './models/port'
 import type { Dir } from './map'
 import { Floor } from './board'
 import { Sites } from './sites'
@@ -31,6 +33,7 @@ export type Signal =
 type Props = {
   game: RefObject<Game>
   guide: RefObject<HTMLDivElement | null>
+  port: PathPin
   onChange: () => void
   onSignal: (signal: Signal) => void
   onStamp: () => void
@@ -55,6 +58,7 @@ const layoutOf = (game: Game) => ({
 function Scene({
   game,
   guide,
+  port,
   onChange,
   onSignal,
   onStamp,
@@ -86,6 +90,12 @@ function Scene({
       <DeliveryGuide game={game} guide={guide} reduced={reduced} />
       <Mood game={game} reduced={reduced} />
       <Scenery game={game} reduced={reduced} />
+      <Port
+        link={port}
+        game={game}
+        reduced={reduced}
+        playing={layout.registered}
+      />
       <Orchard game={game} reduced={reduced} />
       <Rabbit rabbit={rabbit} reduced={reduced} />
       <Floor />

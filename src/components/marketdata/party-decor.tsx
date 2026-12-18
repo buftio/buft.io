@@ -74,22 +74,24 @@ export function PartyDecor({ layout }: { layout: PartyLayout }) {
       </mesh>
       <Studio model={garland} />
       <Practicals lights={bulbs} />
-      <group position={[0.15, 0.015, 0]}>
-        <TeaTray cups={3} />
-      </group>
-      <group position={[-0.6, 0, 0.4]} rotation={[0, 1, 0]}>
-        <FloorCushion color="#ba7862" />
-        <group position={[0, 0.13, 0]} scale={0.65}>
-          <Figurine pose="sit" color="#779582" variant={4} />
+      <group position={[0, 0, -0.872]} scale={0.84}>
+        <group position={[0.15, 0.015, 0]}>
+          <TeaTray cups={3} />
         </group>
-      </group>
-      <group position={[0.8, 0, -0.25]} rotation={[0, -1.6, 0]}>
-        <FloorCushion color="#d5b966" round />
-        <group position={[0, 0.17, 0]} scale={0.7}>
-          <Figurine pose="sit" color="#be8b99" variant={5} />
+        <group position={[-0.6, 0, 0.4]} rotation={[0, 1, 0]}>
+          <FloorCushion color="#ba7862" />
+          <group position={[0, 0.13, 0]} scale={0.65}>
+            <Figurine pose="sit" color="#779582" variant={4} />
+          </group>
         </group>
+        <group position={[0.8, 0, -0.25]} rotation={[0, -1.6, 0]}>
+          <FloorCushion color="#d5b966" round />
+          <group position={[0, 0.17, 0]} scale={0.7}>
+            <Figurine pose="sit" color="#be8b99" variant={5} />
+          </group>
+        </group>
+        <Radio position={[-0.6, 0, -0.5]} rotation={[0, -0.4, 0]} />
       </group>
-      <Radio position={[-0.6, 0, -0.5]} rotation={[0, -0.4, 0]} />
     </>
   )
 }

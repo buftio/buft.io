@@ -9,6 +9,7 @@ import { SkiJump } from './ski-jump'
 import { Celebration } from './celebration'
 import { Balls } from './balls'
 import { Crowd } from './crowd'
+import { Concourse } from './concourse'
 import { Footballer, Squad } from './opponents'
 import { Stadium } from './stadium'
 import { Instanced, type Item } from '../marketdata/models/clay'
@@ -123,6 +124,13 @@ function World({ state, ramp, workshop }: View) {
             reduced={state.reduced}
             pokes={state.fanPokes}
             live={state.pitchLive}
+          />
+          <Concourse
+            live={state.pitchLive}
+            snow={state.snow}
+            reduced={state.reduced}
+            reaction={state.reaction}
+            pokes={state.fanPokes}
           />
           <Footballer
             kit={state.captain}

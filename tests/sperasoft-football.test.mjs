@@ -16,6 +16,20 @@ import {
 } from '../src/components/sperasoft/football.ts'
 import { createMatch, TO_WIN } from '../src/components/sperasoft/match.ts'
 
+import { landingHeight } from '../src/components/paths/ball.ts'
+
+test('the kick out of the café lands on the pitch and loses height twice', () => {
+  const samples = Array.from({ length: 1001 }, (_, n) =>
+    landingHeight(n / 1000),
+  )
+  assert.equal(samples[0], 1)
+  for (const index of [550, 860, 1000]) assert.equal(samples[index], 0)
+  assert.ok(samples.every((y) => y >= 0 && y <= 1))
+  assert.equal(Math.max(...samples.slice(550, 860)), 0.08)
+  assert.equal(Math.max(...samples.slice(860)), 0.016)
+  assert.equal(landingHeight(1.1), 0)
+})
+
 function setup(reduced = false) {
   const s = { outcome: 'setup', reduced }
   const match = createMatch(() => s)

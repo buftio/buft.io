@@ -11,6 +11,8 @@ import {
 import { Controls, type ZoomCommand } from './controls'
 import type { Land } from './lands/registry'
 import { Lands } from './lands/lands'
+import { MillStop } from './mill-stop'
+import type { PathPin } from '../paths/pin'
 import { EYE, GLASS, type SlideMeta, type View } from './slide-data'
 import { Tiles } from './tiles'
 import { landOf } from './war/land'
@@ -31,6 +33,7 @@ export default function World({
   onView,
   opening,
   visiting,
+  millStop,
   cut,
   onLand,
   onReady,
@@ -47,6 +50,7 @@ export default function World({
   opening: boolean
   cut: RefObject<number> | null
   visiting: Land | null
+  millStop: PathPin | null
   onLand: () => void
   onReady: () => void
   onStatus: (status: Status) => void
@@ -151,14 +155,16 @@ export default function World({
         intensity={3.6}
       />
       {ready && (
-        <Lands
-          key={`lands-${round}`}
-          reduced={reduced}
-          visiting={visiting}
-          opening={opening}
-          hold={hold?.round === round && active ? hold : null}
-          onClose={onClose}
-        />
+        <MillStop.Provider value={millStop}>
+          <Lands
+            key={`lands-${round}`}
+            reduced={reduced}
+            visiting={visiting}
+            opening={opening}
+            hold={hold?.round === round && active ? hold : null}
+            onClose={onClose}
+          />
+        </MillStop.Provider>
       )}
     </Canvas>
   )

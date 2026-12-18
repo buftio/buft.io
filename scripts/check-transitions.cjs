@@ -2,11 +2,11 @@ const assert = require('node:assert/strict')
 const { chromium } = require('playwright')
 const sharp = require('sharp')
 const { projects } = require('../src/lib/projects.ts')
-const { assertLiveStory } = require('./live-story.cjs')
+const { assertLiveStory, storyLoop } = require('./live-story.cjs')
 
 const site = process.argv[2] || 'http://localhost:8771'
 const phone = process.argv[3] === 'phone'
-const modes = ['lake', 'tour', 'reverse', 'direct']
+const modes = ['lake', 'tour', 'reverse', 'direct', 'paths']
 const mode = process.argv[4] || 'lake'
 assert(modes.includes(mode))
 
@@ -109,7 +109,24 @@ async function run(page) {
     const path = new URL(request.url()).pathname
     if (models.includes(path)) requests.push(path)
   })
-  if (mode === 'direct') {
+  if (mode === 'paths') {
+    const route = storyLoop.map((id) => projects.findIndex((p) => p.id === id))
+    await page.goto(site + '/p/' + projects[route[0]].slug)
+    await ready(route[0])
+    for (let i = 1; i < route.length; i++) {
+      const door = page
+        .locator('dialog article a[data-path="' + storyLoop[i] + '"]:visible')
+        .first()
+      await door.waitFor()
+      await cross(route[i - 1], route[i], () => hit(door))
+    }
+    assert.deepEqual(
+      requests,
+      [],
+      'World links should not load the lake models',
+    )
+    await leave(route.at(-1))
+  } else if (mode === 'direct') {
     for (const [i, p] of projects.entries()) {
       requests.length = 0
       await page.goto(site + '/p/' + p.slug)
@@ -143,10 +160,12 @@ async function run(page) {
     } else {
       const step = mode === 'reverse' ? -1 : 1
       await enter(start)
-      for (let i = start; i + step >= 0 && i + step <= last; i += step)
+      for (let i = start; i + step >= 0 && i + step <= last; i += step) {
+        if (phone) await hit(page.locator('.world-compass'))
         await cross(i, i + step, () =>
-          hit(page.locator('.bar-steps button').nth(step === 1 ? 1 : 0)),
+          hit(page.locator('.dialog-nav button').nth(i + step)),
         )
+      }
       await leave(last - start)
     }
   }

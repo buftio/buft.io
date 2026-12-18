@@ -40,7 +40,7 @@
       #39162330 44%,
       transparent 62%
     ),
-    linear-gradient(transparent 73%, #190c1ac9);
+    linear-gradient(transparent 85%, #190c1a66);
 }
 .glite-intro {
   position: relative;
@@ -401,7 +401,14 @@
   width: min(5.5vw, 8dvh);
   aspect-ratio: 1;
   border-radius: 50%;
-  box-shadow: -1.35vw 0.45vw #ffedab;
+  background:
+    radial-gradient(circle at 73% 65%, #e9b78063 0 8%, transparent 10%),
+    radial-gradient(circle at 60% 77%, #e9b78063 0 5%, transparent 6%),
+    radial-gradient(circle at 27% 28%, #d5976c52 0 5%, transparent 7%),
+    radial-gradient(circle at 33% 32%, #fff9d5, #ffeeaf 58%, #eaba83);
+  box-shadow:
+    0 0 16px 1px #ffdfa59e,
+    0 0 56px 7px #ffc98966;
   opacity: 0;
   transition: opacity 0.45s;
 }
@@ -422,7 +429,7 @@
     padding-bottom: 5dvh;
   }
   .glite-conversation::after {
-    background: linear-gradient(transparent 42%, #13091a99 55%, #130b1a 67%);
+    background: linear-gradient(transparent 49%, #13091a30 55%, #130b1a 65%);
   }
   .glite-intro {
     width: min(100%, 530px);
@@ -442,7 +449,6 @@
   .glite-cafe:after {
     right: 16%;
     width: 8vw;
-    box-shadow: -2.5vw 0.75vw #ffedab;
   }
 }
 
@@ -468,5 +474,17 @@
   .glite-orders button {
     min-height: 44px;
     font-size: 13px;
+  }
+}
+
+.glite-cafe .cafe-kickabout {
+  width: min(30vw, 41dvh);
+  height: min(13vw, 19dvh);
+  border-radius: 26%;
+}
+@media (max-aspect-ratio: 11/10) and (min-height: 501px) {
+  .glite-cafe .cafe-kickabout {
+    width: min(42vw, 28dvh);
+    height: min(20vw, 13dvh);
   }
 }

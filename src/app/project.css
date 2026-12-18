@@ -100,44 +100,8 @@ dialog.project-dialog {
 .lake-link:is(:hover, :focus-visible) .back-arrow {
   transform: translateX(-3px);
 }
-.bar-steps {
-  display: flex;
-  justify-self: end;
-  align-items: center;
-}
-.bar-steps button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-width: 44px;
-  height: 44px;
-  border-radius: 22px;
-}
-.bar-steps button:hover:enabled {
-  background: #fff2;
-}
-.bar-steps span {
-  padding-left: 16px;
-  font: 600 14px Manrope;
-  letter-spacing: 0;
-}
-.bar-steps button:has(span:not(:empty)) {
-  padding-right: 12px;
-  background: linear-gradient(135deg, #ffebca12, #11081a61);
-  border: 1px solid #ffe5c852;
-  box-shadow:
-    inset 0 1px #ffebd10d,
-    0 5px 18px #1308201f;
-}
-.bar-steps button:enabled svg {
-  transition: transform 0.22s;
-}
-.bar-steps button:enabled:hover svg {
-  transform: translateX(2px);
-}
-.bar-steps button:enabled:first-child:hover svg {
-  transform: translateX(-2px);
+.world-compass {
+  display: none;
 }
 .world-name {
   display: none;
@@ -160,16 +124,6 @@ dialog.project-dialog {
   > .current:not(:hover)
   .nav-title {
   opacity: 0;
-}
-@media (max-width: 1020px) {
-  .bar-steps span {
-    display: none;
-  }
-  .bar-steps button:has(span:not(:empty)) {
-    padding: 0;
-    background: none;
-    border: 0;
-  }
 }
 @media (max-width: 760px), (max-height: 500px) {
   dialog.project-dialog {

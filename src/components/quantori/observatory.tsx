@@ -2,6 +2,7 @@
 
 import { useFrame } from '@react-three/fiber'
 import { useMemo, useRef, type RefObject } from 'react'
+import { useMemory } from '../paths/memory'
 import { sunrise, type Game } from './defense'
 import type { ShaderMaterial } from 'three'
 
@@ -9,6 +10,7 @@ const twilight = `
   varying vec2 pane;
   uniform float seconds;
   uniform float dawn;
+  uniform float delivered;
   float hash(vec2 p) {
     return fract(sin(dot(p, vec2(37.12, 13.71))) * 827.19);
   }
@@ -76,6 +78,35 @@ const twilight = `
         sky+=vec3(.22,.14,.15)*(1.-smoothstep(.15,2.34,height));
       }
     }
+    // The harbor light is below the moon, across the water from the lab.
+    vec2 light=p-vec2(27.94,2.76);
+    if (abs(light.x)<4.7 && light.y<1.25) {
+      float x=abs(light.x), h=light.y;
+      float r=.206-h*.046;
+      float shade=smoothstep(-r*.6,r,light.x);
+      vec3 ink=vec3(.15,.13,.247);
+      if (h<-.22 && x<r) {
+        float stripe=step(.44,fract(-h*1.18-.15));
+        sky=mix(vec3(1.,.87,.69),vec3(.85,.27,.23),stripe)*(1.-.55*shade);
+        sky=mix(sky,ink,.23);
+        sky+=.08*vec3(1.,.86,.6)*exp(-31.*abs(light.x+r*.85));
+        if(abs(light.x+.07)<.042&&abs(abs(h+1.25)-.448)<.078) sky=ink;
+        if(abs(light.x+.07)<.025&&abs(abs(h+1.25)-.428)<.04) sky=vec3(1.,.77,.46);
+      }
+      if((abs(h+.19)<.034 && x<.321)||(abs(h+.06)<.014 && x<.29) ||
+         (abs(h+.121)<.066 && abs(fract(light.x*11.+.5)-.5)<.126 && x<.29)||
+         (abs(h+.041)<.19&& x<.196) || (x<.018 && abs(h-.3)<.152))sky=ink;
+      if (h>.117 && h<.159+sqrt(max(0.,.048-x*x))*.75 && x<.26)
+        sky=mix(vec3(.84,.277,.19),vec3(.27,.095,.22),shade);
+      if(abs(h)<.117&&x<.15) sky=vec3(1.,.905,.57);
+      if(h<-.109&&h>-.152&&x<.21)sky=vec3(.49,.31,.32);
+      float sweep=-cos(seconds*.68+.27);
+      float reach=abs(sweep)*4.5;
+      float falloff=1.-smoothstep(.0,reach+.03,x);
+      float ray=1.-smoothstep(.018,.107,abs(h-x*.13)-x*.094);
+      float on=mix(.53,1.,delivered)*(1.-.85*dawn);
+      sky+=on*vec3(1.,.76,.31)*(.99*exp(-3.1*length(light))+.74*step(0.,sweep*light.x)*falloff*ray);
+    }
     float glass=fract(p.x*.4+height*.2);
     sky+=vec3(.29,.46,.66)*.095*smoothstep(.68,.98,glass)*smoothstep(.2,4.8,height);
     if(height<.23) sky=height>.18 ? vec3(.42,.44,.58) : vec3(.09,.135,.24);
@@ -106,10 +137,15 @@ export function Observatory({
   reduced: boolean
   game: RefObject<Game>
 }) {
+  const delivered = useMemory('beacon')
   const sky = useRef<ShaderMaterial>(null)
   const uniforms = useMemo(
-    () => ({ seconds: { value: 0 }, dawn: { value: 0 } }),
-    [],
+    () => ({
+      seconds: { value: 0 },
+      dawn: { value: 0 },
+      delivered: { value: Number(delivered) },
+    }),
+    [delivered],
   )
   useFrame((_, delta) => {
     if (sky.current) sky.current.uniforms.dawn.value = sunrise(game.current)

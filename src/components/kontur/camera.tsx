@@ -12,17 +12,24 @@ const target = new Vector3()
 
 type Focus = { x: number; z: number; zoom: number; speed: number }
 
-function focusOf(game: Game, tall: boolean): Focus {
+function focusOf(game: Game, tall: boolean, aspect: number): Focus {
   if (!game.registered) {
     const lot = sites.business
     const [x, z] = toWorld(lot.x + 0.5, lot.y + 0.5)
+    const wide = Math.min(0.48, Math.max(0, aspect - 1.6))
     return tall
-      ? { x: x + 0.9, z: z - 1.83, zoom: 0.64, speed: 3 }
-      : { x: x + 0.99, z: z - 1.88, zoom: 0.732, speed: 3 }
+      ? { x: x + 0.8, z: z - 3.95, zoom: 0.88, speed: 3 }
+      : {
+          x: x + 0.99,
+          z: z - 1.88 - wide * 5,
+          zoom: 0.732 + wide * 0.4,
+          speed: 3,
+        }
   }
-  if (tall && !game.minted) return { x: -4.95, z: 0, zoom: 0.799, speed: 2.64 }
+  if (tall && !game.minted)
+    return { x: -4.95, z: -1.43, zoom: 0.799, speed: 2.64 }
   return tall
-    ? { x: 1.2, z: 0, zoom: 1, speed: 1.6 }
+    ? { x: 1.2, z: -0.94, zoom: 1, speed: 1.6 }
     : { x: 0, z: 0.4, zoom: 1, speed: 1.6 }
 }
 
@@ -66,17 +73,18 @@ export function Rig({
     const half = Math.tan((20 * Math.PI) / 180)
     const tall = aspect < 0.8
     const [across, along] = tall ? [H, W] : [W, H]
-    const fitWidth = (across / 2 + 1.1) / (half * aspect)
     const playing = game.current.registered
+    const harbor = playing && tall ? (game.current.minted ? 0.98 : 2.42) : 0
+    const fitWidth = (across / 2 + 1.1 + harbor) / (half * aspect)
     const { top, bottom } = room.current
     const free = playing ? Math.max(0.48, 1 - (top + bottom) / size.height) : 1
     const fitHeight = (along / 2 + 1.4) / (half * free)
     const distance = Math.max(fitWidth, fitHeight * (tall ? 0.86 : 0.83))
-    const focus = focusOf(game.current, tall)
+    const focus = focusOf(game.current, tall, aspect)
     const d = distance * focus.zoom
-    const base = focus.zoom === 1 ? [0, 0] : [focus.x, focus.z]
+    const base = focus.zoom === 1 ? [0, tall ? focus.z : 0] : [focus.x, focus.z]
     if (tall && !playing)
-      goal.set(base[0] + d * 0.756, d * 0.646, base[1] - d * 0.114)
+      goal.set(base[0] + d * 0.756, d * 0.646, base[1] - d * 0.295)
     else if (tall) goal.set(base[0] + d * 0.574, d * 0.819, base[1])
     else if (!playing)
       goal.set(base[0] + d * 0.238, d * 0.592, base[1] + d * 0.77)
@@ -128,6 +136,7 @@ export function Rig({
         size.height,
       )
     }
+    camera.updateMatrixWorld()
   })
   return null
 }

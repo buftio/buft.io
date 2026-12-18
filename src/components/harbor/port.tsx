@@ -3,11 +3,14 @@ import { hasShortcutModifier } from '@/lib/keyboard'
 import { useFirstFrame } from '../three/first-frame'
 
 import { OrbitControls } from '@react-three/drei'
-import { useThree } from '@react-three/fiber'
+import { useFrame, useThree } from '@react-three/fiber'
 import { SceneCanvas as Canvas } from '@/components/three/scene-canvas'
-import { useEffect, useRef, type ComponentRef } from 'react'
+import { useEffect, useRef, useMemo, type ComponentRef } from 'react'
 import * as THREE from 'three'
-import { launchBoat } from '../three/skiff'
+import { remembers, useMemory } from '../paths/memory'
+import type { PathPin } from '../paths/pin'
+import { channel, steer, unloaded, type Channel } from './channel'
+import { Dispatch } from './dispatch'
 import { Shipping, fleetState, signal } from './shipping'
 import { useHarborView } from './harbor-view'
 import { target, start, setback } from './framing'
@@ -16,6 +19,9 @@ import { Sea } from './sea'
 import { AmbientFrames } from '../three/ambient-frames'
 
 type Props = {
+  office: PathPin
+  mail: boolean
+  lab?: PathPin
   step: number
   onSelect: (step: number) => void
   onHover: (step: number | null) => void
@@ -53,6 +59,7 @@ const districts = [
 ]
 
 function Camera({
+  route,
   step,
   reduced,
   onReady,
@@ -62,30 +69,46 @@ function Camera({
   onSelect,
   onHover,
   onTurn,
-}: Props) {
+}: Props & { route: Channel }) {
   const fleet = useRef(fleetState())
   const ref = useRef<ComponentRef<typeof OrbitControls>>(null)
   const get = useThree((s) => s.get)
   const manual = useHarborView(ref, { step, reset, visit, reduced, full })
+  useFrame((_, delta) => {
+    steer(route, step !== 0 || (!visit && route.delivered), delta, reduced)
+  }, -0.4)
   useEffect(() => {
-    if (step === 2) {
-      signal(fleet, -1, reduced ? 0 : 0.94)
-    } else fleet.current.age = 6
+    if (step !== 0) signal(fleet)
+    else fleet.current.age = 6
     get().invalidate()
   }, [get, step, visit, reduced])
   useEffect(() => {
     const { gl, camera, scene } = get()
     const load = scene.getObjectByName('freight')
     const cargo = new THREE.Vector3()
+    const axis = new THREE.Vector3()
+    const bow = new THREE.Vector3()
+    const stern = new THREE.Vector3()
     const canvas = gl.domElement
     canvas.tabIndex = 0
     canvas.setAttribute(
       'aria-label',
-      'Drag or use the arrow keys to orbit the harbor. Select a landmark to explore a project stage.',
+      'Signal the lighthouse with Enter or Space to guide the freighter to the quay. Drag or use the arrow keys to orbit the harbor.',
     )
+    canvas.setAttribute('aria-keyshortcuts', 'Enter Space')
+    canvas.setAttribute('role', 'button')
+    const activate = (event: MouseEvent) => {
+      if (event.detail === 0) onSelect(2)
+    }
     const key = (event: KeyboardEvent) => {
       const controls = ref.current
       if (!controls || hasShortcutModifier(event)) return
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault()
+        event.stopPropagation()
+        if (!event.repeat) onSelect(2)
+        return
+      }
       const dx =
         Number(event.key === 'ArrowRight') - Number(event.key === 'ArrowLeft')
       const dy =
@@ -116,11 +139,22 @@ function Camera({
         1 - (2 * (e.clientY - rect.top)) / rect.height,
       )
       ray.setFromCamera(pointer, camera)
+      if (route.progress < 1) {
+        axis.set(Math.sin(route.yaw), 0, Math.cos(route.yaw))
+        bow.copy(route.position).addScaledVector(axis, -0.57)
+        stern.copy(route.position).addScaledVector(axis, 0.57)
+        if (
+          ray.ray.distanceSqToSegment(bow, stern) <
+            Math.max(0.413, 22 / camera.zoom) ** 2 ||
+          ray.ray.distanceToPoint(route.lamp) < Math.max(0.36, 18 / camera.zoom)
+        )
+          return step === 0 ? 1 : 2
+      }
       if (load) {
         cargo.set(0, -0.12, 0)
         load.localToWorld(cargo)
         if (ray.ray.distanceToPoint(cargo) < Math.max(0.34, 17 / camera.zoom))
-          return step === 0 ? 1 : 0
+          return step === 0 || route.age < unloaded ? 1 : 0
       }
       let nearest = Infinity
       let index: number | null = null
@@ -175,6 +209,7 @@ function Camera({
     }
     canvas.addEventListener('pointerdown', down)
     canvas.addEventListener('keydown', key)
+    canvas.addEventListener('click', activate)
     canvas.addEventListener('pointermove', move)
     canvas.addEventListener('pointerleave', leave)
     canvas.addEventListener('pointerup', up)
@@ -182,13 +217,13 @@ function Camera({
     return () => {
       canvas.removeEventListener('pointerdown', down)
       canvas.removeEventListener('keydown', key)
+      canvas.removeEventListener('click', activate)
       canvas.removeEventListener('pointermove', move)
       canvas.removeEventListener('pointerleave', leave)
       canvas.removeEventListener('pointerup', up)
       canvas.removeEventListener('pointercancel', cancel)
     }
-  }, [get, manual, step, onHover, onSelect, onTurn])
-  useEffect(launchBoat, [])
+  }, [get, manual, route, step, onHover, onSelect, onTurn])
   useFirstFrame(onReady)
   return (
     <>
@@ -201,12 +236,15 @@ function Camera({
         minPolarAngle={0.42}
         maxPolarAngle={1.31}
       />
-      <Shipping fleet={fleet} step={step} reduced={reduced} />
+      <Shipping fleet={fleet} step={step} reduced={reduced} channel={route} />
     </>
   )
 }
 
 export default function Port(props: Props) {
+  const route = useMemo(() => channel(remembers('beacon')), [])
+  const trading = useMemory('trading')
+  const samuel = useMemory('samuel')
   return (
     <Canvas
       film="port"
@@ -218,10 +256,17 @@ export default function Port(props: Props) {
     >
       <color attach="background" args={['#11263e']} />
       <fog attach="fog" args={['#10243d', 13 + setback, 24 + setback]} />
-      <Sea reduced={props.reduced} night={props.step === 2} />
-      <City step={props.step} reduced={props.reduced} />
+      <Sea lab={props.lab} reduced={props.reduced} channel={route} />
+      <City channel={route} reduced={props.reduced} trading={trading} />
+      <Dispatch
+        pin={props.office}
+        away={props.mail}
+        channel={route}
+        reduced={props.reduced}
+        samuel={samuel}
+      />
       <AmbientFrames paused={props.reduced} />
-      <Camera {...props} />
+      <Camera {...props} route={route} />
     </Canvas>
   )
 }

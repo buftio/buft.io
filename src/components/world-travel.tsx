@@ -1,6 +1,8 @@
 'use client'
 
 import { createContext, useContext, type RefObject } from 'react'
+import { teamAtMatch } from './paths/memory'
+import { arrivalShot } from './paths/journey'
 import { projects } from '@/lib/projects'
 
 type Place = number | null
@@ -14,6 +16,14 @@ const matchShots: Record<string, { target?: string; zoom: number }> = {
 }
 
 const crossings: Record<string, string> = {
+  'glite/akts': 'thread',
+  'glite/sperasoft': 'dawn',
+  'akts/sperasoft': 'thread',
+  'marketdata/kontur': 'town',
+  'yandex/marketdata': 'sky',
+  'quantori/lumiprobe': 'glass',
+  'epam/lumiprobe': 'lens',
+  'akts/epam': 'thread',
   'glite/quantori': 'light',
   'quantori/yandex': 'sky',
   'yandex/akts': 'paper',
@@ -30,6 +40,7 @@ export class WorldTravel {
   root: HTMLElement | null = null
   depth = 0
   focusAmount = 0
+  pass?: { time: number; size: number }
   lotus = 0
   private frame = 0
   private dissolve?: ViewTransition
@@ -84,12 +95,15 @@ export class WorldTravel {
     }
   }
 
-  private focus(index: Place) {
+  private focus(index: Place, through?: HTMLAnchorElement) {
     const root = this.root
     if (!root) return
     const id = index === null ? 'lake' : projects[index].id
     if (
-      root.toggleAttribute('data-fade-only', this.fadeOnly && this.matching)
+      root.toggleAttribute(
+        'data-fade-only',
+        this.fadeOnly && this.matching && !this.pass,
+      )
     ) {
       this.light = null
       root.dataset.scene = id
@@ -104,17 +118,24 @@ export class WorldTravel {
       akts: '.rug-preview',
       epam: '.e-scan',
     }
-    const shot = root.dataset.match ? matchShots[id] : undefined
+    const link = root.dataset.through
+    const shot = root.dataset.match && !link ? matchShots[id] : undefined
     const selector = shot?.target ?? selectors[id]
-    const box =
-      selector && root.querySelector(selector)?.getBoundingClientRect()
-    const framed = box && box.width && box.top >= 0 && box.bottom <= innerHeight
+    const object =
+      through?.querySelector('.river-ferry:hover') ??
+      through?.querySelector('.river-houses') ??
+      through
+    const box = link
+      ? (object?.getBoundingClientRect() ?? arrivalShot(root, id))
+      : selector && root.querySelector(selector)?.getBoundingClientRect()
+    const framed =
+      box && (link || (box.width && box.top >= 0 && box.bottom <= innerHeight))
     if (framed) {
       this.aim(
         (box.left + box.width / 2) / innerWidth,
         (box.top +
           box.height / 2 -
-          (id === 'lumiprobe' ? box.width * 0.27 : 0)) /
+          (!link && id === 'lumiprobe' ? box.width * 0.27 : 0)) /
           innerHeight,
       )
     } else {
@@ -129,19 +150,26 @@ export class WorldTravel {
     }
     const article = root.querySelector('.project-dialog > article')
     if (article) {
-      const top = article.getBoundingClientRect().top
-      const zoom =
-        shot && (framed || !shot.target)
+      const bounds = article.getBoundingClientRect()
+      const zoom = link
+        ? id === 'sperasoft' && !through
+          ? 1.62
+          : mobile
+            ? 2.27
+            : 2.56
+        : shot && (framed || !shot.target)
           ? id === 'sperasoft' && mobile
             ? 2.98
             : shot.zoom
           : 1.48
+      if (this.pass)
+        this.pass.size = (Math.min(innerWidth, innerHeight) * 0.078) / zoom
       root.style.setProperty('--travel-scale', String(zoom))
       const shift = (p: number) =>
         Math.max((1 - zoom) * (1 - p), Math.min((zoom - 1) * p, 0.5 - p))
       root.style.setProperty(
         '--pivot-shift',
-        root.dataset.match
+        root.dataset.match || link
           ? innerWidth * shift(this.x) +
               'px ' +
               innerHeight * shift(this.y) +
@@ -150,8 +178,15 @@ export class WorldTravel {
       )
       root.style.setProperty(
         '--pivot',
-        `${innerWidth * this.x}px ${innerHeight * this.y - top}px`,
+        `${innerWidth * this.x}px ${innerHeight * this.y - bounds.top}px`,
       )
+      const river = root.querySelector('.project-dialog > .river')
+      if (river) {
+        root.style.setProperty(
+          '--river-pivot',
+          `${innerWidth * this.x}px ${innerHeight * this.y - river.getBoundingClientRect().top}px`,
+        )
+      }
     }
     this.lastLight = ''
     this.light = root.querySelector(
@@ -161,6 +196,13 @@ export class WorldTravel {
   }
 
   private draw(depth: number) {
+    if (this.root?.dataset.through) {
+      // Pin and picture share one compositor transform. Do not pull a second
+      // camera toward the old project's default landmark under the traveller.
+      this.depth = this.focusAmount = 0
+      if (depth) this.projectLight()
+      return
+    }
     this.focusAmount = depth
     const bridge = this.matching
     const scene = this.root?.dataset.scene
@@ -190,6 +232,10 @@ export class WorldTravel {
       last = now
       start ??= now
       const t = Math.min(1, (now - start) / duration)
+      if (this.pass) {
+        this.pass.time = t
+        this.wakeCamera?.()
+      }
       const p = leaving ? t : 1 - t
       const eased = p * p * (root.dataset.match ? 2.45 - 1.45 * p : 1)
       if (
@@ -212,7 +258,13 @@ export class WorldTravel {
     this.frame = requestAnimationFrame(tick)
   }
 
-  go(from: Place, to: Place, reduced: boolean, commit: () => void) {
+  go(
+    from: Place,
+    to: Place,
+    reduced: boolean,
+    commit: () => void,
+    through?: HTMLAnchorElement,
+  ) {
     if (from === to || this.stage === 'leaving' || this.stage === 'loading')
       return
     this.cancel()
@@ -231,11 +283,21 @@ export class WorldTravel {
           '/' +
           projects[Math.max(from, to)].id
     root.dataset.crossing = crossings[pair] ?? 'light'
-    const match = !pair && typeof document.startViewTransition === 'function'
+    if (through && from !== null) root.dataset.through = projects[from].id
+    if (
+      through?.matches('.cafe-kickabout, .party-game') &&
+      !this.fadeOnly &&
+      !teamAtMatch()
+    ) {
+      this.pass = { time: 0, size: 0 }
+    }
+    const match =
+      (!pair || !!through) && typeof document.startViewTransition === 'function'
     if (match) root.dataset.match = projects[this.lotus].id
-    this.focus(from)
+    this.focus(from, through)
     const swap = () => {
       this.stage = 'loading'
+      if (this.pass) this.pass.time = 0
       delete root.dataset.scene
       this.light = null
       this.aim(0.5, 0.5)
@@ -243,20 +305,24 @@ export class WorldTravel {
       this.timer = window.setTimeout(() => this.ready(to), 1400)
       commit()
     }
-    this.animate(from === null ? (match ? 445 : 580) : 400, true, () => {
-      if (!match) return swap()
-      // Keep the last painted frame on top while the destination renders.
-      // Awaiting its first animation frame in the update callback stalls paint.
-      const flight = document.startViewTransition(() => {
-        if (this.dissolve !== flight) return
-        document.documentElement.dataset.passage = 'holding'
-        swap()
-      })
-      this.dissolve = flight
-      void flight.ready.catch(() => {
-        if (this.dissolve === flight) delete root.dataset.match
-      })
-    })
+    this.animate(
+      this.pass ? 510 : from === null ? (match ? 445 : 580) : 400,
+      true,
+      () => {
+        if (!match) return swap()
+        // Keep the last painted frame on top while the destination renders.
+        // Awaiting its first animation frame in the update callback stalls paint.
+        const flight = document.startViewTransition(() => {
+          if (this.dissolve !== flight) return
+          document.documentElement.dataset.passage = 'holding'
+          swap()
+        })
+        this.dissolve = flight
+        void flight.ready.catch(() => {
+          if (this.dissolve === flight) delete root.dataset.match
+        })
+      },
+    )
   }
 
   ready(at: Place) {
@@ -268,8 +334,10 @@ export class WorldTravel {
       this.draw(1)
       document.documentElement.dataset.passage = 'revealing'
     }
-    this.animate(this.dissolve ? 504 : at === null ? 650 : 580, false, () =>
-      this.cancel(),
+    this.animate(
+      this.pass ? 720 : this.dissolve ? 504 : at === null ? 650 : 580,
+      false,
+      () => this.cancel(),
     )
   }
 
@@ -284,12 +352,17 @@ export class WorldTravel {
     cancelAnimationFrame(this.frame)
     clearTimeout(this.timer)
     this.stage = null
+    if (this.pass) {
+      this.pass = undefined
+      this.wakeCamera?.()
+    }
     if (this.dissolve) {
       this.dissolve.skipTransition()
       this.dissolve = undefined
       delete document.documentElement.dataset.passage
     }
     if (this.root) {
+      delete this.root.dataset.through
       delete this.root.dataset.match
       delete this.root.dataset.fadeOnly
       delete this.root.dataset.crossing

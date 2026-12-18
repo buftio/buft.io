@@ -155,9 +155,10 @@
 }
 .hiring-bubble {
   position: absolute;
-  left: calc(50% + 70px);
+  left: calc(50% + var(--office-zoom, 80px) * 2.56);
   top: calc(var(--world-top) + 12px);
-  max-width: min(390px, calc(50% - 147px));
+  right: calc(4% + 56px);
+  max-width: 390px;
   padding: 10px 14px;
   border-radius: 12px;
   background: #fffaea;
@@ -308,6 +309,21 @@
 .hiring-office-note time {
   color: #f6d477;
 }
+.hiring-office .passage {
+  z-index: 1;
+  border-radius: 26%;
+}
+.hiring-office .path-glint {
+  bottom: calc(100% - 9px - 0.23 * var(--office-zoom, 44px));
+}
+.hiring-office .hiring-harbor {
+  width: calc(1.63 * var(--office-zoom, 44px));
+  height: calc(1.48 * var(--office-zoom, 44px));
+}
+.hiring-office .hiring-observatory {
+  width: calc(1.79 * var(--office-zoom, 44px));
+  height: calc(1.65 * var(--office-zoom, 44px));
+}
 .hiring-next:hover {
   background: #255b45;
 }
@@ -321,7 +337,7 @@
 
 .hiring-story[data-brief] .hiring-office::after {
   background:
-    linear-gradient(90deg, #0c1923ed, #182032be 20%, transparent 54%),
+    linear-gradient(90deg, #0c1923ed, #182032d1 20%, transparent 43%),
     radial-gradient(ellipse at 67% 33%, transparent 27%, #2c13145e 92%),
     linear-gradient(transparent 84%, #5c3526);
 }

@@ -31,7 +31,7 @@
   position: absolute;
   top: calc(var(--world-top) + clamp(26px, 5vh, 80px));
   left: 6%;
-  width: min(35%, 480px);
+  width: min(25%, 390px);
   color: #fff5df;
   text-shadow: 0 2px 12px #221a13a6;
   z-index: 1;
@@ -59,7 +59,7 @@
 }
 .hiring-office {
   flex: none;
-  height: clamp(295px, 39dvh, 490px);
+  height: clamp(320px, max(39dvh, 23vw + 72px), 490px);
   position: relative;
   background: #425854;
 }
@@ -78,6 +78,7 @@
 }
 .hiring-office .hiring-cat {
   position: absolute;
+  z-index: 2;
   inset: 0 auto auto 0;
   transform: translate(-200%, -200%);
   border: 0;

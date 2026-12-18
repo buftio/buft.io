@@ -98,7 +98,11 @@ export function ChemistryTerm({ term }: { term: keyof typeof terms }) {
         aria-describedby={open ? id : undefined}
         aria-expanded={open}
         onPointerEnter={(event) => {
-          if (event.pointerType === 'mouse') show()
+          if (
+            event.pointerType === 'mouse' &&
+            window.matchMedia('(any-hover: hover)').matches
+          )
+            show()
         }}
         onPointerLeave={leave}
         onFocus={(event) => {

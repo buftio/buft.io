@@ -29,8 +29,11 @@ import { Slim } from './bake'
 import { Patient, Pig } from './models'
 import { CuriousPig } from './curious-pig'
 import { Courier, type Launch } from './courier'
+import { Pin, type PathPin } from '../paths/pin'
 
 type Props = {
+  lamp: PathPin
+  harbor: PathPin
   controls: RefObject<HTMLFieldSetElement | null>
   full: boolean
   matched: number[]
@@ -176,6 +179,8 @@ function Ready({ onReady }: { onReady: () => void }) {
 
 function Scene({
   controls,
+  lamp,
+  harbor,
   matched,
   launch,
   full,
@@ -236,6 +241,9 @@ function Scene({
       <Ready onReady={onReady} />
       <color attach="background" args={['#11213e']} />
       <Observatory reduced={reduced} game={game} />
+      {phase === 'dock' && !full && (
+        <Pin link={harbor} position={[3.94, 2.08, -11]} />
+      )}
       <AmbientFrames
         paused={
           reduced || phase === 'play' || phase === 'flight' || phase === 'grail'
@@ -271,7 +279,7 @@ function Scene({
             reduced={reduced}
             dragAngle={dragAngle}
           />
-          <Lab reduced={reduced} />
+          <Lab reduced={reduced} lamp={lamp} />
           {(phase === 'grail' ||
             phase === 'papers' ||
             phase === 'flight' ||
@@ -287,6 +295,9 @@ function Scene({
         </mesh>
         {!reduced && <Air />}
         <group position={ARENA}>
+          {(phase === 'won' || phase === 'lost') && (
+            <Pin link={lamp} position={[-1.32, 1.62, 0]} />
+          )}
           <Slim>
             <Patient
               pose={

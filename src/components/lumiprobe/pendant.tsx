@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 
-function Moth() {
+export function Moth({ className = 'lumi-moth' }: { className?: string }) {
   return (
-    <svg aria-hidden="true" className="lumi-moth" viewBox="-30 -22 60 48">
+    <svg aria-hidden="true" className={className} viewBox="-30 -22 60 48">
       {[-1, 1].map((side) => (
         <g key={side} transform={`scale(${side} 1)`}>
           <path

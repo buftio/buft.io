@@ -7,11 +7,13 @@ import { useVisibleMotion } from '../use-visible-motion'
 
 import { Conservatory } from './conservatory'
 import { Pendant } from './pendant'
+import { Loupe } from './loupe'
 import '@/app/lumiprobe.css'
 import '@/app/lumiprobe-furniture.css'
 import '@/app/lumiprobe-glossary.css'
 import '@/app/lumiprobe-responsive.css'
 import '@/app/lumiprobe-names.css'
+import './loupe.css'
 
 import { challenges } from './challenges'
 import Bench from './bench'
@@ -285,6 +287,7 @@ export default function LumiprobeStory({ reduced, onReady }: StoryProps) {
     <article className={`lumi-story${reduced ? ' is-reduced' : ''}`}>
       <header className="lumi-intro" ref={intro}>
         <Conservatory />
+        <Loupe progress={sample.progress} reduced={reduced} />
         <Pendant reduced={reduced} />
         <span>Open-source contest winner</span>
         <h1 id="project-heading">Lumiprobe</h1>

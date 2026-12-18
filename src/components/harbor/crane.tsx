@@ -4,6 +4,8 @@ import { useFrame } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { clay, light, type Clay } from './clay'
+import { berth, moored, pickedUp, unloaded, type Channel } from './channel'
+import { orangeCrate } from './railway'
 
 const amber = light('#ffba66')
 const lamp = light('#fff0c4', {
@@ -17,12 +19,12 @@ const paint = '#fff0ce'
 const mast = 0.19
 const rail = 1.939
 const span = 1.033
-const pontoon = mast + span
+const pontoon = berth.x
 const cart = mast - span
 const deck = -0.117
 const bed = 0.114
 
-export function container(
+function container(
   model: Clay,
   x: number,
   y: number,
@@ -39,7 +41,7 @@ export function container(
 }
 
 export function dock(model: Clay) {
-  const { soft, box, drum, oval, slab, tire } = model
+  const { soft, box, drum, slab, tire } = model
   const x = mast,
     z = rail
   drum(x, 0.064, z, 0.266, 0.286, 0.13, iron)
@@ -54,7 +56,11 @@ export function dock(model: Clay) {
     for (const j of [-1, 1])
       tire(cart + j * 0.168, 0.047, z + k * 0.27, 0.1, 0.1, 0.095, iron)
   }
+}
 
+function freighter() {
+  const model = clay()
+  const { soft, box, drum, oval, slab, tire } = model
   const teal = '#1e5470'
   const marine = '#408394'
   const p = pontoon
@@ -101,6 +107,7 @@ export function dock(model: Clay) {
   oval(p - 0.094, 0.533, 1.46, 0.062, 0.068, 0.062, lamp)
   for (const k of [-1, 1])
     tire(p + k * 0.176, -0.216, 2.801, 0.16, 0.16, 0.16, iron)
+  return { hull: model.finish(), lights: model.lights }
 }
 
 function boom() {
@@ -134,18 +141,21 @@ function boom() {
   box(span, 1.12, 0.122, 0.27, 0.039, 0.009, amber)
   return { structure: model.finish(), lights: model.lights }
 }
-function rigging() {
+function rigging(trading: boolean) {
   const cables = clay()
   const cargo = clay()
   for (const side of [-1, 1]) {
     cables.box(side * 0.139, -0.5, 0, 0.018, 1, 0.024, iron)
     cables.box(side * 0.139, 0, 0, 0.064, 0.11, 0.21, iron)
   }
-  cargo.box(0, 0, 0, 0.4, 0.05, 0.23, brass)
-  container(cargo, 0, -0.129, 0, '#fc4c32')
-  for (const k of [-1, 1]) {
-    cargo.box(0, -0.125, k * 0.292, 0.098, 0.071, 0.014, paint)
-    cargo.box(k * 0.203, -0.13, 0, 0.018, 0.071, 0.241, paint)
+  cables.box(0, -1, 0, 0.4, 0.05, 0.23, brass)
+  if (trading) orangeCrate(cargo)
+  else {
+    container(cargo, 0, -0.129, 0, '#fc4c32')
+    for (const k of [-1, 1]) {
+      cargo.box(0, -0.125, k * 0.292, 0.098, 0.071, 0.014, paint)
+      cargo.box(k * 0.203, -0.13, 0, 0.018, 0.071, 0.241, paint)
+    }
   }
   return { cables: cables.finish(), cargo: cargo.finish() }
 }
@@ -175,9 +185,18 @@ function signalLamp() {
   return { sleeve: arm.finish(), lamp: lantern.finish(), glow: lantern.lights }
 }
 
-export function Crane({ step, reduced }: { step: number; reduced: boolean }) {
+export function Crane({
+  channel,
+  trading,
+}: {
+  channel: Channel
+  trading: boolean
+}) {
+  const vessel = useMemo(() => freighter(), [])
+  const boat = useRef<THREE.Group>(null)
+  const magnet = useRef<THREE.Group>(null)
   const { structure, lights } = useMemo(() => boom(), [])
-  const { cables, cargo } = useMemo(() => rigging(), [])
+  const { cables, cargo } = useMemo(() => rigging(trading), [trading])
   const signal = useMemo(() => signalLamp(), [])
   const arm = useRef<THREE.Mesh>(null)
   const lantern = useRef<THREE.Group>(null)
@@ -185,29 +204,19 @@ export function Crane({ step, reduced }: { step: number; reduced: boolean }) {
   const lines = useRef<THREE.Mesh>(null)
   const load = useRef<THREE.Mesh>(null)
   const head = useRef<THREE.Group>(null)
-  const motion = useRef({ position: 0, velocity: 0, time: 0 })
-  useFrame(({ invalidate }, delta) => {
-    const { smoothstep, clamp, damp, lerp } = THREE.MathUtils
-    const dt = Math.min(delta, 0.05)
-    const state = motion.current
-    const target = Number(step !== 0)
-    state.time = reduced ? 0 : (state.time + dt) % 12.4
-    if (reduced) {
-      state.position = target
-      state.velocity = 0
-    } else if (state.position !== target) {
-      const sign = target > state.position ? 1 : -1
-      state.velocity = damp(state.velocity, sign / 3.02, 12, dt)
-      state.position = clamp(state.position + state.velocity * dt, 0, 1)
-      if (state.position === target) state.velocity = 0
-      invalidate()
-    }
-    const p = state.position
-    const t = state.time
+  useFrame(() => {
+    const { smoothstep, lerp } = THREE.MathUtils
+    const { age, position, yaw, roll } = channel
+    const p = THREE.MathUtils.clamp(
+      (age - pickedUp) / (unloaded - pickedUp),
+      0,
+      1,
+    )
+    const t = channel.time % 12.4
+    const wave = smoothstep(t, 0.4, 1.3) - smoothstep(t, 2.75, 3.57)
     const raise = Math.max(
-      (smoothstep(t, 0.45, 1.37) - smoothstep(t, 3.3, 4.16)) *
-        (1 - smoothstep(p, 0.8, 1)),
-      smoothstep(p, 0, 0.09) - smoothstep(p, 0.82, 1),
+      wave * (1 - smoothstep(age, 0, 0.65)),
+      smoothstep(age, 0, 0.65) - smoothstep(age, moored, moored + 0.76),
     )
     const angle = -0.42 + 1.14 * raise
     arm.current!.rotation.z = angle
@@ -218,22 +227,50 @@ export function Crane({ step, reduced }: { step: number; reduced: boolean }) {
     )
     lantern.current!.rotation.z = 0.16 * Math.sin(t * 5) * raise
 
-    const inspect =
-      (smoothstep(t, 1.35, 2.93) - smoothstep(t, 4.1, 5.69)) *
-      (1 - smoothstep(p, 0, 0.23))
     const swing = smoothstep(p, 0.231, 0.769)
     const sway = Math.sin(swing * Math.PI * 2) * 0.112
     const lift = smoothstep(p, 0, 0.26) - smoothstep(p, 0.74, 1)
     const floor = lerp(deck, bed, swing)
-    const y = lerp(floor + 0.233, 0.824, lift) + inspect * 0.208 * (1 - lift)
+    const grab = smoothstep(age, moored - 0.24, pickedUp)
+    const release = smoothstep(age, unloaded + 0.39, unloaded + 1.41)
+    const y = lerp(0.81, lerp(floor + 0.233, 0.824, lift), grab * (1 - release))
     head.current!.rotation.y = -Math.PI * swing
     hoist.current!.rotation.x = sway
     lines.current!.scale.y = 1.07 - y
-    load.current!.position.y = -lines.current!.scale.y
-    load.current!.rotation.x = -sway
+    magnet.current!.position.y = -lines.current!.scale.y
+    magnet.current!.rotation.x = -sway
+
+    const hull = boat.current!
+    hull.position.copy(position)
+    hull.rotation.set(0, yaw, roll)
+    const box = load.current!
+    if (age < pickedUp) {
+      box.position.set(0, deck + 0.233, rail - berth.z)
+      hull.localToWorld(box.position)
+      box.quaternion.copy(hull.quaternion)
+    } else if (age >= unloaded) {
+      box.position.set(cart, bed + 0.233, rail)
+      box.rotation.set(0, -Math.PI, 0)
+    } else {
+      magnet.current!.getWorldPosition(box.position)
+      magnet.current!.getWorldQuaternion(box.quaternion)
+    }
   })
   return (
     <>
+      <group ref={boat} name="harbor-freighter">
+        <group position={[-berth.x, 0, -berth.z]}>
+          <mesh>
+            <bufferGeometry {...vessel.hull} />
+            <meshBasicMaterial vertexColors toneMapped={false} />
+          </mesh>
+          <Practicals lights={vessel.lights} />
+        </group>
+      </group>
+      <mesh ref={load} name="freight">
+        <bufferGeometry {...cargo} />
+        <meshBasicMaterial vertexColors toneMapped={false} />
+      </mesh>
       <group position={[pier.x + 0.022, 0.197, pier.z + 0.035]}>
         <mesh name="dockhand-sleeve" ref={arm}>
           <bufferGeometry {...signal.sleeve} />
@@ -258,10 +295,7 @@ export function Crane({ step, reduced }: { step: number; reduced: boolean }) {
             <bufferGeometry {...cables} />
             <meshBasicMaterial vertexColors toneMapped={false} />
           </mesh>
-          <mesh ref={load} name="freight">
-            <bufferGeometry {...cargo} />
-            <meshBasicMaterial vertexColors toneMapped={false} />
-          </mesh>
+          <group ref={magnet} />
         </group>
       </group>
     </>

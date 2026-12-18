@@ -137,30 +137,25 @@
   background: #ffda83;
   box-shadow: 0 0 4px #ffce68;
 }
-.rug-invitation {
-  max-width: min(94%, 560px);
-  width: fit-content;
-  padding: 10px 16px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  min-height: 48px;
-  font-size: 14px;
-  border: 1px dashed #e5b563;
-  background: linear-gradient(90deg, #532138, #662139);
-  border-radius: 6px;
-  margin: 15px auto 0;
-  color: #ffe9b1;
-  text-decoration: none;
-  text-align: center;
-  overflow-wrap: anywhere;
+.market-environment .rug-invitation {
+  width: 13%;
+  aspect-ratio: 0.94;
+  height: auto;
+  border-radius: 30%;
 }
-.rug-invitation svg {
-  flex-shrink: 0;
+.market-environment .party-game {
+  width: 22%;
+  height: auto;
+  aspect-ratio: 1.83;
+  border-radius: 20%;
 }
-.rug-invitation:hover {
-  background: #903442;
+@media (max-width: 650px) {
+  .market-environment .rug-invitation {
+    width: 22%;
+  }
+  .market-environment .party-game {
+    width: 33%;
+  }
 }
 .market-story .workshop-actions .workshop-skip {
   color: #ffdc94;
@@ -400,5 +395,21 @@
   }
   .loom-swatches svg {
     display: none;
+  }
+}
+.market-environment .mill-yarn {
+  width: 14%;
+  aspect-ratio: 1.39;
+  height: auto;
+  border-radius: 40%;
+}
+.mill-yarn .path-glint {
+  left: 29%;
+  scale: 0.72;
+  bottom: calc(100% - 5px);
+}
+@media (max-width: 650px) {
+  .market-environment .mill-yarn {
+    width: 22%;
   }
 }

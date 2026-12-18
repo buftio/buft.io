@@ -1,21 +1,30 @@
 'use client'
 
-import { hasShortcutModifier } from '@/lib/keyboard'
+import { placeReader } from './paths/journey'
+import { River } from './paths/river'
+import { WorldIndex } from './paths/world-index'
 import { ArrowLeft } from 'lucide-react'
 import { preload } from 'react-dom'
 import dynamic from 'next/dynamic'
 import { Brand } from './brand'
 import { useReaderReturn } from './use-reader-return'
 import { Crossing, useTravel } from './world-travel'
-import { useState, useEffect, useCallback, type Ref } from 'react'
+import {
+  useState,
+  useEffect,
+  useLayoutEffect,
+  useCallback,
+  type Ref,
+} from 'react'
 import { projects } from '@/lib/projects'
 import { loadSlide, warmLens } from './epam/slide-data'
 import { SceneBoundary } from './scene-boundary'
 import { StoryPrint } from './story-print'
 import { ProjectMark } from './project-mark'
-import { BarSteps, StoryEnd } from './story-end'
+import { StoryEnd } from './story-end'
 
-type OpenProject = (index: number, anchor?: `#${string}`) => void
+import { PassageContext, type OpenProject } from './paths/passage'
+
 export type StoryProps = {
   onSwitch: OpenProject
   reduced: boolean
@@ -151,7 +160,6 @@ export function ProjectDialog({
   onClose: () => void
   onSwitch: OpenProject
 }) {
-  const [focused, setFocused] = useState<number | null>(null)
   const opened = projects[index]
   const reader = useReaderReturn()
   if (opened.id === 'glite' && prerendered) warmCafe()
@@ -166,8 +174,12 @@ export function ProjectDialog({
   const onReady = useCallback(() => {
     markLoaded(index)
   }, [index])
-  useEffect(() => {
-    if (loaded === index || print === index) travel.current.ready(index)
+  useLayoutEffect(() => {
+    if (loaded !== index && print !== index) return
+    const page =
+      travel.current.root?.querySelector<HTMLElement>('.project-dialog')
+    if (page) placeReader(page)
+    travel.current.ready(index)
   }, [index, loaded, print, travel])
   const props = { onSwitch, reduced, onReady, onUnavailable }
   return (
@@ -219,68 +231,38 @@ export function ProjectDialog({
           </span>
           <small>{opened.period}</small>
         </span>
-        <nav className="dialog-nav project-tabs" aria-label="Projects">
-          {projects.map((item, at) => (
-            <button
-              key={item.id}
-              onClick={() => onSwitch(at)}
-              tabIndex={(focused ?? index) === at ? 0 : -1}
-              onFocus={() => setFocused(at)}
-              onBlur={() => setFocused(null)}
-              onKeyDown={(event) => {
-                if (hasShortcutModifier(event)) return
-                const count = projects.length
-                const next = new Map([
-                  ['Home', 0],
-                  ['End', count - 1],
-                  ['ArrowRight', (at + 1) % count],
-                  ['ArrowLeft', (at + count - 1) % count],
-                ]).get(event.key)
-                if (next === undefined) return
-                event.preventDefault()
-                event.stopPropagation()
-                event.currentTarget
-                  .parentElement!.querySelectorAll('button')
-                  [next].focus({ preventScroll: true })
-              }}
-              className={index === at ? 'current' : ''}
-              aria-label={item.name}
-              aria-current={index === at ? 'page' : undefined}
-            >
-              <span className="nav-title">
-                {item.name} · {item.period}
-              </span>
-              <ProjectMark project={item} />
-              <i />
-            </button>
-          ))}
-        </nav>
-        <BarSteps index={index} onSwitch={onSwitch} />
+        <WorldIndex index={index} onSwitch={onSwitch} />
       </div>
-      {print === index ? (
-        <StoryPrint
-          index={index}
-          retry={() => {
-            setPrint(null)
-            markLoaded(null)
-          }}
-        />
-      ) : (
-        <SceneBoundary
-          key={index}
-          onFailure={onReady}
-          fallback={
-            <StoryPrint index={index} retry={() => window.location.reload()} />
-          }
-        >
-          {prerendered ? (
-            <Story {...props} />
-          ) : (
-            <Visit world={worlds[opened.id]} index={index} {...props} />
-          )}
-        </SceneBoundary>
-      )}
-      <StoryEnd index={index} onSwitch={onSwitch} />
+      <PassageContext.Provider value={onSwitch}>
+        {print === index ? (
+          <StoryPrint
+            index={index}
+            retry={() => {
+              setPrint(null)
+              markLoaded(null)
+            }}
+          />
+        ) : (
+          <SceneBoundary
+            key={index}
+            onFailure={onReady}
+            fallback={
+              <StoryPrint
+                index={index}
+                retry={() => window.location.reload()}
+              />
+            }
+          >
+            {prerendered ? (
+              <Story {...props} />
+            ) : (
+              <Visit world={worlds[opened.id]} index={index} {...props} />
+            )}
+          </SceneBoundary>
+        )}
+        <River key={opened.id} index={index} reduced={reduced} />
+      </PassageContext.Provider>
+      <StoryEnd />
       <Crossing />
     </dialog>
   )

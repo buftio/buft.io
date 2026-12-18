@@ -4,6 +4,7 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type * as THREE from 'three'
 import type { SlideMeta } from '../slide-data'
+import { remember } from '../../paths/memory'
 import { Tumors } from '../tumors'
 import { SWEEP } from '../journey'
 import { Base } from './base'
@@ -109,6 +110,7 @@ export function War({
   useEffect(() => {
     if (!tap) return
     const made = build(war, tap.x, tap.y, tap.grab)
+    if (made === 'post') remember('lantern')
     if (!isWhy(made)) {
       asking.current.next = null
       return

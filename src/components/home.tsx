@@ -21,6 +21,7 @@ import { ContactLinks } from './story-end'
 import { StoryCaption } from './story-caption'
 import { Crossing, TravelContext, WorldTravel } from './world-travel'
 import { ProjectDialog, warmStory } from './project-dialog'
+import { changePlace } from './paths/journey'
 import { projectPath } from './project-link'
 import { GardenStart } from './three/garden-start'
 import { Soundscape } from './soundscape'
@@ -108,24 +109,26 @@ export function Home({ initial = null }: { initial?: number | null }) {
   )
 
   const switchProject = useCallback(
-    (index: number, anchor = '') => {
+    (index: number, anchor = '', through?: HTMLAnchorElement) => {
       warmStory(index)
-      travel.current.go(selectedRef.current, index, reduced, () => {
-        focusAfterSwitch.current =
-          !document.activeElement?.closest('.dialog-nav')
-        window.scrollTo({
-          top: (index + 1) * window.innerHeight,
-          behavior: 'instant',
-        })
-        setSelected(index)
-        window.history.replaceState(
-          { dialog: window.history.state?.dialog },
-          '',
-          projectPath(index) + anchor,
-        )
-        dialog.current?.scrollTo({ top: 0, behavior: 'instant' })
-        dialog.current?.removeAttribute('data-scrolled')
-      })
+      travel.current.go(
+        selectedRef.current,
+        index,
+        reduced,
+        () => {
+          focusAfterSwitch.current =
+            !document.activeElement?.closest('.dialog-nav')
+          window.scrollTo({
+            top: (index + 1) * window.innerHeight,
+            behavior: 'instant',
+          })
+          setSelected(index)
+          changePlace(index, anchor, through)
+          dialog.current?.scrollTo({ top: 0, behavior: 'instant' })
+          dialog.current?.removeAttribute('data-scrolled')
+        },
+        through,
+      )
     },
     [reduced],
   )
@@ -140,9 +143,11 @@ export function Home({ initial = null }: { initial?: number | null }) {
     travel.current.cancel()
     travel.current.go(here, null, reduced || flat, () => {
       setSelected(null)
-      if (window.history.state?.dialog) {
+      const { dialog: fromLake, hops = 0 } = window.history.state ?? {}
+      const steps = hops + Number(Boolean(fromLake))
+      if (steps > 0 && steps < window.history.length) {
         closing.current = here
-        window.history.back()
+        window.history.go(-steps)
       } else {
         navigate(here)
         window.history.replaceState(null, '', '/')
@@ -211,6 +216,10 @@ export function Home({ initial = null }: { initial?: number | null }) {
       const index = projects.findIndex(
         (item) => `/p/${item.slug}` === window.location.pathname,
       )
+      if (index >= 0 && index !== selectedRef.current) {
+        focusAfterSwitch.current = true
+        dialog.current?.scrollTo({ top: 0, behavior: 'instant' })
+      }
       setSelected(index < 0 ? null : index)
       if (index < 0) {
         if (!window.location.hash) navigate(-1)

@@ -238,9 +238,12 @@ async function controls(browser, reducedMotion) {
         .waitFor({ state: 'attached' })
       await page.locator('[data-crossing]').waitFor({ state: 'detached' })
     }
-    for (const name of ['quantori', 'yandex']) {
+    for (const name of ['sperasoft', 'kontur', 'marketdata', 'yandex']) {
       await settle()
-      await page.locator('.bar-steps button').last().press('Enter')
+      await page
+        .locator('article [data-path="' + name + '"]')
+        .first()
+        .press('Enter')
       await page.waitForURL(new RegExp('/p/' + name))
     }
     await settle()

@@ -1,4 +1,4 @@
-/** Moves focus from the lake link (or the story end's Next) to the story heading once the (lazy) story has rendered it. */
+/** Moves focus from the lake or a neighboring scene to the story heading once the (lazy) story has rendered it. */
 export function focusHeading(dialog: HTMLDialogElement) {
   const attempt = () => {
     const heading = dialog.querySelector<HTMLElement>('#project-heading')
@@ -7,7 +7,7 @@ export function focusHeading(dialog: HTMLDialogElement) {
     const untouched =
       focused === dialog ||
       focused === document.body ||
-      !!focused?.closest('.project-window-bar, .story-end')
+      !!focused?.closest('.project-window-bar, .story-end, .river')
     if (untouched) {
       heading.tabIndex = -1
       heading.focus({ preventScroll: true })

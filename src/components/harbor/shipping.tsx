@@ -6,6 +6,8 @@ import * as THREE from 'three'
 import { Practicals } from '../three/practicals'
 import { Wakes, reflectSignal } from './wakes'
 import { launch } from './launch'
+import { Fairway } from './fairway'
+import { moored, type Channel } from './channel'
 import { passingBoat, sail, tugCount } from './tug-route'
 
 const light = new THREE.Vector3(2.2, 1.68, 0.42)
@@ -27,6 +29,7 @@ const glimmer = (color: string) => [
 ]
 const amber = glimmer('#ffae54')
 const green = glimmer('#53ffea')
+const distress = glimmer('#ff4128')
 
 export function fleetState() {
   return {
@@ -66,10 +69,12 @@ function advance(
 
 export function Shipping({
   fleet,
+  channel,
   step,
   reduced,
 }: {
   fleet: Fleet
+  channel: Channel
   step: number
   reduced: boolean
 }) {
@@ -80,6 +85,7 @@ export function Shipping({
   const beacon = useRef<THREE.Group>(null)
   const tower = useRef<THREE.Group>(null)
   const reply = useRef<THREE.Group>(null)
+  const waiting = useRef<THREE.Group>(null)
   const temp = useMemo(() => new THREE.Vector3(), [])
   useFrame(({ camera, invalidate }, delta) => {
     const state = fleet.current
@@ -100,12 +106,28 @@ export function Shipping({
     const tracking = age >= 0 && age < 2.34
     if (age < 2.34 && !reduced) invalidate()
     const beam = beacon.current!
-    const size = step === 2 ? 1.35 : 1
+    const escort = (!state.fromBoat || !tracking) && channel.age < moored
+    const size = escort
+      ? channel.age > 0
+        ? 0.92
+        : 0.67
+      : step === 2
+        ? 1.35
+        : 1
+    const distressAge = (channel.time + 0.13) % 5.8
+    const warning = reduced
+      ? 1
+      : 0.28 + 0.66 * (glow(distressAge) + glow(distressAge - 0.75))
+    waiting.current!.position.copy(channel.lamp)
+    waiting.current!.visible = channel.age < 0.34
+    waiting.current!.scale.setScalar(
+      warning * (1 - smoothstep(channel.age, 0.0, 0.34)),
+    )
     const ease = (a: number, b: number) => (reduced ? b : damp(a, b, 8, dt))
     let pitch = 0
     let length = size
-    if (tracking) {
-      const lamp = state.lamps[state.boat]
+    if (tracking || escort) {
+      const lamp = escort ? channel.lamp : state.lamps[state.boat]
       const direction = temp.copy(lamp).sub(light)
       const angle = Math.atan2(-direction.z, direction.x) - beam.rotation.y
       beam.rotation.y += ease(0, Math.atan2(Math.sin(angle), Math.cos(angle)))
@@ -122,7 +144,14 @@ export function Shipping({
     const shine = reduced && tracking
     const send = shine ? 1 : state.fromBoat ? answer : first
     const receive = shine ? 1 : state.fromBoat ? first : answer
-    if (foam.current) reflectSignal(foam.current, t, state.boat, receive)
+    if (foam.current)
+      reflectSignal(
+        foam.current,
+        t,
+        state.boat,
+        escort ? 0 : receive,
+        channel.age,
+      )
     tower.current!.scale.setScalar(send * (reduced ? 1.12 : 1.58))
     tower.current!.visible = send > 0
     reply.current!.scale.setScalar(receive * 1.16)
@@ -131,6 +160,7 @@ export function Shipping({
   return (
     <>
       <Wakes ref={foam} />
+      <Fairway channel={channel} />
       <instancedMesh
         name="harbor-tugs"
         ref={boats}
@@ -144,6 +174,9 @@ export function Shipping({
       <group name="harbor-call" ref={tower} position={light}>
         <Practicals lights={amber} />
       </group>
+      <group name="freighter-distress" ref={waiting}>
+        <Practicals lights={distress} />
+      </group>
       <group name="harbor-reply" ref={reply}>
         <Practicals lights={green} />
       </group>
@@ -151,7 +184,7 @@ export function Shipping({
         name="harbor-beacon"
         ref={beacon}
         position={light}
-        rotation-y={-0.21}
+        rotation-y={-1.97}
       >
         <mesh rotation-z={Math.PI / 2} position-x={2.5}>
           <cylinderGeometry args={[0.14, 0.76, 5, 24, 1, true]} />

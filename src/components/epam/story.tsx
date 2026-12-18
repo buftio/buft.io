@@ -20,6 +20,7 @@ import type { ZoomCommand } from './controls'
 import { Divider } from './comparison'
 import { Observer } from './observer'
 import { Eyepiece } from './eyepiece'
+import { WoolRun } from './wool-run'
 import { Stage } from './stage'
 import {
   ChevronUp,
@@ -32,6 +33,7 @@ import {
 } from 'lucide-react'
 import { FullscreenButton, useFullscreen } from '../fullscreen'
 import { SceneBoundary } from '../scene-boundary'
+import { Passage } from '../paths/passage'
 import {
   fitView,
   loadSlide,
@@ -105,6 +107,15 @@ export default function EpamStory({
   }, [opening, visiting])
   const stage = useRef<HTMLDivElement>(null)
   const [full, onFull] = useFullscreen(stage)
+  const mill = useRef<HTMLAnchorElement>(null)
+  const millStop =
+    status &&
+    !opening &&
+    !comparing &&
+    !full &&
+    visiting?.id === 'weavers-quarter'
+      ? mill
+      : null
   const zoom = useRef<ZoomCommand | null>(null)
   const advance = status?.lighthouses === 1 && !!status.mines
   useEffect(() => {
@@ -266,6 +277,7 @@ export default function EpamStory({
                 reduced={reduced}
                 onView={onView}
                 opening={opening}
+                millStop={millStop}
                 cut={visiting && comparing ? cut : null}
                 visiting={visiting}
                 onLand={onLand}
@@ -278,6 +290,14 @@ export default function EpamStory({
         </figure>
         {visiting && comparing && (
           <Divider onChange={showSlide} reduced={reduced} />
+        )}
+        {millStop && (
+          <Passage
+            to="akts"
+            label="Visit the AKTS mill from the Weavers’ Quarter"
+            className="e-quarter-mill"
+            pin={millStop}
+          />
         )}
         {(!scan || opening) && (
           <div className="e-objective">
@@ -440,6 +460,7 @@ export default function EpamStory({
             <span ref={label} />
           </div>
         </div>
+        {!scan && <WoolRun reduced={reduced} />}
         <p className="e-credit">
           CAMELYON16 tumor_091 · Radboud UMC and UMC Utrecht, CC0. Pathologists
           drew the outlines. The spread is fictional.

@@ -2,6 +2,8 @@ import { useFrame } from '@react-three/fiber'
 import { useEffect, useMemo, type RefObject } from 'react'
 import { CanvasTexture, SRGBColorSpace, Vector3 } from 'three'
 import { WindowLight } from './window-light'
+import { Waterfront } from './waterfront'
+import type { PathPin } from '../paths/pin'
 import { clouds, rooftops, shafts } from './rooftops'
 import { Clay, Instanced, type Item } from '../marketdata/models/clay'
 
@@ -17,7 +19,7 @@ const skies = [
 
 function spire(g: CanvasRenderingContext2D, stone: string, hour: number) {
   g.save()
-  g.translate(558, 0)
+  g.translate(655, 0)
   g.fillStyle = stone
   g.beginPath()
   g.moveTo(-8, 82)
@@ -179,9 +181,15 @@ const cup: Item[] = [
 export function City({
   hour,
   air,
+  harbor,
+  lit,
+  reduced,
 }: {
   hour: number
   air: RefObject<HTMLDivElement | null>
+  harbor: PathPin
+  lit: boolean
+  reduced: boolean
 }) {
   const texture = useMemo(() => skyline(hour), [hour])
   useEffect(() => () => texture.dispose(), [texture])
@@ -202,14 +210,24 @@ export function City({
     place('--coffee', cupX, 0.89 + coffee, cupZ)
     place('--beam', 2.66, 1.17, 2.17)
     const zoom = Math.round(camera.zoom * 100) / 100 + 'px'
-    if (style.fontSize !== zoom) style.setProperty('font-size', zoom)
+    if (style.fontSize !== zoom) {
+      style.setProperty('font-size', zoom)
+      air.current?.parentElement?.style.setProperty('--office-zoom', zoom)
+    }
   })
   return (
     <>
-      <mesh position={[0, 3.08, -2.31]}>
+      <mesh position={[0, 2.25, -6.11]}>
         <planeGeometry args={[10.8, 4.8]} />
         <meshBasicMaterial toneMapped={false} map={texture} />
       </mesh>
+      <Waterfront
+        link={harbor}
+        skyline={texture}
+        hour={hour}
+        lit={lit}
+        reduced={reduced}
+      />
       <WindowLight cupX={cupX} cupZ={cupZ} hour={hour} />
       <group position={[1.27, 0.892, 1.32]}>
         {[0, 0.013].map((r, i) => (
