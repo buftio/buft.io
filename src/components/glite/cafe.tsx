@@ -10,8 +10,10 @@ import { BaseShadow } from '../three/base-shadow'
 import { AmbientFrames } from '../three/ambient-frames'
 import { Steam } from '../three/steam'
 import { PreparedCanvas } from '../three/prepared-canvas'
-import { createPortal, useFrame, useThree } from '@react-three/fiber'
-import { useAnimations, useGLTF } from '@react-three/drei'
+import { createPortal, useFrame, useLoader, useThree } from '@react-three/fiber'
+import { useAnimations } from '@react-three/drei'
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import {
   useEffect,
   useLayoutEffect,
@@ -31,6 +33,7 @@ import { LampLight, CafeFloor, CafeShadows } from './lighting'
 import { Garland } from './garland'
 import { Clay, type Piece } from './clay'
 import { DesertEnvironment, DesertHat } from '../three/glite-desert'
+import { cafeModel } from '@/lib/models'
 
 type Props = {
   carpet: string
@@ -43,10 +46,11 @@ type Props = {
   onSwap: () => void
 }
 
-if (typeof window !== 'undefined') useGLTF.preload('/glite-room.glb')
+const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
+if (typeof window !== 'undefined') useLoader.preload(loader, cafeModel)
 
 export function clearCafe() {
-  useGLTF.clear('/glite-room.glb')
+  useLoader.clear(loader, cafeModel)
 }
 
 const sand: Piece[] = [
@@ -141,7 +145,7 @@ function Characters({
   handle,
   onSwap,
 }: Props) {
-  const source = useGLTF('/glite-room.glb')
+  const source = useLoader(loader, cafeModel)
   const rug = useMemo(() => swatch(carpet), [carpet])
   const { scene, salon, rig, opening } = useMemo(() => {
     const result = clone(source.scene)

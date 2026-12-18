@@ -5,7 +5,7 @@ import {
   loadTile,
   type SlideMeta,
 } from '../slide-data'
-import { fatty } from './cells'
+import baked from './fat-deposits.json'
 import { CELL } from './sim'
 import { terrain } from './terrain'
 
@@ -57,5 +57,5 @@ export async function loadTerrain(meta: SlideMeta, tiles: TerrainTile[]) {
     meta.mpp,
     meta.tumors,
   )
-  return { ...land, deposits: await fatty(meta, land.deposits) }
+  return { ...land, deposits: baked.deposits }
 }

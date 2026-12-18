@@ -16,7 +16,7 @@ async function retry(browser, name) {
     let offline = true
     let retried = false
     await page.route(
-      new RegExp('/' + name + '\\.(avif|webp|glb)$'),
+      new RegExp('/' + name + '\\.(avif|webp|glb)(\\?|$)'),
       (route) => {
         if (offline) return route.abort('failed')
         retried = true
@@ -54,7 +54,7 @@ async function slowVisit(browser, fault) {
     await page.goto(site + '/#' + slug)
     await page.locator('.garden-canvas.is-live').waitFor()
     await page.route(
-      model ? '**/glite-room.glb' : '**/_next/static/chunks/**.js',
+      model ? '**/glite-room.glb*' : '**/_next/static/chunks/**.js',
       async (route) => {
         requests++
         if (!stalled) return route.continue()

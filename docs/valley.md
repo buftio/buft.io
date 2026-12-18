@@ -42,7 +42,7 @@ From the lake the camera keeps moving toward the flower as the room loads. The i
 
 Inside a room, choosing an object follows it into the next scene. The cat jumps through the office window. On the next trip a paw-stamped letter takes its place. The kids kick their ball onto the pitch and leave their kit bags behind. The trip from the workbench follows the bead juggler through a lens. The yarn cart leaves from the microscope rim. In the Weavers’ Quarter the apprentice takes the patterned rug off the mill roof and rides it home.
 
-The objects in `src/components/paths/flight/` use a transparent Three.js canvas above both rooms. Visible links prepare their models in idle time and share a spare renderer with the waterfront. The object holds its pose in midair while the destination loads. A moving mesh or a control in the new room guides the landing. The kids’ kick uses the stadium’s own ball. If the extra canvas is unavailable, the camera handles the trip on its own.
+The objects in `src/components/paths/flight/` use a transparent Three.js canvas above both rooms. Their code loads once the room has drawn, then visible links prepare their models in idle time and share a spare renderer with the waterfront. The object holds its pose in midair while the destination loads. A moving mesh or a control in the new room guides the landing. The kids’ kick uses the stadium’s own ball. If the extra canvas is unavailable, the camera handles the trip on its own.
 
 Run `node scripts/cast-valley.cjs` to regenerate the two sets of waterfront stills and both animation sheets in `public/valley/`. Run `node scripts/capture-stills.cjs "$site" glite lumiprobe` to refresh the café and workbench pictures used in project previews. Use `cafe-frames` alone for the two transparent café previews that share framing with the live camera.
 
@@ -71,6 +71,8 @@ The last table measures the lake separately at 1440 × 900, with no throttling a
 ## Project scenes
 
 Every story remains a separate import. A direct project visit now requests that story's 3D dependencies with the HTML. In one cold visit per project using the same network and CPU settings as the homepage, the median resource transfer across nine projects fell from 594 KiB to 522 KiB by the first WebGL draw. Glite's first draw went from 1,362 ms to 1,083 ms. The median across all nine moved only slightly, from 1,033 ms to 1,014 ms.
+
+`npm run build` ends with `scripts/compile-hints.mjs`, which marks every JavaScript chunk with Chrome's `allFunctionsCalledOnLoad` hint. Chrome then compiles the code on a background thread as it downloads instead of pausing the page the first time each function runs. The traveler, rock and café models are requested with a content hash in the query string, so `public/_headers` can cache them for a year. The EPAM kingdom reads its fat deposits from `src/components/epam/war/fat-deposits.json` instead of downloading the zoom-level-3 tiles to count fat cells. Run `node scripts/bake-deposits.mjs` if the slide changes.
 
 In the initial animated scenes at 1440 × 900, Glite's desert went from 124 to 61 draw calls per frame and the AKTS workshop from 280 to 222. Kontur pauses its factory simulation while the inspector is open. The inspector keeps its own animation loop.
 

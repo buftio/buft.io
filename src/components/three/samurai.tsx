@@ -6,6 +6,7 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { useLayoutEffect, useMemo } from 'react'
 import * as THREE from 'three'
 import { models, warmModels } from './lake-models'
+import { rockModel, sittingModel } from '@/lib/models'
 import { useStoneDoor, type StoneLink } from './stone-door'
 import type { Ripples } from './ripples'
 import { backlight, type LakeSky } from './sunset'
@@ -50,7 +51,7 @@ export function Samurai({
   sky: LakeSky
   onDraw: () => void
 }) {
-  const source = useLoader(loader, '/sitting.glb')
+  const source = useLoader(loader, sittingModel)
   const scene = useMemo(() => {
     const result = clone(source.scene)
     result.traverse((object) => {
@@ -96,7 +97,7 @@ export function Rock({
   reduced: boolean
   sky: LakeSky
 }) {
-  const source = useLoader(loader, '/rock.glb')
+  const source = useLoader(loader, rockModel)
   const scene = useMemo(() => {
     const result = source.scene.clone(true)
     result.traverse((object) => {

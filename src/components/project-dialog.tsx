@@ -19,6 +19,7 @@ import {
   type Ref,
 } from 'react'
 import { projects } from '@/lib/projects'
+import { cafeModel } from '@/lib/models'
 import { loadSlide, warmLens } from './epam/slide-data'
 import { SceneBoundary } from './scene-boundary'
 import { StoryPrint } from './story-print'
@@ -132,7 +133,7 @@ function Visit({
 }
 
 function warmCafe() {
-  preload('/glite-room.glb', {
+  preload(cafeModel, {
     as: 'fetch',
     crossOrigin: 'anonymous',
     fetchPriority: 'low',
@@ -193,7 +194,7 @@ export function ProjectDialog({
   }, [index, loaded, print, travel])
   useEffect(() => {
     if (reduced || print === index || opened.id === 'glite') return
-    return prepareFlight(loaded === index ? travel.current.root : null)
+    if (loaded === index) return prepareFlight(travel.current.root)
   }, [reduced, print, index, opened.id, loaded, travel])
   const onPreview = useCallback(
     () => travel.current.ready(index, true),
