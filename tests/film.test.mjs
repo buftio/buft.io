@@ -1,34 +1,33 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { setImmediate as tick } from 'node:timers/promises'
 import { Scene, PerspectiveCamera, RGBFormat, RGBAFormat } from 'three'
 import { attachFilm } from '../src/components/three/film.ts'
 import { frameSky, lakeSky } from '../src/components/three/sunset.ts'
 
 function stage(alpha = true) {
   const gl = {
-    TEXTURE0: 33984,
     drawingBufferWidth: 877,
     drawingBufferHeight: 1899,
+    lost: false,
     getContextAttributes: () => ({ alpha }),
+    isContextLost: () => gl.lost,
   }
   const camera = new PerspectiveCamera()
   const scene = new Scene()
   const draws = []
+  const compiled = []
+  const allocated = []
   let target = null
-  let active = gl.TEXTURE0
   const renderer = {
     capabilities: { maxTextureSize: 8192 },
+    outputColorSpace: 'srgb',
     autoClear: true,
     info: { autoReset: true },
-    state: {
-      activeTexture: (slot) => {
-        active = slot
-      },
-    },
     getContext: () => gl,
     getRenderTarget: () => target,
     setRenderTarget: (t) => {
-      if (t?.texture)
+      if (t?.texture && t.samples === 0)
         assert.equal(
           t.texture.generateMipmaps,
           false,
@@ -36,16 +35,11 @@ function stage(alpha = true) {
         )
       target = t
     },
-    copyFramebufferToTexture: (frame) => {
-      assert.equal(
-        active,
-        gl.TEXTURE0,
-        'The frame copy must not overwrite the glow texture',
-      )
-      draws.push({ frame })
+    initRenderTarget: (t) => {
+      allocated.push(t)
     },
-    render(mesh, view) {
-      assert.equal(view, camera)
+    compile: (mesh) => compiled.push({ mesh, target }),
+    render(mesh) {
       assert.equal(this.autoClear, false)
       assert.equal(this.info.autoReset, false)
       if (target)
@@ -54,38 +48,46 @@ function stage(alpha = true) {
           true,
           'Downsample the rendered highlights',
         )
-      // The final shader samples both textures and leaves the glow unit active.
-      active = gl.TEXTURE0 + Number(target === null)
       draws.push({ mesh, target })
     },
   }
-  const render = () => scene.onAfterRender(renderer, scene, camera)
-  return { gl, renderer, scene, draws, render }
+  // A frame as three draws it: the scene hooks bracket the view.
+  const render = () => {
+    scene.onBeforeRender(renderer, scene, camera, target)
+    const view = target
+    scene.onAfterRender(renderer, scene, camera)
+    return view
+  }
+  return { gl, renderer, scene, draws, compiled, allocated, render }
 }
 
-test('one resolved frame and a depthless quarter-size glow, reused across frames', () => {
+test('draw the view into one antialiased frame with a depthless quarter-size glow, reused across frames', () => {
   const { gl, renderer, scene, draws, render } = stage()
   const detach = attachFilm(scene, renderer, 'port')
-  render()
-  const [copy, glow, print] = draws
-  assert.equal(copy.frame.format, RGBAFormat)
-  assert.deepEqual(copy.frame.image, { width: 877, height: 1899 })
+  const frame = render()
+  assert.equal(frame.samples, 4)
+  assert.equal(frame.texture.format, RGBAFormat)
+  assert.equal(frame.texture.colorSpace, 'srgb')
+  assert.deepEqual([frame.width, frame.height], [877, 1899])
+  const [glow, print] = draws
   assert.equal(glow.target.width, 220)
   assert.equal(glow.target.height, 475)
   assert.equal(glow.target.depthBuffer, false)
   assert.equal(print.target, null)
-  render()
-  assert.equal(draws.length, 6)
-  assert.equal(draws[3].frame, copy.frame)
-  assert.equal(draws[4].target, glow.target)
+  for (const pass of [glow, print])
+    assert.equal(pass.mesh.material.uniforms.frame.value, frame.texture)
+  assert.equal(renderer.getRenderTarget(), null)
+  assert.equal(render(), frame)
+  assert.equal(draws.length, 4)
+  assert.equal(draws[2].target, glow.target)
   gl.drawingBufferWidth = 1920
   gl.drawingBufferHeight = 1080
   render()
-  assert.deepEqual(draws[6].frame.image, { width: 1920, height: 1080 })
-  assert.equal(draws[7].target.width, 480)
-  assert.equal(draws[7].target.height, 270)
+  assert.deepEqual([frame.width, frame.height], [1920, 1080])
+  assert.equal(draws[4].target.width, 480)
+  assert.equal(draws[4].target.height, 270)
   const disposable = [
-    copy.frame,
+    frame,
     glow.target,
     glow.mesh.geometry,
     glow.mesh.material,
@@ -96,63 +98,92 @@ test('one resolved frame and a depthless quarter-size glow, reused across frames
     object.addEventListener('dispose', () => remaining.delete(object))
   detach()
   assert.equal(remaining.size, 0)
-  render()
-  assert.equal(draws.length, 9)
+  assert.equal(render(), null)
+  assert.equal(draws.length, 6)
 })
 
-test('release the full-size copy and glow while an oversized canvas bypasses the effect', () => {
+test('link the passes against the targets they draw to and allocate the frame before the first draw', async () => {
+  const { gl, renderer, scene, draws, compiled, allocated, render } = stage()
+  const detach = attachFilm(scene, renderer, 'lab')
+  const [glow, print] = compiled
+  assert.equal(compiled.length, 2)
+  assert.equal(glow.target.width, 220)
+  assert.equal(print.target, null)
+  assert.equal(allocated.length, 0)
+  assert.equal(renderer.getRenderTarget(), null)
+  await tick()
+  const [frame] = allocated
+  assert.equal(frame.width, 877)
+  assert.equal(render(), frame)
+  assert.equal(draws[0].mesh, glow.mesh)
+  assert.equal(draws[1].mesh, print.mesh)
+  detach()
+  gl.lost = true
+  attachFilm(scene, renderer, 'lab')
+  await tick()
+  assert.equal(compiled.length, 2)
+  assert.equal(allocated.length, 1)
+})
+
+test('an oversized canvas keeps its antialiasing but skips the highlights and releases the glow', () => {
   const { scene, renderer, gl, render, draws } = stage()
   const detach = attachFilm(scene, renderer, 'lake')
   render()
-  const freed = []
-  for (const t of [draws[0].frame, draws[1].target])
-    t.addEventListener('dispose', () => freed.push(t))
+  const glow = draws[0].target
+  let freed = 0
+  glow.addEventListener('dispose', () => freed++)
   gl.drawingBufferWidth = 5120
   gl.drawingBufferHeight = 2880
+  const frame = render()
   render()
-  render()
-  assert.equal(freed.length, 2)
-  assert.equal(draws.length, 3)
+  assert.deepEqual([frame.width, frame.height], [5120, 2880])
+  assert.equal(freed, 1)
+  assert.equal(draws.length, 4)
+  assert.deepEqual(
+    draws.slice(2).map((d) => d.target),
+    [null, null],
+  )
+  assert.notEqual(draws[2].mesh, draws[1].mesh)
   gl.drawingBufferWidth = 877
   gl.drawingBufferHeight = 1899
   render()
   assert.equal(draws.length, 6)
-  assert.deepEqual(draws[3].frame.image, { width: 877, height: 1899 })
   assert.equal(draws[4].target.width, 220)
+  assert.equal(draws[5].mesh, draws[1].mesh)
   detach()
 })
 
-test('skip the carving magnifier, mirror, empty canvas and oversized buffers while preserving the scene hook', () => {
+test('skip the carving magnifier, mirror, empty canvas and unsupported buffers while preserving the scene hooks', () => {
   const { gl, renderer, scene, draws, render } = stage(false)
   let count = 0
   function previous() {
     assert.equal(this, scene)
     count++
   }
-  scene.onAfterRender = previous
+  scene.onBeforeRender = scene.onAfterRender = previous
   const detach = attachFilm(scene, renderer, 'stone')
   const lens = {}
   renderer.setRenderTarget(lens)
-  render()
+  assert.equal(render(), lens)
   assert.equal(renderer.getRenderTarget(), lens)
   renderer.setRenderTarget(null)
   for (const [w, h] of [
     [0, 0],
     [9000, 200],
-    [5120, 2880],
   ]) {
     gl.drawingBufferWidth = w
     gl.drawingBufferHeight = h
-    render()
+    assert.equal(render(), null)
   }
-  assert.equal(count, 4)
+  assert.equal(count, 6)
   assert.equal(draws.length, 0)
   gl.drawingBufferWidth = 1200
   gl.drawingBufferHeight = 768
-  render()
-  assert.equal(draws[0].frame.format, RGBFormat)
-  assert.equal(draws[0].frame.internalFormat, 'RGB8')
+  const frame = render()
+  assert.equal(frame.texture.format, RGBFormat)
+  assert.equal(frame.texture.internalFormat, 'RGB8')
   detach()
+  assert.equal(scene.onBeforeRender, previous)
   assert.equal(scene.onAfterRender, previous)
 })
 

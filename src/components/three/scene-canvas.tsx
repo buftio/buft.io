@@ -51,10 +51,12 @@ export function SceneCanvas({
   children,
   film,
   sun,
+  gl,
   ...props
 }: ComponentProps<typeof Canvas> & Options) {
+  // The finishing pass antialiases the view in its own target.
   return (
-    <Canvas {...props}>
+    <Canvas {...props} gl={film ? { ...gl, antialias: false } : gl}>
       <Lifetime film={film} sun={sun}>
         <Assemble>{children}</Assemble>
       </Lifetime>

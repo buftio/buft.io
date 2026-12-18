@@ -1,11 +1,12 @@
 import {
   BufferGeometry,
+  type ColorSpace,
   Float32BufferAttribute,
-  FramebufferTexture,
-  LinearFilter,
   LinearMipmapLinearFilter,
   Mesh,
   NoBlending,
+  OrthographicCamera,
+  RGBAFormat,
   RGBFormat,
   ShaderMaterial,
   Vector2,
@@ -120,29 +121,44 @@ const print = /* glsl */ `
   }
 `
 
+const copy = /* glsl */ `
+  varying vec2 coord;
+  uniform sampler2D frame;
+  void main(){
+    gl_FragColor=texture2D(frame,coord);
+  }
+`
+
 export function attachFilm(
   scene: Scene,
   renderer: WebGLRenderer,
   film: Film,
   sun?: Vector4,
 ) {
-  const previous = scene.onAfterRender
-  const buffer = new FramebufferTexture(1, 1)
+  const before = scene.onBeforeRender
+  const after = scene.onAfterRender
   const gl = renderer.getContext()
-  // An opaque WebGL canvas has an RGB framebuffer. WebGL rejects a copy
-  // from that buffer into a texture which expects an alpha channel.
-  if (gl.getContextAttributes()?.alpha === false) {
-    buffer.format = RGBFormat
-    buffer.internalFormat = 'RGB8'
-  }
-  buffer.magFilter = buffer.minFilter = LinearFilter
+  // An opaque WebGL canvas has an RGB framebuffer. Render into the same
+  // format so that opaque materials cannot leave alpha behind.
+  const opaque = gl.getContextAttributes()?.alpha === false
+  const frame = new WebGLRenderTarget(1, 1, {
+    samples: 4,
+    colorSpace: renderer.outputColorSpace as ColorSpace,
+    format: opaque ? RGBFormat : RGBAFormat,
+    internalFormat: opaque ? 'RGB8' : 'RGBA8',
+    resolveDepthBuffer: false,
+    storeMultisampledDepthBuffer: false,
+  })
+  // Three shades this target like the canvas, with tone mapping and output
+  // encoding in every material. Its texture holds the encoded bytes.
+  Object.assign(frame, { isXRRenderTarget: true })
   const blur = new WebGLRenderTarget(1, 1, {
     depthBuffer: false,
     minFilter: LinearMipmapLinearFilter,
   })
   const uniforms = {
     disc: { value: sun },
-    frame: { value: buffer },
+    frame: { value: frame.texture },
     lights: { value: blur.texture },
     pixel: { value: new Vector2() },
     response: { value: new Vector3(...stocks[film]) },
@@ -171,54 +187,74 @@ export function attachFilm(
   }
   const glow = screen(highlights)
   const finish = screen(print)
-  function resize(width: number, height: number) {
-    buffer.dispose()
-    buffer.image = { width, height }
-    buffer.needsUpdate = true
-    blur.setSize(Math.ceil(width / 4), Math.ceil(height / 4))
+  let plain: ReturnType<typeof screen> | undefined
+  const lens = new OrthographicCamera()
+  let graded = false
+
+  function target(next: WebGLRenderTarget | null) {
+    // Three builds mipmaps on both allocation and draw. Only the drawn
+    // highlights have any light to scatter, including after a context reset.
+    blur.texture.generateMipmaps = false
+    renderer.setRenderTarget(next)
+    blur.texture.generateMipmaps = true
+  }
+  function fits() {
+    const { drawingBufferWidth: width, drawingBufferHeight: height } = gl
+    if (
+      width < 2 ||
+      height < 2 ||
+      Math.max(width, height) > renderer.capabilities.maxTextureSize
+    )
+      return false
+    if (width === frame.width && height === frame.height) return true
+    frame.setSize(width, height)
+    // Bound the highlights at 4K, even on high-DPI displays.
+    graded = width * height <= 4096 * 2160
+    if (graded) blur.setSize(Math.ceil(width / 4), Math.ceil(height / 4))
+    else blur.setSize(1, 1)
     uniforms.pixel.value.set(1 / width, 1 / height)
     uniforms.level.value = Math.max(
       0.5,
       Math.log2(Math.min(width, height) / 380),
     )
+    return true
   }
 
-  // Work on the resolved canvas. The three-dimensional view keeps its native
-  // antialiasing. Reflections, magnifier and shadow passes never see the filter.
-  scene.onAfterRender = function (...args) {
-    previous.apply(this, args)
-    if (args[0] !== renderer || renderer.getRenderTarget()) return
-    const camera = args[2]
-    const { drawingBufferWidth: width, drawingBufferHeight: height } = gl
-    if (
-      width < 2 ||
-      height < 2 ||
-      // Bound the extra full-size copy at 4K, even on high-DPI displays.
-      width * height > 4096 * 2160 ||
-      Math.max(width, height) > renderer.capabilities.maxTextureSize
-    ) {
-      if (buffer.image.width !== 1) resize(1, 1)
-      return
+  // Start linking the passes while the scene assembles and allocate the frame
+  // in a task of its own, so that the first visible frame only draws.
+  if (!gl.isContextLost() && fits()) {
+    if (graded) {
+      target(blur)
+      renderer.compile(glow, lens)
     }
-    if (width !== buffer.image.width || height !== buffer.image.height)
-      resize(width, height)
+    target(null)
+    renderer.compile(graded ? finish : (plain ??= screen(copy)), lens)
+  }
+  const early = setTimeout(() => {
+    if (!gl.isContextLost() && fits()) renderer.initRenderTarget(frame)
+  })
+
+  // Draw the view into an antialiased target and print it onto the canvas.
+  // Reflections, magnifier and shadow passes never see the filter.
+  scene.onBeforeRender = function (...args) {
+    before.apply(this, args)
+    if (args[0] === renderer && !renderer.getRenderTarget() && fits())
+      renderer.setRenderTarget(frame)
+  }
+  scene.onAfterRender = function (...args) {
+    after.apply(this, args)
+    if (args[0] !== renderer || renderer.getRenderTarget() !== frame) return
     const clear = renderer.autoClear,
       reset = renderer.info.autoReset
     renderer.autoClear = false
     renderer.info.autoReset = false
     try {
-      // When a scene has no textures, the frame can still be bound on unit 0
-      // with the glow on the active unit. A cached bind won't switch it back.
-      renderer.state.activeTexture(gl.TEXTURE0)
-      renderer.copyFramebufferToTexture(buffer)
-      // Three builds mipmaps on both allocation and draw. Only the drawn
-      // highlights have any light to scatter, including after a context reset.
-      blur.texture.generateMipmaps = false
-      renderer.setRenderTarget(blur)
-      blur.texture.generateMipmaps = true
-      renderer.render(glow, camera)
-      renderer.setRenderTarget(null)
-      renderer.render(finish, camera)
+      if (graded) {
+        target(blur)
+        renderer.render(glow, lens)
+      }
+      target(null)
+      renderer.render(graded ? finish : (plain ??= screen(copy)), lens)
     } finally {
       if (renderer.getRenderTarget()) renderer.setRenderTarget(null)
       renderer.autoClear = clear
@@ -226,11 +262,12 @@ export function attachFilm(
     }
   }
   return () => {
-    scene.onAfterRender = previous
+    clearTimeout(early)
+    scene.onBeforeRender = before
+    scene.onAfterRender = after
     geometry.dispose()
-    glow.material.dispose()
-    finish.material.dispose()
-    buffer.dispose()
+    for (const pass of [glow, finish, plain]) pass?.material.dispose()
+    frame.dispose()
     blur.dispose()
   }
 }
