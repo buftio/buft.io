@@ -368,7 +368,10 @@ export default function YandexStory({ reduced, onReady }: StoryProps) {
         )}
       </div>
       <footer className="hiring-outro">
-        <p>The job uses my stack. I made up the candidates and their pay.</p>
+        <p>
+          I put my own tech stack in the job ad and wrote six fictional
+          applications.
+        </p>
       </footer>
     </article>
   )

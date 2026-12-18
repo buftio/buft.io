@@ -49,6 +49,48 @@ export function Home({ initial = null }: { initial?: number | null }) {
     route.root = root.current
     return () => route.cancel()
   }, [])
+  useEffect(() => {
+    const main = root.current
+    if (!main) return
+    const connection = (
+      navigator as Navigator & {
+        connection?: { saveData?: boolean; effectiveType?: string }
+      }
+    ).connection
+    if (connection?.saveData || connection?.effectiveType?.includes('2g'))
+      return
+    let timer = 0
+    function cancel() {
+      clearTimeout(timer)
+    }
+    function intent(event: Event) {
+      const el = (event.target as Element).closest<HTMLElement>(
+        '[data-trip], [data-path]',
+      )
+      if (!el || main?.hasAttribute('data-crossing')) return
+      const index = projects.findIndex(
+        (item) => item.id === (el.dataset.path ?? el.dataset.trip),
+      )
+      if (index < 0 || el.hasAttribute('aria-current')) return
+      cancel()
+      if (event.type === 'pointerover') {
+        timer = window.setTimeout(() => {
+          if (el.isConnected && el.matches(':hover')) warmStory(index, true)
+        }, 85)
+      } else warmStory(index, event.type === 'focusin')
+    }
+    main.addEventListener('pointerover', intent)
+    main.addEventListener('pointerout', cancel)
+    main.addEventListener('focusin', intent)
+    main.addEventListener('pointerdown', intent)
+    return () => {
+      cancel()
+      main.removeEventListener('pointerover', intent)
+      main.removeEventListener('pointerout', cancel)
+      main.removeEventListener('focusin', intent)
+      main.removeEventListener('pointerdown', intent)
+    }
+  }, [])
   const [paperBoat, setPaperBoat] = useState(false)
   const [flat, setFlat] = useState(false)
   const [active, setActive] = useState(-1)

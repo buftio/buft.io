@@ -98,13 +98,25 @@ async function check(browser, width, height, reduced = false) {
       assert(air.y > pose.y + (phone ? 5 : 35), 'moth did not take off')
       assert(
         await moth.evaluate((el) => {
-          const body = el.getScreenCTM()
-          return [...el.querySelectorAll('.lumi-wing')].every((wing) => {
-            const { e, f } = wing.getScreenCTM()
-            return Math.hypot(e - body.e, f - body.f) < 1
-          })
+          const wing = el.querySelector('.lumi-wing')
+          const a = el.getBoundingClientRect()
+          const b = wing.getBoundingClientRect()
+          const flight = wing
+            .getAnimations()
+            .find((animation) => animation.animationName === 'lumi-flap')
+          return (
+            getComputedStyle(wing).backgroundImage.includes('moth.webp') &&
+            flight?.playState === 'running' &&
+            a.width > 20 &&
+            Math.hypot(
+              a.x - b.x,
+              a.y - b.y,
+              a.width - b.width,
+              a.height - b.height,
+            ) < 1
+          )
         }),
-        'wings detached',
+        'The wing frames must animate in place around the moving body',
       )
       if (phone)
         assert(air.y + air.height < (await at('.lumi-intro p').boundingBox()).y)

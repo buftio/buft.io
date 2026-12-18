@@ -2,6 +2,7 @@
 
 import { createContext, useContext, type RefObject } from 'react'
 import { teamAtMatch } from './paths/memory'
+import { frameShot } from './paths/framing'
 import { arrivalShot } from './paths/journey'
 import { projects } from '@/lib/projects'
 
@@ -52,6 +53,7 @@ export class WorldTravel {
   private wakeCamera?: () => void
   private lastLight = ''
   private fadeOnly = false
+  private shortcut = false
 
   follow(invalidate: () => void) {
     this.wakeCamera = invalidate
@@ -119,7 +121,8 @@ export class WorldTravel {
       epam: '.e-scan',
     }
     const link = root.dataset.through
-    const shot = root.dataset.match && !link ? matchShots[id] : undefined
+    const shot =
+      root.dataset.match && !link && !this.shortcut ? matchShots[id] : undefined
     const selector = shot?.target ?? selectors[id]
     const object =
       through?.querySelector('.river-ferry:hover') ??
@@ -151,40 +154,45 @@ export class WorldTravel {
     const article = root.querySelector('.project-dialog > article')
     if (article) {
       const bounds = article.getBoundingClientRect()
-      const zoom = link
-        ? id === 'sperasoft' && !through
-          ? 1.62
-          : mobile
-            ? 2.27
-            : 2.56
-        : shot && (framed || !shot.target)
-          ? id === 'sperasoft' && mobile
-            ? 2.98
-            : shot.zoom
-          : 1.48
+      const zoom = this.shortcut
+        ? 1.07
+        : link
+          ? id === 'sperasoft' && !through
+            ? 1.62
+            : mobile
+              ? 2.27
+              : 2.56
+          : shot && (framed || !shot.target)
+            ? id === 'sperasoft' && mobile
+              ? 2.98
+              : shot.zoom
+            : 1.48
+      const river = root
+        .querySelector('.project-dialog > .river')
+        ?.getBoundingClientRect()
+      const { scale, dx, dy } = frameShot(
+        innerWidth,
+        innerHeight,
+        this.x,
+        this.y,
+        zoom,
+        through?.closest('.river') ? river : undefined,
+      )
       if (this.pass)
-        this.pass.size = (Math.min(innerWidth, innerHeight) * 0.078) / zoom
-      root.style.setProperty('--travel-scale', String(zoom))
-      const shift = (p: number) =>
-        Math.max((1 - zoom) * (1 - p), Math.min((zoom - 1) * p, 0.5 - p))
+        this.pass.size = (Math.min(innerWidth, innerHeight) * 0.078) / scale
+      root.style.setProperty('--travel-scale', String(scale))
       root.style.setProperty(
         '--pivot-shift',
-        root.dataset.match || link
-          ? innerWidth * shift(this.x) +
-              'px ' +
-              innerHeight * shift(this.y) +
-              'px'
-          : '0 0',
+        root.dataset.match || link ? `${dx}px ${dy}px` : '0 0',
       )
       root.style.setProperty(
         '--pivot',
         `${innerWidth * this.x}px ${innerHeight * this.y - bounds.top}px`,
       )
-      const river = root.querySelector('.project-dialog > .river')
       if (river) {
         root.style.setProperty(
           '--river-pivot',
-          `${innerWidth * this.x}px ${innerHeight * this.y - river.getBoundingClientRect().top}px`,
+          `${innerWidth * this.x}px ${innerHeight * this.y - river.top}px`,
         )
       }
     }
@@ -196,7 +204,7 @@ export class WorldTravel {
   }
 
   private draw(depth: number) {
-    if (this.root?.dataset.through) {
+    if (this.root?.dataset.through || this.shortcut) {
       // Pin and picture share one compositor transform. Do not pull a second
       // camera toward the old project's default landmark under the traveller.
       this.depth = this.focusAmount = 0
@@ -284,17 +292,13 @@ export class WorldTravel {
           projects[Math.max(from, to)].id
     root.dataset.crossing = crossings[pair] ?? 'light'
     if (through && from !== null) root.dataset.through = projects[from].id
-    if (
-      through?.matches('.cafe-kickabout, .party-game') &&
-      !this.fadeOnly &&
-      !teamAtMatch()
-    ) {
+    if (through?.matches('.party-game') && !this.fadeOnly && !teamAtMatch()) {
       this.pass = { time: 0, size: 0 }
     }
-    const match =
-      (!pair || !!through) && typeof document.startViewTransition === 'function'
+    const match = typeof document.startViewTransition === 'function'
+    this.shortcut = !!pair && !through
+    if (this.shortcut) root.dataset.shortcut = ''
     if (match) root.dataset.match = projects[this.lotus].id
-    this.focus(from, through)
     const swap = () => {
       this.stage = 'loading'
       if (this.pass) this.pass.time = 0
@@ -302,26 +306,37 @@ export class WorldTravel {
       this.light = null
       this.aim(0.5, 0.5)
       // Asset failures must never trap visitors behind the transition.
-      this.timer = window.setTimeout(() => this.ready(to), 1400)
+      this.timer = window.setTimeout(() => this.ready(to), 760)
       commit()
     }
+    const cross = () => {
+      if (!match) return swap()
+      // Keep the last painted frame on top while the destination renders.
+      // Awaiting its first animation frame in the update callback stalls paint.
+      const flight = document.startViewTransition(() => {
+        if (this.dissolve !== flight) return
+        document.documentElement.dataset.passage = 'holding'
+        swap()
+      })
+      this.dissolve = flight
+      void flight.ready.catch(() => {
+        if (this.dissolve === flight) delete root.dataset.match
+      })
+    }
+    // In the index the outgoing snapshot can do the entire move. Start
+    // building the next scene while the compositor carries the old one.
+    if (this.shortcut && match && from !== null) {
+      root.style.setProperty('--flight', '1s')
+      root.style.setProperty('--direction', 'normal')
+      root.dataset.scene = projects[from].id
+      cross()
+      return
+    }
+    this.focus(from, through)
     this.animate(
-      this.pass ? 510 : from === null ? (match ? 445 : 580) : 400,
+      this.pass ? 380 : this.shortcut ? 120 : from === null ? 310 : 240,
       true,
-      () => {
-        if (!match) return swap()
-        // Keep the last painted frame on top while the destination renders.
-        // Awaiting its first animation frame in the update callback stalls paint.
-        const flight = document.startViewTransition(() => {
-          if (this.dissolve !== flight) return
-          document.documentElement.dataset.passage = 'holding'
-          swap()
-        })
-        this.dissolve = flight
-        void flight.ready.catch(() => {
-          if (this.dissolve === flight) delete root.dataset.match
-        })
-      },
+      cross,
     )
   }
 
@@ -335,7 +350,7 @@ export class WorldTravel {
       document.documentElement.dataset.passage = 'revealing'
     }
     this.animate(
-      this.pass ? 720 : this.dissolve ? 504 : at === null ? 650 : 580,
+      this.pass ? 520 : this.shortcut ? 225 : at === null ? 360 : 315,
       false,
       () => this.cancel(),
     )
@@ -352,6 +367,7 @@ export class WorldTravel {
     cancelAnimationFrame(this.frame)
     clearTimeout(this.timer)
     this.stage = null
+    this.shortcut = false
     if (this.pass) {
       this.pass = undefined
       this.wakeCamera?.()
@@ -362,6 +378,7 @@ export class WorldTravel {
       delete document.documentElement.dataset.passage
     }
     if (this.root) {
+      delete this.root.dataset.shortcut
       delete this.root.dataset.through
       delete this.root.dataset.match
       delete this.root.dataset.fadeOnly

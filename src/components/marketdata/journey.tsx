@@ -23,6 +23,7 @@ import { Road, Island } from './ground'
 import { Delivery } from './delivery'
 
 type Props = {
+  street: boolean
   design: RugDesign
   queue: Run[]
   guestIds: string[]
@@ -36,6 +37,7 @@ type Props = {
 }
 
 export default function Journey({
+  street,
   design,
   queue,
   guestIds,
@@ -89,8 +91,6 @@ export default function Journey({
   return (
     <>
       <Road curve={layout.roads.truck} />
-      <Road curve={layout.roads.flight} flight />
-      <Road curve={layout.roads.home} />
       <group
         position={layout.mill}
         rotation={[0, -0.35, 0]}
@@ -105,28 +105,34 @@ export default function Journey({
           working={!!weaver}
         />
       </group>
-      <group
-        position={layout.storage}
-        rotation={[0, -0.25, 0]}
-        scale={narrow ? 0.87 : 0.95}
-      >
-        <Island radius={1.9} />
-        <Warehouse />
-      </group>
-      <group
-        position={layout.shop}
-        rotation={[0, 0.25, 0]}
-        scale={narrow ? 0.9 : 1}
-      >
-        <Island radius={2} color="#dfad89" />
-        <Shop />
-      </group>
-      <group position={layout.owner}>
-        <Cottage narrow={narrow} />
-        <group rotation={[0, -0.3, 0]}>
-          <Island radius={1.45} color="#569889" />
-        </group>
-      </group>
+      {street && (
+        <>
+          <Road curve={layout.roads.flight} flight />
+          <Road curve={layout.roads.home} />
+          <group
+            position={layout.storage}
+            rotation={[0, -0.25, 0]}
+            scale={narrow ? 0.87 : 0.95}
+          >
+            <Island radius={1.9} />
+            <Warehouse />
+          </group>
+          <group
+            position={layout.shop}
+            rotation={[0, 0.25, 0]}
+            scale={narrow ? 0.9 : 1}
+          >
+            <Island radius={2} color="#dfad89" />
+            <Shop />
+          </group>
+          <group position={layout.owner}>
+            <Cottage narrow={narrow} />
+            <group rotation={[0, -0.3, 0]}>
+              <Island radius={1.45} color="#569889" />
+            </group>
+          </group>
+        </>
+      )}
       {traveling.map((rug) => (
         <Delivery
           key={rug.id}
@@ -140,18 +146,20 @@ export default function Journey({
           focused={rug.id === focused}
         />
       ))}
-      <group
-        position={layout.sheet}
-        rotation={[-1.15, 0, -0.08]}
-        scale={narrow ? 0.78 : 1}
-      >
-        <CostSheet
-          design={invoice?.design ?? design}
-          name={invoice?.name}
-          clock={invoiceClock}
-          reduced={reduced}
-        />
-      </group>
+      {street && (
+        <group
+          position={layout.sheet}
+          rotation={[-1.15, 0, -0.08]}
+          scale={narrow ? 0.78 : 1}
+        >
+          <CostSheet
+            design={invoice?.design ?? design}
+            name={invoice?.name}
+            clock={invoiceClock}
+            reduced={reduced}
+          />
+        </group>
+      )}
     </>
   )
 }

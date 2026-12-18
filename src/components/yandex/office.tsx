@@ -2,7 +2,7 @@
 import { useFirstFrame } from '../three/first-frame'
 
 import { useFrame, useThree } from '@react-three/fiber'
-import { SceneCanvas as Canvas } from '@/components/three/scene-canvas'
+import { PreparedCanvas as Canvas } from '@/components/three/prepared-canvas'
 import { useCallback, useLayoutEffect, useRef, type RefObject } from 'react'
 import { type Object3D, Group, MathUtils, Vector3 } from 'three'
 import { Clay } from '../marketdata/models/clay'
@@ -358,7 +358,6 @@ export default function HiringOffice(props: Props) {
       resize={{ offsetSize: true, scroll: false }}
       camera={{ position: [0, 3.5, 9], zoom: 70, near: 0.1, far: 60 }}
       dpr={[1, 1.5]}
-      gl={{ alpha: true, antialias: true }}
     >
       <Office {...props} />
     </Canvas>

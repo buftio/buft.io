@@ -18,10 +18,7 @@ import {
 import { clone } from 'three/addons/utils/SkeletonUtils.js'
 import { Group, MathUtils, Vector3, type Object3D } from 'three'
 import { Rug } from '../marketdata/rug'
-import { initialDesign } from '../marketdata/design'
 import { swatch } from '../paths/weave'
-import type { PathPin } from '../paths/pin'
-import { Terrace } from './terrace'
 import { dressFriends } from './friends'
 import { mountMiniatures, StillLife } from './miniature'
 import { dressCafe, shortcake, strawberry, teapotAndCoffee } from './patisserie'
@@ -32,7 +29,6 @@ import { Clay, type Piece } from './clay'
 import { DesertEnvironment, DesertHat } from '../three/glite-desert'
 
 type Props = {
-  childrenLink: PathPin
   carpet: string
   handle: RefObject<HTMLButtonElement | null>
   corrected: boolean
@@ -130,7 +126,6 @@ function Plate({
 }
 
 function Characters({
-  childrenLink,
   corrected,
   carpet,
   paused,
@@ -245,11 +240,6 @@ function Characters({
         salon,
       )}
       <BaseShadow width={8.25} depth={6.17} height={-0.54} />
-      <Terrace
-        link={childrenLink}
-        paused={paused}
-        design={rug ?? initialDesign}
-      />
       <DesertEnvironment phase={phase} paused={paused} onSun={onSwap} />
       <primitive
         object={scene}
@@ -421,7 +411,6 @@ export default function Cafe(props: Props) {
       orthographic
       camera={{ position: [4.2, 4.4, 6], zoom: 85 }}
       dpr={[1, 1.5]}
-      gl={{ alpha: true, antialias: true }}
     >
       <AmbientFrames paused={props.paused} minVisible={0.3} />
       <Camera corrected={props.corrected} paused={props.paused} />

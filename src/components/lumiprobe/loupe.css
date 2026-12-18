@@ -32,7 +32,7 @@
 .lumi-juggler,
 .lumi-juggler > svg,
 .lumi-watcher,
-.lumi-watcher svg {
+.lumi-watcher > svg {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -103,8 +103,7 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .lumi-story:not(.is-reduced) .lumi-watcher .e-peek {
-    transform-origin: 0 6px;
-    animation: lumi-blink 6.4s infinite var(--motion-state, paused);
+    animation: lumi-blink 6.4s steps(1) infinite var(--motion-state, paused);
   }
   .lumi-story:not(.is-reduced) .lumi-juggler {
     animation: lumi-peek 9.2s ease-in-out infinite var(--motion-state, paused);
@@ -114,22 +113,19 @@
     animation: lumi-doze 3s ease-in-out infinite alternate
       var(--motion-state, paused);
   }
-  .lumi-story:not(.is-reduced) .lumi-watcher svg {
+  .lumi-story:not(.is-reduced) .lumi-watcher > svg {
     transition: scale 0.35s cubic-bezier(0.4, 0, 0.18, 1.6);
   }
-  .lumi-loupe:is(:hover, :focus-visible) .lumi-watcher svg {
+  .lumi-loupe:is(:hover, :focus-visible) .lumi-watcher > svg {
     scale: 1.1;
   }
 }
 @keyframes lumi-blink {
-  0%,
-  40%,
-  43%,
-  100% {
-    scale: 1;
+  40% {
+    opacity: 1;
   }
-  41.5% {
-    scale: 1 0.04;
+  43% {
+    opacity: 0;
   }
 }
 @keyframes lumi-peek {

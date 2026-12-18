@@ -6,6 +6,7 @@ import * as THREE from 'three'
 import { Glass, type Cut } from './comparison'
 import { fitRelief, makeRelief } from './relief'
 import {
+  forgetPreview,
   loadTile,
   TILE_BATCH,
   tileLevel,
@@ -84,7 +85,8 @@ export function Tiles({
     const next = () => era.current.n === at && pump(frame.current)
     entry.state = 'loading'
     entry.stop = stop
-    loadTile(tileUrl(meta, z, x, y), stop.signal)
+    const url = tileUrl(meta, z, x, y)
+    loadTile(url, stop.signal)
       .then(async (blob) => {
         if (stop.signal.aborted) return
         const bitmap = await createImageBitmap(blob, {
@@ -123,6 +125,7 @@ export function Tiles({
       })
       .catch((error: Error) => {
         if (stop.signal.aborted) return
+        forgetPreview(url)
         entry.tries++
         if (/^4\d\d$/.test(error.message) || entry.tries >= TRIES) {
           entry.state = 'missing'
@@ -216,6 +219,8 @@ export function Tiles({
           )
             request(z, x, y, now)
     }
+    const overview =
+      !ready.current && target >= 2 ? request(0, 0, 0, now) : null
     const shown = new Set<THREE.Mesh>()
     let fading = false
     let pending = false
@@ -262,7 +267,7 @@ export function Tiles({
     pump(now)
     if (fading) state.invalidate()
     if (cache.current.size > CACHE_LIMIT) evict(cache.current, now)
-    if (!ready.current && !pending && !fading) {
+    if (!ready.current && (overview?.mesh || (!pending && !fading))) {
       ready.current = true
       onReady()
     }

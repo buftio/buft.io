@@ -71,7 +71,7 @@ export const projects: Project[] = [
     summary:
       'I worked on the tools recruiters used to post jobs, find people and make offers.',
     story:
-      'I worked on the system recruiters used to manage candidates from application to offer, including vacancy publishing, search filters, and the candidate workflow.',
+      'I built tools for recruiters to post jobs, filter applications and follow each candidate from the first interview to an offer.',
     details: [
       'Made it easier for recruiters to publish jobs, filter candidates and track each application through to an offer.',
     ],
@@ -191,8 +191,8 @@ export const projects: Project[] = [
     story:
       'I won Lumiprobe’s open-source contest with a Python parser that reads SMILES and writes out the chemical name. Move a single group and the name changes, even when the formula stays the same.',
     details: [
-      'Built a parser for chemical structures and standardized nomenclature.',
-      'Published the work so other people could build on it.',
+      'Built a Python parser that turns SMILES strings into IUPAC names.',
+      'Won Lumiprobe’s open-source contest.',
     ],
     color: '#ceaaf6',
     logo: '/logos/lumiprobe.svg',

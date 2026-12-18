@@ -25,7 +25,7 @@ The carving bench saves the altered parts of the solid block and its rotation. T
 The order here follows the work. The project index and CV stay chronological. You can enter at any point. Each place has something to borrow even on a first visit.
 
 1. Order a rug at AKTS and take the cake cart to Glite. A sample leaves with the order while the full rug goes through the factory.
-2. Follow the children's ball from the café terrace to Sperasoft. Look at the grass and the fringe behind the goals. Go back and the children have left their bags. Score for blue to bring them home.
+2. Take the ferry below the café to Sperasoft, or follow the ball from the mill party. Look at the grass and the fringe behind the goals. Back at the mill the children have left their bags. Score for blue to bring them home.
 3. Follow the fruit stall into Kontur. Open a shop, then take the train to MarketData and look at the cargo.
 4. Signal the tug at the harbor and watch the crane unload. Follow the cat to the Yandex office. When you return, look for a paw print.
 5. Look out of the office window. The lighthouse and observatory each lead across the bay. Hire Samuel to staff the port or Aiko to join the lab.
@@ -33,6 +33,10 @@ The order here follows the work. The project index and CV stay chronological. Yo
 7. Look through the loupe for a villager from the EPAM slide. Follow the yarn back to the mill. There is a second way out through the Weavers’ Quarter on the kingdom tour.
 
 The two riverbanks and the ferry are ordinary links, available without JavaScript. The same destinations have named links over the 3D props for keyboard and touch. Following a path adds a history entry. Switching from the project index replaces the current stop. Reduced motion keeps the destination and skips the flight.
+
+The waterfront uses one Three.js scene with a separate reflection pass. The banks, cargo and time of day come from `src/components/paths/wharf/`. A direct visit includes a still from the same camera. A trip through the index can skip the picture download until you scroll down. Only a visible waterfront draws. The lamp moth and the microscope props use frames rendered from the same models so their movements can leave the room’s main canvas idle.
+
+Run `node scripts/cast-valley.cjs` to regenerate the two sets of waterfront stills and both animation sheets in `public/valley/`. Run `node scripts/capture-stills.cjs "$site" glite lumiprobe` to refresh the café and workbench pictures used in project previews.
 
 The rug comes from the existing workshop orders. A handful of local flags record outcomes such as a goal or a lit lighthouse. The children's trip and the cat's move last for the current document. If storage is blocked, the current visit can still carry an order sample and the outcomes between scenes.
 
@@ -68,13 +72,14 @@ Run `NODE_PATH="$tools_dir/node_modules" node scripts/bench-crossings.cjs` to tr
 
 ### Checking each transition
 
-Use a local production URL. Run one browser at a time for timing. The lake route visits every project from home and returns after each one. The tour moves through adjacent projects, and reverse retraces it. The direct test opens each project in a new document before returning to the lake. The paths check follows the objects from the mill all the way around and back to the lake.
+Use a local production URL. Run one browser at a time for timing. The lake route visits every project from home and returns after each one. The tour moves through adjacent projects, and reverse retraces it. The direct test opens each project in a new document before returning to the lake. The paths check follows the objects from the mill all the way around and back to the lake. The index starts the next scene under a snapshot of the previous one. In-scene links keep a camera move toward the object before switching. The benchmark times the whole trip, including both camera moves. Its swap column only covers the interval between them.
 
 ```sh
 export NODE_PATH="$tools_dir/node_modules"
 site=http://localhost:8771
 for route in lake tour reverse paths; do
-  node scripts/bench-crossings.cjs "$site" "$route" || break
+  node scripts/bench-crossings.cjs "$site" "$route" desktop || break
+  node scripts/bench-crossings.cjs "$site" "$route" phone || break
   node scripts/check-transitions.cjs "$site" desktop "$route" || break
 done
 node scripts/check-transitions.cjs "$site" desktop direct
@@ -104,6 +109,8 @@ node scripts/bench-sets.cjs "$site" 390 2
 
 The crossing benchmark separates gaps during departure and arrival from the full trip, which includes waiting under the opaque cover. Set `JSON_OUTPUT=1` for machine-readable results. The visual check samples Chrome's composited frames and flags a sudden change that reverses within 220 ms. Capture and timing are separate because recording can slow a scene down.
 
+In a local Chrome comparison against `a6b4e31`, each build made 49 trips at 1440 × 900 and 49 with touch emulation at 390 × 844. Both used a device pixel ratio of 1.5. The median trip fell from 1,128 to 657 ms. Trips with a frame gap longer than 50 ms fell from 18 to 2. Both remaining gaps were on entry to the mill. The median browser callback rate was 59 Hz in both runs. Treat these numbers as a local comparison. Phone emulation uses the desktop GPU.
+
 Inside each story compare browser callbacks with frames containing WebGL draws. A stationary scene or CSS scroll may need zero draws. A moving 3D camera should follow the display until it settles. Idle loops, partial animations and audio startup can have different timings. The three story benchmarks accept a final file path for raw measurements.
 
 ## Playing through the scenes
@@ -115,7 +122,7 @@ export NODE_PATH="$tools_dir/node_modules"
 site=http://localhost:8771
 node --test tests/*.test.mjs
 node scripts/check-search.mjs
-for scene in controls lake worlds paths workshop miniatures port-town epam sets carving spring; do
+for scene in controls lake worlds paths waterfront workshop miniatures port-town epam sets carving spring; do
   node "scripts/check-$scene.cjs" "$site" || break
 done
 ```

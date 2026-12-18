@@ -40,7 +40,7 @@
       #39162330 44%,
       transparent 62%
     ),
-    linear-gradient(transparent 85%, #190c1a66);
+    linear-gradient(transparent 73%, #190c1ac9);
 }
 .glite-intro {
   position: relative;
@@ -474,17 +474,5 @@
   .glite-orders button {
     min-height: 44px;
     font-size: 13px;
-  }
-}
-
-.glite-cafe .cafe-kickabout {
-  width: min(30vw, 41dvh);
-  height: min(13vw, 19dvh);
-  border-radius: 26%;
-}
-@media (max-aspect-ratio: 11/10) and (min-height: 501px) {
-  .glite-cafe .cafe-kickabout {
-    width: min(42vw, 28dvh);
-    height: min(20vw, 13dvh);
   }
 }

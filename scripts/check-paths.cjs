@@ -2,7 +2,7 @@
 const { chromium } = require('playwright')
 const assert = require('node:assert/strict')
 const { projects } = require('../src/lib/projects.ts')
-const { assertLiveStory, storyLoop } = require('./live-story.cjs')
+const { assertLiveStory, storyLoop, storyDoor } = require('./live-story.cjs')
 
 const base = process.argv[2] || 'http://localhost:8771'
 const places = storyLoop.map((id) => projects.find((p) => p.id === id))
@@ -58,10 +58,10 @@ async function walk(browser, phone) {
     await el.waitFor()
     const [text, label, href, w, h] = await el.evaluate((e) => [
       e.textContent.trim(),
-      e.ariaLabel,
-      e.pathname,
-      e.offsetWidth,
-      e.offsetHeight,
+      e.closest('a').ariaLabel,
+      e.closest('a').pathname,
+      e.getBoundingClientRect().width,
+      e.getBoundingClientRect().height,
     ])
     assert.equal(href, url(index))
     assert.equal(text, '')
@@ -87,9 +87,11 @@ async function walk(browser, phone) {
     const scroll = []
     for (let i = 1; i < places.length; i++) {
       scroll[i - 1] = await top()
-      const el = dialog
-        .locator('article [data-path="' + places[i].id + '"]:visible')
-        .first()
+      const el = page.locator(storyDoor(places[i].id) + ':visible').first()
+      if (i === 2) {
+        await el.scrollIntoViewIfNeeded()
+        scroll[i - 1] = await top()
+      }
       await follow(el, i)
       if (i === 1) {
         assert(new URL(page.url()).hash.startsWith('#cafe'))
@@ -138,9 +140,10 @@ async function walk(browser, phone) {
         'Back misplaced ' + places[i].id,
       )
     }
-    assert.match(
-      await dialog.locator('.cafe-kickabout').getAttribute('aria-label'),
-      /Join the children/,
+    assert.equal(await dialog.locator('.glite-cafe a[data-path]').count(), 0)
+    assert.equal(
+      await dialog.locator('.river-right').getAttribute('data-path'),
+      'sperasoft',
     )
     await page.goForward()
     await ready(2, 2)

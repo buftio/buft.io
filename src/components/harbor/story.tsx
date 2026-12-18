@@ -15,11 +15,11 @@ import { launchBoat } from '../three/skiff'
 const steps = [
   [
     'Audit',
-    'Sellers could track their shops. I audited the service they relied on. How would the team spot a failure?',
+    'I audited the service sellers used to track their shops. The freighter is waiting for a signal.',
   ],
   [
     'Roadmap',
-    'I ranked the fixes and helped the engineers agree on one way to ship changes.',
+    'I helped the team decide what to fix first and how to roll out each change.',
   ],
   [
     'Monitoring',

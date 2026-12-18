@@ -2,7 +2,7 @@ const assert = require('node:assert/strict')
 const { chromium } = require('playwright')
 const sharp = require('sharp')
 const { projects } = require('../src/lib/projects.ts')
-const { assertLiveStory, storyLoop } = require('./live-story.cjs')
+const { assertLiveStory, storyLoop, storyDoor } = require('./live-story.cjs')
 
 const site = process.argv[2] || 'http://localhost:8771'
 const phone = process.argv[3] === 'phone'
@@ -114,9 +114,7 @@ async function run(page) {
     await page.goto(site + '/p/' + projects[route[0]].slug)
     await ready(route[0])
     for (let i = 1; i < route.length; i++) {
-      const door = page
-        .locator('dialog article a[data-path="' + storyLoop[i] + '"]:visible')
-        .first()
+      const door = page.locator(storyDoor(storyLoop[i]) + ':visible').first()
       await door.waitFor()
       await cross(route[i - 1], route[i], () => hit(door))
     }
@@ -161,7 +159,18 @@ async function run(page) {
       const step = mode === 'reverse' ? -1 : 1
       await enter(start)
       for (let i = start; i + step >= 0 && i + step <= last; i += step) {
-        if (phone) await hit(page.locator('.world-compass'))
+        if (phone) {
+          await hit(page.locator('.world-compass'))
+          // Capture from an open menu. Otherwise the previous page, opening
+          // menu and deliberate dismissal can look like a one-frame flash.
+          await page.locator('.dialog-nav[data-expanded]').waitFor()
+          await page.evaluate(
+            () =>
+              new Promise((resolve) =>
+                requestAnimationFrame(() => requestAnimationFrame(resolve)),
+              ),
+          )
+        }
         await cross(i, i + step, () =>
           hit(page.locator('.dialog-nav button').nth(i + step)),
         )

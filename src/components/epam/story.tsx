@@ -463,7 +463,7 @@ export default function EpamStory({
         {!scan && <WoolRun reduced={reduced} />}
         <p className="e-credit">
           CAMELYON16 tumor_091 · Radboud UMC and UMC Utrecht, CC0. Pathologists
-          drew the outlines. The spread is fictional.
+          drew the outlines. I added the spreading curse.
         </p>
       </div>
     </article>

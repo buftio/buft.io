@@ -18,9 +18,9 @@
   top: 65%;
   translate: -50% -50%;
   rotate: -27deg;
-  width: 51%;
+  width: 62%;
   pointer-events: none;
-  filter: drop-shadow(1px 4px 2px #38163491) drop-shadow(0 0 6px #85ffcc9c);
+  filter: drop-shadow(1px 4px 2px #38163491) drop-shadow(0 0 5px #b0fbea5c);
 }
 .q-stage:is(.is-won, .is-lost) .q-moth {
   width: clamp(68px, 8vw, 110px);
@@ -37,7 +37,7 @@
     height: min(16.8vw, 12.6dvh);
   }
   .q-stage.is-dock .q-wings {
-    width: 57%;
+    width: 70%;
   }
 }
 @media (aspect-ratio > 23/20) and (min-height: 501px) {
@@ -63,7 +63,7 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .q-moth.is-flying .lumi-wing {
-    animation: q-unfold 7.7s ease-in-out infinite var(--motion-state, paused);
+    animation: q-unfold 7.7s steps(12) infinite var(--motion-state, paused);
   }
   .q-moth.is-flying .q-wings {
     animation: q-visit 15.4s ease-in-out infinite var(--motion-state, paused);
@@ -73,7 +73,7 @@
     animation-duration: 4.8s;
   }
   .q-moth.is-flying:is(:hover, :focus-visible) .lumi-wing {
-    animation: q-shiver 150ms ease-in-out alternate 8;
+    animation: q-shiver 140ms steps(12) alternate 8;
   }
 }
 @keyframes q-unfold {
@@ -91,11 +91,16 @@
   76%,
   81%,
   100% {
-    transform: none;
+    background-position: 0 0;
+  }
+  28%,
+  47% {
+    animation-timing-function: steps(7);
   }
   31%,
   49.5% {
-    transform: rotateY(48deg);
+    background-position: 58.33333% 0;
+    animation-timing-function: steps(7);
   }
   59.5%,
   62.5%,
@@ -104,7 +109,7 @@
   71.5%,
   74.5%,
   78.5% {
-    transform: rotateY(70deg) skewY(-8deg);
+    background-position: 100% 0;
   }
 }
 @keyframes q-visit {
@@ -139,6 +144,6 @@
 }
 @keyframes q-shiver {
   to {
-    transform: rotateY(63deg) skewY(8deg);
+    background-position: 100% 0;
   }
 }

@@ -1,9 +1,13 @@
 'use client'
-import { useFirstFrame, DioramaResolution } from '../three/first-frame'
+import {
+  useFirstFrame,
+  DioramaResolution,
+  useDioramaResolution,
+} from '../three/first-frame'
 
 import { useThree } from '@react-three/fiber'
 import { PreparedCanvas as Canvas } from '@/components/three/prepared-canvas'
-import { useEffect, useLayoutEffect, useMemo, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo } from 'react'
 import { Workshop } from './workshop'
 import { SkiJump } from './ski-jump'
 import { Celebration } from './celebration'
@@ -156,7 +160,7 @@ export default function Scene({
   onReady,
   ...view
 }: View & { onReady: () => void }) {
-  const [dpr, setDpr] = useState(1)
+  const { dpr, setDpr, measure } = useDioramaResolution()
   return (
     <Canvas
       orthographic
@@ -164,8 +168,8 @@ export default function Scene({
       frameloop="demand"
       resize={{ offsetSize: true, scroll: false }}
       camera={{ position: [0, 0, 300], zoom: 8, near: 1, far: 600 }}
+      ref={measure}
       dpr={dpr}
-      gl={{ alpha: true, antialias: true }}
     >
       <DioramaResolution set={setDpr} />
       <Rig />

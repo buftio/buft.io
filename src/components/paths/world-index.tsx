@@ -66,6 +66,7 @@ export function WorldIndex({
         {projects.map((item, at) => (
           <button
             key={item.id}
+            data-trip={item.id}
             onClick={() => {
               if (open) {
                 trigger.current?.focus({ preventScroll: true })

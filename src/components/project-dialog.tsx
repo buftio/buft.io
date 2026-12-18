@@ -36,6 +36,7 @@ type World = {
   Story: React.ComponentType<StoryProps>
   warm: () => Promise<{ default: React.ComponentType<StoryProps> }>
   ready?: React.ComponentType<StoryProps>
+  pending?: ReturnType<World['warm']>
 }
 
 // Next extracts route CSS from literal imports inside dynamic(). The second
@@ -89,9 +90,14 @@ const worlds: Record<string, World> = {
 }
 
 async function loadWorld(world: World) {
-  const entry = await world.warm()
-  world.ready = entry.default
-  return entry.default
+  if (world.ready) return world.ready
+  try {
+    const entry = await (world.pending ??= world.warm())
+    world.ready = entry.default
+    return entry.default
+  } finally {
+    world.pending = undefined
+  }
 }
 
 // Keep the server-rendered story on direct visits. During travel we normally
@@ -130,8 +136,9 @@ function warmCafe() {
   })
 }
 
-export function warmStory(index: number) {
+export function warmStory(index: number, tentative = false) {
   const { id } = projects[index]
+  if (worlds[id].pending && (id !== 'epam' || tentative)) return
   if (id === 'glite') warmCafe()
   const story = loadWorld(worlds[id])
   if (id === 'epam')
@@ -139,7 +146,7 @@ export function warmStory(index: number) {
       .then(([meta]) => {
         const css = getComputedStyle(document.documentElement)
         const diameter = parseFloat(css.getPropertyValue('--e-aperture'))
-        warmLens(meta, diameter, window.devicePixelRatio)
+        warmLens(meta, diameter, window.devicePixelRatio, tentative)
       })
       .catch(() => {})
   else void story.catch(() => {})
@@ -260,7 +267,12 @@ export function ProjectDialog({
             )}
           </SceneBoundary>
         )}
-        <River key={opened.id} index={index} reduced={reduced} />
+        <River
+          key={opened.id}
+          index={index}
+          reduced={reduced}
+          prerendered={prerendered}
+        />
       </PassageContext.Provider>
       <StoryEnd />
       <Crossing />

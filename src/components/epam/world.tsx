@@ -13,7 +13,13 @@ import type { Land } from './lands/registry'
 import { Lands } from './lands/lands'
 import { MillStop } from './mill-stop'
 import type { PathPin } from '../paths/pin'
-import { EYE, GLASS, type SlideMeta, type View } from './slide-data'
+import {
+  EYE,
+  GLASS,
+  forgetPreview,
+  type SlideMeta,
+  type View,
+} from './slide-data'
 import { Tiles } from './tiles'
 import { landOf } from './war/land'
 import type { Terrain } from './war/terrain'
@@ -82,7 +88,11 @@ export default function World({
     const stop = new AbortController()
     landOf(meta, stop.signal).then(
       (next) => !stop.signal.aborted && setLand(next),
-      () => !stop.signal.aborted && onTerrainError(),
+      () => {
+        if (stop.signal.aborted) return
+        forgetPreview()
+        onTerrainError()
+      },
     )
     return () => stop.abort()
   }, [meta, land, prepare, onTerrainError])
@@ -111,7 +121,6 @@ export default function World({
       resize={{ scroll: false, offsetSize: true, debounce: 0 }}
       camera={{ position: [0, 0, EYE], zoom: 0.01, near: 1, far: 2 * EYE }}
       dpr={[1, playing ? 1.5 : 2]}
-      gl={{ antialias: true }}
       onCreated={({ gl }) => gl.setClearColor(GLASS)}
     >
       <Controls

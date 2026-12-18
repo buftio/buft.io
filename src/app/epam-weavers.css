@@ -12,7 +12,7 @@
 }
 .e-moth {
   position: absolute;
-  width: min(9cqmin, 44px);
+  width: min(11cqmin, 59px);
   left: 9%;
   top: 5%;
   translate: -50% -50%;
@@ -76,6 +76,7 @@
       .e-apprentice,
       .e-fibres,
       .e-mill-steam,
+      .e-mill-curtain,
       .e-weaver-eyes,
       .lumi-wing
     ) {
@@ -108,11 +109,28 @@
     transform-origin: 0 80px;
     animation-name: e-feed;
   }
+  .e-mill-curtain {
+    animation-name: e-part;
+    transform-origin: 0 0;
+  }
   .e-mill-steam {
     animation-name: e-puff;
   }
-  .e-moth .lumi-wing {
+  .e-weavers:not([data-still]) .e-moth .lumi-wing {
+    animation-timing-function: steps(12);
     animation-name: e-flutter;
+  }
+}
+@keyframes e-part {
+  0%,
+  52%,
+  72%,
+  100% {
+    transform: none;
+  }
+  60%,
+  67% {
+    transform: scaleY(0.1);
   }
 }
 @keyframes e-unspool {
@@ -196,19 +214,22 @@
 }
 @keyframes e-squint {
   0%,
-  25%,
+  24%,
   26.4%,
-  54%,
+  53%,
   56%,
-  85%,
+  84%,
   86.4%,
   100% {
-    transform: none;
+    opacity: 0;
   }
-  25.7%,
-  55%,
-  85.7% {
-    transform: scaleY(0.07);
+  25%,
+  26%,
+  54%,
+  55.6%,
+  85%,
+  86% {
+    opacity: 1;
   }
 }
 @keyframes e-deliver {
@@ -280,11 +301,11 @@
   31%,
   34%,
   100% {
-    transform: none;
+    background-position: 0 0;
   }
   29%,
   32% {
-    transform: scaleX(0.54);
+    background-position: 100% 0;
   }
 }
 

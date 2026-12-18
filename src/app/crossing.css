@@ -323,10 +323,17 @@ html[data-passage]::view-transition-new(root) {
 }
 html[data-passage]::view-transition-old(root) {
   animation:
-    passage-dissolve 0.22s ease-in-out both,
-    passage-drift 0.5s cubic-bezier(0.23, 0.63, 0.22, 1) both;
+    passage-dissolve 0.145s ease-in-out both,
+    passage-drift 0.56s cubic-bezier(0.12, 0.46, 0.36, 1) both;
   z-index: 2;
   mix-blend-mode: normal;
+}
+[data-match] .crossing :is(svg, b),
+[data-match][data-shortcut] .crossing i {
+  display: none;
+}
+html[data-passage]:has([data-shortcut])::view-transition-old(root) {
+  animation-duration: 0.13s, 1.25s;
 }
 html[data-passage='holding']::view-transition-old(root) {
   animation-play-state: paused, running;
@@ -344,7 +351,7 @@ html[data-passage='holding']::view-transition-old(root) {
     transform: scale(1);
   }
   to {
-    transform: scale(1.168);
+    transform: scale(1.22);
   }
 }
 [data-match][data-scene='lake'] .scene-shade {

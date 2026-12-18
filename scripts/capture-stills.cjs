@@ -9,7 +9,7 @@ const site = process.argv[2] || 'http://localhost:8771'
 // Art direction in a 1440 × 900 frame. Each crop follows the subject
 // of the shot and keeps the surrounding controls out of the thumbnail.
 const shots = {
-  glite: [919, 585, 900],
+  glite: [919, 473, 795],
   quantori: [961, 459, 854],
   yandex: [608, 335, 562],
   akts: [430, 555, 630],
@@ -23,11 +23,11 @@ const shots = {
 
 async function capture(page, id, url) {
   if (id === 'sperasoft') {
-    // Arriving from the café brings the two supporters and their scarf.
+    // Taking the ferry from the café brings the two supporters and their scarf.
     await page.goto(
       site + '/p/' + projects.find((p) => p.id === 'glite').slug + '#cafe',
     )
-    await page.locator('.cafe-kickabout').click()
+    await page.locator('.river-right .river-houses').click()
     await page.locator('.spera-pitch-zone').waitFor()
   } else await page.goto(site + url)
   if (id === 'carving') {
@@ -68,7 +68,7 @@ async function capture(page, id, url) {
     await cover('dunes', 484, 100, 938, 770)
     await page.locator('.glite-correction').click()
     await page.waitForTimeout(490)
-    await cover('glite', 484, 100, 938, 770)
+    await cover('glite', 484, 50, 938, 770)
   }
   if (id === 'yandex') await cover(id, 270, 107, 1170, 419)
   if (id === 'marketdata') await cover(id, 525, 48, 910, 760)

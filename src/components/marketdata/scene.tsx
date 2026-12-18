@@ -5,7 +5,7 @@ import type { PathPin } from '../paths/pin'
 import { Spinner } from './spinner'
 import { CakeCart } from './cake-cart'
 import { initialDesign } from './design'
-import { DioramaResolution } from '../three/first-frame'
+import { DioramaResolution, useDioramaResolution } from '../three/first-frame'
 import { AmbientFrames } from '../three/ambient-frames'
 import { useThree } from '@react-three/fiber'
 import { PreparedCanvas } from '../three/prepared-canvas'
@@ -48,6 +48,28 @@ function Environment(props: Props) {
   useLayoutEffect(() => {
     invalidate()
   }, [props.design, props.queue, props.guests, props.reduced, invalidate])
+  const [street, openStreet] = useState(false)
+  const [crowd, welcome] = useState(false)
+  useLayoutEffect(() => {
+    const route = props.route.current
+    const party = props.party.current
+    if (!party || !route) return
+    const view = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue
+          openStreet(true)
+          if (entry.target === party) welcome(true)
+          view.unobserve(entry.target)
+        }
+      },
+      { root: route.closest('dialog'), rootMargin: '480px 0px' },
+    )
+    for (const stop of route.querySelectorAll('#market-storage, #market-shop'))
+      view.observe(stop)
+    view.observe(party)
+    return () => view.disconnect()
+  }, [props.party, props.route])
   const [regions, setRegions] = useState({ route: 0, party: 0 })
   const narrow = window.matchMedia('(max-width: 650px)').matches
   const [cartX, cartZ, cartScale] = narrow
@@ -152,6 +174,7 @@ function Environment(props: Props) {
           />
         </group>
         <Journey
+          street={street || busy}
           design={props.design}
           queue={props.queue}
           guestIds={props.guests.map((rug) => rug.id)}
@@ -164,47 +187,49 @@ function Environment(props: Props) {
           onReady={props.onReady}
         />
       </group>
-      <group
-        position={[0, 0, partyZ]}
-        rotation={[tilt, 0, 0]}
-        scale={partyScale}
-      >
-        <group position={[0, 0, -party.focus]}>
-          <PartyDecor layout={party} />
-          <group position={[0, 0.03, 0.31]} scale={0.903}>
-            <Kickabout
-              design={sample}
-              link={props.kids}
-              paused={props.reduced}
-            />
+      {(crowd || busy || props.guests.length > 0) && (
+        <group
+          position={[0, 0, partyZ]}
+          rotation={[tilt, 0, 0]}
+          scale={partyScale}
+        >
+          <group position={[0, 0, -party.focus]}>
+            <PartyDecor layout={party} />
+            <group position={[0, 0.03, 0.31]} scale={0.903}>
+              <Kickabout
+                design={sample}
+                link={props.kids}
+                paused={props.reduced}
+              />
+            </group>
+            {props.guests.map((carpet, index) => (
+              <PartyGuest
+                key={carpet.id}
+                carpet={carpet}
+                index={index}
+                place={party.places[index]}
+                run={props.queue.find((run) => run.id === carpet.id)}
+                clock={props.clock}
+                origin={origin}
+                originScale={1 / partyScale}
+                originTilt={-tilt}
+                partyTop={regions.party}
+                marker={props.marker}
+                focused={props.queue[0]?.id === carpet.id}
+                paused={props.reduced}
+                controls={props.controls}
+                onFly={props.onFly}
+              />
+            ))}
           </group>
-          {props.guests.map((carpet, index) => (
-            <PartyGuest
-              key={carpet.id}
-              carpet={carpet}
-              index={index}
-              place={party.places[index]}
-              run={props.queue.find((run) => run.id === carpet.id)}
-              clock={props.clock}
-              origin={origin}
-              originScale={1 / partyScale}
-              originTilt={-tilt}
-              partyTop={regions.party}
-              marker={props.marker}
-              focused={props.queue[0]?.id === carpet.id}
-              paused={props.reduced}
-              controls={props.controls}
-              onFly={props.onFly}
-            />
-          ))}
         </group>
-      </group>
+      )}
     </>
   )
 }
 
 export default function WorkshopScene(props: Props) {
-  const [dpr, setDpr] = useState(1)
+  const { dpr, setDpr, measure } = useDioramaResolution()
   return (
     <PreparedCanvas
       frameloop={props.queue.length && !props.reduced ? 'always' : 'demand'}
@@ -212,8 +237,8 @@ export default function WorkshopScene(props: Props) {
       resize={{ offsetSize: true, debounce: 0, scroll: false }}
       orthographic
       camera={{ position: [0, 100, 150], zoom: 70, near: 0.1, far: 2000 }}
+      ref={measure}
       dpr={dpr}
-      gl={{ alpha: true, antialias: true }}
     >
       <DioramaResolution set={setDpr} />
       <Environment {...props} />

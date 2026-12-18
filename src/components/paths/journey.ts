@@ -52,7 +52,7 @@ export function placeReader(page: HTMLElement) {
 // On the far side, pick up the action in its new setting.
 export function arrivalShot(root: HTMLElement, id: string) {
   const frame: Record<string, string> = {
-    glite: '.cafe-kickabout',
+    glite: '.glite-cafe',
     epam: '.e-scan',
     sperasoft: '.spera-field',
     yandex: '.hiring-cat',

@@ -26,9 +26,9 @@ export function attachmentError(
     element === 'C' &&
     molecule.atoms.filter((a) => a.element === 'C').length >= MAX_CARBONS
   )
-    return 'Eight carbons fill this workbench. Remove one to try a different shape.'
+    return 'All eight carbons are in use. Move one from the end of the chain.'
   if (element === 'O' && molecule.atoms.some((a) => a.element === 'O'))
-    return 'This kit has one oxygen. Move the one already on your molecule.'
+    return 'The red bead is on the chain. Drag it to another carbon.'
   return null
 }
 
@@ -119,12 +119,12 @@ export function validateMolecule(molecule: Molecule): string | null {
     ids.size !== atoms.length ||
     atoms.some((a) => !['C', 'O'].includes(a.element))
   )
-    return 'This structure is outside this kit.'
+    return 'Start a fresh chain with a carbon bead.'
   if (
     atoms.filter((a) => a.element === 'C').length > MAX_CARBONS ||
     atoms.filter((a) => a.element === 'O').length > 1
   )
-    return 'Use up to eight carbons and one oxygen.'
+    return 'Use up to eight carbons and one OH group.'
   if (bonds.some(([a, b]) => a === b || !ids.has(a) || !ids.has(b)))
     return 'Check the connections.'
   if (
@@ -137,7 +137,7 @@ export function validateMolecule(molecule: Molecule): string | null {
       (a) => neighbors(molecule, a.id).length > (a.element === 'C' ? 4 : 1),
     )
   )
-    return 'Carbon has four bonds. The oxygen in this kit makes an OH group.'
+    return 'Give an OH bead one link and a carbon bead up to four.'
   const visited = new Set<number>()
   const visit = (id: number) => {
     if (visited.has(id)) return
@@ -148,7 +148,7 @@ export function validateMolecule(molecule: Molecule): string | null {
   if (visited.size !== atoms.length)
     return 'Connect all the atoms into one molecule.'
   if (bonds.length !== atoms.length - 1)
-    return 'Keep this molecule open. Rings belong to another kit.'
+    return 'Break one bond in the ring to open the chain.'
   if (!atoms.some((a) => a.element === 'C')) return 'Start with a carbon atom.'
   return null
 }

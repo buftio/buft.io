@@ -1,7 +1,12 @@
 'use client'
 
 import { Canvas, useThree } from '@react-three/fiber'
-import { useLayoutEffect, type ComponentProps, type ReactNode } from 'react'
+import {
+  useLayoutEffect,
+  useState,
+  type ComponentProps,
+  type ReactNode,
+} from 'react'
 import type { Vector4 } from 'three'
 import { attachFilm, type Film } from './film'
 import { release } from './release'
@@ -28,6 +33,20 @@ function Lifetime({ children, film, sun }: { children: ReactNode } & Options) {
   return children
 }
 
+// Context startup can consume a whole frame. Let the transition paint before
+// asking Fiber to assemble the scene on the same thread.
+function Assemble({ children }: { children: ReactNode }) {
+  const [waiting, wait] = useState(
+    () => !document.hidden && !!document.querySelector('main[data-crossing]'),
+  )
+  useLayoutEffect(() => {
+    if (!waiting) return
+    const frame = requestAnimationFrame(() => wait(false))
+    return () => cancelAnimationFrame(frame)
+  }, [waiting])
+  return waiting ? null : children
+}
+
 export function SceneCanvas({
   children,
   film,
@@ -37,7 +56,7 @@ export function SceneCanvas({
   return (
     <Canvas {...props}>
       <Lifetime film={film} sun={sun}>
-        {children}
+        <Assemble>{children}</Assemble>
       </Lifetime>
     </Canvas>
   )

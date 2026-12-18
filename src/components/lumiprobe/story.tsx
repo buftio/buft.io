@@ -212,8 +212,7 @@ export default function LumiprobeStory({ reduced, onReady }: StoryProps) {
       else if (lab.molecule.atoms.length > 1 && isEnd(lab.molecule, id)) {
         lab.select(id)
         setLinking(id)
-      } else
-        say('Only end atoms can be reattached. Inner atoms hold the chain.')
+      } else say('Pick a bead at the end of the chain to move its bond.')
     } else if (event.key === 'Escape' && linking !== null) {
       event.preventDefault()
       setLinking(null)
@@ -433,7 +432,7 @@ export default function LumiprobeStory({ reduced, onReady }: StoryProps) {
             Press to select. Drag any atom to move it. Drop an end atom on a
             carbon to reattach it there, or on the bin to discard it. Arrow keys
             move the selected atom. Press R on an end atom, then choose a carbon
-            to reattach it; Escape cancels. Delete discards an end atom.
+            to reattach it. Escape cancels. Delete discards an end atom.
           </p>
           {drag && held && (
             <span
@@ -455,8 +454,8 @@ export default function LumiprobeStory({ reduced, onReady }: StoryProps) {
 
       <footer className="lumi-notes">
         <p>
-          This browser version names chains of up to eight carbons with one
-          optional OH group.
+          Propan-1-ol and propan-2-ol have the same formula. The difference is
+          where you put the red bead.
         </p>
         <a
           href="https://github.com/buftio/buftinom/blob/main/buftinom/README.md"

@@ -1,308 +1,73 @@
 .river {
-  --zenith: #121933;
-  --dusk: #683857;
-  --horizon: #ff9967;
-  --water: #312945;
-  --ground: #181323;
-  --river-width: clamp(144px, 18vw, 249px);
-  --horizon-level: 52%;
-  display: block;
-  width: 100%;
-  height: clamp(208px, 22vw, 306px);
   position: relative;
   isolation: isolate;
+  flex-shrink: 0;
+  width: 100%;
+  height: clamp(202px, 26vw, 640px);
   overflow: clip;
   contain: paint;
-  background:
-    linear-gradient(var(--zenith) 0, transparent 28%),
-    radial-gradient(ellipse 42% 34% at 50% 54%, var(--horizon), transparent),
-    linear-gradient(var(--zenith), var(--dusk) 43%, var(--horizon) 65%);
-  flex-shrink: 0;
-  content-visibility: auto;
+  container-type: size;
+  background: #17132a;
 }
-.river[data-hour='akts'] {
-  --zenith: #202c37;
-  --dusk: #b74839;
-  --horizon: #ffb657;
-}
-.river[data-hour='glite'] {
-  --zenith: #efd6ae;
-  --dusk: #ca6f5f;
-  --horizon: #ffce84;
-  --water: #3c4950;
-  --ground: #243f38;
-}
-.river[data-hour='yandex'] {
-  --zenith: #483026;
-  --dusk: #b4675c;
-  --horizon: #ffce84;
-  --water: #303b51;
-  --ground: #303e37;
-}
-.river[data-hour='lumiprobe'] {
-  --zenith: #25182a;
-  --dusk: #a2445c;
-  --horizon: #ffd088;
-}
-.river[data-hour='marketdata'] {
-  --zenith: #090f27;
-  --dusk: #3c5085;
-  --horizon: #f68867;
-  --water: #192542;
-  --ground: #0d2130;
-}
-.river[data-hour='quantori'] {
-  --zenith: #122039;
-  --dusk: #354c81;
-  --horizon: #b58390;
-  --water: #192542;
-  --ground: #1f2a3d;
-}
-.river[data-dawn] {
-  --dusk: #bb5b70;
-  --horizon: #ffdd99;
-}
-.river[data-hour='kontur'] {
-  --zenith: #10152b;
-  --dusk: #3a405d;
-  --horizon: #e4835c;
-  --water: #18283f;
-}
-.river[data-hour='epam'] {
-  --zenith: #28162d;
-  --dusk: #704591;
-  --horizon: #cb7b9c;
-  --ground: #21162e;
-}
-.river::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 35%;
-  background:
-    radial-gradient(1px at 12% 29%, #feebde, transparent),
-    radial-gradient(1.3px at 62% 51%, #fff1d8, transparent),
-    radial-gradient(1px at 92% 76%, #fff0bf, transparent),
-    radial-gradient(1.2px at 28% 70%, #fff2ac, transparent),
-    radial-gradient(2px at 75% 14%, #fae4ad, transparent);
-  background-size: 192px 95px;
-  mask-image: linear-gradient(transparent, black 43%);
-}
-.river-hills {
-  position: absolute;
+.river picture,
+.river img,
+.river-scene,
+.river-scene canvas {
+  display: block;
   width: 100%;
-  height: 31%;
-  bottom: calc(100% - var(--horizon-level) - 1%);
-}
-.river-water {
-  position: absolute;
-  inset: var(--horizon-level) 0 0;
-  background:
-    url(/ripples.svg) center top / 390px 132px,
-    radial-gradient(
-      ellipse 6% 82% at center top,
-      #ffe3afc2 5%,
-      transparent 100%
-    ),
-    radial-gradient(
-      ellipse 32% 85% at center top,
-      var(--dusk),
-      transparent 97%
-    ),
-    linear-gradient(var(--water), var(--ground));
-}
-.river-water::before {
-  content: '';
-  position: absolute;
-  inset: 1px 40% 0;
-  background: repeating-linear-gradient(
-    174deg,
-    transparent 0 7px,
-    #ffd589 7px 8px
-  );
-  mask-image: radial-gradient(ellipse 47% 83% at 48% 0%, black, transparent);
-  animation: river-shimmer 5s ease-in-out infinite alternate
-    var(--motion-state, paused);
-}
-.river-port {
-  position: absolute;
-  height: 23%;
-  bottom: calc(100% - var(--horizon-level));
-  left: 50%;
-  translate: -50% 0;
-  overflow: visible;
-  pointer-events: none;
-}
-.river-ray {
-  transform-origin: 0 0;
-  opacity: 0.28;
-  mask-image: linear-gradient(90deg, black, transparent 98%);
-  animation: river-answer 13s ease-in-out infinite var(--motion-state, paused);
-}
-.river-quay {
-  width: min(100%, 1140px);
   height: 100%;
-  margin-inline: auto;
-  position: relative;
-}
-.river::after {
-  content: '';
-  position: absolute;
   pointer-events: none;
+}
+.river-scene {
+  position: absolute;
   inset: 0;
-  background:
-    linear-gradient(transparent 87%, var(--ground)),
-    radial-gradient(ellipse 16% 53% at 0 62%, #190f25a6, transparent),
-    radial-gradient(ellipse 16% 53% at 100% 62%, #190f25a6, transparent);
+  opacity: 0;
+}
+.river[data-live] .river-scene {
+  opacity: 1;
+  transition: opacity 150ms;
 }
 .river .river-bank {
-  translate: 0;
-  top: 0;
-  left: 0;
-  width: 50%;
-  height: 100%;
-  display: block;
-  border-radius: 0;
-  scroll-margin: 0;
+  --distance: min(27.7cqw, 119.65cqh);
+  top: 39%;
+  width: min(34%, 65cqh);
+  height: 65%;
+  border-radius: 34%;
   pointer-events: none;
+  touch-action: manipulation;
+}
+.river .river-left {
+  left: calc(50% - var(--distance));
 }
 .river .river-right {
-  left: 50%;
+  left: calc(50% + var(--distance));
 }
-.river-houses {
-  position: absolute;
-  display: block;
-  width: var(--river-width);
-  overflow: visible;
-  bottom: 27%;
-  opacity: 0.88;
-  left: 50%;
-  translate: -50%;
-  transition: filter 0.35s;
-  pointer-events: auto;
-}
-.river-bank:is(:focus-visible, :hover) .river-houses {
-  filter: drop-shadow(0 0 15px #ff9e513d) brightness(1.22);
-}
-.river .river-bank:focus-visible {
-  outline: none;
-  box-shadow: none;
-}
-.river .river-bank:focus-visible .river-houses {
-  outline: 2px solid #fff4b5;
-  border-radius: 20px;
-  outline-offset: 3px;
-}
-.river-reflection {
-  opacity: 0.39;
-  mask-image: linear-gradient(transparent 21%, #1f1627 100%);
-}
+.river-houses,
 .river-ferry {
   position: absolute;
-  overflow: visible;
-  left: 0;
-  width: clamp(98px, 13vw, 163px);
+  inset: 0;
+  min-width: 44px;
+  min-height: 44px;
   pointer-events: auto;
-  bottom: 2.5%;
+  border-radius: inherit;
+}
+.river-ferry {
+  inset: auto auto -18% calc(50% - var(--distance));
+  width: min(30cqw, 89cqh);
+  height: 56%;
   translate: -50%;
-  animation: river-cross 28s ease-in-out infinite var(--motion-state, paused);
 }
-.river-rocking {
-  transform-origin: center;
-  animation: river-rock 3.5s ease-in-out infinite alternate
-    var(--motion-state, paused);
+.river .river-bank:focus-visible {
+  outline: 2px solid #fff6be;
+  box-shadow: 0 0 18px #ffc76666;
 }
-.river-bank:has(.river-ferry:hover) .river-ferry {
-  animation-play-state: paused;
-}
-@keyframes river-cross {
-  0%,
-  100% {
-    transform: translateX(max(-12vw, -134px)) scaleX(1);
-  }
-  39%,
-  43% {
-    transform: translateX(min(12vw, 134px)) scaleX(1);
-  }
-  48%,
-  50% {
-    transform: translateX(min(12vw, 134px)) scaleX(-1);
-  }
-  89%,
-  93% {
-    transform: translateX(max(-12vw, -134px)) scaleX(-1);
-  }
-}
-@keyframes river-rock {
-  0% {
-    transform: rotate(-3deg) translateY(1px);
-  }
-  100% {
-    transform: rotate(2deg) translateY(-2.5px);
-  }
-}
-@keyframes river-shimmer {
-  to {
-    transform: translateX(7%) scaleX(0.78);
-  }
-}
-@keyframes river-answer {
-  0%,
-  100% {
-    transform: scaleX(0.84);
-    opacity: 0.28;
-  }
-  14%,
-  83% {
-    transform: scaleX(1);
-    opacity: 0.1;
-  }
-  18%,
-  74% {
-    transform: scaleX(0.2);
-    opacity: 0;
-  }
-  33%,
-  55% {
-    transform: scaleX(-1);
-    opacity: 0.32;
-  }
-  47% {
-    transform: scaleX(-0.94);
-    opacity: 0.11;
-  }
-}
-@media (max-width: 670px) {
+@media (max-width: 610px) {
   .river {
-    --river-width: 35vw;
-    --horizon-level: 48%;
-    height: clamp(175px, 50vw, 243px);
-  }
-  .river-houses {
-    bottom: 27%;
-  }
-  .river-left .river-houses {
-    left: 40%;
-  }
-  .river-right .river-houses {
-    left: 60%;
-  }
-  .river-ferry {
-    bottom: 2%;
-    width: min(29vw, 126px);
-  }
-  .river-hills {
-    width: 132%;
-    left: -16%;
+    height: clamp(178px, 55vw, 278px);
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .river-houses {
+  .river[data-live] .river-scene {
     transition: none;
-  }
-  .river-ferry,
-  .river-rocking,
-  .river-water::before,
-  .river-ray {
-    animation: none;
   }
 }

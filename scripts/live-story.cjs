@@ -34,6 +34,12 @@ const storyLoop = [
   'epam',
   'akts',
 ]
+function storyDoor(id) {
+  return id === 'sperasoft'
+    ? 'dialog .river-right[data-path="sperasoft"] .river-houses'
+    : 'dialog article a[data-path="' + id + '"]'
+}
+
 // The two kicks and the wave finish once. Measure the idle pitch only after
 // that animation stops. A continuing render loop should fail the check.
 async function settledPitch(page) {
@@ -77,4 +83,10 @@ async function assertRemembered(page, what) {
   )
 }
 
-module.exports = { assertLiveStory, storyLoop, settledPitch, assertRemembered }
+module.exports = {
+  assertLiveStory,
+  storyLoop,
+  storyDoor,
+  settledPitch,
+  assertRemembered,
+}

@@ -27,7 +27,7 @@ const places: Record<Site, [string, string]> = {
   ],
   business: [
     'Your business',
-    'I built online registration for new businesses. Here the printer turns out a new tax form every two seconds.',
+    'The printer turns out a tax form every two seconds. Send it to the tax office with two silver coins.',
   ],
   tax: [
     'Tax office',

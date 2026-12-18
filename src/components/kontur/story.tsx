@@ -148,8 +148,8 @@ export default function KonturStory({
           <h1 id="project-heading">Kontur</h1>
         </div>
         <p>
-          I built online registration for new businesses. Here you can open one
-          with a stamp.
+          I built online registration for new businesses. Stamp the form to open
+          yours.
         </p>
       </header>
       <div
