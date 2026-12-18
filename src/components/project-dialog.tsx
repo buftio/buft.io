@@ -27,6 +27,7 @@ import { ProjectMark } from './project-mark'
 import { StoryEnd } from './story-end'
 
 import { PassageContext, type OpenProject } from './paths/passage'
+import { prebuild } from './prebuild'
 
 export type StoryProps = {
   onSwitch: OpenProject
@@ -163,6 +164,7 @@ export function warmStory(index: number, tentative = false) {
   if (worlds[id].pending && (id !== 'epam' || tentative)) return
   if (id === 'glite') warmCafe()
   const story = loadWorld(worlds[id])
+  prebuild(id, story)
   if (id === 'epam')
     void Promise.all([loadSlide(), story])
       .then(([meta]) => {

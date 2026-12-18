@@ -22,7 +22,7 @@ const mint = '#258484'
 const gold = '#f7ac50'
 const window = '#f9c381'
 
-function stall() {
+export function stall() {
   const m = new Miniature()
   m.disc('#78434a', [0, -0.06, 0], 1.04, 0.16, 0.975)
   m.disc('#efaf81', [0, 0.028, 0], 1.04, 0.025)
@@ -61,7 +61,7 @@ function stall() {
   return m.finish()
 }
 
-function strawberries() {
+export function strawberries() {
   const m = new Miniature()
   for (const x of [-0.24, 0.15]) {
     m.oval(jam, [x, 2.046, -0.47], [0.236, 0.258, 0.215], x * 1.04)
@@ -78,7 +78,7 @@ function strawberries() {
   return m.finish()
 }
 
-function tutor() {
+export function tutor() {
   const m = new Miniature()
   m.oval('#33ada2', [0, 0.156, 0], [0.25, 0.222, 0.181])
   m.oval(ivory, [0, 0.144, 0.081], [0.196, 0.158, 0.147])

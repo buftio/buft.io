@@ -155,7 +155,8 @@ function specimen() {
   return mergeGeometries(parts)
 }
 
-const model = specimen()
+let model: BufferGeometry | undefined
+export const protein = () => (model ??= specimen())
 
 const enamel: MeshStandardMaterial['onBeforeCompile'] = (shader) => {
   shader.fragmentShader = shader.fragmentShader.replace(
@@ -170,7 +171,7 @@ const enamel: MeshStandardMaterial['onBeforeCompile'] = (shader) => {
 
 export function Protein() {
   return (
-    <mesh position={PROTEIN} geometry={model} castShadow receiveShadow>
+    <mesh position={PROTEIN} geometry={protein()} castShadow receiveShadow>
       <meshStandardMaterial
         vertexColors
         roughness={0.38}

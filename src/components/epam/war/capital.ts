@@ -467,17 +467,7 @@ function balloon(parts: Parts) {
   )
 }
 
-export function capitalGeometry() {
-  const parts: Parts = []
-  terraces(parts)
-  ramparts(parts)
-  gatehouse(parts)
-  courtyard(parts)
-  palace(parts)
-  crown(parts)
-  fountain(parts)
-  garden(parts)
-  balloon(parts)
+function smoke(parts: Parts) {
   for (let k = 0; k < 3; k++)
     parts.push(
       part(
@@ -491,5 +481,27 @@ export function capitalGeometry() {
         },
       ),
     )
+}
+
+const DISTRICTS = [
+  terraces,
+  ramparts,
+  gatehouse,
+  courtyard,
+  palace,
+  crown,
+  fountain,
+  garden,
+  balloon,
+  smoke,
+]
+
+// One district of the capital per step, so warm-up can pause between them.
+export function* capitalSteps() {
+  const parts: Parts = []
+  for (const district of DISTRICTS) {
+    district(parts)
+    yield
+  }
   return merged(parts)
 }
