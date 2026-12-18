@@ -134,7 +134,7 @@
     line-height: var(--leading-ui);
   }
   .story-caption .project-company + h1 {
-    font-size: min(10.1vw, 5.43dvh);
+    font-size: min(9.3vw, 5dvh);
   }
 }
 

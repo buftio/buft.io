@@ -262,7 +262,7 @@
 }
 .story-caption h1,
 .lost-caption h1 {
-  font: var(--weight-display) clamp(82px, min(10.5vw, 16dvh), 190px) /
+  font: var(--weight-display) clamp(74px, min(9.4vw, 14.4dvh), 170px) /
     var(--leading-display) var(--font-display);
   text-shadow: 0 6px 26px #2c111f40;
   letter-spacing: var(--track-display);
