@@ -19,6 +19,40 @@ GROUP BY day, source
 ORDER BY day DESC, visits DESC
 ```
 
+## Which sources bring people into a second world?
+
+Each row counts visits with a pageview in the last 30 days. Reopening the same world, retrying a game or clicking two links counts once in each relevant column. CV and contact clicks are independent, so someone can reach out directly from a project.
+
+```sql
+SELECT
+    referral,
+    count() AS visits,
+    countIf(worlds >= 2) AS explored_two_or_more,
+    countIf(plays > 0) AS started_game,
+    countIf(cvs > 0) AS opened_cv,
+    countIf(contacts > 0) AS clicked_contact
+FROM (
+    SELECT
+        distinct_id,
+        properties.source AS referral,
+        uniqExactIf(properties.page, event = '$pageview' AND properties.$pathname LIKE '/p/%') AS worlds,
+        countIf(event = 'game_started') AS plays,
+        countIf(event = 'cv_opened') AS cvs,
+        countIf(event = 'contact_clicked') AS contacts
+    FROM events
+    WHERE properties.$host = 'buft.io'
+      AND timestamp >= now() - INTERVAL 30 DAY
+    GROUP BY distinct_id, referral
+    HAVING countIf(event = '$pageview') > 0
+)
+GROUP BY referral
+ORDER BY visits DESC
+```
+
+When sharing a link, use a known tag such as `https://buft.io/p/epam2021?utm_source=threejs` or `https://buft.io/?utm_source=codrops`. A recognized tag takes priority over the first referrer, including when an app hides it. Other supported tags are `awwwards`, `fwa`, `recent`, `hn`, `reddit`, `x`, `linkedin` and `github`. Untagged links still work through the referring domain, including Google search.
+
+The browser keeps the category for the visit. Unknown tags are ignored. Earlier visits grouped under Other or Direct cannot be split retroactively.
+
 ## Which projects get opened?
 
 ```sql
@@ -51,7 +85,7 @@ LIMIT 100
 - A project counts when its dialog opens, including direct links and switching projects. Scrolling past a lotus leaves the pageview count unchanged. Closing the dialog returns to the homepage.
 - `cv_opened` tracks opening the CV. `contact_clicked` reports the email, LinkedIn or GitHub link clicked. An email click does not establish that a message was sent.
 - `shrine_clicked` has target `stone` or `cv`. The cube, Water garden and original relief use the same `carving` page and report `game_started` on first play. Only the two guided activities can send `shrine_revealed`.
-- The source is a category derived from the first referrer. Direct includes withheld referrers. The device category estimates screen size from the viewport width.
+- Direct includes visits with no recognized tag and no referrer, including withheld referrers. The device category estimates screen size from the viewport width.
 - The tracker skips Do Not Track and Global Privacy Control. The Worker rebuilds canonical paths and forwards a fixed set of fields. It omits raw referrers, URL parameters, visitor IP headers and cookies. Session replay, autocapture and person profiles are disabled. Blocked requests and missing JavaScript can undercount traffic.
 
 ## Time and game progress

@@ -1,3 +1,4 @@
+import { sources } from '../../public/referrals.js'
 import { projects } from './projects.ts'
 import { siteUrl, shrinePath } from './site.ts'
 
@@ -69,11 +70,7 @@ export function captureEvent(data: unknown) {
     )
   )
     return
-  if (
-    typeof source !== 'string' ||
-    !['LinkedIn', 'Google', 'GitHub', 'Direct', 'Other'].includes(source)
-  )
-    return
+  if (typeof source !== 'string' || !sources.has(source)) return
   if (
     typeof device !== 'string' ||
     !['Mobile', 'Tablet', 'Desktop'].includes(device)
