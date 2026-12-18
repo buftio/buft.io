@@ -43,6 +43,10 @@ dialog.project-dialog {
   backdrop-filter: blur(12px);
   background-color: #160e216b;
 }
+.project-dialog[data-scrolled][data-over-scene] > .project-window-bar {
+  backdrop-filter: none;
+  background-color: #160e21eb;
+}
 .project-window-bar:before {
   content: '';
   position: absolute;

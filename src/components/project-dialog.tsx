@@ -28,6 +28,7 @@ import { StoryEnd } from './story-end'
 
 import { PassageContext, type OpenProject } from './paths/passage'
 import { prebuild } from './prebuild'
+import { watchBar } from './three/under-bar'
 
 export type StoryProps = {
   onSwitch: OpenProject
@@ -148,7 +149,12 @@ function openTop(mark: HTMLElement | null) {
     { root: dialog },
   )
   observer.observe(mark)
-  return () => observer.disconnect()
+  const bar = dialog.querySelector<HTMLElement>(':scope > .project-window-bar')
+  const unwatch = bar ? watchBar(dialog, bar) : undefined
+  return () => {
+    observer.disconnect()
+    unwatch?.()
+  }
 }
 
 function warmCafe() {
