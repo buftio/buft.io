@@ -288,9 +288,9 @@ export default function LumiprobeStory({ reduced, onReady }: StoryProps) {
         <Conservatory />
         <Loupe progress={sample.progress} reduced={reduced} />
         <Pendant reduced={reduced} />
-        <span>Open-source contest winner</span>
+        <span className="lumi-words">Open-source contest winner</span>
         <h1 id="project-heading">Lumiprobe</h1>
-        <p>
+        <p className="lumi-words">
           I built a Python parser that turns <ChemistryTerm term="SMILES" />{' '}
           notation into <ChemistryTerm term="IUPAC" /> names.
         </p>

@@ -393,8 +393,12 @@ export default function EpamStory({
               onClick={onScan}
               disabled={preparing || opening || cooldown > 0 || broke}
             >
-              {scan ? <ScanSearch size={16} aria-hidden /> : <Observer />}
-              <span>{scanLabel}</span>
+              {scan ? (
+                <ScanSearch className="e-scan-icon" size={16} aria-hidden />
+              ) : (
+                <Observer className="e-scan-icon" />
+              )}
+              <span className="e-scan-label">{scanLabel}</span>
             </button>
             {status && !opening && (
               <p className="e-war">

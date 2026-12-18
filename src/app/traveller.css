@@ -4,8 +4,7 @@
   animation: none;
   background: transparent;
 }
-[data-flight] .crossing i,
-[data-flight] .crossing svg {
+[data-flight] :is(.crossing-glow, .crossing-art) {
   display: none;
 }
 [data-flight] .crossing canvas {
@@ -49,7 +48,7 @@ html[data-passage]::view-transition-new(traveller) {
   }
 }
 [data-flight='moth']:not([data-delivered]) :is(.q-wings, .lumi-moth),
-[data-flight='lens']:not([data-delivered]) :is(.lumi-juggler, .e-scan > svg),
+[data-flight='lens']:not([data-delivered]) :is(.lumi-juggler, .e-scan-icon),
 [data-flight='yarn']:not([data-delivered]) .e-wind,
 [data-flight='cart']:not([data-delivered])
   .e-wool-run

@@ -163,6 +163,18 @@
   );
   box-shadow: 0 0 18px #ff9d5a80;
 }
+.spera-valley {
+  overflow: hidden;
+}
+.spera-valley > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.spera-valley > .spera-clouds {
+  width: 200%;
+}
 @media (prefers-reduced-motion: no-preference) {
   .spera-orbit i {
     animation: spera-orbit 58s linear infinite;
@@ -181,7 +193,7 @@
 }
 @keyframes spera-cloud-drift {
   to {
-    transform: translateX(-1200px);
+    transform: translateX(-50%);
   }
 }
 .spera-intro span,
