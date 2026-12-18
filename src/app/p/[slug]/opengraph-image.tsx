@@ -23,10 +23,9 @@ export default async function Image({
   const keepEdge = ['quantori', 'lumiprobe', 'kontur', 'marketdata'].includes(
     project.id,
   )
-  const [heading, body, mono, icon, still] = await Promise.all([
+  const [heading, body, icon, still] = await Promise.all([
     readFile(join(root, 'src/app/p/cormorant.woff')),
     readFile(join(root, 'public/fonts/manrope-regular.ttf')),
-    readFile(join(root, 'public/fonts/dm-mono.ttf')),
     readFile(join(root, 'src/app/icon.svg')),
     readFile(join(root, 'src/app/p/card-art', project.id + '.jpg')),
   ])
@@ -101,9 +100,8 @@ export default async function Image({
             display: 'flex',
             alignItems: 'center',
             gap: 18,
-            fontFamily: 'DM Mono',
             fontSize: 24,
-            letterSpacing: 3.2,
+            letterSpacing: 2.9,
             color: project.color,
           }}
         >
@@ -145,7 +143,6 @@ export default async function Image({
       fonts: [
         { name: 'Cormorant', data: heading, weight: 500 },
         { name: 'Manrope', data: body, weight: 400 },
-        { name: 'DM Mono', data: mono, weight: 400 },
       ],
     },
   )

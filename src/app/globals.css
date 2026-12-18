@@ -10,20 +10,54 @@
 @font-face {
   font-family: Manrope;
   src: url('/fonts/manrope-regular.woff2') format('woff2');
-  font-weight: 400 600;
+  font-weight: 400;
   font-display: swap;
 }
 @font-face {
   font-family: Manrope;
-  src: url('/fonts/manrope-extrabold.woff2') format('woff2');
-  font-weight: 700 900;
+  src: url('/fonts/manrope-semibold.woff2') format('woff2');
+  font-weight: 600 700;
   font-display: swap;
 }
 @font-face {
   font-family: 'DM Mono';
   src: url('/fonts/dm-mono.woff2') format('woff2');
-  font-weight: 400 500;
+  font-weight: 400;
   font-display: swap;
+}
+:root {
+  --font-display: Cormorant, Georgia, serif;
+  --font-text: Manrope, Arial, sans-serif;
+  --font-data: 'DM Mono', ui-monospace, monospace;
+  --font-label: var(--font-text);
+  --text-xs: 11px;
+  --text-sm: 14px;
+  --text-md: 16px;
+  --text-lg: 20px;
+  --text-xl: 24px;
+  --text-2xl: clamp(24px, 2.2vw, 32px);
+  --text-lede: clamp(16px, 1.4vw, 20px);
+  --display-title: clamp(46px, min(7.5vw, 12dvh), 120px);
+  --weight-regular: 400;
+  --weight-display: 500;
+  --weight-strong: 600;
+  --track-caps: 0.12em;
+  --track-head: -0.03em;
+  --track-display: -0.05em;
+  --leading-display: 0.95;
+  --leading-tight: 1.2;
+  --leading-ui: 1.4;
+  --leading-copy: 1.55;
+}
+@media (max-aspect-ratio: 1/1) {
+  :root {
+    --display-title: clamp(44px, 12vw, 76px);
+  }
+}
+@media (max-height: 500px) {
+  :root {
+    --display-title: 40px;
+  }
 }
 :root,
 .dark {
@@ -65,8 +99,8 @@ body {
   margin: 0;
   color: #ede5df;
   background: #10090b;
-  font-family: Manrope, Arial, sans-serif;
-  font-size: 16px;
+  font-family: var(--font-text);
+  font-size: var(--text-md);
 }
 button,
 a {

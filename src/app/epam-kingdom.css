@@ -54,15 +54,15 @@
   padding: 4px;
   gap: 16px;
   position: relative;
-  font-size: 13px;
-  font-weight: 700;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-strong);
   font-variant-numeric: tabular-nums;
   flex-wrap: nowrap;
   white-space: nowrap;
 }
 .e-story[data-playing] .e-scan {
   min-height: 44px;
-  font-size: 14px;
+  font-size: var(--text-sm);
 }
 .e-story[data-playing] .e-scale {
   position: absolute;
@@ -81,11 +81,11 @@
 }
 .e-meter {
   color: #d3bad8;
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 .e-fat {
   color: var(--peach);
-  font-size: 14px;
+  font-size: var(--text-sm);
   gap: 4px;
 }
 .e-more {
@@ -113,9 +113,9 @@
   max-width: min(92vw, 510px);
   white-space: normal;
   margin: 0;
-  font-size: 13px;
-  line-height: 1.45;
-  font-weight: 500;
+  font-size: var(--text-sm);
+  line-height: var(--leading-ui);
+  font-weight: var(--weight-regular);
   text-align: center;
   text-wrap: balance;
 }
@@ -143,8 +143,8 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 14px;
-  font-weight: 700;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-strong);
   cursor: pointer;
   min-height: 44px;
   border-radius: 24px;
@@ -167,10 +167,8 @@
   pointer-events: none;
   color: #fff3da;
   text-align: center;
-  font:
-    600 clamp(42px, 6.6dvh, 82px)/0.92 Cormorant,
-    Georgia,
-    serif;
+  font: var(--weight-display) clamp(42px, 6.6dvh, 82px) / var(--leading-display)
+    var(--font-display);
   text-shadow:
     0 3px 18px #210c2f,
     0 1px 4px #220f34;
@@ -179,12 +177,10 @@
 }
 .e-title span,
 .e-place small {
-  font:
-    12px/1.4 'DM Mono',
-    monospace;
+  font: var(--text-xs)/var(--leading-ui) var(--font-label);
   color: var(--peach);
   text-transform: uppercase;
-  letter-spacing: 0.14em;
+  letter-spacing: var(--track-caps);
 }
 .e-stage[data-opening] figure::before {
   content: '';
@@ -233,8 +229,8 @@
   border-radius: 22px;
   color: #fff;
   background: var(--ink);
-  font-size: 13px;
-  font-weight: 600;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-regular);
 }
 .e-compare:hover,
 .e-compare[aria-pressed='true'] {
@@ -270,29 +266,24 @@
   padding: 5px 0;
 }
 .e-place small {
-  font-size: 10px;
+  font-size: var(--text-xs);
 }
 .e-place strong {
-  font:
-    600 clamp(22px, 4dvh, 34px)/1 Cormorant,
-    Georgia,
-    serif;
-  letter-spacing: -0.02em;
+  font: var(--weight-display) var(--text-2xl)/1 var(--font-display);
+  letter-spacing: var(--track-display);
 }
 .e-place span {
   display: flex;
   align-items: center;
   gap: 6px;
   color: var(--e-teal);
-  font-size: 12px;
-  font-weight: 600;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-regular);
 }
 .e-page {
   padding: 18px 21px;
   margin-bottom: 7px;
-  font:
-    500 14px/1.5 Manrope,
-    sans-serif;
+  font: var(--text-sm)/var(--leading-copy) var(--font-text);
   border-radius: 20px;
   max-height: calc(100dvh - 300px);
   overflow-y: auto;
@@ -315,7 +306,7 @@
   }
   .e-story[data-playing] .e-command {
     gap: 9px;
-    font-size: 12px;
+    font-size: var(--text-xs);
   }
   .e-story[data-playing] .e-meter > span + span,
   .e-long {
@@ -326,7 +317,7 @@
   }
   .e-story[data-playing] .e-scan {
     padding: 7px 12px;
-    font-size: 12px;
+    font-size: var(--text-xs);
   }
   .e-story[data-playing] .e-hud {
     bottom: calc(45px + env(safe-area-inset-bottom));
@@ -350,12 +341,12 @@
   }
 
   .e-first {
-    font-size: 12px;
+    font-size: var(--text-xs);
     padding: 7px 12px;
   }
   .e-atlas {
     padding: 0 12px;
-    font-size: 13px;
+    font-size: var(--text-sm);
   }
   .e-title {
     bottom: 21%;
@@ -378,7 +369,7 @@
     font-size: 32px;
   }
   .e-place span {
-    font-size: 11px;
+    font-size: var(--text-xs);
   }
   .e-page {
     max-height: calc(100dvh - 248px);
@@ -396,7 +387,7 @@
     gap: 6px;
   }
   .e-fat {
-    font-size: 12px;
+    font-size: var(--text-xs);
   }
   .e-story[data-playing] .e-scan {
     padding: 6px 9px;

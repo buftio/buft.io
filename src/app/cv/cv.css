@@ -36,9 +36,7 @@
   justify-content: center;
   min-height: 44px;
   padding: 8px 16px;
-  font:
-    650 14px Manrope,
-    sans-serif;
+  font: var(--text-sm) var(--font-text);
   border: 1px solid #ffe3b754;
   color: #fff1dc;
   background: #201121bd;
@@ -53,15 +51,12 @@
   display: none;
 }
 .cv-intro h1 {
-  font:
-    500 clamp(51px, 6.6vw, 101px)/1 Cormorant,
-    Georgia,
-    serif;
-  letter-spacing: -0.055em;
+  font: var(--weight-display) var(--display-title)/1 var(--font-display);
+  letter-spacing: var(--track-display);
   margin: clamp(17px, 2vw, 34px) 0 0.12em -0.04em;
 }
 .cv-intro p {
-  font-size: 18px;
+  font-size: var(--text-lede);
   color: #ffbf90;
 }
 .cv-contact,
@@ -73,18 +68,16 @@
   gap: 0 18px;
   flex-wrap: wrap;
   margin-top: 10px;
-  font-size: 14px;
+  font-size: var(--text-sm);
 }
 .cv-contact a {
   gap: 3px;
   min-height: 44px;
 }
 .cv-sheet h2 {
-  font:
-    400 12px 'DM Mono',
-    monospace;
+  font: var(--text-xs) var(--font-label);
   color: #ffbf90;
-  letter-spacing: 0.14em;
+  letter-spacing: var(--track-caps);
   text-transform: uppercase;
   padding: 19px 0 13px;
   margin: 0;
@@ -104,7 +97,7 @@
   border-radius: 0;
   gap: 5px 15px;
   border-bottom: 1px solid #ffdfc621;
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: #d9c2b6;
 }
 .cv-sheet nav a:hover {
@@ -170,14 +163,14 @@
   align-items: center;
   vertical-align: middle;
   gap: 10px;
-  font-size: 16px;
+  font-size: var(--text-md);
   color: #fff1dc;
   margin-right: 12px;
 }
 .cv-sheet nav p {
   grid-column: 2/-2;
   color: #f2dfce;
-  font-size: 14px;
+  font-size: var(--text-sm);
 }
 .cv-sheet footer {
   justify-content: center;
@@ -185,7 +178,7 @@
   flex-wrap: wrap;
 }
 .cv-sheet footer a {
-  font-size: 14px;
+  font-size: var(--text-sm);
   gap: 5px;
   min-height: 44px;
 }
@@ -204,18 +197,18 @@
     padding-bottom: 22px;
   }
   .cv-save {
-    font-size: 13px;
+    font-size: var(--text-sm);
     padding-inline: 12px;
   }
   .cv-intro h1 {
     margin-top: clamp(90px, 25vw, 168px);
   }
   .cv-intro p {
-    font-size: 16px;
+    font-size: var(--text-md);
   }
   .cv-contact {
     margin-top: 4px;
-    font-size: 13px;
+    font-size: var(--text-sm);
   }
   .cv-still {
     grid-row: 1;
@@ -225,7 +218,7 @@
     gap: 6px 10px;
     grid-template-columns: clamp(58px, 17vw, 94px) 1fr auto 14px;
     padding: 15px 0;
-    font-size: 12px;
+    font-size: var(--text-xs);
   }
   .cv-sheet strong {
     --mark-size: 16px;
@@ -234,18 +227,18 @@
     margin-right: 0;
   }
   .cv-sheet nav a:has(p) > span:not(.cv-still) {
-    line-height: 1.4;
+    line-height: var(--leading-ui);
   }
   .cv-sheet nav p {
     margin-top: 5px;
     grid-column: 1/-1;
-    font-size: 13px;
+    font-size: var(--text-sm);
   }
   .cv-sheet footer {
     gap: 10px;
   }
   .cv-sheet footer a {
-    font-size: 12px;
+    font-size: var(--text-xs);
   }
 }
 
@@ -254,17 +247,17 @@
 }
 .cv-sheet nav p,
 .cv-paper p {
-  line-height: 1.65;
+  line-height: var(--leading-copy);
   text-wrap: pretty;
 }
 .cv-paper {
   padding: 24px 0;
-  font-size: 14px;
+  font-size: var(--text-sm);
   border-bottom: 1px solid #ffdfc632;
 }
 .cv-paper a {
-  font-size: 17px;
-  font-weight: 700;
+  font-size: var(--text-md);
+  font-weight: var(--weight-strong);
 }
 .cv-paper svg {
   display: inline;
@@ -274,7 +267,7 @@
   color: #f2dfce;
 }
 .cv-paper a + p {
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: #d9c2b6;
 }
 .cv-sheet :is(.cv-contact, .cv-paper, footer) a:hover {
@@ -375,7 +368,7 @@
     --gutter: 0px;
   }
   .cv-sheet nav a:has(p) > span:not(.cv-still) {
-    line-height: 1.1;
+    line-height: var(--leading-tight);
   }
   .cv-intro {
     background: none;
@@ -421,7 +414,7 @@
     display: none;
   }
   .cv-sheet .cv-intro p {
-    font-size: 16px;
+    font-size: var(--text-md);
   }
   .cv-page {
     min-height: auto;
@@ -432,12 +425,12 @@
   }
   .cv-sheet nav p,
   .cv-sheet .cv-paper p {
-    font-size: 12.5px;
-    line-height: 1.35;
+    font-size: var(--text-sm);
+    line-height: var(--leading-ui);
   }
   .cv-sheet nav strong,
   .cv-sheet .cv-paper a {
-    font-size: 14px;
+    font-size: var(--text-sm);
   }
   .cv-sheet nav a,
   .cv-paper {
@@ -451,7 +444,7 @@
   }
   .cv-sheet nav a {
     grid-template-columns: 1fr auto;
-    font-size: 12px;
+    font-size: var(--text-xs);
   }
   .cv-sheet nav p {
     grid-column: 1/-1;

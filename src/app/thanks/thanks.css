@@ -18,15 +18,13 @@
 .thanks h1,
 .thanks h3,
 .thanks footer p {
-  font:
-    500 clamp(32px, 3.6vw, 48px)/1.07 Cormorant,
-    Georgia,
-    serif;
-  letter-spacing: -0.04em;
+  font: var(--weight-display) var(--text-2xl)/var(--leading-tight)
+    var(--font-display);
+  letter-spacing: var(--track-display);
 }
 .thanks h1 {
   margin: clamp(62px, 7vw, 106px) 0 16px;
-  font-size: clamp(64px, 8.4vw, 130px);
+  font-size: var(--display-title);
 }
 .thanks h1 span {
   color: #ffad72;
@@ -34,8 +32,8 @@
 .thanks header p {
   max-width: min(38vw, 385px);
   text-wrap: pretty;
-  line-height: 1.6;
-  font-size: clamp(16px, 1.38vw, 20px);
+  line-height: var(--leading-copy);
+  font-size: var(--text-lede);
 }
 .thanks article {
   margin: 0 var(--gutter);
@@ -51,10 +49,8 @@
   padding-top: 24px;
 }
 .thanks h2 {
-  font:
-    400 12px 'DM Mono',
-    monospace;
-  letter-spacing: 0.12em;
+  font: var(--text-xs) var(--font-label);
+  letter-spacing: var(--track-caps);
   text-transform: uppercase;
   color: #ffb583;
   margin-top: 9px;
@@ -72,8 +68,8 @@
 .thanks section p {
   color: #e6d4cf;
   max-width: 60ch;
-  font-size: clamp(16px, 1.3vw, 18px);
-  line-height: 1.75;
+  font-size: var(--text-lede);
+  line-height: var(--leading-copy);
   text-wrap: pretty;
 }
 .thanks section p:not(:first-child) {
@@ -121,8 +117,8 @@
   padding: 50px 0;
 }
 .thanks footer p {
-  font-size: clamp(28px, 3vw, 38px);
-  line-height: 1.2;
+  font-size: var(--text-2xl);
+  line-height: var(--leading-tight);
 }
 .thanks footer a {
   display: flex;
@@ -140,7 +136,6 @@
   }
   .thanks h1 {
     margin-top: clamp(154px, 44vw, 280px);
-    font-size: clamp(54px, 14vw, 90px);
   }
   .thanks header p {
     max-width: 34ch;

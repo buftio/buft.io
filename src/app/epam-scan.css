@@ -49,7 +49,11 @@
     border: 1px solid #ffde92b0;
     border-radius: 22px;
     box-shadow: 0 3px 11px #3214376b;
-    font-size: clamp(13px, calc(var(--diameter) * 0.037), 16px);
+    font-size: clamp(
+      var(--text-sm),
+      calc(var(--diameter) * 0.037),
+      var(--text-md)
+    );
   }
   .e-scan:is(:hover, :focus-visible) span {
     background: #ffedc3;
@@ -66,8 +70,8 @@
   min-height: 44px;
   gap: 5px;
   padding: 0 15px;
-  font-weight: 600;
-  font-size: 14px;
+  font-weight: var(--weight-regular);
+  font-size: var(--text-sm);
   background: var(--ink);
   border: var(--rule);
   border-radius: 30px;
