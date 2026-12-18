@@ -50,7 +50,7 @@ export async function workbench(
   pose: Pose,
 ): Promise<StudioView> {
   const context = canvas.getContext('webgl2', {
-    antialias: true,
+    antialias: false,
     alpha: false,
     powerPreference: 'high-performance',
   })
@@ -58,7 +58,7 @@ export async function workbench(
   const renderer = new THREE.WebGLRenderer({
     canvas,
     context,
-    antialias: true,
+    antialias: false,
     alpha: false,
   })
   const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 80)
