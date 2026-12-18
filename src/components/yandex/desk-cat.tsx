@@ -4,6 +4,7 @@ import { Group, MathUtils, Vector3 } from 'three'
 import { Clay, Instanced, type Item } from '../marketdata/models/clay'
 import { AmbientFrames } from '../three/ambient-frames'
 import { ivory, plum } from '../three/finishes'
+import { useTravel } from '../world-travel'
 import { catVoice } from './purr'
 
 type Target = RefObject<HTMLButtonElement | null>
@@ -163,6 +164,8 @@ export function DeskCat({
   arriving: boolean
   stamped: boolean
 }) {
+  const travel = useTravel()
+  const cat = useRef<Group>(null)
   const body = useRef<Group>(null)
   const head = useRef<Group>(null)
   const tail = useRef<Group>(null)
@@ -197,6 +200,13 @@ export function DeskCat({
         Math.max(44, Math.round(zoom * 1.04)) + 'px',
       )
     }
+    const flight = travel.current.flight
+    const landing = flight?.prop === 'cat' ? flight.progress : 1
+    cat.current!.visible = landing >= 0.91
+    if (landing < 1) invalidate()
+    cat.current!.position.y =
+      0.065 * (1 - MathUtils.smoothstep(landing, 0.91, 0.955)) -
+      0.045 * wave(landing, 0.923, 0.949, 0.96, 1)
     const pose = action.current
     const pet = Math.min(4, (performance.now() - pose.start) * 0.001)
     if (!reduced && pet < 3) invalidate()
@@ -267,7 +277,7 @@ export function DeskCat({
     shut.current!.visible = !open.current!.visible
   })
   return (
-    <>
+    <group ref={cat}>
       <AmbientFrames paused={reduced || !waiting} fps={10} />
       <group ref={body} position={[-1.56, 1.16, 1.29]}>
         <Instanced items={coat} shape="sphere" />
@@ -313,6 +323,6 @@ export function DeskCat({
           <Instanced items={lids} shape="smile" castShadow={false} />
         </group>
       </group>
-    </>
+    </group>
   )
 }

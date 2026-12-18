@@ -204,6 +204,7 @@ export default function QuantoriStory({
             pin={lamp}
             to="lumiprobe"
             label="Follow the moth to Lumiprobe’s chemistry bench"
+            carry="moth"
             className={`q-moth${reduced ? '' : ' is-flying'}`}
           >
             <Moth className="q-wings" />
@@ -215,6 +216,7 @@ export default function QuantoriStory({
             pin={harbor}
             to="marketdata"
             className="q-lighthouse"
+            carry="beacon"
             label="Cross the bay to the MarketData lighthouse"
           />
         )}

@@ -1,0 +1,55 @@
+import { WebGLRenderer } from 'three'
+
+// The water and the travelling props can take turns using the same context.
+// Keep one free for quick trips, then return the memory to the device.
+let cached: WebGLRenderer | undefined
+let timeout: number | undefined
+export function acquire() {
+  if (cached) {
+    const gl = cached
+    cached = undefined
+    clearTimeout(timeout)
+    if (!gl.getContext().isContextLost()) return gl
+    gl.dispose()
+  }
+  try {
+    const canvas = document.createElement('canvas')
+    const context = canvas.getContext('webgl2', {
+      alpha: true,
+      antialias: true,
+    })
+    if (context)
+      return new WebGLRenderer({
+        canvas,
+        context,
+        alpha: true,
+        antialias: true,
+      })
+  } catch {
+    // A device at its WebGL limit can still follow the link.
+    return undefined
+  }
+}
+
+// Allocate at the default thumbnail size. The waterfront can use this same
+// context if it comes into view before a link is followed.
+export function warmRenderer() {
+  if (cached && !cached.getContext().isContextLost()) return cached
+  const gl = acquire()
+  if (gl) release(gl)
+  return gl
+}
+
+export function release(gl: WebGLRenderer) {
+  gl.domElement.remove()
+  if (cached || gl.getContext().isContextLost()) {
+    gl.dispose()
+    return
+  }
+  cached = gl
+  timeout = window.setTimeout(() => {
+    cached = undefined
+    gl.dispose()
+    gl.forceContextLoss()
+  }, 20000)
+}

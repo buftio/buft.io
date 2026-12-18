@@ -73,6 +73,7 @@ export const WoolRun = memo(function WoolRun({
       <Curl />
       <Passage
         className="e-wool-run"
+        carry="cart"
         to="akts"
         label="Follow the yarn cart to the AKTS carpet mill"
       >

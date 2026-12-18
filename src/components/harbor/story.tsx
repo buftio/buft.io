@@ -77,6 +77,7 @@ export default function HarborStory({ reduced, onReady }: StoryProps) {
           to="yandex"
           pin={office}
           className="port-office"
+          carry={mail ? 'mail' : 'cat'}
           label={
             mail
               ? 'Take the paw-stamped letter to the Yandex hiring desk'
@@ -88,6 +89,7 @@ export default function HarborStory({ reduced, onReady }: StoryProps) {
             pin={lab}
             to="quantori"
             className="port-dome"
+            carry="telescope"
             label="Cross the bay to the Quantori observatory"
           />
         )}

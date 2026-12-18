@@ -4,7 +4,7 @@ import type { Clay } from './clay'
 const cap = '#184e59'
 
 // The cat has taken the next boat to the office. A paw seal remains on the letter.
-export function mail({ slab, soft, drum, oval }: Clay, hired: boolean) {
+export function mail({ soft, drum, oval }: Clay, hired: boolean) {
   if (!hired) {
     drum(-0.76, 0.622, 0.22, 0.312, 0.33, 0.21, cap)
     oval(-0.76, 0.746, 0.22, 0.659, 0.141, 0.648, '#2c8890')
@@ -24,6 +24,19 @@ export function mail({ slab, soft, drum, oval }: Clay, hired: boolean) {
       Math.sin(i * 5) * 0.24,
     )
   }
+  if (hired) {
+    for (const sign of [-1, 1]) {
+      const x = -0.622 + sign * 0.235
+      oval(x, 0.742, 0.095, 0.169, 0.217, 0.312, '#238d96', sign * 0.42)
+      oval(x, 0.701, 0.226, 0.162, 0.148, 0.163, '#f6c8a4')
+    }
+    drum(-0.781, 0.556, 0.356, 0.123, 0.131, 0.086, '#702d36')
+    drum(-0.781, 0.639, 0.356, 0.039, 0.065, 0.12, brass)
+    oval(-0.781, 0.716, 0.356, 0.157, 0.152, 0.148, '#d74b37')
+  }
+}
+
+export function envelope({ slab, soft, oval }: Clay, hired: boolean) {
   const x = -0.166
   const y = hired ? 0.747 : 0.908
   soft(x, y, 0.338, 0.644, 0.397, 0.039, ivory, 0, 0, -0.214)
@@ -53,14 +66,4 @@ export function mail({ slab, soft, drum, oval }: Clay, hired: boolean) {
     oval(x + s * 0.031, y + 0.049, 0.377, 0.047, 0.07, 0.037, '#c23e37')
   }
   oval(x, y - 0.036, 0.388, 0.131, 0.085, 0.036, '#c23e37')
-  if (hired) {
-    for (const sign of [-1, 1]) {
-      const x = -0.622 + sign * 0.235
-      oval(x, 0.742, 0.095, 0.169, 0.217, 0.312, '#238d96', sign * 0.42)
-      oval(x, 0.701, 0.226, 0.162, 0.148, 0.163, '#f6c8a4')
-    }
-    drum(-0.781, 0.556, 0.356, 0.123, 0.131, 0.086, '#702d36')
-    drum(-0.781, 0.639, 0.356, 0.039, 0.065, 0.12, brass)
-    oval(-0.781, 0.716, 0.356, 0.157, 0.152, 0.148, '#d74b37')
-  }
 }

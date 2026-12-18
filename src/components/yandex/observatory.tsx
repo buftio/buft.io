@@ -8,6 +8,7 @@ import {
   type Group,
 } from 'three'
 import { clay, light } from '../harbor/clay'
+import { Handoff } from '../paths/flight/handoff'
 import { Pin, type PathPin } from '../paths/pin'
 import { Practicals } from '../three/practicals'
 import { Miniature } from './miniature'
@@ -234,7 +235,9 @@ export function Observatory({
     <group name="quantori-observatory" position={[1.436, 0.92, -4.15]}>
       <Miniature parts={shell} />
       <Practicals lights={lights} />
-      <PigAtWindow lit={lit} reduced={reduced} />
+      <Handoff prop="pig" departure>
+        <PigAtWindow lit={lit} reduced={reduced} />
+      </Handoff>
       <Pin link={link} position={[0, 0.895, 0.57]} />
     </group>
   )

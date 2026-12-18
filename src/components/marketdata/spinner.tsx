@@ -2,6 +2,7 @@ import { useFrame } from '@react-three/fiber'
 import { useRef } from 'react'
 import { type Group } from 'three'
 import { Miniature, StillLife, ivory, honey, plum } from '../glite/miniature'
+import { Handoff } from '../paths/flight/handoff'
 import { Pin, type PathPin } from '../paths/pin'
 import { useMemory } from '../paths/memory'
 import { Practicals } from '../three/practicals'
@@ -138,7 +139,9 @@ export function Spinner({
         <StillLife build={spinner} />
       </group>
       <group position={[0.327, 0.75, 0]} rotation={[0, 0, -0.49]} ref={ball}>
-        <StillLife build={skein} />
+        <Handoff prop="yarn" departure>
+          <StillLife build={skein} />
+        </Handoff>
       </group>
       {lit && (
         <>

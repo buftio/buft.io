@@ -1,5 +1,6 @@
 'use client'
 
+import { prepareFlight } from './paths/flight/director'
 import { placeReader } from './paths/journey'
 import { River } from './paths/river'
 import { WorldIndex } from './paths/world-index'
@@ -190,6 +191,10 @@ export function ProjectDialog({
     if (page) placeReader(page)
     travel.current.ready(index)
   }, [index, loaded, print, travel])
+  useEffect(() => {
+    if (reduced || print === index || opened.id === 'glite') return
+    return prepareFlight(loaded === index ? travel.current.root : null)
+  }, [reduced, print, index, opened.id, loaded, travel])
   const onPreview = useCallback(
     () => travel.current.ready(index, true),
     [travel, index],

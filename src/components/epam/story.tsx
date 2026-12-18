@@ -296,6 +296,7 @@ export default function EpamStory({
             to="akts"
             label="Visit the AKTS mill from the Weavers’ Quarter"
             className="e-quarter-mill"
+            carry="rug"
             pin={millStop}
           />
         )}

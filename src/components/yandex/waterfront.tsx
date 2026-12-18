@@ -10,6 +10,7 @@ import {
 import { clay, light } from '../harbor/clay'
 import { launch } from '../harbor/launch'
 import { useMemory } from '../paths/memory'
+import { Handoff } from '../paths/flight/handoff'
 import { Pin, type PathPin } from '../paths/pin'
 import { Practicals, type Glow } from '../three/practicals'
 import { Miniature } from './miniature'
@@ -275,15 +276,17 @@ export function Waterfront({
           <Practicals lights={beam} />
         </group>
       )}
-      <group ref={boat} name="delivery-boat" rotation-y={-0.17}>
-        <Miniature parts={hull} />
-        <Miniature key={String(delivering)} parts={deck} />
-        {delivering && (
-          <group ref={reply} position={[-0.014, 0.295, 0.05]}>
-            <Practicals lights={answer} />
-          </group>
-        )}
-      </group>
+      <Handoff prop="boat" departure>
+        <group ref={boat} name="delivery-boat" rotation-y={-0.17}>
+          <Miniature parts={hull} />
+          <Miniature key={String(delivering)} parts={deck} />
+          {delivering && (
+            <group ref={reply} position={[-0.014, 0.295, 0.05]}>
+              <Practicals lights={answer} />
+            </group>
+          )}
+        </group>
+      </Handoff>
       <Pin link={link} position={[-1.214, 0.705, 0.32]} />
     </group>
   )

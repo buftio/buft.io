@@ -8,6 +8,7 @@ export function YarnCart() {
         <ellipse cx="94" cy="117" rx="54" ry="8" fill="#170b22" opacity=".58" />
         <g transform="translate(94 67)">
           <g className="e-wind">
+            <circle className="e-spool" r="31" fill="#8f1757" />
             <Miniature name="wool" x={-37} y={-37} size={74} />
           </g>
         </g>

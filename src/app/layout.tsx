@@ -6,6 +6,7 @@ import './project.css'
 import './responsive.css'
 import './frame.css'
 import './crossing.css'
+import './traveller.css'
 import './passages.css'
 
 export const metadata: Metadata = {

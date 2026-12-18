@@ -1,4 +1,5 @@
 import { brass } from '../three/finishes'
+import { Handoff } from '../paths/flight/handoff'
 import { Practicals } from '../three/practicals'
 import { useFrame } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
@@ -202,7 +203,7 @@ export function Crane({
   const lantern = useRef<THREE.Group>(null)
   const hoist = useRef<THREE.Group>(null)
   const lines = useRef<THREE.Mesh>(null)
-  const load = useRef<THREE.Mesh>(null)
+  const load = useRef<THREE.Group>(null)
   const head = useRef<THREE.Group>(null)
   useFrame(() => {
     const { smoothstep, lerp } = THREE.MathUtils
@@ -267,10 +268,14 @@ export function Crane({
           <Practicals lights={vessel.lights} />
         </group>
       </group>
-      <mesh ref={load} name="freight">
-        <bufferGeometry {...cargo} />
-        <meshBasicMaterial vertexColors toneMapped={false} />
-      </mesh>
+      <group ref={load} name="freight">
+        <Handoff prop="boat" offset={[0, -0.129, 0]}>
+          <mesh>
+            <bufferGeometry {...cargo} />
+            <meshBasicMaterial vertexColors toneMapped={false} />
+          </mesh>
+        </Handoff>
+      </group>
       <group position={[pier.x + 0.022, 0.197, pier.z + 0.035]}>
         <mesh name="dockhand-sleeve" ref={arm}>
           <bufferGeometry {...signal.sleeve} />

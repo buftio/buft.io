@@ -10,6 +10,7 @@ import {
   plum,
 } from '../glite/miniature'
 import { shortcake } from '../glite/patisserie'
+import { Handoff } from '../paths/flight/handoff'
 import { Pin, type PathPin } from '../paths/pin'
 import { useMemory } from '../paths/memory'
 import { Practicals } from '../three/practicals'
@@ -130,7 +131,9 @@ export function CakeCart({
         <Rug design={design} width={0.69} length={1.18} />
       </group>
       <group position={[-0.17, 0.833, 0.06]} scale={served ? 0.7 : 0.57}>
-        <StillLife build={shortcake} />
+        <Handoff prop="cake" departure>
+          <StillLife build={shortcake} />
+        </Handoff>
       </group>
       <group position={[0.244, 0.85, -0.16]} ref={head}>
         <StillLife build={tutor} />

@@ -75,6 +75,7 @@ export const Loupe = memo(function Loupe({
   return (
     <Passage
       className="lumi-loupe"
+      carry="lens"
       to="epam"
       label="Follow the tiny bead juggler into EPAM’s microscope"
     >

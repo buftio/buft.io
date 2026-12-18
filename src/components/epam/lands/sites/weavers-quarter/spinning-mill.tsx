@@ -18,6 +18,7 @@ import {
 import { initialDesign } from '../../../../marketdata/design'
 import { useRugTexture } from '../../../../marketdata/rug'
 import { swatch } from '../../../../paths/weave'
+import { Handoff } from '../../../../paths/flight/handoff'
 import { MillPin, MillStop } from '../../../mill-stop'
 import type { Life } from './clock'
 import { C, Kit } from './kit'
@@ -264,13 +265,15 @@ export function SpinningMill({ life }: { life: RefObject<Life> }) {
       <mesh geometry={building}>
         <meshStandardMaterial vertexColors flatShading roughness={0.85} />
       </mesh>
-      <mesh position={[-0.058, 2.055, 0]} rotation={[-H, 0, PITCH, 'ZXY']}>
-        <planeGeometry args={[1.06, 1.8]} />
-        <meshBasicMaterial map={rug} />
-      </mesh>
-      <mesh ref={delivery} geometry={cart}>
-        <meshStandardMaterial vertexColors roughness={0.8} />
-      </mesh>
+      <Handoff prop="rug" departure>
+        <mesh position={[-0.058, 2.055, 0]} rotation={[-H, 0, PITCH, 'ZXY']}>
+          <planeGeometry args={[1.06, 1.8]} />
+          <meshBasicMaterial map={rug} />
+        </mesh>
+        <mesh ref={delivery} geometry={cart}>
+          <meshStandardMaterial vertexColors roughness={0.8} />
+        </mesh>
+      </Handoff>
       {stop && <MillPin link={stop} />}
     </group>
   )

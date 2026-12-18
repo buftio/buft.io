@@ -2,6 +2,7 @@
 
 import { SetPiece } from '../three/arrival'
 import { Sparkles } from '@react-three/drei'
+import { Handoff } from '../paths/flight/handoff'
 import { useFrame, useThree } from '@react-three/fiber'
 import {
   useEffect,
@@ -356,6 +357,7 @@ export function Docking({
         </group>
       )}
       <group ref={molecule} position={POCKET}>
+        <Handoff prop="telescope" />
         {!raised && (
           <SetPiece
             from={[0, 0, 1.07]}

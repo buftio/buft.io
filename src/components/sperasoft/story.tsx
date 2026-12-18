@@ -270,6 +270,7 @@ export default function SperasoftStory({
             to="kontur"
             label="Follow the fruit seller to Kontur"
             className="spera-fruit-stall"
+            carry="fruit"
             style={{ top: worldPercent(254.55) + '%' }}
           />
           <LooseBalls

@@ -1,8 +1,10 @@
 import { useFrame } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
 import * as THREE from 'three'
+import { useTravel } from '../world-travel'
 import { Pin, type PathPin } from '../paths/pin'
-import { mail } from './mail'
+import { Handoff } from '../paths/flight/handoff'
+import { envelope, mail } from './mail'
 import { swatch } from '../paths/weave'
 import { initialDesign, colorsFor, COLS, ROWS } from '../marketdata/design'
 import { brass, ivory, plum } from '../three/finishes'
@@ -283,9 +285,12 @@ function dispatch(away: boolean, hired: boolean) {
   office(desk)
   if (away) {
     mail(desk, hired)
-    return { room: desk.finish(), lights: desk.lights }
+    const paper = clay()
+    envelope(paper, hired)
+    return { room: desk.finish(), lights: desk.lights, letter: paper.finish() }
   }
-  cat(desk)
+  const coat = clay()
+  cat(coat)
   const eyes = clay()
   const tail = clay()
   for (const s of [-1, 1]) {
@@ -298,6 +303,7 @@ function dispatch(away: boolean, hired: boolean) {
   return {
     room: desk.finish(),
     lights: desk.lights,
+    coat: coat.finish(),
     head: face(),
     eyes: eyes.finish(),
     tail: tail.finish(),
@@ -331,7 +337,9 @@ export function Dispatch({
   reduced: boolean
   samuel: boolean
 }) {
-  const { room, lights, head, eyes, tail } = useMemo(
+  const travel = useTravel()
+  const asleep = useRef<THREE.Group>(null)
+  const { room, lights, head, eyes, tail, coat, letter } = useMemo(
     () => dispatch(away, samuel),
     [away, samuel],
   )
@@ -350,6 +358,13 @@ export function Dispatch({
     const t = channel.time
     const age = channel.age
     if (catHead.current) {
+      const flight = travel.current.flight
+      const push =
+        flight?.prop === 'cat' ? smoothstep(flight.progress, 0, 0.123) : 0
+      const cat = asleep.current!
+      cat.visible = push < 1
+      cat.scale.set(1 + 0.1 * push, 1 - 0.135 * push, 1 + 0.18 * push)
+      cat.position.set(0.07 * push, 0.067 * push, -0.026 * push)
       const peek =
         smoothstep(t % 10, 1.2, 1.67) - smoothstep(t % 10, 2.53, 3.35)
       const look = Math.max(
@@ -359,7 +374,7 @@ export function Dispatch({
       )
       const blink =
         smoothstep(t % 6, 0.76, 0.91) - smoothstep(t % 6, 0.95, 1.12)
-      const up = reduced ? 1 : look
+      const up = reduced ? 1 : Math.max(push, look)
       catHead.current!.position.y =
         0.805 + 0.159 * up + 0.007 * Math.sin(t * 2.1)
       catHead.current!.rotation.set(-0.26, 0.225 - 0.345 * up, 0.095 * up)
@@ -388,6 +403,14 @@ export function Dispatch({
         <bufferGeometry {...room} />
         <meshBasicMaterial vertexColors toneMapped={false} />
       </mesh>
+      {letter && (
+        <Handoff prop="mail" departure>
+          <mesh>
+            <bufferGeometry {...letter} />
+            <meshBasicMaterial vertexColors toneMapped={false} />
+          </mesh>
+        </Handoff>
+      )}
       {keeper && (
         <mesh name="samuel" position={[0.171, -0.095, 0.102]}>
           <bufferGeometry {...keeper} />
@@ -403,7 +426,11 @@ export function Dispatch({
         <Practicals lights={lamps} />
       </group>
       {head && (
-        <>
+        <group ref={asleep}>
+          <mesh>
+            <bufferGeometry {...coat} />
+            <meshBasicMaterial vertexColors toneMapped={false} />
+          </mesh>
           <mesh ref={swish} position={[-0.813, 0.735, 0.584]}>
             <bufferGeometry {...tail} />
             <meshBasicMaterial vertexColors toneMapped={false} />
@@ -422,7 +449,7 @@ export function Dispatch({
               <meshBasicMaterial vertexColors toneMapped={false} />
             </mesh>
           </group>
-        </>
+        </group>
       )}
       <group ref={mark}>
         <Pin link={pin} position={[0, 0.912, 0.389]} />

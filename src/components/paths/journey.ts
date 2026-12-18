@@ -49,21 +49,37 @@ export function placeReader(page: HTMLElement) {
   })
 }
 
-// On the far side, pick up the action in its new setting.
-export function arrivalShot(root: HTMLElement, id: string) {
+const desk = '.hiring-brief, .hiring-file'
+export function sceneTarget(id: string, crossing?: string) {
+  if (id === 'yandex')
+    return crossing === 'paper' ? desk : '.hiring-office figure'
+  if (id === 'akts') return '.rug-preview'
+  if (id === 'epam') return '.e-scan'
+}
+
+// Follow a real control, when present, as the destination opens.
+export function landmark(root: HTMLElement, id: string) {
   const frame: Record<string, string> = {
     glite: '.glite-cafe',
-    epam: '.e-scan',
+    epam: root.dataset.flight === 'yarn' ? '.e-spool' : '.e-scan svg',
     sperasoft: '.spera-field',
-    yandex: '.hiring-cat',
+    yandex: root.dataset.flight === 'mail' ? desk : '.hiring-cat',
     lumiprobe: '.lumi-moth',
     akts: '.mill-yarn',
   }
   const selector = frame[id]
-  if (selector) {
-    const rect = root.querySelector(selector)?.getBoundingClientRect()
-    if (rect && rect.width > 0 && rect.top < innerHeight && rect.bottom > 0)
-      return rect
+  return selector ? root.querySelector(selector) : null
+}
+
+// Start with a framing estimate until any projected 3D target is ready.
+export function arrivalShot(
+  id: string,
+  root: HTMLElement,
+  target: Element | null,
+) {
+  if (target) {
+    const rect = target.getBoundingClientRect()
+    if (rect.width > 0 && rect.top < innerHeight && rect.bottom > 0) return rect
   }
   const portrait = innerHeight > innerWidth
   const targets: Record<string, [number, number]> = {

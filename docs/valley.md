@@ -38,7 +38,11 @@ The waterfront uses one Three.js scene with a separate reflection pass. The bank
 
 Follow a building or its ferry and that same canvas fills the screen. The next project starts loading once the water covers the page. On arrival, the building splits along the seams marked in its model. The roof lifts and the walls open as the room behind them takes shape. Both sets share a clock until the waterfront releases its renderer. If the canvas is unavailable, the links still take you to the same rooms.
 
-From the lake the camera keeps moving toward the flower as the room loads. Inside a room, a shorter move follows the object you chose. The index goes straight to the finished room.
+From the lake the camera keeps moving toward the flower as the room loads. The index goes straight to the finished room.
+
+Inside a room, choosing an object follows it into the next scene. The cat jumps through the office window. On the next trip a paw-stamped letter takes its place. The kids kick their ball onto the pitch and leave their kit bags behind. The trip from the workbench follows the bead juggler through a lens. The yarn cart leaves from the microscope rim. In the Weavers’ Quarter the apprentice takes the patterned rug off the mill roof and rides it home.
+
+The objects in `src/components/paths/flight/` use a transparent Three.js canvas above both rooms. Visible links prepare their models in idle time and share a spare renderer with the waterfront. The object holds its pose in midair while the destination loads. A moving mesh or a control in the new room guides the landing. The kids’ kick uses the stadium’s own ball. If the extra canvas is unavailable, the camera handles the trip on its own.
 
 Run `node scripts/cast-valley.cjs` to regenerate the two sets of waterfront stills and both animation sheets in `public/valley/`. Run `node scripts/capture-stills.cjs "$site" glite lumiprobe` to refresh the café and workbench pictures used in project previews. Use `cafe-frames` alone for the two transparent café previews that share framing with the live camera.
 
@@ -76,12 +80,13 @@ Run `NODE_PATH="$tools_dir/node_modules" node scripts/bench-crossings.cjs` to tr
 
 ### Checking each transition
 
-Use a local production URL. Run one browser at a time for timing. The lake route visits every project from home and returns after each one. The tour moves through adjacent projects, and reverse retraces it. The direct test opens each project in a new document before returning to the lake. The paths check follows the objects from the mill all the way around and back to the lake. The river check takes the same route by ferry. The voyages check tracks the actual canvas, café hinges and seats. It also exercises keyboard and touch input, Escape, Back and Forward, reduced motion and WebGL context loss. The benchmark times the whole trip, including both camera moves. Its swap column only covers the interval between them.
+Use a local production URL. Run one browser at a time for timing. The lake route visits every project from home and returns after each one. The tour moves through adjacent projects, and reverse retraces it. The direct test opens each project in a new document before returning to the lake. The paths check follows the objects from the mill all the way around and back to the lake. The river check takes the same route by ferry. The voyages check tracks the actual canvas, café hinges and seats. It also exercises keyboard and touch input, Escape, Back and Forward, reduced motion and WebGL context loss. The flights check follows each in-scene object, including the second trip after the cat and the kids have left. It checks touch, keyboard, reduced motion and browsers without View Transitions or a spare WebGL context. The benchmark times the whole trip, including both camera moves. Its swap column only covers the interval between them.
 
 ```sh
 export NODE_PATH="$tools_dir/node_modules"
 site=http://localhost:8771
 node scripts/check-voyages.cjs "$site"
+node scripts/check-flights.cjs "$site"
 for route in lake tour reverse paths river; do
   node scripts/bench-crossings.cjs "$site" "$route" desktop || break
   node scripts/bench-crossings.cjs "$site" "$route" phone || break

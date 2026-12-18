@@ -205,12 +205,14 @@ export default function YandexStory({ reduced, onReady }: StoryProps) {
               pin={harbor}
               to="marketdata"
               className="hiring-harbor"
+              carry="boat"
               label="Follow the delivery boat to MarketData’s lighthouse"
             />
             <Passage
               pin={observatory}
               to="quantori"
               className="hiring-observatory"
+              carry="pig"
               label="Visit the pig at Quantori’s night observatory"
             />
             <button

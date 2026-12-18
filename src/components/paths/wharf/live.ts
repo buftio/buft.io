@@ -1,42 +1,11 @@
 import { moor } from '../boarding'
 import { voyage } from './voyage'
-import { WebGLRenderer } from 'three'
+import { acquire, release } from './renderer'
+import type { WebGLRenderer } from 'three'
 import { initialDesign, workshopKey } from '../../marketdata/design'
 import { swatch } from '../weave'
 import { buildHarbor, type Harbor } from './harbor'
 import type { Tide } from './island'
-
-// There's only one waterfront on screen. Keep its context warm for a
-// crossing or Back, but let it go when the visitor stays to play.
-let cached: WebGLRenderer | undefined
-let timeout: number | undefined
-function acquire() {
-  if (cached) {
-    const gl = cached
-    cached = undefined
-    clearTimeout(timeout)
-    if (!gl.getContext().isContextLost()) return gl
-    gl.dispose()
-  }
-  const canvas = document.createElement('canvas')
-  const context = canvas.getContext('webgl2', { alpha: true, antialias: true })
-  if (context)
-    return new WebGLRenderer({ canvas, context, alpha: true, antialias: true })
-}
-
-function release(gl: WebGLRenderer) {
-  gl.domElement.remove()
-  if (cached || gl.getContext().isContextLost()) {
-    gl.dispose()
-    return
-  }
-  cached = gl
-  timeout = window.setTimeout(() => {
-    cached = undefined
-    gl.dispose()
-    gl.forceContextLoss()
-  }, 20000)
-}
 
 export function animate(
   node: HTMLElement,

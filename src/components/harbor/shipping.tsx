@@ -3,6 +3,7 @@
 import { useFrame } from '@react-three/fiber'
 import { useMemo, useRef, type RefObject } from 'react'
 import * as THREE from 'three'
+import { Handoff } from '../paths/flight/handoff'
 import { Practicals } from '../three/practicals'
 import { Wakes, reflectSignal } from './wakes'
 import { launch } from './launch'
@@ -159,6 +160,7 @@ export function Shipping({
   })
   return (
     <>
+      <Handoff prop="beacon" position={light.toArray()} />
       <Wakes ref={foam} />
       <Fairway channel={channel} />
       <instancedMesh

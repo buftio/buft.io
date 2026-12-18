@@ -9,6 +9,7 @@ import {
   jam,
   plum,
 } from '../glite/miniature'
+import { Handoff } from './flight/handoff'
 import { useTravel } from '../world-travel'
 import { stitchedBall } from './ball'
 import { Rug } from '../marketdata/rug'
@@ -203,7 +204,9 @@ export function Kickabout({
       </group>
       {away ? (
         <group position={[0, 0.02, 0]}>
-          <StillLife build={satchels} />
+          <Handoff prop="bags" departure>
+            <StillLife build={satchels} />
+          </Handoff>
           <Pin link={props.link} position={[0, 0.2, 0.08]} />
         </group>
       ) : (

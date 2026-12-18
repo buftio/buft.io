@@ -1,6 +1,7 @@
 'use client'
 import { openCafe } from './opening'
 import { cafeFrame } from './framing'
+import { Handoff } from '../paths/flight/handoff'
 import { SetPiece, useArrival } from '../three/arrival'
 import { useFirstFrame } from '../three/first-frame'
 import { useTravelCamera } from '../three/travel-camera'
@@ -118,12 +119,14 @@ function Plate({
           <Clay pieces={garnish} />
         </group>
       </group>
-      <group ref={cake}>
-        <StillLife build={shortcake} />
-      </group>
-      <group ref={berry} name="strawberry">
-        <StillLife build={strawberry} />
-      </group>
+      <Handoff prop="cake">
+        <group ref={cake}>
+          <StillLife build={shortcake} />
+        </group>
+        <group ref={berry} name="strawberry">
+          <StillLife build={strawberry} />
+        </group>
+      </Handoff>
     </group>
   )
 }

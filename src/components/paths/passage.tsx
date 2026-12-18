@@ -3,6 +3,7 @@
 import {
   createContext,
   useContext,
+  useEffect,
   useRef,
   type CSSProperties,
   type ReactNode,
@@ -10,6 +11,7 @@ import {
 import { projects } from '@/lib/projects'
 import { projectPath } from '../project-link'
 import { useVisibleMotion } from '../use-visible-motion'
+import { registerFlight, type Prop } from './flight/director'
 import type { PathPin } from './pin'
 
 export type PlaceId =
@@ -30,6 +32,7 @@ export type OpenProject = (
 export const PassageContext = createContext<OpenProject | undefined>(undefined)
 
 type Props = {
+  carry?: Prop
   to: PlaceId
   label: string
   pin?: PathPin
@@ -42,6 +45,7 @@ type Props = {
 
 export function Passage({
   to,
+  carry,
   label,
   anchor,
   className = '',
@@ -55,11 +59,15 @@ export function Passage({
   const link = pin ?? local
   const index = projects.findIndex((project) => project.id === to)
   useVisibleMotion(link)
+  useEffect(() => {
+    if (carry && link.current) return registerFlight(link.current)
+  }, [carry, link])
   return (
     <a
       ref={link}
       href={projectPath(index) + (anchor ?? '')}
       data-path={to}
+      data-carry={carry}
       data-projecting={pin ? '' : undefined}
       className={`passage ${className}`}
       style={style}

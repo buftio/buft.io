@@ -181,6 +181,7 @@ export default function KonturStory({
           pin={port}
           label="Follow the train carrying oranges to MarketData harbor"
           className="k-harbor"
+          carry="train"
           to="marketdata"
         />
         <div className="k-guide" ref={guide} hidden>

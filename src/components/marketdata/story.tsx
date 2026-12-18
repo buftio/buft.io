@@ -123,6 +123,7 @@ export default function CarpetFactoryStory({
             pin={yarn}
             to="epam"
             className="mill-yarn"
+            carry="yarn"
             label="Visit the tiny weavers under the EPAM microscope"
           />
           <Passage
@@ -130,6 +131,7 @@ export default function CarpetFactoryStory({
             to="glite"
             anchor={invitation}
             className="rug-invitation"
+            carry="cake"
             label="Follow the cake cart to the Glite café"
           />
           <Passage
@@ -137,6 +139,7 @@ export default function CarpetFactoryStory({
             to="sperasoft"
             anchor="#pitch"
             className="party-game"
+            carry={away ? 'bags' : undefined}
             label={
               away
                 ? 'Join the children at the Sperasoft pitch'

@@ -190,9 +190,13 @@ function load(m: Model, tide: Tide) {
   }
 }
 
-export function ferry(m: Model, tide: Tide) {
+export function tug(m: Model) {
   hull(m)
   cabin(m)
+}
+
+export function ferry(m: Model, tide: Tide) {
+  tug(m)
   load(m, tide)
   const root = m.group()
   const moth = tide.from === 'quantori' ? silkmoth(m.finish) : undefined

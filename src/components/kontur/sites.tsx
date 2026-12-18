@@ -15,6 +15,7 @@ import { RocketSite } from './models/rocket'
 import { Shop } from './models/shop'
 import { TaxOffice } from './models/tax'
 import { Toll } from './models/toll'
+import { Handoff } from '../paths/flight/handoff'
 import { Workshop } from './models/workshop'
 
 const back = (x: number) => 1 + 2.7 * (x - 1) ** 3 + 1.7 * (x - 1) ** 2
@@ -108,7 +109,10 @@ export function Sites({
             >
               <Bounce game={game} reduced={reduced} site={name}>
                 {name === 'shop' ? (
-                  <Shop game={game} reduced={reduced} />
+                  <>
+                    <Handoff prop="fruit" position={[0, 1.66, -0.38]} />
+                    <Shop game={game} reduced={reduced} />
+                  </>
                 ) : name === 'business' ? (
                   <Business game={game} reduced={reduced} />
                 ) : name === 'tax' ? (

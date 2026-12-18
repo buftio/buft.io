@@ -4,6 +4,7 @@ import { SetPiece } from '../three/arrival'
 import { Kickabout } from '../paths/kickabout'
 import type { PathPin } from '../paths/pin'
 import { Spinner } from './spinner'
+import { Handoff } from '../paths/flight/handoff'
 import { CakeCart } from './cake-cart'
 import { initialDesign } from './design'
 import { DioramaResolution, useDioramaResolution } from '../three/first-frame'
@@ -162,7 +163,13 @@ function Environment(props: Props) {
           scale={narrow ? 0.86 : 0.945}
         >
           <SetPiece from={[-1.93, 0, 0.45]} start={0.18} end={0.88}>
-            <Spinner link={props.yarn} paused={props.reduced} working={busy} />
+            <Handoff prop={['cart', 'rug']} offset={[0, 0.64, 0.03]}>
+              <Spinner
+                link={props.yarn}
+                paused={props.reduced}
+                working={busy}
+              />
+            </Handoff>
           </SetPiece>
         </group>
         <group

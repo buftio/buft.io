@@ -1,3 +1,4 @@
+import { Handoff } from '../paths/flight/handoff'
 import { useFrame } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
 import * as THREE from 'three'
@@ -147,6 +148,7 @@ export function Railway({
       scale-x={0.92}
       position={[-1.595, 0, track]}
     >
+      <Handoff prop="train" position={[-0.5, 0.36, 0]} />
       <mesh>
         <bufferGeometry {...shell} />
         <meshBasicMaterial vertexColors toneMapped={false} />

@@ -2,9 +2,10 @@
 
 import { createContext, useContext, type RefObject } from 'react'
 import { coverMs, embark, openingMs, type Voyage } from './paths/boarding'
+import { follow, type Flight } from './paths/flight/director'
 import { teamAtMatch } from './paths/memory'
 import { crossings, frameShot, matchShots, splitShot } from './paths/framing'
-import { arrivalShot } from './paths/journey'
+import { arrivalShot, landmark, sceneTarget } from './paths/journey'
 import { projects } from '@/lib/projects'
 
 type Place = number | null
@@ -20,6 +21,7 @@ export class WorldTravel {
   private frame = 0
   private dissolve?: ViewTransition
   private voyage?: Voyage
+  flight?: Flight
   private setting = 1
   private preview = false
   private takeoff = 0
@@ -97,42 +99,37 @@ export class WorldTravel {
     if (
       root.toggleAttribute(
         'data-fade-only',
-        this.fadeOnly && this.matching && !this.pass,
+        this.fadeOnly && this.matching && !this.pass && !this.flight,
       )
     ) {
       this.light = null
       root.dataset.scene = id
       return
     }
-    const mobile = innerWidth < 760 || innerHeight > innerWidth
-    const selectors: Record<string, string> = {
-      yandex:
-        root.dataset.crossing === 'paper'
-          ? '.hiring-brief, .hiring-file'
-          : '.hiring-office figure',
-      akts: '.rug-preview',
-      epam: '.e-scan',
-    }
+    const { innerWidth: width, innerHeight: height } = window
+    const mobile = width < 760 || height > width
     const link = root.dataset.through
     const shot =
       root.dataset.match && !link && !this.shortcut ? matchShots[id] : undefined
-    const selector = shot?.target ?? selectors[id]
+    const selector = shot?.target ?? sceneTarget(id, root.dataset.crossing)
     const object =
       through?.querySelector('.river-ferry:hover') ??
       through?.querySelector('.river-houses') ??
       through
+    const target = link && !through ? landmark(root, id) : null
     const box = link
-      ? (object?.getBoundingClientRect() ?? arrivalShot(root, id))
+      ? (object?.getBoundingClientRect() ?? arrivalShot(id, root, target))
       : selector && root.querySelector(selector)?.getBoundingClientRect()
+    if (this.flight && !through && box) this.flight.land(box, target)
     const framed =
-      box && (link || (box.width && box.top >= 0 && box.bottom <= innerHeight))
+      box && (link || (box.width && box.top >= 0 && box.bottom <= height))
     if (framed) {
       this.aim(
-        (box.left + box.width / 2) / innerWidth,
+        (box.left + box.width / 2) / width,
         (box.top +
           box.height / 2 -
           (!link && id === 'lumiprobe' ? box.width * 0.27 : 0)) /
-          innerHeight,
+          height,
       )
     } else {
       const targets: Record<string, [number, number]> = {
@@ -166,8 +163,8 @@ export class WorldTravel {
         .querySelector('.project-dialog > .river')
         ?.getBoundingClientRect()
       let framing = frameShot(
-        innerWidth,
-        innerHeight,
+        width,
+        height,
         this.x,
         this.y,
         zoom,
@@ -176,8 +173,8 @@ export class WorldTravel {
       if (through && root.hasAttribute('data-follow')) {
         const { first, rest } = splitShot(
           framing,
-          (this.x - 0.5) * innerWidth,
-          (this.y - 0.5) * innerHeight,
+          (this.x - 0.5) * width,
+          (this.y - 0.5) * height,
         )
         document.documentElement.style.setProperty(
           '--close-up',
@@ -186,8 +183,7 @@ export class WorldTravel {
         framing = first
       }
       const { scale, dx, dy } = framing
-      if (this.pass)
-        this.pass.size = (Math.min(innerWidth, innerHeight) * 0.078) / scale
+      if (this.pass) this.pass.size = (Math.min(width, height) * 0.078) / scale
       root.style.setProperty('--travel-scale', String(scale))
       root.style.setProperty(
         '--pivot-shift',
@@ -195,19 +191,23 @@ export class WorldTravel {
       )
       root.style.setProperty(
         '--pivot',
-        `${innerWidth * this.x}px ${innerHeight * this.y - bounds.top}px`,
+        `${width * this.x}px ${height * this.y - bounds.top}px`,
       )
       if (river) {
         root.style.setProperty(
           '--river-pivot',
-          `${innerWidth * this.x}px ${innerHeight * this.y - river.top}px`,
+          `${width * this.x}px ${height * this.y - river.top}px`,
         )
       }
     }
     this.lastLight = ''
-    this.light = root.querySelector(
-      index === null ? ':scope > .crossing i' : '.project-dialog > .crossing i',
-    )
+    this.light = this.flight
+      ? null
+      : root.querySelector(
+          index === null
+            ? ':scope > .crossing i'
+            : '.project-dialog > .crossing i',
+        )
     root.dataset.scene = id
   }
 
@@ -299,16 +299,21 @@ export class WorldTravel {
         : projects[Math.min(from, to)].id +
           '/' +
           projects[Math.max(from, to)].id
-    root.dataset.crossing = crossings[pair] ?? 'light'
-    if (through && from !== null) root.dataset.through = projects[from].id
-    if (through?.matches('.party-game') && !this.fadeOnly && !teamAtMatch()) {
+    if (through?.matches('.party-game') && !teamAtMatch()) {
       this.pass = { time: 0, size: 0 }
     }
     const match = typeof document.startViewTransition === 'function'
     this.shortcut = !!pair && !through
     if (this.shortcut) root.dataset.shortcut = ''
+    if (through && !this.pass) this.flight = follow(through)
+    root.dataset.crossing = crossings[pair] ?? 'light'
+    if (through && from !== null) root.dataset.through = projects[from].id
+    if (this.flight) root.dataset.flight = this.flight.prop
     const assemble =
-      to !== null && !this.shortcut && !this.pass && !this.fadeOnly
+      to !== null &&
+      !this.shortcut &&
+      !this.pass &&
+      (!this.fadeOnly || !!this.flight)
     const swap = () => {
       this.stage = 'loading'
       this.setting = assemble ? 0 : 1
@@ -350,7 +355,9 @@ export class WorldTravel {
       const flight = document.startViewTransition(() => {
         if (this.dissolve !== flight) return
         document.documentElement.dataset.passage = 'holding'
-        swap()
+        // Give the traveller a frame of its own before mounting the next room.
+        if (this.flight) this.frame = requestAnimationFrame(swap)
+        else swap()
       })
       this.dissolve = flight
       void flight.ready.catch(() => {
@@ -370,12 +377,12 @@ export class WorldTravel {
       through &&
       match &&
       !this.pass &&
-      !this.fadeOnly &&
+      (!this.fadeOnly || this.flight) &&
       !through.closest('.river')
     ) {
       root.dataset.follow = ''
       this.focus(from, through)
-      this.animate(80, true, cross)
+      this.animate(this.flight?.lead ?? 80, true, cross)
       return
     }
     this.focus(from, through)
@@ -397,8 +404,10 @@ export class WorldTravel {
   ready(at: Place, preview = false) {
     if (this.stage !== 'loading' || this.destination !== at) return
     clearTimeout(this.timer)
-    const wait = this.takeoff + 304 - performance.now()
-    if (this.takeoff && wait > 0) {
+    const wait =
+      (this.flight?.revealAt ?? (this.takeoff ? this.takeoff + 304 : 0)) -
+      performance.now()
+    if (wait > 0) {
       this.timer = window.setTimeout(
         () => this.ready(at, preview),
         Math.ceil(wait),
@@ -424,7 +433,8 @@ export class WorldTravel {
     if (this.takeoff || this.dissolve) this.draw(1)
     if (this.dissolve) document.documentElement.dataset.passage = 'revealing'
     this.animate(
-      this.pass ? 520 : this.shortcut ? 190 : at === null ? 360 : 358,
+      this.flight?.descent ??
+        (this.pass ? 520 : this.shortcut ? 190 : at === null ? 360 : 358),
       false,
       () => this.cancel(),
     )
@@ -445,6 +455,8 @@ export class WorldTravel {
     this.preview = false
     this.takeoff = 0
     this.shortcut = false
+    this.flight?.stop()
+    this.flight = undefined
     this.voyage?.stop()
     this.voyage = undefined
     if (this.pass) {
@@ -464,6 +476,7 @@ export class WorldTravel {
       delete this.root.dataset.launch
       delete this.root.dataset.assembling
       delete this.root.dataset.shore
+      delete this.root.dataset.flight
       delete this.root.dataset.shortcut
       delete this.root.dataset.through
       delete this.root.dataset.match

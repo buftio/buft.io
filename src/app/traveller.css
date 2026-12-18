@@ -1,0 +1,59 @@
+/* A live layer above both rooms, excluded from the frozen departure frame. */
+[data-flight] .project-dialog > .crossing {
+  view-transition-name: traveller;
+  animation: none;
+  background: transparent;
+}
+[data-flight] .crossing i,
+[data-flight] .crossing svg {
+  display: none;
+}
+[data-flight] .crossing canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+html[data-passage]::view-transition-group(traveller) {
+  animation: none;
+  z-index: 3;
+}
+html[data-passage]::view-transition-old(traveller) {
+  display: none;
+}
+html[data-passage]::view-transition-new(traveller) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+/* Only the backdrop darkens. Without a retained frame it covers the
+   swap entirely, leaving the traveller in full light. */
+[data-flight] .project-dialog > .crossing::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse closest-side,
+    color-mix(in srgb, var(--sky), #281526 57%),
+    #170f22 120%
+  );
+}
+[data-match][data-flight] .project-dialog > .crossing::before {
+  opacity: 0.25;
+}
+[data-flight][data-scene] .project-dialog > .crossing::before {
+  animation: lower-lights var(--flight) ease-in-out var(--direction) both;
+}
+@keyframes lower-lights {
+  from {
+    opacity: 0;
+  }
+}
+[data-flight='moth']:not([data-delivered]) :is(.q-wings, .lumi-moth),
+[data-flight='lens']:not([data-delivered]) :is(.lumi-juggler, .e-scan > svg),
+[data-flight='yarn']:not([data-delivered]) .e-wind,
+[data-flight='cart']:not([data-delivered])
+  .e-wool-run
+  svg
+  :is(.e-wagon, .e-feed, .e-apprentice) {
+  visibility: hidden;
+}
