@@ -2,6 +2,7 @@
 
 import { useFrame } from '@react-three/fiber'
 import { SceneCanvas as Canvas } from '@/components/three/scene-canvas'
+import { DisplayFrames } from '@/components/three/ambient-frames'
 import { X } from 'lucide-react'
 import { useEffect, useRef, type RefObject } from 'react'
 import { Box3, Vector3, type Group, type PerspectiveCamera } from 'three'
@@ -228,7 +229,7 @@ export default function Inspect({
         <div className="k-inspect-view">
           <Canvas
             shadows="percentage"
-            frameloop={reduced ? 'demand' : 'always'}
+            frameloop="demand"
             dpr={[1, 1.5]}
             resize={{ scroll: false, offsetSize: true, debounce: 0 }}
             camera={{ fov: 30, position: [3, 2.6, 4] }}
@@ -238,6 +239,7 @@ export default function Inspect({
             <Turntable reduced={reduced} margin={'item' in look ? 1.3 : 1.05}>
               <Model game={game} look={look} stage={stage} />
             </Turntable>
+            <DisplayFrames paused={reduced} />
           </Canvas>
         </div>
         <div className="k-inspect-text">

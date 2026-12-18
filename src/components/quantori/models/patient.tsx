@@ -4,6 +4,8 @@ import { useFrame } from '@react-three/fiber'
 import { useRef, type RefObject } from 'react'
 import { MathUtils, type Group, type Vector3 } from 'three'
 import { timeline } from '../layout'
+import { Bake, Slim } from '../bake'
+import { tinted } from './pig'
 import { Clay, palette, type GroupProps } from '../../marketdata/models/clay'
 
 export type PatientProps = GroupProps & {
@@ -102,9 +104,9 @@ export function Patient({ pose, hurt, reach, ...props }: PatientProps) {
     }
   })
   const sick = pose === 'recline'
-  return (
+  const model = (
     <group {...props}>
-      <group ref={root} name="patient">
+      <group ref={root} name="patient" userData={{ live: true }}>
         {sick && (
           <group name="patient-pillow" position={[0, 0.065, -0.8]}>
             <Clay color="#fcfaf3" size={[0.62, 0.14, 0.4]} />
@@ -118,6 +120,7 @@ export function Patient({ pose, hurt, reach, ...props }: PatientProps) {
         <group
           ref={breathing}
           name="patient-body"
+          userData={{ live: true }}
           position={sick ? [0, 0.21, 0.11] : [0, 0, 0]}
           rotation={sick ? [-Math.PI / 2, 0, 0] : [0, 0, 0]}
         >
@@ -183,7 +186,12 @@ export function Patient({ pose, hurt, reach, ...props }: PatientProps) {
             size={[0.13, 0.12, 0.13]}
             position={[0, 0.75, 0]}
           />
-          <group ref={head} name="patient-head" position={[0, 0.93, 0]}>
+          <group
+            ref={head}
+            name="patient-head"
+            userData={{ live: true }}
+            position={[0, 0.93, 0]}
+          >
             <Clay shape="sphere" color={skin} size={[0.38, 0.4, 0.35]} />
             <Clay
               shape="sphere"
@@ -256,7 +264,11 @@ export function Patient({ pose, hurt, reach, ...props }: PatientProps) {
               />
             )}
             {scared && (
-              <group ref={sweat} position={[0.15, 0.1, 0.13]}>
+              <group
+                ref={sweat}
+                userData={{ live: true }}
+                position={[0.15, 0.1, 0.13]}
+              >
                 <Clay
                   shape="sphere"
                   color="#bfe6ff"
@@ -291,6 +303,7 @@ export function Patient({ pose, hurt, reach, ...props }: PatientProps) {
                 arms.current[i] = node
               }}
               name={`patient-arm-${i}`}
+              userData={{ live: true }}
               position={[s * 0.23, 0.69, 0]}
               rotation={[0, 0, s * 0.15]}
             >
@@ -326,5 +339,10 @@ export function Patient({ pose, hurt, reach, ...props }: PatientProps) {
         </group>
       </group>
     </group>
+  )
+  return (
+    <Bake tint={tinted} version={pose}>
+      <Slim>{model}</Slim>
+    </Bake>
   )
 }

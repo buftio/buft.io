@@ -66,7 +66,7 @@ In the first pass (`1f41ff4`) on the local production Worker, median heading pai
 
 The second pass took the median first traveler render from 1,412 ms to 1,247 ms and cut resources from 1,016 KiB to 922 KiB. The heading painted in 252 ms. The six camera jumps held 60 fps at a canvas width of 2,160 pixels.
 
-The last table measures the lake separately at 1440 × 900, with no throttling and one device pixel per CSS pixel. On a 60 Hz display, a ripple and the shift to moonlight each went from 30 to 60 fps. Between interactions the lake ran at about 30 fps. Reduced motion produced no idle frames.
+The last table measures the lake separately at 1440 × 900, with no throttling and one device pixel per CSS pixel. On a 60 Hz display, a ripple and the shift to moonlight each went from 30 to 60 fps. Between interactions the lake ran at about 30 fps. Rings from the fish, the boat and the blooms advance at up to 60 fps, while a tapped ripple follows every display frame. Reduced motion produced no idle frames.
 
 ## Project scenes
 
@@ -74,7 +74,7 @@ Every story remains a separate import. A direct project visit now requests that 
 
 `npm run build` ends with `scripts/compile-hints.mjs`, which marks every JavaScript chunk with Chrome's `allFunctionsCalledOnLoad` hint. Chrome then compiles the code on a background thread as it downloads instead of pausing the page the first time each function runs. The traveler, rock and café models are requested with a content hash in the query string, so `public/_headers` can cache them for a year. The EPAM kingdom reads its fat deposits from `src/components/epam/war/fat-deposits.json` instead of downloading the zoom-level-3 tiles to count fat cells. Run `node scripts/bake-deposits.mjs` if the slide changes.
 
-In the initial animated scenes at 1440 × 900, Glite's desert went from 124 to 61 draw calls per frame and the AKTS workshop from 280 to 222. Kontur pauses its factory simulation while the inspector is open. The inspector keeps its own animation loop.
+In the initial animated scenes at 1440 × 900, Glite's desert went from 124 to 61 draw calls per frame and the AKTS workshop from 280 to 222. Kontur pauses its factory simulation while the inspector is open. The inspector keeps its own animation loop. Both run their ambient motion at up to 60 fps; the town follows every display frame while its camera moves, a pointer is down, the stamp lands or a prop flies.
 
 The miniature sets share ivory highlights, warm brass and plum shadows from `src/components/three/finishes.ts`. Batch small props with the same finish and keep moving parts separate. The incoming scene signals readiness after its first draw. Glite, Quantori and MarketData follow display frames while their cameras travel, then switch back to their ambient timers. The other six project views zoom with a CSS transform.
 

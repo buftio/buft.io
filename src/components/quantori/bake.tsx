@@ -77,13 +77,15 @@ const paint = (part: BufferGeometry, material: MeshStandardMaterial) => {
   part.setAttribute('color', new BufferAttribute(colors, 3))
 }
 
-/** Merges the clay pieces inside into one mesh per material, so a model built from dozens of parts costs a few draw calls. Groups marked `userData.live` keep moving and carry their own merged pieces. With `tint`, plain clay of every color folds into one mesh that carries its colors per vertex. */
+/** Merges the clay pieces inside into one mesh per material, so a model built from dozens of parts costs a few draw calls. Groups marked `userData.live` keep moving and carry their own merged pieces. With `tint`, plain clay of every color folds into one mesh that carries its colors per vertex. Parts that don't cast shadows merge apart from those that do. */
 export function Bake({
   children,
   tint,
+  version,
 }: {
   children: ReactNode
   tint?: MeshStandardMaterial
+  version?: unknown
 }) {
   const root = useRef<Group>(null)
   useLayoutEffect(() => {
@@ -92,7 +94,10 @@ export function Bake({
     group.updateWorldMatrix(true, true)
     const buckets = new Map<
       Object3D,
-      Map<Material, { parts: BufferGeometry[]; shadow: boolean }>
+      Map<
+        string,
+        { material: Material; parts: BufferGeometry[]; shadow: boolean }
+      >
     >()
     const sources: Mesh[] = []
     for (const mesh of meshesOf(group)) {
@@ -110,16 +115,21 @@ export function Bake({
       const folded = !!tint && plain(own)
       if (folded) paint(part, own)
       const material = folded ? tint : own
-      const bucket = byMaterial.get(material) ?? { parts: [], shadow: false }
+      const key = material.uuid + mesh.castShadow
+      const bucket = byMaterial.get(key) ?? {
+        material,
+        parts: [],
+        shadow: false,
+      }
       bucket.parts.push(part)
       bucket.shadow ||= mesh.castShadow && radius(mesh, local) >= SMALL
-      byMaterial.set(material, bucket)
+      byMaterial.set(key, bucket)
       buckets.set(anchor, byMaterial)
       sources.push(mesh)
     }
     const baked: Mesh[] = []
     for (const [anchor, byMaterial] of buckets)
-      for (const [material, { parts, shadow }] of byMaterial) {
+      for (const { material, parts, shadow } of byMaterial.values()) {
         const geometry = mergeGeometries(parts)
         parts.forEach((part) => part.dispose())
         if (!geometry) continue
@@ -137,7 +147,7 @@ export function Bake({
       })
       sources.forEach((mesh) => (mesh.visible = true))
     }
-  }, [tint])
+  }, [tint, version])
   return <group ref={root}>{children}</group>
 }
 
