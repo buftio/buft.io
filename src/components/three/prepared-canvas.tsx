@@ -64,8 +64,6 @@ function Prepare({ done }: { done: (ready: boolean) => void }) {
       timer = window.setTimeout(() => {
         const { gl, scene, camera } = get()
         if (!gl.extensions.has('KHR_parallel_shader_compile')) return finish()
-        // Textures ask the driver for this limit on their first upload.
-        gl.capabilities.getMaxAnisotropy()
         const slices = compileInSlices(gl, scene, camera, () => active)
         rest = slices.rest
         slices.finished.then(finish, finish)

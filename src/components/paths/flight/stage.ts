@@ -70,6 +70,14 @@ export function prepare(root: HTMLElement) {
   let idle = 0
   let primed = false
   let closed = false
+  // A new context waits for the GPU, so stay out of the way of any trip.
+  const busy = () =>
+    document.hidden ||
+    !root.dataset.scene ||
+    'passage' in document.documentElement.dataset ||
+    ['crossing', 'assembling', 'flight', 'launch', 'through'].some(
+      (step) => step in root.dataset,
+    )
   const schedule = () => {
     if (!closed && !timer && !idle && waiting.size)
       timer = window.setTimeout(warm, 110)
@@ -77,14 +85,14 @@ export function prepare(root: HTMLElement) {
   function warm() {
     timer = 0
     if (document.hidden || !waiting.size) return
-    if (root.hasAttribute('data-crossing')) return schedule()
+    if (busy()) return schedule()
     if (typeof requestIdleCallback === 'function')
       idle = requestIdleCallback(build)
     else build()
   }
   function build() {
     idle = 0
-    if (document.hidden || root.hasAttribute('data-crossing')) return schedule()
+    if (busy()) return schedule()
     const link = waiting.values().next().value
     if (!link) return
     if (!primed) {
