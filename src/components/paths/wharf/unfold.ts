@@ -12,6 +12,7 @@ function joints(root: Group) {
     }
     const shape: BufferGeometry = solid.geometry
     const index = shape.index!.array
+    if (!shape.boundingSphere) shape.computeBoundingSphere()
     solid.visible = false
     groups.forEach((group, i) => {
       const ranges = shape.groups.filter((r) => r.materialIndex === i)
@@ -29,6 +30,7 @@ function joints(root: Group) {
       const g = new BufferGeometry()
       g.attributes = { ...shape.attributes }
       g.setIndex(new BufferAttribute(indices, 1))
+      g.boundingSphere = shape.boundingSphere!.clone()
       const mesh = new Mesh(g, solid.material)
       mesh.frustumCulled = false
       mesh.renderOrder = solid.renderOrder

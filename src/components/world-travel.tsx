@@ -318,12 +318,13 @@ export class WorldTravel {
       this.stage = 'loading'
       this.setting = assemble ? 0 : 1
       if (this.pass) this.pass.time = 0
-      delete root.dataset.scene
       this.light = null
       this.aim(0.5, 0.5)
       // Asset failures must never trap visitors behind the transition.
       this.timer = window.setTimeout(() => this.ready(to), 760)
+      // The commit scrolls the page. Let it reuse the last frame's layout.
       commit()
+      delete root.dataset.scene
     }
     if (through && from !== null && to !== null) {
       this.voyage = embark(through, swap, () => this.cancel())
@@ -354,10 +355,10 @@ export class WorldTravel {
       // Awaiting its first animation frame in the update callback stalls paint.
       const flight = document.startViewTransition(() => {
         if (this.dissolve !== flight) return
-        document.documentElement.dataset.passage = 'holding'
         // Give the traveller a frame of its own before mounting the next room.
         if (this.flight) this.frame = requestAnimationFrame(swap)
         else swap()
+        document.documentElement.dataset.passage = 'holding'
       })
       this.dissolve = flight
       void flight.ready.catch(() => {
