@@ -204,8 +204,8 @@ export default function Thanks() {
             <p>
               The icons come from{' '}
               <Source href="https://lucide.dev/">Lucide</Source>. The type is{' '}
-              <Source href="https://github.com/CatharsisFonts/Cormorant">
-                Cormorant
+              <Source href="https://github.com/undercasetype/Fraunces">
+                Fraunces
               </Source>
               ,{' '}
               <Source href="https://fonts.google.com/specimen/Manrope">

@@ -28,7 +28,11 @@ export function GardenStart({
   onUnavailable: (value: boolean) => void
 }) {
   if (landing) {
-    for (const font of ['cormorant', 'manrope-semibold', 'manrope-regular'])
+    for (const font of [
+      'fraunces-light',
+      'manrope-semibold',
+      'manrope-regular',
+    ])
       preload('/fonts/' + font + '.woff2', {
         as: 'font',
         type: 'font/woff2',

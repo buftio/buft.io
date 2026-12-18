@@ -2,9 +2,9 @@
 @config '../../tailwind.config.ts';
 
 @font-face {
-  font-family: Cormorant;
-  src: url('/fonts/cormorant.woff2') format('woff2');
-  font-weight: 500;
+  font-family: Fraunces;
+  src: url('/fonts/fraunces-light.woff2') format('woff2');
+  font-weight: 300;
   font-display: swap;
 }
 @font-face {
@@ -26,7 +26,7 @@
   font-display: swap;
 }
 :root {
-  --font-display: Cormorant, Georgia, serif;
+  --font-display: Fraunces, Georgia, serif;
   --font-text: Manrope, Arial, sans-serif;
   --font-data: 'DM Mono', ui-monospace, monospace;
   --font-label: var(--font-text);
@@ -35,15 +35,15 @@
   --text-md: 16px;
   --text-lg: 20px;
   --text-xl: 24px;
-  --text-2xl: clamp(24px, 2.2vw, 32px);
+  --text-2xl: clamp(22px, 1.9vw, 28px);
   --text-lede: clamp(16px, 1.4vw, 20px);
-  --display-title: clamp(46px, min(7.5vw, 12dvh), 120px);
+  --display-title: clamp(40px, min(6.4vw, 10.4dvh), 104px);
   --weight-regular: 400;
-  --weight-display: 500;
+  --weight-display: 300;
   --weight-strong: 600;
   --track-caps: 0.12em;
   --track-head: -0.03em;
-  --track-display: -0.05em;
+  --track-display: -0.025em;
   --leading-display: 0.95;
   --leading-tight: 1.2;
   --leading-ui: 1.4;
@@ -51,12 +51,12 @@
 }
 @media (max-aspect-ratio: 1/1) {
   :root {
-    --display-title: clamp(44px, 12vw, 76px);
+    --display-title: clamp(38px, 10.4vw, 66px);
   }
 }
 @media (max-height: 500px) {
   :root {
-    --display-title: 40px;
+    --display-title: 35px;
   }
 }
 :root,
