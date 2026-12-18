@@ -141,7 +141,8 @@ function openTop(mark: HTMLElement | null) {
     dialog.showModal()
   }
   const observer = new IntersectionObserver(
-    ([entry]) => dialog.toggleAttribute('data-scrolled', !entry.isIntersecting),
+    (entries) =>
+      dialog.toggleAttribute('data-scrolled', !entries.at(-1)?.isIntersecting),
     { root: dialog },
   )
   observer.observe(mark)
