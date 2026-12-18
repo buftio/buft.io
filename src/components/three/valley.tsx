@@ -1,7 +1,7 @@
 'use client'
 
 import { useFrame, useLoader, useThree } from '@react-three/fiber'
-import { useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { windMap, waterMotion } from './water'
 import { Lanterns } from './lanterns'
@@ -9,6 +9,7 @@ import { atmosphere, frameSky, type LakeSky } from './sunset'
 import { breeze } from './reeds'
 import { rippleMotion, type Ripples } from './ripples'
 import { advanceSky, skyMotion, skyPosition } from './daylight'
+import { displayClock } from './ambient-frames'
 import { projects, waterLevel } from '@/lib/projects'
 
 const skyVertex = `
@@ -139,6 +140,12 @@ export function Valley({
   const rim = useRef<THREE.DirectionalLight>(null)
   const painting = useLoader(PaintingLoader, '/valley.avif')
   const shader = useRef<THREE.ShaderMaterial>(null)
+  const tapped = useRef(false)
+  const swell = useMemo(
+    () => displayClock(invalidate, () => ripples.count > 0),
+    [invalidate, ripples],
+  )
+  useEffect(() => swell.stop, [swell])
   const initial = useMemo(
     () => ({
       painting: { value: painting },
@@ -174,7 +181,9 @@ export function Valley({
     if (!reduced) {
       uniforms.time.value += dt
       ripples.advance(dt)
-      if (ripples.count) invalidate()
+      if (!ripples.count) tapped.current = false
+      else if (tapped.current) invalidate()
+      else swell.start()
     } else ripples.count = 0
     sky.time.value = uniforms.time.value
     ripples.sync(uniforms)
@@ -220,6 +229,7 @@ export function Valley({
         onClick={({ point, delta }) => {
           if (reduced || delta > 6) return
           ripples.tap(point.x, point.z)
+          tapped.current = true
           invalidate()
         }}
       >
