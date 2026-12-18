@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { setImmediate as tick } from 'node:timers/promises'
+import { setImmediate as tick, setTimeout as later } from 'node:timers/promises'
 import { Scene, PerspectiveCamera, RGBFormat, RGBAFormat } from 'three'
 import { attachFilm } from '../src/components/three/film.ts'
 import { frameSky, lakeSky } from '../src/components/three/sunset.ts'
@@ -111,7 +111,7 @@ test('link the passes against the targets they draw to and allocate the frame be
   assert.equal(print.target, null)
   assert.equal(allocated.length, 0)
   assert.equal(renderer.getRenderTarget(), null)
-  await tick()
+  await later()
   const [frame] = allocated
   assert.equal(frame.width, 877)
   assert.equal(render(), frame)
@@ -120,7 +120,7 @@ test('link the passes against the targets they draw to and allocate the frame be
   detach()
   gl.lost = true
   attachFilm(scene, renderer, 'lab')
-  await tick()
+  await later()
   assert.equal(compiled.length, 2)
   assert.equal(allocated.length, 1)
 })
