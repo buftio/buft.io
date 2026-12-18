@@ -2,18 +2,25 @@ const assert = require('node:assert/strict')
 
 function trackDelivery() {
   const tracker = (window.__THREE_DEVTOOLS__ = new EventTarget())
-  let scene
+  const scenes = []
   tracker.addEventListener('observe', ({ detail }) => {
-    if (detail.isScene) scene = detail
+    if (detail.isScene) scenes.push(detail)
   })
-  window.drops = () => scene?.getObjectsByProperty('name', 'serum-drop').length
+  const room = () => scenes.findLast((s) => s.getObjectByName('hip-contact'))
+  window.drops = () =>
+    scenes.reduce(
+      (sum, s) => sum + s.getObjectsByProperty('name', 'serum-drop').length,
+      0,
+    )
   window.watchDelivery = () => {
-    scene.traverseVisible((node) => {
-      if (node.name === 'syringe')
-        throw Error('Syringe visible before the fold')
-    })
+    for (const scene of scenes)
+      scene.traverseVisible((node) => {
+        if (node.name === 'syringe')
+          throw Error('Syringe visible before the fold')
+      })
     window.delivery = []
     const sample = () => {
+      const scene = room()
       const hip = scene?.getObjectByName('hip-contact')
       if (hip) {
         const tip = scene.getObjectByName('syringe-tip')
