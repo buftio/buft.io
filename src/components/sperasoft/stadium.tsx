@@ -1,3 +1,4 @@
+import { SetPiece } from '../three/arrival'
 import { plum, ivory } from '../three/finishes'
 import { memo } from 'react'
 import type { SceneState } from './types'
@@ -240,8 +241,12 @@ export const Stadium = memo(function Stadium(props: GoalProps) {
       <Instanced shape="cone" items={firs.items} castShadow={false} />
       <Instanced shape="cylinder" items={posts.items} />
       <Beads lit items={lamps.items} />
-      <Net end={-1} {...props} />
-      <Net end={1} {...props} />
+      <SetPiece from={[0, 17, 0]} start={0.03} end={0.79}>
+        <Net end={-1} {...props} />
+      </SetPiece>
+      <SetPiece from={[0, -17, 0]} start={0.1} end={0.88}>
+        <Net end={1} {...props} />
+      </SetPiece>
       <Floodlights
         on={props.pitchLive}
         end={props.reaction === 'cheer' ? 1 : -1}

@@ -1,4 +1,5 @@
 'use client'
+import { SetPiece } from '../three/arrival'
 import { useFirstFrame } from '../three/first-frame'
 
 import { useFrame, useThree } from '@react-three/fiber'
@@ -302,8 +303,10 @@ function Office({
         arriving={!arrived && stage === 'review'}
         stamped={stage === 'hired' || stage === 'rejected'}
       />
-      <DeskLamp lit={lit} toggle={toggle} />
-      <Lamplight lit={lit} />
+      <SetPiece from={[1.7, 0, 0]} start={0.15} end={0.84}>
+        <DeskLamp lit={lit} toggle={toggle} />
+        <Lamplight lit={lit} />
+      </SetPiece>
       <group key={candidate} ref={person} position={[0, 0, -0.1]} scale={1.7}>
         <Shopper
           variant={candidate + 1}
@@ -311,24 +314,31 @@ function Office({
           color={shirts[candidate]}
         />
       </group>
-      <group ref={paper} position={[0, 0.9, 1.4]} rotation={[0, 0.13, 0]}>
-        <Clay color="#f4eedb" size={[1.3, 0.02, 0.75]} />
-        {[0, 1, 2].map((i) => (
-          <Clay
-            key={i}
-            color="#8f9484"
-            size={[0.5 + i * 0.2, 0.012, 0.015]}
-            position={[0, 0.018, -0.12 + i * 0.11]}
-          />
-        ))}
-        <group ref={scanner}>
-          <Clay
-            color="#9bc9a7"
-            size={[0.025, 0.02, 0.72]}
-            position={[0, 0.04, 0]}
-          />
+      <SetPiece
+        from={[-1.42, 0.99, -0.8]}
+        turn={[-0.24, 0.37, 0.15]}
+        start={0.26}
+        end={1}
+      >
+        <group ref={paper} position={[0, 0.9, 1.4]} rotation={[0, 0.13, 0]}>
+          <Clay color="#f4eedb" size={[1.3, 0.02, 0.75]} />
+          {[0, 1, 2].map((i) => (
+            <Clay
+              key={i}
+              color="#8f9484"
+              size={[0.5 + i * 0.2, 0.012, 0.015]}
+              position={[0, 0.018, -0.12 + i * 0.11]}
+            />
+          ))}
+          <group ref={scanner}>
+            <Clay
+              color="#9bc9a7"
+              size={[0.025, 0.02, 0.72]}
+              position={[0, 0.04, 0]}
+            />
+          </group>
         </group>
-      </group>
+      </SetPiece>
       {hired.map((variant, i) => (
         <group
           key={variant}

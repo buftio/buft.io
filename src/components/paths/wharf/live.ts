@@ -1,3 +1,5 @@
+import { moor } from '../boarding'
+import { voyage } from './voyage'
 import { WebGLRenderer } from 'three'
 import { initialDesign, workshopKey } from '../../marketdata/design'
 import { swatch } from '../weave'
@@ -132,6 +134,47 @@ export function animate(
     if (!reduced) schedule()
   }
 
+  const untie = moor(node, (link, swap, finish) => {
+    if (!gl || !view || failed || closed || gl.getContext().isContextLost())
+      return
+    const screen = node
+      .closest('dialog')
+      ?.querySelector<HTMLElement>(':scope > .crossing')
+    const rect = node.getBoundingClientRect()
+    if (
+      !screen ||
+      !rect.width ||
+      !rect.height ||
+      rect.top >= innerHeight ||
+      rect.bottom <= 0
+    )
+      return
+    suspend()
+    const renderer = gl
+    const harbor = view
+    gl = undefined
+    view = undefined
+    renderer.domElement.removeEventListener('webglcontextlost', fallback)
+    renderer.domElement.removeEventListener('webglcontextrestored', restore)
+    node.removeAttribute('data-live')
+    const right = link.classList.contains('river-right')
+    return voyage(
+      renderer,
+      harbor,
+      clock,
+      rect,
+      screen,
+      right,
+      right && attention === 2,
+      swap,
+      finish,
+      () => {
+        release(renderer)
+        if (!closed) resize()
+      },
+    )
+  })
+
   function refresh(event: Event) {
     if (event instanceof StorageEvent && event.key && event.key !== workshopKey)
       return
@@ -171,6 +214,9 @@ export function animate(
       attributeFilter: ['data-crossing'],
     })
   document.addEventListener('visibilitychange', schedule)
+  // The click target distinguishes the tug from its bank on touchscreens
+  // where focus can change to the anchor before the click is delivered.
+  node.addEventListener('click', point)
   node.addEventListener('pointerover', point)
   node.addEventListener('pointerout', reset)
   node.addEventListener('focusin', point)
@@ -183,11 +229,13 @@ export function animate(
   }
   return () => {
     closed = true
+    untie()
     suspend()
     visibility.disconnect()
     dimensions.disconnect()
     travel.disconnect()
     document.removeEventListener('visibilitychange', schedule)
+    node.removeEventListener('click', point)
     node.removeEventListener('pointerover', point)
     node.removeEventListener('pointerout', reset)
     node.removeEventListener('focusin', point)

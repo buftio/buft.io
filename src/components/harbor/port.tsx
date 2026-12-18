@@ -1,4 +1,5 @@
 'use client'
+import { SetPiece } from '../three/arrival'
 import { hasShortcutModifier } from '@/lib/keyboard'
 import { useFirstFrame } from '../three/first-frame'
 
@@ -258,13 +259,15 @@ export default function Port(props: Props) {
       <fog attach="fog" args={['#10243d', 13 + setback, 24 + setback]} />
       <Sea lab={props.lab} reduced={props.reduced} channel={route} />
       <City channel={route} reduced={props.reduced} trading={trading} />
-      <Dispatch
-        pin={props.office}
-        away={props.mail}
-        channel={route}
-        reduced={props.reduced}
-        samuel={samuel}
-      />
+      <SetPiece from={[1.15, 0, 1.07]} turn={[0, 0.12, 0]} start={0.21} end={1}>
+        <Dispatch
+          pin={props.office}
+          away={props.mail}
+          channel={route}
+          reduced={props.reduced}
+          samuel={samuel}
+        />
+      </SetPiece>
       <AmbientFrames paused={props.reduced} />
       <Camera {...props} route={route} />
     </Canvas>

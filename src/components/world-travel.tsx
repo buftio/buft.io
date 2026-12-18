@@ -1,39 +1,13 @@
 'use client'
 
 import { createContext, useContext, type RefObject } from 'react'
+import { coverMs, embark, openingMs, type Voyage } from './paths/boarding'
 import { teamAtMatch } from './paths/memory'
-import { frameShot } from './paths/framing'
+import { crossings, frameShot, matchShots, splitShot } from './paths/framing'
 import { arrivalShot } from './paths/journey'
 import { projects } from '@/lib/projects'
 
 type Place = number | null
-
-const matchShots: Record<string, { target?: string; zoom: number }> = {
-  yandex: { target: '.hiring-cat', zoom: 2.86 },
-  akts: { target: '.rug-preview', zoom: 1.91 },
-  sperasoft: { target: '.spera-planet', zoom: 2.51 },
-  lumiprobe: { target: '.lumi-label.is-current', zoom: 2.85 },
-  kontur: { zoom: 1.79 },
-}
-
-const crossings: Record<string, string> = {
-  'glite/akts': 'thread',
-  'glite/sperasoft': 'dawn',
-  'akts/sperasoft': 'thread',
-  'marketdata/kontur': 'town',
-  'yandex/marketdata': 'sky',
-  'quantori/lumiprobe': 'glass',
-  'epam/lumiprobe': 'lens',
-  'akts/epam': 'thread',
-  'glite/quantori': 'light',
-  'quantori/yandex': 'sky',
-  'yandex/akts': 'paper',
-  'akts/marketdata': 'thread',
-  'marketdata/epam': 'lens',
-  'epam/sperasoft': 'dawn',
-  'sperasoft/kontur': 'town',
-  'kontur/lumiprobe': 'glass',
-}
 
 // A single journey spans the lake and the project dialog. Only one game needs
 // to be mounted at a time, including on devices with a limited WebGL budget.
@@ -45,6 +19,11 @@ export class WorldTravel {
   lotus = 0
   private frame = 0
   private dissolve?: ViewTransition
+  private voyage?: Voyage
+  private setting = 1
+  private preview = false
+  private takeoff = 0
+
   private timer = 0
   private destination: Place = null
   private stage: 'leaving' | 'loading' | 'arriving' | null = null
@@ -54,6 +33,20 @@ export class WorldTravel {
   private lastLight = ''
   private fadeOnly = false
   private shortcut = false
+
+  // While the new WebGL context starts, the camera in the lake keeps
+  // moving. Give it its own clock so the new scene can already face home.
+  get approach() {
+    if (!this.takeoff || (this.stage === 'arriving' && this.setting > 0.32))
+      return
+    const t = Math.min(1, (performance.now() - this.takeoff) / 436)
+    return t * t * (2.51 - 1.51 * t)
+  }
+
+  get arrival() {
+    if (this.stage === 'leaving' || this.preview) return 1
+    return this.voyage?.progress ?? this.setting
+  }
 
   follow(invalidate: () => void) {
     this.wakeCamera = invalidate
@@ -157,11 +150,13 @@ export class WorldTravel {
       const zoom = this.shortcut
         ? 1.07
         : link
-          ? id === 'sperasoft' && !through
-            ? 1.62
-            : mobile
-              ? 2.27
-              : 2.56
+          ? !through && !this.pass
+            ? 1.24
+            : id === 'sperasoft' && !through
+              ? 1.62
+              : mobile
+                ? 2.27
+                : 2.56
           : shot && (framed || !shot.target)
             ? id === 'sperasoft' && mobile
               ? 2.98
@@ -170,7 +165,7 @@ export class WorldTravel {
       const river = root
         .querySelector('.project-dialog > .river')
         ?.getBoundingClientRect()
-      const { scale, dx, dy } = frameShot(
+      let framing = frameShot(
         innerWidth,
         innerHeight,
         this.x,
@@ -178,6 +173,19 @@ export class WorldTravel {
         zoom,
         through?.closest('.river') ? river : undefined,
       )
+      if (through && root.hasAttribute('data-follow')) {
+        const { first, rest } = splitShot(
+          framing,
+          (this.x - 0.5) * innerWidth,
+          (this.y - 0.5) * innerHeight,
+        )
+        document.documentElement.style.setProperty(
+          '--close-up',
+          `translate3d(${rest.dx}px,${rest.dy}px,0) scale(${rest.scale})`,
+        )
+        framing = first
+      }
+      const { scale, dx, dy } = framing
       if (this.pass)
         this.pass.size = (Math.min(innerWidth, innerHeight) * 0.078) / scale
       root.style.setProperty('--travel-scale', String(scale))
@@ -204,7 +212,7 @@ export class WorldTravel {
   }
 
   private draw(depth: number) {
-    if (this.root?.dataset.through || this.shortcut) {
+    if (this.root?.dataset.through || this.shortcut || this.preview) {
       // Pin and picture share one compositor transform. Do not pull a second
       // camera toward the old project's default landmark under the traveller.
       this.depth = this.focusAmount = 0
@@ -244,6 +252,7 @@ export class WorldTravel {
         this.pass.time = t
         this.wakeCamera?.()
       }
+      if (!leaving && this.setting < 1) this.setting = t
       const p = leaving ? t : 1 - t
       const eased = p * p * (root.dataset.match ? 2.45 - 1.45 * p : 1)
       if (
@@ -298,9 +307,11 @@ export class WorldTravel {
     const match = typeof document.startViewTransition === 'function'
     this.shortcut = !!pair && !through
     if (this.shortcut) root.dataset.shortcut = ''
-    if (match) root.dataset.match = projects[this.lotus].id
+    const assemble =
+      to !== null && !this.shortcut && !this.pass && !this.fadeOnly
     const swap = () => {
       this.stage = 'loading'
+      this.setting = assemble ? 0 : 1
       if (this.pass) this.pass.time = 0
       delete root.dataset.scene
       this.light = null
@@ -309,6 +320,29 @@ export class WorldTravel {
       this.timer = window.setTimeout(() => this.ready(to), 760)
       commit()
     }
+    if (through && from !== null && to !== null) {
+      this.voyage = embark(through, swap, () => this.cancel())
+      if (this.voyage) {
+        root.dataset.shore = ''
+        root.dataset.scene = projects[from].id
+        root.style.setProperty('--flight', coverMs + 'ms')
+        root.style.setProperty('--direction', 'normal')
+        return
+      }
+    }
+    if (
+      from === null &&
+      !this.fadeOnly &&
+      root.querySelector('.garden-canvas.is-live')
+    ) {
+      this.takeoff = performance.now()
+      root.dataset.launch = ''
+      root.dataset.match = projects[this.lotus].id
+      this.focus(null)
+      this.animate(126, true, swap)
+      return
+    }
+    if (match) root.dataset.match = projects[this.lotus].id
     const cross = () => {
       if (!match) return swap()
       // Keep the last painted frame on top while the destination renders.
@@ -332,25 +366,65 @@ export class WorldTravel {
       cross()
       return
     }
+    if (
+      through &&
+      match &&
+      !this.pass &&
+      !this.fadeOnly &&
+      !through.closest('.river')
+    ) {
+      root.dataset.follow = ''
+      this.focus(from, through)
+      this.animate(80, true, cross)
+      return
+    }
     this.focus(from, through)
     this.animate(
-      this.pass ? 380 : this.shortcut ? 120 : from === null ? 310 : 240,
+      this.pass
+        ? 380
+        : this.shortcut
+          ? 120
+          : from === null
+            ? 270
+            : through && match
+              ? 175
+              : 240,
       true,
       cross,
     )
   }
 
-  ready(at: Place) {
+  ready(at: Place, preview = false) {
     if (this.stage !== 'loading' || this.destination !== at) return
     clearTimeout(this.timer)
-    this.stage = 'arriving'
-    this.focus(at)
-    if (this.dissolve) {
-      this.draw(1)
-      document.documentElement.dataset.passage = 'revealing'
+    const wait = this.takeoff + 304 - performance.now()
+    if (this.takeoff && wait > 0) {
+      this.timer = window.setTimeout(
+        () => this.ready(at, preview),
+        Math.ceil(wait),
+      )
+      return
     }
+    // If a preview gets there first, draw the late 3D room in that same
+    // pose. Starting a second camera move would jump back in time.
+    this.preview = preview
+    this.stage = 'arriving'
+    const root = this.root
+    if (this.voyage && at !== null && root) {
+      this.voyage.ready(() => {
+        root.style.setProperty('--direction', 'reverse')
+        root.style.setProperty('--flight', openingMs + 'ms')
+        root.dataset.scene = projects[at].id
+        root.dataset.assembling = ''
+      })
+      return
+    }
+    if (root && this.setting === 0) root.dataset.assembling = ''
+    this.focus(at)
+    if (this.takeoff || this.dissolve) this.draw(1)
+    if (this.dissolve) document.documentElement.dataset.passage = 'revealing'
     this.animate(
-      this.pass ? 520 : this.shortcut ? 225 : at === null ? 360 : 315,
+      this.pass ? 520 : this.shortcut ? 190 : at === null ? 360 : 358,
       false,
       () => this.cancel(),
     )
@@ -367,7 +441,12 @@ export class WorldTravel {
     cancelAnimationFrame(this.frame)
     clearTimeout(this.timer)
     this.stage = null
+    this.setting = 1
+    this.preview = false
+    this.takeoff = 0
     this.shortcut = false
+    this.voyage?.stop()
+    this.voyage = undefined
     if (this.pass) {
       this.pass = undefined
       this.wakeCamera?.()
@@ -378,6 +457,13 @@ export class WorldTravel {
       delete document.documentElement.dataset.passage
     }
     if (this.root) {
+      if (this.root.hasAttribute('data-follow')) {
+        delete this.root.dataset.follow
+        document.documentElement.style.removeProperty('--close-up')
+      }
+      delete this.root.dataset.launch
+      delete this.root.dataset.assembling
+      delete this.root.dataset.shore
       delete this.root.dataset.shortcut
       delete this.root.dataset.through
       delete this.root.dataset.match
@@ -396,35 +482,4 @@ export function useTravel() {
   const travel = useContext(TravelContext)
   if (!travel) throw new Error('Missing journey provider')
   return travel
-}
-
-export function Crossing() {
-  return (
-    <div aria-hidden="true" className="crossing">
-      <i>
-        <b />
-      </i>
-      <svg viewBox="0 0 1000 600" preserveAspectRatio="none" focusable="false">
-        <g className="crossing-yarn">
-          {[-3, -2, -1, 0, 1, 2, 3].map((i) => (
-            <path
-              key={i}
-              d={`M-20 ${430 + 35 * i} C285 ${530 + 20 * i} 320 ${115 - 12 * i} 560 ${280 + 4 * i} S870 ${375 + 28 * i} 1020 ${110 + 37 * i}`}
-              pathLength={1}
-            />
-          ))}
-        </g>
-        <g className="crossing-city">
-          <path d="M0 385H88V285H151V355H178V246H226V405H286V313H349V403H384V361H462V452H552V339H626V375H680V255H703V226H740V255H763V333H815V251H855V357H884V328H974V405H1000V600H0Z" />
-          <path
-            d="M100 307h42m-42 22h42m46-61h29m-29 19h29m85 48h41m229 26h41m80-86h65m-65 21h65m-65 21h65m64-47h32m-32 18h32m47 64h70"
-            fill="none"
-            stroke="#ffde93"
-            strokeWidth="6"
-            strokeDasharray="5 6"
-          />
-        </g>
-      </svg>
-    </div>
-  )
 }

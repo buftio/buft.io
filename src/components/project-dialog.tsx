@@ -8,7 +8,8 @@ import { preload } from 'react-dom'
 import dynamic from 'next/dynamic'
 import { Brand } from './brand'
 import { useReaderReturn } from './use-reader-return'
-import { Crossing, useTravel } from './world-travel'
+import { Crossing } from './crossing'
+import { useTravel } from './world-travel'
 import {
   useState,
   useEffect,
@@ -29,6 +30,7 @@ export type StoryProps = {
   onSwitch: OpenProject
   reduced: boolean
   onReady: () => void
+  onPreview?: () => void
   onUnavailable: () => void
 }
 type World = {
@@ -188,7 +190,11 @@ export function ProjectDialog({
     if (page) placeReader(page)
     travel.current.ready(index)
   }, [index, loaded, print, travel])
-  const props = { onSwitch, reduced, onReady, onUnavailable }
+  const onPreview = useCallback(
+    () => travel.current.ready(index, true),
+    [travel, index],
+  )
+  const props = { onSwitch, reduced, onReady, onPreview, onUnavailable }
   return (
     <dialog
       open

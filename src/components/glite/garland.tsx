@@ -1,5 +1,13 @@
 import { useLayoutEffect, useMemo, useRef } from 'react'
-import { InstancedMesh, Matrix4, QuadraticBezierCurve3, Vector3 } from 'three'
+import { useArrival } from '../three/arrival'
+import { attachLights } from './opening'
+import {
+  type Group,
+  InstancedMesh,
+  Matrix4,
+  QuadraticBezierCurve3,
+  Vector3,
+} from 'three'
 import { Practicals, type Glow } from '../three/practicals'
 
 export function Garland({ lit }: { lit: boolean }) {
@@ -13,6 +21,11 @@ export function Garland({ lit }: { lit: boolean }) {
       ),
     [],
   )
+  const garland = useRef<Group>(null)
+  const hang = useMemo(() => attachLights(wire.v0, wire.v2), [wire])
+  useArrival((t) => {
+    if (garland.current) hang(garland.current, t)
+  })
   const lights = useMemo<Glow[]>(
     () =>
       wire
@@ -37,7 +50,7 @@ export function Garland({ lit }: { lit: boolean }) {
     spots.computeBoundingSphere()
   }, [lights])
   return (
-    <>
+    <group ref={garland}>
       <mesh>
         <tubeGeometry args={[wire, 36, 0.011, 4, false]} />
         <meshBasicMaterial color="#554438" />
@@ -53,6 +66,6 @@ export function Garland({ lit }: { lit: boolean }) {
       <group visible={lit}>
         <Practicals lights={lights} />
       </group>
-    </>
+    </group>
   )
 }

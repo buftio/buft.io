@@ -6,7 +6,7 @@ const { assertLiveStory, storyLoop, storyDoor } = require('./live-story.cjs')
 
 const site = process.argv[2] || 'http://localhost:8771'
 const phone = process.argv[3] === 'phone'
-const modes = ['lake', 'tour', 'reverse', 'direct', 'paths']
+const modes = ['lake', 'tour', 'reverse', 'direct', 'paths', 'river']
 const mode = process.argv[4] || 'lake'
 assert(modes.includes(mode))
 
@@ -109,14 +109,25 @@ async function run(page) {
     const path = new URL(request.url()).pathname
     if (models.includes(path)) requests.push(path)
   })
-  if (mode === 'paths') {
+  if (mode === 'paths' || mode === 'river') {
     const route = storyLoop.map((id) => projects.findIndex((p) => p.id === id))
     await page.goto(site + '/p/' + projects[route[0]].slug)
     await ready(route[0])
     for (let i = 1; i < route.length; i++) {
-      const door = page.locator(storyDoor(storyLoop[i]) + ':visible').first()
+      const river = mode === 'river'
+      const door = page
+        .locator(storyDoor(storyLoop[i], river) + ':visible')
+        .first()
       await door.waitFor()
-      await cross(route[i - 1], route[i], () => hit(door))
+      if (river) {
+        await door.scrollIntoViewIfNeeded()
+        await page.locator('dialog .river[data-live] canvas').waitFor()
+      }
+      await cross(route[i - 1], route[i], async () => {
+        await hit(door)
+        if (river)
+          await page.locator('main[data-shore] .crossing canvas').waitFor()
+      })
     }
     assert.deepEqual(
       requests,

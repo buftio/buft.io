@@ -53,6 +53,9 @@ function dye(color: string): XYZ {
   return c
 }
 
+export const parts = ['pier', 'west', 'east', 'roof', 'front', 'sign'] as const
+export type Part = (typeof parts)[number]
+
 export type Finish = { clay: Material; lights: Material }
 export const zero: XYZ = [0, 0, 0]
 
@@ -66,7 +69,26 @@ export class Model {
   private lamps: number[] = []
   private faces: number[] = []
   private rotation?: Vector3
+  private cuts: { panel: number; solid: number; light: number }[] = []
   constructor(readonly finish: Finish) {}
+
+  // A moored island still takes just two draws. Mark the joints while
+  // building so the boat can open the house without rebuilding its geometry.
+  part(name: Part) {
+    if (!this.cuts.length) this.cuts.push({ panel: 0, solid: 0, light: 0 })
+    this.cuts.push({
+      panel: parts.indexOf(name),
+      solid: this.indices.length,
+      light: this.faces.length,
+    })
+  }
+
+  private mark(g: BufferGeometry, kind: 'solid' | 'light') {
+    this.cuts.forEach((cut, i) => {
+      const end = this.cuts[i + 1]?.[kind] ?? g.index!.count
+      if (end > cut[kind]) g.addGroup(cut[kind], end - cut[kind], cut.panel)
+    })
+  }
 
   put(
     shape: BufferGeometry,
@@ -212,6 +234,7 @@ export class Model {
       g.setAttribute('normal', new Float32BufferAttribute(this.normals, 3))
       g.setAttribute('pigment', new Float32BufferAttribute(this.colors, 4))
       g.setIndex(this.indices)
+      this.mark(g, 'solid')
       result.add(new Mesh(g, this.finish.clay))
     }
     if (this.faces.length) {
@@ -223,6 +246,7 @@ export class Model {
         g.setAttribute(key, new Float32BufferAttribute(data, 3))
       }
       g.setIndex(this.faces)
+      this.mark(g, 'light')
       const glow = new Mesh(g, this.finish.lights)
       glow.frustumCulled = false
       glow.renderOrder = 9

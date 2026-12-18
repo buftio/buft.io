@@ -1,4 +1,5 @@
 'use client'
+import { SetPiece } from '../three/arrival'
 import { useFirstFrame } from '../three/first-frame'
 import { useTravelCamera } from '../three/travel-camera'
 
@@ -272,14 +273,23 @@ function Scene({
       </directionalLight>
       {!arena && (
         <group ref={room}>
-          <Docking
-            controls={controls}
-            dock={dock}
-            phase={phase}
-            reduced={reduced}
-            dragAngle={dragAngle}
-          />
-          <Lab reduced={reduced} lamp={lamp} />
+          <SetPiece
+            from={[0, 0.48, 0]}
+            turn={[0, -0.04, 0]}
+            start={0.14}
+            end={0.92}
+          >
+            <Docking
+              controls={controls}
+              dock={dock}
+              phase={phase}
+              reduced={reduced}
+              dragAngle={dragAngle}
+            />
+          </SetPiece>
+          <SetPiece from={[0, 0, -3.4]} start={0.03} end={0.74}>
+            <Lab reduced={reduced} lamp={lamp} />
+          </SetPiece>
           {(phase === 'grail' ||
             phase === 'papers' ||
             phase === 'flight' ||

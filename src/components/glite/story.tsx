@@ -15,6 +15,7 @@ import {
   useState,
 } from 'react'
 import Cafe, { clearCafe } from './cafe'
+import { framePreview } from './framing'
 import { ArrowUpRight, ChevronDown } from 'lucide-react'
 import { Order, useVoice } from './order'
 import { SceneBoundary } from '../scene-boundary'
@@ -32,7 +33,11 @@ const invitation = () => {
   return hash === '#cafe' || hash.startsWith('#cafe/') ? hash : ''
 }
 
-export default function GliteStory({ reduced, onReady }: StoryProps) {
+export default function GliteStory({
+  reduced,
+  onReady,
+  onPreview,
+}: StoryProps) {
   const handle = useRef<HTMLButtonElement>(null)
   const invited = useSyncExternalStore(followHash, invitation, () => '')
   const [order, setOrder] = useState<boolean | null>(null)
@@ -44,7 +49,7 @@ export default function GliteStory({ reduced, onReady }: StoryProps) {
     if (stage !== 'loading') return
     const timer = window.setTimeout(
       () => setStage((current) => (current === 'loading' ? 'print' : current)),
-      480,
+      285,
     )
     return () => clearTimeout(timer)
   }, [stage])
@@ -85,6 +90,7 @@ export default function GliteStory({ reduced, onReady }: StoryProps) {
           />
         </header>
         <figure
+          ref={framePreview}
           className="glite-cafe"
           aria-label={
             corrected
@@ -118,6 +124,7 @@ export default function GliteStory({ reduced, onReady }: StoryProps) {
                 unoptimized
                 alt=""
                 loading="eager"
+                onLoad={onPreview}
                 src={corrected ? '/stills/glite.webp' : '/stills/dunes.webp'}
               />
             </span>

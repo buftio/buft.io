@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { frameShot } from '../src/components/paths/framing.ts'
+import { frameShot, splitShot } from '../src/components/paths/framing.ts'
 
 test('a waterfront crossing fills the frame when following the boat or either pier', () => {
   for (const [w, h, top, height] of [
@@ -40,4 +40,33 @@ test('an ordinary passage can aim at the edge without pulling the scene out of v
   assert.deepEqual(center, { scale: 1.48, dx: 0, dy: 0 })
   const corner = frameShot(1440, 900, 1, 0, 1.48)
   assert.equal(Math.abs(corner.dx) + Math.abs(corner.dy), 0)
+})
+
+test('in-scene camera carries the same composition across the snapshot', () => {
+  for (const [w, h, x, y] of [
+    [390, 844, 0.82, 0.63],
+    [1440, 900, 0.13, 0.8],
+    [1024, 768, 0.5, 0.5],
+    [390, 844, 0, 1],
+  ]) {
+    const shot = frameShot(w, h, x, y, 2.56)
+    const px = (x - 0.5) * w,
+      py = (y - 0.5) * h
+    const { first, rest } = splitShot(shot, px, py)
+    for (const [axis, pivot, bound] of [
+      ['dx', px, w / 2],
+      ['dy', py, h / 2],
+    ]) {
+      for (const point of [-bound, pivot, bound]) {
+        const partial = pivot + (point - pivot) * first.scale + first[axis]
+        const end = partial * rest.scale + rest[axis]
+        const target = pivot + (point - pivot) * shot.scale + shot[axis]
+        assert(Math.abs(end - target) < 0.001)
+        if (point === -bound)
+          assert(partial <= -bound + 0.001 && end <= -bound + 0.001)
+        if (point === bound)
+          assert(partial >= bound - 0.001 && end >= bound - 0.001)
+      }
+    }
+  }
 })

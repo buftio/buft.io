@@ -202,6 +202,8 @@ export function dressCafe(source: Object3D, attach: Attach) {
   detail('BookStack', coffee)
   attach('Lamp', lampTrim())
   attach('Table', tableSetting())
+  attach('StoolA', stool())
+  attach('StoolB', stool())
 }
 
 function lampTrim() {
@@ -230,6 +232,19 @@ export function pullCord() {
   return m.finish()
 }
 
+function stool() {
+  const m = new Miniature()
+  const walnut = '#8a5e3c'
+  m.disc(walnut, [0, 0.4, 0], 0.24, 0.07, 0.26)
+  m.disc(walnut, [0, 0.185, 0], 0.05, 0.37)
+  m.disc(walnut, [0, 0.02, 0], 0.2, 0.04, 0.22)
+  m.rim(honey, [0, 0.327, 0], 0.056, 0.014)
+  m.disc('#693d39', [0, 0.095, 0], 0.052, 0.082, 0.081)
+  m.oval(jam, [0, 0.444, 0], [0.267, 0.067, 0.267])
+  m.rim(honey, [0, 0.428, 0], 0.259, 0.01)
+  return m.finish()
+}
+
 function tableSetting() {
   const m = new Miniature()
   m.disc('#8f563e', [0, 0.741, 0], 0.473, 0.009, 0.49)
@@ -237,12 +252,6 @@ function tableSetting() {
   m.rim(gold, [0, 0.727, 0], 0.613, 0.014)
   m.rim(gold, [0, 0.119, 0], 0.082, 0.021)
   m.disc(pine, [0, 0.425, 0], 0.106, 0.48, 0.087)
-  for (const s of [-1, 1]) {
-    m.rim(honey, [0.5 * s, 0.327, -0.82 * s], 0.056, 0.014)
-    m.disc('#693d39', [0.5 * s, 0.095, -0.82 * s], 0.052, 0.082, 0.081)
-    m.oval(jam, [0.5 * s, 0.444, -0.82 * s], [0.267, 0.067, 0.267])
-    m.rim(honey, [0.5 * s, 0.428, -0.82 * s], 0.259, 0.01)
-  }
   m.stroke(gold, 0.015, [
     [0.087, 0.754, 0.525],
     [0.261, 0.754, 0.463],

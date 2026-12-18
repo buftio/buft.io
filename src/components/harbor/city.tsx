@@ -1,3 +1,4 @@
+import { SetPiece } from '../three/arrival'
 import { brass } from '../three/finishes'
 import { WaterLights } from './waterlights'
 import { Practicals } from '../three/practicals'
@@ -259,11 +260,14 @@ function walkways({ box, drum, oval }: Clay) {
       box(x, 0.006, -0.17 + i * 0.18, 0.024, 0.009, 0.089, brass)
 }
 
-function waterfront() {
-  const model = clay()
+function island(model: Clay) {
+  quay(model, 2.54, -0.18, 1.88, 2.75)
+  lighthouse(model)
+}
+
+function waterfront(model: Clay) {
   const { box, soft } = model
   quay(model, -1.15, -0.56, 4.2, 2.96)
-  quay(model, 2.54, -0.18, 1.88, 2.75)
   quay(model, -1.27, 1.93, 3.62, 0.83)
   skyline(model)
   sheds(model, -2.74, 0.43, 4)
@@ -281,9 +285,31 @@ function waterfront() {
   }
   rails(model)
   dock(model)
-  lighthouse(model)
   walkways(model)
-  return { geometry: model.finish(), lights: model.lights }
+}
+
+function Block({
+  build,
+  reduced,
+}: {
+  build: (model: Clay) => void
+  reduced: boolean
+}) {
+  const { geometry, lights } = useMemo(() => {
+    const model = clay()
+    build(model)
+    return { geometry: model.finish(), lights: model.lights }
+  }, [build])
+  return (
+    <>
+      <mesh>
+        <bufferGeometry {...geometry} />
+        <meshBasicMaterial vertexColors toneMapped={false} />
+      </mesh>
+      <Practicals lights={lights} />
+      <WaterLights lights={lights} reduced={reduced} />
+    </>
+  )
 }
 
 export function City({
@@ -295,17 +321,16 @@ export function City({
   reduced: boolean
   trading: boolean
 }) {
-  const { geometry, lights } = useMemo(() => waterfront(), [])
   return (
     <>
-      <mesh>
-        <bufferGeometry {...geometry} />
-        <meshBasicMaterial vertexColors toneMapped={false} />
-      </mesh>
-      <Practicals lights={lights} />
-      <WaterLights lights={lights} reduced={reduced} />
-      <Railway channel={channel} reduced={reduced} trading={trading} />
-      <Crane channel={channel} trading={trading} />
+      <Block build={island} reduced={reduced} />
+      <SetPiece from={[0, -1.86, 0]} start={0} end={0.87}>
+        <Block build={waterfront} reduced={reduced} />
+        <Railway channel={channel} reduced={reduced} trading={trading} />
+      </SetPiece>
+      <SetPiece from={[0, 2.13, 0]} start={0.19} end={0.93}>
+        <Crane channel={channel} trading={trading} />
+      </SetPiece>
     </>
   )
 }

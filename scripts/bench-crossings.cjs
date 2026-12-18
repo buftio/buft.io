@@ -6,7 +6,7 @@ const site = process.argv[2] || 'http://localhost:8771'
 
 const route = process.argv[3] || 'tour'
 const phone = process.argv[4] === 'phone'
-assert(['tour', 'reverse', 'lake', 'paths'].includes(route))
+assert(['tour', 'reverse', 'lake', 'paths', 'river'].includes(route))
 
 function instrument() {
   const stats = (window.travelStats = { frames: [], stages: [] })
@@ -99,7 +99,8 @@ async function measure(page) {
     const { metrics } = await cdp.send('Performance.getMetrics')
     return metrics.find((m) => m.name === 'RecalcStyleDuration').value
   }
-  const paths = route === 'paths'
+  const waterfront = route === 'river'
+  const paths = route === 'paths' || waterfront
   const order = paths
     ? storyLoop.map((id) => projects.find((p) => p.id === id))
     : route === 'reverse'
@@ -117,7 +118,7 @@ async function measure(page) {
     .slice(1)
     .map((p) =>
       paths
-        ? storyDoor(p.id)
+        ? storyDoor(p.id, waterfront)
         : '.dialog-nav button[aria-label="' + p.name + '"]',
     )
   const path =
@@ -138,6 +139,8 @@ async function measure(page) {
       // Sample the actual waterfront, including a live boat if present.
       // Clicking a link below the fold skips its scene and zooms into a void.
       await passage.scrollIntoViewIfNeeded()
+      if (waterfront && control !== enter && control !== leave)
+        await page.locator('.river[data-live] canvas').waitFor()
       await page.waitForTimeout(350)
     }
     const before = await styleTime()

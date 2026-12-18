@@ -237,23 +237,19 @@ dialog.project-dialog {
 .garden-night img {
   object-position: 68% 50%;
 }
-.glite-cafe .scene-still {
-  left: 33%;
+.glite-cafe:has(.scene-still) canvas {
+  visibility: hidden;
 }
 .glite-cafe .scene-still img {
-  mask-image: linear-gradient(to right, transparent, #000 26%);
+  width: var(--still-width) !important;
+  height: auto !important;
+  max-width: none;
+  transform: var(--still-center) translate(-50%, -50%);
 }
 .glite-conversation:has(.scene-still) .glite-pull {
   display: none;
 }
 @media (max-width: 700px), (max-aspect-ratio: 94/100) {
-  .glite-cafe .scene-still {
-    left: 0;
-    height: min(68%, 136vw);
-  }
-  .glite-cafe .scene-still img {
-    mask-image: linear-gradient(#000 74%, transparent);
-  }
   .hiring-office .scene-still img {
     object-position: 72% 50%;
   }

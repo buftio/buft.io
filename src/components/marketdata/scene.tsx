@@ -1,5 +1,6 @@
 'use client'
 
+import { SetPiece } from '../three/arrival'
 import { Kickabout } from '../paths/kickabout'
 import type { PathPin } from '../paths/pin'
 import { Spinner } from './spinner'
@@ -160,18 +161,22 @@ function Environment(props: Props) {
           ]}
           scale={narrow ? 0.86 : 0.945}
         >
-          <Spinner link={props.yarn} paused={props.reduced} working={busy} />
+          <SetPiece from={[-1.93, 0, 0.45]} start={0.18} end={0.88}>
+            <Spinner link={props.yarn} paused={props.reduced} working={busy} />
+          </SetPiece>
         </group>
         <group
           position={[route.mill[0] + cartX, 0, route.mill[2] - cartZ]}
           rotation={[0, -0.18, 0]}
           scale={cartScale}
         >
-          <CakeCart
-            link={props.coffee}
-            paused={props.reduced}
-            design={sample}
-          />
+          <SetPiece from={[2.5, 0, 0]} start={0.27} end={1}>
+            <CakeCart
+              link={props.coffee}
+              paused={props.reduced}
+              design={sample}
+            />
+          </SetPiece>
         </group>
         <Journey
           street={street || busy}

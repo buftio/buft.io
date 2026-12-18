@@ -160,7 +160,6 @@
     .k-stamp,
     .workshop-status,
     .designer-tools,
-    .rug-preview,
     .spera-match,
     .spera-captain,
     .spera-field,
@@ -197,6 +196,47 @@
 }
 [data-crossing] .project-dialog {
   overflow: hidden;
+}
+/* Keep the live flower behind the modal until the room has drawn. */
+[data-launch] .project-dialog::backdrop {
+  background: transparent;
+}
+[data-launch]:not([data-assembling]) .project-dialog {
+  opacity: 0;
+  pointer-events: none;
+}
+[data-launch] > .crossing {
+  visibility: hidden;
+}
+[data-launch]:not([data-scene]) .scene-shade {
+  opacity: 0.21;
+}
+[data-launch][data-assembling] .project-dialog {
+  animation: enter-lotus 85ms ease-in-out both;
+}
+@keyframes enter-lotus {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* The river's own canvas moves into the dialog while the room mounts. */
+[data-crossing][data-shore] .project-dialog > :is(article, .river, .crossing) {
+  animation: none;
+}
+[data-crossing][data-shore] .project-dialog > .crossing {
+  background: transparent;
+}
+[data-crossing][data-shore] .crossing :is(svg, i) {
+  display: none;
+}
+[data-shore] .crossing canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 .portfolio[data-landed] .crossing {
   pointer-events: none;
@@ -331,6 +371,22 @@ html[data-passage]::view-transition-old(root) {
 [data-match] .crossing :is(svg, b),
 [data-match][data-shortcut] .crossing i {
   display: none;
+}
+html[data-passage]:has([data-assembling])::view-transition-old(root) {
+  animation-duration: 0.088s, 0.42s;
+}
+html[data-passage]:has([data-follow])::view-transition-old(root) {
+  animation-name: passage-dissolve, follow-object;
+  animation-duration: 0.082s, 0.32s;
+  animation-timing-function: ease-in-out, cubic-bezier(0.22, 0.52, 0.41, 1);
+}
+@keyframes follow-object {
+  from {
+    transform: none;
+  }
+  to {
+    transform: var(--close-up);
+  }
 }
 html[data-passage]:has([data-shortcut])::view-transition-old(root) {
   animation-duration: 0.13s, 1.25s;

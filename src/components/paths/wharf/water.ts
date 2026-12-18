@@ -3,6 +3,7 @@ import {
   PlaneGeometry,
   ShaderMaterial,
   Vector2,
+  Vector3,
   type Texture,
 } from 'three'
 import type { Tide } from './island'
@@ -20,7 +21,8 @@ const weather = {
 }
 
 const atmosphere = `
-  varying vec2 uv0;
+  varying vec2 uv0, screen;
+  uniform vec3 windowBox;
   uniform sampler2D reflection;
   uniform vec2 size;
   uniform vec2 barge;
@@ -106,7 +108,7 @@ const waves = `
     water*=1.-.565*max(1.-smoothstep(.45,1.1,shadow),1.-smoothstep(.63,1.35,occlusion));
     float sheen=(.125+depth*.98);
     vec2 offset=vec2(.044*h,.159*h+.034*(fine-.5))*sheen;
-    vec4 mirror=texture2D(reflection,uv0+offset*vec2(size.y/size.x,1.));
+    vec4 mirror=texture2D(reflection,screen+offset*vec2(size.y/size.x,1./windowBox.x));
     float fade=mix(.11,.82,smoothstep(.01,.552,y));
     fade*=.78+.22*low;
     water=water*(1.-fade*mirror.a)+mirror.rgb*fade;
@@ -121,6 +123,13 @@ const waves = `
     return water;
   }
   void main(){
+    float outside=1.;
+    if(windowBox.z>0.){
+      vec2 ray=screen*2.-1.;
+      float radius=length(ray);
+      outside=smoothstep(-.354,.336,radius+.34-2.132*windowBox.z);
+      if(outside==0.) discard;
+    }
     float d=weather.x;
     vec3 top=mix(vec3(.052,.077,.176),vec3(.157,.12,.251),d);
     vec3 dusk=mix(vec3(.311,.405,.691),vec3(.929,.398,.268),d);
@@ -130,13 +139,14 @@ const waves = `
     vec3 c=uv0.y>=edge?sky(p,top,dusk,shine):lake(p,top,dusk,shine);
     c=mix(c,top,.49*smoothstep(.815,1.,uv0.y));
     c*=1.-.35*pow(abs(uv0.x*2.-1.),4.);
-    gl_FragColor=vec4(c+.008*(hash(gl_FragCoord.xy)-.5),1.);
+    gl_FragColor=vec4((c+.008*(hash(gl_FragCoord.xy)-.5))*outside,outside);
   }
 `
 
 export function water(tide: Tide, reflection: Texture) {
   const [warmth, plum] = weather[tide.from]
   const uniforms = {
+    windowBox: { value: new Vector3(1, 0, 0) },
     size: { value: new Vector2() },
     barge: { value: new Vector2() },
     time: { value: 0 },
@@ -154,9 +164,11 @@ export function water(tide: Tide, reflection: Texture) {
     uniforms,
     depthWrite: false,
     depthTest: false,
-    vertexShader: `varying vec2 uv0;
+    vertexShader: `varying vec2 uv0, screen;
+    uniform vec3 windowBox;
     void main(){
-      uv0=uv;
+      screen=uv;
+      uv0=vec2(uv.x,uv.y*windowBox.x+windowBox.y);
       gl_Position=vec4(position.xy,.99999,1.);
     }`,
     fragmentShader: atmosphere + waves,

@@ -1,4 +1,5 @@
 'use client'
+import { SetPiece } from '../three/arrival'
 import { useFirstFrame } from '../three/first-frame'
 import type { PathPin } from '../paths/pin'
 
@@ -90,12 +91,14 @@ function Scene({
       <DeliveryGuide game={game} guide={guide} reduced={reduced} />
       <Mood game={game} reduced={reduced} />
       <Scenery game={game} reduced={reduced} />
-      <Port
-        link={port}
-        game={game}
-        reduced={reduced}
-        playing={layout.registered}
-      />
+      <SetPiece from={[3.4, 0, -0.4]} start={0.06} end={0.87}>
+        <Port
+          link={port}
+          game={game}
+          reduced={reduced}
+          playing={layout.registered}
+        />
+      </SetPiece>
       <Orchard game={game} reduced={reduced} />
       <Rabbit rabbit={rabbit} reduced={reduced} />
       <Floor />

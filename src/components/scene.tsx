@@ -12,7 +12,12 @@ import {
   type RefObject,
 } from 'react'
 import * as THREE from 'three'
-import { waterLevel, projectAngle, projectPosition } from '@/lib/projects'
+import {
+  waterLevel,
+  projectAngle,
+  projectPosition,
+  projects,
+} from '@/lib/projects'
 import type { Credits } from './lotus-credits'
 import { useCreditPosition } from './three/credit-position'
 import { Lotuses } from './three/lotuses'
@@ -75,9 +80,11 @@ function CameraRail(
   const focus = useRef(new THREE.Vector3())
   const offsetEye = useRef(new THREE.Vector3())
   const parallax = useRef(0)
-  useFrame(({ camera, size, pointer }, delta) => {
+  useFrame(({ camera, size, pointer, invalidate }, delta) => {
+    const passage = travel.current
+    const approach = passage.approach
     const target = selected ?? progress.current
-    const still = reduced || selected !== null
+    const still = reduced || (selected !== null && approach === undefined)
     if (still) {
       current.current.position = target
       current.current.velocity = 0
@@ -130,12 +137,17 @@ function CameraRail(
       cos * 1.2 - sin * shift,
     )
 
-    const passage = travel.current
-    const depth = still ? 0 : passage.depth
+    const depth = still
+      ? 0
+      : approach !== undefined
+        ? approach * 0.74
+        : passage.depth
+    if (approach !== undefined && approach < 1) invalidate()
     if (depth > 0) {
       const angle = projectAngle(passage.lotus)
       const flower = focus.current.fromArray(projectPosition(passage.lotus))
-      flower.y += 0.873
+      // Match the port's beacon above the center of the miniature tower.
+      flower.y += projects[passage.lotus].id === 'marketdata' ? 1.16 : 0.873
       const direction = desired.current.sub(camera.position).normalize()
       const eye = offsetEye.current.copy(flower).setY(waterLevel + 1.13)
       eye.x += Math.sin(angle) * 0.88
@@ -143,7 +155,7 @@ function CameraRail(
       camera.position.lerp(eye, depth)
       direction.lerp(
         eye.copy(flower).sub(camera.position).normalize(),
-        1 - (1 - passage.focusAmount) ** 2,
+        1 - (1 - (approach ?? passage.focusAmount)) ** 2,
       )
       desired.current.add(camera.position)
       moving.current = true

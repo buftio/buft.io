@@ -1,3 +1,4 @@
+import { SetPiece } from '../three/arrival'
 import { ivory, brass, plum } from '../three/finishes'
 import { Instanced, type Item, type Vec3 } from '../marketdata/models/clay'
 
@@ -172,14 +173,23 @@ export function Furniture() {
       <Instanced items={strips} shape="slab" />
       <Instanced items={soft} shape="sphere" />
       <Instanced items={round} shape="cylinder" />
-      <group position={[-3.57, 0.9, 0.78]} rotation={[0, 0.2, 0]}>
-        <Instanced items={computer} />
-        <Instanced items={keys} shape="slab" castShadow={false} />
-        <Instanced shape="sphere" items={portrait} />
-      </group>
-      <group position={[2.43, 0.89, 1.58]} rotation={[0, -0.2, 0]}>
-        <Instanced items={notepad} />
-      </group>
+      <SetPiece from={[-2.85, 0, 0]} start={0.03} end={0.77}>
+        <group position={[-3.57, 0.9, 0.78]} rotation={[0, 0.2, 0]}>
+          <Instanced items={computer} />
+          <Instanced items={keys} shape="slab" castShadow={false} />
+          <Instanced shape="sphere" items={portrait} />
+        </group>
+      </SetPiece>
+      <SetPiece
+        from={[1.38, 0, 0.07]}
+        turn={[0, -0.2, 0]}
+        start={0.32}
+        end={0.97}
+      >
+        <group position={[2.43, 0.89, 1.58]} rotation={[0, -0.2, 0]}>
+          <Instanced items={notepad} />
+        </group>
+      </SetPiece>
     </>
   )
 }

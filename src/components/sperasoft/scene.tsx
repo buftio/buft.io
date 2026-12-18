@@ -1,4 +1,5 @@
 'use client'
+import { SetPiece } from '../three/arrival'
 import {
   useFirstFrame,
   DioramaResolution,
@@ -106,7 +107,9 @@ function World({ state, ramp, workshop }: View) {
         <Workshop snow={state.snow} />
       </group>
       <Rails />
-      <Squad captain={state.captain} />
+      <SetPiece from={[-17, 0, 0]} start={0.18} end={0.86}>
+        <Squad captain={state.captain} />
+      </SetPiece>
       <Balls
         orbs={state.balls}
         open={open}
@@ -123,31 +126,39 @@ function World({ state, ramp, workshop }: View) {
             goalAt={state.goalAt}
             goalAge={state.goalAge}
           />
-          <Crowd
-            reaction={state.reaction}
-            reduced={state.reduced}
-            pokes={state.fanPokes}
-            live={state.pitchLive}
-          />
-          <Concourse
-            live={state.pitchLive}
-            snow={state.snow}
-            reduced={state.reduced}
-            reaction={state.reaction}
-            pokes={state.fanPokes}
-          />
-          <Footballer
-            kit={state.captain}
-            point={state.player}
-            active={active}
-            paused={state.paused}
-          />
-          <Footballer
-            kit="defender"
-            point={state.keeper}
-            active={active}
-            paused={state.paused}
-          />
+          <SetPiece from={[0, 14, 0]} start={0.04} end={0.76}>
+            <Crowd
+              reaction={state.reaction}
+              reduced={state.reduced}
+              pokes={state.fanPokes}
+              live={state.pitchLive}
+            />
+          </SetPiece>
+          <SetPiece from={[0, -18, 0]} start={0.1} end={0.85}>
+            <Concourse
+              live={state.pitchLive}
+              snow={state.snow}
+              reduced={state.reduced}
+              reaction={state.reaction}
+              pokes={state.fanPokes}
+            />
+          </SetPiece>
+          <SetPiece from={[-17, -8, 0]} start={0.28} end={1}>
+            <Footballer
+              kit={state.captain}
+              point={state.player}
+              active={active}
+              paused={state.paused}
+            />
+          </SetPiece>
+          <SetPiece from={[18, 8, 0]} start={0.22} end={0.95}>
+            <Footballer
+              kit="defender"
+              point={state.keeper}
+              active={active}
+              paused={state.paused}
+            />
+          </SetPiece>
           <Trace points={state.trace} />
           {state.outcome === 'won' && <Celebration reduced={state.reduced} />}
         </group>

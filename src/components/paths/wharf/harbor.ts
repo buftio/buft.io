@@ -13,12 +13,18 @@ import { island, type Tide } from './island'
 import { water } from './water'
 import { waterfront } from './horizon'
 
-const tilt = 0.335
-const surface = 0.427
+import { approach, heightOf, spacing, surface, tilt } from './approach'
 
 export type Harbor = {
   size(width: number, height: number, pixelRatio: number): void
   draw(time: number, aim?: number, castOff?: number): void
+  enter(
+    rect: DOMRect,
+    width: number,
+    height: number,
+    right: boolean,
+    byBoat: boolean,
+  ): (t: number, travel: number, cover: number, pass: number) => void
   dispose(): void
 }
 
@@ -47,14 +53,17 @@ export function* buildHarbor(
   models.add(city, left.root, right.root, tug.root)
   stage.add(plane, models)
 
-  function size(w: number, h: number, ratio: number) {
+  function resolution(w: number, h: number, ratio: number) {
     const scale = Math.min(ratio, 2, Math.sqrt(1100000 / (w * h)))
     const pixels = Math.round(w * scale),
       rows = Math.round(h * scale)
     gl.setSize(pixels, rows, false)
     gl.setClearColor(0, 0)
     image.setSize(Math.ceil(pixels * 0.59), Math.ceil(rows * 0.59))
-    const height = Math.max(10.58, (17 * h) / w)
+  }
+  function size(w: number, h: number, ratio: number) {
+    resolution(w, h, ratio)
+    const height = heightOf(w, h)
     const width = (height * w) / h
     uniformSize(width, height)
   }
@@ -65,7 +74,7 @@ export function* buildHarbor(
     view.top = height * (1 - surface)
     view.bottom = -height * surface
     view.updateProjectionMatrix()
-    const space = Math.min(width * 0.277, 12.66)
+    const space = spacing(width)
     left.root.position.x = -space
     right.root.position.x = space
     city.position.z = (-height * (0.579 - surface)) / Math.sin(tilt)
@@ -73,16 +82,56 @@ export function* buildHarbor(
     uniforms.bank.value = space
   }
 
-  function draw(t: number, aim = 0, castOff = 0) {
-    const width = uniforms.size.value.x
-    const x =
+  function drift(t: number, width: number) {
+    return (
       Math.sin(t * 0.422) *
       Math.min(0.082 * width, 2.74, Math.max(0.39, 0.27 * width - 5.3))
+    )
+  }
+
+  function draw(t: number, aim = 0, castOff = 0) {
+    const x = drift(t, uniforms.size.value.x)
     left.stir(t, Math.max(-aim, 0))
     right.stir(t, Math.max(aim, 0))
     tug.sail(t, x, castOff)
     uniforms.time.value = t
     uniforms.barge.value.set(x, -tug.root.position.z * Math.sin(tilt))
+    paint()
+  }
+
+  function enter(
+    rect: DOMRect,
+    width: number,
+    height: number,
+    starboard: boolean,
+    byBoat: boolean,
+  ) {
+    const riverWidth = uniforms.size.value.x
+    const bank = starboard ? right : left
+    const far = starboard ? left : right
+    const glide = approach(
+      view,
+      uniforms,
+      bank.root,
+      far.root,
+      tug.root,
+      city,
+      rect,
+      width,
+      height,
+      byBoat,
+    )
+    resolution(width, height, window.devicePixelRatio)
+    return (t: number, travel: number, cover: number, pass: number) => {
+      const x = drift(t, riverWidth)
+      bank.stir(t, 0)
+      tug.sail(t, x, byBoat ? 1 : 0)
+      uniforms.time.value = t
+      glide(travel, cover, pass)
+      paint()
+    }
+  }
+  function paint() {
     plane.visible = false
     finish.mirror.value = models.scale.y = -1
     gl.setRenderTarget(image)
@@ -107,5 +156,5 @@ export function* buildHarbor(
     image.dispose()
     gl.renderLists.dispose()
   }
-  return { draw, dispose, size }
+  return { draw, dispose, size, enter }
 }

@@ -34,7 +34,9 @@ const storyLoop = [
   'epam',
   'akts',
 ]
-function storyDoor(id) {
+function storyDoor(id, waterfront = false) {
+  if (waterfront)
+    return 'dialog .river-right[data-path="' + id + '"] .river-houses'
   return id === 'sperasoft'
     ? 'dialog .river-right[data-path="sperasoft"] .river-houses'
     : 'dialog article a[data-path="' + id + '"]'

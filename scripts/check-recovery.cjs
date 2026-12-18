@@ -1,6 +1,7 @@
 const { chromium } = require('playwright')
 const assert = require('node:assert/strict')
 const sharp = require('sharp')
+const { cafeFrame, cafePlate } = require('../src/components/glite/framing.ts')
 const site = process.argv[2] || 'http://localhost:8771'
 
 async function retry(browser, name) {
@@ -72,7 +73,18 @@ async function slowVisit(browser, fault) {
     await fallback.locator('img').evaluate((img) => img.decode())
     await page.locator('.lake-link').waitFor()
     assert(requests > 0)
-    if (model) assert.equal(requests, 1, 'load the café model once')
+    if (model) {
+      assert.equal(requests, 1, 'load the café model once')
+      const box = await page.locator('.glite-cafe').boundingBox()
+      const still = await fallback.locator('img').boundingBox()
+      const { zoom, left, top } = cafeFrame(box.width, box.height)
+      const near = (a, b) =>
+        assert(Math.abs(a - b) < 1, 'The café preview jumps on load')
+      near(still.width, cafePlate.width * zoom)
+      near(still.height, cafePlate.height * zoom)
+      near(still.x + still.width / 2, box.x + box.width / 2 - left)
+      near(still.y + still.height / 2, box.y + box.height / 2 - top)
+    }
     if (!model) {
       assert.match(await fallback.innerText(), /Kontur/)
       assert.equal(

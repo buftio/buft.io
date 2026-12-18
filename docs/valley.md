@@ -36,7 +36,11 @@ The two riverbanks and the ferry are ordinary links, available without JavaScrip
 
 The waterfront uses one Three.js scene with a separate reflection pass. The banks, cargo and time of day come from `src/components/paths/wharf/`. A direct visit includes a still from the same camera. A trip through the index can skip the picture download until you scroll down. Only a visible waterfront draws. The lamp moth and the microscope props use frames rendered from the same models so their movements can leave the room’s main canvas idle.
 
-Run `node scripts/cast-valley.cjs` to regenerate the two sets of waterfront stills and both animation sheets in `public/valley/`. Run `node scripts/capture-stills.cjs "$site" glite lumiprobe` to refresh the café and workbench pictures used in project previews.
+Follow a building or its ferry and that same canvas fills the screen. The next project starts loading once the water covers the page. On arrival, the building splits along the seams marked in its model. The roof lifts and the walls open as the room behind them takes shape. Both sets share a clock until the waterfront releases its renderer. If the canvas is unavailable, the links still take you to the same rooms.
+
+From the lake the camera keeps moving toward the flower as the room loads. Inside a room, a shorter move follows the object you chose. The index goes straight to the finished room.
+
+Run `node scripts/cast-valley.cjs` to regenerate the two sets of waterfront stills and both animation sheets in `public/valley/`. Run `node scripts/capture-stills.cjs "$site" glite lumiprobe` to refresh the café and workbench pictures used in project previews. Use `cafe-frames` alone for the two transparent café previews that share framing with the live camera.
 
 The rug comes from the existing workshop orders. A handful of local flags record outcomes such as a goal or a lit lighthouse. The children's trip and the cat's move last for the current document. If storage is blocked, the current visit can still carry an order sample and the outcomes between scenes.
 
@@ -72,18 +76,19 @@ Run `NODE_PATH="$tools_dir/node_modules" node scripts/bench-crossings.cjs` to tr
 
 ### Checking each transition
 
-Use a local production URL. Run one browser at a time for timing. The lake route visits every project from home and returns after each one. The tour moves through adjacent projects, and reverse retraces it. The direct test opens each project in a new document before returning to the lake. The paths check follows the objects from the mill all the way around and back to the lake. The index starts the next scene under a snapshot of the previous one. In-scene links keep a camera move toward the object before switching. The benchmark times the whole trip, including both camera moves. Its swap column only covers the interval between them.
+Use a local production URL. Run one browser at a time for timing. The lake route visits every project from home and returns after each one. The tour moves through adjacent projects, and reverse retraces it. The direct test opens each project in a new document before returning to the lake. The paths check follows the objects from the mill all the way around and back to the lake. The river check takes the same route by ferry. The voyages check tracks the actual canvas, café hinges and seats. It also exercises keyboard and touch input, Escape, Back and Forward, reduced motion and WebGL context loss. The benchmark times the whole trip, including both camera moves. Its swap column only covers the interval between them.
 
 ```sh
 export NODE_PATH="$tools_dir/node_modules"
 site=http://localhost:8771
-for route in lake tour reverse paths; do
+node scripts/check-voyages.cjs "$site"
+for route in lake tour reverse paths river; do
   node scripts/bench-crossings.cjs "$site" "$route" desktop || break
   node scripts/bench-crossings.cjs "$site" "$route" phone || break
   node scripts/check-transitions.cjs "$site" desktop "$route" || break
 done
 node scripts/check-transitions.cjs "$site" desktop direct
-for route in lake tour reverse direct paths; do
+for route in lake tour reverse direct paths river; do
   node scripts/check-transitions.cjs "$site" phone "$route" || break
 done
 for story in glite quantori akts; do
@@ -96,7 +101,7 @@ node scripts/bench-sets.cjs "$site" 390 2
 
 | Scene      | What to watch during the run                                                                                                                                            |
 | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Lake       | The light must cover the old scene until the new camera has rendered. Check both directions, Escape, direct links and the project arrows.                               |
+| Lake       | The flower stays visible while the new room loads. Check both directions, Escape, direct links and the project arrows.                                                  |
 | Glite      | Watch both changes between desert and café, lamp pull, sun and plate taps, camera pan, dictionary and quiz. The lamp should stay under the finger when the reply wraps. |
 | Quantori   | Compare hint, turn, bind and drag with the first sight of the researchers. Follow the jigsaw, game and return to the dock.                                              |
 | Yandex     | The desk should stay in frame as the brief folds. Check the first arrival, next candidate, skip, interview, rejection and hire.                                         |
