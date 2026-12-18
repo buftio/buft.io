@@ -201,13 +201,13 @@
   background: #799a6a22;
 }
 .book-entry p {
-  font-size: var(--text-md);
+  font-size: var(--text-lg);
   line-height: var(--leading-ui);
   margin: 13px 0 0;
   max-width: 25ch;
 }
 .book-entry .word-example {
-  font-size: var(--text-md);
+  font-size: var(--text-lg);
   color: #68603f;
   font-style: italic;
   margin-top: 12px;
