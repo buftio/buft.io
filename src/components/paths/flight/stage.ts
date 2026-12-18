@@ -15,6 +15,18 @@ import { flyingRug } from './rug'
 const finish = lighting()
 finish.morning.value = 0.78
 const ready = new Map<Prop, Actor>()
+const lens = new OrthographicCamera()
+const backstage = new Scene()
+
+// Every flight shares these programs. Keep them linked while the context
+// lives so a second trip takes off without compiling.
+function retire() {
+  finish.clay.dispose()
+  finish.lights.dispose()
+}
+function adopt(gl: WebGLRenderer) {
+  gl.domElement.addEventListener('webglcontextlost', retire)
+}
 
 function cast(prop: Prop): Actor {
   switch (prop) {
@@ -86,9 +98,11 @@ export function prepare(root: HTMLElement) {
     if (prop && link.isConnected && !ready.has(prop)) {
       const actor = cast(prop)
       ready.set(prop, actor)
-      if (actor.warm) {
-        const gl = warmRenderer()
-        if (gl) actor.warm(gl)
+      const gl = warmRenderer()
+      if (gl) {
+        adopt(gl)
+        actor.warm?.(gl)
+        gl.compile(actor.body, lens, backstage)
       }
     }
     schedule()
@@ -122,6 +136,7 @@ export function start(
 ): Flight | undefined {
   const gl = acquire()
   if (!gl) return
+  adopt(gl)
   try {
     return mount(gl, screen, prop, source)
   } catch {
@@ -160,7 +175,7 @@ function mount(
     width = innerWidth
     height = innerHeight
     const ratio = Math.min(
-      2,
+      1.5,
       devicePixelRatio,
       Math.sqrt(1_340_000 / (width * height)),
     )
@@ -260,8 +275,6 @@ function mount(
         if (child instanceof Mesh) child.geometry.dispose()
       })
       actor.dispose?.()
-      finish.clay.dispose()
-      finish.lights.dispose()
       gl.renderLists.dispose()
       canvas.style.removeProperty('opacity')
       release(gl)

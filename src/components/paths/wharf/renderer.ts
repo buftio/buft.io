@@ -18,13 +18,15 @@ export function acquire() {
       alpha: true,
       antialias: true,
     })
-    if (context)
-      return new WebGLRenderer({
-        canvas,
-        context,
-        alpha: true,
-        antialias: true,
-      })
+    if (!context) return undefined
+    const gl = new WebGLRenderer({
+      canvas,
+      context,
+      alpha: true,
+      antialias: true,
+    })
+    gl.debug.checkShaderErrors = process.env.NODE_ENV !== 'production'
+    return gl
   } catch {
     // A device at its WebGL limit can still follow the link.
     return undefined

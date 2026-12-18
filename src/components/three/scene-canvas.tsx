@@ -18,6 +18,7 @@ function Lifetime({ children, film, sun }: { children: ReactNode } & Options) {
   const renderer = useThree((state) => state.gl)
   const invalidate = useThree((state) => state.invalidate)
   useLayoutEffect(() => {
+    renderer.debug.checkShaderErrors = process.env.NODE_ENV !== 'production'
     // Restoring a WebGL context clears the last frame of an idle scene.
     const canvas = renderer.domElement
     const redraw = () => invalidate()

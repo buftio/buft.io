@@ -73,9 +73,19 @@ export function ProjectReflection({
   const show = active >= 0
   useEffect(() => {
     if (!show || image.current) return
-    image.current = new THREE.TextureLoader().load('/reflections.webp', () =>
-      invalidate(),
-    )
+    const texture = (image.current = new THREE.Texture())
+    texture.flipY = false
+    new THREE.ImageBitmapLoader()
+      .setOptions({
+        imageOrientation: 'flipY',
+        premultiplyAlpha: 'none',
+        colorSpaceConversion: 'none',
+      })
+      .load('/reflections.webp', (bitmap) => {
+        texture.image = bitmap
+        texture.needsUpdate = true
+        invalidate()
+      })
   }, [show, invalidate])
   useEffect(
     () => () => {
