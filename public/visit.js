@@ -1,16 +1,8 @@
+import { visitSource } from './referrals.js'
+
 const key = 'buft.visit'
 const idle = 30 * 60_000
 let current
-
-function source() {
-  if (!document.referrer) return 'Direct'
-  const host = new URL(document.referrer).hostname
-  if (host === location.hostname) return 'Direct'
-  if (/^(www\.)?google\.[a-z.]+$/.test(host)) return 'Google'
-  if (/(^|\.)linkedin\.com$|^lnkd\.in$/.test(host)) return 'LinkedIn'
-  if (/(^|\.)github\.com$/.test(host)) return 'GitHub'
-  return 'Other'
-}
 
 function session(now) {
   try {
@@ -21,7 +13,10 @@ function session(now) {
     // Storage can be disabled.
   }
   if (!current || now - current.last >= idle) {
-    current = { id: crypto.randomUUID(), source: source() }
+    current = {
+      id: crypto.randomUUID(),
+      source: visitSource(document.referrer, location),
+    }
   }
   current.last = now
   try {
