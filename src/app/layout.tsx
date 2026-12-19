@@ -1,4 +1,4 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import { homeTitle, siteUrl } from '@/lib/site'
 import '../styles/globals.css'
 import '../styles/garden.css'
@@ -17,6 +17,8 @@ export const metadata: Metadata = {
   },
   twitter: { card: 'summary_large_image' },
 }
+
+export const viewport: Viewport = { themeColor: '#1a0f1c' }
 
 export default function RootLayout({
   children,
