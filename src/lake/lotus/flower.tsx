@@ -13,6 +13,7 @@ import { miniature } from './miniatures/collection'
 import { ignition, bloomAt, bloomStride, poseAt, poseStride } from './state'
 import { crossingLayer, frameOrder } from '../order'
 
+const noHit = () => {}
 const radius = 1.35
 // The first lotus is already open to 0.83 on arrival. The wake belongs to the next lift.
 const rippleAt = 0.87
@@ -142,7 +143,7 @@ export function Flower({
     const spread = ease((approach - 0.39) / 0.61)
     const recede =
       !launch && travel.current.bloom ? travel.current.bloom.approach : 0
-    const delay = ignition[index] ?? 0
+    const delay = ignition[index]
     const growth = THREE.MathUtils.smoothstep(
       sky.dawn.value - delay,
       0.69,
@@ -177,7 +178,10 @@ export function Flower({
       THREE.MathUtils.clamp(23 / pixels, 0.52 * w, w),
       0.798 * raised,
     )
-    area.scale.set(w, h, w)
+    // Fiber records intersections on pointer-down, before a skip can
+    // unfold the lake under the pointer and deliver the click.
+    area.raycast = growth ? THREE.Mesh.prototype.raycast : noHit
+    area.scale.set(w, h, w).multiplyScalar(growth)
     area.position.y = 0.53 * state.scale + 0.414 * raised
     plinth.visible = raised > 0.018
     if (!model.current) return

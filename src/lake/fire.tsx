@@ -9,8 +9,8 @@ import { bloomsUniform, lanternUniform, poseUniform } from './lotus/state'
 
 export function Embers({ reduced, sky }: { reduced: boolean; sky: LakeSky }) {
   const ref = useRef<THREE.ShaderMaterial>(null)
-  const uniforms = useMemo(
-    () => ({ uTime: { value: 0 }, arrival: sky.arrival }),
+  const material = useMemo(
+    () => ({ uniforms: { uTime: { value: 0 }, arrival: sky.arrival } }),
     [sky],
   )
   const positions = useMemo(() => {
@@ -24,7 +24,6 @@ export function Embers({ reduced, sky }: { reduced: boolean; sky: LakeSky }) {
     return values
   }, [])
   useFrame((_, delta) => {
-    if (ref.current) ref.current.uniforms.arrival.value = sky.arrival.value
     if (ref.current && !reduced)
       ref.current.uniforms.uTime.value += Math.min(delta, 0.05)
   })
@@ -34,11 +33,11 @@ export function Embers({ reduced, sky }: { reduced: boolean; sky: LakeSky }) {
         <bufferAttribute attach="attributes-position" args={[positions, 3]} />
       </bufferGeometry>
       <shaderMaterial
-        ref={ref}
         transparent
         depthWrite={false}
         blending={THREE.AdditiveBlending}
-        uniforms={uniforms}
+        ref={ref}
+        args={[material]}
         vertexShader={`uniform float arrival; uniform float uTime; varying float vLife; varying float blur; void main(){
         vec3 p=position; p.y=mod(p.y+uTime*0.35,10.0)-2.0;
         p.x+=sin(p.y*0.7+position.z)*0.45;

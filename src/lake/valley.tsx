@@ -34,7 +34,7 @@ const landscape = `
   uniform float time;
   uniform float shore;
   uniform float dawn;
-  uniform float seed;
+  uniform float discScale;
   uniform float island;
   uniform float arrival;
   uniform float moon;
@@ -164,6 +164,7 @@ export function Valley({
   finish,
   island,
   onDraw,
+  onBloom,
   ripples,
 }: {
   sky: LakeSky
@@ -174,6 +175,7 @@ export function Valley({
   finish: (value: boolean) => void
   island: boolean
   onDraw?: () => void
+  onBloom: (done: boolean) => void
 }) {
   const invalidate = useThree((state) => state.invalidate)
   const progress = useRef(Number(night))
@@ -182,36 +184,35 @@ export function Valley({
   const keyLight = useRef<THREE.DirectionalLight>(null)
   const rim = useRef<THREE.DirectionalLight>(null)
   const painting = useLoader(PaintingLoader, '/valley.avif')
-  const shader = useRef<THREE.ShaderMaterial>(null)
   const tapped = useRef(false)
   const swell = useMemo(
     () => displayClock(invalidate, () => ripples.count > 0),
     [invalidate, ripples],
   )
   useEffect(() => swell.stop, [swell])
-  const initial = useMemo(
+  // Constructor arguments keep the shared sky uniforms by reference.
+  // Fiber copies the individual wrappers when applying a uniforms prop.
+  const material = useMemo(
     () => ({
-      ridges: { value: ridges },
-      island: { value: 0 },
-      windMap: { value: windMap },
-      unproject: { value: new THREE.Matrix4() },
-      ...sky,
-      ...ripples.uniforms(),
+      uniforms: {
+        ridges: { value: ridges },
+        island: { value: 0 },
+        windMap: { value: windMap },
+        unproject: { value: new THREE.Matrix4() },
+        ...sky,
+        ...ripples.uniforms(),
+      },
     }),
     [ripples, sky],
   )
   useFrame(() => {
-    assemble(!onDraw, island, skip || reduced, finish, invalidate)
+    assemble(!onDraw, island, skip || reduced, onBloom, finish, invalidate)
   }, frameOrder.opening)
   useFrame(({ size, pointer, camera }, delta) => {
     const dt = Math.min(delta, 0.05)
-    const uniforms = shader.current!.uniforms
-    sky.painting.value = uniforms.painting.value = painting
-    uniforms.seed.value = sky.seed.value
-    uniforms.dawn.value = sky.dawn.value
-    uniforms.arrival.value = sky.arrival.value
+    const { uniforms } = material
+    sky.painting.value = painting
     uniforms.island.value = Number(island)
-    uniforms.shore.value = sky.shore.value
     camera.updateMatrixWorld()
     uniforms.unproject.value
       .extractRotation(camera.matrixWorld)
@@ -221,9 +222,9 @@ export function Valley({
       const next = reduced ? target : advanceSky(progress.current, night, delta)
       progress.current = next
       const { dusk, height, light } = skyPosition(next)
-      sky.moon.value = uniforms.moon.value = dusk
-      sky.discHeight.value = uniforms.discHeight.value = height
-      sky.daylight.value = uniforms.daylight.value = light
+      sky.moon.value = dusk
+      sky.discHeight.value = height
+      sky.daylight.value = light
       keyLight.current!.color.lerpColors(sunColor, moonColor, dusk)
       keyLight.current!.intensity = (2.2 - 1.2 * dusk) * (0.64 + 0.36 * light)
       rim.current!.color.lerpColors(warmRim, coolRim, dusk)
@@ -237,7 +238,6 @@ export function Valley({
       else if (tapped.current) invalidate()
       else swell.start()
     } else ripples.count = 0
-    sky.time.value = uniforms.time.value
     ripples.sync(uniforms)
     drift.current = THREE.MathUtils.damp(
       drift.current,
@@ -245,9 +245,12 @@ export function Valley({
       3,
       dt,
     )
-    frameSky(sky, size.width / size.height, drift.current)
+    frameSky(
+      sky,
+      size.width / size.height,
+      drift.current * THREE.MathUtils.smoothstep(sky.dawn.value, 0.06, 0.18),
+    )
     sky.sun.value.w *= THREE.MathUtils.smoothstep(sky.dawn.value, 0.18, 0.62)
-    uniforms.crop.value.copy(sky.crop.value)
   }, frameOrder.valley)
   return (
     <>
@@ -264,13 +267,16 @@ export function Valley({
         color="#ffaf78"
       />
       <Lanterns frame={sky} />
-      <mesh frustumCulled={false} renderOrder={-20} onAfterRender={onDraw}>
+      <mesh
+        frustumCulled={false}
+        renderOrder={-20}
+        onAfterRender={onDraw ?? THREE.Object3D.prototype.onAfterRender}
+      >
         <planeGeometry args={[2, 2]} />
         <shaderMaterial
           depthTest={false}
           depthWrite={false}
-          ref={shader}
-          uniforms={initial}
+          args={[material]}
           vertexShader={skyVertex}
           fragmentShader={landscape}
         />

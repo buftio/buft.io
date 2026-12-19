@@ -4,7 +4,7 @@ import { Vector4, type MeshStandardMaterial, type Texture } from 'three'
 export const lakeSky = () => ({
   painting: { value: null as Texture | null },
   dawn: { value: 0 },
-  seed: { value: 1 },
+  discScale: { value: 1 },
   arrival: { value: 0 },
   moon: { value: 0 },
   sun: { value: new Vector4(0, 0, 0, 0) },

@@ -1,5 +1,4 @@
-import { useMemo, useRef } from 'react'
-import { useFrame } from '@react-three/fiber'
+import { useMemo } from 'react'
 import * as THREE from 'three'
 import type { LakeSky } from './sunset'
 import { waterLevel } from '@/lib/projects'
@@ -128,30 +127,23 @@ const vertex = `
 
 export function Reeds({ sky }: { sky: LakeSky }) {
   const geometry = useMemo(() => sedge(), [])
-  const ref = useRef<THREE.ShaderMaterial>(null)
-  const mirror = useRef<THREE.ShaderMaterial>(null)
-  const uniforms = useMemo(
+  const material = useMemo(
     () => ({
-      time: sky.time,
-      arrival: sky.arrival,
-      windMap: { value: windMap },
+      uniforms: {
+        time: sky.time,
+        arrival: sky.arrival,
+        windMap: { value: windMap },
+      },
     }),
     [sky],
   )
-  useFrame(() => {
-    ref.current!.uniforms.arrival.value =
-      mirror.current!.uniforms.arrival.value = sky.arrival.value
-    ref.current!.uniforms.time.value = mirror.current!.uniforms.time.value =
-      sky.time.value
-  })
   return (
     <group position-y={waterLevel + 0.005}>
       <mesh geometry={geometry}>
         <shaderMaterial
           vertexColors
           side={THREE.DoubleSide}
-          ref={ref}
-          uniforms={uniforms}
+          args={[material]}
           vertexShader={vertex}
           fragmentShader={`varying vec3 tint;
           void main(){
@@ -162,13 +154,12 @@ export function Reeds({ sky }: { sky: LakeSky }) {
       </mesh>
       <mesh geometry={geometry} renderOrder={-1}>
         <shaderMaterial
-          ref={mirror}
           transparent
           forceSinglePass
           depthWrite={false}
           vertexColors
           side={THREE.DoubleSide}
-          uniforms={uniforms}
+          args={[material]}
           defines={{ MIRROR: 1 }}
           vertexShader={vertex}
           fragmentShader={`

@@ -1,6 +1,13 @@
 /* Match frameSky's crop and the tree line at .457 in the painting. */
 .lake-dawn {
-  --x: 66%;
+  position: absolute;
+  inset: 0;
+  container-type: size;
+  pointer-events: none;
+  overflow: hidden;
+}
+.dawn-sky {
+  --x: calc(66% + max(0.08cqh, 0.04032cqw));
   --y: 31.75%;
   --shore: 54.3%;
   --gold: #ffca74;
@@ -10,8 +17,6 @@
   --haze: 166 45 42;
   position: absolute;
   inset: 0;
-  pointer-events: none;
-  overflow: hidden;
   background:
     radial-gradient(
       ellipse 40% 1.8% at var(--x) var(--shore),
@@ -19,18 +24,18 @@
       transparent
     ),
     radial-gradient(
-      ellipse 70vh 29vh at var(--x) var(--shore),
+      ellipse 70cqh 29cqh at var(--x) var(--shore),
       rgb(var(--haze) / 0.28),
       transparent
     ),
     radial-gradient(
-      ellipse 72vh 52vh at var(--x) var(--y),
+      ellipse 72cqh 52cqh at var(--x) var(--y),
       #301932,
       transparent
     ),
     #100d1c;
 }
-.lake-dawn[data-night] {
+.lake-dawn[data-night] .dawn-sky {
   --gold: #c3eaff;
   --ember: #869aea;
   --rim: #d9ebff;
@@ -38,33 +43,36 @@
   --haze: 42 73 131;
   background-color: #090f26;
 }
-@media (min-height: 501px) and ((max-width: 699px) or (max-aspect-ratio: 94/100)) {
-  .lake-dawn {
-    --x: 54%;
-    --lift: clamp(0px, (800px - 100vh) * 0.28, 8.7vh);
+@container (min-height: 501px) and ((max-width: 699px) or (max-aspect-ratio: 94/100)) {
+  .dawn-sky {
+    --x: calc(54% + 0.08cqh);
+    /* Same quadratic rise as shoreRise, using the actual lake height. */
+    --short: clamp(0, tan(atan2(800px - 100cqh, 200px)), 1);
+    --lift: calc(8.7cqh * var(--short) * var(--short));
     --y: calc(20.35% - var(--lift));
     --shore: calc(42.9% - var(--lift));
   }
 }
-@media (aspect-ratio > 2) {
-  .lake-dawn {
-    --shore: calc(31% + 11.65vw);
+@container (aspect-ratio > 2) {
+  .dawn-sky {
+    --shore: calc(31% + 11.65cqw);
+    --y: calc(31% + 0.375cqw);
   }
 }
 .dawn-sun {
   position: absolute;
   left: var(--x);
   top: var(--y);
-  width: max(25.6vh, 12.8vw);
+  width: max(25.6cqh, 12.8cqw);
   aspect-ratio: 1;
   translate: -50% -50%;
   scale: 0.075;
   border-radius: 50%;
   background: linear-gradient(var(--rim), var(--ember));
   box-shadow:
-    0 0 2vh rgb(var(--fire) / 0.8),
-    0 0 9vh 4vh rgb(var(--fire) / 0.19),
-    0 0 12vh 6vh rgb(var(--haze) / 0.58);
+    0 0 2cqh rgb(var(--fire) / 0.8),
+    0 0 9cqh 4cqh rgb(var(--fire) / 0.19),
+    0 0 12cqh 6cqh rgb(var(--haze) / 0.58);
   transition: scale 0.6s cubic-bezier(0.24, 0.58, 0.28, 1);
 }
 .dawn-sun::before {
@@ -91,6 +99,14 @@
   scale: 1;
   opacity: 0;
 }
+[data-seen] + .dawn-sky .dawn-sun,
+[data-seen] + .dawn-sky .dawn-sun::before {
+  scale: 1;
+  transition: none;
+}
+[data-seen] + .dawn-sky .dawn-sun::before {
+  opacity: 0;
+}
 .dawn-motes {
   position: absolute;
   top: var(--y);
@@ -100,20 +116,20 @@
   border-radius: 50%;
   color: var(--gold);
   box-shadow:
-    -12vh 11vh 1px,
-    8vh 9vh,
-    9vh 9.4vh 1px,
-    19vh -8vh 1px,
-    -32vh 4vh,
-    -4vh -12vh 1px,
-    11vh -9vh 2px 1px,
-    -7vh 13vh,
-    -19vh -3vh 2px 1px,
-    22vh 17vh,
-    16vh 3vh 1px,
-    -16vh 15vh 1px,
-    -9vh -7vh,
-    6vh 17vh 1px;
+    -12cqh 11cqh 1px,
+    8cqh 9cqh,
+    9cqh 9.4cqh 1px,
+    19cqh -8cqh 1px,
+    -32cqh 4cqh,
+    -4cqh -12cqh 1px,
+    11cqh -9cqh 2px 1px,
+    -7cqh 13cqh,
+    -19cqh -3cqh 2px 1px,
+    22cqh 17cqh,
+    16cqh 3cqh 1px,
+    -16cqh 15cqh 1px,
+    -9cqh -7cqh,
+    6cqh 17cqh 1px;
 }
 .dawn-water {
   position: absolute;
@@ -126,18 +142,18 @@
       transparent
     ),
     radial-gradient(
-      ellipse 5vh 30vh at var(--x) 0,
+      ellipse 5cqh 30cqh at var(--x) 0,
       rgb(var(--fire) / 0.68),
       transparent 64%
     ),
     radial-gradient(
-      ellipse 19vh 38vh at var(--x) 0,
+      ellipse 19cqh 38cqh at var(--x) 0,
       rgb(var(--fire) / 0.48),
       rgb(var(--haze) / 0.26) 58%,
       transparent
     ),
     radial-gradient(
-      ellipse 90vh 53vh at var(--x) 0,
+      ellipse 90cqh 53cqh at var(--x) 0,
       rgb(var(--haze) / 0.54),
       transparent
     ),
@@ -147,7 +163,7 @@
   position: absolute;
   left: var(--x);
   translate: -50%;
-  width: 34vh;
+  width: 34cqh;
   height: 90%;
   mask-image: linear-gradient(#000 10%, transparent);
   fill: var(--gold);
@@ -158,10 +174,10 @@
 .dawn-water::after {
   content: '';
   position: absolute;
-  width: 48vh;
-  height: 7vh;
+  width: 48cqh;
+  height: 7cqh;
   left: var(--x);
-  top: 11vh;
+  top: 11cqh;
   translate: -50% -50%;
   border: 1px solid transparent;
   border-block-color: var(--gold);
@@ -184,11 +200,11 @@
   @keyframes dawn-drift {
     from {
       opacity: 0.42;
-      transform: translateY(2vh);
+      transform: translateY(2cqh);
     }
     to {
       opacity: 0.94;
-      transform: translateY(-2vh);
+      transform: translateY(-2cqh);
     }
   }
   @keyframes dawn-ripple {
@@ -225,4 +241,43 @@
 .portfolio:has(.garden-canvas[data-assembling]) .lotus-credits,
 .garden-canvas[data-assembling] ~ :is(.visitor-call, .stone-door) {
   visibility: hidden !important;
+}
+
+/* A failed script download never hydrates the dawn. WebKit fetches
+   images in background keyframes early, so animate the variable instead. */
+@media (scripting: enabled) {
+  .lake-dawn:not([data-kindled]) .dawn-sky::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--fallback, none) center / cover no-repeat;
+    /* A delayed image swap has no motion, even in reduced mode. */
+    animation: still-lake 0s 2.8s forwards !important;
+  }
+  .dawn-sky {
+    --still: url('/garden-desktop.webp');
+  }
+  @container (min-height: 501px) and ((max-width: 699px) or (max-aspect-ratio: 94/100)) {
+    .dawn-sky {
+      --still: url('/garden-portrait.webp');
+    }
+  }
+  @container (min-height: 501px) and (max-aspect-ratio: 57/100) {
+    .dawn-sky {
+      --still: url('/garden-phone.webp');
+    }
+  }
+  @container (min-aspect-ratio: 21/10) or ((max-height: 500px) and (min-aspect-ratio: 17/10)) {
+    .dawn-sky {
+      --still: url('/garden-wide.webp');
+    }
+  }
+  @keyframes still-lake {
+    from {
+      --fallback: none;
+    }
+    to {
+      --fallback: var(--still);
+    }
+  }
 }

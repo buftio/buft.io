@@ -33,9 +33,17 @@ async function firstLight(browser, reduced) {
     const assembling = page.locator('.garden-canvas[data-assembling]')
     assert.equal(await assembling.count(), reduced ? 0 : 1)
     if (!reduced) {
+      for (const key of ['Control', 'Alt', 'Shift', 'Meta+Shift+4'])
+        await page.keyboard.press(key)
+      assert.equal(
+        await assembling.count(),
+        1,
+        'Browser shortcuts keep dawn playing',
+      )
       await page.mouse.click(800, 675)
       await assembling.waitFor({ state: 'detached', timeout: 1000 })
     }
+    await page.locator('.lotus-credit:visible').first().waitFor()
     resolve()
     await live.waitFor()
     if (!reduced) {
@@ -50,6 +58,22 @@ async function firstLight(browser, reduced) {
     )
   } finally {
     resolve()
+    await page.close()
+  }
+}
+
+async function missingScripts(browser) {
+  const page = await browser.newPage(phone)
+  try {
+    await page.route('**/_next/static/chunks/**.js*', (route) => route.abort())
+    const poster = page.waitForResponse('**/garden-phone.webp', {
+      timeout: 8500,
+    })
+    await page.goto(site)
+    assert((await poster).ok())
+    assert.equal(await page.locator('.lake-dawn[data-kindled]').count(), 0)
+    console.log('The still loads when the application scripts fail')
+  } finally {
     await page.close()
   }
 }
@@ -439,6 +463,7 @@ async function controls(browser, reducedMotion) {
 
 withBrowser(async (browser) => {
   for (const reduced of [false, true]) await firstLight(browser, reduced)
+  await missingScripts(browser)
   await progressiveLens(browser)
   await solidFrames(browser)
   for (const slug of ['quantori2024', 'epam2021'])

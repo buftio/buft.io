@@ -32,6 +32,7 @@ import { LakeLife } from './lake-life'
 import { lakeSky } from './sunset'
 import { Verge } from './verge'
 import { Shallows } from './shallows'
+import { Island } from './island'
 import { Reeds } from './reeds'
 import { GardenFrames } from './frames'
 import { Ripples } from './ripples'
@@ -207,6 +208,7 @@ export function Scene(
   const [ripples] = useState(() => new Ripples())
   const travel = useTravel()
   const [water, setWater] = useState(false)
+  const [bloomed, setBloomed] = useState(false)
   const [live, setLive] = useState(false)
   useEffect(() => {
     if (live) travel.current.ready(null)
@@ -230,7 +232,7 @@ export function Scene(
 
   return (
     <SceneCanvas
-      data-assembling={props.skip ? undefined : ''}
+      data-assembling={props.skip || bloomed ? undefined : ''}
       film="lake"
       sun={sky.sun.value}
       className={`garden-canvas${water ? ' has-water' : ''}${live ? ' is-live' : ''}`}
@@ -255,6 +257,7 @@ export function Scene(
           skip={props.skip || props.active !== -1}
           finish={props.finish}
           island={live}
+          onBloom={setBloomed}
           onDraw={water ? undefined : () => setWater(true)}
           night={props.night}
         />
@@ -269,42 +272,44 @@ export function Scene(
         )}
         <Leaves ripples={ripples} reduced={still} />
         <Suspense fallback={null}>
-          <Reeds sky={sky} />
-          <mesh
-            position={[-0.11, waterLevel, -0.36]}
-            rotation-x={-Math.PI / 2}
-            scale={7}
-            renderOrder={-2}
-          >
-            <planeGeometry />
-            <ReflectionMaterial
-              arrival={sky.arrival}
-              ripples={ripples}
-              stone
-              reduced={still}
-            />
-          </mesh>
-          <group
-            rotation={[0, -Math.PI / 2, 0]}
-            scale={1.22}
-            position={[0, 0.46, 0]}
-          >
-            <group scale={1.55} position={[0, -0.32, 0]}>
-              <Samurai
-                sky={sky}
-                visitor={props.visitor}
+          <Island sky={sky}>
+            <Reeds sky={sky} />
+            <mesh
+              position={[-0.11, waterLevel, -0.36]}
+              rotation-x={-Math.PI / 2}
+              scale={7}
+              renderOrder={-2}
+            >
+              <planeGeometry />
+              <ReflectionMaterial
+                arrival={sky.arrival}
                 ripples={ripples}
+                stone
                 reduced={still}
-                onDraw={markCharacterDraw}
+              />
+            </mesh>
+            <group
+              rotation={[0, -Math.PI / 2, 0]}
+              scale={1.22}
+              position={[0, 0.46, 0]}
+            >
+              <group scale={1.55} position={[0, -0.32, 0]}>
+                <Samurai
+                  sky={sky}
+                  visitor={props.visitor}
+                  ripples={ripples}
+                  reduced={still}
+                  onDraw={markCharacterDraw}
+                />
+              </group>
+              <Rock
+                sky={sky}
+                link={props.stoneLink}
+                reduced={still}
+                ripples={ripples}
               />
             </group>
-            <Rock
-              sky={sky}
-              link={props.stoneLink}
-              reduced={still}
-              ripples={ripples}
-            />
-          </group>
+          </Island>
         </Suspense>
         <Embers sky={sky} reduced={still} />
         <Lotuses {...props} sky={sky} ripples={ripples} reduced={still} />

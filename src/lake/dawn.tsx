@@ -1,4 +1,11 @@
+import { assembledKey } from './assembly'
 import './dawn.css'
+
+// Check before first paint, even when the application bundle is late.
+const resume =
+  "try{if(sessionStorage.getItem('" +
+  assembledKey +
+  "'))document.currentScript.dataset.seen=''}catch{}"
 
 // Long, broken reflections nearer the eye. Two alternating sets of crests.
 function glints(seed: number) {
@@ -27,14 +34,20 @@ export function Dawn({ night }: { night: boolean }) {
         element?.setAttribute('data-kindled', '')
       }}
     >
-      <div className="dawn-sun" />
-      <div className="dawn-motes" />
-      <div className="dawn-water">
-        <svg viewBox="-130 0 260 340" preserveAspectRatio="none">
-          {crests.map((d) => (
-            <path key={d} d={d} />
-          ))}
-        </svg>
+      <script
+        suppressHydrationWarning
+        dangerouslySetInnerHTML={{ __html: resume }}
+      />
+      <div className="dawn-sky">
+        <div className="dawn-sun" />
+        <div className="dawn-motes" />
+        <div className="dawn-water">
+          <svg viewBox="-130 0 260 340" preserveAspectRatio="none">
+            {crests.map((d) => (
+              <path key={d} d={d} />
+            ))}
+          </svg>
+        </div>
       </div>
     </div>
   )

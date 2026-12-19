@@ -23,21 +23,22 @@ export function ReflectionMaterial({
   blooms?: { value: Float32Array }
 }) {
   const ref = useRef<THREE.ShaderMaterial>(null)
-  const uniforms = useMemo(
+  const material = useMemo(
     () => ({
-      time: { value: 0 },
-      arrival: arrival ?? { value: 1 },
-      stone: { value: stone },
-      windMap: { value: windMap },
-      ...(lights && blooms ? { lantern: lights, blooms } : {}),
-      ...ripples.uniforms(),
+      uniforms: {
+        time: { value: 0 },
+        arrival: arrival ?? { value: 1 },
+        stone: { value: stone },
+        windMap: { value: windMap },
+        ...(lights && blooms ? { lantern: lights, blooms } : {}),
+        ...ripples.uniforms(),
+      },
     }),
     [stone, ripples, lights, blooms, arrival],
   )
   useFrame((_, dt) => {
     if (!ref.current) return
     const u = ref.current.uniforms
-    if (arrival) u.arrival.value = arrival.value
     ripples.sync(u)
     if (!reduced) u.time.value += Math.min(dt, 0.05)
   })
@@ -49,7 +50,7 @@ export function ReflectionMaterial({
       polygonOffsetFactor={-1}
       polygonOffsetUnits={-1}
       depthWrite={false}
-      uniforms={uniforms}
+      args={[material]}
       vertexShader={`
         varying vec2 coord;
         varying vec2 surface;

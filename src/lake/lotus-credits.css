@@ -5,7 +5,7 @@
   pointer-events: none;
   overflow: hidden;
 }
-.portfolio:not(:has(.garden-canvas.is-live)) .lotus-credits {
+.portfolio:not(:has(.garden-canvas.has-water)) .lotus-credits {
   visibility: hidden;
 }
 .lotus-credit {

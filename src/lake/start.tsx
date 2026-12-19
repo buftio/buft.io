@@ -50,7 +50,19 @@ export function GardenStart({
   const [done, finish] = useState(!landing)
   useEffect(() => {
     if (done) return
-    const skip = () => finish(true)
+    const skip = (event: Event) => {
+      if (
+        event instanceof KeyboardEvent &&
+        (event.metaKey ||
+          event.ctrlKey ||
+          event.altKey ||
+          ['Shift', 'Meta', 'Control', 'Alt', 'AltGraph', 'CapsLock'].includes(
+            event.key,
+          ))
+      )
+        return
+      finish(true)
+    }
     const events = ['pointerdown', 'keydown', 'wheel', 'click']
     for (const type of events) window.addEventListener(type, skip, true)
     return () => {
