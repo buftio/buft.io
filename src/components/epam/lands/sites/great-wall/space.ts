@@ -6,7 +6,6 @@ export const C = Math.cos(TILT)
 export const S = Math.sin(TILT)
 export const SHEAR = new THREE.Matrix4().set(1, 0, 0, 0, 0, C, -1, 0, 0, S, 0, 0, 0, 0, 0, 1)
 export const PITCH = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), TILT)
-export const UP = new THREE.Vector3(0, 1, 0)
 
 export const H = 200
 export const T = 150

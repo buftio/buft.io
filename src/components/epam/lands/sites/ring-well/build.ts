@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { C, eyes, merged, part, path, rand, rod, stand, top } from './kit'
-import { CAMP, CART, FIRE, GATE, HEAP, PASTEL, POST, QUEUE, RING, STALL, TENTS, TOWER } from './place'
+import { CART, FIRE, GATE, HEAP, PASTEL, POST, QUEUE, RING, STALL, TENTS, TOWER } from './place'
 
 const ROWS = 5
 const RED = ['#d81b4a', '#e83a5e', '#b5123d', '#ff5470', '#c2184a']
@@ -170,8 +170,6 @@ export function props(tops: [number, number][]) {
   parts.push(...stall(), ...gate(), ...tower(), ...cart())
   return merged(parts)
 }
-
-export { CAMP }
 
 export function folk(hat: 'hood' | 'cap' | 'top' | 'none') {
   const p: THREE.BufferGeometry[] = [part(new THREE.SphereGeometry(1, 8, 6).scale(1, 1.1, 1), C.folk, 0, 1.1)]

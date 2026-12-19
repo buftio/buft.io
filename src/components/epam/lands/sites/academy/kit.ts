@@ -70,9 +70,3 @@ export function stood(g: THREE.BufferGeometry, dx: number, dy: number, size: num
   return g
 }
 
-export function flat(shape: THREE.BufferGeometry, color: string, dx: number, dy: number, lift = 2, turn = 0) {
-  const g = part(shape, color)
-  g.rotateZ(turn)
-  g.translate(dx, -dy, lift)
-  return g
-}

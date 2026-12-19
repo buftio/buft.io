@@ -94,5 +94,3 @@ export function bucketGeometry() {
 export function ropeGeometry() {
   return part(new THREE.CylinderGeometry(3.5, 3.5, 1, 5, 1, true).translate(0, -0.5, 0), '#e9d3b0')
 }
-
-export const RIG = { ridge: RIDGE }

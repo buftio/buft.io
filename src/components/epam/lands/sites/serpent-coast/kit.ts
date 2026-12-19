@@ -77,4 +77,3 @@ export function sample(t: Track, u: number, out: THREE.Vector3, dir?: THREE.Vect
 
 export const wrap = (u: number) => u - Math.floor(u)
 export const ease = (a: number) => a * a * (3 - 2 * a)
-export const clamp01 = (a: number) => Math.min(1, Math.max(0, a))

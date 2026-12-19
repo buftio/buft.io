@@ -190,30 +190,3 @@ export function FloorCushion({
     </group>
   )
 }
-
-export type CushionRingProps = GroupProps & { radius?: number; count?: number }
-
-export function CushionRing({
-  radius = 0.9,
-  count = 4,
-  ...props
-}: CushionRingProps) {
-  const seats = Math.max(1, Math.min(8, Math.round(count)))
-  return (
-    <group {...props} name="cushion-ring">
-      {Array.from({ length: seats }, (_, i) => {
-        const angle = (i / seats) * Math.PI * 2 + Math.PI / seats
-        return (
-          <FloorCushion
-            key={i}
-            variant={i}
-            round={i % 2 === 1}
-            size={0.55}
-            position={[Math.cos(angle) * radius, 0, Math.sin(angle) * radius]}
-            rotation={[0, -angle + Math.PI / 2, 0]}
-          />
-        )
-      })}
-    </group>
-  )
-}

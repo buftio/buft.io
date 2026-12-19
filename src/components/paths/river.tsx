@@ -110,7 +110,6 @@ export const River = memo(function River({
       ref={water}
       aria-label="Along the water"
       data-hour={from}
-      data-dawn={dawn ? '' : undefined}
     >
       {poster && (
         <picture>

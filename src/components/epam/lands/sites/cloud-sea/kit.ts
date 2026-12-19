@@ -130,11 +130,6 @@ export function flatAt(dx: number, dy: number, z: number, sx: number, sy: number
   return m4.compose(v3.set(dx, -dy, z), q4, s3.set(sx, sy, 1))
 }
 
-export function stood(model: THREE.BufferGeometry, dx: number, dy: number, size: number, turn = 0, h = 0) {
-  model.applyMatrix4(pose(dx, dy, h, size, turn))
-  return model
-}
-
 export function hash(k: number) {
   const s = Math.sin(k * 127.1 + 311.7) * 43758.5453
   return s - Math.floor(s)

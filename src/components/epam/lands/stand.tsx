@@ -12,5 +12,3 @@ export function Stand({ at, size, turn = 0, children }: { at: [number, number]; 
     </group>
   )
 }
-
-export const ground = (dx: number, dy: number, lift = 0): [number, number, number] => [dx, -dy, lift]

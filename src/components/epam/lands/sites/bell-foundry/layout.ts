@@ -36,11 +36,6 @@ export const SCRAP: [number, number, number, number][] = [
   [760, -1080, 70, -1.4],
   [920, -1060, 60, 0.4],
 ]
-export const COALS: [number, number, number][] = [
-  [219, -101, 40],
-  [359, -223, 34],
-  [-1241, -1481, 60],
-]
 export const BARRELS: [number, number][] = [
   [-140, 100],
   [68, 120],

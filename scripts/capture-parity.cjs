@@ -76,7 +76,7 @@ async function diff(a, b) {
         if (d > 48) changed++
       }
       rows.push([file, ((changed / px) * 100).toFixed(2) + '%'])
-    } catch (e) {
+    } catch {
       rows.push([file, 'missing in B'])
     }
   }

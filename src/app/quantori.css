@@ -11,10 +11,8 @@
 
 .q-story {
   --q-ink: #1f2a3d;
-  --q-blue: #98bbf2;
   --q-deep: #3f5f9e;
   --focus-ring: var(--q-deep);
-  --q-gold: #ffc94a;
   --q-muted: #5d6b84;
   color: var(--q-ink);
   font-family: var(--font-text);

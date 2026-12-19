@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { BOARD, DESKS, HALL, RANGE, STAGE, TRACK } from './layout'
+import { BOARD, DESKS, HALL, RANGE, STAGE } from './layout'
 import { C, eyes, merged, part, stood, UPRIGHT } from './kit'
 
 const Q = Math.PI / 4
@@ -95,6 +95,3 @@ export function hallsGeometry() {
   ]
   return merged(all)
 }
-
-export const TRACK_LIFT = 3
-export { TRACK }

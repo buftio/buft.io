@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { C, eyes, lift, merged, part, stood, UP_Y, UP_Z } from './kit'
-import { ATOLL, CRANE, CRANE_H, CRANE_SIZE, DESK, LAMP_H, PIER, TOWER } from './map'
+import { ATOLL, CRANE, CRANE_H, CRANE_SIZE, DESK, PIER, TOWER } from './map'
 
 const STRIPES = 5
 
@@ -193,5 +193,3 @@ export function harbourGeometry() {
   g.push(bunting(gallery, jib, 9, 40), bunting(jib, mast, 7, 35), bunting(pole, roof, 16, 30))
   return merged(g)
 }
-
-export const LAMP_AT = { h: LAMP_H * TOWER }

@@ -210,7 +210,6 @@ async function inspect(browser, width, height, reduced) {
     await get('.q-stage.is-grail').waitFor()
     await shot('molecule', reduced ? 60 : 1300)
     await get('.q-jigsaw').waitFor({ state: 'attached' })
-    assert.equal(await get('.q-stage .play-cover').count(), 0)
     const pieces = get('.q-piece')
     await pieces.first().waitFor()
     const ids = await page.evaluate(() =>

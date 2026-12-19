@@ -1,5 +1,4 @@
 .lumi-story {
-  --lumi-lavender: #e6dff0;
   --lumi-cream: #f7f0e7;
   --lumi-ink: #33303a;
   --lumi-plum: #5f4f86;
@@ -8,7 +7,6 @@
   --lumi-terracotta: #c8553d;
   --lumi-rule: #cfc5db;
   --lumi-muted: #6e6579;
-  --lumi-glow: #ffd66b;
   position: relative;
   color: var(--lumi-ink);
   --lumi-gutter: clamp(22px, 5.5vw, 110px);

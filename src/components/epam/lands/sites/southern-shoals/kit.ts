@@ -1,6 +1,5 @@
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import { PITCH } from '../../stand'
 
 export const C = {
   ink: '#2a1630',
@@ -72,22 +71,6 @@ export function merged(parts: THREE.BufferGeometry[]) {
   return shape
 }
 
-const TILT = new THREE.Matrix4().makeRotationFromEuler(PITCH)
-
-export function bake(
-  g: THREE.BufferGeometry,
-  dx: number,
-  dy: number,
-  s = 1,
-  turn = 0,
-) {
-  g.scale(s, s, s)
-  g.rotateY(turn)
-  g.applyMatrix4(TILT)
-  g.translate(dx, -dy, 0)
-  return g
-}
-
 export function eyes(
   parts: THREE.BufferGeometry[],
   y: number,
@@ -152,14 +135,6 @@ export function salvager() {
   for (const s of [-1, 1])
     parts.push(part(new THREE.BoxGeometry(8, 5, 11), C.ink, s * 6, 2.5, 2))
   folk(parts, 0, 3, 0)
-  return merged(parts)
-}
-
-export function plank() {
-  const parts = [
-    part(new THREE.BoxGeometry(74, 6, 11), C.fresh, 0, 0, 0, 0, 0.08),
-    part(new THREE.BoxGeometry(70, 1.5, 11.4), C.freshD, 0, 1, 0, 0, 0.08),
-  ]
   return merged(parts)
 }
 

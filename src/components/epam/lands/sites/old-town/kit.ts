@@ -75,6 +75,3 @@ export function stand(m: THREE.Matrix4, dx: number, dy: number, z: number, sx: n
   return m.compose(p.set(dx, -dy, z), q, s.set(sx, sy, sz))
 }
 
-export function lift(out: THREE.Vector3, dx: number, dy: number, h: number) {
-  return out.set(dx, -dy + h * UP_Y, h * UP_Z)
-}

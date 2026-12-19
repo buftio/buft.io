@@ -5,14 +5,12 @@ export type Mood = { alarm: number; stand: number; q: number; next: number }
 export const signal = { gate: 0 }
 
 export const TOWER: P = [1010, -120]
-export const TOWER_H = 1000
 export const GATE_A = 0.16
 export const ARC = { r: 1460, a0: -2.75, a1: 1.02 }
 export const CHECK: P = [-300, 40]
 export const BOOM: P = [CHECK[0], CHECK[1] - 200]
 export const BRIDGE: P = [-960, -110]
 export const LAUNCHER: P = [560, 330]
-export const CAMP: P = [-640, 760]
 
 export const PYRES: P[] = [
   [1000, -850],

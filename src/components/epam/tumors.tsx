@@ -2,9 +2,8 @@
 
 import { Line } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
-import { useMemo, useRef, useEffect, type RefObject } from 'react'
+import { useMemo, useRef, useEffect, type ComponentRef, type RefObject } from 'react'
 import * as THREE from 'three'
-import type { Line2, LineSegments2 } from 'three-stdlib'
 import { SWEEP } from './journey'
 import { field } from './lands/threat'
 import type { SlideMeta } from './slide-data'
@@ -41,8 +40,8 @@ const bandShader = {
 
 type Part = {
   group: THREE.Group | null
-  edge: Line2 | LineSegments2 | null
-  halo: Line2 | LineSegments2 | null
+  edge: ComponentRef<typeof Line> | null
+  halo: ComponentRef<typeof Line> | null
   at: number
 }
 

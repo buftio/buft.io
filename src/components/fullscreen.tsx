@@ -1,6 +1,6 @@
 'use client'
 
-import { Maximize2, Minimize2, Play } from 'lucide-react'
+import { Maximize2, Minimize2 } from 'lucide-react'
 import {
   useEffect,
   useLayoutEffect,
@@ -48,11 +48,9 @@ export function useFullscreen(target: RefObject<HTMLElement | null>) {
       if (top.current === null) return
       dialog.scrollTo({ top: top.current })
       top.current = null
-      const cover = stage.querySelector<HTMLButtonElement>('.play-cover')
-      const trigger = cover?.offsetWidth
-        ? cover
-        : stage.querySelector<HTMLButtonElement>('.full-toggle')
-      trigger?.focus({ preventScroll: true })
+      stage
+        .querySelector<HTMLButtonElement>('.full-toggle')
+        ?.focus({ preventScroll: true })
       return
     }
 
@@ -107,53 +105,6 @@ export function FullscreenButton({
       title={full ? 'Exit full screen' : 'Full screen'}
     >
       {full ? <Minimize2 size={18} /> : <Maximize2 size={18} />}
-    </button>
-  )
-}
-
-export function PlayCover({
-  full,
-  onClick,
-  label,
-}: {
-  full: boolean
-  onClick: () => void
-  label?: string
-}) {
-  const cover = useRef<HTMLButtonElement>(null)
-  useLayoutEffect(() => {
-    const button = cover.current
-    if (!button || !button.parentElement) return
-    const media = matchMedia('(max-width: 700px), (max-height: 500px)')
-    let restore: (() => void) | undefined
-    const update = () => {
-      restore?.()
-      restore = media.matches
-        ? disableSiblings(button, button.parentElement!)
-        : undefined
-    }
-    update()
-    media.addEventListener('change', update)
-    return () => {
-      restore?.()
-      media.removeEventListener('change', update)
-    }
-  }, [full])
-  if (full) return null
-  return (
-    <button
-      type="button"
-      ref={cover}
-      className="play-cover"
-      aria-label={label ?? 'Play in full screen'}
-      onClick={onClick}
-    >
-      <span>
-        <b>
-          <Play size={18} fill="currentColor" />
-          {label}
-        </b>
-      </span>
     </button>
   )
 }

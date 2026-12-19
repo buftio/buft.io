@@ -109,19 +109,8 @@ export function hide(mesh: THREE.InstancedMesh, i: number) {
   mesh.setMatrixAt(i, m.makeScale(0, 0, 0))
 }
 
-export function done(...meshes: THREE.InstancedMesh[]) {
-  for (const k of meshes) {
-    k.instanceMatrix.needsUpdate = true
-    if (k.instanceColor) k.instanceColor.needsUpdate = true
-  }
-}
-
 export const clamp = (x: number, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, x))
 export const smooth = (x: number) => {
   const t = clamp(x)
   return t * t * (3 - 2 * t)
-}
-export const hash = (i: number) => {
-  const x = Math.sin(i * 127.1 + 311.7) * 43758.5453
-  return x - Math.floor(x)
 }

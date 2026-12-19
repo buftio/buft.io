@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import { EYE_AT, LEAN, PIN_H, SPOOL_H, UMBRELLAS, WRAP } from './data'
+import { EYE_AT, LEAN, PIN_H, SPOOL_H, UMBRELLAS } from './data'
 
 export const INK = '#2a1630'
 const WHITE = '#ffffff'
@@ -288,5 +288,3 @@ export function beadGeometry() {
 export function ropeGeometry() {
   return part(new THREE.CylinderGeometry(3.5, 3.5, 1, 5), RED, { at: [0, -0.5, 0] })
 }
-
-export const WRAP_R = WRAP

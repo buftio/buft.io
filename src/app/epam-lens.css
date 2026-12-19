@@ -6,7 +6,6 @@
 }
 .e-story {
   --e-ink: #2b1f33;
-  --e-muted: #6b5d73;
   --e-teal: #7dffe6;
   --focus-ring: var(--e-teal);
   --e-gutter: clamp(14px, 3.5vw, 64px);

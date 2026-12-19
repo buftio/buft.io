@@ -77,7 +77,6 @@ export function standMatrix(at: [number, number], turn: number, s: number, out: 
 }
 
 export const millAt = (k: number) => spot(MILLS[k], ARC_N)
-export const wheelAt = (k: number) => offset(millAt(k), ALONG, 0, WHEEL_Z)
 export const damAt = () => spot(DAM_T, DAM_N)
 export const deckAt = (t: number) => spot(t, ARC_N)
 

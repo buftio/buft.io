@@ -135,8 +135,6 @@ export const minScale = (meta: SlideMeta, width: number, height: number) =>
 
 export const MAX_SCALE = 2
 
-export const mb = (bytes: number) => `${(bytes / 1e6).toFixed(1)} MB`
-
 const NICE = [1, 2, 5]
 
 export function scaleBar(mpp: number, scale: number, targetPx = 110) {

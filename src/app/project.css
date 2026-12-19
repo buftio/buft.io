@@ -370,9 +370,6 @@ dialog.project-dialog {
 .project-dialog:has([data-full]) {
   overflow: hidden;
 }
-.play-cover {
-  display: none;
-}
 .project-window-bar[data-loading]::after {
   content: '';
   position: absolute;

@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { board, BRASS, envelope, eyes, folk, INK, IVORY, merged, PARCH, part, SEAL, SHADE, TEAL, WHITE } from './kit'
-import { BOX, CHUTES, GATE, type P, SLING, SPIRE, stood, TURNSTILE, wallGeometry, WELL, rim } from './maze'
+import { BOX, CHUTES, type P, SLING, SPIRE, stood, wallGeometry, WELL, rim } from './maze'
 
 const SPIRE_S = 150
 
@@ -196,5 +196,3 @@ export function staticGeometry() {
   clerks(parts)
   return merged(parts)
 }
-
-export { GATE, TURNSTILE }

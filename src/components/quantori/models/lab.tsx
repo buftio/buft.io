@@ -395,4 +395,4 @@ export function Stool(props: GroupProps) {
   )
 }
 
-export { Microscope, Flasks, type FlasksProps } from './lab-instruments'
+export { Microscope, Flasks } from './lab-instruments'

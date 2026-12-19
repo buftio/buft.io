@@ -1,6 +1,6 @@
-export { Scientist, type ScientistProps } from './scientist'
-export { Pig, type PigProps } from './pig'
-export { Patient, type PatientProps } from './patient'
+export { Scientist } from './scientist'
+export { Pig } from './pig'
+export { Patient } from './patient'
 export {
   Bench,
   Microscope,
@@ -10,5 +10,4 @@ export {
   Whiteboard,
   Plant,
   Stool,
-  type FlasksProps,
 } from './lab'
