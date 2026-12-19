@@ -1,6 +1,6 @@
 'use client'
 
-import { Instanced, type Item, type Vec3 } from '../marketdata/models/clay'
+import { Instanced, type Item, type Vec3 } from '../../three/clay/primitives'
 import { MAIN_TRACK, type Point } from './types'
 import { railLines, supply } from './track'
 import { memo } from 'react'

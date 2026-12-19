@@ -1,7 +1,7 @@
 'use client'
 
 import { useThree } from '@react-three/fiber'
-import { SceneCanvas as Canvas } from '@/components/three/scene-canvas'
+import { SceneCanvas as Canvas } from '@/three/canvas/scene-canvas'
 import { Suspense, useLayoutEffect, useState, type ComponentProps } from 'react'
 import { Object3D, type Camera, type Scene, type WebGLRenderer } from 'three'
 

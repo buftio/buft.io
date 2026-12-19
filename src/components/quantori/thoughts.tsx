@@ -3,7 +3,7 @@
 import { useFrame } from '@react-three/fiber'
 import { useRef } from 'react'
 import { MeshStandardMaterial, type Group } from 'three'
-import { Clay, geo } from '../marketdata/models/clay'
+import { Clay, geo } from '../../three/clay/primitives'
 import { gold } from './docking'
 import type { V3 } from './layout'
 

@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import type { Glow } from '../three/practicals'
+import type { Glow } from '../props/practicals'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js'
 

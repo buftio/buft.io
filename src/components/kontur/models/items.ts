@@ -15,7 +15,10 @@ import {
   Vector3,
 } from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import { indexTriangles, roundedCube } from '../../three/triangle-index.ts'
+import {
+  indexTriangles,
+  roundedCube,
+} from '../../../three/clay/triangle-index.ts'
 import type { Kind } from '../map'
 
 type V = [number, number, number]

@@ -12,7 +12,7 @@ import {
 } from 'three'
 import { colorsFor, COLS, ROWS, type RugDesign } from '../design'
 import { rugWidth, type LoomPose } from '../loom-motion'
-import { geo, Instanced } from './clay'
+import { geo, Instanced } from '../../../three/clay/primitives'
 import {
   piece,
   honey,

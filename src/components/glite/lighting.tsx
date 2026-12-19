@@ -1,9 +1,9 @@
 import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber'
 import { useRef, useMemo, useEffect, type RefObject } from 'react'
 import { MathUtils, Vector3, type PointLight, type Group } from 'three'
-import { StillLife } from './miniature'
+import { StillLife } from '../../three/clay/sculpture'
 import { pullCord } from './patisserie'
-import { Practicals, type Glow } from '../three/practicals'
+import { Practicals, type Glow } from '../../three/props/practicals'
 
 const lantern: Glow[] = [
   {

@@ -14,7 +14,7 @@ import {
   random,
   zero,
   type XYZ,
-} from './model'
+} from '../../../three/clay/shaded/model'
 import {
   café,
   shop,

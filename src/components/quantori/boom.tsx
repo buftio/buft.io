@@ -3,7 +3,7 @@
 import { useFrame } from '@react-three/fiber'
 import { useMemo, useRef, type RefObject } from 'react'
 import { MeshBasicMaterial, type Group, type Mesh } from 'three'
-import { clay, geo, palette } from '../marketdata/models/clay'
+import { clay, geo, palette } from '../../three/clay/primitives'
 import type { Game, Pop } from './defense'
 import { Flash, seeded } from './fx'
 import { virusColors } from './virus'

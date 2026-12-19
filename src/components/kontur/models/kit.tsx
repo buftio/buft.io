@@ -7,8 +7,8 @@ import {
   clay,
   palette,
   type GroupProps,
-} from '../../marketdata/models/clay'
-import { Bake as Merge, Slim } from '../../quantori/bake'
+} from '../../../three/clay/primitives'
+import { Bake as Merge, Slim } from '../../../three/clay/bake'
 import type { Game } from '../factory'
 import type { Kind } from '../map'
 import { itemGeometry } from './items'

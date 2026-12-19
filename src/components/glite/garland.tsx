@@ -1,5 +1,5 @@
 import { useLayoutEffect, useMemo, useRef } from 'react'
-import { useArrival } from '../three/arrival'
+import { useArrival } from '../../three/arrival'
 import { attachLights } from './opening'
 import {
   type Group,
@@ -8,7 +8,7 @@ import {
   QuadraticBezierCurve3,
   Vector3,
 } from 'three'
-import { Practicals, type Glow } from '../three/practicals'
+import { Practicals, type Glow } from '../../three/props/practicals'
 
 export function Garland({ lit }: { lit: boolean }) {
   const bulbs = useRef<InstancedMesh>(null)

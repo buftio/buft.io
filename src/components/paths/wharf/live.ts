@@ -1,6 +1,6 @@
 import { moor } from '../boarding'
 import { voyage } from './voyage'
-import { acquire, release } from './renderer'
+import { acquire, release } from '../../../three/renderer-pool'
 import type { WebGLRenderer } from 'three'
 import { initialDesign, workshopKey } from '../../marketdata/design'
 import { swatch } from '../weave'

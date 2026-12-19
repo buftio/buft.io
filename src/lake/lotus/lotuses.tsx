@@ -15,7 +15,7 @@ import {
   petalCount,
   etchPetal,
   petalGeometry,
-} from '../../components/three/lotus-geometry'
+} from '../../three/props/lotus-geometry'
 
 const count = projects.length
 const lantern = {

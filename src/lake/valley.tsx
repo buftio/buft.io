@@ -9,7 +9,7 @@ import { atmosphere, frameSky, type LakeSky } from './sunset'
 import { breeze } from './reeds'
 import { rippleMotion, type Ripples } from './ripples'
 import { advanceSky, skyMotion, skyPosition } from './daylight'
-import { displayClock } from '../components/three/ambient-frames'
+import { displayClock } from '../three/canvas/ambient-frames'
 import { projects, waterLevel } from '@/lib/projects'
 
 const skyVertex = `

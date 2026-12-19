@@ -7,12 +7,12 @@ import {
   type ShaderMaterial,
   type Texture,
 } from 'three'
-import { clay, light } from '../harbor/clay'
+import { clay, light } from '../../three/clay/painted'
 import { launch } from '../harbor/launch'
 import { useMemory } from '../paths/memory'
 import { Handoff } from '../paths/flight/handoff'
 import { Pin, type PathPin } from '../paths/pin'
-import { Practicals, type Glow } from '../three/practicals'
+import { Practicals, type Glow } from '../../three/props/practicals'
 import { Miniature } from './miniature'
 
 const iron = '#27344e'

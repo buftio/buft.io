@@ -10,7 +10,7 @@ import {
   type Finish,
   type Model,
   type XYZ,
-} from '../wharf/model'
+} from '../../../three/clay/shaded/model'
 import { ease, pulse, sculpt, type Actor } from './actor'
 
 const fine = new TorusGeometry(1, 0.027, 8, 56)

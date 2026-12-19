@@ -1,6 +1,6 @@
-import { SetPiece } from '../three/arrival'
-import { ivory, brass, plum } from '../three/finishes'
-import { Instanced, type Item, type Vec3 } from '../marketdata/models/clay'
+import { SetPiece } from '../../three/arrival'
+import { ivory, brass, plum } from '../../three/clay/finishes'
+import { Instanced, type Item, type Vec3 } from '../../three/clay/primitives'
 
 const ink = '#203c48'
 const jade = '#338783'

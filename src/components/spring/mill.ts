@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { clamp, pools } from './channels'
 import { dice, halo, Sculpt, tau, type V } from './sculpt'
-import { petalCount, petalGeometry } from '../three/lotus-geometry'
+import { petalCount, petalGeometry } from '../../three/props/lotus-geometry'
 
 export function wheel(parent: THREE.Group, glow: THREE.Texture) {
   const x = -3.628,

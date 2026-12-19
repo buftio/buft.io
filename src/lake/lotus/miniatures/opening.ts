@@ -1,5 +1,5 @@
 import { Euler, Matrix4, Vector3, type Camera, type Mesh } from 'three'
-import { ease } from '../../../components/paths/joints.ts'
+import { ease } from '../../../three/clay/joints.ts'
 import {
   ascent,
   bottleFill,

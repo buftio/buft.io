@@ -9,7 +9,7 @@ import {
   SphereGeometry,
   type InstancedMesh,
 } from 'three'
-import { clay } from '../marketdata/models/clay'
+import { clay } from '../../three/clay/primitives'
 import { at } from './stage'
 import { fans } from './fan-layout'
 import type { SceneState } from './types'

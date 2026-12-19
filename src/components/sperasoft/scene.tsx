@@ -1,13 +1,13 @@
 'use client'
-import { SetPiece } from '../three/arrival'
+import { SetPiece } from '../../three/arrival'
 import {
   useFirstFrame,
   DioramaResolution,
   useDioramaResolution,
-} from '../three/first-frame'
+} from '../../three/canvas/first-frame'
 
 import { useThree } from '@react-three/fiber'
-import { PreparedCanvas as Canvas } from '@/components/three/prepared-canvas'
+import { PreparedCanvas as Canvas } from '@/three/canvas/prepared-canvas'
 import { useEffect, useLayoutEffect, useMemo } from 'react'
 import { Workshop } from './workshop'
 import { SkiJump } from './ski-jump'
@@ -17,7 +17,7 @@ import { Crowd } from './crowd'
 import { Concourse } from './concourse'
 import { Footballer, Squad } from './opponents'
 import { Stadium } from './stadium'
-import { Instanced, type Item } from '../marketdata/models/clay'
+import { Instanced, type Item } from '../../three/clay/primitives'
 import { CENTRE } from './football'
 import { WORLD_HEIGHT, WORLD_TOP, type Point, type SceneState } from './types'
 import { at, Ground, Rails, Surroundings } from './stage'

@@ -1,6 +1,6 @@
 import { Group } from 'three'
 import { silkmoth } from '../wharf/moth'
-import { gold, ink, ivory, type Finish } from '../wharf/model'
+import { gold, ink, ivory, type Finish } from '../../../three/clay/shaded/model'
 import { ease, pulse, sculpt, type Actor } from './actor'
 
 export function lanternMoth(finish: Finish): Actor {

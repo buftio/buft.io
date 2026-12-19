@@ -14,7 +14,7 @@ import {
   geo,
   Instanced,
   type Item,
-} from '../marketdata/models/clay'
+} from '../../three/clay/primitives'
 import { turned, glaze } from './pottery'
 import type { Element } from './molecule'
 import { tones, glowMaterial } from './palette'

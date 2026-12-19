@@ -1,6 +1,6 @@
 import { Mesh, OrthographicCamera, Scene, type WebGLRenderer } from 'three'
-import { lighting } from '../wharf/light'
-import { acquire, release, warmRenderer } from '../wharf/renderer'
+import { lighting } from '../../../three/clay/shaded/light'
+import { acquire, release, warmRenderer } from '../../../three/renderer-pool'
 import { ease, mix, type Actor } from './actor'
 import type { Flight, Prop } from './director'
 import { lanternMoth, piglet } from './visitors'

@@ -9,7 +9,7 @@ import {
   rugColors,
   type GroupProps,
   type Item,
-} from './clay'
+} from '../../../three/clay/primitives'
 
 import {
   Studio,

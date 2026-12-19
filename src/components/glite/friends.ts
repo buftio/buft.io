@@ -6,7 +6,7 @@ import {
   Miniature,
   mint,
   plum,
-} from './miniature'
+} from '../../three/clay/sculpture'
 
 const cocoa = '#50283a'
 const skin = '#ffc49c'

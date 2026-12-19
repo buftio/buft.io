@@ -1,9 +1,9 @@
-import { SetPiece } from '../three/arrival'
-import { plum, ivory } from '../three/finishes'
+import { SetPiece } from '../../three/arrival'
+import { plum, ivory } from '../../three/clay/finishes'
 import { memo } from 'react'
 import type { SceneState } from './types'
 import { Floodlights } from './floodlights'
-import { Instanced, type Item, type Vec3 } from '../marketdata/models/clay'
+import { Instanced, type Item, type Vec3 } from '../../three/clay/primitives'
 import { Beads } from './figures'
 import { GOAL_HALF } from './football'
 

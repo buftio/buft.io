@@ -12,8 +12,8 @@ import {
   pine,
   zero,
   type XYZ,
-} from '../src/components/paths/wharf/model'
-import { lighting } from '../src/components/paths/wharf/light'
+} from '../src/three/clay/shaded/model'
+import { lighting } from '../src/three/clay/shaded/light'
 import { mill, lantern } from '../src/components/paths/wharf/buildings'
 import { pig, apprentice } from '../src/components/paths/wharf/cargo'
 

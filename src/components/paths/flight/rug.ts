@@ -12,7 +12,7 @@ import {
 import { colorsFor, initialDesign, paintRug } from '../../marketdata/design'
 import { swatch } from '../weave'
 import { apprentice } from '../wharf/cargo'
-import { type Finish } from '../wharf/model'
+import { type Finish } from '../../../three/clay/shaded/model'
 import { ease, pulse, sculpt, type Actor } from './actor'
 
 const rows = 44

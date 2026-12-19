@@ -19,6 +19,7 @@
       "files": [
         "src/lake/scene.tsx",
         "src/components/three/**",
+        "src/three/**",
         "src/lake/**",
         "src/components/glite/cafe.tsx",
         "src/components/marketdata/journey.tsx",

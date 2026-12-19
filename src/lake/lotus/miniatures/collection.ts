@@ -8,7 +8,7 @@ import { shop, loom } from './atelier.ts'
 import { orbit, prism } from './orbit.ts'
 import { teacup } from './teacup.ts'
 import { seedHead } from './seed-head.ts'
-import { parts } from '../../../components/paths/joints.ts'
+import { parts } from '../../../three/clay/joints.ts'
 import { landing, opening } from './opening.ts'
 
 const builds: Record<string, Sculptor> = {

@@ -1,4 +1,11 @@
-import { Model, type XYZ, gold, ivory, zero, random } from './model'
+import {
+  Model,
+  type XYZ,
+  gold,
+  ivory,
+  zero,
+  random,
+} from '../../../three/clay/shaded/model'
 import type { Tide } from './island'
 
 export function waterfront(m: Model, tide: Tide) {

@@ -1,7 +1,11 @@
 'use client'
 
-import { Practicals, type Glow } from '../../three/practicals'
-import { Instanced, type GroupProps, type Item } from './clay'
+import { Practicals, type Glow } from '../../../three/props/practicals'
+import {
+  Instanced,
+  type GroupProps,
+  type Item,
+} from '../../../three/clay/primitives'
 import {
   Studio,
   studio,

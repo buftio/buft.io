@@ -1,6 +1,6 @@
 'use client'
 
-import { SetPiece } from '../three/arrival'
+import { SetPiece } from '../../three/arrival'
 import { Sparkles } from '@react-three/drei'
 import { Handoff } from '../paths/flight/handoff'
 import { useFrame, useThree } from '@react-three/fiber'
@@ -21,7 +21,7 @@ import {
   type Mesh,
   type PointLight,
 } from 'three'
-import { geo, Instanced, type Item } from '../marketdata/models/clay'
+import { geo, Instanced, type Item } from '../../three/clay/primitives'
 import { Protein } from './models/specimen'
 import { aligned, distance, type Dock } from './dock'
 import { molecules, Projection } from './projection'

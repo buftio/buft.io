@@ -1,8 +1,8 @@
 'use client'
 
 import { useFrame } from '@react-three/fiber'
-import { SceneCanvas as Canvas } from '@/components/three/scene-canvas'
-import { DisplayFrames } from '@/components/three/ambient-frames'
+import { SceneCanvas as Canvas } from '@/three/canvas/scene-canvas'
+import { DisplayFrames } from '@/three/canvas/ambient-frames'
 import { X } from 'lucide-react'
 import { useEffect, useRef, type RefObject } from 'react'
 import { Box3, Vector3, type Group, type PerspectiveCamera } from 'three'

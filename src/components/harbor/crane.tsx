@@ -1,10 +1,10 @@
-import { brass } from '../three/finishes'
+import { brass } from '../../three/clay/finishes'
 import { Handoff } from '../paths/flight/handoff'
-import { Practicals } from '../three/practicals'
+import { Practicals } from '../../three/props/practicals'
 import { useFrame } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
 import * as THREE from 'three'
-import { clay, light, type Clay } from './clay'
+import { clay, light, type Clay } from '../../three/clay/painted'
 import { berth, moored, pickedUp, unloaded, type Channel } from './channel'
 import { orangeCrate } from './railway'
 

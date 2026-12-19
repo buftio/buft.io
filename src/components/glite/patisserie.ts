@@ -7,7 +7,7 @@ import {
   Miniature,
   mint,
   plum,
-} from './miniature'
+} from '../../three/clay/sculpture'
 
 const pine = '#276569'
 const peach = '#ff896a'

@@ -11,7 +11,7 @@ import {
   pine,
   half,
   zero,
-} from './model'
+} from '../../../three/clay/shaded/model'
 import { COLS, ROWS, colorsFor, type RugDesign } from '../../marketdata/design'
 
 export function runner(

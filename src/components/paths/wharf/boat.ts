@@ -11,7 +11,7 @@ import {
   half,
   zero,
   type XYZ,
-} from './model'
+} from '../../../three/clay/shaded/model'
 import {
   runner,
   cat,

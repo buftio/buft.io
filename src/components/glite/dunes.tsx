@@ -1,7 +1,7 @@
 import { BufferAttribute, Color, MathUtils, PlaneGeometry } from 'three'
 import { Clay, type Piece } from './clay'
 import { sandstone } from './sand'
-import { StillLife } from './miniature'
+import { StillLife } from '../../three/clay/sculpture'
 
 const plants = [
   [-1.96, -0.32, 1.03, 0.44],

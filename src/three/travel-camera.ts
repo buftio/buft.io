@@ -1,6 +1,6 @@
 import { useFrame, useThree } from '@react-three/fiber'
 import { useLayoutEffect, useRef } from 'react'
-import { useTravel } from '../world-travel'
+import { useTravel } from '../components/world-travel'
 
 // The camera follows display frames during travel. The scene's slower ambient
 // timer takes over once the camera has arrived.

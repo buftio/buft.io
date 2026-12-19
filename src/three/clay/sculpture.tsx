@@ -19,7 +19,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 
 type Point = [number, number, number]
 
-export { ivory, brass as honey, plum } from '../three/finishes'
+export { ivory, brass as honey, plum } from './finishes'
 export const jam = '#da4056'
 export const mint = '#77d6bf'
 

@@ -1,4 +1,4 @@
-import { ivory } from '../three/finishes'
+import { ivory } from '../../three/clay/finishes'
 import { glaze, join, oval, turned } from './pottery'
 import { SHELF_Y, type View } from './projection'
 

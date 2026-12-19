@@ -10,7 +10,7 @@ import {
   Object3D,
   Vector3,
 } from 'three'
-import { clay, geo, Instanced, type Vec3 } from '../../marketdata/models/clay'
+import { clay, geo, Instanced, type Vec3 } from '../../../three/clay/primitives'
 
 type Part = {
   color: string

@@ -1,6 +1,6 @@
 'use client'
 
-import { SetPiece } from '../../three/arrival'
+import { SetPiece } from '../../../three/arrival'
 import { useFrame, useThree } from '@react-three/fiber'
 import { useLayoutEffect, useRef, type RefObject } from 'react'
 import {
@@ -17,10 +17,10 @@ import { Weaving } from './weaving'
 import type { LoomPose } from '../loom-motion'
 import { useRugTexture } from '../rug'
 import { Figurine, joints } from './figurine'
-import { Clay } from './clay'
+import { Clay } from '../../../three/clay/primitives'
 import { Mill, weaversTea } from './buildings'
-import { Plume } from '../../three/plume'
-import { Steam as TeaSteam } from '../../three/steam'
+import { Plume } from '../../../three/props/plume'
+import { Steam as TeaSteam } from '../../../three/props/steam'
 
 function liftHem(cloth: PlaneGeometry, t: number) {
   const { position, uv } = cloth.attributes

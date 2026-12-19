@@ -12,7 +12,7 @@ import {
   type PlaneGeometry,
   type ShaderMaterial,
 } from 'three'
-import { geo } from '../marketdata/models/clay'
+import { geo } from '../../three/clay/primitives'
 import type { V3 } from './layout'
 
 const party = [

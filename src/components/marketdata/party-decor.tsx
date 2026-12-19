@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo } from 'react'
 import { CatmullRomCurve3, TubeGeometry, Vector3 } from 'three'
-import { Practicals, type Glow } from '../three/practicals'
+import { Practicals, type Glow } from '../../three/props/practicals'
 import { Studio, studio, piece, plum, honey } from './models/studio'
 import { FloorCushion, TeaTray, Radio } from './models/party-props'
 import { PartyFloor } from './party-floor'

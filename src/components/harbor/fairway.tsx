@@ -2,8 +2,8 @@ import { useFrame } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { courseIn, type Channel } from './channel'
-import { clay, light } from './clay'
-import { Practicals } from '../three/practicals'
+import { clay, light } from '../../three/clay/painted'
+import { Practicals } from '../../three/props/practicals'
 
 function fairway() {
   const strips = new THREE.PlaneGeometry(1, 1, 72, 1)

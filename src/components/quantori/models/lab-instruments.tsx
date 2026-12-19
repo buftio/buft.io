@@ -3,7 +3,7 @@
 import { useFrame } from '@react-three/fiber'
 import { useRef } from 'react'
 import type { Group } from 'three'
-import { Clay, type GroupProps } from '../../marketdata/models/clay'
+import { Clay, type GroupProps } from '../../../three/clay/primitives'
 
 const ivory = '#faf6ee'
 const blue = '#99afc8'

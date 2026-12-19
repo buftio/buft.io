@@ -1,4 +1,4 @@
-import { still } from '../glite/miniature'
+import { still } from '../../three/clay/sculpture'
 import { shortcake } from '../glite/patisserie'
 import { football, shoe } from '../paths/kickabout'
 import { stall, strawberries, tutor } from './cake-cart'

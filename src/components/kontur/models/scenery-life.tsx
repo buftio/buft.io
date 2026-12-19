@@ -11,8 +11,8 @@ import {
 } from 'three'
 import type { ModelProps } from './kit'
 import { Miniatures, miniatures } from './miniatures'
-import { Plume } from '../../three/plume'
-import { Practicals } from '../../three/practicals'
+import { Plume } from '../../../three/props/plume'
+import { Practicals } from '../../../three/props/practicals'
 import { enginePosition, freightTrain, speed, stacks, track } from './railway'
 
 const train = freightTrain()

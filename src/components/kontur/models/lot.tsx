@@ -1,12 +1,12 @@
 'use client'
 
-import { ivory } from '../../three/finishes'
+import { ivory } from '../../../three/clay/finishes'
 import { useFrame, useThree } from '@react-three/fiber'
 import { useLayoutEffect, useRef } from 'react'
 import { MathUtils, type Group, type MeshBasicMaterial, type Mesh } from 'three'
 import { Bake, Clay, type ModelProps } from './kit'
 import { Miniatures, miniatures } from './miniatures'
-import { Practicals } from '../../three/practicals'
+import { Practicals } from '../../../three/props/practicals'
 
 const plot = miniatures()
 const { box, slab, round, drum, glass } = plot

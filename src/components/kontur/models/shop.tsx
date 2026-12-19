@@ -3,7 +3,7 @@
 import { useFrame } from '@react-three/fiber'
 import { useRef } from 'react'
 import { MathUtils, type Group } from 'three'
-import { StillLife } from '../../glite/miniature'
+import { StillLife } from '../../../three/clay/sculpture'
 import { football } from '../../paths/kickabout'
 import { useMemory } from '../../paths/memory'
 import {
@@ -16,7 +16,7 @@ import {
   pulse,
   type ModelProps,
 } from './kit'
-import { Practicals } from '../../three/practicals'
+import { Practicals } from '../../../three/props/practicals'
 import { ROCKET } from '../factory'
 import { Person } from './person'
 

@@ -17,7 +17,7 @@ import {
   rugWidth,
   type LoomPose,
 } from './loom-motion'
-import { Instanced, type Item } from './models/clay'
+import { Instanced, type Item } from '../../three/clay/primitives'
 
 const roll = clothGeometry()
 shapeCloth(roll, 1, 1)

@@ -6,8 +6,8 @@ import {
   SphereGeometry,
   type Group,
 } from 'three'
-import { Clay, geo } from '../marketdata/models/clay'
-import { Bake } from './bake'
+import { Clay, geo } from '../../three/clay/primitives'
+import { Bake } from '../../three/clay/bake'
 import { MUZZLE } from './defense'
 
 const teal = '#137578'

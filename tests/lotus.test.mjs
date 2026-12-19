@@ -8,10 +8,7 @@ import {
   Vector3,
 } from 'three'
 import { seedHead } from '../src/lake/lotus/miniatures/seed-head.ts'
-import {
-  petalGeometry,
-  petalTilt,
-} from '../src/components/three/lotus-geometry.ts'
+import { petalGeometry, petalTilt } from '../src/three/props/lotus-geometry.ts'
 
 test('inner and outer petals meet the lake at the base and stay above it throughout a bloom', () => {
   const geometry = petalGeometry()

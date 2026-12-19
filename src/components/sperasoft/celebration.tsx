@@ -3,7 +3,7 @@
 import { useFrame, useThree } from '@react-three/fiber'
 import { useLayoutEffect, useMemo, useRef } from 'react'
 import { Object3D, type InstancedMesh } from 'three'
-import { clay, geo } from '../marketdata/models/clay'
+import { clay, geo } from '../../three/clay/primitives'
 import { at, rand } from './stage'
 
 const colors = ['#ffd66b', '#228dee', '#f3e6cf']

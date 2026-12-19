@@ -8,7 +8,7 @@ import {
   type RefObject,
 } from 'react'
 import * as THREE from 'three'
-import { useTravelCamera } from '../three/travel-camera'
+import { useTravelCamera } from '../../three/travel-camera'
 
 import {
   beaconMarker,

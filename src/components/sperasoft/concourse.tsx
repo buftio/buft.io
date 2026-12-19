@@ -11,9 +11,9 @@ import {
   type RefObject,
 } from 'react'
 import type { Group, PlaneGeometry, CanvasTexture } from 'three'
-import { StillLife } from '../glite/miniature'
+import { StillLife } from '../../three/clay/sculpture'
 import { colorsFor, initialDesign } from '../marketdata/design'
-import { Instanced, type Item } from '../marketdata/models/clay'
+import { Instanced, type Item } from '../../three/clay/primitives'
 import { useRugTexture } from '../marketdata/rug'
 import { football, kid, shoe } from '../paths/kickabout'
 import { teamAtMatch, useMemory } from '../paths/memory'

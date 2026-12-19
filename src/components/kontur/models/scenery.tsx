@@ -1,7 +1,7 @@
 'use client'
 
-import { ivory } from '../../three/finishes'
-import { Practicals } from '../../three/practicals'
+import { ivory } from '../../../three/clay/finishes'
+import { Practicals } from '../../../three/props/practicals'
 import { memo } from 'react'
 import { BORDER, H, W, toWorld } from '../map'
 import type { ModelProps } from './kit'

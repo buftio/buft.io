@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import type { ThreeElements } from '@react-three/fiber'
-import { roundedCube } from '../../three/triangle-index'
+import { roundedCube } from './triangle-index'
 
 export type Vec3 = [number, number, number]
 export type GroupProps = ThreeElements['group']

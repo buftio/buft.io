@@ -1,8 +1,8 @@
 'use client'
 
 import { MeshBasicMaterial } from 'three'
-import { Instanced, type Item, type Vec3 } from './clay'
-export { plum, brass as honey, ivory } from '../../three/finishes'
+import { Instanced, type Item, type Vec3 } from '../../../three/clay/primitives'
+export { plum, brass as honey, ivory } from '../../../three/clay/finishes'
 export const walnut = '#874134'
 export const jade = '#18706b'
 export const madder = '#b83743'

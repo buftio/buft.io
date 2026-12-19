@@ -6,8 +6,8 @@ import {
   WebGLRenderer,
   WebGLRenderTarget,
 } from 'three'
-import { Model } from './model'
-import { lighting } from './light'
+import { Model } from '../../../three/clay/shaded/model'
+import { lighting } from '../../../three/clay/shaded/light'
 import { ferry } from './boat'
 import { island, type Tide } from './island'
 import { water } from './water'

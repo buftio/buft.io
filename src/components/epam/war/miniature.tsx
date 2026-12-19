@@ -1,7 +1,7 @@
 'use client'
 
 import { useFrame } from '@react-three/fiber'
-import { SceneCanvas as Canvas } from '@/components/three/scene-canvas'
+import { SceneCanvas as Canvas } from '@/three/canvas/scene-canvas'
 import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { PATROL } from './crowd'

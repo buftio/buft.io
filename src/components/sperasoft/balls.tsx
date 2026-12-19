@@ -1,7 +1,7 @@
 'use client'
 
 import { useFrame } from '@react-three/fiber'
-import { useTravelCamera } from '../three/travel-camera'
+import { useTravelCamera } from '../../three/travel-camera'
 import { stitchedBall, landingHeight } from '../paths/ball'
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import {

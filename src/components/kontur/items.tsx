@@ -10,7 +10,7 @@ import {
   Object3D,
   RepeatWrapping,
 } from 'three'
-import { geo } from '../marketdata/models/clay'
+import { geo } from '../../three/clay/primitives'
 import { itemMaterial } from './models/kit'
 import { itemGeometry, itemHeight } from './models/items'
 import { nextRoute, linkCost } from './routes'

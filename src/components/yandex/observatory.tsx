@@ -7,10 +7,10 @@ import {
   TorusGeometry,
   type Group,
 } from 'three'
-import { clay, light } from '../harbor/clay'
+import { clay, light } from '../../three/clay/painted'
 import { Handoff } from '../paths/flight/handoff'
 import { Pin, type PathPin } from '../paths/pin'
-import { Practicals } from '../three/practicals'
+import { Practicals } from '../../three/props/practicals'
 import { Miniature } from './miniature'
 
 const ink = '#172744'

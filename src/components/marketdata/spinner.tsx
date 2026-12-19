@@ -1,12 +1,18 @@
 import { useFrame } from '@react-three/fiber'
 import { useRef } from 'react'
 import { type Group } from 'three'
-import { Miniature, StillLife, ivory, honey, plum } from '../glite/miniature'
+import {
+  Miniature,
+  StillLife,
+  ivory,
+  honey,
+  plum,
+} from '../../three/clay/sculpture'
 import { Handoff } from '../paths/flight/handoff'
 import { Pin, type PathPin } from '../paths/pin'
 import { useMemory } from '../paths/memory'
-import { Practicals } from '../three/practicals'
-import { BaseShadow } from '../three/base-shadow'
+import { Practicals } from '../../three/props/practicals'
+import { BaseShadow } from '../../three/props/base-shadow'
 
 const thread = '#ed257f'
 const lilac = '#8a55c6'

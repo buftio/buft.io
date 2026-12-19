@@ -1,9 +1,9 @@
 'use client'
 
 import { useEffect, useMemo } from 'react'
-import { Instanced, type Item } from './models/clay'
+import { Instanced, type Item } from '../../three/clay/primitives'
 import { embroidery } from './felt'
-import { BaseShadow } from '../three/base-shadow'
+import { BaseShadow } from '../../three/props/base-shadow'
 import { Beads } from './models/studio'
 import { CatmullRomCurve3, TubeGeometry } from 'three'
 

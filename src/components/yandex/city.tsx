@@ -5,7 +5,7 @@ import { WindowLight } from './window-light'
 import { Waterfront } from './waterfront'
 import type { PathPin } from '../paths/pin'
 import { clouds, rooftops, shafts } from './rooftops'
-import { Clay, Instanced, type Item } from '../marketdata/models/clay'
+import { Clay, Instanced, type Item } from '../../three/clay/primitives'
 
 const skies = [
   ['#21718a', '#ffac6a', '#fff8ca', '#dd8570', '#9a5265', '#243650'],

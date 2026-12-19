@@ -1,4 +1,4 @@
-import { ivory, brass } from '../../three/finishes'
+import { ivory, brass } from '../../../three/clay/finishes'
 import { H } from '../map'
 import { miniatures, type SetPieces } from './miniatures'
 

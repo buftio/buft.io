@@ -5,7 +5,7 @@ import {
   EdgesGeometry,
   LineBasicMaterial,
 } from 'three'
-import { Instanced, type Item } from '../marketdata/models/clay'
+import { Instanced, type Item } from '../../three/clay/primitives'
 import { at } from './stage'
 
 const tier = [0, 1, 2]

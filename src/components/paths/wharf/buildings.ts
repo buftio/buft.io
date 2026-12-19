@@ -19,7 +19,7 @@ import {
   red,
   half,
   zero,
-} from './model'
+} from '../../../three/clay/shaded/model'
 import { cat, runner, flask, fruitCrate, pig, ball, winding } from './cargo'
 import type { RugDesign } from '../../marketdata/design'
 

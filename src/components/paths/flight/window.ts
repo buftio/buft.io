@@ -8,7 +8,7 @@ import {
   pine,
   red,
   type Finish,
-} from '../wharf/model'
+} from '../../../three/clay/shaded/model'
 import { ease, pulse, sculpt, type Actor } from './actor'
 import { gingerCat } from './ginger'
 

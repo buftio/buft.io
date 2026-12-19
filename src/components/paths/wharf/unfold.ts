@@ -1,5 +1,5 @@
 import { BufferAttribute, BufferGeometry, Group, Mesh } from 'three'
-import { parts, ease } from '../joints'
+import { parts, ease } from '../../../three/clay/joints'
 
 export { ease }
 

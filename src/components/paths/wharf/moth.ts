@@ -1,5 +1,11 @@
 import { BufferGeometry, Float32BufferAttribute, Group } from 'three'
-import { Model, type Finish, type XYZ, gold, ivory } from './model'
+import {
+  Model,
+  type Finish,
+  type XYZ,
+  gold,
+  ivory,
+} from '../../../three/clay/shaded/model'
 
 const mulberry = '#4f2145'
 type Wing = (u: number, v: number, depth?: number) => XYZ

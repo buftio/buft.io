@@ -1,5 +1,5 @@
-import { brass, ivory } from '../three/finishes'
-import type { Clay } from './clay'
+import { brass, ivory } from '../../three/clay/finishes'
+import type { Clay } from '../../three/clay/painted'
 
 const cap = '#184e59'
 

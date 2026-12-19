@@ -1,6 +1,6 @@
 import { useThree } from '@react-three/fiber'
 import { useEffect } from 'react'
-import { useTravel } from '../world-travel'
+import { useTravel } from '../../components/world-travel'
 
 export function AmbientFrames({
   paused,

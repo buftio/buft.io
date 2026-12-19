@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
-import { roundedCube } from '../src/components/three/triangle-index.ts'
+import { roundedCube } from '../src/three/clay/triangle-index.ts'
 import {
   itemGeometry,
   itemHeight,

@@ -1,4 +1,4 @@
-import { ease } from '../../components/paths/joints.ts'
+import { ease } from '../../three/clay/joints.ts'
 
 export const lakeZoom = 1.42
 export const lakeClear = 0.57

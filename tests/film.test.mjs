@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { setTimeout as later } from 'node:timers/promises'
 import { Scene, PerspectiveCamera, RGBFormat, RGBAFormat } from 'three'
-import { attachFilm } from '../src/components/three/film.ts'
+import { attachFilm } from '../src/three/canvas/film.ts'
 import { frameSky, lakeSky } from '../src/lake/sunset.ts'
 
 function stage(alpha = true) {

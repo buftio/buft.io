@@ -1,5 +1,12 @@
 import { Group } from 'three'
-import { gold, half, ivory, mint, pine, type Finish } from '../wharf/model'
+import {
+  gold,
+  half,
+  ivory,
+  mint,
+  pine,
+  type Finish,
+} from '../../../three/clay/shaded/model'
 import { ease, pulse, sculpt, type Actor } from './actor'
 
 const berry = '#ee2745'

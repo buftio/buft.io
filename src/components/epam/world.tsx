@@ -1,6 +1,6 @@
 'use client'
 
-import { SceneCanvas as Canvas } from '@/components/three/scene-canvas'
+import { SceneCanvas as Canvas } from '@/three/canvas/scene-canvas'
 import {
   startTransition,
   useCallback,

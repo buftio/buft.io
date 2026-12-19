@@ -28,7 +28,7 @@ import { StoryEnd } from './story-end'
 
 import { PassageContext, type OpenProject } from './paths/passage'
 import { prebuild } from './prebuild'
-import { watchBar } from './three/under-bar'
+import { watchBar } from '../three/canvas/under-bar'
 
 export type StoryProps = {
   onSwitch: OpenProject

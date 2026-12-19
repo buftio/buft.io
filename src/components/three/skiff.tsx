@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { Color, DoubleSide } from 'three'
-import { Practicals } from './practicals'
+import { Practicals } from '../../three/props/practicals'
 import { swatch } from '../paths/weave'
 import { remembers } from '../paths/memory'
 import { launch } from '../harbor/launch'

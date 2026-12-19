@@ -1,10 +1,10 @@
 'use client'
 
-import { SetPiece } from '../three/arrival'
+import { SetPiece } from '../../three/arrival'
 import { memo } from 'react'
 import { ShelfProps } from './shelf-props'
 import { Desktop } from './desktop'
-import { Clay } from '../marketdata/models/clay'
+import { Clay } from '../../three/clay/primitives'
 import { tones } from './palette'
 import { Dish, Trash, Laptop } from './furniture'
 import { Bottle } from './bottles'

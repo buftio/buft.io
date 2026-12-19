@@ -1,13 +1,13 @@
-import { SetPiece } from '../three/arrival'
-import { brass } from '../three/finishes'
+import { SetPiece } from '../../three/arrival'
+import { brass } from '../../three/clay/finishes'
 import { WaterLights } from './waterlights'
-import { Practicals } from '../three/practicals'
+import { Practicals } from '../../three/props/practicals'
 import { Crane, dock } from './crane'
 import type { Channel } from './channel'
 import { Railway, rails } from './railway'
 import { useMemo } from 'react'
 import * as THREE from 'three'
-import { clay, light, type Clay } from './clay'
+import { clay, light, type Clay } from '../../three/clay/painted'
 
 const amber = light('#ffba66')
 const lamp = light('#fff0c4', {

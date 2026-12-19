@@ -1,9 +1,9 @@
 import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useRef, useState, type RefObject } from 'react'
 import { Group, MathUtils, Vector3 } from 'three'
-import { Clay, Instanced, type Item } from '../marketdata/models/clay'
-import { AmbientFrames } from '../three/ambient-frames'
-import { ivory, plum } from '../three/finishes'
+import { Clay, Instanced, type Item } from '../../three/clay/primitives'
+import { AmbientFrames } from '../../three/canvas/ambient-frames'
+import { ivory, plum } from '../../three/clay/finishes'
 import { useTravel } from '../world-travel'
 import { catVoice } from './purr'
 

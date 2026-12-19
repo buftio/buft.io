@@ -4,7 +4,7 @@ import {
   Instanced,
   type Item,
   type Vec3,
-} from '../marketdata/models/clay'
+} from '../../three/clay/primitives'
 import { Beads } from './figures'
 import { at } from './stage'
 import { jump, rail, LIP } from './course'

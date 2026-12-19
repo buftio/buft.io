@@ -8,7 +8,7 @@ import {
   red,
   type Finish,
   type XYZ,
-} from '../wharf/model'
+} from '../../../three/clay/shaded/model'
 import { ease, pulse, sculpt, type Actor } from './actor'
 
 // The camera follows a ball of wool along a loop in its own thread.

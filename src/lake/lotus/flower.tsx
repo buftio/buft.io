@@ -8,7 +8,7 @@ import type { LakeSky } from '../sunset'
 import { projectAngle, projectPosition, type Project } from '@/lib/projects'
 import { useTravel } from '../../components/world-travel'
 import { prepareInLake } from './launch'
-import { ease } from '../../components/paths/joints'
+import { ease } from '../../three/clay/joints'
 import { miniature } from './miniatures/collection'
 
 const radius = 1.35

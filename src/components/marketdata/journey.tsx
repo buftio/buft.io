@@ -1,5 +1,5 @@
 'use client'
-import { useFirstFrame } from '../three/first-frame'
+import { useFirstFrame } from '../../three/canvas/first-frame'
 
 import { useFrame, useThree } from '@react-three/fiber'
 import { useLayoutEffect, useMemo, useRef, type RefObject } from 'react'

@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { parts } from '../../../components/paths/joints.ts'
+import { parts } from '../../../three/clay/joints.ts'
 
 // Painted pieces keep the same soft shadows as the harbour. Two live glints
 // catch the sky and the wick as the camera goes around the flower.

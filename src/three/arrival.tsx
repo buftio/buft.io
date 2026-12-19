@@ -1,7 +1,7 @@
 import { useFrame } from '@react-three/fiber'
 import { useRef, type ReactNode } from 'react'
 import type { Group } from 'three'
-import { useTravel } from '../world-travel'
+import { useTravel } from '../components/world-travel'
 
 // Amount of travel left, with a small rebound as the prop lands.
 export function remaining(progress: number, start: number, end: number) {

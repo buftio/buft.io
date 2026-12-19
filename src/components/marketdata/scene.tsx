@@ -1,16 +1,19 @@
 'use client'
 
-import { SetPiece } from '../three/arrival'
+import { SetPiece } from '../../three/arrival'
 import { Kickabout } from '../paths/kickabout'
 import type { PathPin } from '../paths/pin'
 import { Spinner } from './spinner'
 import { Handoff } from '../paths/flight/handoff'
 import { CakeCart } from './cake-cart'
 import { initialDesign } from './design'
-import { DioramaResolution, useDioramaResolution } from '../three/first-frame'
-import { AmbientFrames } from '../three/ambient-frames'
+import {
+  DioramaResolution,
+  useDioramaResolution,
+} from '../../three/canvas/first-frame'
+import { AmbientFrames } from '../../three/canvas/ambient-frames'
 import { useThree } from '@react-three/fiber'
-import { PreparedCanvas } from '../three/prepared-canvas'
+import { PreparedCanvas } from '../../three/canvas/prepared-canvas'
 import { useLayoutEffect, useMemo, useState, type RefObject } from 'react'
 import { Vector3 } from 'three'
 import { type Carpet, type RugDesign } from './design'

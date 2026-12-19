@@ -1,5 +1,5 @@
-import { ivory } from '../three/finishes'
-import { Clay, Instanced, type Item } from '../marketdata/models/clay'
+import { ivory } from '../../three/clay/finishes'
+import { Clay, Instanced, type Item } from '../../three/clay/primitives'
 
 const ochre = '#d68b29'
 const enamel = '#ffbc38'

@@ -8,13 +8,13 @@ import {
   ivory,
   jam,
   plum,
-} from '../glite/miniature'
+} from '../../three/clay/sculpture'
 import { Handoff } from './flight/handoff'
 import { useTravel } from '../world-travel'
 import { stitchedBall } from './ball'
 import { Rug } from '../marketdata/rug'
 import type { RugDesign } from '../marketdata/design'
-import { BaseShadow } from '../three/base-shadow'
+import { BaseShadow } from '../../three/props/base-shadow'
 import { Pin, type PathPin } from './pin'
 import { useMemory, useAtMatch } from './memory'
 

@@ -1,5 +1,5 @@
 import { Group, type WebGLRenderer } from 'three'
-import { Model, type Finish, type XYZ } from '../wharf/model'
+import { Model, type Finish, type XYZ } from '../../../three/clay/shaded/model'
 
 export type Actor = {
   body: Group

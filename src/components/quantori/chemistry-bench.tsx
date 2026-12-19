@@ -1,8 +1,8 @@
 import { useFrame } from '@react-three/fiber'
 import { useRef } from 'react'
 import { type Group } from 'three'
-import { Clay, clay } from '../marketdata/models/clay'
-import { brass, ivory, plum } from '../three/finishes'
+import { Clay, clay } from '../../three/clay/primitives'
+import { brass, ivory, plum } from '../../three/clay/finishes'
 
 function Clipboard() {
   return (

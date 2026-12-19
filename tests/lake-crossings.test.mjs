@@ -11,7 +11,7 @@ import {
   openingHeight,
 } from '../src/lake/lotus/launch.ts'
 import { miniature } from '../src/lake/lotus/miniatures/collection.ts'
-import { parts } from '../src/components/paths/joints.ts'
+import { parts } from '../src/three/clay/joints.ts'
 
 const views = [
   [1440, 900],

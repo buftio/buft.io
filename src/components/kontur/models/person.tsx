@@ -2,7 +2,7 @@
 
 import type { ReactNode, RefObject } from 'react'
 import type { Group } from 'three'
-import { Clay, palette, type GroupProps } from '../../marketdata/models/clay'
+import { Clay, palette, type GroupProps } from '../../../three/clay/primitives'
 
 export type PersonProps = GroupProps & {
   outfit?: string

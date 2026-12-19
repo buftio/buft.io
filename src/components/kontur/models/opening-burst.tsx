@@ -3,7 +3,7 @@
 import { useFrame } from '@react-three/fiber'
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import { Color, Object3D, type InstancedMesh } from 'three'
-import { clay, geo } from '../../marketdata/models/clay'
+import { clay, geo } from '../../../three/clay/primitives'
 import { isOpen } from '../factory'
 import type { ModelProps } from './kit'
 

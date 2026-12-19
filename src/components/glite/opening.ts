@@ -1,5 +1,5 @@
 import { Group, type Object3D, type Vector3 } from 'three'
-import { remaining } from '../three/arrival'
+import { remaining } from '../../three/arrival'
 
 const leftAngle = (t: number) => 1.16 * remaining(t, 0.17, 0.85)
 const backAngle = (t: number) => -1.23 * remaining(t, 0.04, 0.76)

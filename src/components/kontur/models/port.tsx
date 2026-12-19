@@ -3,10 +3,15 @@
 import { useFrame, useThree } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
 import { MathUtils, type Group, type ShaderMaterial } from 'three'
-import { honey, ivory, Miniature, StillLife } from '../../glite/miniature'
+import {
+  honey,
+  ivory,
+  Miniature,
+  StillLife,
+} from '../../../three/clay/sculpture'
 import { Pin, type PathPin } from '../../paths/pin'
 import { useMemory } from '../../paths/memory'
-import { Practicals, type Glow } from '../../three/practicals'
+import { Practicals, type Glow } from '../../../three/props/practicals'
 import type { ModelProps } from './kit'
 import {
   bay,

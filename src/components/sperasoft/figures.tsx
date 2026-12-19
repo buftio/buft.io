@@ -1,8 +1,8 @@
 'use client'
 
 import { memo } from 'react'
-import { clay, Instanced, type Item } from '../marketdata/models/clay'
-import { ivory, plum } from '../three/finishes'
+import { clay, Instanced, type Item } from '../../three/clay/primitives'
+import { ivory, plum } from '../../three/clay/finishes'
 const lamp = clay('#ffffff', 'sperasoft-lamp')
 lamp.emissive.set('#ff9b31')
 lamp.emissiveIntensity = 0.48

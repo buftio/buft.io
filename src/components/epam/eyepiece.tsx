@@ -1,4 +1,4 @@
-import { ivory } from '../three/finishes'
+import { ivory } from '../../three/clay/finishes'
 import { useVisibleMotion } from '../use-visible-motion'
 import { memo, useId, useRef } from 'react'
 

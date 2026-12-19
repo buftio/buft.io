@@ -8,7 +8,7 @@ import {
   type GroupProps,
   type Item,
   type Vec3,
-} from './clay'
+} from '../../../three/clay/primitives'
 
 function Wheel({
   name,

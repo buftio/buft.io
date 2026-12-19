@@ -12,7 +12,7 @@ import {
   type Object3D,
 } from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { indexTriangles } from '../three/triangle-index'
+import { indexTriangles } from './triangle-index'
 
 const SMALL = 0.05
 

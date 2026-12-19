@@ -1,6 +1,6 @@
 import { OrthographicCamera, Scene, WebGLRenderer } from 'three'
 import { silkmoth } from '../src/components/paths/wharf/moth'
-import { lighting } from '../src/components/paths/wharf/light'
+import { lighting } from '../src/three/clay/shaded/light'
 
 import { banks } from '../src/components/paths/banks'
 import { initialDesign } from '../src/components/marketdata/design'

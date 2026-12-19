@@ -1,7 +1,7 @@
-import { ivory } from '../three/finishes'
+import { ivory } from '../../three/clay/finishes'
 import * as THREE from 'three'
 import { colorsFor, COLS, ROWS, type RugDesign } from '../marketdata/design'
-import { clay, light } from './clay'
+import { clay, light } from '../../three/clay/painted'
 
 export function launch(rug?: RugDesign | null) {
   const { place, soft, oval, drum, window: panel, finish } = clay()

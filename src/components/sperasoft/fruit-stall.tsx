@@ -1,9 +1,15 @@
 import { useFrame } from '@react-three/fiber'
 import { type RefObject, useRef } from 'react'
 import type { Group } from 'three'
-import { honey, ivory, Miniature, plum, StillLife } from '../glite/miniature'
+import {
+  honey,
+  ivory,
+  Miniature,
+  plum,
+  StillLife,
+} from '../../three/clay/sculpture'
 import { useMemory } from '../paths/memory'
-import { Practicals } from '../three/practicals'
+import { Practicals } from '../../three/props/practicals'
 import { at } from './stage'
 
 const pine = '#167d78'

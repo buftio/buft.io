@@ -1,11 +1,11 @@
 'use client'
-import { SetPiece } from '../three/arrival'
+import { SetPiece } from '../../three/arrival'
 import { hasShortcutModifier } from '@/lib/keyboard'
-import { useFirstFrame } from '../three/first-frame'
+import { useFirstFrame } from '../../three/canvas/first-frame'
 
 import { OrbitControls } from '@react-three/drei'
 import { useFrame, useThree } from '@react-three/fiber'
-import { SceneCanvas as Canvas } from '@/components/three/scene-canvas'
+import { SceneCanvas as Canvas } from '@/three/canvas/scene-canvas'
 import { useEffect, useRef, useMemo, type ComponentRef } from 'react'
 import * as THREE from 'three'
 import { remembers, useMemory } from '../paths/memory'
@@ -17,7 +17,7 @@ import { useHarborView } from './harbor-view'
 import { target, start, setback } from './framing'
 import { City } from './city'
 import { Sea } from './sea'
-import { AmbientFrames } from '../three/ambient-frames'
+import { AmbientFrames } from '../../three/canvas/ambient-frames'
 
 type Props = {
   office: PathPin

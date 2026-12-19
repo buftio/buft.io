@@ -1,11 +1,11 @@
 'use client'
-import { useFirstFrame } from '../three/first-frame'
+import { useFirstFrame } from '../../three/canvas/first-frame'
 
-import { PreparedCanvas } from '../three/prepared-canvas'
+import { PreparedCanvas } from '../../three/canvas/prepared-canvas'
 import { useFrame, useThree } from '@react-three/fiber'
 import { memo, useLayoutEffect, useMemo, useRef } from 'react'
 import { Group, Quaternion, Vector3, MeshStandardMaterial } from 'three'
-import { Clay, clay, geo } from '../marketdata/models/clay'
+import { Clay, clay, geo } from '../../three/clay/primitives'
 import type { Atom, Element, Molecule } from './molecule'
 import {
   BEAD_Y,

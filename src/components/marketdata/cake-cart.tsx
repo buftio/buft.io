@@ -8,13 +8,13 @@ import {
   jam,
   honey,
   plum,
-} from '../glite/miniature'
+} from '../../three/clay/sculpture'
 import { shortcake } from '../glite/patisserie'
 import { Handoff } from '../paths/flight/handoff'
 import { Pin, type PathPin } from '../paths/pin'
 import { useMemory } from '../paths/memory'
-import { Practicals } from '../three/practicals'
-import { BaseShadow } from '../three/base-shadow'
+import { Practicals } from '../../three/props/practicals'
+import { BaseShadow } from '../../three/props/base-shadow'
 import { Rug } from './rug'
 import type { RugDesign } from './design'
 

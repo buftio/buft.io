@@ -1,5 +1,5 @@
 import { MeshBasicMaterial } from 'three'
-import type { Clay } from '../harbor/clay'
+import type { Clay } from '../../three/clay/painted'
 
 const finish = new MeshBasicMaterial({ vertexColors: true, toneMapped: false })
 

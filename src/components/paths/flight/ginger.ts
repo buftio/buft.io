@@ -1,5 +1,5 @@
 import { ConeGeometry, Group, SphereGeometry } from 'three'
-import { ink, ivory, type Finish } from '../wharf/model'
+import { ink, ivory, type Finish } from '../../../three/clay/shaded/model'
 import { ease, mix, pulse, sculpt } from './actor'
 
 const ginger = '#ff913b',

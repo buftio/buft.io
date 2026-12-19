@@ -1,6 +1,6 @@
 'use client'
 
-import { SetPiece } from '../three/arrival'
+import { SetPiece } from '../../three/arrival'
 import { useFrame, useThree } from '@react-three/fiber'
 import { useRef, type RefObject } from 'react'
 import type { Group } from 'three'
