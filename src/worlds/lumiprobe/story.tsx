@@ -25,7 +25,6 @@ import {
   useState,
   type KeyboardEvent,
   type PointerEvent,
-  type RefObject,
 } from 'react'
 import { ArrowUpRight } from 'lucide-react'
 import { SceneBoundary } from '../../kit/scene-boundary'
@@ -54,28 +53,9 @@ import { propPoses } from './prop-placement'
 import { useSample } from './try-it'
 import { ChemistryTerm } from './chemistry-term'
 import { FullscreenButton, useFullscreen } from '../../kit/fullscreen'
+import { useSize } from '../../kit/use-size'
 
 const STEP = 0.35
-
-function useSize(ref: RefObject<HTMLElement | null>) {
-  const [size, setSize] = useState({ width: 0, height: 0 })
-  useEffect(() => {
-    const element = ref.current
-    if (!element) return
-    const measure = () =>
-      setSize((current) =>
-        current.width === element.offsetWidth &&
-        current.height === element.offsetHeight
-          ? current
-          : { width: element.offsetWidth, height: element.offsetHeight },
-      )
-    measure()
-    const observer = new ResizeObserver(measure)
-    observer.observe(element)
-    return () => observer.disconnect()
-  }, [ref])
-  return size
-}
 
 export default function LumiprobeStory({ reduced, onReady }: StoryProps) {
   const lab = useLab()

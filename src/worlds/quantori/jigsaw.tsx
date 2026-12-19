@@ -6,10 +6,10 @@ import {
   useState,
   type CSSProperties,
   type PointerEvent,
-  type RefObject,
 } from 'react'
 import Image from 'next/image'
 import { Places } from './places'
+import { useSize } from '../../kit/use-size'
 import { Syringe } from 'lucide-react'
 import type { Launch } from './courier'
 
@@ -70,21 +70,6 @@ function outline(col: number, row: number, w: number, h: number, tab: number) {
     edge(a, c, a, d, left, tab),
     'Z',
   ].join(' ')
-}
-
-function useSize(ref: RefObject<HTMLElement | null>) {
-  const [size, setSize] = useState({ width: 0, height: 0 })
-  useEffect(() => {
-    const element = ref.current
-    if (!element) return
-    const measure = () =>
-      setSize({ width: element.offsetWidth, height: element.offsetHeight })
-    measure()
-    const observer = new ResizeObserver(measure)
-    observer.observe(element)
-    return () => observer.disconnect()
-  }, [ref])
-  return size
 }
 
 export function Sparks({
