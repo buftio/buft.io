@@ -2,7 +2,7 @@
 
 import { useFrame } from '@react-three/fiber'
 import { useRef } from 'react'
-import type { Group } from 'three'
+import { MathUtils, type Group } from 'three'
 import { BORDER, GATE, H, toWorld } from '../map'
 import { isOpen } from '../factory'
 import { Bake, Clay, Slim, palette, type ModelProps } from './kit'
@@ -23,9 +23,12 @@ export function Border({ game, reduced }: ModelProps) {
         arm.current.rotation.x =
           target * (1 - Math.exp(-age * 8) * Math.cos(age * 8))
       else
-        arm.current.rotation.x +=
-          ((open ? target : 0) - arm.current.rotation.x) *
-          (1 - Math.exp(-dt * 8))
+        arm.current.rotation.x = MathUtils.damp(
+          arm.current.rotation.x,
+          open ? target : 0,
+          8,
+          dt,
+        )
     }
     if (flags.current) {
       flags.current.visible = g.openings > 0
