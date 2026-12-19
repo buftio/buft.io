@@ -9,4 +9,5 @@ export const shots = [
   [76, 'The children of Dawnhold have a game. Someone always blinks.'],
 ] as const
 
+export const firstCut = 19.34
 export const filmLength = 85

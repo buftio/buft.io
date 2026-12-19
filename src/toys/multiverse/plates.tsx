@@ -2,6 +2,7 @@ import { useEffect, useReducer } from 'react'
 import { has, type Save } from './story/types'
 import type { Props } from './game'
 import type { Run } from './run'
+import { firstCut } from './prologue'
 
 function arrival(s: Save) {
   if (s.chapter === 10) return 'ashes'
@@ -14,7 +15,9 @@ function prologue(s: Save, shot: number, time: number) {
     case 1:
       return 'dawn'
     case 2:
-      return time > 26 ? 'face' : s.ending === 'watch' ? 'first' : 'score'
+      if (time > 26) return 'face'
+      if (s.ending === 'watch') return time < firstCut ? 'clean' : 'first'
+      return 'score'
     case 3:
       return time < 35.4 ? 'eye' : 'blink'
     case 4:

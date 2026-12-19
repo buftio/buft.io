@@ -110,7 +110,7 @@ function compose(run: Run, aspect: number) {
         break
       }
       case 2: {
-        const k = s(18, 30)
+        const k = settings.reduced ? (time < 26 ? 0.18 : 0.947) : s(18, 30)
         eye.set(mix(1.26, 0.39, k), mix(0.647, 1.42, k), mix(3.47, 2.63, k))
         target.set(
           mix(0.036, -0.064, k),

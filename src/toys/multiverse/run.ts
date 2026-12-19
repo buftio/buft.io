@@ -16,7 +16,7 @@ import {
   type WindowName,
 } from './story/types.ts'
 import { fresh, defaults, readSave, writeSave } from './save.ts'
-import { filmLength, shots } from './prologue.ts'
+import { filmLength, firstCut, shots } from './prologue.ts'
 import { Music } from './sound.ts'
 import { Watch } from './watch.ts'
 import { Walker, terrain } from './walk.ts'
@@ -397,6 +397,12 @@ export class Run {
       }
     }
     if (mode === 'intro' || mode === 'end') {
+      if (
+        mode === 'end' &&
+        this.since - dt < firstCut &&
+        this.since >= firstCut
+      )
+        this.music.rustle(1170, 0.28, 1.53, 0.46)
       const shot = shots.filter(([a]) => this.since >= a).length - 1
       if (shot !== this.view.shot) {
         this.update({ shot })

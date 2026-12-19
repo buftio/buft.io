@@ -379,7 +379,7 @@ function Camp({ run }: StageProps) {
       <group position={[-0.91, 0.47, 0.57]} scale={0.57}>
         <WatchFire run={run} />
       </group>
-      {!title && <Tally first={mode === 'end'} />}
+      {!title && <Tally run={run} />}
       {shot === 5 && !title && (
         <group position={[0.593, 0.654, 0.987]} scale={1.23}>
           <Traveller run={run} />
