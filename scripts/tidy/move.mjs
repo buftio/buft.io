@@ -6,6 +6,9 @@
 // same table can be replayed on a newer main instead of rebasing a big rename.
 // Table lines: `stage<TAB>old<TAB>new`. A path ending in "/" is a folder
 // prefix; a file line beats a folder line, a longer folder beats a shorter one.
+// A line whose old path is a glob (a/b/**) rewrites that exact glob in
+// config arrays into the comma-separated globs on the right; use it where a
+// folder splits and the tool cannot keep a glob's meaning on its own.
 // `--stage S` applies S and every stage listed before it in the table.
 // Re-runs are no-ops: a line whose files already sit at the new path is done.
 import { execFileSync } from 'node:child_process'
@@ -72,6 +75,16 @@ function readTable(file) {
     const [stage, from, to] = cols.map((c, k) =>
       k ? c.replace(/^\.\//, '') : c,
     )
+    if (/[*?{[]/.test(from)) {
+      lines.push({
+        stage,
+        from,
+        to: to.split(',').map((g) => g.trim()),
+        glob: true,
+        where: `${file}:${i + 1}`,
+      })
+      return
+    }
     const dir = from.endsWith('/')
     if (dir !== to.endsWith('/'))
       fail(`${file}:${i + 1}: both paths must end in "/" for a folder line`)
@@ -88,6 +101,8 @@ function plan(lines) {
     fail(`no stage "${stageArg}" in the table (have ${stages.join(', ')})`)
   const upto = stageArg ? stages.indexOf(stageArg) : stages.length - 1
   const active = (l) => stages.indexOf(l.stage) <= upto
+  const globs = lines.filter((l) => l.glob && active(l))
+  lines = lines.filter((l) => !l.glob)
 
   const fileLines = new Map()
   for (const l of lines.filter((l) => !l.dir)) {
@@ -143,7 +158,19 @@ function plan(lines) {
     if ([...files].some((f) => f.startsWith(to + '/')))
       fail(`${from} → ${to}: destination is a folder`)
   }
-  return { moves, virtual }
+  return { moves, virtual, globs }
+}
+
+// What one config glob becomes after every active glob line, in table order.
+function globList(glob, globs) {
+  let list = [glob]
+  for (const l of globs) {
+    const at = list.indexOf(l.from)
+    if (at < 0) continue
+    const add = l.to.filter((g) => g === l.from || !list.includes(g))
+    list = [...list.slice(0, at), ...add, ...list.slice(at + 1)]
+  }
+  return list
 }
 
 // Moves that land on a path another move vacates go after it; a cycle is refused.
@@ -200,7 +227,7 @@ const scanned = (f) =>
 
 // Resolves every reference in the tree as it is now and returns the edits the
 // table implies, plus whatever does not resolve.
-function survey(moves, virtual) {
+function survey(moves, virtual, globs = []) {
   const known = new Set([...files, ...virtual.keys()])
   const dirs = new Set()
   for (const f of known)
@@ -215,6 +242,22 @@ function survey(moves, virtual) {
     const text = fs.readFileSync(abs(file), 'utf8')
     const changes = []
     for (const ref of scan(text, file)) {
+      if (file.endsWith('.json') && globs.some((l) => l.from === ref.spec)) {
+        const indent = text.slice(
+          text.lastIndexOf('\n', ref.start) + 1,
+          ref.start - 1,
+        )
+        const list = globList(ref.spec, globs).filter(
+          (g) => g === ref.spec || !text.includes(`"${g}"`),
+        )
+        const next = list.join(`",\n${indent}"`)
+        if (!next)
+          warnings.push(
+            `${file}: ${ref.spec} maps to nothing new; drop it by hand`,
+          )
+        else if (next !== ref.spec) changes.push({ ...ref, next })
+        continue
+      }
       const hit = resolveRef(ref, file, tree)
       if (!hit) {
         if (ref.strict)
@@ -261,8 +304,8 @@ if (flag('--check') && !tablePath) {
   process.exit(ok ? 0 : 1)
 }
 
-const { moves, virtual } = plan(readTable(path.resolve(tablePath)))
-const { edits, broken, warnings } = survey(moves, virtual)
+const { moves, virtual, globs } = plan(readTable(path.resolve(tablePath)))
+const { edits, broken, warnings } = survey(moves, virtual, globs)
 const where = (f) => moves.get(f) ?? f
 
 if (flag('--dry') || flag('--check')) {
