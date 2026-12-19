@@ -9,7 +9,7 @@ export type Piece = [
   rotation?: Vec3,
 ]
 
-export function Clay({
+export function Pebbles({
   pieces,
   shape = 'small',
 }: {

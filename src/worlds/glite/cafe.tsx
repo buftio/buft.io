@@ -27,13 +27,13 @@ import { Group, MathUtils, Vector3, type Object3D } from 'three'
 import { Rug } from '../../carpet/rug'
 import { swatch } from '../../carpet/weave'
 import { dressFriends } from './friends'
-import { details, mountMiniatures, StillLife } from '../../three/clay/sculpture'
+import { details, mountDetails, StillLife } from '../../three/clay/sculpture'
 import { dressCafe, strawberry, teapotAndCoffee } from './patisserie'
 import { shortcake } from '../../cameos/shortcake/shortcake'
 import { tableRig, useTableTalk } from './table-talk'
 import { LampLight, CafeFloor, CafeShadows } from './lighting'
 import { Garland } from './garland'
-import { Clay, type Piece } from './clay'
+import { Pebbles, type Piece } from './pebbles'
 import { DesertEnvironment, DesertHat } from './desert'
 import { cafeModel } from '@/lib/models'
 
@@ -120,9 +120,9 @@ function Plate({
         <meshStandardMaterial color="#4a9384" roughness={0.6} />
       </mesh>
       <group ref={dune}>
-        <Clay pieces={sand} shape="smooth" />
+        <Pebbles pieces={sand} shape="smooth" />
         <group position={[0.06, 0.16, -0.08]}>
-          <Clay pieces={garnish} />
+          <Pebbles pieces={garnish} />
         </group>
       </group>
       <Handoff prop="cake">
@@ -187,7 +187,7 @@ function Characters({
   }, [source.scene, rug])
   useLayoutEffect(
     () =>
-      mountMiniatures(scene, [
+      mountDetails(scene, [
         ...details(dressFriends),
         ...details((attach) => dressCafe(source.scene, attach), source.scene),
       ]),
@@ -253,7 +253,7 @@ function Characters({
             </group>
           )}
           <CafeFloor />
-          <Clay pieces={grains} shape="grain" />
+          <Pebbles pieces={grains} shape="grain" />
         </>,
         salon,
       )}

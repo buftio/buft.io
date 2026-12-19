@@ -1,6 +1,6 @@
 import { type Prop, props } from './props'
 
-export function Miniature({
+export function PropSprite({
   name,
   x,
   y,

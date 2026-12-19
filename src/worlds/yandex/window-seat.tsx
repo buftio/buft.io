@@ -1,11 +1,11 @@
 import { useFrame } from '@react-three/fiber'
 import { useLayoutEffect, useMemo, useRef } from 'react'
 import { MathUtils, TorusGeometry, type Group, type Object3D } from 'three'
-import { clay, light } from '../../three/clay/painted'
+import { light, painted } from '../../three/clay/painted'
 import { Clay } from '../../three/clay/primitives'
 import { Shopper, shopperParts } from './shopper'
 import { candidates } from './candidates'
-import { Miniature } from './miniature'
+import { PaintedMesh } from './painted-mesh'
 
 const teal = '#218386'
 const gold = '#bd9050'
@@ -20,7 +20,7 @@ export function seatX(candidate: number, index: number) {
 }
 
 function workClothes(aiko: boolean) {
-  const { box, soft, oval, place, finish } = clay()
+  const { box, soft, oval, place, finish } = painted()
   const frame = aiko ? light('#25bbac') : ink
   const rim = place(new TorusGeometry(0.067, 0.011, 6, 19))
   for (const s of [-1, 1]) {
@@ -104,7 +104,7 @@ function WindowWorker({ aiko, reduced }: { aiko: boolean; reduced: boolean }) {
         pose="sit"
         color={aiko ? '#6d7950' : teal}
       />
-      <Miniature parts={uniform} />
+      <PaintedMesh parts={uniform} />
     </group>
   )
 }

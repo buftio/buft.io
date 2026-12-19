@@ -23,7 +23,7 @@ export { ivory, brass as honey, plum } from './finishes'
 export const jam = '#da4056'
 export const mint = '#77d6bf'
 
-export class Miniature {
+export class Sculpture {
   private parts: BufferGeometry[] = []
 
   add(color: string, shape: BufferGeometry, [x, y, z]: Point) {
@@ -111,7 +111,7 @@ export function details(build: (attach: Attach) => void, key: object = build) {
   return set
 }
 
-export function mountMiniatures(scene: Object3D, details: Details) {
+export function mountDetails(scene: Object3D, details: Details) {
   const material = new MeshStandardMaterial({
     vertexColors: true,
     roughness: 0.93,

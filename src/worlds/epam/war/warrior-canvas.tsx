@@ -61,7 +61,7 @@ function Figure({ kind, still }: { kind: number; still: boolean }) {
   )
 }
 
-export function Miniature({ kind }: { kind: number }) {
+export function WarriorCanvas({ kind }: { kind: number }) {
   const still = useMemo(
     () =>
       typeof matchMedia !== 'undefined' &&

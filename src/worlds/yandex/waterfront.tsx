@@ -7,13 +7,13 @@ import {
   type ShaderMaterial,
   type Texture,
 } from 'three'
-import { clay, light } from '../../three/clay/painted'
+import { painted, light } from '../../three/clay/painted'
 import { launch } from '../../cameos/boat/hull'
 import { useMemory } from '../../kit/memory'
 import { Handoff } from '../../travel/flight/handoff'
 import { Pin, type PathPin } from '../../kit/pin'
 import { Practicals, type Glow } from '../../three/props/practicals'
-import { Miniature } from './miniature'
+import { PaintedMesh } from './painted-mesh'
 
 const iron = '#27344e'
 const cream = '#fff0ce'
@@ -23,7 +23,7 @@ const lantern = light('#fff1b8')
 const tower = -1.418
 
 function jetty(delivering: boolean) {
-  const { slab, drum, box, oval, place, lights, finish } = clay()
+  const { slab, drum, box, oval, place, lights, finish } = painted()
   const port = delivering ? lantern : light('#598da4')
   box(0, 0.015, -1.69, 10.8, 0.072, 0.105, '#4a505e')
   for (let i = -16; i <= 16; i++) {
@@ -159,7 +159,7 @@ const fragmentShader = `
 `
 
 function freight(delivering: boolean) {
-  const { oval, slab, box, finish } = clay()
+  const { oval, slab, box, finish } = painted()
   slab(0.17, 0.172, 0, 0.19, 0.143, 0.163, '#e59d43')
   box(0.17, 0.172, 0, 0.036, 0.147, 0.169, cream)
   box(0.17, 0.172, 0, 0.195, 0.037, 0.17, cream)
@@ -269,7 +269,7 @@ export function Waterfront({
           fragmentShader={fragmentShader}
         />
       </mesh>
-      <Miniature key={String(delivering)} parts={island} />
+      <PaintedMesh key={String(delivering)} parts={island} />
       <Practicals lights={lights} />
       {delivering && (
         <group ref={beacon} position={[tower, 1.258, 0.22]}>
@@ -278,8 +278,8 @@ export function Waterfront({
       )}
       <Handoff prop="boat" departure>
         <group ref={boat} name="delivery-boat" rotation-y={-0.17}>
-          <Miniature parts={hull} />
-          <Miniature key={String(delivering)} parts={deck} />
+          <PaintedMesh parts={hull} />
+          <PaintedMesh key={String(delivering)} parts={deck} />
           {delivering && (
             <group ref={reply} position={[-0.014, 0.295, 0.05]}>
               <Practicals lights={answer} />

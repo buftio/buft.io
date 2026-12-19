@@ -6,7 +6,7 @@ import { useRef, type RefObject } from 'react'
 import { Group, MathUtils } from 'three'
 import { Dunes, tumbleHeight } from './dunes'
 import { Sunlight } from './sunlight'
-import { Clay, type Piece } from './clay'
+import { Pebbles, type Piece } from './pebbles'
 
 type Setting = { phase: RefObject<number> }
 
@@ -35,14 +35,14 @@ export function DesertHat({ phase }: Setting) {
   return (
     <group ref={root}>
       <group position={[0, 0.5, 0]} rotation={[0, 0, -0.12]}>
-        <Clay pieces={hat} shape="smooth" />
+        <Pebbles pieces={hat} shape="smooth" />
         <mesh position={[0, 0.048, -0.035]}>
           <cylinderGeometry args={[0.288, 0.3, 0.065, 24]} />
           <meshStandardMaterial color="#865734" roughness={0.95} />
         </mesh>
       </group>
       <group position={[0, 0.29, 0.32]}>
-        <Clay pieces={sunglasses} />
+        <Pebbles pieces={sunglasses} />
       </group>
     </group>
   )
@@ -69,10 +69,10 @@ function Sun({ onSun }: { onSun: () => void }) {
         onSun()
       }}
     >
-      <Clay pieces={sun} shape="smooth" />
+      <Pebbles pieces={sun} shape="smooth" />
       <Sunlight />
       <group position={[0, 0.07, 0.15]} scale={1.15}>
-        <Clay pieces={sunglasses} />
+        <Pebbles pieces={sunglasses} />
       </group>
     </Billboard>
   )
@@ -101,7 +101,7 @@ function Tumbleweed({ paused }: { paused: boolean }) {
   return (
     <group ref={root} position={[0, tumbleHeight(0), 1.5]}>
       <group ref={ball}>
-        <Clay pieces={twigs} shape="ring" />
+        <Pebbles pieces={twigs} shape="ring" />
       </group>
     </group>
   )

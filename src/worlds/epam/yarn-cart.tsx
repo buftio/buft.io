@@ -1,4 +1,4 @@
-import { Miniature } from '../../cameos/microscope/miniature'
+import { PropSprite } from '../../cameos/microscope/prop-sprite'
 import { Visitor } from '../../cameos/microscope/observer'
 
 export function YarnCart() {
@@ -9,14 +9,14 @@ export function YarnCart() {
         <g transform="translate(94 67)">
           <g className="e-wind">
             <circle className="e-spool" r="31" fill="#8f1757" />
-            <Miniature name="wool" x={-37} y={-37} size={74} />
+            <PropSprite name="wool" x={-37} y={-37} size={74} />
           </g>
         </g>
-        <Miniature name="wagon" x={42} y={43} size={104} />
+        <PropSprite name="wagon" x={42} y={43} size={104} />
         {[71, 116].map((x) => (
           <g key={x} transform={'translate(' + x + ' 107)'}>
             <g className="e-cart-wheel">
-              <Miniature name="wheel" x={-14} y={-14} size={28} />
+              <PropSprite name="wheel" x={-14} y={-14} size={28} />
             </g>
           </g>
         ))}

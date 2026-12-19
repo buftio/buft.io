@@ -9,7 +9,7 @@ import { swatch } from '../../carpet/weave'
 import { initialDesign, colorsFor, COLS, ROWS } from '../../carpet/design'
 import { brass, ivory, plum } from '../../three/clay/finishes'
 import { Practicals } from '../../three/props/practicals'
-import { clay, light, type Clay } from '../../three/clay/painted'
+import { painted, light, type Painted } from '../../three/clay/painted'
 import { moored, unloaded, type Channel } from './channel'
 
 const iron = '#28304b'
@@ -26,7 +26,7 @@ const bulb = light('#fff7c6', {
 const sill = 0.51
 const facing = 0.12
 
-function deskLamp({ drum, box, oval, place }: Clay) {
+function deskLamp({ drum, box, oval, place }: Painted) {
   const enamel = '#ffbd26'
   drum(0.846, sill + 0.03, 0.16, 0.186, 0.203, 0.068, plum)
   drum(0.846, sill + 0.068, 0.16, 0.154, 0.179, 0.052, enamel)
@@ -78,7 +78,7 @@ function deskLamp({ drum, box, oval, place }: Clay) {
   oval(0.505, sill + 0.446, 0.25, 0.174, 0.145, 0.178, bulb)
 }
 
-function runner({ box, window }: Clay) {
+function runner({ box, window }: Painted) {
   const rug = swatch() ?? initialDesign
   const dyes = colorsFor(rug).map((c) => light(c))
   const x = 0.433
@@ -109,7 +109,7 @@ function runner({ box, window }: Clay) {
     box(x + i * 0.04, -0.034, 0.57, 0.013, 0.054, 0.016, ivory)
 }
 
-function office(model: Clay) {
+function office(model: Painted) {
   const { soft, box, oval, drum, slab, tire } = model
   slab(0, -0.13, -0.205, 2.756, 0.342, 1.687, iron)
   for (let i = 0; i < 9; i++)
@@ -186,7 +186,7 @@ function office(model: Clay) {
   deskLamp(model)
 }
 
-function dispatcher(model: Clay) {
+function dispatcher(model: Painted) {
   const { soft, box, oval, drum } = model
   const cap = '#184e59'
   const skin = '#f7d7c4'
@@ -220,7 +220,7 @@ function dispatcher(model: Clay) {
   }
 }
 
-function cat(model: Clay) {
+function cat(model: Painted) {
   const { oval } = model
   oval(-0.534, 0.733, 0.253, 0.816, 0.466, 0.551, ginger)
   oval(-0.236, 0.733, 0.384, 0.5, 0.392, 0.372, ginger)
@@ -233,7 +233,7 @@ function cat(model: Clay) {
 }
 
 function face() {
-  const model = clay()
+  const model = painted()
   const { oval, place, box } = model
   oval(0, 0, 0, 0.623, 0.558, 0.51, ginger)
   const ear = place(new THREE.ConeGeometry(1, 1, 8))
@@ -281,18 +281,18 @@ function face() {
 }
 
 function dispatch(away: boolean, hired: boolean) {
-  const desk = clay()
+  const desk = painted()
   office(desk)
   if (away) {
     mail(desk, hired)
-    const paper = clay()
+    const paper = painted()
     envelope(paper, hired)
     return { room: desk.finish(), lights: desk.lights, letter: paper.finish() }
   }
-  const coat = clay()
+  const coat = painted()
   cat(coat)
-  const eyes = clay()
-  const tail = clay()
+  const eyes = painted()
+  const tail = painted()
   for (const s of [-1, 1]) {
     eyes.oval(0.124 * s, 0, 0.236, 0.09, 0.109, 0.058, '#291629')
     eyes.oval(0.124 * s - 0.012, 0.019, 0.268, 0.024, 0.024, 0.013, ivory)
@@ -345,7 +345,7 @@ export function Dispatch({
   )
   const keeper = useMemo(() => {
     if (!samuel) return null
-    const model = clay()
+    const model = painted()
     dispatcher(model)
     return model.finish()
   }, [samuel])

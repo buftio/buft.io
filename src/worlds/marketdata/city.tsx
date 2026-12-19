@@ -7,7 +7,7 @@ import type { Channel } from './channel'
 import { Railway, rails } from './railway'
 import { useMemo } from 'react'
 import * as THREE from 'three'
-import { clay, light, type Clay } from '../../three/clay/painted'
+import { painted, light, type Painted } from '../../three/clay/painted'
 
 const amber = light('#ffba66')
 const lamp = light('#fff0c4', {
@@ -32,7 +32,7 @@ const iron = '#27344e'
 const paint = '#fff0ce'
 const roofs = ['#598996', '#586390', '#658aa8', '#97768d', '#417d8a']
 
-function quay(model: Clay, x: number, z: number, w: number, d: number) {
+function quay(model: Painted, x: number, z: number, w: number, d: number) {
   const { slab, drum, tire } = model
   const edge = z + d / 2
   slab(x, -0.205, z, w, 0.34, d, '#344362')
@@ -48,7 +48,7 @@ function quay(model: Clay, x: number, z: number, w: number, d: number) {
   }
 }
 
-function skyline(model: Clay) {
+function skyline(model: Painted) {
   const { box, soft, window, drum, oval } = model
   function tower(x: number, z: number, floors: number, id: number) {
     const h = floors * 0.175 + 0.14
@@ -117,7 +117,7 @@ function skyline(model: Clay) {
   tower(2.92, -1.12, 6, 12)
 }
 
-function sheds(model: Clay, x: number, z: number, count: number) {
+function sheds(model: Painted, x: number, z: number, count: number) {
   const { box, soft, place, oval } = model
   const gable = place(new THREE.CylinderGeometry(1, 1, 1, 3))
   for (let i = 0; i < count; i++) {
@@ -166,7 +166,7 @@ function sheds(model: Clay, x: number, z: number, count: number) {
   }
 }
 
-function lighthouse(model: Clay) {
+function lighthouse(model: Painted) {
   const { box, soft, drum, oval, place } = model
   const x = 2.2,
     z = 0.42
@@ -238,7 +238,7 @@ function lighthouse(model: Clay) {
   oval(x, 2.358, z, 0.075, 0.09, 0.075, red)
 }
 
-function walkways({ box, drum, oval }: Clay) {
+function walkways({ box, drum, oval }: Painted) {
   for (const [x, z] of [
     [-3.12, 0.01],
     [0.75, 0.76],
@@ -260,12 +260,12 @@ function walkways({ box, drum, oval }: Clay) {
       box(x, 0.006, -0.17 + i * 0.18, 0.024, 0.009, 0.089, brass)
 }
 
-function island(model: Clay) {
+function island(model: Painted) {
   quay(model, 2.54, -0.18, 1.88, 2.75)
   lighthouse(model)
 }
 
-function waterfront(model: Clay) {
+function waterfront(model: Painted) {
   const { box, soft } = model
   quay(model, -1.15, -0.56, 4.2, 2.96)
   quay(model, -1.27, 1.93, 3.62, 0.83)
@@ -292,11 +292,11 @@ function Block({
   build,
   reduced,
 }: {
-  build: (model: Clay) => void
+  build: (model: Painted) => void
   reduced: boolean
 }) {
   const { geometry, lights } = useMemo(() => {
-    const model = clay()
+    const model = painted()
     build(model)
     return { geometry: model.finish(), lights: model.lights }
   }, [build])

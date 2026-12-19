@@ -1,9 +1,9 @@
-import { ivory, jam, Miniature } from '../../three/clay/sculpture'
+import { ivory, jam, Sculpture } from '../../three/clay/sculpture'
 
 const pine = '#276569'
 
 export function shortcake() {
-  const m = new Miniature()
+  const m = new Sculpture()
   m.disc('#efad66', [0, 0.073, 0], 0.292, 0.085)
   m.disc(jam, [0, 0.151, 0], 0.295, 0.077)
   m.disc('#ffd294', [0, 0.226, 0], 0.293, 0.075)

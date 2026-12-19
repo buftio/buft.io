@@ -46,6 +46,7 @@ export function clay(color: string, key = ''): THREE.MeshStandardMaterial {
       roughness: 0.92,
       metalness: 0,
     })
+    material.userData.clay = true
     materials.set(id, material)
   }
   return material

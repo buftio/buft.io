@@ -4,7 +4,7 @@ import type { Group } from 'three'
 import {
   honey,
   ivory,
-  Miniature,
+  Sculpture,
   plum,
   StillLife,
 } from '../../three/clay/sculpture'
@@ -20,7 +20,7 @@ const skin = '#efad78'
 const mint = '#a9c7a0'
 
 function fruit(
-  m: Miniature,
+  m: Sculpture,
   x: number,
   y: number,
   z: number,
@@ -47,7 +47,7 @@ function fruit(
     )
 }
 
-function crate(m: Miniature, x: number, y: number, z: number, w: number) {
+function crate(m: Sculpture, x: number, y: number, z: number, w: number) {
   m.block(cedar, [x, y, z], [w, 0.28, 0.36], 0.035)
   for (const h of [-0.09, 0.065])
     m.block('#da8b47', [x, y + h, z + 0.18], [w, 0.12, 0.05])
@@ -61,7 +61,7 @@ function crate(m: Miniature, x: number, y: number, z: number, w: number) {
 }
 
 function kiosk() {
-  const m = new Miniature()
+  const m = new Sculpture()
   m.block('#603240', [0, 0.68, -0.33], [1.69, 1.34, 0.19], 0.03)
   for (let i = -3; i <= 3; i++)
     m.block('#86454a', [i * 0.22, 0.87, -0.21], [0.197, 0.96, 0.04])
@@ -107,7 +107,7 @@ function kiosk() {
 }
 
 function seller() {
-  const m = new Miniature()
+  const m = new Sculpture()
   m.oval(mint, [0, 0.562, 0], [0.237, 0.29, 0.158])
   m.oval(pine, [0, 0.55, 0.097], [0.153, 0.21, 0.109])
   m.oval(skin, [0, 0.932, 0], [0.224, 0.209, 0.207])
@@ -135,7 +135,7 @@ function seller() {
 }
 
 function sleeve() {
-  const m = new Miniature()
+  const m = new Sculpture()
   m.oval(mint, [0, -0.079, 0], [0.081, 0.122, 0.091])
   m.oval(skin, [0, -0.219, 0], [0.056, 0.124, 0.06])
   m.oval(skin, [0, -0.326, 0], [0.074, 0.073, 0.076])
@@ -143,13 +143,13 @@ function sleeve() {
 }
 
 function orange() {
-  const m = new Miniature()
+  const m = new Sculpture()
   fruit(m, 0, 0, 0, 0.121, false)
   return m.finish()
 }
 
 function fanCap() {
-  const m = new Miniature()
+  const m = new Sculpture()
   m.oval('#197de6', [0, 1.1, 0], [0.259, 0.158, 0.241])
   m.oval('#298ce2', [0.04, 1.047, 0.176], [0.243, 0.025, 0.172], 0.04)
   m.oval(honey, [0, 1.133, 0.235], [0.038, 0.038, 0.015])

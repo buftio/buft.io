@@ -6,7 +6,7 @@ import { MathUtils, type Group, type ShaderMaterial } from 'three'
 import {
   honey,
   ivory,
-  Miniature,
+  Sculpture,
   StillLife,
 } from '../../../three/clay/sculpture'
 import { Pin, type PathPin } from '../../../kit/pin'
@@ -33,7 +33,7 @@ const bayAngle = -Math.acos((bay.z - pier) / reach)
 const hoistX = bay.x - reach * Math.sin(bayAngle)
 
 function lantern() {
-  const m = new Miniature()
+  const m = new Sculpture()
   m.disc(iron, [0, 0.065, 0], 0.48, 0.13, 0.509)
   for (let i = 0; i < 5; i++) {
     const r = 0.402 - 0.038 * i
@@ -73,7 +73,7 @@ function lantern() {
 }
 
 function jetty() {
-  const m = new Miniature()
+  const m = new Sculpture()
   for (const x of [westBank - 0.024, eastBank + 0.024]) {
     m.block('#405161', [x, -0.275, -9.22], [0.12, 0.51, 9.5])
     m.block('#c58251', [x, 0.02, -9.22], [0.19, 0.059, 9.5])
@@ -110,7 +110,7 @@ function jetty() {
 }
 
 function arm() {
-  const m = new Miniature()
+  const m = new Sculpture()
   m.disc(iron, [0, 1.966, 0], 0.143, 0.276)
   m.block(honey, [0, 2.111, 0.371], [0.209, 0.159, 1.818], 0.022)
   m.block(enamel, [0, 2.062, -0.386], [0.43, 0.39, 0.55], 0.057)
@@ -127,7 +127,7 @@ function arm() {
 }
 
 function crate() {
-  const m = new Miniature()
+  const m = new Sculpture()
   m.block('#ce6841', [0, 0.085, 0], [0.928, 0.168, 0.561], 0.031)
   for (const side of [-1, 1]) {
     m.block(honey, [side * 0.441, 0.172, 0], [0.042, 0.071, 0.59])

@@ -4,7 +4,7 @@ import {
   honey,
   ivory,
   jam,
-  Miniature,
+  Sculpture,
   mint,
   plum,
 } from '../../three/clay/sculpture'
@@ -14,7 +14,7 @@ const peach = '#ff896a'
 const gold = '#edac57'
 const oak = '#884843'
 
-function sidePaneling(m: Miniature) {
+function sidePaneling(m: Sculpture) {
   m.block(pine, [-2.17, 0.34, -0.16], [0.085, 0.68, 3.48])
   for (let i = 0; i < 10; i++) {
     m.block(
@@ -30,7 +30,7 @@ function sidePaneling(m: Miniature) {
   m.block(gold, [-2.11, 0.699, -0.14], [0.13, 0.03, 3.47], 0.01)
 }
 
-function backPaneling(m: Miniature) {
+function backPaneling(m: Sculpture) {
   m.block(pine, [0.06, 0.34, -1.847], [4.49, 0.68, 0.09])
   for (let i = 0; i < 13; i++) {
     m.block(
@@ -46,7 +46,7 @@ function backPaneling(m: Miniature) {
   m.block(gold, [0.06, 0.699, -1.78], [4.49, 0.03, 0.13], 0.01)
 }
 
-function archedWindow(m: Miniature) {
+function archedWindow(m: Sculpture) {
   for (const [i, y] of [1.13, 1.02, 1.21, 0.98, 1.13, 1.01].entries()) {
     const x = -0.65 + i * 0.243
     m.block(
@@ -90,7 +90,7 @@ function archedWindow(m: Miniature) {
   m.block(oak, [0, 2.494, -1.866], [1.96, 0.071, 0.102], 0.027)
 }
 
-function strawberryPrint(m: Miniature) {
+function strawberryPrint(m: Sculpture) {
   m.block(oak, [-2.158, 1.416, 0.67], [0.105, 1.051, 0.875], 0.043)
   m.block(gold, [-2.099, 1.416, 0.67], [0.035, 0.961, 0.79], 0.015)
   m.block(ivory, [-2.078, 1.416, 0.67], [0.029, 0.91, 0.74], 0.012)
@@ -123,7 +123,7 @@ export const teapotAndCoffee = [
   [...espresso, 0.55],
 ] as const
 
-function teaShelf(m: Miniature) {
+function teaShelf(m: Sculpture) {
   m.oval(jam, [-2.033, 1.714, -1.085], [0.155, 0.155, 0.183])
   m.disc(ivory, [-2.033, 1.841, -1.085], 0.093, 0.053, 0.127)
   m.oval(gold, [-2.033, 1.891, -1.085], [0.043, 0.047, 0.043])
@@ -154,7 +154,7 @@ function teaShelf(m: Miniature) {
   }
 }
 
-function citrus(m: Miniature) {
+function citrus(m: Sculpture) {
   m.rim(gold, [-1.55, 0.342, -1.45], 0.238, 0.023)
   for (const [x, y, z] of [
     [-1.66, 1.066, -1.229],
@@ -169,7 +169,7 @@ function citrus(m: Miniature) {
   }
 }
 
-function coffee(m: Miniature) {
+function coffee(m: Sculpture) {
   m.block(jam, [1.495, 0.124, 0.564], [0.055, 0.012, 0.175])
   m.disc(mint, [1.47, 0.194, 0.45], 0.131, 0.021)
   m.disc(ivory, [1.47, 0.263, 0.45], 0.102, 0.131, 0.068)
@@ -187,10 +187,10 @@ function coffee(m: Miniature) {
 }
 
 export function dressCafe(source: Object3D, attach: Attach) {
-  function detail(name: string, ...builders: ((m: Miniature) => void)[]) {
+  function detail(name: string, ...builders: ((m: Sculpture) => void)[]) {
     const anchor = source.getObjectByName(name)
     if (!anchor) return
-    const model = new Miniature()
+    const model = new Sculpture()
     for (const build of builders) build(model)
     attach(name, model.finish().applyMatrix4(anchor.matrix.clone().invert()))
   }
@@ -207,7 +207,7 @@ export function dressCafe(source: Object3D, attach: Attach) {
 }
 
 function lampTrim() {
-  const m = new Miniature()
+  const m = new Sculpture()
   m.rim(honey, [0, 1.959, 0], 0.204, 0.017)
   m.rim('#d36b46', [0, 1.602, 0], 0.324, 0.021)
   for (let i = 0; i < 16; i++) {
@@ -225,7 +225,7 @@ function lampTrim() {
 }
 
 export function pullCord() {
-  const m = new Miniature()
+  const m = new Sculpture()
   m.disc(oak, [0, -0.2325, 0], 0.008, 0.465)
   m.oval(jam, [0, -0.465, 0], [0.039, 0.062, 0.039])
   m.rim(honey, [0, -0.432, 0], 0.033, 0.009)
@@ -233,7 +233,7 @@ export function pullCord() {
 }
 
 function stool() {
-  const m = new Miniature()
+  const m = new Sculpture()
   const walnut = '#8a5e3c'
   m.disc(walnut, [0, 0.4, 0], 0.24, 0.07, 0.26)
   m.disc(walnut, [0, 0.185, 0], 0.05, 0.37)
@@ -246,7 +246,7 @@ function stool() {
 }
 
 function tableSetting() {
-  const m = new Miniature()
+  const m = new Sculpture()
   m.disc('#8f563e', [0, 0.741, 0], 0.473, 0.009, 0.49)
   m.rim(plum, [0, 0.669, 0], 0.6, 0.022)
   m.rim(gold, [0, 0.727, 0], 0.613, 0.014)
@@ -262,7 +262,7 @@ function tableSetting() {
 }
 
 export function strawberry() {
-  const m = new Miniature()
+  const m = new Sculpture()
   m.oval('#ed2546', [0, 0, 0], [0.114, 0.132, 0.109])
   m.oval(ivory, [0.026, 0.05, 0.094], [0.02, 0.025, 0.012])
   for (const x of [-0.055, 0, 0.055])

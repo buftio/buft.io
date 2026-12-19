@@ -1,10 +1,10 @@
 import { brass, ivory } from '../../three/clay/finishes'
-import type { Clay } from '../../three/clay/painted'
+import type { Painted } from '../../three/clay/painted'
 
 const cap = '#184e59'
 
 // The cat has taken the next boat to the office. A paw seal remains on the letter.
-export function mail({ soft, drum, oval }: Clay, hired: boolean) {
+export function mail({ soft, drum, oval }: Painted, hired: boolean) {
   if (!hired) {
     drum(-0.76, 0.622, 0.22, 0.312, 0.33, 0.21, cap)
     oval(-0.76, 0.746, 0.22, 0.659, 0.141, 0.648, '#2c8890')
@@ -36,7 +36,7 @@ export function mail({ soft, drum, oval }: Clay, hired: boolean) {
   }
 }
 
-export function envelope({ slab, soft, oval }: Clay, hired: boolean) {
+export function envelope({ slab, soft, oval }: Painted, hired: boolean) {
   const x = -0.166
   const y = hired ? 0.747 : 0.908
   soft(x, y, 0.338, 0.644, 0.397, 0.039, ivory, 0, 0, -0.214)

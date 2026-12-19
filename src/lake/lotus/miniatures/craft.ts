@@ -1,12 +1,12 @@
 import * as THREE from 'three'
 import type { Part } from '../../../three/clay/joints.ts'
-import { clay, light, type Clay } from '../../../three/clay/painted.ts'
+import { painted, light, type Painted } from '../../../three/clay/painted.ts'
 
-export { clay, light }
-export type { Clay }
+export { painted, light }
+export type { Painted }
 
 type Point = [number, number, number]
-type Paint = Parameters<Clay['box']>[6]
+type Paint = Parameters<Painted['box']>[6]
 type Gesture = (
   part: THREE.Object3D,
   t: number,
@@ -14,8 +14,8 @@ type Gesture = (
   approach: number,
 ) => void
 export type Sculptor = (
-  base: Clay,
-  mobile: Clay,
+  base: Painted,
+  mobile: Painted,
   cut: (part: Part) => void,
 ) => Gesture
 
@@ -29,7 +29,7 @@ export const pearl = light('#fff9ba')
 export const half = Math.PI / 2
 
 export function wire(
-  body: Clay,
+  body: Painted,
   points: Point[],
   thickness: number,
   color: Paint,
@@ -48,7 +48,7 @@ export function wire(
 }
 
 export function lathe(
-  body: Clay,
+  body: Painted,
   x: number,
   y: number,
   z: number,
@@ -63,7 +63,7 @@ export function lathe(
 }
 
 export function band(
-  body: Clay,
+  body: Painted,
   x: number,
   y: number,
   z: number,
@@ -86,7 +86,7 @@ export function band(
 }
 
 export function enamelStar(
-  body: Clay,
+  body: Painted,
   x: number,
   y: number,
   z: number,

@@ -1,4 +1,4 @@
-import { Miniature } from '../../cameos/microscope/miniature'
+import { PropSprite } from '../../cameos/microscope/prop-sprite'
 import { useMemo, useSyncExternalStore } from 'react'
 import { COLS, colorsFor, initialDesign, ROWS } from '../../carpet/design'
 import { swatch } from '../../carpet/weave'
@@ -74,7 +74,7 @@ export function Mill() {
         </g>
       </g>
       <g className="e-bay-lamps">
-        <Miniature name="mill" x={128} y={0} size={128} />
+        <PropSprite name="mill" x={128} y={0} size={128} />
       </g>
       <Weave />
     </>

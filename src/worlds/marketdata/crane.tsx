@@ -4,7 +4,7 @@ import { Practicals } from '../../three/props/practicals'
 import { useFrame } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
 import * as THREE from 'three'
-import { clay, light, type Clay } from '../../three/clay/painted'
+import { painted, light, type Painted } from '../../three/clay/painted'
 import { berth, moored, pickedUp, unloaded, type Channel } from './channel'
 import { orangeCrate } from './railway'
 
@@ -26,7 +26,7 @@ const deck = -0.117
 const bed = 0.114
 
 function container(
-  model: Clay,
+  model: Painted,
   x: number,
   y: number,
   z: number,
@@ -41,7 +41,7 @@ function container(
   box(x - 0.116, y + 0.036, z + 0.298, 0.075, 0.04, 0.01, paint)
 }
 
-export function dock(model: Clay) {
+export function dock(model: Painted) {
   const { soft, box, drum, slab, tire } = model
   const x = mast,
     z = rail
@@ -60,7 +60,7 @@ export function dock(model: Clay) {
 }
 
 function freighter() {
-  const model = clay()
+  const model = painted()
   const { soft, box, drum, oval, slab, tire } = model
   const teal = '#1e5470'
   const marine = '#408394'
@@ -112,7 +112,7 @@ function freighter() {
 }
 
 function boom() {
-  const model = clay()
+  const model = painted()
   const { box, soft, oval } = model
   const x = 0,
     z = 0
@@ -143,8 +143,8 @@ function boom() {
   return { structure: model.finish(), lights: model.lights }
 }
 function rigging(trading: boolean) {
-  const cables = clay()
-  const cargo = clay()
+  const cables = painted()
+  const cargo = painted()
   for (const side of [-1, 1]) {
     cables.box(side * 0.139, -0.5, 0, 0.018, 1, 0.024, iron)
     cables.box(side * 0.139, 0, 0, 0.064, 0.11, 0.21, iron)
@@ -164,7 +164,7 @@ function rigging(trading: boolean) {
 const pier = { x: -0.263, z: 2.19 }
 const reach = 0.168
 
-function keeper({ soft, oval, drum }: Clay) {
+function keeper({ soft, oval, drum }: Painted) {
   const { x, z } = pier
   for (const side of [-1, 1])
     soft(x + side * 0.04, 0.047, z, 0.06, 0.093, 0.085, iron)
@@ -176,10 +176,10 @@ function keeper({ soft, oval, drum }: Clay) {
 }
 
 function signalLamp() {
-  const arm = clay()
+  const arm = painted()
   arm.soft(reach / 2, 0, 0, reach, 0.061, 0.067, brass)
   arm.oval(reach, 0, 0, 0.059, 0.06, 0.06, '#b97952')
-  const lantern = clay()
+  const lantern = painted()
   lantern.drum(0, -0.062, 0, 0.036, 0.039, 0.071, lamp, 8)
   lantern.drum(0, -0.026, 0, 0.028, 0.046, 0.024, iron, 8)
   lantern.drum(0, -0.1, 0, 0.044, 0.04, 0.017, iron, 8)

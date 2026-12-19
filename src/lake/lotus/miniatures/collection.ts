@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { clay, type Sculptor } from './craft.ts'
+import { painted, type Sculptor } from './craft.ts'
 import { glaze } from './glaze.ts'
 import { desk, lantern } from './night-desk.ts'
 import { observatory, microscope } from './observatory.ts'
@@ -25,8 +25,8 @@ const builds: Record<ProjectId, Sculptor> = {
 }
 
 export function miniature(id: ProjectId, color: string) {
-  const still = clay(true),
-    moving = clay(true)
+  const still = painted(true),
+    moving = painted(true)
   const sculpt = builds[id]
   const seams = [{ start: 0, panel: 0 }]
   const pose = sculpt(still, moving, (name) => {

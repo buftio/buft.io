@@ -1,5 +1,5 @@
 import { memo, useId } from 'react'
-import { Miniature } from '../../cameos/microscope/miniature'
+import { PropSprite } from '../../cameos/microscope/prop-sprite'
 import { Eyepiece } from '../../cameos/microscope/eyepiece'
 import { Observer } from '../../cameos/microscope/observer'
 import { Passage } from '../../travel/passage'
@@ -10,7 +10,7 @@ function RestingPig() {
     <svg className="lumi-nap" viewBox="0 0 84 48" aria-hidden="true">
       <ellipse cx="42" cy="41" rx="38" ry="6" fill="#231027" opacity=".67" />
       <g className="lumi-breath">
-        <Miniature name="pig" x={6} y={-22} size={76} />
+        <PropSprite name="pig" x={6} y={-22} size={76} />
       </g>
     </svg>
   )
@@ -56,7 +56,7 @@ function Juggler({ progress }: { progress: number }) {
           </g>
         ))}
         <g transform={`translate(${31 * hand} ${-9 - 33 * toss})`}>
-          <Miniature name="bead" x={-10} y={-10} size={20} />
+          <PropSprite name="bead" x={-10} y={-10} size={20} />
         </g>
       </svg>
     </div>

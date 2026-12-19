@@ -10,11 +10,11 @@ import {
   mint,
   pearl,
   wire,
-  type Clay,
+  type Painted,
   type Sculptor,
 } from './craft.ts'
 
-function football(body: Clay) {
+function football(body: Painted) {
   body.place(new THREE.SphereGeometry(0.137, 18, 13))(0, 0, 0, 1, 1, 1, enamel)
   const shell = new THREE.IcosahedronGeometry(1)
   const v = shell.getAttribute('position')

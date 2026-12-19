@@ -61,7 +61,7 @@ const plain = (material: Material): material is MeshStandardMaterial =>
   !material.map &&
   !material.transparent &&
   !material.vertexColors &&
-  material.roughness === 0.92 &&
+  material.userData.clay === true &&
   material.metalness === 0 &&
   material.emissive.getHex() === 0
 
@@ -125,7 +125,7 @@ function remember(key: string, merge: () => Merge[]) {
   return result
 }
 
-/** Merges the clay pieces inside into one mesh per material, so a model built from dozens of parts costs a few draw calls. Groups marked `userData.live` keep moving and carry their own merged pieces. With `tint`, plain clay of every color folds into one mesh that carries its colors per vertex. Parts that don't cast shadows merge apart from those that do. */
+/** Merges the clay pieces inside into one mesh per material, so a model built from dozens of parts costs a few draw calls. Groups marked `userData.live` keep moving and carry their own merged pieces. With `tint`, plain `clay()` materials of every color fold into one mesh that carries its colors per vertex. Clay later turned into a lamp or painted per vertex keeps its own material. Parts that don't cast shadows merge apart from those that do. */
 export function Bake({
   children,
   tint,

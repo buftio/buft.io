@@ -1,11 +1,11 @@
-import { Miniature } from './miniature'
+import { PropSprite } from './prop-sprite'
 
 export function Visitor({ blink }: { blink: string }) {
   return (
     <>
-      <Miniature name="visitor" x={-30} y={-32} size={60} />
+      <PropSprite name="visitor" x={-30} y={-32} size={60} />
       <g className={blink} opacity="0">
-        <Miniature name="blink" x={-30} y={-32} size={60} />
+        <PropSprite name="blink" x={-30} y={-32} size={60} />
       </g>
     </>
   )

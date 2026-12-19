@@ -2,7 +2,7 @@ import { useMemo, useRef, type RefObject } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { Vector3, MathUtils, type Group } from 'three'
 import {
-  Miniature,
+  Sculpture,
   StillLife,
   honey,
   ivory,
@@ -27,7 +27,7 @@ export function football() {
 }
 
 export function kid(side: number, star: boolean, holding = false) {
-  const m = new Miniature()
+  const m = new Sculpture()
   const stripe = side > 0 ? '#ffba31' : '#e42f46'
   const skin = side > 0 ? '#ad5b39' : '#f59f6b'
   const hair = side > 0 ? '#331e2a' : '#6a2726'
@@ -98,7 +98,7 @@ export function kid(side: number, star: boolean, holding = false) {
 }
 
 export function shoe() {
-  const m = new Miniature()
+  const m = new Sculpture()
   m.oval('#27354a', [0, -0.052, 0], [0.074, 0.07, 0.075])
   m.oval(ivory, [0, -0.147, 0.002], [0.052, 0.112, 0.06])
   m.disc(jam, [0, -0.105, 0.002], 0.057, 0.027)
@@ -152,7 +152,7 @@ function Player({
 }
 
 function satchels() {
-  const m = new Miniature()
+  const m = new Sculpture()
   for (const side of [-1, 1]) {
     const x = side * 0.93
     const kit = side > 0 ? '#e42f46' : '#ffba31'

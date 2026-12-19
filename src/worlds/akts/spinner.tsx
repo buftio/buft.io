@@ -2,7 +2,7 @@ import { useFrame } from '@react-three/fiber'
 import { useRef } from 'react'
 import { type Group } from 'three'
 import {
-  Miniature,
+  Sculpture,
   StillLife,
   ivory,
   honey,
@@ -19,7 +19,7 @@ const lilac = '#8a55c6'
 const ink = '#311c47'
 
 export function shuttle() {
-  const m = new Miniature()
+  const m = new Sculpture()
   m.block('#643449', [0.03, 0.195, 0], [1.57, 0.19, 0.78], 0.08)
   m.block('#e59750', [0.03, 0.29, 0], [1.66, 0.08, 0.82], 0.037)
   m.block('#367b77', [0.03, 0.328, 0], [1.58, 0.023, 0.76], 0.011)
@@ -48,7 +48,7 @@ export function shuttle() {
   return m.finish()
 }
 export function spinner() {
-  const m = new Miniature()
+  const m = new Sculpture()
   m.oval(lilac, [0, 0, 0], [0.293, 0.305, 0.275])
   m.oval('#e32b7a', [0, -0.169, 0.025], [0.286, 0.069, 0.248])
   m.stroke(thread, 0.054, [
@@ -79,7 +79,7 @@ export function spinner() {
   return m.finish()
 }
 export function skein() {
-  const m = new Miniature()
+  const m = new Sculpture()
   m.oval('#a70850', [0, 0, 0], [0.372, 0.372, 0.372])
   for (let belt = 0; belt < 3; belt++) {
     for (let i = -2; i <= 2; i++) {
