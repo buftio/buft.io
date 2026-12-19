@@ -1,6 +1,8 @@
 // useFrame priorities, in the order the lake runs them each frame. Each step
 // reads what the one before it wrote.
 export const frameOrder = {
+  // The approaching camera and the valley read the same opening pose.
+  opening: -1.25,
   // CameraRail moves the camera and advances the bloom of a crossing.
   rail: -1,
   // LakeLife jumps the koi, whose splashes add ripples.

@@ -117,21 +117,24 @@ function CameraRail(
       1,
     )
     sky.shore.value = shoreRise(size, home)
-    const angle = orbit + home * arrivalAngle(size)
+    // Lift from the water and slow to a stop at the home framing.
+    const glide = (1 - sky.dawn.value) ** 2
+    const lift = 1 - THREE.MathUtils.smoothstep(sky.dawn.value, 0, 0.19)
+    const angle = orbit + home * arrivalAngle(size) - 0.094 * glide
     const sin = Math.sin(angle)
     const cos = Math.cos(angle)
     const short = shortScreen(size)
     const room = home * short ** 2
-    const distance = mobile
-      ? 14.7 + (1 - home) * (1.14 + 2.3 * short) + 3.06 * room
-      : 12.4
+    const distance =
+      2.24 * glide +
+      (mobile ? 14.7 + (1 - home) * (1.14 + 2.3 * short) + 3.06 * room : 12.4)
     const shift = mobile ? 0.14 : -Math.min(3.45, aspect * 1.34)
     const clearance = mobile
       ? 0
       : THREE.MathUtils.clamp((900 - size.height) / 540, 0, 1)
     camera.position.set(
       sin * distance + cos * parallax.current,
-      1.55 - clearance * 0.9,
+      1.55 - clearance * 0.9 - 1.1 * lift,
       cos * distance - sin * parallax.current,
     )
     desired.current.set(

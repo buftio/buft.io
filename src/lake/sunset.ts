@@ -1,8 +1,10 @@
 import { waterLevel } from '../lib/projects.ts'
-import { Vector4, type MeshStandardMaterial } from 'three'
+import { Vector4, type MeshStandardMaterial, type Texture } from 'three'
 
 export const lakeSky = () => ({
+  painting: { value: null as Texture | null },
   dawn: { value: 0 },
+  seed: { value: 1 },
   arrival: { value: 0 },
   moon: { value: 0 },
   sun: { value: new Vector4(0, 0, 0, 0) },
@@ -51,7 +53,7 @@ export function backlight(
           '#include <begin_vertex>\n mineral = position;',
         )
     shader.vertexShader =
-      'uniform float arrival; uniform vec4 sun; varying float elevation;\n' +
+      'uniform float arrival; uniform vec4 sun; varying float elevation; varying vec3 plate;\n' +
       shader.vertexShader.replace(
         '#include <project_vertex>',
         `
@@ -61,12 +63,13 @@ export function backlight(
           stone
             ? ''
             : `
-        if (arrival < .77) {
-          float seat = smoothstep(.34,.77,arrival);
-          vec2 source = (sun.xy*2.-1.)/vec2(projectionMatrix[0][0],projectionMatrix[1][1]);
-          vec3 center = (viewMatrix * vec4(.52,1.615,-.07,1.)).xyz;
+        if (arrival < .73) {
+          float seat = smoothstep(.395,.73,arrival);
+          vec2 source = (vec2(sun.x,min(.794,sun.y))*2.-1.)/vec2(projectionMatrix[0][0],projectionMatrix[1][1]);
+          vec3 center = (viewMatrix * vec4(.52,1.22,-.07,1.)).xyz;
           mvPosition.xy += (-source*center.z-center.xy)*(1.-seat);
           gl_Position = projectionMatrix*mvPosition;
+          plate = gl_Position.xyw;
         }
         `
         }
@@ -74,11 +77,23 @@ export function backlight(
       )
     shader.fragmentShader = `
       varying float elevation;
-      ${stone ? 'varying vec3 mineral;' : ''}
+      ${stone ? 'varying vec3 mineral;' : 'varying vec3 plate;'}
       uniform float arrival;
       uniform float dawn;
       uniform float daylight;
       uniform float moon;
+      ${
+        stone
+          ? ''
+          : `
+      uniform float time;
+      uniform float shore;
+      uniform float discHeight;
+      uniform vec4 crop;
+      uniform sampler2D painting;
+      ${sunlight}
+      `
+      }
       ${shader.fragmentShader}
     `.replace(
       '#include <opaque_fragment>',
@@ -86,11 +101,7 @@ export function backlight(
       ${
         stone
           ? `if (arrival < .45 && elevation < ${waterLevel}) discard;`
-          : `
-        float front = mix(3.5,-.65,smoothstep(.28,.56,arrival));
-        float seam = elevation-front+.16*sin(vViewPosition.x*7.)+.09*sin(vViewPosition.z*13.);
-        if (arrival < .56 && seam < 0.) discard;
-        `
+          : 'if (arrival < .37) discard;'
       }
       vec3 view = normalize(vViewPosition);
       float grazing = 1. - clamp(dot(view,normal), 0., 1.);
@@ -120,19 +131,48 @@ export function backlight(
       `
       }
       if (arrival < 1. || dawn < 1.) {
-        float lit = smoothstep(.59,.92,dawn)*smoothstep(.62,1.,arrival);
-        outgoingLight *= .1 + .9*lit;
-        outgoingLight += light * pow(grazing, 5.) * (1.-lit) * up * .52;
+        float lit = smoothstep(.49,.85,dawn)*smoothstep(.52,1.,arrival);
+        outgoingLight *= mix(${stone ? '.24' : '.1'},1.,lit);
+        outgoingLight += light * pow(grazing, 5.) * (1.-lit) * up * (.41 + .52*smoothstep(.57,.9,arrival));
       }
-      ${stone ? '' : 'if (arrival < .56) outgoingLight += light*exp(-abs(seam)*12.);'}
       #include <opaque_fragment>
       `,
     )
+    // Start with the light behind the figure, including cloud
+    // detail. As the glare recedes, the silhouette catches a bright rim.
+    if (!stone)
+      shader.fragmentShader = shader.fragmentShader.replace(
+        '#include <dithering_fragment>',
+        `
+        #include <dithering_fragment>
+        if (arrival < .53) {
+          vec2 skyUV = (.5+.5*plate.xy/plate.z)*crop.xy+crop.zw;
+          skyUV.y -= min(shore,skyUV.y*.36);
+          vec2 offset = (skyUV-vec2(.6574,.6825))*vec2(2.,1.);
+          vec3 sunlit = veil(textureLod(painting,skyUV,0.).rgb,skyUV);
+          if (dawn < 1.) sunlit = firstLight(sunlit,offset);
+          float shadow = smoothstep(.37,.418+.112*grazing*grazing,arrival);
+          gl_FragColor.rgb = max(sunlit*(1.-shadow),gl_FragColor.rgb*shadow);
+        }
+      `,
+      )
   }
 }
 
 // In the painting's coordinate system, the tree line is at .457.
-export const atmosphere = `
+const sunlight = `
+  vec3 firstLight(vec3 color, vec2 d) {
+    float radius = length(d);
+    float focus = 1.-smoothstep(.117,.212,radius);
+    float morning = smoothstep(.04,.38,dawn);
+    float lit = smoothstep(.49,.8,dawn - .16*min(1., radius*1.74));
+    vec3 shade = mix(vec3(.62,.50,.65),vec3(.625,.47,.51),morning);
+    float transmission = smoothstep(.28,.79,dawn);
+    color *= mix(shade, vec3(1.), max(focus,lit));
+    color *= mix(vec3(1.,.67,.65),vec3(1.),transmission);
+    return color + vec3(.055,.029,.008) * sin(lit*3.14159) * (1.-focus);
+  }
+
   vec3 veil(vec3 color, vec2 uv) {
     vec2 sun = (uv - vec2(.6574,.6825)) * vec2(2.,1.);
     vec3 tint = mix(vec3(1.,.58,.205),vec3(.33,.61,1.),moon);
@@ -140,7 +180,7 @@ export const atmosphere = `
       float radius = length(sun - vec2(0.,discHeight));
       float sky = smoothstep(.46,.68,uv.y);
       float halo = 1. - smoothstep(.066,.373,radius);
-      color += tint * halo * daylight * (.028+.143*sky);
+      color += tint * halo * daylight * (.028+.143*sky)*smoothstep(.15,.5,dawn);
       if (uv.y < .54) {
         float wind = time*.005;
         float x = sun.x;
@@ -154,6 +194,10 @@ export const atmosphere = `
     return color;
   }
 
+`
+
+export const atmosphere = `
+  ${sunlight}
   // Approximate the rock tiers and seated figure with soft ellipsoids.
   float reflectionMask(vec3 ray, vec3 center, vec3 radii, float blur) {
     vec3 v = ray / radii;

@@ -1,6 +1,6 @@
 import type { WebGLProgramParametersWithUniforms } from 'three'
 import { petalCount, petalTilt } from '../../three/props/lotus-geometry'
-import { bloomsUniform, poseUniform } from './state'
+import { ignition, bloomsUniform, poseUniform } from './state'
 
 export function etchPetal(
   shader: WebGLProgramParametersWithUniforms,
@@ -12,7 +12,7 @@ export function etchPetal(
   shader.uniforms.floatPose = motion
   shader.uniforms.blooms = blooms
   shader.vertexShader =
-    `${bloomsUniform} ${poseUniform} uniform float dawn; varying float occupancy; varying vec2 petal;\n` +
+    `${bloomsUniform} ${poseUniform} uniform float dawn; varying float kindle; varying float occupancy; varying vec2 petal;\n` +
     shader.vertexShader
       .replace(
         '#include <beginnormal_vertex>',
@@ -45,6 +45,7 @@ export function etchPetal(
       .replace(
         '#include <begin_vertex>',
         `#include <begin_vertex>
+      kindle=0.;
       occupancy=bloom.z;
       petal=uv;
       transformed.yz = unfurl * transformed.yz;
@@ -54,24 +55,27 @@ export function etchPetal(
       if (dawn < 1.) {
         float id = float(gl_InstanceID);
         float seed = fract(id*.61803);
-        float delay = float(flower%4)*.023;
-        float t = smoothstep(.568,.792,dawn-delay-.057*seed);
-        float angle = id*2.39996 + 3.8*t;
-        vec3 center = instanceMatrix[3].xyz;
-        vec3 eddy = vec3(cos(angle),0.,sin(angle));
-        drift = (vec3(3.6+3.*seed,1.4+.8*seed,-.5)-center*.54)*(1.-t);
-        drift += eddy * (1.1+seed)*sin(3.14159*t);
-        drift.y += (.4+.9*fract(id*.331))*sin(3.14159*t);
-        float flutter = (1.-t)*(8.+8.*seed);
-        mat2 roll = mat2(cos(flutter),sin(flutter),-sin(flutter),cos(flutter));
-        transformed.xy = roll*transformed.xy;
-        float fly = smoothstep(.0,.17,t)*(1.-smoothstep(.815,.896,dawn-delay));
-        size=max(size,fly*(.16+.13*seed));
+        const float start[${ignition.length}] = float[](${ignition.map((t) => t.toFixed(3)).join(',')});
+        float beat = dawn-start[flower];
+        kindle = 1.-smoothstep(.0,.059,abs(beat-.813));
+        // Three leading petals catch the light. The rest unfold on the pad.
+        if (gl_InstanceID % ${petalCount} < 3) {
+          float t = smoothstep(.57,.737,beat-.025*seed);
+          float angle = id*2.39996 + 2.1*t;
+          vec3 center = instanceMatrix[3].xyz;
+          drift = vec3(center.x*.34,1.6+.6*seed,center.z*.19)*(1.-t);
+          drift.xz += vec2(cos(angle),sin(angle)) * (.5+seed*.6)*sin(3.14159*t);
+          float flutter = (1.-t)*(5.+5.*seed);
+          mat2 roll = mat2(cos(flutter),sin(flutter),-sin(flutter),cos(flutter));
+          transformed.xy = roll*transformed.xy;
+          float fly = smoothstep(.0,.2,t)*(1.-smoothstep(.74,.83,beat));
+          size=max(size,fly*(.145+.072*seed));
+        }
       }
       transformed = transformed * size + local*(drift + vec3(0.,tilt.y,0.))/scale;`,
       )
   shader.fragmentShader =
-    'uniform float dawn; varying float occupancy; varying vec2 petal;\n' +
+    'uniform float dawn; varying float kindle; varying float occupancy; varying vec2 petal;\n' +
     shader.fragmentShader.replace(
       '#include <opaque_fragment>',
       `
@@ -85,6 +89,7 @@ export function etchPetal(
       outgoingLight += vec3(1.,.53,.14)*(.32*wax+.051*vein)*t;
       outgoingLight*=1.-.64*occupancy*(1.-smoothstep(.26,.91,t));
       outgoingLight += vec3(.28,.107,.025)*(1.-smoothstep(.74,.925,dawn));
+      outgoingLight += vec3(1.,.72,.28)*kindle*wax*t;
       #include <opaque_fragment>
     `,
     )

@@ -22,15 +22,18 @@ export function assembly(sky: LakeSky) {
         if (sessionStorage.getItem(key)) skip = true
         else sessionStorage.setItem(key, '1')
       } catch {}
+      const sun = document.querySelector('.dawn-sun')
+      if (sun && !skip)
+        sky.seed.value = Number(getComputedStyle(sun).scale) || 1
       start = now
     }
     if (skip) {
       sky.dawn.value = sky.arrival.value = 1
     } else if (drawn) {
-      if (island && land < 0) land = Math.max(now, start + 475)
-      sky.dawn.value = Math.min(1, (now - start) / 2790)
+      if (island && land < 0) land = Math.max(now, start + 310)
+      sky.dawn.value = Math.min(1, (now - start) / 2540)
       if (land >= 0)
-        sky.arrival.value = Math.min(1, Math.max(0, (now - land) / 1540))
+        sky.arrival.value = Math.min(1, Math.max(0, (now - land) / 1410))
     } else start = now
 
     if (sky.dawn.value === 1 && sky.arrival.value === 1) {

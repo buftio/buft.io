@@ -10,7 +10,7 @@ import { useTravel } from '../../travel/world-travel'
 import { prepareInLake } from './launch'
 import { ease } from '../../three/clay/joints'
 import { miniature } from './miniatures/collection'
-import { bloomAt, bloomStride, poseAt, poseStride } from './state'
+import { ignition, bloomAt, bloomStride, poseAt, poseStride } from './state'
 import { crossingLayer, frameOrder } from '../order'
 
 const radius = 1.35
@@ -142,14 +142,15 @@ export function Flower({
     const spread = ease((approach - 0.39) / 0.61)
     const recede =
       !launch && travel.current.bloom ? travel.current.bloom.approach : 0
-    const delay = (index % 4) * 0.023
+    const delay = ignition[index] ?? 0
     const growth = THREE.MathUtils.smoothstep(
       sky.dawn.value - delay,
-      0.753,
-      0.911,
+      0.69,
+      0.855,
     )
+    const bloom = growth * (1 + 0.096 * Math.sin(Math.PI * growth))
     blooms[base + bloomAt.scale] =
-      growth * state.scale * (1 + 0.28 * spread - 0.32 * recede)
+      bloom * state.scale * (1 + 0.28 * spread - 0.32 * recede)
     blooms[base + bloomAt.opening] = growth * state.bloom
     const raised = Math.fround(
       follow(

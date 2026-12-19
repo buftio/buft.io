@@ -4,8 +4,10 @@
   --y: 31.75%;
   --shore: 54.3%;
   --gold: #ffca74;
+  --ember: #ff6839;
+  --rim: #ff9f58;
   --fire: 255 116 37;
-  --haze: 166 58 42;
+  --haze: 166 45 42;
   position: absolute;
   inset: 0;
   pointer-events: none;
@@ -18,18 +20,20 @@
     ),
     radial-gradient(
       ellipse 70vh 29vh at var(--x) var(--shore),
-      rgb(var(--haze) / 0.8),
+      rgb(var(--haze) / 0.28),
       transparent
     ),
     radial-gradient(
-      ellipse 93vh 76vh at var(--x) var(--y),
-      #442137,
+      ellipse 72vh 52vh at var(--x) var(--y),
+      #301932,
       transparent
     ),
     #100d1c;
 }
 .lake-dawn[data-night] {
   --gold: #c3eaff;
+  --ember: #869aea;
+  --rim: #d9ebff;
   --fire: 106 151 255;
   --haze: 42 73 131;
   background-color: #090f26;
@@ -56,11 +60,12 @@
   translate: -50% -50%;
   scale: 0.075;
   border-radius: 50%;
-  background: linear-gradient(#fff6bc, var(--gold) 58%, rgb(var(--fire) / 0.3));
+  background: linear-gradient(var(--rim), var(--ember));
   box-shadow:
-    0 0 3vh var(--gold),
-    0 0 12vh 6vh rgb(var(--fire) / 0.63);
-  transition: scale 0.78s cubic-bezier(0.24, 0.58, 0.28, 1);
+    0 0 2vh rgb(var(--fire) / 0.8),
+    0 0 9vh 4vh rgb(var(--fire) / 0.19),
+    0 0 12vh 6vh rgb(var(--haze) / 0.58);
+  transition: scale 0.6s cubic-bezier(0.24, 0.58, 0.28, 1);
 }
 .dawn-sun::before {
   content: '';
@@ -76,11 +81,11 @@
   );
   scale: 5;
   transition:
-    scale 0.78s ease-out,
-    opacity 0.78s;
+    scale 0.6s ease-out,
+    opacity 0.6s;
 }
 [data-kindled] .dawn-sun {
-  scale: 1;
+  scale: 0.73;
 }
 [data-kindled] .dawn-sun::before {
   scale: 1;
@@ -115,25 +120,25 @@
   inset: var(--shore) 0 0;
   background:
     radial-gradient(
-      ellipse 37% 3px at var(--x) 0,
+      ellipse 32% 2px at var(--x) 0,
       #fffbd8,
       var(--gold) 22%,
       transparent
     ),
     radial-gradient(
-      ellipse 12vh 37vh at var(--x) 0,
+      ellipse 5vh 30vh at var(--x) 0,
       rgb(var(--fire) / 0.68),
       transparent 64%
     ),
     radial-gradient(
-      ellipse 31vh 41vh at var(--x) 0,
-      rgb(var(--fire) / 0.58),
+      ellipse 19vh 38vh at var(--x) 0,
+      rgb(var(--fire) / 0.48),
       rgb(var(--haze) / 0.26) 58%,
       transparent
     ),
     radial-gradient(
       ellipse 90vh 53vh at var(--x) 0,
-      rgb(var(--haze) / 0.66),
+      rgb(var(--haze) / 0.54),
       transparent
     ),
     #110e1d;
@@ -142,7 +147,7 @@
   position: absolute;
   left: var(--x);
   translate: -50%;
-  width: 40vh;
+  width: 34vh;
   height: 90%;
   mask-image: linear-gradient(#000 10%, transparent);
   fill: var(--gold);
@@ -161,7 +166,7 @@
   border: 1px solid transparent;
   border-block-color: var(--gold);
   border-radius: 50%;
-  opacity: 0.28;
+  opacity: 0.17;
 }
 @media (prefers-reduced-motion: no-preference) {
   .dawn-water::after {

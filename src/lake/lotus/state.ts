@@ -23,3 +23,8 @@ export const poseAt = {
 export const bloomsUniform = `uniform vec4 blooms[${projects.length}];`
 export const poseUniform = `uniform vec3 floatPose[${projects.length}];`
 export const lanternUniform = `uniform vec3 lantern[${projects.length}];`
+
+// The far bank lights first, then the two near flowers, ending at Glite.
+export const ignition = [
+  0.145, 0.094, 0.061, 0.025, 0, 0.013, 0.043, 0.078, 0.119,
+]

@@ -48,24 +48,25 @@ export const landscapeLayers = `
     vec3 crest = texture2D(ridges,vec2(uv.x,.5)).rgb;
     vec2 d = (uv-vec2(.6574,.6825))*vec2(2.,1.);
     float r = length(d);
-    float disc = 1.-smoothstep(.126,.128,r);
+    float radius = .128 * mix(seed,1.,1.-pow(max(0.,1.-dawn*3.1),2.));
+    float disc = 1.-smoothstep(radius-.0015,radius+.0015,r);
     float distance = min(1.,abs(d.x));
-    vec3 air = mix(vec3(.18,.083,.17),vec3(1.,.49,.16),exp(-r*3.));
-    air += vec3(.38,.12,.023)*exp(-abs(uv.y-.457)*29.);
-    air = mix(air,vec3(1.,.78,.37)+d.y*vec3(0.,.6,1.),disc);
+    vec3 air = mix(vec3(.171,.144,.244),vec3(.777,.307,.191),exp(-r*5.7));
+    air += vec3(.33,.124,.076)*exp(-abs(uv.y-.457)*16.-distance*3.);
+    air = mix(air,vec3(1.,.76,.42)+d.y*vec3(0.,1.45,1.16),disc);
     float sky = smoothstep(crest.x-.035,crest.x+.065,uv.y);
     // Continue the cloud colours down into the space behind the peaks.
     vec3 cloud = textureLod(painting,vec2(uv.x,uv.y+.065),6.).rgb;
     air = mix(air,cloud,smoothstep(.03,.24,dawn)*.72*(1.-disc));
-    vec3 scene = mix(air,painted,sky*smoothstep(.0,.26,dawn));
+    vec3 scene = mix(air,painted,sky*smoothstep(.14,.33,dawn));
     // The ridges rise out of the mist, each hiding the foot of the last.
     for(int i=0;i<3;i++){
-      float start = float(i)*.084 - .045 + .024*distance;
+      float start = float(i)*.076 - .084 + .024*distance;
       float lift = 1.-smoothstep(start,start+.33,dawn);
       float y = uv.y + vec3(.53,.43,.34)[i]*lift;
       if(y > crest[i]+.034) continue;
       vec3 rock = textureLod(painting,vec2(uv.x,y),0.).rgb;
-      float edge = crest[i] + .009*(.5-rock.g);
+      float edge = crest[i] + .004*(.5-rock.g);
       float face = 1.-smoothstep(edge-.008,edge+.012,y);
       scene = mix(scene,mix(rock,air,lift*.51),face);
     }

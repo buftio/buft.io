@@ -34,6 +34,7 @@ const landscape = `
   uniform float time;
   uniform float shore;
   uniform float dawn;
+  uniform float seed;
   uniform float island;
   uniform float arrival;
   uniform float moon;
@@ -67,7 +68,7 @@ const landscape = `
     if (dawn < .52 && uv.y > .457) color = rise(uv,color);
     if (dawn < .52 && skyUV.y < .52) {
       float edge = 1.-smoothstep(.0,.061,abs(skyUV.y-.457));
-      color = mix(color,vec3(.55,.21,.11),edge*(1.-smoothstep(.12,.44,dawn)));
+      color = mix(color,vec3(.55,.21,.11),edge*(1.-smoothstep(.06,.31,dawn)));
     }
     if (water) {
       float incidence = -normalize(sightline).y;
@@ -110,12 +111,26 @@ const landscape = `
     vec3 glint = mix(vec3(.53,.36,.18),vec3(.26,.39,.59),moon);
     color += lake * (glint * max(shine,0.) + color * .65 * min(shine,0.));
     if (dawn < 1.) {
-      float radius = length((skyUV - vec2(.6574,.6825))*vec2(2.,1.));
-      float lit = smoothstep(.62,.85,dawn - .15*min(1., radius*1.8));
-      float rim = 1.-smoothstep(.115,.35,radius);
-      color *= mix(vec3(.52,.36,.41),vec3(1.), max(lit,rim));
+      vec2 d = (skyUV-vec2(.6574,.6825))*vec2(2.,1.);
+      color = firstLight(color,d);
+      if (water) {
+        // Soft copper beneath the individual wave crests. At the far
+        // bank the highlights merge into a narrow band of light.
+        float depth = .457-skyUV.y;
+        float dx = abs(d.x+.012*wind.x+.003*wave);
+        float core = exp(-dx/(.009+depth*.102));
+        float gleam = smoothstep(.21,.7,wind.y+.27*wave);
+        float spark = mix(.55,gleam,smoothstep(.01,.13,depth));
+        float strength = (1.-smoothstep(.24,.6,dawn))*(1.-smoothstep(.045,.36,depth));
+        color += vec3(.43,.156,.067)*exp(-dx*16.)*strength;
+        color += vec3(1.,.77,.42)*core*strength*(.14+1.51*spark);
+      }
+      float thread = exp(-abs(skyUV.y-.457)*720.-abs(d.x)*5.);
+      color += vec3(.95,.45,.17)*thread*(1.-smoothstep(.06,.32,dawn));
     }
-    if (water && arrival < .8) color += glint*lake*.98*breakingWave(p,wind,arrival);
+    if (water && arrival > 0. && arrival < .8) {
+      color += glint*smoothstep(.0,.04,.457-skyUV.y)*.78*breakingWave(p,wind,arrival);
+    }
     gl_FragColor = vec4(color,1.);
   }`
 
@@ -178,18 +193,21 @@ export function Valley({
     () => ({
       ridges: { value: ridges },
       island: { value: 0 },
-      painting: { value: painting },
       windMap: { value: windMap },
       unproject: { value: new THREE.Matrix4() },
       ...sky,
       ...ripples.uniforms(),
     }),
-    [painting, ripples, sky],
+    [ripples, sky],
   )
+  useFrame(() => {
+    assemble(!onDraw, island, skip || reduced, finish, invalidate)
+  }, frameOrder.opening)
   useFrame(({ size, pointer, camera }, delta) => {
     const dt = Math.min(delta, 0.05)
-    assemble(!onDraw, island, skip || reduced, finish, invalidate)
     const uniforms = shader.current!.uniforms
+    sky.painting.value = uniforms.painting.value = painting
+    uniforms.seed.value = sky.seed.value
     uniforms.dawn.value = sky.dawn.value
     uniforms.arrival.value = sky.arrival.value
     uniforms.island.value = Number(island)
@@ -228,6 +246,7 @@ export function Valley({
       dt,
     )
     frameSky(sky, size.width / size.height, drift.current)
+    sky.sun.value.w *= THREE.MathUtils.smoothstep(sky.dawn.value, 0.18, 0.62)
     uniforms.crop.value.copy(sky.crop.value)
   }, frameOrder.valley)
   return (
