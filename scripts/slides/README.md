@@ -7,7 +7,7 @@ uv run scripts/slides/build.py                       # downloads tumor_091 (546 
 scripts/slides/upload.sh put tumor_091 v4            # next version; v1–v3 are taken, retries failures, exits 1 if any remain
 ```
 
-Copy the opening levels from the same build, then set `version` in `src/components/epam/slide-data.ts` to the new path. The URLs are immutable, so use a fresh version for every new cut.
+Copy the opening levels from the same build, then set `version` in `src/worlds/epam/slide-data.ts` to the new path. The URLs are immutable, so use a fresh version for every new cut.
 
 ```sh
 mkdir -p public/slides/tumor_091/v4

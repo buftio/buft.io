@@ -1,2 +1,10 @@
 # Formatting and file-move commits; git blame and GitHub skip these
+# oxfmt over the whole repo
 dd13ad6e5fedbc5d09bee6e2864ed9a99784231c
+
+# PR B folder moves (scripts/tidy/moves.tsv, stages 1-5): paths only
+1d622d2b4e5791b8469ef71add6871967f177ba1
+023355d18b88440c298fb126eda7ab1223d5143e
+4fc81c4ef69dc483c2b07333fd7b2538023ca3e0
+99191019bf655c87f398c8a555414cb5619987b4
+863ce2ce9c4574b93c3a2502dd974a2878ec8ea7
