@@ -3,7 +3,6 @@
   "entry": [
     "scripts/*.{cjs,mjs,ts}",
     "tests/*.test.mjs",
-    "scripts/tidy/move.mjs",
     "open-next.config.ts",
     "src/worlds/epam/war/cells.ts"
   ],
