@@ -52,6 +52,7 @@ test('corrupt notebook progress cannot index a missing page', (t) => {
   for (const work of [
     { file: -1 },
     { fit: 99 },
+    { fit: 3 },
     { course: 2 },
     { words: 3 },
     { pass: 0.5 },
@@ -197,4 +198,27 @@ test('identical bearings still give two reachable leads below the objective', ()
       assert.ok(p.x >= 25 && p.x <= width - 25)
     }
   }
+})
+
+test('the shortcut at the pig pen can resume at the bed and after the crossing', (t) => {
+  storage(t)
+  const run = new Run()
+  run.enter({
+    ...fresh(),
+    chapter: 6,
+    doors: [true, false, true, true, true],
+    work: { fit: 1 },
+  })
+  const pen = run.area.spots.find((o) => o.id === 'piglet')
+  const shortcut = pen.options.find((choice) => choice.flag === 'pig')
+  assert.ok(shortcut)
+  run.act(shortcut)
+  const first = readSave(false).save
+  assert.deepEqual(first?.flags, ['pig'])
+  assert.equal(first.work.fit, 3)
+  assert.equal(chapter(first).task.targets[0], 'bed')
+  run.cross(false)
+  const next = readSave(false).save
+  assert.equal(next?.chapter, 7)
+  assert.deepEqual(next.flags, ['pig'])
 })

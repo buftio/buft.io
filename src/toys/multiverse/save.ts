@@ -46,7 +46,7 @@ function validPages({ work, flags }: Save) {
   return (
     (work.words !== 3 || flags.includes('word')) &&
     (work.course !== 2 || flags.includes('editor')) &&
-    (work.fit !== 3 || flags.includes('patient'))
+    (work.fit !== 3 || flags.includes('patient') || flags.includes('pig'))
   )
 }
 
