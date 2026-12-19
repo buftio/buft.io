@@ -142,11 +142,15 @@ function Caption({ run }: Props) {
       const t = run.beatTime
       const text =
         beat === 'twin'
-          ? t < 3
-            ? scenes.twin.caption
-            : t < 8
-              ? '“I never blinked. Ten years. Then once.”'
-              : 'The voice telling the story was coming from my mouth.'
+          ? run.view.shot < 3
+            ? run.view.shot === 0
+              ? '“Put it out. Just once.”'
+              : ''
+            : t < 6.42
+              ? scenes.twin.caption
+              : t < 10.87
+                ? '“I never blinked. Ten years. Then once.”'
+                : 'The voice telling the story was coming from my mouth.'
           : beat === 'cake' && t > 4
             ? 'One shortcake. Eight plates. Enough for the journey, too.'
             : beat === 'maw' && t > 3.3
@@ -160,7 +164,7 @@ function Caption({ run }: Props) {
     const id = setInterval(tick, 100)
     return () => clearInterval(id)
   }, [beat, run])
-  return <p ref={line}>{scenes[beat].caption}</p>
+  return <p ref={line}>{beat === 'twin' ? '' : scenes[beat].caption}</p>
 }
 
 export function Hud({ run }: Props) {
@@ -170,7 +174,10 @@ export function Hud({ run }: Props) {
   const beat = run.view.beat
   if (beat)
     return (
-      <div className="mv-filmbeat">
+      <div
+        className="mv-filmbeat"
+        data-hush={beat === 'twin' && run.view.shot === 2}
+      >
         <Caption run={run} />
         <button onClick={() => run.skip()}>Skip scene</button>
       </div>

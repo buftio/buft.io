@@ -54,7 +54,8 @@ function moment(run: Run) {
     return 'snuff'
   if (beat === 'kick' && run.beatTime > 2.56) return 'bell'
   if (beat === 'maw' && run.beatTime > 3.47) return 'stain'
-  if (beat === 'twin' && run.beatTime < 3.05) return 'feet'
+  if (beat === 'twin' && shot < 3) return shot === 0 ? 'flame' : 'cyan'
+  if (beat === 'twin' && run.beatTime < 6.42) return 'feet'
   if (beat === 'cake' && run.beatTime < 3.73) return 'slice'
   return beat ?? arrival(s) ?? run.area.site
 }

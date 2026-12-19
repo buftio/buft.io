@@ -222,3 +222,35 @@ test('the shortcut at the pig pen can resume at the bed and after the crossing',
   assert.equal(next?.chapter, 7)
   assert.deepEqual(next.flags, ['pig'])
 })
+
+test('snuffing spends the last flame even if the reveal is skipped or interrupted', (t) => {
+  storage(t)
+  const run = new Run()
+  run.enter({
+    ...fresh(),
+    chapter: 8,
+    doors: Array(7).fill(true),
+    flags: ['wick', 'joined', 'wall', 'turned', 'offer', 'waved', 'swept'],
+    pack: ['Paper lantern'],
+    flame: true,
+  })
+  run.light(false)
+  assert.equal(run.view.beat, 'twin')
+  assert.equal(run.view.shot, 0)
+  assert.equal(readSave(false).save.flame, false)
+  assert.ok(readSave(false).save.flags.includes('spent'))
+  run.tick(1.8)
+  assert.equal(run.view.shot, 1)
+  run.tick(0.32)
+  assert.equal(run.view.shot, 2)
+  run.skip()
+  assert.equal(run.view.shot, 0)
+  run.light(true)
+  assert.equal(run.view.save.flame, false)
+  assert.equal(run.view.beat, undefined)
+  assert.ok(run.area.task.targets.includes('twin'))
+  const again = new Run()
+  again.enter(readSave(false).save)
+  assert.ok(again.area.task.targets.includes('twin'))
+  assert.equal(again.view.save.flame, false)
+})

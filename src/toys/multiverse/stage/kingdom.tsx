@@ -31,7 +31,7 @@ import {
   type StageProps,
 } from './craft'
 import { Horizon, Floor, Gate } from './ground'
-import { Traveller } from './cast'
+import { Twins } from './reveal'
 import { lensBody } from './lens'
 import { Sign } from './sign'
 import { greatWall, whaleRib, academy, village, relief } from './citadel'
@@ -223,82 +223,6 @@ function Drill({ run }: StageProps) {
         distance={4}
       />
     </group>
-  )
-}
-
-function Footsteps(m: Model) {
-  for (let i = 0; i < 8; i++)
-    for (const d of [-1, 1]) {
-      const x = 1.16 + d * 0.827 + 0.114 * (i % 2),
-        z = 1.86 + 0.421 * i
-      m.oval(
-        d < 0 ? '#523843' : '#406582',
-        [x, 0.046, z],
-        [0.093, 0.017, 0.156],
-        [0, 0.12 * d, 0],
-      )
-    }
-}
-function Twins({ run }: StageProps) {
-  const first = useRef<T.Group>(null),
-    second = useRef<T.Group>(null)
-  const beat = run.view.beat
-  const play = beat === 'twin' || beat === 'embrace'
-  useFrame(() => {
-    if (!second.current) return
-    const t = run.view.settings.reduced ? 6 : run.beatTime
-    const hug = beat === 'embrace' ? ease(t, 0.6, 3.42) : 0
-    const show = beat === 'twin' ? ease(t, 0.127, 3.23) : 1
-    second.current.position.set(
-      1.07 - 0.59 * hug,
-      0.032,
-      1.86 - (1 - show) * 1.143 - 0.072 * hug,
-    )
-    second.current.rotation.y = play
-      ? -1.43 + 1.28 * (1 - show)
-      : Math.atan2(run.hero.at[0] - 1.07, run.hero.at[1] - 1.86)
-    if (first.current) {
-      first.current.position.set(-0.721 + 0.65 * hug, 0.032, 1.86 + 0.08 * hug)
-      first.current.rotation.y =
-        beat === 'twin' ? -0.288 + ease(t, 2.61, 5.21) * 1.788 : 1.52
-    }
-  })
-  return (
-    <>
-      <SetPiece build={Footsteps} />
-      {play && (
-        <group ref={first} scale={1.13}>
-          <Traveller run={run} />
-          <Shade r={0.61} />
-        </group>
-      )}
-      <group ref={second} scale={1.13}>
-        <Traveller run={run} other />
-        <Shade r={0.63} />
-      </group>
-      <pointLight
-        position={[0.88, 1.87, 0.71]}
-        color="#99e6ff"
-        intensity={play ? 16 : 3.62}
-        distance={5}
-      />
-      {play && (
-        <>
-          <pointLight
-            position={[-2.51, 2.43, 1.45]}
-            color="#ff6936"
-            intensity={9.14}
-            distance={5.46}
-          />
-          <Halo
-            at={[1.07, 1.4, 0.51]}
-            size={3.47}
-            color="#86d8ff"
-            strength={0.64}
-          />
-        </>
-      )}
-    </>
   )
 }
 

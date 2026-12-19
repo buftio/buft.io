@@ -1,4 +1,4 @@
-import { scenes, type Scene } from './story/beats.ts'
+import { lastFlame, scenes, type Scene } from './story/beats.ts'
 import { choices, epilogues, phase } from './story/lake.ts'
 import { chapter, chapters } from './story/index.ts'
 import {
@@ -167,13 +167,13 @@ export class Run {
     this.hero.stop()
     this.beatTime = 0
     if (beat === 'twin') {
-      this.music.rustle(170, 0.62, 0.46)
-      this.music.tone(82, 0.36, 4.54, 2.3, 'sine', 0.61)
-      this.music.tone(123, 0.24, 5.1, 3.45, 'sine', 1.23)
+      this.music.tone(82, 0.36, 4.54, 3.67, 'sine', 0.61)
+      this.music.tone(123, 0.24, 5.1, 4.9, 'sine', 1.23)
     }
     if (beat === 'bird') this.music.songbird()
     this.update({
       beat,
+      shot: 0,
       panel: undefined,
       selected: undefined,
       note: undefined,
@@ -181,7 +181,7 @@ export class Run {
   }
   skip() {
     if (this.view.beat) {
-      this.update({ beat: undefined })
+      this.update({ beat: undefined, shot: 0 })
       return
     }
     if (this.view.mode === 'end') {
@@ -317,7 +317,8 @@ export class Run {
     this.apply(choice)
     if (typeof choice.work?.toll === 'number')
       this.gate = this.age + choice.work.toll
-    if (choice.take || choice.flag) this.music.bell(choice.take ? 6 : 4, 1.45)
+    if ((choice.take || choice.flag) && choice.beat !== 'twin')
+      this.music.bell(choice.take ? 6 : 4, 1.45)
     if (choice.cross) {
       this.cross()
       return
@@ -370,6 +371,7 @@ export class Run {
       save.chapter,
       this.hero.walking,
       mode === 'intro' || save.ending === 'watch' ? this.since : -1,
+      this.view.beat === 'twin' && this.view.shot === 2,
     )
     if (mode === 'end' && save.ending) {
       const ending = save.ending
@@ -419,6 +421,20 @@ export class Run {
       if (beat) {
         const before = this.beatTime
         this.beatTime += dt
+        if (beat === 'twin') {
+          const { snuff, dark, tracks } = lastFlame
+          if (before < snuff && this.beatTime >= snuff)
+            this.music.rustle(462, 0.56, 0.51)
+          const shot =
+            this.beatTime < snuff
+              ? 0
+              : this.beatTime < dark
+                ? 1
+                : this.beatTime < tracks
+                  ? 2
+                  : 3
+          if (shot !== this.view.shot) this.update({ shot })
+        }
         if (beat === 'hire' && before < 0.79 && this.beatTime >= 0.79) {
           this.music.rustle(389, 0.62, 0.281)
           this.music.tone(92, 0.298, 0.32)

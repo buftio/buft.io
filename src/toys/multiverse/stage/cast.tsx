@@ -14,6 +14,7 @@ import { WindowWorker } from '@/cameos/hiring/worker'
 import { gingerCat } from '@/travel/flight/ginger'
 import { type Model, ink, gold, half } from '@/three/clay/shaded/model'
 import { has, owns, panes, type Point } from '../story/types'
+import { lastFlame } from '../story/beats'
 import {
   damp,
   ease,
@@ -139,6 +140,8 @@ export function Traveller({
   const walk = useRef(0)
   const holder = useRef<T.Group>(null)
   const save = run.view.save
+  const burning =
+    save.flame || (run.view.beat === 'twin' && run.view.shot === 0)
   const lit =
     !save.ending &&
     !other &&
@@ -150,13 +153,22 @@ export function Traveller({
     if (mixer && !run.view.settings.reduced)
       mixer.update(Math.min(0.05, dt) * 0.67)
     if (!rig) return
+    const entry =
+      other && run.view.beat === 'twin' && !run.view.settings.reduced
+        ? run.beatTime - lastFlame.tracks
+        : -1
     walk.current = damp(
       walk.current,
-      stride || (!other && run.hero.walking) ? 1 : 0,
+      entry >= 0
+        ? ease(entry, 0, 1) - ease(entry, 1.69, 2.94)
+        : stride || (!other && run.hero.walking)
+          ? 1
+          : 0,
       11,
       dt,
     )
-    const phase = stride ? time * stride : run.hero.stride
+    const phase =
+      entry >= 0 ? entry * 4.36 : stride ? time * stride : run.hero.stride
     rig.move(
       phase,
       walk.current,
@@ -179,10 +191,10 @@ export function Traveller({
       <primitive object={scene} />
       {lit && (
         <group ref={arm}>
-          <Lantern on={save.flame} panes={panes(save)} />
+          <Lantern on={burning} panes={panes(save)} />
           <pointLight
             color="#ff8326"
-            intensity={tiny ? 0.032 : save.flame ? 5.5 : 0.1}
+            intensity={tiny ? 0.032 : burning ? 5.5 : 0.1}
             distance={4.2}
             position={[0.12, -0.26, 0.15]}
           />

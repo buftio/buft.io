@@ -10,6 +10,7 @@ import { ease, mix, type StageProps } from './craft'
 import { finalCamera } from './ending-camera'
 import { input } from './input'
 import { meetingShot } from './meeting'
+import { revealShot } from './reveal'
 
 const target = new T.Vector3(),
   eye = new T.Vector3()
@@ -40,7 +41,7 @@ const portraits: Record<string, number> = {
   child: 0.575,
   queen: 0.11,
   bazaar: -0.36,
-  campaign: 0.61,
+  campaign: -1.2,
   compare: -0.52,
   twin: -0.6,
   ark: -0.31,
@@ -180,15 +181,7 @@ function compose(run: Run, aspect: number) {
     target.set(-6.41, 0.85, -3.64)
     fov = small ? 55 : 37
   } else if (run.view.beat === 'twin') {
-    const k = settings.reduced ? 0.48 : ease(run.beatTime, 0, 12.46),
-      down = settings.reduced ? 1 : ease(run.beatTime, 0.31, 4.93)
-    eye.set(
-      -0.67 + 1.36 * k,
-      0.61 + down * 0.997,
-      (small ? 8.57 : 6.88) - k * 1.63,
-    )
-    target.set(0.17 + 0.31 * k, 0.134 + 1.16 * down, 1.9 + 1.22 * (1 - down))
-    fov = small ? 54 : 35
+    fov = revealShot(eye, target, run, small)
   } else if (run.view.beat === 'embrace') {
     const k = settings.reduced ? 0.63 : ease(run.beatTime, 0, 6.5)
     eye.set(1.42 - 2.68 * k, 1.72 - 0.34 * k, (small ? 6.72 : 5.8) - 1.32 * k)

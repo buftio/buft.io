@@ -166,11 +166,12 @@ export class Music {
       this.tone(1763, 0.023, 2.27, 0.241)
     }
   }
-  tick(chapter: number, walk: boolean, intro: number) {
+  tick(chapter: number, walk: boolean, intro: number, silent = false) {
     const c = this.ctx
     if (!c || !this.bed || c.state !== 'running') return
     const t = c.currentTime
-    const quiet = (intro >= 35 && intro < 38) || (intro >= 76 && intro < 83)
+    const quiet =
+      silent || (intro >= 35 && intro < 38) || (intro >= 76 && intro < 83)
     if (quiet !== this.hush) {
       this.hush = quiet
       this.room?.gain.setTargetAtTime(quiet ? 0 : 1, t, 0.017)
