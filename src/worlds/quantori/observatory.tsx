@@ -2,7 +2,7 @@
 
 import { useFrame } from '@react-three/fiber'
 import { useMemo, useRef, type RefObject } from 'react'
-import { useMemory } from '../../components/paths/memory'
+import { useMemory } from '../../kit/memory'
 import { sunrise, type Game } from './defense'
 import type { ShaderMaterial } from 'three'
 

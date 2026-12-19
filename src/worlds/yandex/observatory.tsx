@@ -8,8 +8,8 @@ import {
   type Group,
 } from 'three'
 import { clay, light } from '../../three/clay/painted'
-import { Handoff } from '../../components/paths/flight/handoff'
-import { Pin, type PathPin } from '../../components/paths/pin'
+import { Handoff } from '../../travel/flight/handoff'
+import { Pin, type PathPin } from '../../kit/pin'
 import { Practicals } from '../../three/props/practicals'
 import { Miniature } from './miniature'
 

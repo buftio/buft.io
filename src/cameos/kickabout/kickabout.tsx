@@ -9,14 +9,14 @@ import {
   jam,
   plum,
 } from '../../three/clay/sculpture'
-import { Handoff } from '../../components/paths/flight/handoff'
-import { useTravel } from '../../components/world-travel'
+import { Handoff } from '../../travel/flight/handoff'
+import { useTravel } from '../../travel/world-travel'
 import { stitchedBall } from './ball'
 import { Rug } from '../../carpet/rug'
 import type { RugDesign } from '../../carpet/design'
 import { BaseShadow } from '../../three/props/base-shadow'
-import { Pin, type PathPin } from '../../components/paths/pin'
-import { useMemory, useAtMatch } from '../../components/paths/memory'
+import { Pin, type PathPin } from '../../kit/pin'
+import { useMemory, useAtMatch } from '../../kit/memory'
 
 const roll = 0.625
 const radius = 0.142

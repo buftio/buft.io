@@ -1,4 +1,4 @@
-import { openAudioOutput } from '../../components/audio-output'
+import { openAudioOutput } from '../../kit/audio/output'
 
 export function shrineSound() {
   let audio: AudioContext | undefined

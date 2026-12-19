@@ -13,7 +13,7 @@ import { DeskCat } from './desk-cat'
 import { DeskLamp } from './lamp'
 import { Lamplight } from './lamplight'
 import { Shopper, shopperParts } from './shopper'
-import type { PathPin } from '../../components/paths/pin'
+import type { PathPin } from '../../kit/pin'
 import { Observatory } from './observatory'
 import { seatX, WindowSeat } from './window-seat'
 

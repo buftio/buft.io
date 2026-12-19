@@ -9,9 +9,9 @@ import {
 } from 'three'
 import { clay, light } from '../../three/clay/painted'
 import { launch } from '../../cameos/boat/hull'
-import { useMemory } from '../../components/paths/memory'
-import { Handoff } from '../../components/paths/flight/handoff'
-import { Pin, type PathPin } from '../../components/paths/pin'
+import { useMemory } from '../../kit/memory'
+import { Handoff } from '../../travel/flight/handoff'
+import { Pin, type PathPin } from '../../kit/pin'
 import { Practicals, type Glow } from '../../three/props/practicals'
 import { Miniature } from './miniature'
 

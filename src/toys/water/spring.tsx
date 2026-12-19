@@ -10,7 +10,7 @@ import {
   VolumeX,
 } from 'lucide-react'
 import { readCuts } from './save'
-import { useReaderReturn } from '../../components/use-reader-return'
+import { useReaderReturn } from '../../kit/use-reader-return'
 import { Channels, pools } from './channels'
 import { play, initial, type View } from './playing'
 

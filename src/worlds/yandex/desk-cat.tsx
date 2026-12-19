@@ -4,7 +4,7 @@ import { Group, MathUtils, Vector3 } from 'three'
 import { Clay, Instanced, type Item } from '../../three/clay/primitives'
 import { AmbientFrames } from '../../three/canvas/ambient-frames'
 import { ivory, plum } from '../../three/clay/finishes'
-import { useTravel } from '../../components/world-travel'
+import { useTravel } from '../../travel/world-travel'
 import { catVoice } from './purr'
 
 type Target = RefObject<HTMLButtonElement | null>

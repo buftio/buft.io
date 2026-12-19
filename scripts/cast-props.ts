@@ -14,8 +14,8 @@ import {
   type XYZ,
 } from '../src/three/clay/shaded/model'
 import { lighting } from '../src/three/clay/shaded/light'
-import { mill, lantern } from '../src/components/paths/wharf/buildings'
-import { pig, apprentice } from '../src/components/paths/wharf/cargo'
+import { mill, lantern } from '../src/travel/river/buildings'
+import { pig, apprentice } from '../src/travel/river/cargo'
 
 function wheel(m: Model) {
   m.drum(ink, [0, 0, 0], 0.86, 0.234, [half, 0, 0], 0.09, 0.87, 24)

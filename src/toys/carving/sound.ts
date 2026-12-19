@@ -1,4 +1,4 @@
-import { openAudioOutput } from '../../components/audio-output'
+import { openAudioOutput } from '../../kit/audio/output'
 import type { Tool } from './block'
 
 export function workshopSounds() {

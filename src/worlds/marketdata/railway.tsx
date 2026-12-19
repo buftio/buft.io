@@ -1,4 +1,4 @@
-import { Handoff } from '../../components/paths/flight/handoff'
+import { Handoff } from '../../travel/flight/handoff'
 import { useFrame } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
 import * as THREE from 'three'

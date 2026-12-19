@@ -14,7 +14,7 @@ import {
 import { workshopKey, COLS, ROWS } from '../src/carpet/design.ts'
 
 import { swatch, keepSwatch } from '../src/carpet/weave.ts'
-import { remember, remembers } from '../src/components/paths/memory.ts'
+import { remember, remembers } from '../src/kit/memory.ts'
 
 const data = new Map()
 Object.defineProperty(globalThis, 'localStorage', {

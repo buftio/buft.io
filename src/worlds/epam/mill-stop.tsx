@@ -1,7 +1,7 @@
 import { createContext, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { MathUtils, Vector3, type Group } from 'three'
-import { Pin, type PathPin } from '../../components/paths/pin'
+import { Pin, type PathPin } from '../../kit/pin'
 
 export const MillStop = createContext<PathPin | null>(null)
 

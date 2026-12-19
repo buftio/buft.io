@@ -1,8 +1,8 @@
 import { memo, useId, useRef } from 'react'
 import { Moth } from '../../cameos/moth/pendant'
-import { useMemory } from '../../components/paths/memory'
-import { Passage } from '../../components/paths/passage'
-import { useVisibleMotion } from '../../components/use-visible-motion'
+import { useMemory } from '../../kit/memory'
+import { Passage } from '../../travel/passage'
+import { useVisibleMotion } from '../../kit/use-visible-motion'
 import { Mill } from './mill'
 import { YarnCart } from './yarn-cart'
 

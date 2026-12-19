@@ -3,7 +3,7 @@
 import { hasShortcutModifier } from '@/lib/keyboard'
 import { useEffect, useRef, useState } from 'react'
 import { Check, Pencil, Shuffle, Undo2 } from 'lucide-react'
-import { useVisibleMotion } from '../../components/use-visible-motion'
+import { useVisibleMotion } from '../../kit/use-visible-motion'
 import { twin, useStitches } from './stitches'
 import { PriceTag } from './ticket'
 import { MakeCarpetButton } from './make-carpet-button'

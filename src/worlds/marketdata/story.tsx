@@ -1,15 +1,15 @@
 'use client'
 
-import type { StoryProps } from '../../components/project-dialog'
+import type { StoryProps } from '../../travel/project-dialog'
 import '@/worlds/marketdata/marketdata.css'
 
 import Port from './port'
 import { Building2, Package, RadioTower, RotateCcw } from 'lucide-react'
 import { useCallback, useRef, useState } from 'react'
-import { FullscreenButton, useFullscreen } from '../../components/fullscreen'
-import { SceneBoundary } from '../../components/scene-boundary'
-import { Passage } from '../../components/paths/passage'
-import { remember, useOfficeCat } from '../../components/paths/memory'
+import { FullscreenButton, useFullscreen } from '../../kit/fullscreen'
+import { SceneBoundary } from '../../kit/scene-boundary'
+import { Passage } from '../../travel/passage'
+import { remember, useOfficeCat } from '../../kit/memory'
 import { launchBoat } from '../../cameos/boat/skiff'
 
 const steps = [

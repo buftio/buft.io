@@ -1,6 +1,6 @@
 import { hasShortcutModifier } from '@/lib/keyboard'
 import { useEffect, useRef, type PointerEvent, type RefObject } from 'react'
-import { useVisibleMotion } from '../../components/use-visible-motion'
+import { useVisibleMotion } from '../../kit/use-visible-motion'
 import { ChevronsUp, StepForward } from 'lucide-react'
 import { INITIAL_LIFT, LIP, nextSetting, rail } from './course'
 import { worldPercent, type SceneState } from './types'

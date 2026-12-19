@@ -3,7 +3,7 @@
 import { useFrame } from '@react-three/fiber'
 import { useMemo, useRef, type RefObject } from 'react'
 import * as THREE from 'three'
-import { Handoff } from '../../components/paths/flight/handoff'
+import { Handoff } from '../../travel/flight/handoff'
 import { Practicals } from '../../three/props/practicals'
 import { Wakes, reflectSignal } from './wakes'
 import { launch } from '../../cameos/boat/hull'

@@ -1,9 +1,9 @@
 'use client'
 
-import type { StoryProps } from '../../components/project-dialog'
-import { useGameProgress } from '../../components/use-game-progress'
-import { Passage } from '../../components/paths/passage'
-import { remember } from '../../components/paths/memory'
+import type { StoryProps } from '../../travel/project-dialog'
+import { useGameProgress } from '../../kit/use-game-progress'
+import { Passage } from '../../travel/passage'
+import { remember } from '../../kit/memory'
 
 import '@/worlds/kontur/kontur.css'
 import '@/worlds/kontur/kontur-responsive.css'
@@ -28,8 +28,8 @@ import {
   SquareChevronUp,
   Stamp,
 } from 'lucide-react'
-import { FullscreenButton, useFullscreen } from '../../components/fullscreen'
-import { SceneBoundary } from '../../components/scene-boundary'
+import { FullscreenButton, useFullscreen } from '../../kit/fullscreen'
+import { SceneBoundary } from '../../kit/scene-boundary'
 import {
   boop,
   fanfare,

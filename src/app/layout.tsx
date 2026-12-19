@@ -1,13 +1,13 @@
 import type { Metadata } from 'next'
 import { homeTitle, siteUrl } from '@/lib/site'
-import './globals.css'
-import './garden.css'
-import './project.css'
-import './responsive.css'
-import './frame.css'
-import './crossing.css'
-import './traveller.css'
-import './passages.css'
+import '../styles/globals.css'
+import '../styles/garden.css'
+import '../styles/project.css'
+import '../styles/responsive.css'
+import '../styles/frame.css'
+import '../styles/crossing.css'
+import '../styles/traveller.css'
+import '../styles/passages.css'
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

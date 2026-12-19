@@ -1,5 +1,5 @@
 import { brass } from '../../three/clay/finishes'
-import { Handoff } from '../../components/paths/flight/handoff'
+import { Handoff } from '../../travel/flight/handoff'
 import { Practicals } from '../../three/props/practicals'
 import { useFrame } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'

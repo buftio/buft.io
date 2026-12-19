@@ -1,4 +1,4 @@
-import { openAudioOutput } from '../../components/audio-output'
+import { openAudioOutput } from '../../kit/audio/output'
 
 // Two breaths, each made of slightly irregular throat pulses and filtered air.
 function rumble(context: AudioContext) {

@@ -5,7 +5,7 @@ import { useRef } from 'react'
 import { MathUtils, type Group } from 'three'
 import { StillLife } from '../../../three/clay/sculpture'
 import { football } from '../../../cameos/kickabout/kickabout'
-import { useMemory } from '../../../components/paths/memory'
+import { useMemory } from '../../../kit/memory'
 import {
   Bake,
   Clay,

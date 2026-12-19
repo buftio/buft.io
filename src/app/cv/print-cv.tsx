@@ -1,8 +1,8 @@
 'use client'
 
 import { Printer } from 'lucide-react'
-import { useReaderPosition } from '@/components/use-reader-return'
-import { useAnalytics } from '@/components/use-analytics'
+import { useReaderPosition } from '@/kit/use-reader-return'
+import { useAnalytics } from '@/shell/use-analytics'
 
 export function PrintCV() {
   useAnalytics('cv')

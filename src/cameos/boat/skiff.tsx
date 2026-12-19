@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import { Color, DoubleSide } from 'three'
 import { Practicals } from '../../three/props/practicals'
 import { swatch } from '../../carpet/weave'
-import { remembers } from '../../components/paths/memory'
+import { remembers } from '../../kit/memory'
 import { launch } from './hull'
 
 const key = 'buft.harbor.v1'

@@ -2,7 +2,7 @@
 
 import { SetPiece } from '../../three/arrival'
 import { Sparkles } from '@react-three/drei'
-import { Handoff } from '../../components/paths/flight/handoff'
+import { Handoff } from '../../travel/flight/handoff'
 import { useFrame, useThree } from '@react-three/fiber'
 import {
   useEffect,

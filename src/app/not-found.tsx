@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { PaperBoat } from '@/lake/paper-boat'
-import { Brand } from '@/components/brand'
+import { Brand } from '@/shell/brand'
 import Link from 'next/link'
 import { ArrowLeft } from 'lucide-react'
 

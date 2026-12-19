@@ -12,7 +12,7 @@ import {
   type ShaderMaterial,
 } from 'three'
 import { projects } from '@/lib/projects'
-import { useTravel } from '../../components/world-travel'
+import { useTravel } from '../../travel/world-travel'
 import { lakeClear, lakeZoom, prepareInLake } from './launch'
 
 const vertexShader = `

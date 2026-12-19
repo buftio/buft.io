@@ -12,7 +12,7 @@ import { Controls, type ZoomCommand } from './controls'
 import type { Land } from './lands/registry'
 import { Lands } from './lands/lands'
 import { MillStop } from './mill-stop'
-import type { PathPin } from '../../components/paths/pin'
+import type { PathPin } from '../../kit/pin'
 import {
   EYE,
   GLASS,

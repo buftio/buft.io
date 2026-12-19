@@ -2,9 +2,9 @@
 
 import { SetPiece } from '../../three/arrival'
 import { Kickabout } from '../../cameos/kickabout/kickabout'
-import type { PathPin } from '../../components/paths/pin'
+import type { PathPin } from '../../kit/pin'
 import { Spinner } from './spinner'
-import { Handoff } from '../../components/paths/flight/handoff'
+import { Handoff } from '../../travel/flight/handoff'
 import { CakeCart } from './cake-cart'
 import { initialDesign } from '../../carpet/design'
 import {

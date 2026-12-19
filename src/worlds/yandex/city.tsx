@@ -3,7 +3,7 @@ import { useEffect, useMemo, type RefObject } from 'react'
 import { CanvasTexture, SRGBColorSpace, Vector3 } from 'three'
 import { WindowLight } from './window-light'
 import { Waterfront } from './waterfront'
-import type { PathPin } from '../../components/paths/pin'
+import type { PathPin } from '../../kit/pin'
 import { clouds, rooftops, shafts } from './rooftops'
 import { Clay, Instanced, type Item } from '../../three/clay/primitives'
 

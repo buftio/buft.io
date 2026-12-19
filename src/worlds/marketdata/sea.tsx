@@ -2,7 +2,7 @@ import { useFrame } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
 import { MathUtils, Vector4, type Group, type ShaderMaterial } from 'three'
 import type { Channel } from './channel'
-import { Pin, type PathPin } from '../../components/paths/pin'
+import { Pin, type PathPin } from '../../kit/pin'
 import { shoreline, moonU, observatoryU } from './shoreline'
 
 const vertexShader = `

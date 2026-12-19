@@ -9,8 +9,8 @@ import {
   Miniature,
   StillLife,
 } from '../../../three/clay/sculpture'
-import { Pin, type PathPin } from '../../../components/paths/pin'
-import { useMemory } from '../../../components/paths/memory'
+import { Pin, type PathPin } from '../../../kit/pin'
+import { useMemory } from '../../../kit/memory'
 import { Practicals, type Glow } from '../../../three/props/practicals'
 import type { ModelProps } from './kit'
 import {

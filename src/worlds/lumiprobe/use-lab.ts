@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { remember } from '../../components/paths/memory'
+import { remember } from '../../kit/memory'
 import { challenges, isUnlocked } from './challenges'
 import { example } from './sample'
 import { nameMolecule } from './naming'

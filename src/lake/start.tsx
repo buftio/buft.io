@@ -7,7 +7,7 @@ import { shrinePath } from '@/lib/site'
 import type { SceneProps } from './scene'
 import { warmModels } from './lake-models'
 import { GardenPoster } from './poster'
-import { SceneBoundary } from '../components/scene-boundary'
+import { SceneBoundary } from '../kit/scene-boundary'
 
 const Scene = dynamic(() => import('./scene').then((module) => module.Scene), {
   loading: () => null,

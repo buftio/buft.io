@@ -1,7 +1,7 @@
 'use client'
 import { openCafe } from './opening'
 import { cafeFrame } from './framing'
-import { Handoff } from '../../components/paths/flight/handoff'
+import { Handoff } from '../../travel/flight/handoff'
 import { SetPiece, useArrival } from '../../three/arrival'
 import { useFirstFrame } from '../../three/canvas/first-frame'
 import { useTravelCamera } from '../../three/travel-camera'

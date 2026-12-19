@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { Home } from '@/components/home'
+import { Home } from '@/shell/home'
 import type { Project } from '@/lib/projects'
 import { projects } from '@/lib/projects'
 import { author } from '@/lib/profile'

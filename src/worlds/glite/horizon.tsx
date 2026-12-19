@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import { useVisibleMotion } from '../../components/use-visible-motion'
+import { useVisibleMotion } from '../../kit/use-visible-motion'
 
 function Clouds() {
   return (

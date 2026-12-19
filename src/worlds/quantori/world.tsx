@@ -30,7 +30,7 @@ import { Slim } from '../../three/clay/bake'
 import { Patient, Pig } from './models'
 import { CuriousPig } from './curious-pig'
 import { Courier, type Launch } from './courier'
-import { Pin, type PathPin } from '../../components/paths/pin'
+import { Pin, type PathPin } from '../../kit/pin'
 
 type Props = {
   lamp: PathPin

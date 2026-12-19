@@ -17,7 +17,7 @@ import {
   Waves,
 } from 'lucide-react'
 
-import { useReaderReturn } from '../../components/use-reader-return'
+import { useReaderReturn } from '../../kit/use-reader-return'
 import { Spring } from '../water/spring'
 import { Block, type Tool } from './block'
 import { Pose } from './pose'

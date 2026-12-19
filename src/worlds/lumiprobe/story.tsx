@@ -1,9 +1,9 @@
 'use client'
 
 import { hasShortcutModifier } from '@/lib/keyboard'
-import type { StoryProps } from '../../components/project-dialog'
-import { useGameProgress } from '../../components/use-game-progress'
-import { useVisibleMotion } from '../../components/use-visible-motion'
+import type { StoryProps } from '../../travel/project-dialog'
+import { useGameProgress } from '../../kit/use-game-progress'
+import { useVisibleMotion } from '../../kit/use-visible-motion'
 
 import { Conservatory } from './conservatory'
 import { Pendant } from '../../cameos/moth/pendant'
@@ -28,7 +28,7 @@ import {
   type RefObject,
 } from 'react'
 import { ArrowUpRight } from 'lucide-react'
-import { SceneBoundary } from '../../components/scene-boundary'
+import { SceneBoundary } from '../../kit/scene-boundary'
 import { Clipboard, Dish, Laptop, TrashButton } from './controls'
 import {
   attachmentError,
@@ -53,7 +53,7 @@ import { Reaction } from './reaction'
 import { propPoses } from './prop-placement'
 import { useSample } from './try-it'
 import { ChemistryTerm } from './chemistry-term'
-import { FullscreenButton, useFullscreen } from '../../components/fullscreen'
+import { FullscreenButton, useFullscreen } from '../../kit/fullscreen'
 
 const STEP = 0.35
 

@@ -18,7 +18,7 @@ import {
 import { initialDesign } from '../../../../../carpet/design'
 import { useRugTexture } from '../../../../../carpet/rug'
 import { swatch } from '../../../../../carpet/weave'
-import { Handoff } from '../../../../../components/paths/flight/handoff'
+import { Handoff } from '../../../../../travel/flight/handoff'
 import { MillPin, MillStop } from '../../../mill-stop'
 import type { Life } from './clock'
 import { C, Kit } from './kit'

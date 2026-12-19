@@ -8,7 +8,7 @@ import {
   plum,
   StillLife,
 } from '../../three/clay/sculpture'
-import { useMemory } from '../../components/paths/memory'
+import { useMemory } from '../../kit/memory'
 import { Practicals } from '../../three/props/practicals'
 import { at } from './stage'
 

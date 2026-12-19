@@ -1,7 +1,7 @@
 import { useFrame, useThree } from '@react-three/fiber'
 import { useLayoutEffect, useRef } from 'react'
 import { MathUtils, type Group } from 'three'
-import { Handoff } from '../../components/paths/flight/handoff'
+import { Handoff } from '../../travel/flight/handoff'
 import { Slim } from '../../three/clay/bake'
 import type { Dock } from './dock'
 import { ARENA, PIG, type Phase } from './layout'

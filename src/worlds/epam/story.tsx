@@ -1,7 +1,7 @@
 'use client'
 
-import type { StoryProps } from '../../components/project-dialog'
-import { useGameProgress } from '../../components/use-game-progress'
+import type { StoryProps } from '../../travel/project-dialog'
+import { useGameProgress } from '../../kit/use-game-progress'
 
 import '@/worlds/epam/epam.css'
 import '@/worlds/epam/epam-scan.css'
@@ -31,9 +31,9 @@ import {
   Minus,
   Focus,
 } from 'lucide-react'
-import { FullscreenButton, useFullscreen } from '../../components/fullscreen'
-import { SceneBoundary } from '../../components/scene-boundary'
-import { Passage } from '../../components/paths/passage'
+import { FullscreenButton, useFullscreen } from '../../kit/fullscreen'
+import { SceneBoundary } from '../../kit/scene-boundary'
+import { Passage } from '../../travel/passage'
 import {
   fitView,
   loadSlide,

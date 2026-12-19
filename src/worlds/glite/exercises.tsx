@@ -1,6 +1,6 @@
 'use client'
 
-import { useGameProgress } from '../../components/use-game-progress'
+import { useGameProgress } from '../../kit/use-game-progress'
 
 import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, BookOpen, Check, RotateCcw } from 'lucide-react'

@@ -1,10 +1,10 @@
 import { OrthographicCamera, Scene, WebGLRenderer } from 'three'
-import { silkmoth } from '../src/components/paths/wharf/moth'
+import { silkmoth } from '../src/travel/river/moth'
 import { lighting } from '../src/three/clay/shaded/light'
 
-import { banks } from '../src/components/paths/banks'
+import { banks } from '../src/travel/banks'
 import { initialDesign } from '../src/carpet/design'
-import { buildHarbor } from '../src/components/paths/wharf/harbor'
+import { buildHarbor } from '../src/travel/river/harbor'
 import { castProps } from './cast-props'
 
 export function cast() {

@@ -1,4 +1,4 @@
-import { Home } from '@/components/home'
+import { Home } from '@/shell/home'
 import type { Metadata } from 'next'
 import { description, homeTitle, siteUrl } from '@/lib/site'
 import { person } from '@/lib/profile'

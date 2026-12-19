@@ -8,9 +8,9 @@ import {
   honey,
   plum,
 } from '../../three/clay/sculpture'
-import { Handoff } from '../../components/paths/flight/handoff'
-import { Pin, type PathPin } from '../../components/paths/pin'
-import { useMemory } from '../../components/paths/memory'
+import { Handoff } from '../../travel/flight/handoff'
+import { Pin, type PathPin } from '../../kit/pin'
+import { useMemory } from '../../kit/memory'
 import { Practicals } from '../../three/props/practicals'
 import { BaseShadow } from '../../three/props/base-shadow'
 

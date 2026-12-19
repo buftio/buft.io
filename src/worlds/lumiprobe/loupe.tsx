@@ -2,8 +2,8 @@ import { memo, useId } from 'react'
 import { Miniature } from '../../cameos/microscope/miniature'
 import { Eyepiece } from '../../cameos/microscope/eyepiece'
 import { Observer } from '../../cameos/microscope/observer'
-import { Passage } from '../../components/paths/passage'
-import { useMemory } from '../../components/paths/memory'
+import { Passage } from '../../travel/passage'
+import { useMemory } from '../../kit/memory'
 
 function RestingPig() {
   return (

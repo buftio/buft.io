@@ -1,11 +1,11 @@
 'use client'
 import { SetPiece } from '../../three/arrival'
 import { useFirstFrame } from '../../three/canvas/first-frame'
-import type { PathPin } from '../../components/paths/pin'
+import type { PathPin } from '../../kit/pin'
 
 import { PreparedCanvas } from '../../three/canvas/prepared-canvas'
 import { DisplayFrames } from '../../three/canvas/ambient-frames'
-import { useTravel } from '../../components/world-travel'
+import { useTravel } from '../../travel/world-travel'
 import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { Matrix4 } from 'three'

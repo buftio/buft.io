@@ -1,4 +1,4 @@
-import { openAudioOutput } from '../../components/audio-output'
+import { openAudioOutput } from './output'
 
 let output: Promise<AudioContext | null> | undefined
 export function prepareTones() {
