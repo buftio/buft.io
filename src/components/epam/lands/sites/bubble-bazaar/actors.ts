@@ -3,13 +3,13 @@ import { BUBBLES, PEARLS, SHADY, SHADY_B, STAGE, STALLS } from './data'
 import { hash } from './kit'
 
 export type Pose = { x: number; y: number; z: number; h: number; s: number; turn: number; sq: number; on: boolean; hat: number }
-export type Ball = { x: number; y: number; z: number; h: number; r: number; on: boolean; tint: number }
-export type Talk = { x: number; y: number; z: number; h: number; cell: number; pop: number }
-export type Ring = { x: number; y: number; age: number }
+type Ball = { x: number; y: number; z: number; h: number; r: number; on: boolean; tint: number }
+type Talk = { x: number; y: number; z: number; h: number; cell: number; pop: number }
+type Ring = { x: number; y: number; age: number }
 
 type Hop = { at: number; to: number; t0: number; dur: number; ox: number; oy: number; nx: number; ny: number; prev: number }
 
-export const FOLK_SIZE = 34
+const FOLK_SIZE = 34
 export const STAGE_SIZE = 62
 const STAGE_TOP = STAGE_SIZE * 0.26
 const HAGGLE = [0, 1, 4, 6, 9, 12, 15, 17]

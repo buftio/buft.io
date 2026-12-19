@@ -8,7 +8,7 @@ const m = new THREE.Matrix4()
 const SEG = 8
 
 const eave = (h: House) => new THREE.Vector3(0, 0.96, 0.5).applyMatrix4(bodyMatrix(h, m))
-export const apex = (h: House) => new THREE.Vector3(0, 1, 0).applyMatrix4(roofMatrix(h, m))
+const apex = (h: House) => new THREE.Vector3(0, 1, 0).applyMatrix4(roofMatrix(h, m))
 const chimney = (h: House) => new THREE.Vector3(0.3, 0.82, -0.18).applyMatrix4(roofMatrix(h, m))
 
 export type Rope = THREE.Vector3[]
@@ -74,14 +74,14 @@ function alleys() {
   return out
 }
 
-export const STREET_ROPES = crossings()
+const STREET_ROPES = crossings()
 export const ROPES = [...STREET_ROPES, ...alleys()]
 export const WIRE = STREET_ROPES.reduce<Rope | null>((a, b) => {
   const d = (r: Rope) => r[SEG / 2].distanceTo(new THREE.Vector3(210, -560, 100))
   return !a || d(b) < d(a) ? b : a
 }, null)
 
-export type Cloth = { rope: number; t: number; w: number; h: number; c: number; phase: number; kind: number }
+type Cloth = { rope: number; t: number; w: number; h: number; c: number; phase: number; kind: number }
 
 export const CLOTHES = (() => {
   const r = rng(29)

@@ -7,7 +7,7 @@ export type { Clay }
 
 type Point = [number, number, number]
 type Paint = Parameters<Clay['box']>[6]
-export type Gesture = (
+type Gesture = (
   part: THREE.Object3D,
   t: number,
   attention: number,

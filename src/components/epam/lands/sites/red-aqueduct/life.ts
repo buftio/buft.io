@@ -26,8 +26,8 @@ type Spec =
   | { kind: 'hauler'; phase: number }
   | { kind: 'boat'; at: [number, number]; r: number; period: number }
 
-export const LARD = 0
-export const FLOUR = 1
+const LARD = 0
+const FLOUR = 1
 
 export const FOLK: Spec[] = [
   { kind: 'warden' },

@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, type RefObject } from 'react'
 import * as THREE from 'three'
 import { bank, LEN, STEPS } from './path'
 
-export const WATER = 320
+const WATER = 320
 const IN = -520
 const OUT = WATER + 300
 export const LAMPS = 14

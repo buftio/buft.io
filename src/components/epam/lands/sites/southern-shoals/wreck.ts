@@ -2,17 +2,17 @@ import * as THREE from 'three'
 import { C, folk, merged, part, rng } from './kit'
 
 export const L = 1100
-export const B = 300
+const B = 300
 const D = 150
 const SHEER = 80
 const DECK = '#c39d6e'
 const DECK_D = '#b08a5d'
 export const MAIN_Z = -70
-export const MIZ_Z = 400
+const MIZ_Z = 400
 export const MAIN_H = 640
 export const CASTLE = { z0: 0.6, z1: 0.86, h: 105 }
 
-export const sheer = (zn: number) => SHEER * zn * zn
+const sheer = (zn: number) => SHEER * zn * zn
 export const deckY = (zn: number) => D + sheer(zn) - 4
 export const half = (zn: number) =>
   (B / 2) *
@@ -279,7 +279,7 @@ function castle(parts: THREE.BufferGeometry[]) {
   }
 }
 
-export const castleTop = () => deckY(CASTLE.z0) + CASTLE.h + 10
+const castleTop = () => deckY(CASTLE.z0) + CASTLE.h + 10
 
 function masts(parts: THREE.BufferGeometry[]) {
   const y0 = deckY(MAIN_Z / (L / 2))

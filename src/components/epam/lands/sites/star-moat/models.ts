@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 
-export const C = {
+const C = {
   stone: '#f3ebf4',
   wall: '#dccbe4',
   ink: '#2a1630',
@@ -22,7 +22,7 @@ export const C = {
 
 type G = THREE.BufferGeometry
 
-export function part(shape: G, color: string, x = 0, y = 0, z = 0, turn = 0, tilt = 0) {
+function part(shape: G, color: string, x = 0, y = 0, z = 0, turn = 0, tilt = 0) {
   const g = shape.index ? shape.toNonIndexed() : shape
   if (tilt) g.rotateZ(tilt)
   if (turn) g.rotateY(turn)
@@ -37,7 +37,7 @@ export function part(shape: G, color: string, x = 0, y = 0, z = 0, turn = 0, til
   return g
 }
 
-export function merged(parts: G[]) {
+function merged(parts: G[]) {
   const g = mergeGeometries(parts)
   parts.forEach((p) => p.dispose())
   return g
@@ -47,21 +47,21 @@ const sphere = (r: number, w = 12, h = 9) => new THREE.SphereGeometry(r, w, h)
 const cyl = (a: number, b: number, h: number, n = 10) => new THREE.CylinderGeometry(a, b, h, n)
 const box = (x: number, y: number, z: number) => new THREE.BoxGeometry(x, y, z)
 
-export function eyes(parts: G[], y: number, z: number, gap = 0.17, r = 0.15, x = 0) {
+function eyes(parts: G[], y: number, z: number, gap = 0.17, r = 0.15, x = 0) {
   for (const side of [-1, 1]) {
     parts.push(part(sphere(r, 12, 9), C.white, x + side * gap, y, z))
     parts.push(part(sphere(r * 0.5, 8, 6), C.ink, x + side * gap * 0.92, y - r * 0.25, z + r * 0.75))
   }
 }
 
-export function body(parts: G[], color: string, x = 0, z = 0, s = 1) {
+function body(parts: G[], color: string, x = 0, z = 0, s = 1) {
   parts.push(part(sphere(0.5 * s, 14, 10), color, x, 0.55 * s, z))
   parts.push(part(sphere(0.13 * s, 8, 6), C.ink, x - 0.2 * s, 0.08 * s, z + 0.1 * s))
   parts.push(part(sphere(0.13 * s, 8, 6), C.ink, x + 0.2 * s, 0.08 * s, z + 0.1 * s))
   eyes(parts, 0.66 * s, z + 0.4 * s, 0.17 * s, 0.15 * s, x)
 }
 
-export function starShape(r = 0.5, k = 0.45) {
+function starShape(r = 0.5, k = 0.45) {
   const s = new THREE.Shape()
   for (let i = 0; i < 10; i++) {
     const a = Math.PI / 2 + (i * Math.PI) / 5

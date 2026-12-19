@@ -10,7 +10,7 @@ export const FOLK_SIZE = 54
 export const BEE_SIZE = 17
 export const PIPE_R = 38
 
-export const PIPE: P[] = [
+const PIPE: P[] = [
   [1640, 1180],
   [1960, 640],
   [1900, -80],

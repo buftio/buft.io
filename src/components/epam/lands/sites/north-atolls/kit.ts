@@ -23,7 +23,7 @@ export const C = {
 const TILT = (50 * Math.PI) / 180
 export const UP_Y = Math.cos(TILT)
 export const UP_Z = Math.sin(TILT)
-export const PITCH_Q = new THREE.Quaternion().setFromEuler(new THREE.Euler(TILT, 0, 0))
+const PITCH_Q = new THREE.Quaternion().setFromEuler(new THREE.Euler(TILT, 0, 0))
 
 export function part(shape: THREE.BufferGeometry, color: string, x = 0, y = 0, z = 0, turn = 0) {
   const g = shape.index ? shape.toNonIndexed() : shape

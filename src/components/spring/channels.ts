@@ -1,6 +1,6 @@
 export type Point = { x: number; z: number }
 
-export const density = 26
+const density = 26
 export const width = 2 * 80 + 1
 export const height = 2 * 75 + 1
 export const span = (width - 1) / density

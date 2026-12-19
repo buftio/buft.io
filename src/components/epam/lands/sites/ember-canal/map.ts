@@ -9,7 +9,7 @@ export const yawSide = (ux: number, uy: number) => Math.atan2(uy / SIN, ux)
 export const yawAhead = (ux: number, uy: number) => Math.atan2(ux, -uy / SIN)
 export const fore = (t: number) => Math.hypot(Math.cos(t), SIN * Math.sin(t))
 
-export const clamp = (x: number) => (x < 0 ? 0 : x > 1 ? 1 : x)
+const clamp = (x: number) => (x < 0 ? 0 : x > 1 ? 1 : x)
 export const smooth = (a: number, b: number, x: number) => {
   const t = clamp((x - a) / (b - a))
   return t * t * (3 - 2 * t)
@@ -68,7 +68,7 @@ export const cycle = (cyc: number) => {
   return now
 }
 
-export const moveOf = (p: number) => smooth(0.55, 0.85, p)
+const moveOf = (p: number) => smooth(0.55, 0.85, p)
 export const gateOf = (p: number) => smooth(0.47, 0.57, p) * (1 - smooth(0.86, 0.96, p))
 
 export const capAngle = (k: number, c: number, p: number) => (k ? -1 : 1) * Math.PI * 2 * (c + smooth(0.47, 0.96, p))

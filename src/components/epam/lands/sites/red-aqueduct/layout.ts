@@ -10,8 +10,8 @@ const N = [-0.702, -0.712]
 
 export const spot = (t: number, n: number): [number, number] => [C[0] + D[0] * t + N[0] * n, C[1] + D[1] * t + N[1] * n]
 
-export const turnOf = (ix: number, iy: number) => Math.atan2(-iy / SIN, ix)
-export const stretch = (turn: number) => Math.hypot(Math.cos(turn), SIN * Math.sin(turn))
+const turnOf = (ix: number, iy: number) => Math.atan2(-iy / SIN, ix)
+const stretch = (turn: number) => Math.hypot(Math.cos(turn), SIN * Math.sin(turn))
 
 export const ALONG = turnOf(-D[0], -D[1])
 export const ACROSS = turnOf(-N[0], -N[1])
@@ -27,8 +27,8 @@ export const WALK = 50
 export const MILLS = [-120, 230, 520]
 export const WHEEL_Z = 112
 export const WHEEL_R = 118
-export const DAM_T = -700
-export const DAM_N = 45
+const DAM_T = -700
+const DAM_N = 45
 export const DAM_LEN = 560 / stretch(ACROSS)
 
 const RIVER: [number, number, number][] = [

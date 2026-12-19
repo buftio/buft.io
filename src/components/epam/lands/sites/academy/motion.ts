@@ -13,7 +13,7 @@ const s = new THREE.Vector3()
 
 export type Pose = { x: number; y: number; size: number; turn?: number; hop?: number; lx?: number; lz?: number }
 
-export function put(mesh: THREE.InstancedMesh, i: number, o: Pose) {
+function put(mesh: THREE.InstancedMesh, i: number, o: Pose) {
   e.set(o.lx ?? 0, o.turn ?? 0, o.lz ?? 0)
   q.setFromEuler(e)
   q.premultiply(PQ)
@@ -164,7 +164,7 @@ export function lecture(cadets: THREE.InstancedMesh, base: number, prof: THREE.I
   put(prof, 0, { x: BOARD.x - 470, y: BOARD.y + 110, size: ELDER, turn, hop: bump(tap % 2.5, 0.25) * 16 })
 }
 
-export const GRAD_LIFT = (0.25 * STAGE.s * Math.cos((50 * Math.PI) / 180)) / Math.cos(TILT)
+const GRAD_LIFT = (0.25 * STAGE.s * Math.cos((50 * Math.PI) / 180)) / Math.cos(TILT)
 
 export function graduation(cadets: THREE.InstancedMesh, base: number, hats: THREE.InstancedMesh, dean: THREE.InstancedMesh, t: number) {
   const P = 11

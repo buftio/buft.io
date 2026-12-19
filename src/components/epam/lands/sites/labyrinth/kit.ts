@@ -9,7 +9,7 @@ export const SEAL = '#e8473c'
 export const TEAL = '#16b3a0'
 export const BRASS = '#d9a548'
 export const WHITE = '#ffffff'
-export const BODY = '#4a34a6'
+const BODY = '#4a34a6'
 export const LIGHT = '#74e4ff'
 export const URGENT = '#ff4b5c'
 
@@ -87,8 +87,8 @@ export function glowTexture() {
   return new THREE.CanvasTexture(c)
 }
 
-export const WORDS = ['DEAD END', 'SHORTCUT!', 'YOU ARE HERE', 'LOST LETTERS', '?', 'POST']
-export const ROW = 256 / 6
+const WORDS = ['DEAD END', 'SHORTCUT!', 'YOU ARE HERE', 'LOST LETTERS', '?', 'POST']
+const ROW = 256 / 6
 
 export function signTexture() {
   const c = document.createElement('canvas')

@@ -1,6 +1,6 @@
 import { candidates, vacancy, type Check, type Evidence } from './candidates.ts'
 
-export type Decision = {
+type Decision = {
   kind: 'hire' | 'pass'
   score: number
   message: string

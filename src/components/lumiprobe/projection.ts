@@ -42,7 +42,7 @@ export type Panel = { x: number; y: number; z: number; w: number; h: number }
 /* A flat pad lying on the bench: world centre of its top face and footprint. */
 export type Pad = { x: number; y: number; z: number; w: number; d: number }
 
-export type Layout = {
+type Layout = {
   shelfZ: number
   benchBack: number
   benchFront: number
@@ -327,7 +327,7 @@ export function capHeight(index: number) {
   return height + radius * 0.55 + 0.32
 }
 
-export function bottleWorld(
+function bottleWorld(
   index: number,
   view: View,
 ): [number, number, number] {

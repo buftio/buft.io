@@ -59,12 +59,12 @@ const ROAD_PTS: P[] = [
   [-2500, -330],
 ]
 
-export function arcAt(a: number, r = ARC.r): P {
+function arcAt(a: number, r = ARC.r): P {
   return [Math.cos(a) * r, Math.sin(a) * r]
 }
 
 const curve = new THREE.CatmullRomCurve3(ROAD_PTS.map(([x, y]) => new THREE.Vector3(x, y, 0)), false, 'centripetal')
-export const ROAD_N = 160
+const ROAD_N = 160
 export const ROAD: P[] = curve.getSpacedPoints(ROAD_N).map((v) => [v.x, v.y])
 const tmp = new THREE.Vector3()
 

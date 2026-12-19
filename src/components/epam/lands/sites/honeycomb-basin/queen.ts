@@ -6,7 +6,7 @@ import { flier, model } from './pose'
 
 export type QueenRig = { queen: THREE.Object3D; body: THREE.Object3D; asleep: THREE.Object3D; awake: THREE.Object3D; zz: THREE.InstancedMesh }
 
-export const QUEEN = 150
+const QUEEN = 150
 const ZS = 3
 const m = new THREE.Matrix4()
 const mouth = new THREE.Vector3()

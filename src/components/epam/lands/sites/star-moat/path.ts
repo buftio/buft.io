@@ -25,7 +25,7 @@ for (let i = 0; i <= N; i++) {
 export const LEN = curve.getLength()
 export const STEPS = N
 
-export const pt = { x: 0, y: 0, tx: 0, ty: 0 }
+const pt = { x: 0, y: 0, tx: 0, ty: 0 }
 
 export function bank(s: number, v: number) {
   const f = Math.min(N, Math.max(0, s * N))

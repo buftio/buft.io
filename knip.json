@@ -13,5 +13,5 @@
     "tests/**/*.mjs",
     "public/**/*.js"
   ],
-  "ignoreExportsUsedInFile": true
+  "ignoreExportsUsedInFile": false
 }

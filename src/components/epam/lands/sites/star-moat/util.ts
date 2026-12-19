@@ -1,8 +1,8 @@
 import * as THREE from 'three'
 
 const TILT = (50 * Math.PI) / 180
-export const COS = Math.cos(TILT)
-export const SIN = Math.sin(TILT)
+const COS = Math.cos(TILT)
+const SIN = Math.sin(TILT)
 const m = new THREE.Matrix4()
 const p = new THREE.Vector3()
 const q = new THREE.Quaternion()
@@ -23,7 +23,7 @@ export function hide(mesh: THREE.InstancedMesh, i: number) {
   mesh.setMatrixAt(i, m.makeScale(0, 0, 0))
 }
 
-export const lifted = { x: 0, y: 0, z: 0 }
+const lifted = { x: 0, y: 0, z: 0 }
 
 export function lift(x: number, y: number, hx: number, hy: number, hz: number, size: number, yaw = 0) {
   const c = Math.cos(yaw)

@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 
-export const COAST: [number, number, number][] = [
+const COAST: [number, number, number][] = [
   [-2050, 760, 260],
   [-1940, 560, 300],
   [-1880, 280, 240],

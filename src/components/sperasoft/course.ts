@@ -8,7 +8,7 @@ export const HIGH = 10.5
 export const INITIAL_LIFT = 1.45
 export const START = { x: 8, y: 30 }
 export const LIP = 50
-export const CUP = { x: 85, y: 48 }
+const CUP = { x: 85, y: 48 }
 const GRAVITY = 72
 const MILL_SPEED = 27
 

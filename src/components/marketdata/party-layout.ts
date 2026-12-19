@@ -1,7 +1,7 @@
 import type { Carpet } from './design'
 
 export type PartyPlace = { x: number; z: number; angle: number }
-export const PARTY_SINE = 30 / Math.hypot(30, 38)
+const PARTY_SINE = 30 / Math.hypot(30, 38)
 function randomFrom(id: string) {
   let seed = 2166136261
   for (const letter of id)

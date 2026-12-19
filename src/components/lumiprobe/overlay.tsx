@@ -70,7 +70,7 @@ function FirstMove({
   )
 }
 
-export function describeAtom(molecule: Molecule, id: number) {
+function describeAtom(molecule: Molecule, id: number) {
   const index = molecule.atoms.findIndex((a) => a.id === id)
   const atom = molecule.atoms[index]
   if (!atom) return ''

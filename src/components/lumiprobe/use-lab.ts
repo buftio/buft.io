@@ -22,7 +22,7 @@ import {
 } from './molecule'
 
 export type Celebration = { started: number; task: number } | null
-export type Phase = 'intro' | 'building' | 'complete'
+type Phase = 'intro' | 'building' | 'complete'
 
 type State = {
   molecule: Molecule

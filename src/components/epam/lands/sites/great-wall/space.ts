@@ -2,8 +2,8 @@ import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 
 const TILT = (50 * Math.PI) / 180
-export const C = Math.cos(TILT)
-export const S = Math.sin(TILT)
+const C = Math.cos(TILT)
+const S = Math.sin(TILT)
 export const SHEAR = new THREE.Matrix4().set(1, 0, 0, 0, 0, C, -1, 0, 0, S, 0, 0, 0, 0, 0, 1)
 export const PITCH = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), TILT)
 
@@ -50,7 +50,7 @@ const PZ = Float32Array.from(spaced, (p) => p.z)
 export const LEN = curve.getLength()
 
 export type Frame = { x: number; z: number; tx: number; tz: number; nx: number; nz: number; turn: number }
-export const here: Frame = { x: 0, z: 0, tx: 1, tz: 0, nx: 0, nz: -1, turn: 0 }
+const here: Frame = { x: 0, z: 0, tx: 1, tz: 0, nx: 0, nz: -1, turn: 0 }
 
 export function along(u: number, out: Frame = here) {
   const f = Math.min(N - 1e-4, Math.max(0, u * N))
@@ -71,7 +71,7 @@ export function along(u: number, out: Frame = here) {
 
 export const frame = (u: number) => along(u, { ...here })
 
-export function uOf(x: number) {
+function uOf(x: number) {
   let i = 0
   while (i < N && PX[i] < x) i++
   return i / N

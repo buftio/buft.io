@@ -6,7 +6,7 @@ import * as THREE from 'three'
 import { C, folkParts, lift, merged, part, standQ, UP_Y, UP_Z } from './kit'
 import { along, ATOLL, CRANE, CRANE_H, CRANE_SIZE, PIER, ROAD, roadLength } from './map'
 
-export const BEAD = 21
+const BEAD = 21
 const GAP = 58
 const SPEED = 34
 const LEN = roadLength(ROAD)
@@ -19,7 +19,7 @@ const DOCK = Math.atan2(290 - CRANE[0], -235 - CRANE[1])
 const DROP = DOCK + Math.PI * 0.86
 const SWING = 7.5
 
-export function beadShape() {
+function beadShape() {
   const p = [
     part(new THREE.CylinderGeometry(1, 1, 0.55, 16), C.red, 0, 0, 0),
     part(new THREE.TorusGeometry(0.82, 0.2, 5, 16).rotateX(Math.PI / 2), C.blush, 0, 0.18, 0),
@@ -56,7 +56,7 @@ const pos = { x: 0, y: 0, a: 0 }
 
 const smooth = (x: number) => x * x * (3 - 2 * x)
 
-export function craneAngle(t: number) {
+function craneAngle(t: number) {
   const f = (t % SWING) / SWING
   if (f < 0.15) return [DOCK, 1] as const
   if (f < 0.5) return [DOCK + (DROP - DOCK) * smooth((f - 0.15) / 0.35), 1] as const

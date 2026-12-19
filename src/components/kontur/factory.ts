@@ -45,7 +45,7 @@ export type Item = {
   entry?: Dir
   emitted?: number
 }
-export type Belt = { dir: Dir; items: Item[]; fixed: boolean }
+type Belt = { dir: Dir; items: Item[]; fixed: boolean }
 export type Held = { item: Item; from: Cell }
 
 export type Game = {
@@ -166,7 +166,7 @@ function emit(game: Game, site: Site, item: Item) {
 }
 
 /** Hands an item to a building; false when it doesn't take that item right now. */
-export function offer(game: Game, site: Site, item: Item): boolean {
+function offer(game: Game, site: Site, item: Item): boolean {
   const taken = accept(game, site, item)
   if (taken) game.hit[site] = game.time
   return taken

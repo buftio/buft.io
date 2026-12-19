@@ -7,13 +7,13 @@ const HAIR: [number, number][] = [
 ]
 
 export const N = 150
-export const LIFT = 120
+const LIFT = 120
 const curve = new THREE.CatmullRomCurve3(HAIR.map(([x, y]) => new THREE.Vector3(x, -y, 0)), false, 'centripetal')
 const rest = curve.getSpacedPoints(N - 1)
 const ruler = Array.from({ length: N }, (_, i) => curve.getTangentAt(i / (N - 1)))
 const PROFILE: [number, number][] = [[0, 5], [0.05, 14], [0.18, 38], [0.36, 60], [0.6, 66], [0.8, 58], [0.93, 46], [1, 46]]
 
-export function girth(t: number) {
+function girth(t: number) {
   for (let k = 1; k < PROFILE.length; k++) {
     const [t1, r1] = PROFILE[k]
     const [t0, r0] = PROFILE[k - 1]
@@ -55,7 +55,7 @@ export function flex(sp: Spine, time: number, breath: number, swell: number, jol
   }
 }
 
-export const at = { x: 0, y: 0, z: 0, tx: 1, ty: 0, r: 0 }
+const at = { x: 0, y: 0, z: 0, tx: 1, ty: 0, r: 0 }
 
 export function sample(sp: Spine, t: number) {
   const f = Math.min(N - 1.001, Math.max(0, t * (N - 1)))

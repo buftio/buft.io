@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 
-export const SAMPLES = 60
-export const TRAILS = 2
+const SAMPLES = 60
+const TRAILS = 2
 const EVERY = 0.22
 
 export type Trail = { x: Float32Array; y: Float32Array; z: Float32Array; head: number; last: number }

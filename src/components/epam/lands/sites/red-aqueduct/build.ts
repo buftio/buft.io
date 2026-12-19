@@ -5,12 +5,12 @@ import {
   RIVER_T0, RIVER_T1, craneAt, damAt, loadAt, millAt, offset, river, road, spot, standMatrix,
 } from './layout'
 
-export const TEAL = '#16b3a0'
-export const MINT = '#7dffe6'
-export const INK = '#2a1630'
-export const WOOD = '#7a4a5c'
-export const PLASTER = '#fbf3e6'
-export const CRIMSON = '#e01f4c'
+const TEAL = '#16b3a0'
+const MINT = '#7dffe6'
+const INK = '#2a1630'
+const WOOD = '#7a4a5c'
+const PLASTER = '#fbf3e6'
+const CRIMSON = '#e01f4c'
 const WHITE = '#ffffff'
 const LOW = '#ecc8da'
 const HIGH = '#f8f0f6'

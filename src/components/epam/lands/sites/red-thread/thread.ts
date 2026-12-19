@@ -55,7 +55,7 @@ export function decalGeometry(p: Path) {
   return merge(parts)
 }
 
-export const SIGNS: { at: [number, number, number]; w: number; row: number }[] = [
+const SIGNS: { at: [number, number, number]; w: number; row: number }[] = [
   { at: [SPOOL[0] - 240, SPOOL[1], 265], w: 250, row: 0 },
   { at: [NEEDLE[0] - 300, NEEDLE[1] - 25, 150], w: 220, row: 1 },
   { at: [SAG_POST[0], SAG_POST[1], 165], w: 210, row: 2 },

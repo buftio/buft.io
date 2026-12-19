@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { EYE_AT, LEAN, PIN_H, SPOOL_H, UMBRELLAS } from './data'
 
-export const INK = '#2a1630'
+const INK = '#2a1630'
 const WHITE = '#ffffff'
 const TEAL = '#16b3a0'
 const MINT = '#7dffe6'

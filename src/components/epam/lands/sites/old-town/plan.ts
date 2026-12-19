@@ -67,7 +67,7 @@ function seg(x: number, y: number, [ax, ay, bx, by]: [number, number, number, nu
 const GRID = '579999988899765431000002776579988998886553000014543468999888885235300013445688999888887435400002666777788887788755520014664456677777776656654345664334666777775555556663776534677778888875346674877655766788899998535666877545656788999999755667666445677889999999876566456556788898999998876556356457889998899888777556356567899998888765666435346677899999987643355301456545777898877543345300565323555666666543245420565325777764335532244553555226889996312544322245555436899998601566410014223577899999810466432124000377899999940256666556320047899999851024566534751025799999620001466200'
 const CELLS = 24
 
-export const crowd = (x: number, y: number) => {
+const crowd = (x: number, y: number) => {
   const c = Math.floor((x + 1800) / 150)
   const r = Math.floor((y + 1800) / 150)
   if (c < 0 || r < 0 || c >= CELLS || r >= CELLS) return 0
@@ -132,7 +132,7 @@ function plan() {
 
 export const HOUSES = plan()
 
-export type Fan = { x: number; y: number; s: number; phase: number; tint: number }
+type Fan = { x: number; y: number; s: number; phase: number; tint: number }
 
 function fans() {
   const r = rng(7)
@@ -160,8 +160,8 @@ function fans() {
 
 export const FANS = fans()
 
-export type Kind = 'drum' | 'band' | 'recruit' | 'kid'
-export type Marcher = { o: number; lat: number; kind: Kind; s: number; phase: number }
+type Kind = 'drum' | 'band' | 'recruit' | 'kid'
+type Marcher = { o: number; lat: number; kind: Kind; s: number; phase: number }
 
 function marchers() {
   const r = rng(3)
@@ -179,5 +179,5 @@ function marchers() {
 
 export const GIANT_AT = [330, 650, 970, 1290]
 export const MARCHERS = marchers()
-export const TRAIN = GIANT_AT[3] + 260 + 9 * 42
+const TRAIN = GIANT_AT[3] + 260 + 9 * 42
 export const LOOP = LENGTH + TRAIN + 500

@@ -31,7 +31,7 @@ export type View = {
   dispose: () => void
 }
 
-export const invitation = 'Carve a stream to the birdbath'
+const invitation = 'Carve a stream to the birdbath'
 export const initial = {
   undo: false,
   marked: false,

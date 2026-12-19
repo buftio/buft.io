@@ -23,7 +23,7 @@ export const SPIN = SPAN
 export const CLOD = { x: -1260, y: -320, s: 190 }
 export const DERRICK = stand(-950, -900, 1, 2.36, LIFT)
 export const DERRICK_TIP = at(DERRICK, 0, 300, 280)
-export const SNORT = 11.3
+const SNORT = 11.3
 export const snort = (t: number) => t % SNORT
 export const DOWN = new THREE.Vector3(0, -1, 0).applyQuaternion(TILT)
 

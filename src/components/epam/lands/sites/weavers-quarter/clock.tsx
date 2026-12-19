@@ -7,8 +7,8 @@ import { threat } from '../../threat'
 
 export const birth = (): Life => ({ t: 30, zoom: 0.25, alarm: 0, flee: 0, hit: 0, poll: 0 })
 
-export const PERIOD = 84
-export const WEAVE = 64
+const PERIOD = 84
+const WEAVE = 64
 
 export type Life = { t: number; zoom: number; alarm: number; flee: number; hit: number; poll: number }
 

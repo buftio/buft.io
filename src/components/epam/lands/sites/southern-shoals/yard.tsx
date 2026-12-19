@@ -7,7 +7,7 @@ import { PITCH } from '../../stand'
 import { C, folk, merged, part, ring, salvager } from './kit'
 import type { World } from './world'
 
-export const YARD: [number, number] = [120, 80]
+const YARD: [number, number] = [120, 80]
 const qPitch = new THREE.Quaternion().setFromEuler(PITCH)
 const e = new THREE.Euler()
 const q = new THREE.Quaternion()

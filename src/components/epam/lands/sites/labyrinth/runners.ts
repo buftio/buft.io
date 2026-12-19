@@ -5,7 +5,7 @@ type Leg = { kind: Kind; pts: P[]; cum: number[]; dur: number; carry: boolean; a
 export type Runner = { legs: Leg[]; total: number; offset: number; fade: boolean; size: number; tint: number }
 type Spec = { run?: P[]; wait?: number; fly?: [P, P, number]; carry?: boolean; ask?: boolean }
 
-export const state = { x: 0, y: 0, lift: 0, carry: false, ask: false, dir: 0, leg: 0, u: 0, scale: 1, moving: false }
+const state = { x: 0, y: 0, lift: 0, carry: false, ask: false, dir: 0, leg: 0, u: 0, scale: 1, moving: false }
 
 function make(specs: Spec[], speed: number, offset: number, fade: boolean, size = 40, tint = 0): Runner {
   let start = 0

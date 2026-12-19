@@ -32,7 +32,7 @@ BUBBLES.forEach((a, i) =>
   }),
 )
 
-export const nearest = (x: number, y: number) => {
+const nearest = (x: number, y: number) => {
   let best = 0
   BUBBLES.forEach((b, k) => {
     if (Math.hypot(b.x - x, b.y - y) < Math.hypot(BUBBLES[best].x - x, BUBBLES[best].y - y)) best = k

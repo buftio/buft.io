@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { C } from './kit'
 
-export const SHEET = 256
+const SHEET = 256
 export const BOARD_UV = [0, 124] as const
 export const BANNER_UV = [132, 182] as const
 

@@ -12,8 +12,8 @@ export const LEAN = (22 * Math.PI) / 180
 export const EYE_AT = 592
 export const PIN_H = 330
 export const SPOOL_H = 300
-export const WRAP = 120
-export const GAP = 45
+const WRAP = 120
+const GAP = 45
 
 export const PINS: XY[] = [
   [-700, -50],
@@ -37,7 +37,7 @@ export const UMBRELLAS: [number, number][] = [
   [40, 230],
 ]
 
-export const RIVER: XY[] = [
+const RIVER: XY[] = [
   [-1300, 1480],
   [-800, 1500],
   [-400, 1580],
@@ -61,7 +61,7 @@ export const hash = (i: number) => {
   return x - Math.floor(x)
 }
 
-export function world(out: { x: number; y: number; z: number }, gx: number, gy: number, mx: number, my: number, mz: number) {
+function world(out: { x: number; y: number; z: number }, gx: number, gy: number, mx: number, my: number, mz: number) {
   out.x = gx + mx
   out.y = -gy + my * C - mz * S
   out.z = my * S + mz * C
@@ -87,7 +87,7 @@ function span(out: Node[], a: Node, b: Node, sag: number) {
 
 const SAG = [0.05, 0.07, 0.42, 0.07, 0.07, 0.05]
 
-export const EYE: Node = { gx: NEEDLE[0] + EYE_AT * Math.sin(LEAN), gy: NEEDLE[1], h: EYE_AT * Math.cos(LEAN), mz: 0 }
+const EYE: Node = { gx: NEEDLE[0] + EYE_AT * Math.sin(LEAN), gy: NEEDLE[1], h: EYE_AT * Math.cos(LEAN), mz: 0 }
 
 function nodes() {
   const t0 = Math.asin(GAP / WRAP)

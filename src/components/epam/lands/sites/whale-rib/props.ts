@@ -20,7 +20,7 @@ function pennant(parts: THREE.BufferGeometry[], at: V3, color: string, s = 1) {
   parts.push(part(new THREE.ShapeGeometry(sh), color, { at }))
 }
 
-export function vertebra(parts: THREE.BufferGeometry[], at: V3 = [0, 0, 0], s = 1) {
+function vertebra(parts: THREE.BufferGeometry[], at: V3 = [0, 0, 0], s = 1) {
   const [x, y, z] = at
   parts.push(part(cyl(0.4 * s, 0.4 * s, 0.3 * s, 14), C.bone, { at: [x, y + 0.42 * s, z], rot: [Math.PI / 2, 0, 0] }))
   parts.push(part(new THREE.TorusGeometry(0.4 * s, 0.07 * s, 5, 14), C.ivory, { at: [x, y + 0.42 * s, z + 0.15 * s] }))

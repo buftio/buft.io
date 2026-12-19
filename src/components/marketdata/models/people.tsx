@@ -12,7 +12,7 @@ import {
   type Vec3,
 } from './clay'
 
-export const shopperPoses = [
+const shopperPoses = [
   'stand',
   'push',
   'sit',
@@ -21,7 +21,7 @@ export const shopperPoses = [
   'dance',
   'recline',
 ] as const
-export type ShopperPose = (typeof shopperPoses)[number]
+type ShopperPose = (typeof shopperPoses)[number]
 
 export type ShopperProps = GroupProps & {
   pose?: ShopperPose

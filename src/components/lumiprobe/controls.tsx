@@ -35,7 +35,7 @@ function place(box: Box, minimum = 0): CSSProperties {
   }
 }
 
-export function Formula({ formula }: { formula: string }) {
+function Formula({ formula }: { formula: string }) {
   if (!formula) return <>—</>
   return (
     <>

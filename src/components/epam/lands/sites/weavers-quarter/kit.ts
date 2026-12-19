@@ -32,7 +32,7 @@ export function orient(turn: number, out: THREE.Quaternion) {
   return out.copy(TILT).multiply(spin.setFromAxisAngle(Y, turn))
 }
 
-export function tint(g: THREE.BufferGeometry, color: string) {
+function tint(g: THREE.BufferGeometry, color: string) {
   const c = new THREE.Color(color)
   const rgb = [c.r, c.g, c.b]
   const n = g.getAttribute('position').count

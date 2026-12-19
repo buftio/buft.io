@@ -51,7 +51,7 @@ export function merged(parts: THREE.BufferGeometry[]) {
   return shape
 }
 
-export function eyes(parts: THREE.BufferGeometry[], y: number, z: number, r: number, gap: number, x = 0, lo = false) {
+function eyes(parts: THREE.BufferGeometry[], y: number, z: number, r: number, gap: number, x = 0, lo = false) {
   for (const side of [-1, 1]) {
     parts.push(part(new THREE.SphereGeometry(r, lo ? 7 : 10, lo ? 5 : 8), C.white, x + side * gap, y, z))
     parts.push(part(new THREE.SphereGeometry(r * 0.5, lo ? 5 : 8, lo ? 4 : 6), C.ink, x + side * gap * 0.92, y - r * 0.3, z + r * 0.82))

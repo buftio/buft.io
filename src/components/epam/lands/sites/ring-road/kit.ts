@@ -24,7 +24,7 @@ export const C = {
   glow: '#ffb347',
 }
 
-export const SIN = Math.sin(PITCH.x)
+const SIN = Math.sin(PITCH.x)
 export const TILT = new THREE.Quaternion().setFromEuler(PITCH)
 
 export function rand(seed: number) {

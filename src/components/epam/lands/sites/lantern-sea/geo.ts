@@ -24,7 +24,7 @@ const v1 = new THREE.Vector3()
 const v2 = new THREE.Vector3()
 const tint = new THREE.Color()
 
-export function part(shape: THREE.BufferGeometry, color: string, { at = [0, 0, 0], rot = [0, 0, 0], size = [1, 1, 1] }: Opt = {}) {
+function part(shape: THREE.BufferGeometry, color: string, { at = [0, 0, 0], rot = [0, 0, 0], size = [1, 1, 1] }: Opt = {}) {
   const g = shape.index ? shape.toNonIndexed() : shape
   if (g !== shape) shape.dispose()
   g.deleteAttribute('uv')
@@ -37,7 +37,7 @@ export function part(shape: THREE.BufferGeometry, color: string, { at = [0, 0, 0
   return g
 }
 
-export function merge(parts: THREE.BufferGeometry[]) {
+function merge(parts: THREE.BufferGeometry[]) {
   const g = mergeGeometries(parts)
   parts.forEach((p) => p.dispose())
   return g

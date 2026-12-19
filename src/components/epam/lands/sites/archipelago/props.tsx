@@ -179,7 +179,7 @@ function beach(out: G, roll: () => number) {
   stood(out, x + 80, y - 40, (p) => palm(p, 0, 0, 100, -0.3))
 }
 
-export function propsGeometry() {
+function propsGeometry() {
   const out: G = []
   const roll = rng(91)
   ISLES.forEach((_, k) => {

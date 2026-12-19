@@ -15,7 +15,7 @@ import {
 import { geo } from '../marketdata/models/clay'
 import type { V3 } from './layout'
 
-export const party = [
+const party = [
   '#ffd36b',
   '#f2766b',
   '#3fb8af',

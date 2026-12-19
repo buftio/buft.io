@@ -51,7 +51,7 @@ function eyes(p: G[], y: number, z: number, gap: number, size: number, seg = 10)
 }
 
 const SKEP_H = 1.75
-export const skepRadius = (y: number) => 1.02 * Math.pow(Math.max(0.02, 1 - (y / SKEP_H) ** 2), 0.55)
+const skepRadius = (y: number) => 1.02 * Math.pow(Math.max(0.02, 1 - (y / SKEP_H) ** 2), 0.55)
 
 export function skep() {
   const p: G[] = [part(new THREE.SphereGeometry(1, 20, 10, 0, TAU, 0, Math.PI / 2), STRAW, [0, 0, 0], [0, 0, 0], [0.97, SKEP_H * 0.98, 0.97])]
@@ -190,7 +190,7 @@ export function clamp() {
 }
 
 const ROYAL = '#5b3fb8'
-export const QUEEN_EYE: V3 = [0.24, 0.92, 0.66]
+const QUEEN_EYE: V3 = [0.24, 0.92, 0.66]
 export const QUEEN_MOUTH: V3 = [0.05, 0.72, 0.72]
 
 export function queen() {

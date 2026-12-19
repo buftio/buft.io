@@ -31,7 +31,7 @@ const v2 = new THREE.Vector3()
 const tint = new THREE.Color()
 const TILT = (50 * Math.PI) / 180
 
-export function paint(g: THREE.BufferGeometry, color: string) {
+function paint(g: THREE.BufferGeometry, color: string) {
   tint.set(color)
   const n = g.getAttribute('position').count
   const rgb = new Float32Array(n * 3)

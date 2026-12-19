@@ -65,7 +65,7 @@ function constrain(ball: FallingBall, previous = ball, floor = 264.6) {
     ball.vx *= 0.96
   }
 }
-export function fall(
+function fall(
   balls: FallingBall[],
   dt: number,
   obstacles: (Point & { radius: number })[],

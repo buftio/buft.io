@@ -71,7 +71,7 @@ export function merged(parts: THREE.BufferGeometry[]) {
   return shape
 }
 
-export function eyes(
+function eyes(
   parts: THREE.BufferGeometry[],
   y: number,
   z: number,

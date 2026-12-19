@@ -44,8 +44,8 @@ function gate(g: { at: [number, number]; half: number }, s: number) {
 }
 
 export const GATES = [gate(TOP_GATE, S_TOP), gate(BOT_GATE, S_BOT)]
-export const TOLL_M = new THREE.Matrix4().compose(new THREE.Vector3(TOLL[0], -TOLL[1], 0), standQ(-0.22, new THREE.Quaternion()), new THREE.Vector3(1, 1, 1))
-export const LAMPS: [number, number][] = [
+const TOLL_M = new THREE.Matrix4().compose(new THREE.Vector3(TOLL[0], -TOLL[1], 0), standQ(-0.22, new THREE.Quaternion()), new THREE.Vector3(1, 1, 1))
+const LAMPS: [number, number][] = [
   [672, 30],
   [560, 470],
   [40, 420],
@@ -59,8 +59,8 @@ export const FIRES = [
   ...LAMPS.map(([x, y]) => ({ p: new THREE.Vector3(0, 78, 0).applyQuaternion(PITCH).add(new THREE.Vector3(x, -y, 0)), r: 6 })),
 ]
 export const WINDOW = local(TOLL_M, 20, 40, 40)
-export const CAMP_SIZE = 1.4
-export const CAMP_FIRE = { p: new THREE.Vector3(0, 6 * CAMP_SIZE, 0).applyQuaternion(PITCH).add(new THREE.Vector3(CAMP[0], -CAMP[1], 0)), r: 11 * CAMP_SIZE }
+const CAMP_SIZE = 1.4
+const CAMP_FIRE = { p: new THREE.Vector3(0, 6 * CAMP_SIZE, 0).applyQuaternion(PITCH).add(new THREE.Vector3(CAMP[0], -CAMP[1], 0)), r: 11 * CAMP_SIZE }
 FIRES.push(CAMP_FIRE)
 
 function lamp([x, y]: [number, number]) {

@@ -16,7 +16,7 @@ export const PLANK = '#c08a5c'
 export const CANVAS = '#fff0d4'
 export const SACK = '#f1c66a'
 export const GOLD = '#ffb800'
-export const BODY = '#4b37a6'
+const BODY = '#4b37a6'
 export const IRON = '#4a3b55'
 
 export const PQ = new THREE.Quaternion().setFromEuler(PITCH)
