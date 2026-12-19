@@ -34,6 +34,8 @@ import {
 
 function Landing({ run }: StageProps) {
   const ref = useRef<T.Group>(null)
+  const wake = useRef<T.InstancedMesh>(null)
+  const fleck = useRef(new T.Object3D())
   useFrame(() => {
     if (!ref.current) return
     const k =
@@ -46,13 +48,60 @@ function Landing({ run }: StageProps) {
       -0.43,
       5.85 * Math.sin(angle),
     )
-    ref.current.rotation.y = -angle - 1.09
+    ref.current.rotation.y = -Math.atan2(
+      5.85 * Math.cos(angle),
+      -7.26 * Math.sin(angle),
+    )
+    if (!wake.current) return
+    const foam = fleck.current
+    const phase = run.beatTime * 3.6
+    wake.current.visible = k < 0.999
+    if (!wake.current.visible) return
+    const strength = Math.min(1, (1 - k) * 10)
+    for (let i = 0; i < 84; i++) {
+      const f = (((i % 42) + phase) % 42) / 42
+      const d =
+        (i < 42 ? -1 : 1) * (0.67 + f * 0.77 + 0.073 * Math.sin(i * 17 + phase))
+      const a = angle - 0.03 - 0.69 * f
+      const size = (1 - f) * strength * (0.85 + 0.15 * Math.cos(phase + i * 4))
+      foam.position.set(
+        (7.26 + d) * Math.cos(a),
+        -0.428,
+        (5.85 + d) * Math.sin(a),
+      )
+      foam.rotation.y = half - a + 0.15 * Math.cos(i)
+      foam.scale.set(0.093 * size, 0.012 * size, 0.023 * size)
+      foam.updateMatrix()
+      wake.current.setMatrixAt(i, foam.matrix)
+    }
+    wake.current.instanceMatrix.needsUpdate = true
   })
   return (
-    <group ref={ref} scale={0.86}>
-      <MillBoat run={run} />
-      <Halo at={[0.2, 2.72, 0]} color="#ffc771" size={1.94} />
-    </group>
+    <>
+      <group ref={ref} scale={0.86}>
+        <MillBoat run={run} />
+        <Halo at={[0.2, 2.72, 0]} color="#ffc771" size={1.94} />
+        <pointLight
+          color="#ffb45a"
+          intensity={3.9}
+          distance={3.2}
+          position={[1.34, 2.28, -1.43]}
+        />
+      </group>
+      <instancedMesh
+        ref={wake}
+        args={[undefined, undefined, 84]}
+        frustumCulled={false}
+      >
+        <sphereGeometry args={[1, 7, 4]} />
+        <meshBasicMaterial
+          color="#a3d9ed"
+          transparent
+          opacity={0.49}
+          depthWrite={false}
+        />
+      </instancedMesh>
+    </>
   )
 }
 function pillow(m: Model) {

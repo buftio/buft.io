@@ -18,6 +18,7 @@ import {
   SkipForward,
 } from 'lucide-react'
 import { Ending } from './ending'
+import { Plates } from './plates'
 import { Run } from './run'
 import { binding, keyDown } from './keys'
 import { shots, filmLength } from './prologue'
@@ -233,18 +234,15 @@ export function Game() {
           <Stage run={run} />
         </Fallback>
       )}
-      {(!ready || run.map) && (
-        <div
-          className="mv-poster"
-          style={{
-            backgroundImage:
-              'url(' +
-              (run.area.site === 'lake'
-                ? '/garden-wide.avif'
-                : '/stills/' + run.area.site + '.jpg') +
-              ')',
-          }}
-        />
+      {run.map ? (
+        <Plates run={run} />
+      ) : (
+        !ready && (
+          <div
+            className="mv-poster"
+            style={{ backgroundImage: 'url(/stills/multiverse/title.avif)' }}
+          />
+        )
       )}
       <div className="mv-frame" />
       <div className="mv-overlay" inert={!!panel}>

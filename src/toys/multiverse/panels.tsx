@@ -1,17 +1,16 @@
 import { useState } from 'react'
 import {
   BookOpen,
-  ChevronRight,
   Compass,
   DoorClosed,
   DoorOpen,
   Flame,
-  MapPin,
   PackageOpen,
   Settings2,
   X,
 } from 'lucide-react'
 import type { Props } from './game'
+import { Atlas } from './atlas'
 import { has, type Quality } from './story/types'
 
 const supplies: Record<string, [string, string]> = {
@@ -100,27 +99,11 @@ function Gear({ run }: Props) {
 }
 function Route({ run }: Props) {
   const [clue, setClue] = useState(false)
-  const { spots, task } = run.area
+  const { task } = run.area
   return (
     <>
       <h3>{task.goal}</h3>
-      <div className="mv-roster">
-        {spots
-          .filter((o) => !o.hidden)
-          .map((o) => (
-            <button
-              key={o.id}
-              data-target={o.id}
-              className="mv-action"
-              onClick={() => run.seek(o.id)}
-              data-active={task.targets.includes(o.id)}
-            >
-              <MapPin size={15} />
-              {o.label}
-              <ChevronRight size={15} />
-            </button>
-          ))}
-      </div>
+      <Atlas run={run} />
       <button className="mv-subtle" onClick={() => setClue(!clue)}>
         {clue ? 'Fold the clue' : 'Read a clue'}
       </button>

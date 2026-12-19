@@ -1,115 +1,142 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { ChevronRight } from 'lucide-react'
 import type { Props } from './game'
-import type { Point } from './story/types'
+import { Drawing } from './atlas-drawing'
+import { has, type Point } from './story/types'
 
+function toMap([x, z]: Point, [w, h]: Point) {
+  return [252 + (221 * x) / w, 174 + (142 * z) / h]
+}
 export function Atlas({ run }: Props) {
   const { bounds, spots, task } = run.area
   const pawn = useRef<SVGGElement>(null)
   const path = useRef<SVGPolylineElement>(null)
-  const { settings } = run.view
+  const { save, panel } = run.view
+  const [hover, focus] = useState('')
   useEffect(() => {
-    const toMap = ([x, z]: Point) => [
-      252 + (221 * x) / bounds[0],
-      174 + (142 * z) / bounds[1],
-    ]
     let next = 0
     const follow = () => {
-      const now = toMap(run.hero.at)
+      const now = toMap(run.hero.at, bounds)
       pawn.current?.setAttribute(
         'transform',
         'translate(' + now.join(' ') + ')',
       )
       path.current?.setAttribute(
         'points',
-        [now, ...run.hero.route.map(toMap)].map((p) => p.join(',')).join(' '),
+        [now, ...run.hero.route.map((p) => toMap(p, bounds))]
+          .map((p) => p.join(','))
+          .join(' '),
       )
-      next = requestAnimationFrame(follow)
+      if (!panel) next = requestAnimationFrame(follow)
     }
     follow()
     return () => cancelAnimationFrame(next)
-  }, [run, bounds])
+  }, [run, bounds, panel])
   const list = spots.filter((o) => !o.hidden)
+  const walk = (event: MouseEvent<HTMLButtonElement>) => {
+    if (event.button !== 0) return
+    if (!event.detail) return run.seek(task.targets[0])
+    const element = event.target as Element
+    const mark = element.closest('[data-site]')?.getAttribute('data-site')
+    if (mark) return run.seek(mark)
+    const m = event.currentTarget.querySelector('svg')?.getScreenCTM()
+    if (!m) return
+    const { x, y } = new DOMPoint(event.clientX, event.clientY).matrixTransform(
+      m.inverse(),
+    )
+    if (panel) run.close()
+    run.hero.go([((x - 252) * bounds[0]) / 221, ((y - 174) * bounds[1]) / 142])
+  }
+  const state = (id: string) =>
+    task.targets.includes(id)
+      ? 'next'
+      : hover === id
+        ? 'focus'
+        : id.startsWith('print-')
+          ? 'ink'
+          : has(save, 'seen-' + id)
+            ? 'read'
+            : 'other'
   return (
-    <div className="mv-atlas">
-      <svg viewBox="0 0 504 348" aria-label="Map of this shore">
-        <path
-          fill="#edd9aa2b"
-          stroke="#ba9362"
-          d="M20 135L51 61L138 31L222 13L306 28L421 11L479 52L493 136L468 234L433 301L334 329L235 304L143 337L71 311L16 273L32 223Z"
-        />
-        {[0, 1, 2].map((i) => (
-          <ellipse
-            key={i}
-            cx="252"
-            cy="174"
-            rx={222 - i * 33}
-            ry={143 - i * 29}
+    <div className={panel ? 'mv-chart' : 'mv-atlas'}>
+      <button
+        className="mv-terrain"
+        onClick={walk}
+        aria-label={'Map of ' + run.area.place + ' · walk to the first lead'}
+      >
+        <svg viewBox="0 0 504 348">
+          <Drawing chapter={save.chapter} />
+          <polyline
+            ref={path}
+            stroke="#ffcf7b"
+            strokeWidth="2.6"
+            strokeDasharray="2 6"
+            strokeLinecap="round"
             fill="none"
-            stroke="#ffdd9961"
-            strokeDasharray="2 5"
           />
-        ))}
-        <polyline
-          ref={path}
-          stroke="#ffc472"
-          strokeWidth="2"
-          strokeDasharray="3 6"
-          fill="none"
-        />
-        {list.map(({ at, id }, i) => (
-          <g
-            key={id}
-            transform={
-              'translate(' +
-              (252 + (221 * at[0]) / bounds[0]) +
-              ' ' +
-              (174 + (142 * at[1]) / bounds[1]) +
-              ')'
-            }
-          >
-            <circle
-              r="13"
-              fill={task.targets.includes(id) ? '#ffca77' : '#251923'}
-              stroke="#efbf75"
-            />
-            <text
-              y="5"
-              fontSize="14"
-              textAnchor="middle"
-              fill={task.targets.includes(id) ? '#271921' : '#f5e6c6'}
+          {list.map(({ at, id, label }, i) => (
+            <g
+              key={id}
+              transform={'translate(' + toMap(at, bounds).join(' ') + ')'}
+              data-site={id}
+              data-pin={state(id)}
+              onPointerEnter={() => focus(id)}
+              onPointerLeave={() => focus('')}
             >
-              {i + 1}
-            </text>
+              <title>{label}</title>
+              <circle r="21" fill="transparent" />
+              <circle r="15" className="mv-pin" />
+              {state(id) === 'next' && (
+                <path
+                  d="M0 -23L23 0L0 23L-23 0Z"
+                  fill="none"
+                  stroke="#ffeab4"
+                  strokeWidth="1.4"
+                />
+              )}
+              <text
+                y="5.25"
+                fontSize="16"
+                fontWeight="600"
+                textAnchor="middle"
+                fill="currentColor"
+              >
+                {i + 1}
+              </text>
+            </g>
+          ))}
+          <g ref={pawn} pointerEvents="none">
+            <path
+              d="M0 9L-8 0L0 -17L8 0Z"
+              fill="#a2fffa"
+              stroke="#1e2434"
+              strokeWidth="1.9"
+            />
+            <path d="M0 -12V5L-4 0Z" fill="#3fa89d" />
           </g>
-        ))}
-        <g ref={pawn}>
-          <path
-            d="M0 8L-7 0L0 -16L7 0Z"
-            fill="#acfafa"
-            stroke="#1d2934"
-            strokeWidth="1.8"
-          />
-        </g>
-      </svg>
+        </svg>
+      </button>
       <div className="mv-roster">
         {list.map((o, i) => (
           <button
             key={o.id}
             id={'mv-' + o.id}
+            data-target={o.id}
             className="mv-action"
             aria-label={o.label}
             data-active={task.targets.includes(o.id)}
+            data-pin={state(o.id)}
             onClick={() => run.seek(o.id)}
+            onPointerEnter={() => focus(o.id)}
+            onPointerLeave={() => focus('')}
+            onFocus={() => focus(o.id)}
+            onBlur={() => focus('')}
           >
             <b>{i + 1}</b>
             {o.label}
             <ChevronRight size={15} />
           </button>
         ))}
-        {!settings.reduced && (
-          <div className="mv-fine">Select a landmark to walk there.</div>
-        )}
       </div>
     </div>
   )

@@ -111,11 +111,22 @@ function sail(m: Model) {
   m.ring(red, [0, 3.51, 0], 0.129)
 }
 export function MillBoat({ run }: StageProps) {
+  const cloth = useRugTexture(net)
   return (
     <Drift run={run} strength={0.031}>
       <SetPiece build={tug} />
       <SetPiece build={sail} position={[0.389, 0, -0.234]}>
-        <group position={[0, 2.361, 0.02]} rotation-x={half}>
+        <mesh position={[0, 2.361, -0.068]} rotation-y={Math.PI}>
+          <planeGeometry args={[1.54, 1.41]} />
+          <meshStandardMaterial
+            map={cloth}
+            roughness={0.94}
+            emissiveMap={cloth}
+            emissive="#ffc097"
+            emissiveIntensity={0.58}
+          />
+        </mesh>
+        <group position={[0, 2.361, 0.069]} rotation-x={half}>
           <Rug design={net} width={1.54} length={1.41} />
         </group>
       </SetPiece>

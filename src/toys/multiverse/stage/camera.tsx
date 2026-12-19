@@ -170,8 +170,8 @@ function compose(run: Run, aspect: number) {
     )
     target.set(-1.65, 1.37, -0.39)
     fov = small ? 53 : 41
-  } else if (run.view.beat === 'bird' && !settings.reduced) {
-    const k = ease(run.beatTime, 0, 5.52)
+  } else if (run.view.beat === 'bird') {
+    const k = settings.reduced ? 0.71 : ease(run.beatTime, 0, 5.52)
     eye.set(4.26 - 0.91 * k, 1.29 + 0.53 * k, 0.05 - 1.09 * k)
     target.set(3.49, 1.09, -2.48)
     fov = 40
@@ -194,7 +194,7 @@ function compose(run: Run, aspect: number) {
     const k = ease(run.beatTime, 0.35, 2.65)
     const r = ease(run.beatTime, 2.6, 5)
     const v = 4.5 - 10 * k
-    eye.set(-4.8 - 3.1 * r, 1.45 + 1.1 * k + 2.5 * r, v + 2.8 + 3 * r)
+    eye.set(-4.8 - 0.75 * r, 1.45 + 1.1 * k + 1.97 * r, v + 2.8 + 3 * r)
     target.set(0, 1.2 + 1.3 * k + 2 * Math.sin(k * Math.PI), v)
     fov = small ? 64 : 48
   } else {

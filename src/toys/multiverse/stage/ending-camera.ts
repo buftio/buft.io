@@ -15,8 +15,14 @@ export function finalCamera(
       a = -1.61 + p * 1.91
     const x = 7.26 * Math.cos(a),
       z = 5.85 * Math.sin(a)
-    eye.set(x + 4.49, 1.44 + 3.761 * p, z + 4.71)
-    target.set(x - 1.47 * p, 0.638, z - 0.55)
+    const lead = a + 0.64 - 0.23 * p
+    const distance = small ? 6.97 : 5.79
+    eye.set(
+      x + Math.cos(lead) * distance,
+      1.52 + 3.51 * p,
+      z + Math.sin(lead) * distance,
+    )
+    target.set(x * (0.97 - 0.23 * p), 0.83 - 0.21 * p, z * (0.95 - 0.2 * p))
     return small ? 58 : 40
   }
   if (save.ending === 'wall') {

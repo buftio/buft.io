@@ -230,7 +230,9 @@ export function desk(s: Save): Chapter {
         3.3,
         1.02,
         staff
-          ? 'Seventy researchers are waiting. The lift has room for both hires. Once it leaves, the remaining chair will be empty.'
+          ? has(s, 'aiko') && has(s, 'samuel')
+            ? 'Seventy researchers are waiting. Aiko has the plans. Samuel has already found a faster way down.'
+            : 'Seventy researchers are waiting. The lift has room for one more. This is your last chance to fill the other chair.'
           : 'A brass plate reads “No lone shifts beyond this point.”',
         ...(staff ? [door] : []),
       ),

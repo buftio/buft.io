@@ -9,6 +9,7 @@ import './mill.css'
 import './ending.css'
 import './dawnhold.css'
 import './atlas.css'
+import './plates.css'
 
 export const metadata: Metadata = {
   title: 'Someone Always Blinks',

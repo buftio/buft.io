@@ -165,7 +165,7 @@ export function LakeWater({ run, low }: StageProps & { low: boolean }) {
             : 0.045
     u.dawn.value = intro ? ease(s, 6.2, 16.3) : 1
     u.discScale.value = intro ? ease(s, 6.7, 10) : 1
-    u.tide.value = save.chapter === 10 && mode === 'play' ? 0.17 : 1
+    u.tide.value = save.chapter === 10 && mode === 'play' ? 0.38 : 1
     u.portalHome.value = save.ending === 'turns' ? 1 : 0
     u.portal.value = intro
       ? ease(s, 52, 58) * (1 - ease(s, 65, 67))
@@ -205,6 +205,17 @@ const starts = [
   [7.12, -5.1],
   [-7.36, -2],
   [7.61, -1.35],
+]
+const mooring = [
+  [-7.34, -5.7],
+  [-5.01, -8.6],
+  [-2.43, -8.05],
+  [0.35, -9.3],
+  [3.36, -8.19],
+  [6.61, -7.49],
+  [8.68, -4.95],
+  [-7.3, -1.61],
+  [9.37, -1.44],
 ]
 const returning = [
   [-8.12, -6.04],
@@ -270,7 +281,13 @@ export function Flowers({ run, wide }: StageProps & { wide: boolean }) {
   const geometry = useMemo(() => petalGeometry(), [])
   useEffect(() => () => geometry.dispose(), [geometry])
   const centers =
-    run.view.save.ending === 'turns' ? returning : wide ? starts : title
+    run.view.save.ending === 'turns'
+      ? returning
+      : wide
+        ? run.view.save.chapter === 10
+          ? mooring
+          : starts
+        : title
   useLayoutEffect(() => {
     const pivot = new T.Object3D()
     for (const [i, [x, z]] of centers.entries()) {
