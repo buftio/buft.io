@@ -18,6 +18,9 @@
     object-position: 66% 50%;
   }
 }
+.garden-night img {
+  object-position: 68% 50%;
+}
 .garden-canvas {
   opacity: 0;
   transition: opacity 0.45s ease-out;

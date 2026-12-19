@@ -64,6 +64,17 @@
 .hiring-story[data-brief] .hiring-office {
   height: max(390px, min(66dvh, 100dvh - 300px));
 }
+.hiring-office:has(.scene-still) .hiring-light {
+  display: none;
+}
+.hiring-office .scene-still img {
+  mask-image: linear-gradient(transparent 0, #000 41%, #000 92%, transparent);
+}
+@media (max-width: 700px), (max-aspect-ratio: 94/100) {
+  .hiring-office .scene-still img {
+    object-position: 72% 50%;
+  }
+}
 .hiring-office figure {
   position: absolute;
   inset: 0;
