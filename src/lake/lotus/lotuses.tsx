@@ -96,7 +96,9 @@ export function Lotuses({
         frustumCulled={false}
       >
         <meshStandardMaterial
-          onBeforeCompile={(shader) => etchPetal(shader, motion, blooms)}
+          onBeforeCompile={(shader) =>
+            etchPetal(shader, motion, blooms, sky.dawn)
+          }
           vertexColors
           metalness={0.1}
           roughness={0.4}

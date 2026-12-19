@@ -30,8 +30,19 @@ async function firstLight(browser, reduced) {
         .evaluate((el) => getComputedStyle(el).opacity),
       '1',
     )
+    const assembling = page.locator('.garden-canvas[data-assembling]')
+    assert.equal(await assembling.count(), reduced ? 0 : 1)
+    if (!reduced) {
+      await page.mouse.click(800, 675)
+      await assembling.waitFor({ state: 'detached', timeout: 1000 })
+    }
     resolve()
     await live.waitFor()
+    if (!reduced) {
+      await page.reload()
+      await live.waitFor()
+      await assembling.waitFor({ state: 'detached', timeout: 1000 })
+    }
     assert.deepEqual(posters, [], 'A working lake should skip the poster')
     console.log(
       reduced ? 'Reduced' : 'Animated',

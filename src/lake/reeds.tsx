@@ -88,6 +88,7 @@ function sedge() {
 
 const vertex = `
   uniform float time;
+  uniform float arrival;
   varying vec3 tint;
   #ifdef MIRROR
     ${waterMotion}
@@ -98,10 +99,15 @@ const vertex = `
   void main() {
     vec3 p=position;
     float h=p.y>1. ? max(0.,p.y-2.42-.17*p.z-.05*p.x) : p.y;
+    float start = p.y>1. ? .42 : .20;
+    float sprout = smoothstep(start,start+.23,arrival-.1*fract(float(gl_VertexID/5)*.618));
+    p.y -= h*(1.-sprout);
+    h *= sprout;
     float wind=gust(p,time);
     p.x+=h*h*(.21*sin(p.z*3.+p.x*2.+time*1.6)+.59*wind);
     p.z-=h*h*.32*wind;
     p.y-=h*h*.12*wind;
+    if (sprout==0.) {gl_Position=vec4(2.,2.,2.,1.);return;}
     tint=color;
     #ifdef MIRROR
       if (p.y>1.) {
@@ -125,10 +131,16 @@ export function Reeds({ sky }: { sky: LakeSky }) {
   const ref = useRef<THREE.ShaderMaterial>(null)
   const mirror = useRef<THREE.ShaderMaterial>(null)
   const uniforms = useMemo(
-    () => ({ time: sky.time, windMap: { value: windMap } }),
+    () => ({
+      time: sky.time,
+      arrival: sky.arrival,
+      windMap: { value: windMap },
+    }),
     [sky],
   )
   useFrame(() => {
+    ref.current!.uniforms.arrival.value =
+      mirror.current!.uniforms.arrival.value = sky.arrival.value
     ref.current!.uniforms.time.value = mirror.current!.uniforms.time.value =
       sky.time.value
   })

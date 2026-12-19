@@ -9,6 +9,7 @@ import type { LakeSky } from './sunset'
 const vertex = `
   uniform float moon;
   uniform float time;
+  uniform float dawn;
   uniform vec4 crop;
   uniform float shore;
   varying vec2 paper;
@@ -24,6 +25,8 @@ const vertex = `
     float rise=.036+.34*cycle*cycle+.021*sin(i*2.91);
     float h=.004+.013*fract(i*.381+.3);
     float horizon=.456;
+    rise*=smoothstep(.12,.58,dawn);
+    h*=smoothstep(.04,.28,dawn);
     float alpha=smoothstep(.0,.1,cycle)*(1.-smoothstep(.74,1.,cycle));
     light=vec2(alpha*smoothstep(.27,.92,moon)*(.92+.08*sin(time*2.5+i)),i);
     vec2 center=vec2(.6574+.5*x, horizon+rise);
@@ -74,6 +77,7 @@ export function Lanterns({ frame }: { frame: LakeSky }) {
     lanterns.visible = frame.moon.value > 0.27
     if (!lanterns.visible) return
     const u = lanterns.material.uniforms
+    u.dawn.value = frame.dawn.value
     u.time.value = frame.time.value
     u.moon.value = frame.moon.value
     u.shore.value = frame.shore.value

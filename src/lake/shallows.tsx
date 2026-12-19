@@ -30,6 +30,7 @@ const vertex = `
   ${rippleMotion}
   attribute vec4 pad;
   uniform float time;
+  uniform float dawn;
   varying vec2 p;
   varying float id;
   varying float angle;
@@ -39,6 +40,11 @@ const vertex = `
     p = position.xy*2.2;
     vec2 offset = mat2(cos(angle),sin(angle),-sin(angle),cos(angle))*p;
     vec2 center = pad.xy + .021*vec2(sin(id+time*.64),cos(id+time*.49));
+    if(dawn<.77) {
+      float open=smoothstep(.37,.68,dawn+.075*sin(id));
+      offset*=open;
+      center+=vec2(sin(id),cos(id))*(1.-open)*1.63;
+    }
     float level=.011+.004*sin(id+time*1.6);
     if(rippleCount>0) {
       vec3 swell=rippleAt(center);
@@ -81,6 +87,7 @@ export function Shallows({ sky, ripples }: { sky: LakeSky; ripples: Ripples }) {
   const ref = useRef<THREE.ShaderMaterial>(null)
   useFrame(() => {
     const u = ref.current!.uniforms
+    u.dawn.value = sky.dawn.value
     u.time.value = sky.time.value
     u.moon.value = sky.moon.value
     ripples.sync(u)

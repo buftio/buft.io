@@ -3,11 +3,16 @@
 import { useFrame } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
 import * as THREE from 'three'
+import type { LakeSky } from './sunset'
+import { waterLevel } from '@/lib/projects'
 import { bloomsUniform, lanternUniform, poseUniform } from './lotus/state'
 
-export function Embers({ reduced }: { reduced: boolean }) {
+export function Embers({ reduced, sky }: { reduced: boolean; sky: LakeSky }) {
   const ref = useRef<THREE.ShaderMaterial>(null)
-  const uniforms = useMemo(() => ({ uTime: { value: 0 } }), [])
+  const uniforms = useMemo(
+    () => ({ uTime: { value: 0 }, arrival: sky.arrival }),
+    [sky],
+  )
   const positions = useMemo(() => {
     const values = new Float32Array(420 * 3)
     for (let i = 0; i < 420; i++) {
@@ -19,6 +24,7 @@ export function Embers({ reduced }: { reduced: boolean }) {
     return values
   }, [])
   useFrame((_, delta) => {
+    if (ref.current) ref.current.uniforms.arrival.value = sky.arrival.value
     if (ref.current && !reduced)
       ref.current.uniforms.uTime.value += Math.min(delta, 0.05)
   })
@@ -33,10 +39,20 @@ export function Embers({ reduced }: { reduced: boolean }) {
         depthWrite={false}
         blending={THREE.AdditiveBlending}
         uniforms={uniforms}
-        vertexShader={`uniform float uTime; varying float vLife; varying float blur; void main(){
+        vertexShader={`uniform float arrival; uniform float uTime; varying float vLife; varying float blur; void main(){
         vec3 p=position; p.y=mod(p.y+uTime*0.35,10.0)-2.0;
         p.x+=sin(p.y*0.7+position.z)*0.45;
         vLife=1.0-smoothstep(2.0,8.0,p.y);
+        if(arrival<.6 && gl_VertexID<285){
+          float i=float(gl_VertexID);
+          float seed=fract(position.x*8.29);
+          float t=clamp((arrival-.08-.16*seed)*2.8,0.,1.);
+          float a=i*2.39996;
+          p=vec3(.15,${waterLevel},-1.91);
+          p.xz+=vec2(cos(a),sin(a))*(1.64+t*(1.22+seed));
+          p.y+=4.*t*(1.-t)*(.15+1.15*fract(position.z*9.81));
+          vLife=5.*t*(1.-t);
+        } else if(gl_VertexID<285) vLife*=smoothstep(.60,.81,arrival);
         vec4 mv=modelViewMatrix*vec4(p,1.0);
         blur=1.-smoothstep(4.0,11.0,-mv.z);
         float phase=position.y*17.0+1.4*uTime+position.x;

@@ -1,7 +1,9 @@
+import { waterLevel } from '../lib/projects.ts'
 import { Vector4, type MeshStandardMaterial } from 'three'
 
 export const lakeSky = () => ({
   dawn: { value: 0 },
+  arrival: { value: 0 },
   moon: { value: 0 },
   sun: { value: new Vector4(0, 0, 0, 0) },
   crop: { value: new Vector4() },
@@ -48,8 +50,32 @@ export function backlight(
           '#include <begin_vertex>',
           '#include <begin_vertex>\n mineral = position;',
         )
+    shader.vertexShader =
+      'uniform float arrival; uniform vec4 sun; varying float elevation;\n' +
+      shader.vertexShader.replace(
+        '#include <project_vertex>',
+        `
+        #include <project_vertex>
+        elevation = (modelMatrix * vec4(transformed,1.)).y;
+        ${
+          stone
+            ? ''
+            : `
+        if (arrival < .77) {
+          float seat = smoothstep(.34,.77,arrival);
+          vec2 source = (sun.xy*2.-1.)/vec2(projectionMatrix[0][0],projectionMatrix[1][1]);
+          vec3 center = (viewMatrix * vec4(.52,1.615,-.07,1.)).xyz;
+          mvPosition.xy += (-source*center.z-center.xy)*(1.-seat);
+          gl_Position = projectionMatrix*mvPosition;
+        }
+        `
+        }
+      `,
+      )
     shader.fragmentShader = `
+      varying float elevation;
       ${stone ? 'varying vec3 mineral;' : ''}
+      uniform float arrival;
       uniform float dawn;
       uniform float daylight;
       uniform float moon;
@@ -57,6 +83,15 @@ export function backlight(
     `.replace(
       '#include <opaque_fragment>',
       `
+      ${
+        stone
+          ? `if (arrival < .45 && elevation < ${waterLevel}) discard;`
+          : `
+        float front = mix(3.5,-.65,smoothstep(.28,.56,arrival));
+        float seam = elevation-front+.16*sin(vViewPosition.x*7.)+.09*sin(vViewPosition.z*13.);
+        if (arrival < .56 && seam < 0.) discard;
+        `
+      }
       vec3 view = normalize(vViewPosition);
       float grazing = 1. - clamp(dot(view,normal), 0., 1.);
       float up = .55 + .45*normal.y;
@@ -84,11 +119,12 @@ export function backlight(
         outgoingLight += vec3(.02,.025,.044)*thread*(1.-up);
       `
       }
-      if (dawn < 1.) {
-        float lit = smoothstep(.48,.99,dawn);
+      if (arrival < 1. || dawn < 1.) {
+        float lit = smoothstep(.59,.92,dawn)*smoothstep(.62,1.,arrival);
         outgoingLight *= .1 + .9*lit;
         outgoingLight += light * pow(grazing, 5.) * (1.-lit) * up * .52;
       }
+      ${stone ? '' : 'if (arrival < .56) outgoingLight += light*exp(-abs(seam)*12.);'}
       #include <opaque_fragment>
       `,
     )
@@ -153,7 +189,7 @@ export const atmosphere = `
       float lower = reflectionMask(ray,base,vec3(1.96,1.12,1.99),blur);
       float upper = reflectionMask(ray,base+vec3(.28,1.04,.88),vec3(1.58,.9,1.36),blur);
       float cloak = reflectionMask(ray,base+vec3(-.12,2.86,1.94),vec3(.72,1.39,.83),blur+.13);
-      float ink = max(max(lower,upper*.94),cloak*.78)*(1.-fade);
+      float ink = max(max(lower,upper*.94),cloak*.78*smoothstep(.53,.8,arrival))*(1.-fade)*smoothstep(.03,.36,arrival);
       color = mix(color, vec3(.063,.035,.078),ink*clamp(.86-.11*swell,.47,.96));
       color += (flash*.11+sparkle*.29) * sky * ink;
     }

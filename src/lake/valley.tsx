@@ -4,6 +4,8 @@ import { useFrame, useLoader, useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { windMap, waterMotion } from './water'
+import { assembly } from './assembly'
+import { landscapeLayers, ridges } from './ridges'
 import { Lanterns } from './lanterns'
 import { atmosphere, frameSky, type LakeSky } from './sunset'
 import { rippleMotion, type Ripples } from './ripples'
@@ -33,9 +35,11 @@ const landscape = `
   uniform float shore;
   uniform float dawn;
   uniform float island;
+  uniform float arrival;
   uniform float moon;
   ${skyMotion}
   ${atmosphere}
+  ${landscapeLayers}
   void main() {
     vec2 uv = coord*crop.xy+crop.zw;
     uv.y -= min(shore, uv.y * .36);
@@ -60,6 +64,11 @@ const landscape = `
       }
     }
     vec3 color = texture2D(painting, uv).rgb;
+    if (dawn < .52 && uv.y > .457) color = rise(uv,color);
+    if (dawn < .52 && skyUV.y < .52) {
+      float edge = 1.-smoothstep(.0,.061,abs(skyUV.y-.457));
+      color = mix(color,vec3(.55,.21,.11),edge*(1.-smoothstep(.12,.44,dawn)));
+    }
     if (water) {
       float incidence = -normalize(sightline).y;
       float nearWater = smoothstep(.12,.53,incidence);
@@ -68,6 +77,7 @@ const landscape = `
       vec2 mirror = vec2(skyUV.x,.457+elevation);
       mirror += vec2(.013,.051) * (wind+tilt+vec2(.12,.23)*wave);
       vec3 skyColor = textureLod(painting,mirror,2.45).rgb;
+      if (dawn < .52) skyColor = rise(mirror,skyColor);
       vec3 deep = vec3(.087,.043,.119);
       color = mix(color, skyColor, lake*(.30+.13*nearWater));
       color = mix(color, deep, lake*(.045+.32*nearWater));
@@ -100,18 +110,12 @@ const landscape = `
     vec3 glint = mix(vec3(.53,.36,.18),vec3(.26,.39,.59),moon);
     color += lake * (glint * max(shine,0.) + color * .65 * min(shine,0.));
     if (dawn < 1.) {
-      vec2 offset = (skyUV-vec2(.6574,.6825+discHeight))*vec2(2.,1.);
-      float radius = length(offset);
-      float fire = max(color.r,color.b);
-      float threshold = min(.64,radius)*.46 + (1.-fire)*.35;
-      float reveal = smoothstep(threshold-.06,threshold+.34,dawn);
-      vec3 amber = mix(vec3(1.,.46,.13),vec3(.35,.62,1.),moon);
-      vec3 dark = vec3(.065,.043,.104) + amber*.34*exp(-radius*6.);
-      float flare = (1.-smoothstep(.4,.95,dawn))*exp(-radius*4.);
-      float disc = (1.-smoothstep(.124,.13,radius))*smoothstep(.46,.9,fire);
-      dark += mix(vec3(1.,.77,.34),vec3(.39,.64,1.),moon)*disc;
-      color = mix(dark,color,reveal) + amber*flare*.48;
+      float radius = length((skyUV - vec2(.6574,.6825))*vec2(2.,1.));
+      float lit = smoothstep(.62,.85,dawn - .15*min(1., radius*1.8));
+      float rim = 1.-smoothstep(.115,.35,radius);
+      color *= mix(vec3(.52,.36,.41),vec3(1.), max(lit,rim));
     }
+    if (water && arrival < .8) color += glint*lake*.98*breakingWave(p,wind,arrival);
     gl_FragColor = vec4(color,1.);
   }`
 
@@ -141,7 +145,8 @@ export function Valley({
   sky,
   reduced,
   night,
-  home,
+  skip,
+  finish,
   island,
   onDraw,
   ripples,
@@ -150,13 +155,14 @@ export function Valley({
   ripples: Ripples
   reduced: boolean
   night: boolean
-  home: boolean
+  skip: boolean
+  finish: (value: boolean) => void
   island: boolean
   onDraw?: () => void
 }) {
   const invalidate = useThree((state) => state.invalidate)
   const progress = useRef(Number(night))
-  const light = useRef({ last: 0, duration: 0 })
+  const assemble = useMemo(() => assembly(sky), [sky])
   const drift = useRef(0)
   const keyLight = useRef<THREE.DirectionalLight>(null)
   const rim = useRef<THREE.DirectionalLight>(null)
@@ -170,6 +176,7 @@ export function Valley({
   useEffect(() => swell.stop, [swell])
   const initial = useMemo(
     () => ({
+      ridges: { value: ridges },
       island: { value: 0 },
       painting: { value: painting },
       windMap: { value: windMap },
@@ -181,22 +188,10 @@ export function Valley({
   )
   useFrame(({ size, pointer, camera }, delta) => {
     const dt = Math.min(delta, 0.05)
+    assemble(!onDraw, island, skip || reduced, finish, invalidate)
     const uniforms = shader.current!.uniforms
-    // Water can draw before the models. Spend only the remaining part of
-    // the reveal when the island arrives, even if both draw on frame one.
-    if (reduced || !home) sky.dawn.value = 1
-    else if (!onDraw && sky.dawn.value < 1) {
-      const now = performance.now()
-      const clock = light.current
-      // On a fast first draw, keep the whole sweep to a short beat.
-      clock.duration ||= THREE.MathUtils.clamp(now * 0.65, 300, 830)
-      const step = (now - (clock.last || now)) / clock.duration
-      const target = island ? 1 : 0.66
-      sky.dawn.value = Math.min(target, sky.dawn.value + step)
-      clock.last = sky.dawn.value === target ? 0 : now
-      if (clock.last) invalidate()
-    }
     uniforms.dawn.value = sky.dawn.value
+    uniforms.arrival.value = sky.arrival.value
     uniforms.island.value = Number(island)
     uniforms.shore.value = sky.shore.value
     camera.updateMatrixWorld()

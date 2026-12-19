@@ -47,6 +47,16 @@ export function GardenStart({
 
   const visitor = useRef<HTMLButtonElement>(null)
   const stoneLink = useRef<HTMLAnchorElement>(null)
+  const [done, finish] = useState(!landing)
+  useEffect(() => {
+    if (done) return
+    const skip = () => finish(true)
+    const events = ['pointerdown', 'keydown', 'wheel', 'click']
+    for (const type of events) window.addEventListener(type, skip, true)
+    return () => {
+      for (const type of events) window.removeEventListener(type, skip, true)
+    }
+  }, [done])
   const [showScene, setShowScene] = useState(landing)
   useEffect(() => {
     if (landing) warmModels()
@@ -76,7 +86,13 @@ export function GardenStart({
             onUnavailable(false)
           }}
         >
-          <Scene {...scene} stoneLink={stoneLink} visitor={visitor} />
+          <Scene
+            {...scene}
+            skip={done || !landing}
+            finish={finish}
+            stoneLink={stoneLink}
+            visitor={visitor}
+          />
           <button
             ref={visitor}
             hidden={scene.active !== -1 || scene.selected !== null}

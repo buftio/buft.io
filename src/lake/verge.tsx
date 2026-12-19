@@ -40,12 +40,13 @@ const vertex = `
   varying vec4 detail;
   varying vec2 coord;
   uniform float time;
+  uniform float dawn;
   uniform float aspect;
   uniform float phone;
   void main() {
     float y=uv.y;
     float depth=shape.x;
-    float h=stem.z;
+    float h=stem.z*smoothstep(.28,.64,dawn+.08*sin(shape.z));
     float a=shape.z;
     float wind=.031*sin(time*1.2+a*.04)+.013*sin(time*1.8+a);
     float lean=stem.w+wind;
@@ -105,6 +106,7 @@ export function Verge({ sky }: { sky: LakeSky }) {
   }, [data])
   useFrame(({ size, camera }) => {
     const u = ref.current!.uniforms
+    u.dawn.value = sky.dawn.value
     u.time.value = sky.time.value
     u.moon.value = sky.moon.value
     u.aspect.value = (size.width / size.height) * camera.zoom

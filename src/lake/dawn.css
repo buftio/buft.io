@@ -215,3 +215,9 @@
 .lake-dawn:has(~ .has-water) .dawn-water::after {
   animation-play-state: paused;
 }
+
+/* Keep projected labels and hit areas off empty water. */
+.portfolio:has(.garden-canvas[data-assembling]) .lotus-credits,
+.garden-canvas[data-assembling] ~ :is(.visitor-call, .stone-door) {
+  visibility: hidden !important;
+}

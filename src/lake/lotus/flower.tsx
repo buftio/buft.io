@@ -142,7 +142,12 @@ export function Flower({
     const spread = ease((approach - 0.39) / 0.61)
     const recede =
       !launch && travel.current.bloom ? travel.current.bloom.approach : 0
-    const growth = THREE.MathUtils.smoothstep(sky.dawn.value, 0.14, 0.66)
+    const delay = (index % 4) * 0.023
+    const growth = THREE.MathUtils.smoothstep(
+      sky.dawn.value - delay,
+      0.753,
+      0.911,
+    )
     blooms[base + bloomAt.scale] =
       growth * state.scale * (1 + 0.28 * spread - 0.32 * recede)
     blooms[base + bloomAt.opening] = growth * state.bloom

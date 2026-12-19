@@ -190,6 +190,8 @@ function CameraRail(
 
 export function Scene(
   props: SceneProps & {
+    skip: boolean
+    finish: (done: boolean) => void
     stoneLink: RefObject<HTMLAnchorElement | null>
     visitor: RefObject<HTMLButtonElement | null>
   },
@@ -225,6 +227,7 @@ export function Scene(
 
   return (
     <SceneCanvas
+      data-assembling={props.skip ? undefined : ''}
       film="lake"
       sun={sky.sun.value}
       className={`garden-canvas${water ? ' has-water' : ''}${live ? ' is-live' : ''}`}
@@ -246,7 +249,8 @@ export function Scene(
           sky={sky}
           ripples={ripples}
           reduced={props.reduced || behind}
-          home={props.active === -1}
+          skip={props.skip || props.active !== -1}
+          finish={props.finish}
           island={live}
           onDraw={water ? undefined : () => setWater(true)}
           night={props.night}
@@ -270,7 +274,12 @@ export function Scene(
             renderOrder={-2}
           >
             <planeGeometry />
-            <ReflectionMaterial ripples={ripples} stone reduced={still} />
+            <ReflectionMaterial
+              arrival={sky.arrival}
+              ripples={ripples}
+              stone
+              reduced={still}
+            />
           </mesh>
           <group
             rotation={[0, -Math.PI / 2, 0]}
@@ -294,7 +303,7 @@ export function Scene(
             />
           </group>
         </Suspense>
-        <Embers reduced={still} />
+        <Embers sky={sky} reduced={still} />
         <Lotuses {...props} sky={sky} ripples={ripples} reduced={still} />
       </Suspense>
       <FireLights />
