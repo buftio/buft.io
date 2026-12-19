@@ -48,7 +48,7 @@ async function capture(page, id, url) {
   }
   await page.addStyleTag({
     content: `
-    nextjs-portal, .toy header, .spring-return, .carving-rack, .carving-links, .project-window-bar, .e-scan, .full-toggle,
+    nextjs-portal, .toy header, .toy-return, .carving-rack, .carving-links, .project-window-bar, .e-scan, .full-toggle,
     .spera-halo,.spera-match,.spera-ramp,.spera-intro,.spera-artists,.spera-to-match,
     .hiring-light, .hiring-intro, .hiring-office-note, .hiring-office::after, .port-controls,
     .e-objective,.e-hud,.e-atlas,.e-zoom,.e-mine,.e-first-well,.lumi-switch,.lumi-sample svg,

@@ -14,7 +14,7 @@ import { useReaderReturn } from '../../kit/use-reader-return'
 import { Channels, pools } from './channels'
 import { play, initial, type View } from './playing'
 
-export function Spring({ onCarve }: { onCarve: () => void }) {
+export function WaterGarden({ onCarve }: { onCarve: () => void }) {
   const reader = useReaderReturn()
   const canvas = useRef<HTMLCanvasElement>(null)
   const control = useRef<ReturnType<typeof play> | null>(null)
@@ -89,7 +89,7 @@ export function Spring({ onCarve }: { onCarve: () => void }) {
         )}
         <h1>Water garden</h1>
         <button
-          id="spring-sound"
+          id="toy-sound"
           aria-label="Garden sounds"
           aria-pressed={sound}
           disabled={!state.ready}
@@ -133,7 +133,7 @@ export function Spring({ onCarve }: { onCarve: () => void }) {
         destination. Arrow keys carve from the spring. Enter lifts or lowers
         your chisel. Tab for individual channels.
       </div>
-      <div className="spring-skip">
+      <div className="toy-skip">
         {pools.map((p, i) => (
           <button key={p.name} onClick={() => control.current?.water(i)}>
             Carve to the {p.name}
@@ -147,7 +147,7 @@ export function Spring({ onCarve }: { onCarve: () => void }) {
       <output className="sr-only">{state.status}</output>
       {state.hint && <p>{state.hint}</p>}
       {state.saved && state.filled === 7 && (
-        <Link prefetch={false} className="spring-return" href="/">
+        <Link prefetch={false} className="toy-return" href="/">
           See your carving on the lake <ArrowLeft />
         </Link>
       )}

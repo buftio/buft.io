@@ -121,7 +121,7 @@ async function run(browser, phone, flat, still) {
     await tap(...bath)
     await tap(...lotus)
     await water(7)
-    assert(await at('.spring-return').count())
+    assert(await at('.toy-return').count())
     const full = await restored()
     assert.notEqual(full, dry)
     await at('#reset').click()
@@ -142,7 +142,7 @@ async function run(browser, phone, flat, still) {
     await page.keyboard.press('Enter')
     await water(1)
     for (let i = 1; i <= 2; i++) {
-      await at('.spring-skip button').nth(i).focus()
+      await at('.toy-skip button').nth(i).focus()
       await page.keyboard.press('Enter')
     }
     await water(7)

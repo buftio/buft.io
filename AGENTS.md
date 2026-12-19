@@ -29,18 +29,18 @@ A folder is named after **who uses it**, not after the world it was first writte
 
 Each world's CSS owns one prefix. `rg <prefix>` lands mostly in that world's folder; the exceptions are the travel and dialog rules in `src/styles/{project,crossing,traveller}.css`, which style every world's chrome, and the shared cameos, which keep the prefix of the world they started in: the microscope eyepiece's `.e-lens` and `.e-focus-*` look is `cameos/microscope/eyepiece.css` (Lumiprobe's loupe restyles it in `worlds/lumiprobe/loupe.css`), and the moth's `.lumi-wing` sprite is `cameos/moth/silkmoth.css`, with each world's own wing animation in that world's CSS.
 
-| Prefix    | Owner                                                           |
-| --------- | --------------------------------------------------------------- |
-| `hiring-` | Yandex                                                          |
-| `harbor-` | MarketData (the world really is a harbor)                       |
-| `akts-`   | AKTS (incl. the `akts-dialog` skin)                             |
-| `e-`      | EPAM                                                            |
-| `k-`      | Kontur                                                          |
-| `q-`      | Quantori                                                        |
-| `lumi-`   | Lumiprobe                                                       |
-| `spera-`  | Sperasoft                                                       |
-| `glite-`  | Glite                                                           |
-| `toy`     | the water and carving toys' base class (`.toy`, `.toy.carving`) |
+| Prefix    | Owner                                                                            |
+| --------- | -------------------------------------------------------------------------------- |
+| `hiring-` | Yandex                                                                           |
+| `harbor-` | MarketData (the world really is a harbor)                                        |
+| `akts-`   | AKTS (incl. the `akts-dialog` skin)                                              |
+| `e-`      | EPAM                                                                             |
+| `k-`      | Kontur                                                                           |
+| `q-`      | Quantori                                                                         |
+| `lumi-`   | Lumiprobe                                                                        |
+| `spera-`  | Sperasoft                                                                        |
+| `glite-`  | Glite                                                                            |
+| `toy`     | the water and carving toys (`.toy`, `.toy.carving`, `.toy-return`, `#toy-sound`) |
 
 ## Contracts
 

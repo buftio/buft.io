@@ -18,7 +18,7 @@ import {
 } from 'lucide-react'
 
 import { useReaderReturn } from '../../kit/use-reader-return'
-import { Spring } from '../water/spring'
+import { WaterGarden } from '../water/water-garden'
 import { Block, type Tool } from './block'
 import { Pose } from './pose'
 import { Table, type StudioView } from './table'
@@ -148,7 +148,7 @@ export function Studio() {
     }
   }
   const hover = (tool: Tool | null) => control.current?.hover(tool)
-  if (garden) return <Spring onCarve={() => switchMode(false)} />
+  if (garden) return <WaterGarden onCarve={() => switchMode(false)} />
   return (
     <main
       className="toy carving"
@@ -180,7 +180,7 @@ export function Studio() {
           <span>Stone </span>carving
         </h1>
         <button
-          id="spring-sound"
+          id="toy-sound"
           aria-label="Carving sounds"
           aria-pressed={sound}
           disabled={!state.ready}

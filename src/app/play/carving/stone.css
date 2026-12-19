@@ -174,7 +174,7 @@
     transform: translateX(-50%);
     bottom: max(10px, env(safe-area-inset-bottom));
   }
-  .toy:not(.carving) :is(p, .spring-return) {
+  .toy:not(.carving) :is(p, .toy-return) {
     bottom: calc(max(10px, env(safe-area-inset-bottom)) + 54px);
   }
 }
@@ -199,7 +199,7 @@
   .toy.carving header > :first-child {
     order: -2;
   }
-  .toy.carving header #spring-sound {
+  .toy.carving header #toy-sound {
     order: -1;
   }
   .toy.carving header {
