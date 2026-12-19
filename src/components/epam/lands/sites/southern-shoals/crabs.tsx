@@ -18,8 +18,8 @@ const off = new THREE.Vector3()
 const sc = new THREE.Vector3()
 const m = new THREE.Matrix4()
 
-export const KEG = fromShip(half(0.1) + 250, zOf(0.05))
-export const CRAB_PATH: [number, number][] = [
+const KEG = fromShip(half(0.1) + 250, zOf(0.05))
+const CRAB_PATH: [number, number][] = [
   KEG,
   [KEG[0] + 15, 90],
   [560, 140],

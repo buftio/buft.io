@@ -61,7 +61,9 @@ export class Comb {
   }
 
   lid(i: number, t: number) {
-    return this.cf[i] + (this.ct[i] - this.cf[i]) * clamp01((t - this.c0[i]) / LID_S)
+    return (
+      this.cf[i] + (this.ct[i] - this.cf[i]) * clamp01((t - this.c0[i]) / LID_S)
+    )
   }
 
   setLevel(i: number, to: number, t: number) {
@@ -79,7 +81,12 @@ export class Comb {
   }
 
   write(i: number) {
-    writeCell(this.geo, i, [this.lf[i], this.lt[i], this.l0[i]], [this.cf[i], this.ct[i], this.c0[i]])
+    writeCell(
+      this.geo,
+      i,
+      [this.lf[i], this.lt[i], this.l0[i]],
+      [this.cf[i], this.ct[i], this.c0[i]],
+    )
   }
 
   free(i: number) {
@@ -98,7 +105,13 @@ export class Comb {
     return this.free(i) && this.ct[i] === 1 && this.lt[i] === 1
   }
 
-  near(x: number, y: number, reach: number, ok: (i: number) => boolean, rnd: () => number) {
+  near(
+    x: number,
+    y: number,
+    reach: number,
+    ok: (i: number) => boolean,
+    rnd: () => number,
+  ) {
     let best = [-1, -1, -1]
     let dist = [Infinity, Infinity, Infinity]
     for (let i = 0; i < this.n; i++) {

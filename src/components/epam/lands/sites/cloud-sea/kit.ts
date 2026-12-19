@@ -34,7 +34,10 @@ const PITCH_Q = new THREE.Quaternion().setFromEuler(new THREE.Euler(TILT, 0, 0))
 const tint = new THREE.Color()
 const tint2 = new THREE.Color()
 
-export function paint(shape: THREE.BufferGeometry, fn: (x: number, y: number, z: number, out: THREE.Color) => void) {
+export function paint(
+  shape: THREE.BufferGeometry,
+  fn: (x: number, y: number, z: number, out: THREE.Color) => void,
+) {
   const g = shape.index ? shape.toNonIndexed() : shape
   if (g !== shape) shape.dispose()
   if (g.getAttribute('uv')) g.deleteAttribute('uv')
@@ -52,7 +55,14 @@ export function fade(a: string, b: string, t: number, out: THREE.Color) {
   out.set(a).lerp(tint2.set(b), Math.min(1, Math.max(0, t)))
 }
 
-export function part(shape: THREE.BufferGeometry, color: string, x = 0, y = 0, z = 0, turn = 0) {
+export function part(
+  shape: THREE.BufferGeometry,
+  color: string,
+  x = 0,
+  y = 0,
+  z = 0,
+  turn = 0,
+) {
   const g = paint(shape, (_x, _y, _z, out) => out.set(color))
   g.rotateY(turn)
   g.translate(x, y, z)
@@ -65,9 +75,26 @@ export function merged(parts: THREE.BufferGeometry[]) {
   return shape
 }
 
-export function eye(parts: THREE.BufferGeometry[], x: number, y: number, z: number, r: number, face = 0, fine = 8) {
-  const w = part(new THREE.SphereGeometry(r, fine, Math.ceil(fine * 0.7)), C.white)
-  const p = part(new THREE.SphereGeometry(r * 0.5, 6, 4), C.ink, 0, -r * 0.3, r * 0.75)
+export function eye(
+  parts: THREE.BufferGeometry[],
+  x: number,
+  y: number,
+  z: number,
+  r: number,
+  face = 0,
+  fine = 8,
+) {
+  const w = part(
+    new THREE.SphereGeometry(r, fine, Math.ceil(fine * 0.7)),
+    C.white,
+  )
+  const p = part(
+    new THREE.SphereGeometry(r * 0.5, 6, 4),
+    C.ink,
+    0,
+    -r * 0.3,
+    r * 0.75,
+  )
   for (const g of [w, p]) {
     g.rotateY(face)
     g.translate(x, y, z)
@@ -75,8 +102,24 @@ export function eye(parts: THREE.BufferGeometry[], x: number, y: number, z: numb
   }
 }
 
-export function eyes(parts: THREE.BufferGeometry[], x: number, y: number, z: number, gap: number, r: number, face = 0) {
-  for (const side of [-1, 1]) eye(parts, x + Math.cos(face) * side * gap, y, z - Math.sin(face) * side * gap, r, face)
+export function eyes(
+  parts: THREE.BufferGeometry[],
+  x: number,
+  y: number,
+  z: number,
+  gap: number,
+  r: number,
+  face = 0,
+) {
+  for (const side of [-1, 1])
+    eye(
+      parts,
+      x + Math.cos(face) * side * gap,
+      y,
+      z - Math.sin(face) * side * gap,
+      r,
+      face,
+    )
 }
 
 export function unlift(v: THREE.Vector3): [number, number, number] {
@@ -84,12 +127,32 @@ export function unlift(v: THREE.Vector3): [number, number, number] {
   return [v.x, h * UP_Y - v.y, h]
 }
 
-export function folk(parts: THREE.BufferGeometry[], x: number, y: number, z: number, s: number, cap = C.teal, face = 0) {
+export function folk(
+  parts: THREE.BufferGeometry[],
+  x: number,
+  y: number,
+  z: number,
+  s: number,
+  cap = C.teal,
+  face = 0,
+) {
   const own: THREE.BufferGeometry[] = []
   own.push(part(new THREE.SphereGeometry(0.5, 10, 7), C.folk, 0, 0.5, 0))
-  own.push(part(new THREE.SphereGeometry(0.42, 10, 5, 0, Math.PI * 2, 0, Math.PI / 2.4), cap, 0, 0.72, -0.04))
-  own.push(part(new THREE.TorusGeometry(0.11, 0.035, 3, 8), C.gold, -0.15, 0.93, 0.33))
-  own.push(part(new THREE.TorusGeometry(0.11, 0.035, 3, 8), C.gold, 0.15, 0.93, 0.33))
+  own.push(
+    part(
+      new THREE.SphereGeometry(0.42, 10, 5, 0, Math.PI * 2, 0, Math.PI / 2.4),
+      cap,
+      0,
+      0.72,
+      -0.04,
+    ),
+  )
+  own.push(
+    part(new THREE.TorusGeometry(0.11, 0.035, 3, 8), C.gold, -0.15, 0.93, 0.33),
+  )
+  own.push(
+    part(new THREE.TorusGeometry(0.11, 0.035, 3, 8), C.gold, 0.15, 0.93, 0.33),
+  )
   eyes(own, 0, 0.6, 0.38, 0.16, 0.16)
   for (const g of own) {
     g.rotateY(face)
@@ -117,22 +180,38 @@ export function heading(vx: number, vy: number) {
   return Math.atan2(-vy / UP_Z, vx)
 }
 
-export function pose(dx: number, dy: number, h: number, size: number, turn = 0, bank = 0, nod = 0, sx = 1, sy = 1, sz = 1) {
+export function pose(
+  dx: number,
+  dy: number,
+  h: number,
+  size: number,
+  turn = 0,
+  bank = 0,
+  nod = 0,
+  sx = 1,
+  sy = 1,
+  sz = 1,
+) {
   yaw.setFromAxisAngle(Y, turn)
   q4.copy(PITCH_Q).multiply(yaw)
   if (bank) q4.multiply(roll.setFromAxisAngle(X, bank))
   if (nod) q4.multiply(roll.setFromAxisAngle(Z, nod))
-  return m4.compose(lift(v3, dx, dy, h), q4, s3.set(size * sx, size * sy, size * sz))
+  return m4.compose(
+    lift(v3, dx, dy, h),
+    q4,
+    s3.set(size * sx, size * sy, size * sz),
+  )
 }
 
-export function flatAt(dx: number, dy: number, z: number, sx: number, sy: number) {
+export function flatAt(
+  dx: number,
+  dy: number,
+  z: number,
+  sx: number,
+  sy: number,
+) {
   q4.identity()
   return m4.compose(v3.set(dx, -dy, z), q4, s3.set(sx, sy, 1))
-}
-
-export function stood(model: THREE.BufferGeometry, dx: number, dy: number, size: number, turn = 0, h = 0) {
-  model.applyMatrix4(pose(dx, dy, h, size, turn))
-  return model
 }
 
 export function hash(k: number) {

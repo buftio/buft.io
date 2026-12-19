@@ -2,14 +2,16 @@ import * as THREE from 'three'
 
 const TILT = (50 * Math.PI) / 180
 const SIN = Math.sin(TILT)
-export const PITCH = new THREE.Quaternion().setFromEuler(new THREE.Euler(TILT, 0, 0))
+export const PITCH = new THREE.Quaternion().setFromEuler(
+  new THREE.Euler(TILT, 0, 0),
+)
 export const UP = new THREE.Vector3(0, 1, 0)
 
 export const yawSide = (ux: number, uy: number) => Math.atan2(uy / SIN, ux)
 export const yawAhead = (ux: number, uy: number) => Math.atan2(ux, -uy / SIN)
 export const fore = (t: number) => Math.hypot(Math.cos(t), SIN * Math.sin(t))
 
-export const clamp = (x: number) => (x < 0 ? 0 : x > 1 ? 1 : x)
+const clamp = (x: number) => (x < 0 ? 0 : x > 1 ? 1 : x)
 export const smooth = (a: number, b: number, x: number) => {
   const t = clamp((x - a) / (b - a))
   return t * t * (3 - 2 * t)
@@ -29,7 +31,11 @@ const PATH: [number, number][] = [
   [560, -470],
 ]
 const LENS = PATH.reduce<number[]>((acc, p, k) => {
-  acc.push(k ? acc[k - 1] + Math.hypot(p[0] - PATH[k - 1][0], p[1] - PATH[k - 1][1]) : 0)
+  acc.push(
+    k
+      ? acc[k - 1] + Math.hypot(p[0] - PATH[k - 1][0], p[1] - PATH[k - 1][1])
+      : 0,
+  )
   return acc
 }, [])
 const END = LENS[LENS.length - 1]
@@ -68,13 +74,15 @@ export const cycle = (cyc: number) => {
   return now
 }
 
-export const moveOf = (p: number) => smooth(0.55, 0.85, p)
-export const gateOf = (p: number) => smooth(0.47, 0.57, p) * (1 - smooth(0.86, 0.96, p))
+const moveOf = (p: number) => smooth(0.55, 0.85, p)
+export const gateOf = (p: number) =>
+  smooth(0.47, 0.57, p) * (1 - smooth(0.86, 0.96, p))
 
-export const capAngle = (k: number, c: number, p: number) => (k ? -1 : 1) * Math.PI * 2 * (c + smooth(0.47, 0.96, p))
+export const capAngle = (k: number, c: number, p: number) =>
+  (k ? -1 : 1) * Math.PI * 2 * (c + smooth(0.47, 0.96, p))
 
 export function slotOf(i: number, c: number, p: number) {
-  return (((i - c) % FLEET) + FLEET) % FLEET - moveOf(p)
+  return ((((i - c) % FLEET) + FLEET) % FLEET) - moveOf(p)
 }
 
 export function slotS(u: number) {
@@ -84,7 +92,10 @@ export function slotS(u: number) {
   return HOLD - u * GAP
 }
 
-export const laneOf = (i: number, s: number) => (i % 2 ? LANE : -LANE) * smooth(S_TOP - 10, S_TOP - 150, s) * smooth(S_BOT - 40, S_BOT + 100, s)
+export const laneOf = (i: number, s: number) =>
+  (i % 2 ? LANE : -LANE) *
+  smooth(S_TOP - 10, S_TOP - 150, s) *
+  smooth(S_BOT - 40, S_BOT + 100, s)
 
 export function shown(u: number) {
   if (u < 0) return 1 - smooth(0.55, 1, -u)
@@ -100,4 +111,8 @@ export const CAMP = [10, 80] as [number, number]
 export const CAP_TOP = [650, -120] as [number, number]
 export const CAP_BOT = [345, 790] as [number, number]
 export const BOLLARD = [152, 202] as [number, number]
-export const TOW = { from: [82, 196] as [number, number], dir: [-0.99, -0.13] as [number, number], step: 44 }
+export const TOW = {
+  from: [82, 196] as [number, number],
+  dir: [-0.99, -0.13] as [number, number],
+  step: 44,
+}

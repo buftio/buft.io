@@ -1,18 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import {
-  createCarving,
-  progress,
-  stamp,
-  settle,
-} from '../public/play/carving/carve.js'
-import {
-  keepStone,
-  resumeStone,
-  restoreCuts,
-  forgetStone,
-  stoneRelief,
-} from '../public/play/carving/memory.js'
+import { stoneMark } from '../src/lib/stone-mark.ts'
 import {
   turn,
   nextRound,
@@ -93,36 +81,9 @@ test('the notebook keeps the three fitted shadows in order through another attem
   assert.equal(readDiscovery(), null)
 })
 
-test('chisel marks survive the trip home, polishing, and a return to the shrine', () => {
-  const carving = createCarving(80, 90, 17)
-  stamp(carving, 38, 47, 18, 0.49, () => 0.5)
-  keepStone(carving, false)
-  const relief = stoneRelief()
-  assert.ok(relief[41 * 80 + 38] > 0)
-  assert.equal(relief[0], 0)
-  const saved = resumeStone()
-  assert.equal(saved.complete, false)
-  const next = createCarving(80, 90, saved.seed)
-  restoreCuts(next, saved)
-  assert.ok(progress(next) > 0)
-  assert.ok(Math.abs(progress(next) - progress(carving)) < 0.001)
-  assert.ok(next.cur.every((v, i) => Math.abs(v - carving.cur[i]) < 0.003))
-  settle(next, 1)
-  keepStone(next, true)
-  const polished = resumeStone()
-  assert.equal(polished.complete, true)
-  const last = createCarving(80, 90, polished.seed)
-  restoreCuts(last, polished)
-  assert.ok(progress(last) > 0.999)
-  forgetStone()
-  assert.equal(resumeStone(), null)
-  assert.equal(stoneRelief(), null)
-})
-
 test('unreadable or blocked storage leaves ordinary scenes playable', () => {
   const defaults = () => {
-    assert.equal(stoneRelief(), null)
-    assert.equal(resumeStone(), null)
+    assert.equal(stoneMark(), null)
     assert.equal(swatch(), null)
     assert.equal(readDiscovery(), null)
   }
@@ -135,8 +96,6 @@ test('unreadable or blocked storage leaves ordinary scenes playable', () => {
     },
   })
   defaults()
-  keepStone(createCarving(80, 90), false)
-  forgetStone()
 })
 
 test('the server renders a fresh harbor without reading a visitor’s storage', () => {

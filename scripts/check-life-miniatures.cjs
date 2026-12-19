@@ -1,20 +1,19 @@
 const assert = require('node:assert/strict')
 const { mkdirSync } = require('node:fs')
-const { chromium } = require('playwright')
+const {
+  site: base,
+  withBrowser,
+  device,
+  observeScenes,
+} = require('./lib/browser.cjs')
 
-const base = process.argv[2] || 'http://localhost:8771'
 const output = process.argv[3]
 if (output) mkdirSync(output, { recursive: true })
 
 async function inspect(browser, width, height, reduced = false) {
   const phone = width < 500
   const id = width + (reduced ? '-still' : '')
-  const page = await browser.newPage({
-    viewport: { width, height },
-    isMobile: phone,
-    hasTouch: phone,
-    reducedMotion: reduced ? 'reduce' : 'no-preference',
-  })
+  const page = await browser.newPage(device({ width, height, reduced }))
   const errors = []
   page.on('pageerror', (e) => errors.push(e.message))
   page.on('response', (r) => {
@@ -23,6 +22,7 @@ async function inspect(browser, width, height, reduced = false) {
   await page.route('**/api/visit*', (r) => r.fulfill({ status: 204 }))
   page.setDefaultTimeout(12500)
   // Observe the rendered scene. All input still goes through the browser.
+  await observeScenes(page)
   await page.addInitScript(() => {
     const play = HTMLAudioElement.prototype.play
     window.spoken = []
@@ -37,13 +37,6 @@ async function inspect(browser, width, height, reduced = false) {
       }
       return play.call(this)
     }
-    const scenes = []
-    window.__THREE_DEVTOOLS__ = new EventTarget()
-    window.__THREE_DEVTOOLS__.addEventListener('observe', ({ detail }) => {
-      if (detail.isScene) scenes.push(detail)
-    })
-    window.piece = (name) =>
-      scenes.find((scene) => scene.getObjectByName(name))?.getObjectByName(name)
     window.yarn = () => {
       const canvas = document.querySelector('.rug-preview').getContext('2d')
       return [45, 345].map((y) => canvas.getImageData(45, y, 1, 1).data.join())
@@ -378,13 +371,8 @@ async function inspect(browser, width, height, reduced = false) {
   }
 }
 
-;(async () => {
-  const browser = await chromium.launch({ channel: 'chrome' })
-  try {
-    await inspect(browser, 1440, 900)
-    await inspect(browser, 390, 844)
-    await inspect(browser, 390, 844, true)
-  } finally {
-    await browser.close()
-  }
-})()
+withBrowser(async (browser) => {
+  await inspect(browser, 1440, 900)
+  await inspect(browser, 390, 844)
+  await inspect(browser, 390, 844, true)
+})

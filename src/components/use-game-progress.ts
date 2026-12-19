@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { track } from '../../public/visit.js'
+import { track } from '@/lib/visit'
 
 export function useGameProgress(
   page: string,

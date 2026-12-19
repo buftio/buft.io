@@ -2,7 +2,9 @@ import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 
 const ANGLE = (50 * Math.PI) / 180
-export const TILT = new THREE.Quaternion().setFromEuler(new THREE.Euler(ANGLE, 0, 0))
+export const TILT = new THREE.Quaternion().setFromEuler(
+  new THREE.Euler(ANGLE, 0, 0),
+)
 export const UP_Y = Math.cos(ANGLE)
 export const UP_Z = Math.sin(ANGLE)
 
@@ -40,7 +42,13 @@ export function paint(g: THREE.BufferGeometry, color: string) {
   return g
 }
 
-export function part(shape: THREE.BufferGeometry, color: string, at: V3 = [0, 0, 0], rot: V3 = [0, 0, 0], size: V3 = [1, 1, 1]) {
+export function part(
+  shape: THREE.BufferGeometry,
+  color: string,
+  at: V3 = [0, 0, 0],
+  rot: V3 = [0, 0, 0],
+  size: V3 = [1, 1, 1],
+) {
   const g = shape.index ? shape.toNonIndexed() : shape
   if (g !== shape) shape.dispose()
   if (g.getAttribute('uv')) g.deleteAttribute('uv')
@@ -58,10 +66,26 @@ export function merged(parts: THREE.BufferGeometry[]) {
   return g
 }
 
-export function eyes(parts: THREE.BufferGeometry[], gap: number, y: number, z: number, r: number, look: [number, number] = [0, -0.35], seg = 10) {
+export function eyes(
+  parts: THREE.BufferGeometry[],
+  gap: number,
+  y: number,
+  z: number,
+  r: number,
+  look: [number, number] = [0, -0.35],
+  seg = 10,
+) {
   for (const side of [-1, 1]) {
-    parts.push(part(new THREE.CircleGeometry(r, seg), WHITE, [side * gap, y, z]))
-    parts.push(part(new THREE.CircleGeometry(r * 0.5, seg - 2), INK, [side * gap + look[0] * r, y + look[1] * r, z + r * 0.05]))
+    parts.push(
+      part(new THREE.CircleGeometry(r, seg), WHITE, [side * gap, y, z]),
+    )
+    parts.push(
+      part(new THREE.CircleGeometry(r * 0.5, seg - 2), INK, [
+        side * gap + look[0] * r,
+        y + look[1] * r,
+        z + r * 0.05,
+      ]),
+    )
   }
 }
 
@@ -70,11 +94,17 @@ const e = new THREE.Euler()
 const p = new THREE.Vector3()
 const s = new THREE.Vector3()
 
-export function stand(m: THREE.Matrix4, dx: number, dy: number, z: number, sx: number, sy = sx, sz = sx, turn = 0, lean = 0) {
+export function stand(
+  m: THREE.Matrix4,
+  dx: number,
+  dy: number,
+  z: number,
+  sx: number,
+  sy = sx,
+  sz = sx,
+  turn = 0,
+  lean = 0,
+) {
   q.setFromEuler(e.set(0, turn, lean)).premultiply(TILT)
   return m.compose(p.set(dx, -dy, z), q, s.set(sx, sy, sz))
-}
-
-export function lift(out: THREE.Vector3, dx: number, dy: number, h: number) {
-  return out.set(dx, -dy + h * UP_Y, h * UP_Z)
 }

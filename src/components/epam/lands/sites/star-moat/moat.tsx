@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, type RefObject } from 'react'
 import * as THREE from 'three'
 import { bank, LEN, STEPS } from './path'
 
-export const WATER = 320
+const WATER = 320
 const IN = -520
 const OUT = WATER + 300
 export const LAMPS = 14
@@ -96,7 +96,8 @@ function ribbon() {
       pos.set([p.x, -p.y, 2], (i * 2 + j) * 3)
       att.set([s * LEN, v], (i * 2 + j) * 2)
     }
-    if (i < n) idx.push(i * 2, i * 2 + 2, i * 2 + 1, i * 2 + 1, i * 2 + 2, i * 2 + 3)
+    if (i < n)
+      idx.push(i * 2, i * 2 + 2, i * 2 + 1, i * 2 + 1, i * 2 + 2, i * 2 + 3)
   }
   const g = new THREE.BufferGeometry()
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3))
@@ -105,9 +106,18 @@ function ribbon() {
   return g
 }
 
-export const glow = { at: new Float32Array(LAMPS).fill(-9999), lit: new Float32Array(LAMPS) }
+export const glow = {
+  at: new Float32Array(LAMPS).fill(-9999),
+  lit: new Float32Array(LAMPS),
+}
 
-export function Moat({ hope, reduced }: { hope: RefObject<number>; reduced: boolean }) {
+export function Moat({
+  hope,
+  reduced,
+}: {
+  hope: RefObject<number>
+  reduced: boolean
+}) {
   const geo = useMemo(() => ribbon(), [])
   const mat = useMemo(
     () =>
@@ -127,10 +137,13 @@ export function Moat({ hope, reduced }: { hope: RefObject<number>; reduced: bool
       }),
     [],
   )
-  useEffect(() => () => {
-    geo.dispose()
-    mat.dispose()
-  }, [geo, mat])
+  useEffect(
+    () => () => {
+      geo.dispose()
+      mat.dispose()
+    },
+    [geo, mat],
+  )
   const mesh = useRef<THREE.Mesh>(null)
   useFrame((state) => {
     const m = mesh.current?.material as THREE.ShaderMaterial | undefined
@@ -144,5 +157,13 @@ export function Moat({ hope, reduced }: { hope: RefObject<number>; reduced: bool
       u.uLit.value[i] = g.lit[i]
     }
   })
-  return <mesh ref={mesh} geometry={geo} material={mat} renderOrder={41} frustumCulled={false} />
+  return (
+    <mesh
+      ref={mesh}
+      geometry={geo}
+      material={mat}
+      renderOrder={41}
+      frustumCulled={false}
+    />
+  )
 }

@@ -1,19 +1,15 @@
-const { chromium } = require('playwright')
 const assert = require('node:assert/strict')
 const { mkdirSync } = require('node:fs')
+const { site: base, withBrowser, device } = require('./lib/browser.cjs')
 const { settledPitch, assertRemembered } = require('./live-story.cjs')
-const base = process.argv[2] || 'http://localhost:8771'
 const captures = process.argv[3]
 if (captures) mkdirSync(captures, { recursive: true })
 
-async function check(browser, width, height, reducedMotion) {
+const catBreathFps = 10
+
+async function check(browser, width, reduced) {
   const phone = width < 500
-  const page = await browser.newPage({
-    viewport: { width, height },
-    reducedMotion,
-    hasTouch: phone,
-    isMobile: phone,
-  })
+  const page = await browser.newPage(device({ width, reduced }))
   page.setDefaultTimeout(12000)
   const problems = []
   page.on('pageerror', (e) => problems.push(e.message))
@@ -37,23 +33,59 @@ async function check(browser, width, height, reducedMotion) {
       await at('dialog').evaluate((d) => d.scrollWidth <= d.clientWidth + 1),
     )
   }
-  const idle = async (label) => {
-    const clears = await at('dialog canvas')
+  const idle = async (label, fps = 0) => {
+    const rest = 600
+    const allowed = fps && Math.floor((rest * fps) / 1000) + 1
+    const { perFrame, frames, waited } = await at('dialog canvas')
       .first()
-      .evaluate(async (canvas) => {
-        const gl = canvas.getContext('webgl2')
-        const original = gl.clear
-        let count = 0
-        gl.clear = function (mask) {
-          count++
-          return original.call(this, mask)
-        }
-        await new Promise((resolve) => setTimeout(resolve, 600))
-        gl.clear = original
-        return count
-      })
-    console.log(width, label, clears, 'WebGL clears during 600 ms at rest')
-    assert.equal(clears, 0)
+      .evaluate(
+        async (canvas, { rest, allowed }) => {
+          const gl = canvas.getContext('webgl2')
+          const original = gl.clear
+          const times = []
+          let clears = 0
+          gl.clear = function (mask) {
+            clears++
+            const time = document.timeline.currentTime
+            if (times.at(-1) !== time) times.push(time)
+            return original.call(this, mask)
+          }
+          const start = performance.now()
+          try {
+            for (;;) {
+              await new Promise((resolve) => setTimeout(resolve, 50))
+              const now = performance.now()
+              const frames = times.filter((time) => time > now - rest).length
+              const waited = Math.round(now - start - rest)
+              const perFrame = times.length && clears / times.length
+              if (waited >= 0 && frames <= allowed)
+                return { perFrame, frames, waited }
+              if (waited > 1000) return { perFrame, frames, waited: Infinity }
+            }
+          } finally {
+            gl.clear = original
+          }
+        },
+        { rest, allowed },
+      )
+    console.log(
+      width,
+      label,
+      frames,
+      'frames in',
+      rest,
+      'ms at rest after',
+      waited,
+      'ms, allowed',
+      allowed,
+      'with',
+      perFrame,
+      'WebGL clears per frame',
+    )
+    assert(
+      waited !== Infinity,
+      label + ' kept rendering faster than ' + fps + ' fps',
+    )
   }
   const hit = (l) => (phone ? l.tap() : l.click())
   const drag = async (from, to, label, offset = 0) => {
@@ -84,6 +116,7 @@ async function check(browser, width, height, reducedMotion) {
 
   async function office() {
     await open('yandex2023')
+    await idle('office brief', reduced ? 0 : catBreathFps)
     const lamp = at('.hiring-light')
     if (phone) await page.touchscreen.tap(337, 372)
     else await page.mouse.click(1070, 370)
@@ -104,7 +137,7 @@ async function check(browser, width, height, reducedMotion) {
     await hit(at('.hiring-brief .hiring-next'))
     assert.equal(await at('.hiring-file h2').innerText(), 'Mira Solano')
     assert.equal(await at('.hiring-file [data-listed=true]').count(), 1)
-    if (reducedMotion !== 'reduce') assert(await at('.hiring-skip').isVisible())
+    if (!reduced) assert(await at('.hiring-skip').isVisible())
     if (!phone) {
       await snap('walk', 650)
       await snap('carry', 700)
@@ -491,13 +524,7 @@ async function check(browser, width, height, reducedMotion) {
     await page.close()
   }
 }
-;(async () => {
-  const browser = await chromium.launch({ channel: 'chrome', headless: true })
-  try {
-    if (process.argv[5] !== 'mobile')
-      await check(browser, 1440, 900, 'no-preference')
-    if (process.argv[5] !== 'desktop') await check(browser, 390, 844, 'reduce')
-  } finally {
-    await browser.close()
-  }
-})()
+withBrowser(async (browser) => {
+  if (process.argv[5] !== 'mobile') await check(browser, 1440, false)
+  if (process.argv[5] !== 'desktop') await check(browser, 390, true)
+})

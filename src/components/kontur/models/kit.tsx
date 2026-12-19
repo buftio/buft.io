@@ -106,30 +106,6 @@ export function Columns({
     </>
   )
 }
-export function Pediment({ color = '#c9d6e6' }: { color?: string }) {
-  return (
-    <>
-      <Clay
-        color={color}
-        size={[1.68, 0.16, 1.05]}
-        position={[0, 1.4, -0.03]}
-      />
-      <Clay
-        shape="wedge"
-        color={color}
-        size={[0.84, 0.34, 1.02]}
-        position={[-0.84, 1.47, -0.03]}
-      />
-      <Clay
-        shape="wedge"
-        color={color}
-        size={[0.84, 0.34, 1.02]}
-        position={[0.84, 1.47, -0.03]}
-        rotation={[0, Math.PI, 0]}
-      />
-    </>
-  )
-}
 export function BankLink({ children }: { children?: ReactNode }) {
   return (
     <group>

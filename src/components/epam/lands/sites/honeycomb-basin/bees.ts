@@ -1,11 +1,49 @@
 import type { P } from './layout'
 import type { Comb } from './state'
 
-export type Bee = { phase: number; t: number; dur: number; cell: number; x: number; y: number; ax: number; ay: number; cx: number; cy: number; bx: number; by: number; yaw: number; seed: number; cargo: boolean }
-type Swarm = { comb: Comb; alarm: number; hub: P; door: [number, number, number]; rnd: () => number }
+export type Bee = {
+  phase: number
+  t: number
+  dur: number
+  cell: number
+  x: number
+  y: number
+  ax: number
+  ay: number
+  cx: number
+  cy: number
+  bx: number
+  by: number
+  yaw: number
+  seed: number
+  cargo: boolean
+}
+type Swarm = {
+  comb: Comb
+  alarm: number
+  hub: P
+  door: [number, number, number]
+  rnd: () => number
+}
 
 export const swarm = (n: number, hub: P, rnd: () => number): Bee[] =>
-  Array.from({ length: n }, (_, k) => ({ phase: 0, t: rnd() * 4, dur: 0, cell: -1, x: hub[0], y: hub[1], ax: 0, ay: 0, cx: 0, cy: 0, bx: 0, by: 0, yaw: 0, seed: k / n, cargo: false }))
+  Array.from({ length: n }, (_, k) => ({
+    phase: 0,
+    t: rnd() * 4,
+    dur: 0,
+    cell: -1,
+    x: hub[0],
+    y: hub[1],
+    ax: 0,
+    ay: 0,
+    cx: 0,
+    cy: 0,
+    bx: 0,
+    by: 0,
+    yaw: 0,
+    seed: k / n,
+    cargo: false,
+  }))
 
 export function bee(h: Swarm, b: Bee, t: number, dt: number) {
   const comb = h.comb
@@ -50,7 +88,12 @@ export function bee(h: Swarm, b: Bee, t: number, dt: number) {
     b.y = c.y + Math.cos(t * 4 + b.seed * 7) * 10
     b.yaw += dt * 3
     if (t - b.t > b.dur) {
-      if (comb.ct[b.cell] === 0) comb.setLevel(b.cell, Math.max(0, Math.round((comb.level(b.cell, t) - 0.34) * 100) / 100), t)
+      if (comb.ct[b.cell] === 0)
+        comb.setLevel(
+          b.cell,
+          Math.max(0, Math.round((comb.level(b.cell, t) - 0.34) * 100) / 100),
+          t,
+        )
       if (comb.lt[b.cell] < 0.05) comb.setLevel(b.cell, 0, t)
       b.cargo = true
       fly(h, b, h.door[0], h.door[1] - 20, 3, t, -1)
@@ -58,7 +101,15 @@ export function bee(h: Swarm, b: Bee, t: number, dt: number) {
   } else if (b.phase === 4 && h.alarm < 0.3) b.phase = 0
 }
 
-function fly(h: Swarm, b: Bee, x: number, y: number, phase: number, t: number, cell: number) {
+function fly(
+  h: Swarm,
+  b: Bee,
+  x: number,
+  y: number,
+  phase: number,
+  t: number,
+  cell: number,
+) {
   b.ax = b.x
   b.ay = b.y
   b.bx = x

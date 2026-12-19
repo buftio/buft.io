@@ -3,7 +3,13 @@ import { sample, type Spine } from './spine'
 
 const hold = (lo: number, hi: number, gaps: [number, number][]) => {
   const out: { t: number; s: number; yaw: number }[] = []
-  for (let t = lo; t <= hi; t += 0.019) if (!gaps.some(([a, b]) => t > a && t < b)) out.push({ t, s: 32 + 26 * Math.sin(Math.PI * Math.min(1, t * 1.15)), yaw: 0 })
+  for (let t = lo; t <= hi; t += 0.019)
+    if (!gaps.some(([a, b]) => t > a && t < b))
+      out.push({
+        t,
+        s: 32 + 26 * Math.sin(Math.PI * Math.min(1, t * 1.15)),
+        yaw: 0,
+      })
   return out
 }
 
@@ -51,8 +57,14 @@ export function pegSpots(sp: Spine) {
 export const ropeColors = (mesh: THREE.InstancedMesh) => {
   const c = new THREE.Color()
   for (let i = 0; i < COUNT.ropes; i++) {
-    const hex = i < ROPE.tether ? '#ffcf5a' : i < ROPE.rod ? '#c89a6a' : i === ROPE.rod ? '#6b4325' : '#2a1630'
+    const hex =
+      i < ROPE.tether
+        ? '#ffcf5a'
+        : i < ROPE.rod
+          ? '#c89a6a'
+          : i === ROPE.rod
+            ? '#6b4325'
+            : '#2a1630'
     mesh.setColorAt(i, c.set(hex))
   }
 }
-

@@ -1,20 +1,19 @@
 const { assertRemembered } = require('./live-story.cjs')
-const { chromium } = require('playwright')
 const sharp = require('sharp')
 const fs = require('node:fs')
 const assert = require('node:assert/strict')
-const base = process.argv[2] || 'http://localhost:8771'
+const { site: base, withBrowser, device } = require('./lib/browser.cjs')
 const dir = process.argv[3]
 if (dir) fs.mkdirSync(dir, { recursive: true })
 async function scene(browser, slug, mobile = false) {
-  const page = await browser.newPage({
-    viewport: mobile
-      ? { width: 390, height: 844 }
-      : { width: 1440, height: 900 },
-    deviceScaleFactor: slug === 'epam2021' ? 1.5 : 1,
-    hasTouch: mobile,
-    reducedMotion: mobile ? 'reduce' : 'no-preference',
-  })
+  const page = await browser.newPage(
+    device({
+      width: mobile ? 390 : 1440,
+      mobile: false,
+      reduced: mobile,
+      deviceScaleFactor: slug === 'epam2021' ? 1.5 : 1,
+    }),
+  )
   const errors = []
   page.on('pageerror', (e) => errors.push(e.message))
   await page.route('**/api/visit*', (r) => r.fulfill({ status: 204 }))
@@ -489,18 +488,10 @@ async function port(browser, mobile = false) {
   await page.locator('.harbor-stage:not([data-full])').waitFor()
   await finish()
 }
-;(async () => {
-  const browser = await chromium.launch({
-    channel: 'chrome',
-    args: ['--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
-  })
-  try {
-    await lens(browser)
-    await port(browser)
-    await port(browser, true)
-    await tapDelivery(browser)
-    await town(browser)
-  } finally {
-    await browser.close()
-  }
-})()
+withBrowser(async (browser) => {
+  await lens(browser)
+  await port(browser)
+  await port(browser, true)
+  await tapDelivery(browser)
+  await town(browser)
+})

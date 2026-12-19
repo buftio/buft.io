@@ -1,15 +1,10 @@
-const { chromium } = require('playwright')
 const assert = require('node:assert/strict')
 const sharp = require('sharp')
 const { cafeFrame, cafePlate } = require('../src/components/glite/framing.ts')
-const site = process.argv[2] || 'http://localhost:8771'
+const { site, withBrowser, device, phone } = require('./lib/browser.cjs')
 
 async function retry(browser, name) {
-  const page = await browser.newPage({
-    viewport: { width: 390, height: 844 },
-    hasTouch: true,
-    isMobile: true,
-  })
+  const page = await browser.newPage(phone)
   try {
     page.setDefaultTimeout(7500)
     await page.route('**/api/visit*', (r) => r.fulfill({ status: 204 }))
@@ -40,11 +35,7 @@ async function retry(browser, name) {
 async function slowVisit(browser, fault) {
   const model = fault === 'model'
   const slug = model ? 'glite2025' : 'kontur2017'
-  const page = await browser.newPage({
-    viewport: { width: 390, height: 844 },
-    hasTouch: true,
-    isMobile: true,
-  })
+  const page = await browser.newPage(phone)
   const { promise, resolve } = Promise.withResolvers()
   let stalled = true
   let requests = 0
@@ -107,11 +98,9 @@ async function slowVisit(browser, fault) {
 }
 
 async function progressiveLens(browser) {
-  const page = await browser.newPage({
-    viewport: { width: 1440, height: 900 },
-    deviceScaleFactor: 1.5,
-    reducedMotion: 'reduce',
-  })
+  const page = await browser.newPage(
+    device({ reduced: true, deviceScaleFactor: 1.5 }),
+  )
   const { promise, resolve } = Promise.withResolvers()
   let detailed = 0,
     whole = 0
@@ -195,10 +184,9 @@ async function progressiveLens(browser) {
 }
 
 async function restoreFrame(browser, slug) {
-  const page = await browser.newPage({
-    viewport: { width: 390, height: 844 },
-    reducedMotion: 'reduce',
-  })
+  const page = await browser.newPage(
+    device({ width: 390, touch: false, reduced: true }),
+  )
   try {
     page.setDefaultTimeout(7500)
     await page.route('**/api/visit*', (r) => r.fulfill({ status: 204 }))
@@ -397,20 +385,13 @@ async function controls(browser, reducedMotion) {
   }
 }
 
-;(async () => {
-  const browser = await chromium.launch({ channel: 'chrome' })
-  try {
-    await progressiveLens(browser)
-    await solidFrames(browser)
-    for (const slug of ['quantori2024', 'epam2021'])
-      await restoreFrame(browser, slug)
-    for (const model of ['sitting', 'rock', 'valley'])
-      await retry(browser, model)
-    for (const fault of ['model', 'script', 'offline'])
-      await slowVisit(browser, fault)
-    for (const mode of ['reduce', 'no-preference'])
-      await controls(browser, mode)
-  } finally {
-    await browser.close()
-  }
-})()
+withBrowser(async (browser) => {
+  await progressiveLens(browser)
+  await solidFrames(browser)
+  for (const slug of ['quantori2024', 'epam2021'])
+    await restoreFrame(browser, slug)
+  for (const model of ['sitting', 'rock', 'valley']) await retry(browser, model)
+  for (const fault of ['model', 'script', 'offline'])
+    await slowVisit(browser, fault)
+  for (const mode of ['reduce', 'no-preference']) await controls(browser, mode)
+})

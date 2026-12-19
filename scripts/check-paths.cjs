@@ -1,26 +1,23 @@
 // node scripts/check-paths.cjs http://localhost:8771
-const { chromium } = require('playwright')
 const assert = require('node:assert/strict')
-const { projects } = require('../src/lib/projects.ts')
 const { assertLiveStory, storyLoop, storyDoor } = require('./live-story.cjs')
+const {
+  site: base,
+  projects,
+  withBrowser,
+  device,
+  desktop,
+  phone: phones,
+} = require('./lib/browser.cjs')
 
-const base = process.argv[2] || 'http://localhost:8771'
 const places = storyLoop.map((id) => projects.find((p) => p.id === id))
 const url = (index) => '/p/' + places[index].slug
 const destination = (index) =>
   'dialog[data-project="' + places[index].slug + '"]'
-const phones = {
-  viewport: { width: 390, height: 844 },
-  hasTouch: true,
-  isMobile: true,
-}
-const desktop = { viewport: { width: 1440, height: 900 } }
-
 async function walk(browser, phone) {
-  const page = await browser.newPage({
-    ...(phone ? phones : desktop),
-    reducedMotion: phone ? 'reduce' : 'no-preference',
-  })
+  const page = await browser.newPage(
+    device({ width: phone ? 390 : 1440, reduced: phone }),
+  )
   page.setDefaultTimeout(12500)
   const errors = []
   const documents = []
@@ -255,23 +252,15 @@ async function shores(browser, javascript) {
   }
 }
 
-;(async () => {
-  const browser = await chromium.launch({
-    channel: 'chrome',
-    args: ['--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
-  })
-  try {
-    for (const test of [
-      () => walk(browser, true),
-      () => walk(browser, false),
-      () => shores(browser, true),
-      () => shores(browser, false),
-    ])
-      await test().catch((e) => {
-        console.error(e)
-        process.exitCode = 1
-      })
-  } finally {
-    await browser.close()
-  }
-})()
+withBrowser(async (browser) => {
+  for (const test of [
+    () => walk(browser, true),
+    () => walk(browser, false),
+    () => shores(browser, true),
+    () => shores(browser, false),
+  ])
+    await test().catch((e) => {
+      console.error(e)
+      process.exitCode = 1
+    })
+})

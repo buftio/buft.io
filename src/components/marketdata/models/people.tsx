@@ -12,7 +12,7 @@ import {
   type Vec3,
 } from './clay'
 
-export const shopperPoses = [
+const shopperPoses = [
   'stand',
   'push',
   'sit',
@@ -21,7 +21,7 @@ export const shopperPoses = [
   'dance',
   'recline',
 ] as const
-export type ShopperPose = (typeof shopperPoses)[number]
+type ShopperPose = (typeof shopperPoses)[number]
 
 export type ShopperProps = GroupProps & {
   pose?: ShopperPose
@@ -368,60 +368,6 @@ export function Shopper({
           delighted={layout.delighted}
         />
       </group>
-    </group>
-  )
-}
-
-export type YarnSpoolProps = GroupProps & { color?: string }
-
-export function YarnSpool({ color = rugColors[0], ...props }: YarnSpoolProps) {
-  const rings = useMemo<Item[]>(
-    () => [
-      {
-        position: [0, 0.09, 0],
-        rotation: [Math.PI / 2, 0, 0],
-        scale: [0.46, 0.46, 0.3],
-      },
-      {
-        position: [0, 0.16, 0],
-        rotation: [Math.PI / 2, 0, 0],
-        scale: [0.47, 0.47, 0.3],
-      },
-      {
-        position: [0, 0.23, 0],
-        rotation: [Math.PI / 2, 0, 0],
-        scale: [0.46, 0.46, 0.3],
-      },
-    ],
-    [],
-  )
-  return (
-    <group {...props} name="yarn-spool">
-      <Clay
-        shape="cylinder"
-        color={palette.wood}
-        size={[0.12, 0.3, 0.12]}
-        position={[0, 0.15, 0]}
-      />
-      <Clay
-        shape="cylinder"
-        color={palette.darkWood}
-        size={[0.28, 0.03, 0.28]}
-        position={[0, 0.015, 0]}
-      />
-      <Clay
-        shape="cylinder"
-        color={palette.darkWood}
-        size={[0.28, 0.03, 0.28]}
-        position={[0, 0.285, 0]}
-      />
-      <Clay
-        shape="cylinder"
-        color={color}
-        size={[0.22, 0.22, 0.22]}
-        position={[0, 0.15, 0]}
-      />
-      <Instanced shape="torus" color={color} items={rings} />
     </group>
   )
 }

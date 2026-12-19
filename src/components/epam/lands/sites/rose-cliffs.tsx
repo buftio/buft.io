@@ -5,7 +5,12 @@ import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import type { SceneProps } from '../registry'
 import { threat } from '../threat'
-import { cliffGeometry, shadowGeometry, signGeometry, SIGNS } from './rose-cliffs/cliff'
+import {
+  cliffGeometry,
+  shadowGeometry,
+  signGeometry,
+  SIGNS,
+} from './rose-cliffs/cliff'
 import { Clod } from './rose-cliffs/clod'
 import { TILT } from './rose-cliffs/kit'
 import { BEACON, LANES } from './rose-cliffs/layout'
@@ -38,13 +43,30 @@ function signTexture() {
 function cableGeometry() {
   const pts: number[] = []
   for (const lane of LANES)
-    for (let i = 1; i < lane.length; i++) pts.push(lane[i - 1].x, lane[i - 1].y, lane[i - 1].z, lane[i].x, lane[i].y, lane[i].z)
-  return new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(pts, 3))
+    for (let i = 1; i < lane.length; i++)
+      pts.push(
+        lane[i - 1].x,
+        lane[i - 1].y,
+        lane[i - 1].z,
+        lane[i].x,
+        lane[i].y,
+        lane[i].z,
+      )
+  return new THREE.BufferGeometry().setAttribute(
+    'position',
+    new THREE.Float32BufferAttribute(pts, 3),
+  )
 }
 
 export default function Scene({ land, reduced }: SceneProps) {
   const res = useMemo(
-    () => ({ cliff: cliffGeometry(), shadow: shadowGeometry(), signs: signGeometry(), cable: cableGeometry(), tex: signTexture() }),
+    () => ({
+      cliff: cliffGeometry(),
+      shadow: shadowGeometry(),
+      signs: signGeometry(),
+      cable: cableGeometry(),
+      tex: signTexture(),
+    }),
     [],
   )
   useEffect(() => () => Object.values(res).forEach((r) => r.dispose()), [res])
@@ -65,7 +87,8 @@ export default function Scene({ land, reduced }: SceneProps) {
     const a = alarm.current
     if (!flame.current || !halo.current) return
     flame.current.visible = halo.current.visible = a > 0.02
-    const f = a * (1 + Math.sin(w.fire * 13) * 0.12 + Math.sin(w.fire * 7.3) * 0.08)
+    const f =
+      a * (1 + Math.sin(w.fire * 13) * 0.12 + Math.sin(w.fire * 7.3) * 0.08)
     flame.current.scale.set(46 * a, 120 * f, 46 * a)
     halo.current.scale.setScalar(420 * f + 1e-3)
   })
@@ -73,7 +96,12 @@ export default function Scene({ land, reduced }: SceneProps) {
   return (
     <group>
       <mesh geometry={res.shadow} renderOrder={44}>
-        <meshBasicMaterial vertexColors transparent opacity={0.22} depthWrite={false} />
+        <meshBasicMaterial
+          vertexColors
+          transparent
+          opacity={0.22}
+          depthWrite={false}
+        />
       </mesh>
       <mesh geometry={res.cliff} renderOrder={46}>
         <meshStandardMaterial vertexColors flatShading roughness={0.85} />
@@ -84,11 +112,28 @@ export default function Scene({ land, reduced }: SceneProps) {
       <lineSegments geometry={res.cable} renderOrder={46}>
         <lineBasicMaterial color="#2a1630" />
       </lineSegments>
-      <mesh ref={halo} position={[BEACON.x, BEACON.y, 4]} visible={false} renderOrder={44}>
+      <mesh
+        ref={halo}
+        position={[BEACON.x, BEACON.y, 4]}
+        visible={false}
+        renderOrder={44}
+      >
         <circleGeometry args={[1, 32]} />
-        <meshBasicMaterial color="#ffa04d" transparent opacity={0.45} depthWrite={false} blending={THREE.AdditiveBlending} />
+        <meshBasicMaterial
+          color="#ffa04d"
+          transparent
+          opacity={0.45}
+          depthWrite={false}
+          blending={THREE.AdditiveBlending}
+        />
       </mesh>
-      <mesh ref={flame} position={[BEACON.x, BEACON.y + 40, BEACON.z]} quaternion={TILT} visible={false} renderOrder={49}>
+      <mesh
+        ref={flame}
+        position={[BEACON.x, BEACON.y + 40, BEACON.z]}
+        quaternion={TILT}
+        visible={false}
+        renderOrder={49}
+      >
         <coneGeometry args={[1, 1, 7]} />
         <meshBasicMaterial color="#ffb347" toneMapped={false} />
       </mesh>

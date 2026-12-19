@@ -19,7 +19,7 @@ const names: Record<Site, string> = {
   rocket: 'Rocket',
   booth: 'Customs',
 }
-export type Delivery = { site: Site; label: string; item: Item }
+type Delivery = { site: Site; label: string; item: Item }
 export type Job = Delivery | { route: Route; label: string }
 
 function delivery(site: Site, item?: Item): Delivery | undefined {

@@ -1,5 +1,22 @@
 import * as THREE from 'three'
-import { BEACH, C, EYE_AT, hash, KIDS, LEAN, NEEDLE, PIN_H, PIN_TONES, PINS, riverX, S, SPOOL, TILT, UMBRELLAS, type Path } from './data'
+import {
+  BEACH,
+  C,
+  EYE_AT,
+  hash,
+  KIDS,
+  LEAN,
+  NEEDLE,
+  PIN_H,
+  PIN_TONES,
+  PINS,
+  riverX,
+  S,
+  SPOOL,
+  TILT,
+  UMBRELLAS,
+  type Path,
+} from './data'
 import { SPOOL_TOP } from './geo'
 
 export const CARTS = 12
@@ -73,13 +90,35 @@ function place(gx: number, gy: number, mx: number, my: number, mz: number) {
   return p.set(gx + mx, -gy + my * C - mz * S, my * S + mz * C)
 }
 
-function stand(mesh: THREE.InstancedMesh, i: number, gx: number, gy: number, mx: number, my: number, mz: number, size = 1, turn = 0, roll = 0, sy = 1, tip = 0) {
+function stand(
+  mesh: THREE.InstancedMesh,
+  i: number,
+  gx: number,
+  gy: number,
+  mx: number,
+  my: number,
+  mz: number,
+  size = 1,
+  turn = 0,
+  roll = 0,
+  sy = 1,
+  tip = 0,
+) {
   place(gx, gy, mx, my, mz)
   q.copy(PQ).multiply(q2.setFromEuler(e.set(tip, turn, roll)))
   mesh.setMatrixAt(i, m.compose(p, q, sc.set(size, size * sy, size)))
 }
 
-function flat(mesh: THREE.InstancedMesh, i: number, x: number, y: number, z: number, sx: number, sy: number, angle = 0) {
+function flat(
+  mesh: THREE.InstancedMesh,
+  i: number,
+  x: number,
+  y: number,
+  z: number,
+  sx: number,
+  sy: number,
+  angle = 0,
+) {
   q.setFromAxisAngle(AXIS, angle)
   mesh.setMatrixAt(i, m.compose(p.set(x, y, z), q, sc.set(sx, sy, 1)))
 }
@@ -108,7 +147,14 @@ const at = (path: Path, s: number) => {
   return { i, u: f - Math.floor(f), j: (i + 1) % path.n }
 }
 
-function step(path: Path, st: State, k: number, dt: number, rush: number, live: boolean) {
+function step(
+  path: Path,
+  st: State,
+  k: number,
+  dt: number,
+  rush: number,
+  live: boolean,
+) {
   if (st.hold[k] > 0) {
     st.hold[k] -= dt
     return
@@ -120,13 +166,17 @@ function step(path: Path, st: State, k: number, dt: number, rush: number, live: 
   const after = at(path, st.s[k]).i
   for (let n = 0; n < 3; n++) {
     const stop = path.stops[n]
-    const crossed = before <= after ? stop > before && stop <= after : stop > before || stop <= after
+    const crossed =
+      before <= after
+        ? stop > before && stop <= after
+        : stop > before || stop <= after
     if (!crossed || st.last[k] === n) continue
     st.last[k] = n
     st.hold[k] = HOLD[n]
     st.s[k] = stop * path.step
     if (n === 0) st.lost[k] = 0
-    if (n === 1 && live) drop(st, path.gx[stop], path.fy[stop], path.h[stop] - 80)
+    if (n === 1 && live)
+      drop(st, path.gx[stop], path.fy[stop], path.h[stop] - 80)
   }
   if (!live) return
   for (const sag of st.sags) {
@@ -151,7 +201,13 @@ export function makeState(path: Path): State {
     sags: [],
     time: 0,
   }
-  for (let i = 2; i < path.n - 2; i++) if (path.h[i] < 200 && path.h[i] < path.h[i - 1] && path.h[i] <= path.h[i + 1]) st.sags.push(i)
+  for (let i = 2; i < path.n - 2; i++)
+    if (
+      path.h[i] < 200 &&
+      path.h[i] < path.h[i - 1] &&
+      path.h[i] <= path.h[i + 1]
+    )
+      st.sags.push(i)
   let lead = 0
   for (let k = CARTS - 1; k >= 0; k--) {
     lead += 3.3 + hash(k + 3) * 2.3
@@ -160,14 +216,25 @@ export function makeState(path: Path): State {
   return st
 }
 
-function cart(r: Rig, path: Path, st: State, k: number, now: number, dim: number) {
+function cart(
+  r: Rig,
+  path: Path,
+  st: State,
+  k: number,
+  now: number,
+  dim: number,
+) {
   const { i, u, j } = at(path, st.s[k])
   const x = path.x[i] + (path.x[j] - path.x[i]) * u
   const y = path.y[i] + (path.y[j] - path.y[i]) * u
   const z = path.z[i] + (path.z[j] - path.z[i]) * u
   const moving = st.hold[k] <= 0
   const lean = moving ? (path.speed[i] - 1) * 0.12 : 0
-  st.swing[k] += (lean + Math.sin(now * (1.6 + hash(k) * 0.6) + k * 2.1) * (moving ? 0.07 : 0.03) - st.swing[k]) * 0.08
+  st.swing[k] +=
+    (lean +
+      Math.sin(now * (1.6 + hash(k) * 0.6) + k * 2.1) * (moving ? 0.07 : 0.03) -
+      st.swing[k]) *
+    0.08
   q.copy(PQ).multiply(q2.setFromEuler(e.set(0, 0, st.swing[k])))
   m.compose(p.set(x, y, z), q, sc.set(1, 1, 1))
   r.carts.setMatrixAt(k, m)
@@ -177,12 +244,24 @@ function cart(r: Rig, path: Path, st: State, k: number, now: number, dim: number
   for (let n = 0; n < 2; n++) {
     const slot = k * 2 + n
     const side = n ? 12 : -12
-    if (east && !(n === 1 && st.lost[k])) r.pots.setMatrixAt(slot, m2.copy(m).multiply(ZERO_T.makeTranslation(side * 1.1, -68 - n * 4, n ? -5 : 7)))
+    if (east && !(n === 1 && st.lost[k]))
+      r.pots.setMatrixAt(
+        slot,
+        m2
+          .copy(m)
+          .multiply(
+            ZERO_T.makeTranslation(side * 1.1, -68 - n * 4, n ? -5 : 7),
+          ),
+      )
     else hide(r.pots, slot)
     if (west && (n === 0 || many)) {
-      const bob = Math.abs(Math.sin(now * 7 + k + n)) * (path.h[i] < 220 ? 14 : 3)
+      const bob =
+        Math.abs(Math.sin(now * 7 + k + n)) * (path.h[i] < 220 ? 14 : 3)
       const off = many ? side * 1.1 : 0
-      r.riders.setMatrixAt(slot, m2.copy(m).multiply(ZERO_T.makeTranslation(off, -64 + bob, n ? -6 : 6)))
+      r.riders.setMatrixAt(
+        slot,
+        m2.copy(m).multiply(ZERO_T.makeTranslation(off, -64 + bob, n ? -6 : 6)),
+      )
     } else hide(r.riders, slot)
   }
   const fx = path.gx[i] + path.h[i] * 0.12
@@ -223,13 +302,29 @@ function swinger(r: Rig, now: number) {
   r.rope.quaternion.copy(q)
   r.rope.scale.set(1, 150, 1)
   m.compose(p, q, sc.set(1, 1, 1))
-  r.riders.setMatrixAt(SWING, m2.copy(m).multiply(ZERO_T.makeTranslation(0, -172, 0)))
+  r.riders.setMatrixAt(
+    SWING,
+    m2.copy(m).multiply(ZERO_T.makeTranslation(0, -172, 0)),
+  )
 }
 
 function beach(r: Rig, now: number, dim: number) {
   UMBRELLAS.forEach(([x, z], k) => {
     if (dim > 0.5) return hide(r.riders, SUN + k)
-    stand(r.riders, SUN + k, BEACH[0], BEACH[1], x + 30, 16, z + 20, 1.1, 0, Math.sin(now * 0.8 + k * 2) * 0.25, 1, -1.35)
+    stand(
+      r.riders,
+      SUN + k,
+      BEACH[0],
+      BEACH[1],
+      x + 30,
+      16,
+      z + 20,
+      1.1,
+      0,
+      Math.sin(now * 0.8 + k * 2) * 0.25,
+      1,
+      -1.35,
+    )
   })
   for (let k = 0; k < 3; k++) {
     const f = (now / 14 + k / 3) % 1
@@ -243,35 +338,113 @@ function beach(r: Rig, now: number, dim: number) {
     const gy = sy + (ty - sy) * u + Math.sin(u * Math.PI) * (120 + k * 30)
     const fade = Math.min(1, f * 12, (1 - f) * 8)
     if (fade <= 0.02) hide(r.riders, WALK + k)
-    else stand(r.riders, WALK + k, gx, gy, 0, 18 + Math.abs(Math.sin(now * 9 + k)) * 6, 0, fade, -0.7, 0)
+    else
+      stand(
+        r.riders,
+        WALK + k,
+        gx,
+        gy,
+        0,
+        18 + Math.abs(Math.sin(now * 9 + k)) * 6,
+        0,
+        fade,
+        -0.7,
+        0,
+      )
   }
 }
 
 function workers(r: Rig, st: State, now: number, dim: number, busy: number) {
   const a = st.spin - 0.35
-  stand(r.workers, 0, SPOOL[0], SPOOL[1], 150 * Math.cos(a), SPOOL_TOP + 18 + Math.abs(Math.sin(now * 8)) * 3, -150 * Math.sin(a), 1.15, a - Math.PI / 2)
-  stand(r.workers, 1, SPOOL[0], SPOOL[1], 300, 188 + busy * Math.abs(Math.sin(now * 10)) * 16, 40, 1.15, -0.3)
+  stand(
+    r.workers,
+    0,
+    SPOOL[0],
+    SPOOL[1],
+    150 * Math.cos(a),
+    SPOOL_TOP + 18 + Math.abs(Math.sin(now * 8)) * 3,
+    -150 * Math.sin(a),
+    1.15,
+    a - Math.PI / 2,
+  )
+  stand(
+    r.workers,
+    1,
+    SPOOL[0],
+    SPOOL[1],
+    300,
+    188 + busy * Math.abs(Math.sin(now * 10)) * 16,
+    40,
+    1.15,
+    -0.3,
+  )
   const f = (now / 7) % 1
   const go = f < 0.5
   const u = go ? f * 2 : 2 - f * 2
   const lx = -150 + u * 260
   const walk = Math.abs(Math.sin(now * 9)) * 5
-  stand(r.workers, 2, SPOOL[0], SPOOL[1], lx, 18 + walk, 150, 1.15, go ? 0.8 : -0.8)
+  stand(
+    r.workers,
+    2,
+    SPOOL[0],
+    SPOOL[1],
+    lx,
+    18 + walk,
+    150,
+    1.15,
+    go ? 0.8 : -0.8,
+  )
   if (go) stand(r.pots, LOADER, SPOOL[0], SPOOL[1], lx, 38 + walk, 150, 1.1)
   else hide(r.pots, LOADER)
   const top = EYE_AT + 70
-  const lookUp = Math.abs(Math.sin(now * (dim > 0.2 ? 9 : 1.3))) * (dim > 0.2 ? 20 : 5)
-  stand(r.workers, 3, NEEDLE[0], NEEDLE[1], top * Math.sin(LEAN), top * Math.cos(LEAN) + lookUp, 0, 1.15, Math.sin(now * 0.5) * 0.9)
+  const lookUp =
+    Math.abs(Math.sin(now * (dim > 0.2 ? 9 : 1.3))) * (dim > 0.2 ? 20 : 5)
+  stand(
+    r.workers,
+    3,
+    NEEDLE[0],
+    NEEDLE[1],
+    top * Math.sin(LEAN),
+    top * Math.cos(LEAN) + lookUp,
+    0,
+    1.15,
+    Math.sin(now * 0.5) * 0.9,
+  )
   const c = (now / 16) % 1
-  const climb = c < 0.75 ? 110 + (c / 0.75) * 400 * (0.5 - Math.cos((c / 0.75) * Math.PI) * 0.5) : 510 - ((c - 0.75) / 0.25) * 400
+  const climb =
+    c < 0.75
+      ? 110 + (c / 0.75) * 400 * (0.5 - Math.cos((c / 0.75) * Math.PI) * 0.5)
+      : 510 - ((c - 0.75) / 0.25) * 400
   const pause = c < 0.75 ? Math.abs(Math.sin(now * 6)) * 4 : 0
-  stand(r.workers, 4, NEEDLE[0], NEEDLE[1], climb * Math.sin(LEAN) + 4, climb * Math.cos(LEAN) + pause, 50, 1.1, Math.PI)
-  stand(r.workers, 5, NEEDLE[0], NEEDLE[1], -95, 32 + Math.abs(Math.sin(now * 4)) * 6, 70, 1.15, 0.4)
+  stand(
+    r.workers,
+    4,
+    NEEDLE[0],
+    NEEDLE[1],
+    climb * Math.sin(LEAN) + 4,
+    climb * Math.cos(LEAN) + pause,
+    50,
+    1.1,
+    Math.PI,
+  )
+  stand(
+    r.workers,
+    5,
+    NEEDLE[0],
+    NEEDLE[1],
+    -95,
+    32 + Math.abs(Math.sin(now * 4)) * 6,
+    70,
+    1.15,
+    0.4,
+  )
 }
 
 function beads(r: Rig, now: number) {
   for (let k = 0; k < COUNT.beads; k++) {
-    const dy = -1300 + ((hash(k * 3) + (now * (40 + hash(k * 7) * 30)) / 2600) % 1) * 2600
+    const dy =
+      -1300 +
+      ((hash(k * 3) + (now * (40 + hash(k * 7) * 30)) / 2600) % 1) * 2600
     const x = riverX(dy) + (hash(k * 11) - 0.5) * 210
     flat(r.beads, k, x, -dy, 3, 1, 1, now * 0.3 + k)
     if (k % 3 === 0) stand(r.pots, BEADPOT + k / 3, x, dy, 0, 2, 0, 1)
@@ -293,8 +466,17 @@ function drops(r: Rig, st: State) {
       ripple(st, gx, fy, 120, gx > 1400)
     }
     const shrink = age > 3.5 ? Math.max(0, 1 - (age - 3.5)) : 1
-    q.copy(PQ).multiply(q2.setFromEuler(e.set(0, 0, age < fall ? age * 5 : 1.4)))
-    r.pots.setMatrixAt(DROP0 + k, m.compose(p.set(gx, fy + h * C + (age >= fall ? 6 : 0), h * S + 12), q, sc.setScalar(shrink)))
+    q.copy(PQ).multiply(
+      q2.setFromEuler(e.set(0, 0, age < fall ? age * 5 : 1.4)),
+    )
+    r.pots.setMatrixAt(
+      DROP0 + k,
+      m.compose(
+        p.set(gx, fy + h * C + (age >= fall ? 6 : 0), h * S + 12),
+        q,
+        sc.setScalar(shrink),
+      ),
+    )
   }
 }
 
@@ -315,18 +497,38 @@ function rings(r: Rig, st: State) {
 
 function heads(r: Rig, now: number, dim: number, big: number) {
   PINS.forEach(([x, y], k) => {
-    stand(r.heads, k, x, y, 0, PIN_H + 30 + Math.abs(Math.sin(now * 2 + k)) * 2, 0, big)
-    const blink = dim > 0.05 && Math.sin(now * 6 + k) > 0 ? Math.min(1, dim * 2) : 0
+    stand(
+      r.heads,
+      k,
+      x,
+      y,
+      0,
+      PIN_H + 30 + Math.abs(Math.sin(now * 2 + k)) * 2,
+      0,
+      big,
+    )
+    const blink =
+      dim > 0.05 && Math.sin(now * 6 + k) > 0 ? Math.min(1, dim * 2) : 0
     r.heads.setColorAt(k, col.copy(TONES[k]).lerp(ALARM, blink))
   })
 }
 
 export function placePins(mesh: THREE.InstancedMesh) {
-  PINS.forEach(([x, y], k) => stand(mesh, k, x, y, 0, 0, 0, 1, (hash(k) - 0.5) * 0.3))
+  PINS.forEach(([x, y], k) =>
+    stand(mesh, k, x, y, 0, 0, 0, 1, (hash(k) - 0.5) * 0.3),
+  )
   mesh.instanceMatrix.needsUpdate = true
 }
 
-export function animate(r: Rig, path: Path, st: State, now: number, dt: number, dim: number, zoom: number) {
+export function animate(
+  r: Rig,
+  path: Path,
+  st: State,
+  now: number,
+  dt: number,
+  dim: number,
+  zoom: number,
+) {
   st.time = now
   const rush = 1 + dim * 0.5
   st.spin += dt * 0.55 * rush
@@ -341,7 +543,14 @@ export function animate(r: Rig, path: Path, st: State, now: number, dt: number, 
     st.nextDrop = now + 9 + hash(Math.floor(now)) * 6
     for (let k = 0; k < CARTS; k++) {
       const { i } = at(path, st.s[k])
-      if (st.hold[k] > 0 || st.lost[k] || i < path.east[0] || i >= path.east[1] || path.h[i] < 200) continue
+      if (
+        st.hold[k] > 0 ||
+        st.lost[k] ||
+        i < path.east[0] ||
+        i >= path.east[1] ||
+        path.h[i] < 200
+      )
+        continue
       st.lost[k] = 1
       drop(st, path.gx[i], path.fy[i], path.h[i] - 82)
       break
@@ -355,8 +564,17 @@ export function animate(r: Rig, path: Path, st: State, now: number, dt: number, 
   drops(r, st)
   rings(r, st)
   heads(r, now, dim, zoom < 0.13 ? 2.2 : 1)
-  for (const mesh of [r.carts, r.riders, r.workers, r.pots, r.heads, r.beads, r.rings, r.shadows]) mesh.instanceMatrix.needsUpdate = true
+  for (const mesh of [
+    r.carts,
+    r.riders,
+    r.workers,
+    r.pots,
+    r.heads,
+    r.beads,
+    r.rings,
+    r.shadows,
+  ])
+    mesh.instanceMatrix.needsUpdate = true
   if (r.rings.instanceColor) r.rings.instanceColor.needsUpdate = true
   if (r.heads.instanceColor) r.heads.instanceColor.needsUpdate = true
 }
-

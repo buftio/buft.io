@@ -1,10 +1,8 @@
 const assert = require('node:assert/strict')
-const { chromium } = require('playwright')
 const sharp = require('sharp')
-const { projects } = require('../src/lib/projects.ts')
 const { assertLiveStory, storyLoop, storyDoor } = require('./live-story.cjs')
+const { site, projects, withBrowser, device } = require('./lib/browser.cjs')
 
-const site = process.argv[2] || 'http://localhost:8771'
 const phone = process.argv[3] === 'phone'
 const modes = ['lake', 'tour', 'reverse', 'direct', 'paths', 'river']
 const mode = process.argv[4] || 'lake'
@@ -201,23 +199,9 @@ async function run(page) {
     'A scene appeared and disappeared within the same transition',
   )
 }
-;(async () => {
-  const browser = await chromium.launch({
-    channel: 'chrome',
-    args: ['--ignore-gpu-blocklist', '--enable-unsafe-swiftshader'],
-  })
-  try {
-    const page = await browser.newPage({
-      viewport: phone
-        ? { width: 390, height: 844 }
-        : { width: 1440, height: 900 },
-      deviceScaleFactor: 1.5,
-      isMobile: phone,
-      hasTouch: phone,
-      reducedMotion: 'no-preference',
-    })
-    await run(page)
-  } finally {
-    await browser.close()
-  }
-})()
+withBrowser(async (browser) => {
+  const page = await browser.newPage(
+    device({ width: phone ? 390 : 1440, deviceScaleFactor: 1.5 }),
+  )
+  await run(page)
+})

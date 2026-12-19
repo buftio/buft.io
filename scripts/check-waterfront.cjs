@@ -1,19 +1,16 @@
 // node scripts/check-waterfront.cjs http://localhost:8771
-const { chromium } = require('playwright')
 const assert = require('node:assert/strict')
-const { projects } = require('../src/lib/projects.ts')
-const base = process.argv[2] || 'http://localhost:8771'
+const {
+  site: base,
+  projects,
+  withBrowser,
+  device,
+} = require('./lib/browser.cjs')
 
 async function check(browser, phone) {
-  const page = await browser.newPage({
-    viewport: phone
-      ? { width: 390, height: 844 }
-      : { width: 1440, height: 900 },
-    hasTouch: phone,
-    isMobile: phone,
-    deviceScaleFactor: 2,
-    reducedMotion: phone ? 'reduce' : 'no-preference',
-  })
+  const page = await browser.newPage(
+    device({ width: phone ? 390 : 1440, reduced: phone, deviceScaleFactor: 2 }),
+  )
   page.setDefaultTimeout(12000)
   const errors = []
   page.on('pageerror', (e) => errors.push(e.message))
@@ -161,18 +158,10 @@ async function check(browser, phone) {
   }
 }
 
-;(async () => {
-  const browser = await chromium.launch({
-    channel: 'chrome',
-    args: ['--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
-  })
-  try {
-    await check(browser, false)
-    await check(browser, true)
-  } finally {
-    await browser.close()
-  }
-})().catch((e) => {
+withBrowser(async (browser) => {
+  await check(browser, false)
+  await check(browser, true)
+}).catch((e) => {
   console.error(e)
   process.exitCode = 1
 })

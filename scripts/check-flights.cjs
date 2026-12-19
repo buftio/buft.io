@@ -1,9 +1,12 @@
 // node scripts/check-flights.cjs http://127.0.0.1:3262
-const { chromium } = require('playwright')
 const assert = require('node:assert/strict')
-const { projects } = require('../src/lib/projects.ts')
 const { assertLiveStory } = require('./live-story.cjs')
-const origin = process.argv[2] || 'http://localhost:8771'
+const {
+  site: origin,
+  projects,
+  withBrowser,
+  device,
+} = require('./lib/browser.cjs')
 const project = (id) => projects.find((p) => p.id === id)
 
 // Sample the real, live layer. The old page snapshot should contain no copy
@@ -57,14 +60,9 @@ async function check(
   browser,
   { touch = false, reduced = false, transitions = true, deny = false } = {},
 ) {
-  const page = await browser.newPage({
-    viewport: touch
-      ? { width: 390, height: 844 }
-      : { width: 1440, height: 900 },
-    isMobile: touch,
-    hasTouch: touch,
-    reducedMotion: reduced ? 'reduce' : 'no-preference',
-  })
+  const page = await browser.newPage(
+    device({ width: touch ? 390 : 1440, reduced }),
+  )
   const errors = []
   page.setDefaultTimeout(14000)
   page.on('pageerror', (e) => errors.push(e.message))
@@ -191,22 +189,14 @@ async function check(
   }
 }
 
-;(async () => {
-  const browser = await chromium.launch({
-    channel: 'chrome',
-    args: ['--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
-  })
-  try {
-    for (const [label, config] of [
-      ['Desktop with the tour and keyboard mail', {}],
-      ['Touch without View Transitions', { touch: true, transitions: false }],
-      ['Reduced motion', { touch: true, reduced: true }],
-      ['No spare WebGL context', { deny: true }],
-    ]) {
-      await check(browser, config)
-      console.log(label, 'passed')
-    }
-  } finally {
-    await browser.close()
+withBrowser(async (browser) => {
+  for (const [label, config] of [
+    ['Desktop with the tour and keyboard mail', {}],
+    ['Touch without View Transitions', { touch: true, transitions: false }],
+    ['Reduced motion', { touch: true, reduced: true }],
+    ['No spare WebGL context', { deny: true }],
+  ]) {
+    await check(browser, config)
+    console.log(label, 'passed')
   }
-})()
+})

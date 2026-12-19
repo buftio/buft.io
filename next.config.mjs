@@ -10,7 +10,6 @@ const model = (name) => {
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  transpilePackages: ['three'],
   devIndicators: false,
   agentRules: false,
   env: {
@@ -25,9 +24,13 @@ const nextConfig = {
         destination: '/play/carving',
         permanent: false,
       },
+      {
+        source: '/play/carving/relief.html',
+        destination: '/play/carving',
+        permanent: false,
+      },
     ]
   },
-  // we're never run in production, so lets experience the full power of react
   reactStrictMode: false,
 }
 

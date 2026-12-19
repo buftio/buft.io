@@ -19,7 +19,14 @@ export function folkGeometry() {
     k.add(ball(0.1, 6, 4), INK, s * 0.18, 0.6, 0.57)
     k.add(ball(0.13, 6, 4), INK, s * 0.2, 0.05, 0.12, { sz: 1.4, sy: 0.6 })
   }
-  k.add(new THREE.SphereGeometry(0.36, 10, 4, 0, Math.PI * 2, 0, Math.PI / 2), TEAL, 0, 0.86, -0.1, { rx: -0.35, top: MINT })
+  k.add(
+    new THREE.SphereGeometry(0.36, 10, 4, 0, Math.PI * 2, 0, Math.PI / 2),
+    TEAL,
+    0,
+    0.86,
+    -0.1,
+    { rx: -0.35, top: MINT },
+  )
   k.add(ball(0.07, 6, 4), FAT, 0, 1.04, 0.12)
   return k.build()
 }

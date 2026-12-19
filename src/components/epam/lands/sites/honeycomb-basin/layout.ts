@@ -10,7 +10,7 @@ export const FOLK_SIZE = 54
 export const BEE_SIZE = 17
 export const PIPE_R = 38
 
-export const PIPE: P[] = [
+const PIPE: P[] = [
   [1640, 1180],
   [1960, 640],
   [1900, -80],
@@ -37,5 +37,9 @@ export const CREWS: P[] = [
 export const NAPPER: P = [520, 120]
 
 export function pipeCurve() {
-  return new THREE.CatmullRomCurve3(PIPE.map(([x, y]) => new THREE.Vector3(x, -y, PIPE_R * 0.8)), false, 'centripetal')
+  return new THREE.CatmullRomCurve3(
+    PIPE.map(([x, y]) => new THREE.Vector3(x, -y, PIPE_R * 0.8)),
+    false,
+    'centripetal',
+  )
 }

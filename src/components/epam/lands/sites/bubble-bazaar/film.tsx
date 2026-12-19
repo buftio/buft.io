@@ -51,7 +51,12 @@ function shader(body: number) {
   return new THREE.ShaderMaterial({
     vertexShader: vertex,
     fragmentShader: fragment,
-    uniforms: { uTime: { value: 0 }, uDim: { value: 0 }, uBody: { value: body }, uBoost: { value: 0 } },
+    uniforms: {
+      uTime: { value: 0 },
+      uDim: { value: 0 },
+      uBody: { value: body },
+      uBoost: { value: 0 },
+    },
     transparent: true,
     depthWrite: false,
   })
@@ -69,24 +74,51 @@ function discs(n: number, seg: number, gain: (k: number) => number, dark = -1) {
   return g
 }
 
-const pearly = (x: number, y: number) => PEARLS.some(([px, py]) => Math.hypot(px - x, py - y) < 150)
-const stally = (x: number, y: number) => STALLS.some((st) => Math.hypot(st.x - x, st.y - y) < 90)
-const gain = (k: number) => (stally(BUBBLES[k].x, BUBBLES[k].y) ? 1 : pearly(BUBBLES[k].x, BUBBLES[k].y) ? 0.8 : 0.4)
+const pearly = (x: number, y: number) =>
+  PEARLS.some(([px, py]) => Math.hypot(px - x, py - y) < 150)
+const stally = (x: number, y: number) =>
+  STALLS.some((st) => Math.hypot(st.x - x, st.y - y) < 90)
+const gain = (k: number) =>
+  stally(BUBBLES[k].x, BUBBLES[k].y)
+    ? 1
+    : pearly(BUBBLES[k].x, BUBBLES[k].y)
+      ? 0.8
+      : 0.4
 
-export function Film({ mood, reduced }: { mood: RefObject<Mood>; reduced: boolean }) {
+export function Film({
+  mood,
+  reduced,
+}: {
+  mood: RefObject<Mood>
+  reduced: boolean
+}) {
   const flatDisc = useMemo(() => discs(BUBBLES.length, 40, gain, SHADY_B), [])
   const airDisc = useMemo(() => discs(FLOATS, 28, () => 1.3), [])
   const flat = useMemo(() => shader(0.12), [])
   const air = useMemo(() => shader(0.06), [])
   const decals = useRef<THREE.InstancedMesh>(null)
   const floats = useRef<THREE.InstancedMesh>(null)
-  const life = useRef(Float32Array.from({ length: FLOATS }, (_, k) => -k * 0.55))
-  useEffect(() => () => [flatDisc, airDisc, flat, air].forEach((o) => o.dispose()), [flatDisc, airDisc, flat, air])
+  const life = useRef(
+    Float32Array.from({ length: FLOATS }, (_, k) => -k * 0.55),
+  )
+  useEffect(
+    () => () => [flatDisc, airDisc, flat, air].forEach((o) => o.dispose()),
+    [flatDisc, airDisc, flat, air],
+  )
 
   useEffect(() => {
     const mesh = decals.current
     if (!mesh) return
-    BUBBLES.forEach((b, k) => mesh.setMatrixAt(k, m.compose(v.set(b.x, -b.y, 2), q.identity(), s.set(Math.min(b.r, 160) * 0.94, Math.min(b.r, 160) * 0.94, 1))))
+    BUBBLES.forEach((b, k) =>
+      mesh.setMatrixAt(
+        k,
+        m.compose(
+          v.set(b.x, -b.y, 2),
+          q.identity(),
+          s.set(Math.min(b.r, 160) * 0.94, Math.min(b.r, 160) * 0.94, 1),
+        ),
+      ),
+    )
     mesh.instanceMatrix.needsUpdate = true
   }, [])
 
@@ -107,9 +139,14 @@ export function Film({ mood, reduced }: { mood: RefObject<Mood>; reduced: boolea
       if (L[k] > 1) L[k] -= 1
       const u = Math.max(0, L[k])
       const pop = u > 0.93 ? 1 + (u - 0.93) * 8 : 1
-      const r = (14 + hash(k + 9) * 26) * Math.min(1, u * 8) * (u > 0.985 ? 0 : pop)
+      const r =
+        (14 + hash(k + 9) * 26) * Math.min(1, u * 8) * (u > 0.985 ? 0 : pop)
       const rise = u * (900 + hash(k + 2) * 700)
-      const dx = src.x - 40 + rise * (0.55 + hash(k + 5) * 0.4) + Math.sin(t * 0.9 + k) * 40
+      const dx =
+        src.x -
+        40 +
+        rise * (0.55 + hash(k + 5) * 0.4) +
+        Math.sin(t * 0.9 + k) * 40
       const dy = src.y - 20 - rise * (0.35 + hash(k + 7) * 0.5)
       lift(v, dx, dy, 0, 60 + rise * 0.4, 0)
       mesh.setMatrixAt(k, m.compose(v, q.identity(), s.set(r, r, 1)))
@@ -119,8 +156,18 @@ export function Film({ mood, reduced }: { mood: RefObject<Mood>; reduced: boolea
 
   return (
     <>
-      <instancedMesh ref={decals} args={[flatDisc, flat, BUBBLES.length]} renderOrder={41} frustumCulled={false} />
-      <instancedMesh ref={floats} args={[airDisc, air, FLOATS]} renderOrder={49} frustumCulled={false} />
+      <instancedMesh
+        ref={decals}
+        args={[flatDisc, flat, BUBBLES.length]}
+        renderOrder={41}
+        frustumCulled={false}
+      />
+      <instancedMesh
+        ref={floats}
+        args={[airDisc, air, FLOATS]}
+        renderOrder={49}
+        frustumCulled={false}
+      />
     </>
   )
 }

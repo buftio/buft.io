@@ -8,7 +8,7 @@ The loading images are still frames from the live scene with reduced motion enab
 
 The lake, six project scenes and both carving views use the finishing pass in `src/components/three/film.ts`. The view renders into one antialiased target instead of the canvas, so the pass reads its resolved image directly with no copy. It gathers highlights at quarter width and height, then applies a scene-specific glow and contrast curve to the canvas. Its targets and shaders are prepared in a separate task while the scene assembles, so the first visible frame only draws. The lake shares the position of the sun or moon with the sky shader. Reflections and magnifiers keep their original colors. DOM text and controls sit above the effect. Frames beyond 4K keep the antialiasing and skip the grade.
 
-Each lotus has its own flame. The flowers share three draw calls across the garden, one each for petals, fire and reflections. The fire shader varies the sway by flower and stops advancing when reduced motion is enabled. The leaves move in a vertex shader. The traveler uses the original animation with 49 constant channels baked into the skeleton's resting pose. `scripts/optimize-garden.mjs` rebuilds the models from `a89b938`, removes the physical material extensions and resamples the remaining keyframes.
+Each lotus has its own flame. The flowers share three draw calls across the garden, one each for petals, fire and reflections. The fire shader varies the sway by flower and stops advancing when reduced motion is enabled. The leaves move in a vertex shader. The traveler uses the original animation with 49 constant channels baked into the skeleton's resting pose. The models were rebuilt from `a89b938` without the physical material extensions, with the remaining keyframes resampled.
 
 The sky, rock, traveler, lilies and lanterns use the same time of day. The lanterns and their reflections share one draw call, and disappear together as the sun returns. Each pad and floating leaf samples the wave at its center. Use the same world coordinates when adding a new source of waves. A tap starts at full strength and a bloom starts at 29%. The fish and its two sprays share a takeoff point, range and flight time.
 
@@ -18,7 +18,7 @@ Signal the tug in MarketData and return home. A boat carrying the mill’s patte
 
 In Quantori, turn each molecule and release it with the shadow inside the gold outline. Passing through a match during a drag leaves it loose. The agent previews the matching angle. All three fitted fragments appear on the Lumiprobe clipboard in the order you solved them.
 
-The carving bench saves the altered parts of the solid block and its rotation. The lake reads a small impression of the carving from the same angle. Reset removes the saved cube and its impression. Water garden and the original relief have separate saves. These details use local browser storage and fall back to the original scenes when it's unavailable.
+The carving bench saves the altered parts of the solid block and its rotation. The lake reads a small impression of the carving from the same angle. Reset removes the saved cube and its impression. Water garden has a separate save. The lake still shows a carving saved by the retired 2D relief until a newer one replaces it. These details use local browser storage and fall back to the original scenes when it's unavailable.
 
 ## Following the river
 
@@ -127,7 +127,7 @@ Inside each story compare browser callbacks with frames containing WebGL draws. 
 
 ## Playing through the scenes
 
-Start a local production build and use a separate terminal for the checks. Each script starts Chrome in a fresh browser context. Use the Playwright installation above.
+Start a local production build and use a separate terminal for the checks. Each script starts Chrome in a fresh browser context. Use the Playwright installation above. The scripts share their setup in `scripts/lib/browser.cjs`: the site URL from the first argument (default `http://localhost:8771`), headless system Chrome (set `HEADED=1` to watch), the desktop and 390 × 844 phone contexts, and a list of every three.js scene on the page.
 
 ```sh
 export NODE_PATH="$tools_dir/node_modules"
@@ -137,11 +137,26 @@ node scripts/check-search.mjs
 for scene in controls lake worlds paths waterfront workshop miniatures port-town epam sets carving spring; do
   node "scripts/check-$scene.cjs" "$site" || break
 done
+for scene in flowers revisits readers prints recovery conveyors kickoff; do
+  node "scripts/check-$scene.cjs" "$site" || break
+done
 ```
 
-The controls check swipes across the water and slides along the project marks with mouse and touch. A quick phone swipe moves one stop. The strip lets you cross multiple projects and lift your finger to stay on a preview. The check also follows focus into and out of full screen, plays the original relief with the keyboard and verifies that undo restores the exact stone pixels.
+The controls check swipes across the water and slides along the project marks with mouse and touch. A quick phone swipe moves one stop. The strip lets you cross multiple projects and lift your finger to stay on a preview. The check also follows focus into and out of full screen.
 
-The lake check reads the ripple uniforms sent to WebGL and checks the separate saves for the cube, Water garden and relief with mouse and touch. The worlds check covers direct links before JavaScript, keyboard navigation, browser history and the trip home. The paths check orders a new rug, follows it through the worlds, retraces the route, checks the shortcuts across the bay, and goes by river with JavaScript disabled. The other checks play through the individual stories. Run the performance scripts separately so the other Chrome instances do not compete for frames.
+The lake check reads the ripple uniforms sent to WebGL and checks the separate saves for the cube and Water garden with mouse and touch. The worlds check covers direct links before JavaScript, keyboard navigation, browser history and the trip home. The paths check orders a new rug, follows it through the worlds, retraces the route, checks the shortcuts across the bay, and goes by river with JavaScript disabled. The other checks in the first loop play through the individual stories. Run the performance scripts separately so the other Chrome instances do not compete for frames.
+
+The second loop covers the edges between the stories:
+
+| Check     | What it guards                                                                                                                                    |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| flowers   | The project marks and lotus flowers on the lake: entering every project from its flower, the launch and reveal steps, and the waterline bob.      |
+| revisits  | Visiting each project twice from the lake releases its room, measured with forced garbage collection, on desktop and phone.                       |
+| readers   | The CV, its print layout and save button, returning from the CV and credits to the same scroll position, the 404 page, at 1440, 390 and 320 wide. |
+| prints    | With WebGL unavailable, every project falls back to its illustration, navigation still works, and the scenes come back once the GPU does.         |
+| recovery  | Retry after a failed model download, slow or failed visits, WebGL context loss in idle scenes, progressive EPAM lens tiles and return focus.      |
+| conveyors | Kontur from registration through all six conveyors, the orbit and replay, by keyboard with reduced motion and by touch.                           |
+| kickoff   | Sperasoft from the art and captain through the ramp, catch, chute, kickoff and goal, then the pause and the physics settling at rest.             |
 
 In Quantori, assemble the paper after binding all three fragments. Selecting a piece leaves the frame blank. A wrong drag should return the piece to the tray. Try a tap on a piece followed by a tap in the frame. With a keyboard, pick up a piece with Enter or Space, use the arrows to choose a position, then confirm with Enter or Space. Escape cancels the choice. Only a matching piece should stay in the frame.
 

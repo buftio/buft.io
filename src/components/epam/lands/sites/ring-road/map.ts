@@ -42,10 +42,6 @@ export const PIER = { x: 990, y: 230 }
 export const WRECK = { x: -760, y: -1130 }
 export const THUMB = { x: 70, y: 1350 }
 
-export function roadAt(s: number) {
-  return ROAD.at(s, { x: 0, y: 0, dx: 0, dy: 0 })
-}
-
 export function nearest(x: number, y: number) {
   let best = 0
   let d = Infinity

@@ -1,13 +1,13 @@
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 
-export const BODY = 0
-export const WHITE = 1
-export const PUPIL = 2
-export const MOUTH = 3
-export const FOOT = 4
-export const HAT = 5
-export const POM = 6
+const BODY = 0
+const WHITE = 1
+const PUPIL = 2
+const MOUTH = 3
+const FOOT = 4
+const HAT = 5
+const POM = 6
 
 function part(
   shape: THREE.BufferGeometry,

@@ -8,7 +8,16 @@ import { CLOTHES, onRope, ROPES } from './lines'
 import { DETAIL, type LiveRef } from './live'
 import { clothShape } from './shapes'
 
-const WASH = ['#ffffff', '#ff8fb0', '#7dffe6', '#ffd36b', '#9fd0ff', '#e8664a', '#c9a6e8', '#16b3a0'].map((c) => new THREE.Color(c))
+const WASH = [
+  '#ffffff',
+  '#ff8fb0',
+  '#7dffe6',
+  '#ffd36b',
+  '#9fd0ff',
+  '#e8664a',
+  '#c9a6e8',
+  '#16b3a0',
+].map((c) => new THREE.Color(c))
 const KINDS = [0, 1, 2].map((k) => CLOTHES.filter((c) => c.kind === k))
 
 const m = new THREE.Matrix4()
@@ -39,8 +48,11 @@ export function Laundry({ live }: { live: LiveRef }) {
       if (!mesh.visible) return
       KINDS[k].forEach((p, i) => {
         onRope(ROPES[p.rope], p.t, v)
-        const sway = Math.sin(t * 1.8 + p.phase) * 0.2 + Math.sin(t * 0.5 + p.rope) * 0.12
-        q.setFromEuler(e.set(Math.sin(t * 1.3 + p.phase) * 0.35, 0, sway)).premultiply(TILT)
+        const sway =
+          Math.sin(t * 1.8 + p.phase) * 0.2 + Math.sin(t * 0.5 + p.rope) * 0.12
+        q.setFromEuler(
+          e.set(Math.sin(t * 1.3 + p.phase) * 0.35, 0, sway),
+        ).premultiply(TILT)
         mesh.setMatrixAt(i, m.compose(v, q, s.set(p.w * reel, p.h * reel, 1)))
       })
       mesh.instanceMatrix.needsUpdate = true
@@ -58,7 +70,12 @@ export function Laundry({ live }: { live: LiveRef }) {
           args={[g, undefined, Math.max(1, KINDS[k].length)]}
           frustumCulled={false}
         >
-          <meshStandardMaterial vertexColors side={THREE.DoubleSide} roughness={0.9} emissive="#2a2030" />
+          <meshStandardMaterial
+            vertexColors
+            side={THREE.DoubleSide}
+            roughness={0.9}
+            emissive="#2a2030"
+          />
         </instancedMesh>
       ))}
     </group>

@@ -1,8 +1,6 @@
 const { assertRemembered } = require('./live-story.cjs')
-const { chromium } = require('playwright')
 const assert = require('node:assert/strict')
-
-const base = process.argv[2] || 'http://localhost:8771'
+const { site: base, withBrowser, device } = require('./lib/browser.cjs')
 
 async function checkLockedSlide(page, mobile) {
   const lens = page.locator('.e-stage figure canvas')
@@ -54,12 +52,9 @@ async function checkLockedSlide(page, mobile) {
 }
 
 async function check(browser, width, height, reducedMotion) {
-  const page = await browser.newPage({
-    viewport: { width, height },
-    isMobile: width < 500,
-    hasTouch: width < 500,
-    reducedMotion,
-  })
+  const page = await browser.newPage(
+    device({ width, height, reduced: reducedMotion === 'reduce' }),
+  )
   const errors = []
   page.on('pageerror', (e) => errors.push(e.message))
   page.on('response', (r) => {
@@ -287,16 +282,8 @@ async function check(browser, width, height, reducedMotion) {
     await page.close()
   }
 }
-;(async () => {
-  const browser = await chromium.launch({
-    channel: 'chrome',
-    args: ['--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
-  })
-  try {
-    await check(browser, 1280, 800, 'no-preference')
-    await check(browser, 320, 568, 'reduce')
-    await check(browser, 390, 844, 'no-preference')
-  } finally {
-    await browser.close()
-  }
-})()
+withBrowser(async (browser) => {
+  await check(browser, 1280, 800, 'no-preference')
+  await check(browser, 320, 568, 'reduce')
+  await check(browser, 390, 844, 'no-preference')
+})

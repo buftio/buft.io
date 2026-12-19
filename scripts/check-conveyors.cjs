@@ -1,18 +1,12 @@
-const { chromium } = require('playwright')
 const { mkdirSync } = require('node:fs')
 const assert = require('node:assert/strict')
-const site = process.argv[2] || 'http://localhost:8771'
+const { site, withBrowser, device } = require('./lib/browser.cjs')
 const output = process.argv[3]
 if (output) mkdirSync(output, { recursive: true })
 
 async function launch(browser, keyboard) {
   const width = keyboard ? 1440 : 390
-  const page = await browser.newPage({
-    viewport: { width, height: keyboard ? 900 : 844 },
-    reducedMotion: keyboard ? 'reduce' : 'no-preference',
-    hasTouch: !keyboard,
-    isMobile: !keyboard,
-  })
+  const page = await browser.newPage(device({ width, reduced: keyboard }))
   await page.route('**/api/visit*', (r) => r.fulfill({ status: 204 }))
   page.setDefaultTimeout(11000)
   const errors = []
@@ -156,15 +150,7 @@ async function launch(browser, keyboard) {
   }
 }
 
-;(async () => {
-  const browser = await chromium.launch({
-    channel: 'chrome',
-    args: ['--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
-  })
-  try {
-    await launch(browser, true)
-    await launch(browser, false)
-  } finally {
-    await browser.close()
-  }
-})()
+withBrowser(async (browser) => {
+  await launch(browser, true)
+  await launch(browser, false)
+})

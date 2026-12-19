@@ -27,7 +27,7 @@ Project summaries live in `src/lib/projects.ts`. The [content notes](docs/conten
 
 `src/components/three` contains the [lake scene](docs/valley.md). The sound button starts a local Web Audio soundscape. Use the moon button to switch to moonlight. On direct visits to project pages, the garden waits until the story closes. `src/components/marketdata` contains the AKTS carpet factory. The MarketData port lives in `src/components/harbor`. `scripts/generate-glite-room.mjs` recreates `public/glite-room.glb`.
 
-The seated traveler and rock use simplified meshes and WebP textures. Together they weigh 293,776 bytes, down from 617,256 bytes. Run `node scripts/optimize-garden.mjs` with commit `a89b938` available locally to regenerate them. The original scene was inspired by The Year of Greta. See the [lake notes](docs/valley.md) for the repeatable Chrome benchmark.
+The seated traveler and rock use simplified meshes and WebP textures. Together they weigh 293,776 bytes, down from 617,256 bytes. The original scene was inspired by The Year of Greta. See the [lake notes](docs/valley.md) for the repeatable Chrome benchmark.
 
 Take the cake cart from the AKTS mill to Glite and look under the café table for your rug. The ferry below the café goes to the football pitch. You can also follow the children from the mill party. Look for your pattern in the grass. Each world has a way into the next one, and both banks of the river at the foot of each project are ordinary links. The [lake notes](docs/valley.md#following-the-river) trace the full route.
 
@@ -39,7 +39,7 @@ With Playwright and Chrome available, run `node scripts/check-worlds.cjs http://
 
 At `/play/carving`, drag the mat to turn the block. Select Turn and tap a face to square it up. Cut makes a narrow groove. Draw straight across two edges to split off a piece. Shape takes out a larger scoop each time you retrace a hollow. After carving, choose Turn to download a 3D model as a GLB file.
 
-The Water garden is at `/play/carving#water`. The [original relief](docs/stone-relief.md) is still playable. All three keep their own progress in the browser. With Playwright and Chrome available, run `node scripts/check-carving.cjs http://localhost:8771` to exercise carving, recovery and the exported geometry.
+The Water garden is at `/play/carving#water`. Both keep their own progress in the browser. With Playwright and Chrome available, run `node scripts/check-carving.cjs http://localhost:8771` to exercise carving, recovery and the exported geometry.
 
 ## Traffic
 

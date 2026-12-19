@@ -15,7 +15,10 @@ import { groundGeometry, wallGeometry } from './great-wall/wall'
 export default function Scene({ land, reduced }: SceneProps) {
   const wall = useMemo(() => wallGeometry(), [])
   const ground = useMemo(() => groundGeometry(), [])
-  useEffect(() => () => [wall, ground].forEach((g) => g.dispose()), [wall, ground])
+  useEffect(
+    () => () => [wall, ground].forEach((g) => g.dispose()),
+    [wall, ground],
+  )
   const mood = useRef<Mood>({ alarm: 0, q: 0, next: 0 })
 
   useFrame((state, dt) => {
@@ -32,7 +35,12 @@ export default function Scene({ land, reduced }: SceneProps) {
   return (
     <group>
       <mesh geometry={ground} renderOrder={41}>
-        <meshBasicMaterial vertexColors transparent depthWrite={false} side={THREE.DoubleSide} />
+        <meshBasicMaterial
+          vertexColors
+          transparent
+          depthWrite={false}
+          side={THREE.DoubleSide}
+        />
       </mesh>
       <Waves reduced={reduced} />
       <mesh geometry={wall} renderOrder={45}>

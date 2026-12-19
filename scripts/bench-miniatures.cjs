@@ -1,15 +1,13 @@
-const { chromium } = require('playwright')
 const { writeFileSync } = require('node:fs')
 const assert = require('node:assert/strict')
+const { site: base, launch, device } = require('./lib/browser.cjs')
 
-const [base = 'http://localhost:8771', story = 'glite', scale = '1', output] =
-  process.argv.slice(2)
+const [, story = 'glite', scale = '1', output] = process.argv.slice(2)
 const deviceScaleFactor = Number(scale)
 const cpu = Number(process.env.CPU || 1)
 const touch = story === 'carving-phone'
-const viewport = touch
-  ? { width: 390, height: 844 }
-  : { width: 1440, height: 900 }
+const context = device({ width: touch ? 390 : 1440, deviceScaleFactor })
+const { viewport } = context
 
 function sample() {
   const trace = (window.pacing = {
@@ -312,14 +310,9 @@ async function main() {
     'carving-phone': ['', carving],
   }
   const [slug, run] = scenarios[story]
-  const browser = await chromium.launch({ channel: 'chrome' })
+  const browser = await launch()
   try {
-    const page = await browser.newPage({
-      viewport,
-      deviceScaleFactor,
-      hasTouch: touch,
-      isMobile: touch,
-    })
+    const page = await browser.newPage(context)
     if (cpu > 1) {
       const session = await page.context().newCDPSession(page)
       await session.send('Emulation.setCPUThrottlingRate', { rate: cpu })

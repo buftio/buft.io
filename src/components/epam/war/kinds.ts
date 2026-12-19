@@ -1,6 +1,6 @@
 import type { Squad, War } from './sim'
 
-export const GUARD = 0
+const GUARD = 0
 export const LARD = 1
 export const GOOSE = 2
 export const NET = 3
@@ -77,7 +77,7 @@ export const COMET = 20
 
 export const dress = (state: number, kind: number) => state + kind * STATES
 
-export const share = (s: Squad, kind: number) =>
+const share = (s: Squad, kind: number) =>
   s.crew > 0 ? s.mix[kind] / s.crew : 0
 
 export const attack = (s: Squad) => 1 + MORE_ATTACK * share(s, LARD)

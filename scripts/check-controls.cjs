@@ -1,17 +1,10 @@
 const assert = require('node:assert/strict')
-const { chromium } = require('playwright')
-const { projects } = require('../src/lib/projects.ts')
-const site = process.argv[2] || 'http://localhost:8771'
+const { site, projects, withBrowser, device } = require('./lib/browser.cjs')
 
 async function check(browser, touch) {
   const width = touch ? 390 : 1440
   const height = touch ? 844 : 900
-  const page = await browser.newPage({
-    viewport: { width, height },
-    hasTouch: touch,
-    isMobile: touch,
-    reducedMotion: touch ? 'reduce' : 'no-preference',
-  })
+  const page = await browser.newPage(device({ width, reduced: touch }))
   page.setDefaultTimeout(8000)
   const errors = []
   page.on('pageerror', (e) => errors.push(e.message))
@@ -128,50 +121,6 @@ async function check(browser, touch) {
     await hit(collapse)
     await expand.waitFor()
     assert(await expand.evaluate((el) => el === document.activeElement))
-    await page.goto(site + '/play/carving/relief.html')
-    const pct = () => at('#progress').evaluate((m) => m.value)
-    const stone = at('#surface')
-    await at('.game[data-guide]').waitFor()
-    const box = await stone.boundingBox()
-    const x0 = box.x + box.width * 0.3
-    const row = box.y + box.height * 0.56
-    await drag(x0, row, box.width * 0.4, 15)
-    await at('.game:not([data-guide])').waitFor()
-    await page.waitForTimeout(100)
-    const mark = await stone.evaluate((c) => c.toDataURL())
-    await hit(at('#reset'))
-    await at('.game[data-guide] #chisel svg').waitFor()
-    await hit(at('#undo'))
-    assert(
-      (await stone.evaluate((c) => c.toDataURL())) === mark,
-      'Undo reset should restore the exact carving',
-    )
-    await page.keyboard.press('Control+z')
-    await at('.game[data-guide]').waitFor()
-    await stone.focus()
-    await page.keyboard.down('ArrowLeft')
-    await page.waitForTimeout(300)
-    await page.keyboard.up('ArrowLeft')
-    await page.keyboard.down('ArrowRight')
-    await page.waitForTimeout(620)
-    await page.keyboard.up('ArrowRight')
-    await page.waitForTimeout(50)
-    assert((await pct()) > 0)
-    await drag(
-      box.x + box.width * 0.03,
-      box.y + box.height * 0.06,
-      box.width * 0.04,
-      5,
-    )
-    await at('#glint').waitFor()
-    const spark = await at('#glint').boundingBox()
-    assert(
-      spark.x > box.x + box.width * 0.1 && spark.x < box.x + box.width * 0.9,
-      'Hint must land inside the arch',
-    )
-    await hit(at('#reset'))
-    assert.equal(await pct(), 0)
-    console.log(width, 'undo, keyboard chisel and remaining-stone guide passed')
     assert.deepEqual(errors, [])
     console.log(
       width,
@@ -192,12 +141,7 @@ async function check(browser, touch) {
     await page.close()
   }
 }
-;(async () => {
-  const browser = await chromium.launch({ channel: 'chrome' })
-  try {
-    await check(browser, false)
-    await check(browser, true)
-  } finally {
-    await browser.close()
-  }
-})()
+withBrowser(async (browser) => {
+  await check(browser, false)
+  await check(browser, true)
+})

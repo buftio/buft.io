@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { measurePage, track } from '../../public/visit.js'
+import { measurePage, track } from '@/lib/visit'
 import { shrinePath } from '@/lib/site'
 
 export function useAnalytics(page: string) {

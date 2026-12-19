@@ -6,7 +6,6 @@ import {
   AdditiveBlending,
   Color,
   InstancedMesh,
-  MeshBasicMaterial,
   MeshStandardMaterial,
   Object3D,
   type Mesh,
@@ -16,7 +15,7 @@ import {
 import { geo } from '../marketdata/models/clay'
 import type { V3 } from './layout'
 
-export const party = [
+const party = [
   '#ffd36b',
   '#f2766b',
   '#3fb8af',
@@ -30,13 +29,6 @@ const paper = new MeshStandardMaterial({
   roughness: 0.6,
   emissive: '#ffffff',
   emissiveIntensity: 0.15,
-})
-const spark = new MeshBasicMaterial({
-  color: '#ffe08a',
-  transparent: true,
-  opacity: 0.8,
-  blending: AdditiveBlending,
-  depthWrite: false,
 })
 export const seeded = (i: number, k = 0) => {
   const x = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453
@@ -216,34 +208,4 @@ export function Flash({
       />
     </mesh>
   )
-}
-
-/** Soft additive dots that trail a moving point. Call `push` every frame with the point. */
-export function useTrail(length = 10) {
-  const points = useRef(Array.from({ length }, () => ({ x: 0, y: -100, z: 0 })))
-  const meshes = useRef<(Mesh | null)[]>([])
-  const push = (x: number, y: number, z: number, on: boolean) => {
-    const list = points.current
-    const point = list.pop() ?? { x: 0, y: 0, z: 0 }
-    point.x = x
-    point.y = on ? y : -100
-    point.z = z
-    list.unshift(point)
-    list.forEach((point, i) => {
-      const mesh = meshes.current[i]
-      if (!mesh) return
-      mesh.position.set(point.x, point.y, point.z)
-      mesh.scale.setScalar(0.11 * (1 - i / length))
-    })
-  }
-  const dots = Array.from({ length }, (_, i) => (
-    <mesh
-      key={i}
-      ref={(mesh) => void (meshes.current[i] = mesh)}
-      geometry={geo.sphere}
-      material={spark}
-      position={[0, -100, 0]}
-    />
-  ))
-  return { push, dots }
 }

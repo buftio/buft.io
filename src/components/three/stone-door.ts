@@ -2,7 +2,7 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { useLayoutEffect, useMemo, useRef, type RefObject } from 'react'
 import * as THREE from 'three'
 import { waterLevel } from '@/lib/projects'
-import { stoneMark } from '../../../public/play/carving/memory.js'
+import { stoneMark } from '@/lib/stone-mark'
 import type { Ripples } from './ripples'
 
 const doorway = new THREE.Vector3(-0.79, 0.1, -1.16)

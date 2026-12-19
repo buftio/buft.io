@@ -25,8 +25,20 @@ const Z = new THREE.Vector3(0, 0, 1)
 function pipHead() {
   const parts = [head(['#1769a8', '#5fd6e6'], SAFFRON)]
   for (const side of [-1, 1]) {
-    parts.push(paint(new THREE.SphereGeometry(0.2, 12, 10), '#ffffff', at(side * 0.22, 0.78, 0.25)))
-    parts.push(paint(new THREE.SphereGeometry(0.1, 8, 6), INK, at(side * 0.21, 0.76, 0.43)))
+    parts.push(
+      paint(
+        new THREE.SphereGeometry(0.2, 12, 10),
+        '#ffffff',
+        at(side * 0.22, 0.78, 0.25),
+      ),
+    )
+    parts.push(
+      paint(
+        new THREE.SphereGeometry(0.1, 8, 6),
+        INK,
+        at(side * 0.21, 0.76, 0.43),
+      ),
+    )
   }
   return merge(parts)
 }
@@ -36,7 +48,8 @@ function inside(x: number, y: number) {
   for (let i = 0, j = LAGOON.length - 1; i < LAGOON.length; j = i++) {
     const [xi, yi] = LAGOON[i]
     const [xj, yj] = LAGOON[j]
-    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) hit = !hit
+    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi)
+      hit = !hit
   }
   return hit
 }
@@ -53,7 +66,9 @@ function sparkles() {
 
 export function Shore({ alarm, reduced }: Live) {
   const geo = useMemo(() => {
-    const shape = new THREE.Shape(LAGOON.map(([x, y]) => new THREE.Vector2(x, -y)))
+    const shape = new THREE.Shape(
+      LAGOON.map(([x, y]) => new THREE.Vector2(x, -y)),
+    )
     return {
       land: scenery(),
       lagoon: new THREE.ShapeGeometry(shape, 8),
@@ -76,13 +91,27 @@ export function Shore({ alarm, reduced }: Live) {
   const fire = useRef<THREE.InstancedMesh>(null)
 
   useFrame((state) => {
-    const [sp, rg, hu, hd, ch, fi] = [sparks.current, rings.current, humps.current, pipRef.current, chick.current, fire.current]
+    const [sp, rg, hu, hd, ch, fi] = [
+      sparks.current,
+      rings.current,
+      humps.current,
+      pipRef.current,
+      chick.current,
+      fire.current,
+    ]
     if (!sp || !rg || !hu || !hd || !ch || !fi) return
     const time = reduced ? 4 : state.clock.elapsedTime
     const a = alarm.current
     spark.forEach(([x, y, o], k) => {
       const s = Math.max(0, Math.sin(time * 1.3 + o * 20)) * 22 + 0.001
-      sp.setMatrixAt(k, m.compose(p.set(x, y, 6), q.setFromAxisAngle(Z, time * 0.5 + o), sc.set(s, s, 1)))
+      sp.setMatrixAt(
+        k,
+        m.compose(
+          p.set(x, y, 6),
+          q.setFromAxisAngle(Z, time * 0.5 + o),
+          sc.set(s, s, 1),
+        ),
+      )
     })
     sp.instanceMatrix.needsUpdate = true
     let r = 0
@@ -91,11 +120,21 @@ export function Shore({ alarm, reduced }: Live) {
       const wide = 0.45 + 0.55 * Math.abs(d.x)
       const tall = 0.85 + 0.2 * Math.sin(time * 2.2 - k)
       const size = k === HUMPS - 1 ? 64 : 100 - k * 6
-      hu.setMatrixAt(k, m.compose(p.setZ(0), TILT, sc.set(size * wide, size * tall, size)))
+      hu.setMatrixAt(
+        k,
+        m.compose(p.setZ(0), TILT, sc.set(size * wide, size * tall, size)),
+      )
       for (const side of [-1, 1]) {
         const g = wrap(time * 0.7 + k * 0.31 + side * 0.25)
         const s = size * (0.5 + g * 1.1)
-        rg.setMatrixAt(r, m.compose(p.set(p.x + side * size * wide, p.y, 1), q.identity(), sc.set(s, s * 0.6, 1)))
+        rg.setMatrixAt(
+          r,
+          m.compose(
+            p.set(p.x + side * size * wide, p.y, 1),
+            q.identity(),
+            sc.set(s, s * 0.6, 1),
+          ),
+        )
         rg.setColorAt(r++, col.copy(deep).lerp(glass, g))
         pip(time, k + 1, p, d)
       }
@@ -112,7 +151,9 @@ export function Shore({ alarm, reduced }: Live) {
     hu.instanceMatrix.needsUpdate = true
     pip(time, 0, p, d)
     hd.position.set(p.x, p.y, 10 + Math.sin(time * 2.2) * 8)
-    hd.quaternion.copy(TILT).multiply(tq.setFromAxisAngle(UP, Math.atan2(d.x, -d.y)))
+    hd.quaternion
+      .copy(TILT)
+      .multiply(tq.setFromAxisAngle(UP, Math.atan2(d.x, -d.y)))
     const [ex, ey] = EGGS[3].at
     const k = wrap(time / 7)
     const pop = k < 0.5 ? Math.sin((k / 0.5) * Math.PI) : 0
@@ -120,8 +161,15 @@ export function Shore({ alarm, reduced }: Live) {
     ch.scale.setScalar(60 * Math.min(1, pop * 2.5) + 0.001)
     ch.rotation.set((50 * Math.PI) / 180, Math.sin(time * 4) * 0.4 * pop, 0)
     lights.forEach(([x, y, z], k) => {
-      const s = (k < 2 ? 9 : 8) * (1 + 0.25 * Math.sin(time * 9 + k * 1.7)) * (1 - a * (k > 2 ? 1 : 0)) + 0.001
-      fi.setMatrixAt(k, m.compose(p.set(x, y, z + 6), q.identity(), sc.set(s, s * 1.4, s)))
+      const s =
+        (k < 2 ? 9 : 8) *
+          (1 + 0.25 * Math.sin(time * 9 + k * 1.7)) *
+          (1 - a * (k > 2 ? 1 : 0)) +
+        0.001
+      fi.setMatrixAt(
+        k,
+        m.compose(p.set(x, y, z + 6), q.identity(), sc.set(s, s * 1.4, s)),
+      )
     })
     fi.instanceMatrix.needsUpdate = true
   })
@@ -129,18 +177,47 @@ export function Shore({ alarm, reduced }: Live) {
   return (
     <group>
       <mesh geometry={geo.land} renderOrder={45}>
-        <meshStandardMaterial vertexColors roughness={0.7} side={THREE.DoubleSide} />
+        <meshStandardMaterial
+          vertexColors
+          roughness={0.7}
+          side={THREE.DoubleSide}
+        />
       </mesh>
       <mesh geometry={geo.lagoon} position={[0, 0, 2]} renderOrder={44}>
-        <meshBasicMaterial color="#4fd1c5" opacity={0.3} transparent depthWrite={false} />
+        <meshBasicMaterial
+          color="#4fd1c5"
+          opacity={0.3}
+          transparent
+          depthWrite={false}
+        />
       </mesh>
-      <instancedMesh ref={sparks} args={[geo.star, undefined, spark.length]} frustumCulled={false} renderOrder={45}>
+      <instancedMesh
+        ref={sparks}
+        args={[geo.star, undefined, spark.length]}
+        frustumCulled={false}
+        renderOrder={45}
+      >
         <meshBasicMaterial color="#ffffff" />
       </instancedMesh>
-      <instancedMesh ref={rings} args={[geo.ring, undefined, HUMPS * 2 + KIDS]} frustumCulled={false} renderOrder={44}>
-        <meshBasicMaterial color="#ffffff" opacity={0.85} transparent depthWrite={false} />
+      <instancedMesh
+        ref={rings}
+        args={[geo.ring, undefined, HUMPS * 2 + KIDS]}
+        frustumCulled={false}
+        renderOrder={44}
+      >
+        <meshBasicMaterial
+          color="#ffffff"
+          opacity={0.85}
+          transparent
+          depthWrite={false}
+        />
       </instancedMesh>
-      <instancedMesh ref={humps} args={[geo.hump, undefined, HUMPS]} frustumCulled={false} renderOrder={46}>
+      <instancedMesh
+        ref={humps}
+        args={[geo.hump, undefined, HUMPS]}
+        frustumCulled={false}
+        renderOrder={46}
+      >
         <meshStandardMaterial vertexColors roughness={0.45} />
       </instancedMesh>
       <mesh ref={pipRef} geometry={geo.head} scale={160} renderOrder={46}>
@@ -149,7 +226,12 @@ export function Shore({ alarm, reduced }: Live) {
       <mesh ref={chick} geometry={geo.chick} renderOrder={46}>
         <meshStandardMaterial vertexColors roughness={0.5} />
       </mesh>
-      <instancedMesh ref={fire} args={[geo.flame, undefined, lights.length]} frustumCulled={false} renderOrder={49}>
+      <instancedMesh
+        ref={fire}
+        args={[geo.flame, undefined, lights.length]}
+        frustumCulled={false}
+        renderOrder={49}
+      >
         <meshBasicMaterial color="#ffcf5a" />
       </instancedMesh>
     </group>

@@ -4,12 +4,10 @@ import { useTravel } from '../world-travel'
 
 export function AmbientFrames({
   paused,
-  keepOffscreen = false,
   fps = 30,
   minVisible = 0,
 }: {
   paused: boolean
-  keepOffscreen?: boolean
   fps?: number
   minVisible?: number
 }) {
@@ -19,7 +17,7 @@ export function AmbientFrames({
   useEffect(() => {
     invalidate()
     if (paused) return
-    let visible = keepOffscreen
+    let visible = false
     let timer: number | undefined
     function sync() {
       if (!visible || document.hidden) {
@@ -34,25 +32,22 @@ export function AmbientFrames({
         }, 1000 / fps)
       }
     }
-    const observer = keepOffscreen
-      ? null
-      : new IntersectionObserver(
-          ([entry]) => {
-            visible =
-              entry.isIntersecting && entry.intersectionRatio >= minVisible
-            sync()
-          },
-          { threshold: minVisible },
-        )
-    observer?.observe(canvas)
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        visible = entry.isIntersecting && entry.intersectionRatio >= minVisible
+        sync()
+      },
+      { threshold: minVisible },
+    )
+    observer.observe(canvas)
     document.addEventListener('visibilitychange', sync)
     sync()
     return () => {
       document.removeEventListener('visibilitychange', sync)
-      observer?.disconnect()
+      observer.disconnect()
       window.clearInterval(timer)
     }
-  }, [paused, fps, keepOffscreen, canvas, invalidate, travel, minVisible])
+  }, [paused, fps, canvas, invalidate, travel, minVisible])
   return null
 }
 

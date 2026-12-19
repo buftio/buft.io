@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 
-export const C = {
+const C = {
   stone: '#f3ebf4',
   wall: '#dccbe4',
   ink: '#2a1630',
@@ -22,7 +22,15 @@ export const C = {
 
 type G = THREE.BufferGeometry
 
-export function part(shape: G, color: string, x = 0, y = 0, z = 0, turn = 0, tilt = 0) {
+function part(
+  shape: G,
+  color: string,
+  x = 0,
+  y = 0,
+  z = 0,
+  turn = 0,
+  tilt = 0,
+) {
   const g = shape.index ? shape.toNonIndexed() : shape
   if (tilt) g.rotateZ(tilt)
   if (turn) g.rotateY(turn)
@@ -37,31 +45,44 @@ export function part(shape: G, color: string, x = 0, y = 0, z = 0, turn = 0, til
   return g
 }
 
-export function merged(parts: G[]) {
+function merged(parts: G[]) {
   const g = mergeGeometries(parts)
   parts.forEach((p) => p.dispose())
   return g
 }
 
 const sphere = (r: number, w = 12, h = 9) => new THREE.SphereGeometry(r, w, h)
-const cyl = (a: number, b: number, h: number, n = 10) => new THREE.CylinderGeometry(a, b, h, n)
+const cyl = (a: number, b: number, h: number, n = 10) =>
+  new THREE.CylinderGeometry(a, b, h, n)
 const box = (x: number, y: number, z: number) => new THREE.BoxGeometry(x, y, z)
 
-export function eyes(parts: G[], y: number, z: number, gap = 0.17, r = 0.15, x = 0) {
+function eyes(parts: G[], y: number, z: number, gap = 0.17, r = 0.15, x = 0) {
   for (const side of [-1, 1]) {
     parts.push(part(sphere(r, 12, 9), C.white, x + side * gap, y, z))
-    parts.push(part(sphere(r * 0.5, 8, 6), C.ink, x + side * gap * 0.92, y - r * 0.25, z + r * 0.75))
+    parts.push(
+      part(
+        sphere(r * 0.5, 8, 6),
+        C.ink,
+        x + side * gap * 0.92,
+        y - r * 0.25,
+        z + r * 0.75,
+      ),
+    )
   }
 }
 
-export function body(parts: G[], color: string, x = 0, z = 0, s = 1) {
+function body(parts: G[], color: string, x = 0, z = 0, s = 1) {
   parts.push(part(sphere(0.5 * s, 14, 10), color, x, 0.55 * s, z))
-  parts.push(part(sphere(0.13 * s, 8, 6), C.ink, x - 0.2 * s, 0.08 * s, z + 0.1 * s))
-  parts.push(part(sphere(0.13 * s, 8, 6), C.ink, x + 0.2 * s, 0.08 * s, z + 0.1 * s))
+  parts.push(
+    part(sphere(0.13 * s, 8, 6), C.ink, x - 0.2 * s, 0.08 * s, z + 0.1 * s),
+  )
+  parts.push(
+    part(sphere(0.13 * s, 8, 6), C.ink, x + 0.2 * s, 0.08 * s, z + 0.1 * s),
+  )
   eyes(parts, 0.66 * s, z + 0.4 * s, 0.17 * s, 0.15 * s, x)
 }
 
-export function starShape(r = 0.5, k = 0.45) {
+function starShape(r = 0.5, k = 0.45) {
   const s = new THREE.Shape()
   for (let i = 0; i < 10; i++) {
     const a = Math.PI / 2 + (i * Math.PI) / 5
@@ -73,7 +94,10 @@ export function starShape(r = 0.5, k = 0.45) {
 }
 
 export function starGeometry() {
-  const g = new THREE.ExtrudeGeometry(starShape(), { depth: 0.16, bevelEnabled: false })
+  const g = new THREE.ExtrudeGeometry(starShape(), {
+    depth: 0.16,
+    bevelEnabled: false,
+  })
   g.translate(0, 0, -0.08)
   return g
 }
@@ -97,7 +121,14 @@ function crescent() {
 }
 
 export function moonGeometry(depth = 0.3) {
-  const g = new THREE.ExtrudeGeometry(crescent(), { depth, bevelEnabled: true, bevelSize: 0.04, bevelThickness: 0.04, bevelSegments: 1, curveSegments: 4 })
+  const g = new THREE.ExtrudeGeometry(crescent(), {
+    depth,
+    bevelEnabled: true,
+    bevelSize: 0.04,
+    bevelThickness: 0.04,
+    bevelSegments: 1,
+    curveSegments: 4,
+  })
   g.translate(0, 0, -depth / 2)
   return g
 }
@@ -126,7 +157,11 @@ export function boatmanGeometry() {
 
 export function jarsGeometry() {
   const parts: G[] = []
-  for (const [x, z, h] of [[-0.22, -0.04, 0.3], [0.0, 0.06, 0.24], [-0.08, -0.12, 0.2]]) {
+  for (const [x, z, h] of [
+    [-0.22, -0.04, 0.3],
+    [0.0, 0.06, 0.24],
+    [-0.08, -0.12, 0.2],
+  ]) {
     parts.push(part(cyl(0.1, 0.1, h, 10), C.jar, x, 0.38 + h / 2, z))
     parts.push(part(cyl(0.11, 0.11, 0.05, 10), C.ink, x, 0.38 + h + 0.02, z))
   }
@@ -135,7 +170,10 @@ export function jarsGeometry() {
 
 export function barrelsGeometry() {
   const parts: G[] = []
-  for (const [x, z] of [[-0.25, 0], [0.02, 0.05]]) {
+  for (const [x, z] of [
+    [-0.25, 0],
+    [0.02, 0.05],
+  ]) {
     parts.push(part(cyl(0.13, 0.13, 0.28, 10), C.fat, x, 0.52, z))
     parts.push(part(cyl(0.14, 0.14, 0.04, 10), C.rind, x, 0.54, z))
   }
@@ -154,7 +192,16 @@ export function postGeometry() {
     part(cyl(0.11, 0.13, 0.04, 6), C.ink, 0, 1.15, 0),
     part(sphere(0.045, 6, 4), C.moon, 0, 1.72, 0),
   ]
-  for (const a of [0, 1, 2, 3]) parts.push(part(box(0.02, 0.34, 0.02), C.ink, Math.cos(a * 1.57 + 0.78) * 0.13, LAMP_H, Math.sin(a * 1.57 + 0.78) * 0.13))
+  for (const a of [0, 1, 2, 3])
+    parts.push(
+      part(
+        box(0.02, 0.34, 0.02),
+        C.ink,
+        Math.cos(a * 1.57 + 0.78) * 0.13,
+        LAMP_H,
+        Math.sin(a * 1.57 + 0.78) * 0.13,
+      ),
+    )
   return merged(parts)
 }
 
@@ -203,26 +250,64 @@ export function moonhouseGeometry() {
     part(box(0.26, 0.4, 0.04), C.teal, 0, 0.36, 0.45),
     part(box(0.3, 0.05, 0.05), C.ink, 0, 0.58, 0.45),
   ]
-  for (const a of [-0.9, -0.3, 0.3, 0.9]) parts.push(part(box(0.1, 0.16, 0.03), C.moon, Math.sin(a) * 0.43, 1.9, Math.cos(a) * 0.43, a))
+  for (const a of [-0.9, -0.3, 0.3, 0.9])
+    parts.push(
+      part(
+        box(0.1, 0.16, 0.03),
+        C.moon,
+        Math.sin(a) * 0.43,
+        1.9,
+        Math.cos(a) * 0.43,
+        a,
+      ),
+    )
   eyes(parts, 1.12, 0.46, 0.15, 0.12)
   for (let i = 0; i < 5; i++) {
-    parts.push(part(cyl(0.07, 0.07, 0.16, 8), C.jar, 0.55 + (i % 3) * 0.16, 0.08 + Math.floor(i / 3) * 0.17, 0.3))
+    parts.push(
+      part(
+        cyl(0.07, 0.07, 0.16, 8),
+        C.jar,
+        0.55 + (i % 3) * 0.16,
+        0.08 + Math.floor(i / 3) * 0.17,
+        0.3,
+      ),
+    )
   }
   parts.push(part(box(0.55, 0.03, 0.18), C.wood, 0.71, 0.17, 0.3))
-  for (const [x, z] of [[-0.62, 0.3], [-0.85, 0.2], [-0.72, 0.05]]) parts.push(part(cyl(0.12, 0.12, 0.26, 10), C.fat, x, 0.13, z))
+  for (const [x, z] of [
+    [-0.62, 0.3],
+    [-0.85, 0.2],
+    [-0.72, 0.05],
+  ])
+    parts.push(part(cyl(0.12, 0.12, 0.26, 10), C.fat, x, 0.13, z))
   body(parts, C.folk, -0.4, 0.62, 0.32)
   return merged(parts)
 }
 
 export function wharfGeometry() {
   const parts: G[] = [part(box(2.2, 0.08, 0.7), C.wood, 0, 0.12, 0)]
-  for (const x of [-1, -0.33, 0.33, 1]) parts.push(part(cyl(0.05, 0.05, 0.3, 6), C.ink, x, 0.0, 0.33))
+  for (const x of [-1, -0.33, 0.33, 1])
+    parts.push(part(cyl(0.05, 0.05, 0.3, 6), C.ink, x, 0.0, 0.33))
   parts.push(part(cyl(0.035, 0.04, 1.3, 6), C.ink, 0.7, 0.8, -0.2))
   parts.push(part(box(0.9, 0.04, 0.04), C.ink, 1.1, 1.44, -0.2))
   parts.push(part(cyl(0.006, 0.006, 0.5, 4), C.ink, 1.45, 1.18, -0.2))
   parts.push(part(cyl(0.1, 0.1, 0.18, 8), C.jar, 1.45, 0.86, -0.2))
-  for (let i = 0; i < 7; i++) parts.push(part(cyl(0.08, 0.08, 0.18, 8), C.jar, -0.85 + (i % 4) * 0.18, 0.25 + Math.floor(i / 4) * 0.19, -0.1 + (i % 2) * 0.05))
-  for (const [x, z] of [[0.32, 0.1], [0.56, 0.05], [0.44, -0.16]]) parts.push(part(cyl(0.11, 0.11, 0.22, 10), C.fat, x, 0.27, z))
+  for (let i = 0; i < 7; i++)
+    parts.push(
+      part(
+        cyl(0.08, 0.08, 0.18, 8),
+        C.jar,
+        -0.85 + (i % 4) * 0.18,
+        0.25 + Math.floor(i / 4) * 0.19,
+        -0.1 + (i % 2) * 0.05,
+      ),
+    )
+  for (const [x, z] of [
+    [0.32, 0.1],
+    [0.56, 0.05],
+    [0.44, -0.16],
+  ])
+    parts.push(part(cyl(0.11, 0.11, 0.22, 10), C.fat, x, 0.27, z))
   body(parts, C.folk, -0.04, 0.16, 0.36)
   parts.push(part(box(0.2, 0.14, 0.02), C.stone, 0.08, 0.3, 0.34, 0, -0.3))
   return merged(parts)
@@ -237,7 +322,9 @@ export function skiffGeometry() {
   body(man, C.folk, 0, 0, 0.6)
   man.forEach((g) => g.translate(-0.12, 0.3, 0.05))
   parts.push(...man)
-  parts.push(part(new THREE.ConeGeometry(0.26, 0.2, 12), C.fat, -0.12, 0.95, 0.05))
+  parts.push(
+    part(new THREE.ConeGeometry(0.26, 0.2, 12), C.fat, -0.12, 0.95, 0.05),
+  )
   parts.push(part(cyl(0.02, 0.02, 1.5, 5), C.ink, 0.4, 1.2, 0, 0, -0.55))
   parts.push(part(cyl(0.08, 0.08, 0.16, 8), C.jar, 0.32, 0.38, 0.12))
   return merged(parts)

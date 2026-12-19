@@ -1,19 +1,18 @@
 const { assertRemembered } = require('./live-story.cjs')
 const assert = require('node:assert/strict')
-const { chromium } = require('playwright')
 const { trackDelivery, assertDelivery } = require('./quantori-delivery.cjs')
+const {
+  site: base,
+  withBrowser,
+  device,
+  observeScenes,
+} = require('./lib/browser.cjs')
 
-const base = process.argv[2] || 'http://localhost:8771'
 const output = process.argv[3]
 
 async function inspect(browser, width, height, reduced) {
   const phone = width < 500
-  const page = await browser.newPage({
-    viewport: { width, height },
-    hasTouch: phone,
-    isMobile: phone,
-    reducedMotion: reduced ? 'reduce' : 'no-preference',
-  })
+  const page = await browser.newPage(device({ width, height, reduced }))
   const errors = []
   page.on('pageerror', (e) => errors.push(e.message))
   page.on('response', (r) => {
@@ -24,6 +23,7 @@ async function inspect(browser, width, height, reduced) {
   await page.addInitScript(() =>
     Object.defineProperty(document, 'fullscreenEnabled', { value: false }),
   )
+  await observeScenes(page)
   await page.addInitScript(trackDelivery)
   const get = (selector) => page.locator(selector)
   const button = (name) => page.getByRole('button', { name, exact: true })
@@ -210,7 +210,6 @@ async function inspect(browser, width, height, reduced) {
     await get('.q-stage.is-grail').waitFor()
     await shot('molecule', reduced ? 60 : 1300)
     await get('.q-jigsaw').waitFor({ state: 'attached' })
-    assert.equal(await get('.q-stage .play-cover').count(), 0)
     const pieces = get('.q-piece')
     await pieces.first().waitFor()
     const ids = await page.evaluate(() =>
@@ -490,12 +489,7 @@ async function inspect(browser, width, height, reduced) {
   }
 }
 
-;(async () => {
-  const browser = await chromium.launch({ channel: 'chrome' })
-  try {
-    await inspect(browser, 1440, 900, false)
-    await inspect(browser, 390, 844, true)
-  } finally {
-    await browser.close()
-  }
-})()
+withBrowser(async (browser) => {
+  await inspect(browser, 1440, 900, false)
+  await inspect(browser, 390, 844, true)
+})

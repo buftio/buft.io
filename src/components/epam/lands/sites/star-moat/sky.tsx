@@ -10,10 +10,16 @@ import { done, ease, flat, lift } from './util'
 const CX = 960
 const CY = -660
 const R = 340
-const RING = Array.from({ length: 10 }, (_, i) => (18 + i * 36) * (Math.PI / 180))
+const RING = Array.from(
+  { length: 10 },
+  (_, i) => (18 + i * 36) * (Math.PI / 180),
+)
 const LOST = 3
 const PTS: [number, number][] = [
-  ...RING.map((a): [number, number] => [CX + Math.cos(a) * R, CY + Math.sin(a) * R]),
+  ...RING.map((a): [number, number] => [
+    CX + Math.cos(a) * R,
+    CY + Math.sin(a) * R,
+  ]),
   [CX + 150, CY + R + 120],
   [CX - 170, CY + R + 110],
   [CX + 40, CY - R - 170],
@@ -24,7 +30,10 @@ const LINKS: [number, number][] = [
   [3, 11],
   [7, 12],
 ]
-const EYES: [number, number][] = [[CX - 110, CY - 50], [CX + 110, CY - 50]]
+const EYES: [number, number][] = [
+  [CX - 110, CY - 50],
+  [CX + 110, CY - 50],
+]
 const SKIFF: [number, number] = [405, 30]
 const SKIFF_S = 110
 const PERIOD = 26
@@ -41,7 +50,16 @@ function link(l: THREE.InstancedMesh, w: number) {
     const uy = (by - ay) / len
     if (i === LOST) [ax, ay] = [ax + ux * 40, ay + uy * 40]
     if (j === LOST) [bx, by] = [bx - ux * 40, by - uy * 40]
-    flat(l, k, (ax + bx) / 2, (ay + by) / 2, 4, Math.hypot(bx - ax, by - ay), w, -Math.atan2(by - ay, bx - ax))
+    flat(
+      l,
+      k,
+      (ax + bx) / 2,
+      (ay + by) / 2,
+      4,
+      Math.hypot(bx - ax, by - ay),
+      w,
+      -Math.atan2(by - ay, bx - ax),
+    )
   })
   done(l)
 }
@@ -63,7 +81,15 @@ function nightGeometry() {
       const w = 1 + 0.04 * Math.sin(a * 3 + 1)
       pos.push(Math.cos(a) * r * w, Math.sin(a) * r * w * 1.08, 0)
       col.push(c.r, c.g, c.b, sm(r))
-      if (j) idx.push((j - 1) * n + i, j * n + i, (j - 1) * n + ((i + 1) % n), j * n + i, j * n + ((i + 1) % n), (j - 1) * n + ((i + 1) % n))
+      if (j)
+        idx.push(
+          (j - 1) * n + i,
+          j * n + i,
+          (j - 1) * n + ((i + 1) % n),
+          j * n + i,
+          j * n + ((i + 1) % n),
+          (j - 1) * n + ((i + 1) % n),
+        )
     }
   })
   const g = new THREE.BufferGeometry()
@@ -73,7 +99,15 @@ function nightGeometry() {
   return g
 }
 
-export function Sky({ hope, reduced, tex }: { hope: RefObject<number>; reduced: boolean; tex: THREE.Texture }) {
+export function Sky({
+  hope,
+  reduced,
+  tex,
+}: {
+  hope: RefObject<number>
+  reduced: boolean
+  tex: THREE.Texture
+}) {
   const geo = useMemo(
     () => ({
       star: starGeometry(),
@@ -155,17 +189,37 @@ export function Sky({ hope, reduced, tex }: { hope: RefObject<number>; reduced: 
       const py = lost ? hooked.y : y
       const tw = 0.8 + 0.2 * Math.sin(t * (1.3 + (i % 4) * 0.7) + i * 2.3)
       const size = (lost ? 54 : i === 12 ? 62 : 44) * tw * far
-      flat(st, i, px, py, 8, size, size, lost ? t * 2 : Math.sin(t * 0.3 + i) * 0.2)
+      flat(
+        st,
+        i,
+        px,
+        py,
+        8,
+        size,
+        size,
+        lost ? t * 2 : Math.sin(t * 0.3 + i) * 0.2,
+      )
       flat(ha, i, px, py, 10, (size / far) * 4.2 * (0.35 + 0.65 * h))
     })
     const look = caught || p < 0.3 ? 1 : 0.25
     EYES.forEach(([x, y], i) => {
-      const wide = 58 + (1 - h) * 14 + (caught ? 6 * Math.abs(Math.sin(t * 4)) : 0)
+      const wide =
+        58 + (1 - h) * 14 + (caught ? 6 * Math.abs(Math.sin(t * 4)) : 0)
       flat(wh, i, x, y, 6, wide)
-      const ax = (1 - h) > 0.15 ? -1 : (hooked.x - x) * look
-      const ay = (1 - h) > 0.15 ? 0.8 : (hooked.y - y) * look + (1 - look) * Math.sin(t * 0.4) * 300
+      const ax = 1 - h > 0.15 ? -1 : (hooked.x - x) * look
+      const ay =
+        1 - h > 0.15
+          ? 0.8
+          : (hooked.y - y) * look + (1 - look) * Math.sin(t * 0.4) * 300
       const l = Math.hypot(ax, ay) || 1
-      flat(pu, i, x + (ax / l) * wide * 0.45, y + (ay / l) * wide * 0.45, 7, wide * 0.5)
+      flat(
+        pu,
+        i,
+        x + (ax / l) * wide * 0.45,
+        y + (ay / l) * wide * 0.45,
+        7,
+        wide * 0.5,
+      )
     })
     const mx = (tx + end.x) / 2
     const my = (ty + end.y) / 2
@@ -177,29 +231,92 @@ export function Sky({ hope, reduced, tex }: { hope: RefObject<number>; reduced: 
 
   return (
     <group>
-      <mesh geometry={geo.night} position={[CX - 20, -CY + 40, 1]} scale={NIGHT} renderOrder={40}>
-        <meshBasicMaterial vertexColors transparent depthWrite={false} depthTest={false} />
+      <mesh
+        geometry={geo.night}
+        position={[CX - 20, -CY + 40, 1]}
+        scale={NIGHT}
+        renderOrder={40}
+      >
+        <meshBasicMaterial
+          vertexColors
+          transparent
+          depthWrite={false}
+          depthTest={false}
+        />
       </mesh>
-      <instancedMesh ref={lines} args={[geo.plane, undefined, LINKS.length]} frustumCulled={false} renderOrder={42}>
-        <meshBasicMaterial color="#9fb4ff" transparent opacity={0.55} depthWrite={false} depthTest={false} />
+      <instancedMesh
+        ref={lines}
+        args={[geo.plane, undefined, LINKS.length]}
+        frustumCulled={false}
+        renderOrder={42}
+      >
+        <meshBasicMaterial
+          color="#9fb4ff"
+          transparent
+          opacity={0.55}
+          depthWrite={false}
+          depthTest={false}
+        />
       </instancedMesh>
-      <instancedMesh ref={halos} args={[geo.plane, undefined, PTS.length]} frustumCulled={false} renderOrder={43}>
-        <meshBasicMaterial map={tex} color="#b9c8ff" transparent depthWrite={false} depthTest={false} blending={THREE.AdditiveBlending} />
+      <instancedMesh
+        ref={halos}
+        args={[geo.plane, undefined, PTS.length]}
+        frustumCulled={false}
+        renderOrder={43}
+      >
+        <meshBasicMaterial
+          map={tex}
+          color="#b9c8ff"
+          transparent
+          depthWrite={false}
+          depthTest={false}
+          blending={THREE.AdditiveBlending}
+        />
       </instancedMesh>
-      <instancedMesh ref={stars} args={[geo.star, undefined, PTS.length]} frustumCulled={false} renderOrder={44}>
+      <instancedMesh
+        ref={stars}
+        args={[geo.star, undefined, PTS.length]}
+        frustumCulled={false}
+        renderOrder={44}
+      >
         <meshBasicMaterial color="#ffe58f" depthTest={false} />
       </instancedMesh>
-      <mesh geometry={geo.ring} position={[PTS[LOST][0], -PTS[LOST][1], 5]} scale={34} renderOrder={44}>
-        <meshBasicMaterial color="#9fb4ff" transparent opacity={0.7} depthTest={false} />
+      <mesh
+        geometry={geo.ring}
+        position={[PTS[LOST][0], -PTS[LOST][1], 5]}
+        scale={34}
+        renderOrder={44}
+      >
+        <meshBasicMaterial
+          color="#9fb4ff"
+          transparent
+          opacity={0.7}
+          depthTest={false}
+        />
       </mesh>
-      <instancedMesh ref={whites} args={[geo.disc, undefined, 2]} frustumCulled={false} renderOrder={44}>
+      <instancedMesh
+        ref={whites}
+        args={[geo.disc, undefined, 2]}
+        frustumCulled={false}
+        renderOrder={44}
+      >
         <meshBasicMaterial color="#ffffff" depthTest={false} />
       </instancedMesh>
-      <instancedMesh ref={pupils} args={[geo.disc, undefined, 2]} frustumCulled={false} renderOrder={45}>
+      <instancedMesh
+        ref={pupils}
+        args={[geo.disc, undefined, 2]}
+        frustumCulled={false}
+        renderOrder={45}
+      >
         <meshBasicMaterial color="#2a1630" depthTest={false} />
       </instancedMesh>
       <mesh ref={line} geometry={geo.plane} renderOrder={47}>
-        <meshBasicMaterial color="#e8ecff" transparent opacity={0.85} depthTest={false} />
+        <meshBasicMaterial
+          color="#e8ecff"
+          transparent
+          opacity={0.85}
+          depthTest={false}
+        />
       </mesh>
       <Stand at={SKIFF} size={SKIFF_S} turn={0}>
         <mesh ref={boat} geometry={geo.skiff}>

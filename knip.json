@@ -1,0 +1,15 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": [
+    "scripts/*.{cjs,mjs,ts}",
+    "tests/*.test.mjs",
+    "open-next.config.ts",
+    "src/components/epam/war/cells.ts"
+  ],
+  "project": [
+    "src/**/*.{ts,tsx}",
+    "scripts/**/*.{cjs,mjs,ts}",
+    "tests/**/*.mjs"
+  ],
+  "ignoreExportsUsedInFile": false
+}

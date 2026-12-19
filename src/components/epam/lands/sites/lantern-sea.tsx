@@ -21,7 +21,8 @@ import {
   rippleGeometry,
   zedGeometry,
 } from './lantern-sea/geo'
-import { animate, COUNT, G, L, SEG, SIZE, type Rig } from './lantern-sea/motion'
+import { animate } from './lantern-sea/motion'
+import { COUNT, G, L, SEG, SIZE, type Rig } from './lantern-sea/rig'
 
 const NIGHT = 2500
 
@@ -31,7 +32,8 @@ function radial(stops: [number, number][]) {
   const g = c.getContext('2d')
   if (g) {
     const r = g.createRadialGradient(64, 64, 0, 64, 64, 64)
-    for (const [at, alpha] of stops) r.addColorStop(at, `rgba(255,255,255,${alpha})`)
+    for (const [at, alpha] of stops)
+      r.addColorStop(at, `rgba(255,255,255,${alpha})`)
     g.fillStyle = r
     g.fillRect(0, 0, 128, 128)
   }
@@ -40,7 +42,10 @@ function radial(stops: [number, number][]) {
 
 function build() {
   const lines = new THREE.BufferGeometry()
-  lines.setAttribute('position', new THREE.BufferAttribute(new Float32Array(SEG.n * 6), 3))
+  lines.setAttribute(
+    'position',
+    new THREE.BufferAttribute(new Float32Array(SEG.n * 6), 3),
+  )
   return {
     paper: paperGeometry(),
     frame: frameGeometry(),
@@ -63,8 +68,18 @@ export default function Scene({ land, reduced }: SceneProps) {
   const geo = useMemo(() => build(), [])
   const tex = useMemo(
     () => ({
-      glow: radial([[0, 1], [0.3, 0.5], [0.65, 0.14], [1, 0]]),
-      night: radial([[0, 1], [0.45, 0.85], [0.78, 0.35], [1, 0]]),
+      glow: radial([
+        [0, 1],
+        [0.3, 0.5],
+        [0.65, 0.14],
+        [1, 0],
+      ]),
+      night: radial([
+        [0, 1],
+        [0.45, 0.85],
+        [0.78, 0.35],
+        [1, 0],
+      ]),
     }),
     [],
   )
@@ -96,10 +111,39 @@ export default function Scene({ land, reduced }: SceneProps) {
 
   const ready = () => {
     if (rig.current) return rig.current
-    const parts = [paper, frame, glow, boats, folk, nets, rings, zeds, posts, band, notes] as const
-    if (parts.some((r) => !r.current) || !squeeze.current || !lines.current) return null
-    const [p, f, g, b, k, n, r, z, s, d, o] = parts.map((x) => x.current as THREE.InstancedMesh)
-    rig.current = { paper: p, frame: f, glow: g, boats: b, folk: k, nets: n, rings: r, zeds: z, posts: s, band: d, notes: o, squeeze: squeeze.current, lines: lines.current }
+    const parts = [
+      paper,
+      frame,
+      glow,
+      boats,
+      folk,
+      nets,
+      rings,
+      zeds,
+      posts,
+      band,
+      notes,
+    ] as const
+    if (parts.some((r) => !r.current) || !squeeze.current || !lines.current)
+      return null
+    const [p, f, g, b, k, n, r, z, s, d, o] = parts.map(
+      (x) => x.current as THREE.InstancedMesh,
+    )
+    rig.current = {
+      paper: p,
+      frame: f,
+      glow: g,
+      boats: b,
+      folk: k,
+      nets: n,
+      rings: r,
+      zeds: z,
+      posts: s,
+      band: d,
+      notes: o,
+      squeeze: squeeze.current,
+      lines: lines.current,
+    }
     return rig.current
   }
 
@@ -122,7 +166,12 @@ export default function Scene({ land, reduced }: SceneProps) {
 
   return (
     <group>
-      <mesh geometry={geo.plane} position={[0, 0, 0.6]} scale={[NIGHT * 2, NIGHT * 2, 1]} renderOrder={40}>
+      <mesh
+        geometry={geo.plane}
+        position={[0, 0, 0.6]}
+        scale={[NIGHT * 2, NIGHT * 2, 1]}
+        renderOrder={40}
+      >
         <meshBasicMaterial
           map={tex.night}
           color="#4a5cc8"
@@ -136,34 +185,101 @@ export default function Scene({ land, reduced }: SceneProps) {
           toneMapped={false}
         />
       </mesh>
-      <instancedMesh ref={glow} args={[geo.plane, undefined, G.n]} frustumCulled={false} renderOrder={41}>
-        <meshBasicMaterial map={tex.glow} transparent blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} />
+      <instancedMesh
+        ref={glow}
+        args={[geo.plane, undefined, G.n]}
+        frustumCulled={false}
+        renderOrder={41}
+      >
+        <meshBasicMaterial
+          map={tex.glow}
+          transparent
+          blending={THREE.AdditiveBlending}
+          depthWrite={false}
+          toneMapped={false}
+        />
       </instancedMesh>
-      <instancedMesh ref={rings} args={[geo.ring, undefined, COUNT.rings]} frustumCulled={false} renderOrder={42}>
-        <meshBasicMaterial vertexColors transparent blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} />
+      <instancedMesh
+        ref={rings}
+        args={[geo.ring, undefined, COUNT.rings]}
+        frustumCulled={false}
+        renderOrder={42}
+      >
+        <meshBasicMaterial
+          vertexColors
+          transparent
+          blending={THREE.AdditiveBlending}
+          depthWrite={false}
+          toneMapped={false}
+        />
       </instancedMesh>
-      <instancedMesh ref={nets} args={[geo.net, undefined, COUNT.boats]} frustumCulled={false} renderOrder={44}>
-        <meshBasicMaterial vertexColors transparent depthWrite={false} side={THREE.DoubleSide} />
+      <instancedMesh
+        ref={nets}
+        args={[geo.net, undefined, COUNT.boats]}
+        frustumCulled={false}
+        renderOrder={44}
+      >
+        <meshBasicMaterial
+          vertexColors
+          transparent
+          depthWrite={false}
+          side={THREE.DoubleSide}
+        />
       </instancedMesh>
-      <lineSegments ref={lines} geometry={geo.lines} frustumCulled={false} renderOrder={46}>
+      <lineSegments
+        ref={lines}
+        geometry={geo.lines}
+        frustumCulled={false}
+        renderOrder={46}
+      >
         <lineBasicMaterial color="#ff4fa3" transparent opacity={0.9} />
       </lineSegments>
-      <instancedMesh ref={posts} args={[geo.post, undefined, COUNT.posts]} frustumCulled={false}>
+      <instancedMesh
+        ref={posts}
+        args={[geo.post, undefined, COUNT.posts]}
+        frustumCulled={false}
+      >
         <meshStandardMaterial vertexColors flatShading roughness={0.8} />
       </instancedMesh>
-      <instancedMesh ref={boats} args={[geo.boat, undefined, COUNT.boats]} frustumCulled={false}>
-        <meshStandardMaterial vertexColors flatShading roughness={0.75} side={THREE.DoubleSide} />
+      <instancedMesh
+        ref={boats}
+        args={[geo.boat, undefined, COUNT.boats]}
+        frustumCulled={false}
+      >
+        <meshStandardMaterial
+          vertexColors
+          flatShading
+          roughness={0.75}
+          side={THREE.DoubleSide}
+        />
       </instancedMesh>
-      <instancedMesh ref={folk} args={[geo.folk, undefined, COUNT.folk]} frustumCulled={false}>
+      <instancedMesh
+        ref={folk}
+        args={[geo.folk, undefined, COUNT.folk]}
+        frustumCulled={false}
+      >
         <meshStandardMaterial vertexColors flatShading roughness={0.6} />
       </instancedMesh>
-      <instancedMesh ref={paper} args={[geo.paper, undefined, L.n]} frustumCulled={false}>
+      <instancedMesh
+        ref={paper}
+        args={[geo.paper, undefined, L.n]}
+        frustumCulled={false}
+      >
         <meshBasicMaterial vertexColors toneMapped={false} />
       </instancedMesh>
-      <instancedMesh ref={frame} args={[geo.frame, undefined, L.n]} frustumCulled={false}>
+      <instancedMesh
+        ref={frame}
+        args={[geo.frame, undefined, L.n]}
+        frustumCulled={false}
+      >
         <meshStandardMaterial vertexColors flatShading roughness={0.55} />
       </instancedMesh>
-      <instancedMesh ref={zeds} args={[geo.zed, undefined, COUNT.zeds]} frustumCulled={false} renderOrder={47}>
+      <instancedMesh
+        ref={zeds}
+        args={[geo.zed, undefined, COUNT.zeds]}
+        frustumCulled={false}
+        renderOrder={47}
+      >
         <meshBasicMaterial color="#f4f0ff" side={THREE.DoubleSide} />
       </instancedMesh>
       <Stand at={SHACK} size={SIZE.shack}>
@@ -175,13 +291,22 @@ export default function Scene({ land, reduced }: SceneProps) {
         <mesh geometry={geo.raft}>
           <meshStandardMaterial vertexColors flatShading roughness={0.7} />
         </mesh>
-        <instancedMesh ref={band} args={[geo.folk, undefined, COUNT.band]} frustumCulled={false}>
+        <instancedMesh
+          ref={band}
+          args={[geo.folk, undefined, COUNT.band]}
+          frustumCulled={false}
+        >
           <meshStandardMaterial vertexColors flatShading roughness={0.6} />
         </instancedMesh>
         <mesh ref={squeeze} geometry={geo.accordion} position={[0, 0.2, 0.37]}>
           <meshStandardMaterial vertexColors flatShading roughness={0.6} />
         </mesh>
-        <instancedMesh ref={notes} args={[geo.note, undefined, COUNT.notes]} frustumCulled={false} renderOrder={47}>
+        <instancedMesh
+          ref={notes}
+          args={[geo.note, undefined, COUNT.notes]}
+          frustumCulled={false}
+          renderOrder={47}
+        >
           <meshBasicMaterial side={THREE.DoubleSide} toneMapped={false} />
         </instancedMesh>
       </Stand>

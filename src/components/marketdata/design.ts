@@ -22,7 +22,7 @@ export const palettes = [
     colors: ['#d88458', '#693b57', '#e5bc70', '#fff0d0'],
   },
 ] as const
-export type Palette = (typeof palettes)[number]['id']
+type Palette = (typeof palettes)[number]['id']
 export type Pattern = 'medallion' | 'diamonds' | 'garden'
 export type RugDesign = { palette: Palette; pattern: Pattern; pixels: number[] }
 export type Carpet = {

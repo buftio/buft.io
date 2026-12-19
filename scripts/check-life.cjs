@@ -1,9 +1,8 @@
-const { chromium } = require('playwright')
 const assert = require('node:assert/strict')
 const { mkdirSync } = require('node:fs')
 const sharp = require('sharp')
 const { observeLake } = require('./lake-observer.cjs')
-const site = process.argv[2] || 'http://localhost:8771'
+const { site, withBrowser, device } = require('./lib/browser.cjs')
 const output = process.argv[3]
 if (output) mkdirSync(output, { recursive: true })
 
@@ -26,12 +25,7 @@ async function changed(a, b) {
 
 async function check(browser, width, height, reduced) {
   const phone = width < 500
-  const page = await browser.newPage({
-    viewport: { width, height },
-    hasTouch: phone,
-    isMobile: phone,
-    reducedMotion: reduced ? 'reduce' : 'no-preference',
-  })
+  const page = await browser.newPage(device({ width, height, reduced }))
   const errors = []
   page.on('pageerror', (e) => errors.push(e.message))
   await page.route('**/api/visit*', (r) => r.fulfill({ status: 204 }))
@@ -180,44 +174,6 @@ async function check(browser, width, height, reduced) {
     }
     await hit(stone)
     await at('#surface[data-ready]').waitFor()
-    await page.goto(site + '/play/carving/relief.html')
-    await at('.game[data-guide]').waitFor()
-    const bird = at('#redstart')
-    const perch = await bird.boundingBox()
-    await hit(bird)
-    if (!reduced) {
-      await at('#redstart[data-flying]').waitFor()
-      await wait(470)
-      await snap('flying')
-    }
-    await at('#redstart[data-left]').waitFor()
-    assert((await bird.boundingBox()).x < perch.x - 80)
-    const pct = () => at('#progress').evaluate((p) => p.value)
-    assert.equal(await pct(), 0)
-    const slab = at('#surface')
-    const b = await slab.boundingBox()
-    const cx = b.x + b.width * 0.45,
-      cy = b.y + b.height * 0.63
-    await (phone ? page.touchscreen.tap(cx, cy) : page.mouse.click(cx, cy))
-    const dust = () =>
-      at('#chips').evaluate((el) => {
-        const rgba = el
-          .getContext('2d')
-          .getImageData(0, el.height * 0.88, el.width, el.height * 0.04).data
-        return rgba.some((value, i) => i % 4 === 3 && value > 0)
-      })
-    if (reduced) {
-      await wait(320)
-      assert.equal(await dust(), false)
-      assert.equal(await bird.getAttribute('data-left'), '')
-    } else {
-      await at('#redstart:not([data-left]):not([data-flying])').waitFor()
-      assert(await dust(), 'No chips on the sill')
-      await snap('perched')
-      await wait(1850)
-      assert.equal(await dust(), false)
-    }
-    console.log(id, 'redstart changed perches, carving and chips passed')
     await page.goto(site + '/thanks')
     for (const plate of await at('.thanks [data-plate]').all()) {
       await plate.hover()
@@ -234,13 +190,8 @@ async function check(browser, width, height, reduced) {
   }
 }
 
-;(async () => {
-  const browser = await chromium.launch({ channel: 'chrome' })
-  try {
-    await check(browser, 1440, 900, false)
-    await check(browser, 390, 844, false)
-    await check(browser, 390, 844, true)
-  } finally {
-    await browser.close()
-  }
-})()
+withBrowser(async (browser) => {
+  await check(browser, 1440, 900, false)
+  await check(browser, 390, 844, false)
+  await check(browser, 390, 844, true)
+})

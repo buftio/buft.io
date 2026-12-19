@@ -1,7 +1,9 @@
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 
-export const TILT = new THREE.Quaternion().setFromEuler(new THREE.Euler((50 * Math.PI) / 180, 0, 0))
+export const TILT = new THREE.Quaternion().setFromEuler(
+  new THREE.Euler((50 * Math.PI) / 180, 0, 0),
+)
 export const UP = new THREE.Vector3(0, 1, 0)
 
 const m4 = new THREE.Matrix4()
@@ -10,16 +12,42 @@ const e4 = new THREE.Euler()
 const v4 = new THREE.Vector3()
 const s4 = new THREE.Vector3()
 
-export function at(x: number, y: number, z: number, rx = 0, ry = 0, rz = 0, sx = 1, sy = sx, sz = sx) {
-  return m4.compose(v4.set(x, y, z), q4.setFromEuler(e4.set(rx, ry, rz)), s4.set(sx, sy, sz)).clone()
+export function at(
+  x: number,
+  y: number,
+  z: number,
+  rx = 0,
+  ry = 0,
+  rz = 0,
+  sx = 1,
+  sy = sx,
+  sz = sx,
+) {
+  return m4
+    .compose(
+      v4.set(x, y, z),
+      q4.setFromEuler(e4.set(rx, ry, rz)),
+      s4.set(sx, sy, sz),
+    )
+    .clone()
 }
 
-export function stand(dx: number, dy: number, size: number, turn = 0, lift = 0) {
+export function stand(
+  dx: number,
+  dy: number,
+  size: number,
+  turn = 0,
+  lift = 0,
+) {
   q4.setFromAxisAngle(UP, turn).premultiply(TILT)
   return m4.compose(v4.set(dx, -dy, lift), q4, s4.set(size, size, size)).clone()
 }
 
-export function paint(shape: THREE.BufferGeometry, color: string | [string, string], place?: THREE.Matrix4) {
+export function paint(
+  shape: THREE.BufferGeometry,
+  color: string | [string, string],
+  place?: THREE.Matrix4,
+) {
   const g = shape.index ? shape.toNonIndexed() : shape
   if (g !== shape) shape.dispose()
   if (g.getAttribute('uv')) g.deleteAttribute('uv')
@@ -51,7 +79,11 @@ export function merge(parts: THREE.BufferGeometry[], place?: THREE.Matrix4) {
 
 export type Track = { x: Float32Array; y: Float32Array; len: number; n: number }
 
-export function track(points: [number, number][], closed = false, n = 256): Track {
+export function track(
+  points: [number, number][],
+  closed = false,
+  n = 256,
+): Track {
   const curve = new THREE.CatmullRomCurve3(
     points.map(([x, y]) => new THREE.Vector3(x, -y, 0)),
     closed,
@@ -66,15 +98,23 @@ export function track(points: [number, number][], closed = false, n = 256): Trac
   }
 }
 
-export function sample(t: Track, u: number, out: THREE.Vector3, dir?: THREE.Vector3) {
+export function sample(
+  t: Track,
+  u: number,
+  out: THREE.Vector3,
+  dir?: THREE.Vector3,
+) {
   const f = Math.min(0.99999, Math.max(0, u)) * t.n
   const i = Math.floor(f)
   const k = f - i
-  out.set(t.x[i] + (t.x[i + 1] - t.x[i]) * k, t.y[i] + (t.y[i + 1] - t.y[i]) * k, out.z)
+  out.set(
+    t.x[i] + (t.x[i + 1] - t.x[i]) * k,
+    t.y[i] + (t.y[i + 1] - t.y[i]) * k,
+    out.z,
+  )
   if (dir) dir.set(t.x[i + 1] - t.x[i], t.y[i + 1] - t.y[i], 0).normalize()
   return out
 }
 
 export const wrap = (u: number) => u - Math.floor(u)
 export const ease = (a: number) => a * a * (3 - 2 * a)
-export const clamp01 = (a: number) => Math.min(1, Math.max(0, a))

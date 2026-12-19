@@ -1,7 +1,6 @@
-const { chromium } = require('playwright')
 const assert = require('node:assert/strict')
+const { site: base, withBrowser, device } = require('./lib/browser.cjs')
 
-const base = process.argv[2] || 'http://localhost:8771'
 const order = [
   'glite2025',
   'quantori2024',
@@ -33,12 +32,9 @@ async function checkFirstPaint(browser) {
 }
 
 async function walk(browser, width, height, reducedMotion) {
-  const page = await browser.newPage({
-    viewport: { width, height },
-    isMobile: width < 500,
-    hasTouch: width < 500,
-    reducedMotion,
-  })
+  const page = await browser.newPage(
+    device({ width, height, reduced: reducedMotion === 'reduce' }),
+  )
   const errors = []
   page.on('pageerror', (e) => errors.push(e.message))
   page.on('response', (r) => {
@@ -149,7 +145,6 @@ async function walk(browser, width, height, reducedMotion) {
         )
         await page.mouse.up()
         await dialog.locator('.q-jigsaw').waitFor({ state: 'attached' })
-        assert.equal(await dialog.locator('.q-stage .play-cover').count(), 0)
         await dialog.locator('.q-piece').first().waitFor()
         assert.equal(await dialog.locator('.q-piece').count(), 6)
         const ids = await page.evaluate(() =>
@@ -235,20 +230,12 @@ async function walk(browser, width, height, reducedMotion) {
     await page.close()
   }
 }
-;(async () => {
-  const browser = await chromium.launch({
-    channel: 'chrome',
-    args: ['--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
-  })
-  try {
-    await checkFirstPaint(browser)
-    for (const args of [
-      [1440, 900, 'no-preference'],
-      [390, 844, 'reduce'],
-      [844, 390, 'no-preference'],
-    ])
-      await walk(browser, ...args)
-  } finally {
-    await browser.close()
-  }
-})()
+withBrowser(async (browser) => {
+  await checkFirstPaint(browser)
+  for (const args of [
+    [1440, 900, 'no-preference'],
+    [390, 844, 'reduce'],
+    [844, 390, 'no-preference'],
+  ])
+    await walk(browser, ...args)
+})

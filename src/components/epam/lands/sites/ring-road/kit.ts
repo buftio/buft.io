@@ -24,7 +24,7 @@ export const C = {
   glow: '#ffb347',
 }
 
-export const SIN = Math.sin(PITCH.x)
+const SIN = Math.sin(PITCH.x)
 export const TILT = new THREE.Quaternion().setFromEuler(PITCH)
 
 export function rand(seed: number) {
@@ -35,7 +35,14 @@ export function rand(seed: number) {
   }
 }
 
-export function part(shape: THREE.BufferGeometry, color: string, x = 0, y = 0, z = 0, turn = 0) {
+export function part(
+  shape: THREE.BufferGeometry,
+  color: string,
+  x = 0,
+  y = 0,
+  z = 0,
+  turn = 0,
+) {
   const g = shape.index ? shape.toNonIndexed() : shape
   if (shape !== g) shape.dispose()
   g.rotateY(turn)
@@ -61,12 +68,25 @@ const yAxis = new THREE.Vector3(0, 1, 0)
 const v = new THREE.Vector3()
 const s3 = new THREE.Vector3()
 
-export function stand(g: THREE.BufferGeometry, dx: number, dy: number, s = 1, turn = 0) {
+export function stand(
+  g: THREE.BufferGeometry,
+  dx: number,
+  dy: number,
+  s = 1,
+  turn = 0,
+) {
   q.setFromAxisAngle(yAxis, turn).premultiply(TILT)
   return g.applyMatrix4(m4.compose(v.set(dx, -dy, 0), q, s3.set(s, s, s)))
 }
 
-export function place(o: THREE.Object3D, dx: number, dy: number, s: number, turn = 0, lift = 0) {
+export function place(
+  o: THREE.Object3D,
+  dx: number,
+  dy: number,
+  s: number,
+  turn = 0,
+  lift = 0,
+) {
   o.position.set(dx, -dy, 0)
   o.quaternion.setFromAxisAngle(yAxis, turn).premultiply(TILT)
   o.scale.setScalar(s)
@@ -80,16 +100,54 @@ export function heading(dx: number, dy: number) {
   return Math.PI + (t > 0 ? t - Math.PI : t + Math.PI) * 0.6
 }
 
-export function eyes(p: THREE.BufferGeometry[], y: number, z: number, gap: number, r: number, x = 0) {
+export function eyes(
+  p: THREE.BufferGeometry[],
+  y: number,
+  z: number,
+  gap: number,
+  r: number,
+  x = 0,
+) {
   for (const side of [-1, 1]) {
     const big = r > 15
-    p.push(part(new THREE.SphereGeometry(r, big ? 18 : 7, big ? 12 : 5), C.white, x + side * gap, y, z))
-    p.push(part(new THREE.SphereGeometry(r * 0.5, big ? 12 : 5, big ? 8 : 3), C.ink, x + side * gap * 0.93, y - r * (big ? 0.08 : 0.3), z + r * (big ? 0.86 : 0.8)))
+    p.push(
+      part(
+        new THREE.SphereGeometry(r, big ? 18 : 7, big ? 12 : 5),
+        C.white,
+        x + side * gap,
+        y,
+        z,
+      ),
+    )
+    p.push(
+      part(
+        new THREE.SphereGeometry(r * 0.5, big ? 12 : 5, big ? 8 : 3),
+        C.ink,
+        x + side * gap * 0.93,
+        y - r * (big ? 0.08 : 0.3),
+        z + r * (big ? 0.86 : 0.8),
+      ),
+    )
   }
 }
 
-export function folk(p: THREE.BufferGeometry[], x: number, y: number, z: number, s: number, body = C.folk) {
-  p.push(part(new THREE.SphereGeometry(s, 8, 6).scale(1, 1.1, 1), body, x, y + s * 1.1, z))
+export function folk(
+  p: THREE.BufferGeometry[],
+  x: number,
+  y: number,
+  z: number,
+  s: number,
+  body = C.folk,
+) {
+  p.push(
+    part(
+      new THREE.SphereGeometry(s, 8, 6).scale(1, 1.1, 1),
+      body,
+      x,
+      y + s * 1.1,
+      z,
+    ),
+  )
   eyes(p, y + s * 1.35, z + s * 0.72, s * 0.36, s * 0.33, x)
 }
 
@@ -108,7 +166,10 @@ export function path(points: [number, number][]) {
     while (i < segs.length - 1 && segs[i] < s) i++
     const [ax, ay] = points[i - 1]
     const [bx, by] = points[i]
-    const k = Math.min(1, Math.max(0, (s - segs[i - 1]) / (segs[i] - segs[i - 1] || 1)))
+    const k = Math.min(
+      1,
+      Math.max(0, (s - segs[i - 1]) / (segs[i] - segs[i - 1] || 1)),
+    )
     out.x = ax + (bx - ax) * k
     out.y = ay + (by - ay) * k
     const l = Math.hypot(bx - ax, by - ay) || 1
@@ -120,7 +181,9 @@ export function path(points: [number, number][]) {
 }
 
 export function smooth(points: [number, number][], n = 8): [number, number][] {
-  const curve = new THREE.CatmullRomCurve3(points.map(([x, y]) => new THREE.Vector3(x, y, 0)))
+  const curve = new THREE.CatmullRomCurve3(
+    points.map(([x, y]) => new THREE.Vector3(x, y, 0)),
+  )
   return curve.getSpacedPoints(points.length * n).map((p) => [p.x, p.y])
 }
 

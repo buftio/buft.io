@@ -2,14 +2,49 @@ import { glyph } from './atlas'
 import { BUBBLES, PEARLS, SHADY, SHADY_B, STAGE, STALLS } from './data'
 import { hash } from './kit'
 
-export type Pose = { x: number; y: number; z: number; h: number; s: number; turn: number; sq: number; on: boolean; hat: number }
-export type Ball = { x: number; y: number; z: number; h: number; r: number; on: boolean; tint: number }
-export type Talk = { x: number; y: number; z: number; h: number; cell: number; pop: number }
-export type Ring = { x: number; y: number; age: number }
+export type Pose = {
+  x: number
+  y: number
+  z: number
+  h: number
+  s: number
+  turn: number
+  sq: number
+  on: boolean
+  hat: number
+}
+type Ball = {
+  x: number
+  y: number
+  z: number
+  h: number
+  r: number
+  on: boolean
+  tint: number
+}
+type Talk = {
+  x: number
+  y: number
+  z: number
+  h: number
+  cell: number
+  pop: number
+}
+type Ring = { x: number; y: number; age: number }
 
-type Hop = { at: number; to: number; t0: number; dur: number; ox: number; oy: number; nx: number; ny: number; prev: number }
+type Hop = {
+  at: number
+  to: number
+  t0: number
+  dur: number
+  ox: number
+  oy: number
+  nx: number
+  ny: number
+  prev: number
+}
 
-export const FOLK_SIZE = 34
+const FOLK_SIZE = 34
 export const STAGE_SIZE = 62
 const STAGE_TOP = STAGE_SIZE * 0.26
 const HAGGLE = [0, 1, 4, 6, 9, 12, 15, 17]
@@ -27,23 +62,44 @@ const REST = 3.5
 const HOPPERS = 24
 const CROWD = 6
 
-const pose = (x = 0, y = 0, z = 0, h = 0, s = FOLK_SIZE, hat = -1): Pose => ({ x, y, z, h, s, turn: 0, sq: 1, on: true, hat })
+const pose = (x = 0, y = 0, z = 0, h = 0, s = FOLK_SIZE, hat = -1): Pose => ({
+  x,
+  y,
+  z,
+  h,
+  s,
+  turn: 0,
+  sq: 1,
+  on: true,
+  hat,
+})
 
 function slot(k: number, who: 'seller' | 'buyer') {
   const st = STALLS[k]
   const S = st.size
-  if (st.kind === 3) return who === 'seller' ? [st.x - 0.62 * S, 0.44 * S, 0.07 * S] : [st.x - 0.2 * S, 1.12 * S, 0.02 * S]
-  return who === 'seller' ? [st.x + 0.4 * S, -0.12 * S, 0.19 * S] : [st.x + 0.12 * S, 0.98 * S, 0.02 * S]
+  if (st.kind === 3)
+    return who === 'seller'
+      ? [st.x - 0.62 * S, 0.44 * S, 0.07 * S]
+      : [st.x - 0.2 * S, 1.12 * S, 0.02 * S]
+  return who === 'seller'
+    ? [st.x + 0.4 * S, -0.12 * S, 0.19 * S]
+    : [st.x + 0.12 * S, 0.98 * S, 0.02 * S]
 }
 
-const stallOf = (b: number) => STALLS.findIndex((st) => Math.hypot(st.x - BUBBLES[b].x, st.y - BUBBLES[b].y) < 90)
+const stallOf = (b: number) =>
+  STALLS.findIndex(
+    (st) => Math.hypot(st.x - BUBBLES[b].x, st.y - BUBBLES[b].y) < 90,
+  )
 
 function spot(b: number, seed: number): [number, number] {
   const k = stallOf(b)
   const bb = BUBBLES[b]
   if (k >= 0) {
     const st = STALLS[k]
-    return [st.x + (hash(seed) - 0.5) * st.size * 1.2, st.y + st.size * (0.85 + hash(seed + 1) * 0.25)]
+    return [
+      st.x + (hash(seed) - 0.5) * st.size * 1.2,
+      st.y + st.size * (0.85 + hash(seed + 1) * 0.25),
+    ]
   }
   const a = hash(seed) * Math.PI * 2
   const d = hash(seed + 1) * bb.r * 0.4
@@ -63,27 +119,99 @@ export function makeMarket() {
     const pick = Math.floor(hash(i * 7 + 1) * BUBBLES.length)
     const at = pick === SHADY_B ? (pick + 1) % BUBBLES.length : pick
     const [ox, oy] = spot(at, i * 13)
-    return { at, to: at, t0: hash(i) * 4, dur: 1, ox, oy, nx: ox, ny: oy, prev: -1 }
+    return {
+      at,
+      to: at,
+      t0: hash(i) * 4,
+      dur: 1,
+      ox,
+      oy,
+      nx: ox,
+      ny: oy,
+      prev: -1,
+    }
   })
-  const hoppers = hops.map((h, i) => pose(h.ox, h.oy, 0, 0, FOLK_SIZE * (0.85 + hash(i + 40) * 0.3), i % 4))
-  const divers = PEARLS.map(([x, y], i) => pose(x, y, 0, 0, FOLK_SIZE, i % 2 ? 1 : 0))
+  const hoppers = hops.map((h, i) =>
+    pose(h.ox, h.oy, 0, 0, FOLK_SIZE * (0.85 + hash(i + 40) * 0.3), i % 4),
+  )
+  const divers = PEARLS.map(([x, y], i) =>
+    pose(x, y, 0, 0, FOLK_SIZE, i % 2 ? 1 : 0),
+  )
   const juggler = pose(STAGE.x, STAGE.y, 0, 0, FOLK_SIZE * 1.15, 2)
   const kid = pose(STAGE.x, STAGE.y, 0, 0, FOLK_SIZE * 0.45, -1)
   const crowd = Array.from({ length: CROWD }, (_, i) => {
     const a = Math.PI * (0.05 + (i / (CROWD - 1)) * 0.9)
-    return pose(STAGE.x + Math.cos(a) * 112, STAGE.y + Math.sin(a) * 92, 0, 0, FOLK_SIZE * (0.8 + hash(i + 70) * 0.35), (i + 2) % 4)
+    return pose(
+      STAGE.x + Math.cos(a) * 112,
+      STAGE.y + Math.sin(a) * 92,
+      0,
+      0,
+      FOLK_SIZE * (0.8 + hash(i + 70) * 0.35),
+      (i + 2) % 4,
+    )
   })
   const shady = pose(SHADY.x + 48, SHADY.y, -6, 8, FOLK_SIZE * 1.1, -1)
   const gawker = pose(SHADY.x + 30, SHADY.y, 95, 7, FOLK_SIZE * 0.95, 3)
-  const folk = [...sellers, ...buyers, ...hoppers, ...divers, juggler, kid, ...crowd, shady, gawker]
-  const civil = [...buyers, ...hoppers, ...divers, juggler, kid, ...crowd, gawker]
+  const folk = [
+    ...sellers,
+    ...buyers,
+    ...hoppers,
+    ...divers,
+    juggler,
+    kid,
+    ...crowd,
+    shady,
+    gawker,
+  ]
+  const civil = [
+    ...buyers,
+    ...hoppers,
+    ...divers,
+    juggler,
+    kid,
+    ...crowd,
+    gawker,
+  ]
   const balls: Ball[] = [
-    ...Array.from({ length: 4 }, (_, i) => ({ x: 0, y: 0, z: 0, h: 0, r: 7, on: true, tint: i })),
+    ...Array.from({ length: 4 }, (_, i) => ({
+      x: 0,
+      y: 0,
+      z: 0,
+      h: 0,
+      r: 7,
+      on: true,
+      tint: i,
+    })),
     ...PEARLS.map(() => ({ x: 0, y: 0, z: 0, h: 0, r: 9, on: false, tint: 4 })),
   ]
-  const talk: Talk[] = [...HAGGLE.map(() => ({ x: 0, y: 0, z: 0, h: 0, cell: 0, pop: 0 })), { x: 0, y: 0, z: 0, h: 0, cell: 0, pop: 0 }]
-  const rings: Ring[] = PEARLS.flatMap(() => [{ x: 0, y: 0, age: 9 }, { x: 0, y: 0, age: 9 }])
-  return { calm: true, base: Float32Array.from(civil.map((p) => p.x)), folk, sellers, buyers, hops, hoppers, divers, juggler, kid, crowd, shady, gawker, civil, balls, talk, rings, flee: new Float32Array(civil.length) }
+  const talk: Talk[] = [
+    ...HAGGLE.map(() => ({ x: 0, y: 0, z: 0, h: 0, cell: 0, pop: 0 })),
+    { x: 0, y: 0, z: 0, h: 0, cell: 0, pop: 0 },
+  ]
+  const rings: Ring[] = PEARLS.flatMap(() => [
+    { x: 0, y: 0, age: 9 },
+    { x: 0, y: 0, age: 9 },
+  ])
+  return {
+    calm: true,
+    base: Float32Array.from(civil.map((p) => p.x)),
+    folk,
+    sellers,
+    buyers,
+    hops,
+    hoppers,
+    divers,
+    juggler,
+    kid,
+    crowd,
+    shady,
+    gawker,
+    civil,
+    balls,
+    talk,
+    rings,
+    flee: new Float32Array(civil.length),
+  }
 }
 
 export type Market = ReturnType<typeof makeMarket>
@@ -107,7 +235,9 @@ function haggle(m: Market, t: number) {
     talk.z = who.z
     talk.h = who.h + who.s * 1.55
     const deal = beat >= SCRIPT.length - 2 && live
-    const bounce = (p: Pose, me: boolean) => (live && me ? Math.abs(Math.sin(f * Math.PI)) * 8 : 0) + (deal ? Math.abs(Math.sin(u * 9)) * 12 : 0)
+    const bounce = (p: Pose, me: boolean) =>
+      (live && me ? Math.abs(Math.sin(f * Math.PI)) * 8 : 0) +
+      (deal ? Math.abs(Math.sin(u * 9)) * 12 : 0)
     seller.h = slot(k, 'seller')[2] + bounce(seller, !line[0])
     buyer.h = slot(k, 'buyer')[2] + bounce(buyer, line[0] === 1)
     seller.turn = Math.sin(t * 0.5 + k) * 0.35 + 0.3
@@ -140,11 +270,18 @@ function hop(m: Market, t: number) {
       h.at = h.to
       h.ox = h.nx
       h.oy = h.ny
-      const opts = BUBBLES[h.at].near.filter((n) => n !== h.prev && n !== SHADY_B)
-      const pick = opts.length ? opts : BUBBLES[h.at].near.filter((n) => n !== SHADY_B)
+      const opts = BUBBLES[h.at].near.filter(
+        (n) => n !== h.prev && n !== SHADY_B,
+      )
+      const pick = opts.length
+        ? opts
+        : BUBBLES[h.at].near.filter((n) => n !== SHADY_B)
       const shop = pick.filter((n) => stallOf(n) >= 0)
       const r = hash(i * 31 + t)
-      h.to = shop.length && r < 0.45 ? shop[Math.floor(r * 2.2 * shop.length) % shop.length] : pick[Math.floor(r * pick.length)] ?? h.at
+      h.to =
+        shop.length && r < 0.45
+          ? shop[Math.floor(r * 2.2 * shop.length) % shop.length]
+          : (pick[Math.floor(r * pick.length)] ?? h.at)
       ;[h.nx, h.ny] = spot(h.to, i * 17 + Math.floor(t))
       h.dur = 0.55 + Math.hypot(h.nx - h.ox, h.ny - h.oy) / 520
       h.t0 = t + 0.6 + hash(i + t) * (stallOf(h.at) >= 0 ? 4 : 1.6)
@@ -154,7 +291,8 @@ function hop(m: Market, t: number) {
     const e = f * f * (3 - 2 * f) * 0.6 + f * 0.4
     p.x = h.ox + (h.nx - h.ox) * e
     p.y = h.oy + (h.ny - h.oy) * e
-    p.h = Math.sin(f * Math.PI) * (50 + Math.hypot(h.nx - h.ox, h.ny - h.oy) * 0.3)
+    p.h =
+      Math.sin(f * Math.PI) * (50 + Math.hypot(h.nx - h.ox, h.ny - h.oy) * 0.3)
     p.sq = 1.12
     p.turn = Math.atan2(h.nx - h.ox, h.ny - h.oy) * 0.55
   })
@@ -213,7 +351,9 @@ function dive(m: Market, t: number, calm: boolean) {
     }
     if (u < 9.8) {
       const f = (u - 9) / 0.8
-      const st = STALLS.reduce((b, s) => (Math.hypot(s.x - px, s.y - py) < Math.hypot(b.x - px, b.y - py) ? s : b))
+      const st = STALLS.reduce((b, s) =>
+        Math.hypot(s.x - px, s.y - py) < Math.hypot(b.x - px, b.y - py) ? s : b,
+      )
       ball.on = f < 0.98
       ball.x = px + (st.x - px) * f
       ball.y = py + (st.y + st.size * 0.3 - py) * f
@@ -240,7 +380,7 @@ function juggle(m: Market, t: number, calm: boolean) {
     const back = u >= 0.5
     const s = (u * 2) % 1
     const from = back ? 20 : -20
-    const x = j.x + from + (-2 * from) * s
+    const x = j.x + from + -2 * from * s
     const h = j.h + j.s * 0.55 + 4 * s * (1 - s) * (k === 4 ? 150 : 110)
     if (!calm) {
       b.x = j.x + (k - 2) * 26
@@ -255,7 +395,8 @@ function juggle(m: Market, t: number, calm: boolean) {
   m.kid.z = 14
   m.balls.slice(0, 4).forEach((b) => (b.z = 14))
   m.crowd.forEach((c, i) => {
-    c.h = Math.abs(Math.sin(t * (2.2 + hash(i) * 1.4) + i)) * (6 + hash(i + 5) * 8)
+    c.h =
+      Math.abs(Math.sin(t * (2.2 + hash(i) * 1.4) + i)) * (6 + hash(i + 5) * 8)
     c.turn = Math.atan2(j.x - c.x, j.y - c.y) * 0.8
   })
 }
@@ -274,10 +415,16 @@ function shady(m: Market, t: number, jolt: number) {
   talk.y = who.y
   talk.z = who.z
   talk.h = who.h + who.s * 1.6
-  talk.pop = (u % 3.5) < 2.4 ? Math.min(1, (u % 3.5) * 5) : 0
+  talk.pop = u % 3.5 < 2.4 ? Math.min(1, (u % 3.5) * 5) : 0
 }
 
-export function step(m: Market, t: number, dt: number, panic: number, jolt: number) {
+export function step(
+  m: Market,
+  t: number,
+  dt: number,
+  panic: number,
+  jolt: number,
+) {
   const calm = panic < 0.12
   m.calm = calm
   m.civil.forEach((p, i) => {
@@ -292,12 +439,15 @@ export function step(m: Market, t: number, dt: number, panic: number, jolt: numb
   shady(m, t, jolt)
   m.sellers.forEach((p) => (p.h -= Math.min(1, panic * 4) * 34))
   m.civil.forEach((p, i) => {
-    m.flee[i] = Math.max(0, Math.min(2600, m.flee[i] + dt * (calm ? -900 : 300 + hash(i) * 200)))
+    m.flee[i] = Math.max(
+      0,
+      Math.min(2600, m.flee[i] + dt * (calm ? -900 : 300 + hash(i) * 200)),
+    )
     const f = m.flee[i]
     if (f <= 0) return
     p.x -= f
     p.h += Math.abs(Math.sin(t * 10 + i)) * 22
-    p.turn = -Math.PI / 2 * 0.7
+    p.turn = (-Math.PI / 2) * 0.7
     p.on = p.on && f < 2400
   })
   if (!calm) m.talk.forEach((k) => (k.pop = 0))

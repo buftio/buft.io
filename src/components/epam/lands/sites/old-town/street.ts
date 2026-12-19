@@ -17,8 +17,16 @@ function ribbon(half: number, z: number, color: string) {
     const l = Math.hypot(tx, ty) || 1
     const nx = -ty / l
     const ny = tx / l
-    pos.push(PX[i] + nx * half, -(PY[i] + ny * half), z, PX[i] - nx * half, -(PY[i] - ny * half), z)
-    if (i < n - 1) idx.push(i * 2, i * 2 + 2, i * 2 + 1, i * 2 + 1, i * 2 + 2, i * 2 + 3)
+    pos.push(
+      PX[i] + nx * half,
+      -(PY[i] + ny * half),
+      z,
+      PX[i] - nx * half,
+      -(PY[i] - ny * half),
+      z,
+    )
+    if (i < n - 1)
+      idx.push(i * 2, i * 2 + 2, i * 2 + 1, i * 2 + 1, i * 2 + 2, i * 2 + 3)
   }
   const g = new THREE.BufferGeometry()
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
@@ -26,8 +34,17 @@ function ribbon(half: number, z: number, color: string) {
   return finish(g, color)
 }
 
-function disc(x: number, y: number, r: number, z: number, color: string, inner = 0) {
-  const g = inner ? new THREE.RingGeometry(inner, r, 64) : new THREE.CircleGeometry(r, 64)
+function disc(
+  x: number,
+  y: number,
+  r: number,
+  z: number,
+  color: string,
+  inner = 0,
+) {
+  const g = inner
+    ? new THREE.RingGeometry(inner, r, 64)
+    : new THREE.CircleGeometry(r, 64)
   g.translate(x, -y, z)
   return finish(g, color)
 }

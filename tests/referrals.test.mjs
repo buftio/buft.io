@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { visitSource } from '../public/referrals.js'
-import { track } from '../public/visit.js'
+import { visitSource } from '../src/lib/referrals.ts'
+import { track } from '../src/lib/visit.ts'
 import { captureEvent } from '../src/lib/posthog.ts'
 
 const site = new URL('https://buft.io/p/epam2021')

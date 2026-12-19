@@ -13,7 +13,7 @@ import {
 import { CASTLES, siteAt } from './sites'
 
 export const CELL = 128
-export const RADIUS = 2000
+const RADIUS = 2000
 export const CREW = 100
 const GROW = 0.05
 const ATTACK = 0.03
@@ -48,8 +48,8 @@ export type Mine = {
 }
 
 export type Keep = Point & { lit: boolean; known: boolean; kind: number }
-export type Comet = Point & { at: number; hit: boolean }
-export type Seep = Deposit & { known: boolean }
+type Comet = Point & { at: number; hit: boolean }
+type Seep = Deposit & { known: boolean }
 
 export type War = {
   cols: number

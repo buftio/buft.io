@@ -42,8 +42,7 @@ export const challenges = [
       [1, 2],
       [1, 3],
     ]),
-    discovery:
-      'The 2 tells you which carbon holds the OH.',
+    discovery: 'The 2 tells you which carbon holds the OH.',
   },
   {
     title: 'Take a side road',
@@ -55,8 +54,7 @@ export const challenges = [
       [1, 2],
       [1, 3],
     ]),
-    discovery:
-      'Three in a row. The fourth carbon branches off the middle.',
+    discovery: 'Three in a row. The fourth carbon branches off the middle.',
   },
   {
     title: 'Put it together',
@@ -69,8 +67,7 @@ export const challenges = [
       [1, 3],
       [0, 4],
     ]),
-    discovery:
-      'One name records both the branch and the OH position.',
+    discovery: 'One name records both the branch and the OH position.',
   },
 ].map((challenge) => ({ ...challenge, key: structureKey(challenge.goal) }))
 

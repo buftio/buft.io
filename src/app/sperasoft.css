@@ -56,22 +56,6 @@
 .spera-canvas canvas {
   touch-action: pan-y;
 }
-.spera-icon {
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  border-radius: 13px;
-  cursor: pointer;
-}
-.spera-icon {
-  background: #f8f4e7;
-  border: 1px solid #b0b4a180;
-  color: #425d48;
-}
-.spera-icon:hover {
-  background: #dce6ce;
-}
 .spera-story button:disabled {
   opacity: 0.3;
   cursor: default;

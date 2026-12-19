@@ -15,7 +15,12 @@ const SWIM_T = 11
 const CLIMB_T = 1.6
 const LOOP = SLIDE_T + JUMP_T + SWIM_T + CLIMB_T
 
-export function kid(time: number, i: number, out: THREE.Vector3, dir: THREE.Vector3) {
+export function kid(
+  time: number,
+  i: number,
+  out: THREE.Vector3,
+  dir: THREE.Vector3,
+) {
   const t = wrap((time + i * 3.3 + (i % 2) * 1.1) / LOOP) * LOOP
   if (t < SLIDE_T) {
     const u = SLIDE[0] + (SLIDE[1] - SLIDE[0]) * Math.pow(t / SLIDE_T, 1.7)
@@ -54,7 +59,12 @@ export const HUMPS = 5
 const GAP = 165
 const SPEED = 70
 
-export function pip(time: number, k: number, out: THREE.Vector3, dir: THREE.Vector3) {
+export function pip(
+  time: number,
+  k: number,
+  out: THREE.Vector3,
+  dir: THREE.Vector3,
+) {
   const u = wrap((time * SPEED - k * GAP) / sea.len)
   return sample(sea, u, out, dir)
 }

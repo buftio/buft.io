@@ -4,7 +4,13 @@ import { useFrame } from '@react-three/fiber'
 import { useEffect, useMemo, useRef, type RefObject } from 'react'
 import * as THREE from 'three'
 import { Stand } from '../../stand'
-import { barrelParts, canvasParts, shellParts, snailParts, wagonParts } from './build'
+import {
+  barrelParts,
+  canvasParts,
+  shellParts,
+  snailParts,
+  wagonParts,
+} from './build'
 import { C, folk, heading, merged, part, place, rand, type Pt } from './kit'
 import { nearest, ROAD, TOLL } from './map'
 
@@ -12,8 +18,24 @@ const N = 7
 const GAP = 270
 const LAT = -18
 const STOP = 160
-const CANVAS = ['#fff3dc', '#ffe0e6', '#dff7ef', '#efe4ff', '#fff3dc', '#fde2c4', '#e4f1ff']
-const SHELL = ['#c9b6f2', '#ffb8a6', '#9fe3cf', '#ffd98a', '#f2a7d0', '#b8d4ff', '#d8c49a']
+const CANVAS = [
+  '#fff3dc',
+  '#ffe0e6',
+  '#dff7ef',
+  '#efe4ff',
+  '#fff3dc',
+  '#fde2c4',
+  '#e4f1ff',
+]
+const SHELL = [
+  '#c9b6f2',
+  '#ffb8a6',
+  '#9fe3cf',
+  '#ffd98a',
+  '#f2a7d0',
+  '#b8d4ff',
+  '#d8c49a',
+]
 const S_TOLL = nearest(-360, 400)
 
 const o = new THREE.Object3D()
@@ -30,7 +52,16 @@ const BOOTH = new THREE.Vector3()
 
 function barrier() {
   const p: THREE.BufferGeometry[] = []
-  for (let i = 0; i < 10; i++) p.push(part(new THREE.BoxGeometry(26, 8, 8), i % 2 ? C.white : C.red, -13 - i * 26, 0, 0))
+  for (let i = 0; i < 10; i++)
+    p.push(
+      part(
+        new THREE.BoxGeometry(26, 8, 8),
+        i % 2 ? C.white : C.red,
+        -13 - i * 26,
+        0,
+        0,
+      ),
+    )
   p.push(part(new THREE.BoxGeometry(26, 18, 14), C.ink, 16, 0, 0))
   p.push(part(new THREE.SphereGeometry(6, 6, 4), '#ffd36b', -262, 0, 0))
   return merged(p)
@@ -49,7 +80,15 @@ function courier() {
 
 type Car = { s: number; v: number; max: number; ph: number }
 
-export function Traffic({ clock, fear, reduced }: { clock: RefObject<number>; fear: RefObject<number>; reduced: boolean }) {
+export function Traffic({
+  clock,
+  fear,
+  reduced,
+}: {
+  clock: RefObject<number>
+  fear: RefObject<number>
+  reduced: boolean
+}) {
   const geos = useMemo(() => {
     const w: THREE.BufferGeometry[] = []
     wagonParts(w)
@@ -61,10 +100,27 @@ export function Traffic({ clock, fear, reduced }: { clock: RefObject<number>; fe
     shellParts(h)
     const k: THREE.BufferGeometry[] = []
     barrelParts(k, 0, -9, 0, 9)
-    return { wagon: merged(w), canvas: merged(c), snail: merged(s), shell: merged(h), barrier: barrier(), courier: courier(), coin: new THREE.CylinderGeometry(9, 9, 3, 10).rotateX(Math.PI / 2) }
+    return {
+      wagon: merged(w),
+      canvas: merged(c),
+      snail: merged(s),
+      shell: merged(h),
+      barrier: barrier(),
+      courier: courier(),
+      coin: new THREE.CylinderGeometry(9, 9, 3, 10).rotateX(Math.PI / 2),
+    }
   }, [])
   useEffect(() => () => Object.values(geos).forEach((g) => g.dispose()), [geos])
-  const st = useRef<{ cars: Car[]; paid: number; t: number; open: number; coin: number; payer: number; cs: number; cwait: number } | null>(null)
+  const st = useRef<{
+    cars: Car[]
+    paid: number
+    t: number
+    open: number
+    coin: number
+    payer: number
+    cs: number
+    cwait: number
+  } | null>(null)
   const wagons = useRef<THREE.InstancedMesh>(null)
   const canvases = useRef<THREE.InstancedMesh>(null)
   const snails = useRef<THREE.InstancedMesh>(null)
@@ -78,14 +134,29 @@ export function Traffic({ clock, fear, reduced }: { clock: RefObject<number>; fe
       canvases.current?.setColorAt(i, col.set(CANVAS[i]))
       shells.current?.setColorAt(i, col.set(SHELL[i]))
     }
-    for (const x of [canvases.current, shells.current]) if (x?.instanceColor) x.instanceColor.needsUpdate = true
+    for (const x of [canvases.current, shells.current])
+      if (x?.instanceColor) x.instanceColor.needsUpdate = true
   }, [])
 
   useFrame((_, dt) => {
     if (!st.current) {
       const r = rand(21)
-      const cars = Array.from({ length: N }, (_, i) => ({ s: 300 + i * ((ROAD.length - 300) / N), v: 0, max: 30 + r() * 16, ph: r() * 9 }))
-      st.current = { cars, paid: -1, t: 0, open: 0, coin: -1, payer: -1, cs: ROAD.length, cwait: 0 }
+      const cars = Array.from({ length: N }, (_, i) => ({
+        s: 300 + i * ((ROAD.length - 300) / N),
+        v: 0,
+        max: 30 + r() * 16,
+        ph: r() * 9,
+      }))
+      st.current = {
+        cars,
+        paid: -1,
+        t: 0,
+        open: 0,
+        coin: -1,
+        payer: -1,
+        cs: ROAD.length,
+        cwait: 0,
+      }
       place(o, TOLL.x, TOLL.y, 1)
       BOOTH.set(0, 72, 44).applyMatrix4(o.matrix)
     }
@@ -102,12 +173,20 @@ export function Traffic({ clock, fear, reduced }: { clock: RefObject<number>; fe
       let limit = -Infinity
       const gap = (c.s - ahead.s + L) % L
       if (gap < L / 2) limit = c.s - (gap - GAP)
-      if (f < 0.3 && S.paid !== i && c.s > S_TOLL + 20 && c.s - S_TOLL < 500) limit = Math.max(limit, S_TOLL + STOP)
+      if (f < 0.3 && S.paid !== i && c.s > S_TOLL + 20 && c.s - S_TOLL < 500)
+        limit = Math.max(limit, S_TOLL + STOP)
       const want = Math.max(0, Math.min(c.max * rush, (c.s - limit) * 1.2))
       c.v += (want - c.v) * Math.min(1, step * 2.5)
       c.s -= c.v * step
       if (c.s < -60) c.s += L + 120
-      if (S.payer < 0 && S.paid < 0 && f < 0.3 && c.s > S_TOLL && c.s < S_TOLL + STOP + 6 && c.v < 4) {
+      if (
+        S.payer < 0 &&
+        S.paid < 0 &&
+        f < 0.3 &&
+        c.s > S_TOLL &&
+        c.s < S_TOLL + STOP + 6 &&
+        c.v < 4
+      ) {
         S.payer = i
         S.coin = 0
       }
@@ -129,18 +208,30 @@ export function Traffic({ clock, fear, reduced }: { clock: RefObject<number>; fe
       const c = cars[i]
       ROAD.at(c.s, pt)
       const turn = heading(-pt.dx, -pt.dy)
-      const grow = Math.min(1, Math.max(0, Math.min(c.s + 60, L + 60 - c.s) / 160))
+      const grow = Math.min(
+        1,
+        Math.max(0, Math.min(c.s + 60, L + 60 - c.s) / 160),
+      )
       place(o, pt.x - pt.dy * LAT, pt.y + pt.dx * LAT, grow, turn)
       const bob = Math.sin(t * 6 + c.ph) * Math.min(1, c.v / 10) * 1.2
       o.position.y += bob
       o.updateMatrix()
       wagons.current?.setMatrixAt(i, o.matrix)
       canvases.current?.setMatrixAt(i, o.matrix)
-      const crawl = Math.sin(t * 3.2 + c.ph) * 0.09 * Math.min(1, c.v / 8) + f * 0.12
-      local.compose(v.set(98 + crawl * 30, 0, 0), qn.identity(), sv.set(1 + crawl, 1 - crawl * 0.5, 1))
+      const crawl =
+        Math.sin(t * 3.2 + c.ph) * 0.09 * Math.min(1, c.v / 8) + f * 0.12
+      local.compose(
+        v.set(98 + crawl * 30, 0, 0),
+        qn.identity(),
+        sv.set(1 + crawl, 1 - crawl * 0.5, 1),
+      )
       m.multiplyMatrices(o.matrix, local)
       snails.current?.setMatrixAt(i, m)
-      local.compose(v.set(98 + crawl * 12, Math.abs(Math.sin(t * 3.2 + c.ph)) * 2, 0), qn.identity(), sv.set(1, 1, 1))
+      local.compose(
+        v.set(98 + crawl * 12, Math.abs(Math.sin(t * 3.2 + c.ph)) * 2, 0),
+        qn.identity(),
+        sv.set(1, 1, 1),
+      )
       m.multiplyMatrices(o.matrix, local)
       shells.current?.setMatrixAt(i, m)
       if (S.payer === i && coin.current) {
@@ -153,7 +244,13 @@ export function Traffic({ clock, fear, reduced }: { clock: RefObject<number>; fe
       }
     }
     if (coin.current) coin.current.visible = S.coin >= 0
-    for (const x of [wagons.current, canvases.current, snails.current, shells.current]) if (x) x.instanceMatrix.needsUpdate = true
+    for (const x of [
+      wagons.current,
+      canvases.current,
+      snails.current,
+      shells.current,
+    ])
+      if (x) x.instanceMatrix.needsUpdate = true
 
     if (runner.current) {
       if (S.cwait > 0) S.cwait -= step
@@ -165,8 +262,17 @@ export function Traffic({ clock, fear, reduced }: { clock: RefObject<number>; fe
       ROAD.at(S.cs, pt)
       const weave = 52 + Math.sin(t * 2.3) * 14
       const duck = Math.max(0, 1 - Math.abs(S.cs - S_TOLL) / 60) * (1 - S.open)
-      const grow = Math.min(1, Math.max(0, Math.min(S.cs + 60, L + 60 - S.cs) / 120))
-      place(runner.current, pt.x + pt.dy * weave, pt.y - pt.dx * weave, grow, heading(-pt.dx, -pt.dy))
+      const grow = Math.min(
+        1,
+        Math.max(0, Math.min(S.cs + 60, L + 60 - S.cs) / 120),
+      )
+      place(
+        runner.current,
+        pt.x + pt.dy * weave,
+        pt.y - pt.dx * weave,
+        grow,
+        heading(-pt.dx, -pt.dy),
+      )
       runner.current.scale.y = grow * (1 - duck * 0.45)
       runner.current.position.y += Math.abs(Math.sin(t * 14)) * 3
     }
@@ -174,16 +280,36 @@ export function Traffic({ clock, fear, reduced }: { clock: RefObject<number>; fe
 
   return (
     <group>
-      <instancedMesh ref={wagons} args={[geos.wagon, undefined, N]} frustumCulled={false}>
+      <instancedMesh
+        ref={wagons}
+        args={[geos.wagon, undefined, N]}
+        frustumCulled={false}
+      >
         <meshStandardMaterial vertexColors roughness={0.8} />
       </instancedMesh>
-      <instancedMesh ref={canvases} args={[geos.canvas, undefined, N]} frustumCulled={false}>
-        <meshStandardMaterial vertexColors roughness={0.9} side={THREE.DoubleSide} />
+      <instancedMesh
+        ref={canvases}
+        args={[geos.canvas, undefined, N]}
+        frustumCulled={false}
+      >
+        <meshStandardMaterial
+          vertexColors
+          roughness={0.9}
+          side={THREE.DoubleSide}
+        />
       </instancedMesh>
-      <instancedMesh ref={snails} args={[geos.snail, undefined, N]} frustumCulled={false}>
+      <instancedMesh
+        ref={snails}
+        args={[geos.snail, undefined, N]}
+        frustumCulled={false}
+      >
         <meshStandardMaterial vertexColors roughness={0.5} />
       </instancedMesh>
-      <instancedMesh ref={shells} args={[geos.shell, undefined, N]} frustumCulled={false}>
+      <instancedMesh
+        ref={shells}
+        args={[geos.shell, undefined, N]}
+        frustumCulled={false}
+      >
         <meshStandardMaterial vertexColors roughness={0.35} />
       </instancedMesh>
       <Stand at={[TOLL.x, TOLL.y]} size={1}>

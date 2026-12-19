@@ -5,14 +5,12 @@ export type Mood = { alarm: number; stand: number; q: number; next: number }
 export const signal = { gate: 0 }
 
 export const TOWER: P = [1010, -120]
-export const TOWER_H = 1000
 export const GATE_A = 0.16
 export const ARC = { r: 1460, a0: -2.75, a1: 1.02 }
 export const CHECK: P = [-300, 40]
 export const BOOM: P = [CHECK[0], CHECK[1] - 200]
 export const BRIDGE: P = [-960, -110]
 export const LAUNCHER: P = [560, 330]
-export const CAMP: P = [-640, 760]
 
 export const PYRES: P[] = [
   [1000, -850],
@@ -22,7 +20,9 @@ export const PYRES: P[] = [
   [-200, 1560],
 ]
 
-export const BRAZIERS: P[] = [-2.35, -1.75, -1.15, -0.55, 0.55, 0.9].map((a) => arcAt(a, ARC.r - 150))
+export const BRAZIERS: P[] = [-2.35, -1.75, -1.15, -0.55, 0.55, 0.9].map((a) =>
+  arcAt(a, ARC.r - 150),
+)
 
 export const TENTS: [number, number, number, number][] = [
   [-1000, 520, 0.3, 1],
@@ -61,16 +61,23 @@ const ROAD_PTS: P[] = [
   [-2500, -330],
 ]
 
-export function arcAt(a: number, r = ARC.r): P {
+function arcAt(a: number, r = ARC.r): P {
   return [Math.cos(a) * r, Math.sin(a) * r]
 }
 
-const curve = new THREE.CatmullRomCurve3(ROAD_PTS.map(([x, y]) => new THREE.Vector3(x, y, 0)), false, 'centripetal')
-export const ROAD_N = 160
+const curve = new THREE.CatmullRomCurve3(
+  ROAD_PTS.map(([x, y]) => new THREE.Vector3(x, y, 0)),
+  false,
+  'centripetal',
+)
+const ROAD_N = 160
 export const ROAD: P[] = curve.getSpacedPoints(ROAD_N).map((v) => [v.x, v.y])
 const tmp = new THREE.Vector3()
 
-export function road(u: number, out: { x: number; y: number; dx: number; dy: number }) {
+export function road(
+  u: number,
+  out: { x: number; y: number; dx: number; dy: number },
+) {
   const t = Math.min(1, Math.max(0, u))
   curve.getPointAt(t, tmp)
   out.x = tmp.x

@@ -10,7 +10,7 @@ import { CELL, type War } from './sim'
 
 const FRONT_PX = 3
 
-export function paint(war: War, data: Uint8Array) {
+function paint(war: War, data: Uint8Array) {
   for (let i = 0; i < war.corrupt.length; i++) {
     const p = i * 4
     data[p] = Math.round(war.corrupt[i] * 255)

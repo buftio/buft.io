@@ -1,20 +1,38 @@
 import * as THREE from 'three'
 
-export const SAMPLES = 60
-export const TRAILS = 2
+const SAMPLES = 60
+const TRAILS = 2
 const EVERY = 0.22
 
-export type Trail = { x: Float32Array; y: Float32Array; z: Float32Array; head: number; last: number }
+export type Trail = {
+  x: Float32Array
+  y: Float32Array
+  z: Float32Array
+  head: number
+  last: number
+}
 
 export function trail(): Trail {
-  return { x: new Float32Array(SAMPLES), y: new Float32Array(SAMPLES), z: new Float32Array(SAMPLES), head: -1, last: -9 }
+  return {
+    x: new Float32Array(SAMPLES),
+    y: new Float32Array(SAMPLES),
+    z: new Float32Array(SAMPLES),
+    head: -1,
+    last: -9,
+  }
 }
 
 export function trailGeometry() {
   const g = new THREE.BufferGeometry()
   const verts = TRAILS * SAMPLES * 2
-  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(verts * 3), 3))
-  g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(verts * 4), 4))
+  g.setAttribute(
+    'position',
+    new THREE.BufferAttribute(new Float32Array(verts * 3), 3),
+  )
+  g.setAttribute(
+    'color',
+    new THREE.BufferAttribute(new Float32Array(verts * 4), 4),
+  )
   const idx: number[] = []
   for (let t = 0; t < TRAILS; t++)
     for (let k = 0; k < SAMPLES - 1; k++) {
@@ -41,7 +59,14 @@ export function push(tr: Trail, time: number, x: number, y: number, z: number) {
   tr.z[tr.head] = z
 }
 
-export function draw(g: THREE.BufferGeometry, slot: number, tr: Trail, width: number, alpha: number, tint: THREE.Color) {
+export function draw(
+  g: THREE.BufferGeometry,
+  slot: number,
+  tr: Trail,
+  width: number,
+  alpha: number,
+  tint: THREE.Color,
+) {
   const pos = g.getAttribute('position') as THREE.BufferAttribute
   const col = g.getAttribute('color') as THREE.BufferAttribute
   for (let k = 0; k < SAMPLES; k++) {

@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { C } from './kit'
 
-export const SHEET = 256
+const SHEET = 256
 export const BOARD_UV = [0, 124] as const
 export const BANNER_UV = [132, 182] as const
 
@@ -46,7 +46,8 @@ function chalkboard(g: CanvasRenderingContext2D, alarm: boolean) {
   g.fillRect(0, y0, SHEET, y1 - y0)
   g.globalAlpha = 0.08
   g.fillStyle = C.chalk
-  for (let k = 0; k < 7; k++) g.fillRect(10 + k * 37, y0 + 8 + (k % 3) * 30, 40, 14)
+  for (let k = 0; k < 7; k++)
+    g.fillRect(10 + k * 37, y0 + 8 + (k % 3) * 30, 40, 14)
   g.globalAlpha = 1
   g.lineWidth = 2.5
   g.lineCap = 'round'
@@ -119,9 +120,14 @@ export function sheetTexture() {
   return tex
 }
 
-export function sheetPlane(w: number, h: number, [y0, y1]: readonly [number, number]) {
+export function sheetPlane(
+  w: number,
+  h: number,
+  [y0, y1]: readonly [number, number],
+) {
   const g = new THREE.PlaneGeometry(w, h)
   const uv = g.getAttribute('uv')
-  for (let i = 0; i < uv.count; i++) uv.setY(i, uv.getY(i) > 0.5 ? 1 - y0 / SHEET : 1 - y1 / SHEET)
+  for (let i = 0; i < uv.count; i++)
+    uv.setY(i, uv.getY(i) > 0.5 ? 1 - y0 / SHEET : 1 - y1 / SHEET)
   return g
 }

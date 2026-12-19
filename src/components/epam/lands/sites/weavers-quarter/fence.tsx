@@ -72,8 +72,20 @@ function posts(pts: P[]) {
   const k = new Kit()
   const out: THREE.BufferGeometry[] = []
   pts.forEach((at, i) => {
-    k.add(new THREE.CylinderGeometry(20, 26, HIGH + 30, 6), C.oak, 0, (HIGH + 30) / 2, 0)
-    k.add(new THREE.SphereGeometry(32, 8, 6), i % 2 ? C.teal : C.magenta, 0, HIGH + 36, 0)
+    k.add(
+      new THREE.CylinderGeometry(20, 26, HIGH + 30, 6),
+      C.oak,
+      0,
+      (HIGH + 30) / 2,
+      0,
+    )
+    k.add(
+      new THREE.SphereGeometry(32, 8, 6),
+      i % 2 ? C.teal : C.magenta,
+      0,
+      HIGH + 36,
+      0,
+    )
     if (i % 3 === 1) {
       k.add(new THREE.CylinderGeometry(2.5, 2.5, 90, 4), C.ink, 0, HIGH + 80, 0)
       k.add(new THREE.BoxGeometry(60, 34, 2), C.magenta, 30, HIGH + 108, 0)
@@ -97,7 +109,8 @@ export function Fence({ life }: { life: RefObject<Life> }) {
     },
     [geos, tex],
   )
-  const net = useRef<THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>>(null)
+  const net =
+    useRef<THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>>(null)
   useFrame(() => {
     const n = net.current
     if (!n) return

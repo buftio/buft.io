@@ -31,7 +31,10 @@ export const DUG: P[] = [
   [0, 3],
   [3, 0],
 ]
-export const cellAt = (c: number, r: number): P => [GRID.x + (c + 0.5) * CELL, GRID.y + (r + 0.5) * CELL]
+export const cellAt = (c: number, r: number): P => [
+  GRID.x + (c + 0.5) * CELL,
+  GRID.y + (r + 0.5) * CELL,
+]
 
 export const SPINE: P[] = [
   [-400, -515],
@@ -62,7 +65,10 @@ export const SHRINE: P = [-420, 1560]
 export const TIP: P = [-250, 1490]
 export const GATE: P = [-1345, -1270]
 export const ROD: P = [-610, -1568]
-export const TUG: P[] = Array.from({ length: 6 }, (_, i) => [-760 - i * 72, -1552 + i * 4] as P)
+export const TUG: P[] = Array.from(
+  { length: 6 },
+  (_, i) => [-760 - i * 72, -1552 + i * 4] as P,
+)
 export const DERRICK: P = [-1130, -420]
 export const PILE: P = [-1430, -600]
 export const HEAP: P = [-1240, -830]
@@ -106,11 +112,19 @@ export type Track = { pts: P[]; cum: number[]; len: number }
 
 export function track(pts: P[]): Track {
   const cum = [0]
-  for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]))
+  for (let i = 1; i < pts.length; i++)
+    cum.push(
+      cum[i - 1] +
+        Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]),
+    )
   return { pts, cum, len: cum[cum.length - 1] }
 }
 
-export function along(tr: Track, d: number, out: { x: number; y: number; a: number }) {
+export function along(
+  tr: Track,
+  d: number,
+  out: { x: number; y: number; a: number },
+) {
   const s = Math.max(0, Math.min(tr.len, d))
   let i = 1
   while (i < tr.cum.length - 1 && tr.cum[i] < s) i++

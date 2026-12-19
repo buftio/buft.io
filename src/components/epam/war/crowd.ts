@@ -1,10 +1,10 @@
 import { CELL, reach, type Squad, type War } from './sim'
 
 export const PATROL = 0
-export const FIGHT = 1
-export const FALLEN = 2
-export const EATEN = 3
-export const FADE = 4
+const FIGHT = 1
+const FALLEN = 2
+const EATEN = 3
+const FADE = 4
 export const CAPACITY = 8192
 const RUN = 3400
 const LOOK = 0.6

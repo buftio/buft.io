@@ -4,7 +4,18 @@ import { useFrame } from '@react-three/fiber'
 import { useEffect, useMemo, useRef, type RefObject } from 'react'
 import * as THREE from 'three'
 import { scopeGeometry } from './folk'
-import { clock, frame, GATE_D, LEN, PITCH, pop, SCOPE, SHEAR, SITES, type Mood } from './space'
+import {
+  clock,
+  frame,
+  GATE_D,
+  LEN,
+  PITCH,
+  pop,
+  SCOPE,
+  SHEAR,
+  SITES,
+  type Mood,
+} from './space'
 
 const e = new THREE.Euler()
 
@@ -38,7 +49,13 @@ function paint(c: HTMLCanvasElement, days: number, alarm: boolean) {
   g.fillText(alarm ? '0' : days.toLocaleString('en-US'), 128, 108)
 }
 
-export function Shore({ mood, reduced }: { mood: RefObject<Mood>; reduced: boolean }) {
+export function Shore({
+  mood,
+  reduced,
+}: {
+  mood: RefObject<Mood>
+  reduced: boolean
+}) {
   const scope = useMemo(() => scopeGeometry(), [])
   const board = useMemo(() => boardGeometry(), [])
   const canvas = useMemo(() => {
@@ -48,7 +65,10 @@ export function Shore({ mood, reduced }: { mood: RefObject<Mood>; reduced: boole
     return c
   }, [])
   const tex = useMemo(() => new THREE.CanvasTexture(canvas), [canvas])
-  useEffect(() => () => [scope, board, tex].forEach((x) => x.dispose()), [scope, board, tex])
+  useEffect(
+    () => () => [scope, board, tex].forEach((x) => x.dispose()),
+    [scope, board, tex],
+  )
   const mesh = useRef<THREE.Mesh>(null)
   const sign = useRef<THREE.Mesh>(null)
   const shown = useRef('')
@@ -69,7 +89,9 @@ export function Shore({ mood, reduced }: { mood: RefObject<Mood>; reduced: boole
     const near = state.camera.zoom > 0.11
     a.visible = near
     if (!near) return
-    const pan = alarm ? 3.6 + Math.sin(t * 2) * 0.3 : 0.75 + Math.sin(t * 0.21) * 0.3 + Math.sin(t * 0.07) * 0.15
+    const pan = alarm
+      ? 3.6 + Math.sin(t * 2) * 0.3
+      : 0.75 + Math.sin(t * 0.21) * 0.3 + Math.sin(t * 0.07) * 0.15
     pop(SCOPE[0], 15, SCOPE[1], a.position)
     a.quaternion.setFromEuler(e.set(0, pan, 0, 'YXZ')).premultiply(PITCH)
   })
@@ -77,7 +99,12 @@ export function Shore({ mood, reduced }: { mood: RefObject<Mood>; reduced: boole
   return (
     <group>
       <mesh ref={mesh} geometry={scope} renderOrder={47}>
-        <meshStandardMaterial vertexColors flatShading roughness={0.5} metalness={0.1} />
+        <meshStandardMaterial
+          vertexColors
+          flatShading
+          roughness={0.5}
+          metalness={0.1}
+        />
       </mesh>
       <mesh ref={sign} geometry={board} renderOrder={46}>
         <meshBasicMaterial map={tex} toneMapped={false} />

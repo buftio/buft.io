@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { measurePage } from '../public/visit.js'
+import { measurePage } from '../src/lib/visit.ts'
 
 test('visible intervals pause on hide, resume on restore and flush once on navigation', (t) => {
   const events = []

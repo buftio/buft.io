@@ -10,7 +10,13 @@ import { Lock } from './ember-canal/lock'
 import { PERIOD, smooth } from './ember-canal/map'
 
 export default function Scene({ land, reduced }: SceneProps) {
-  const mood = useRef<Mood>({ now: 0, cyc: PERIOD * 0.15, calm: 1, threat: 0, poll: 0 })
+  const mood = useRef<Mood>({
+    now: 0,
+    cyc: PERIOD * 0.15,
+    calm: 1,
+    threat: 0,
+    poll: 0,
+  })
 
   useFrame((_, dt) => {
     const m = mood.current
@@ -20,7 +26,8 @@ export default function Scene({ land, reduced }: SceneProps) {
       m.poll = 1
       m.threat = threat(land.x, land.y, land.radius)
     }
-    m.calm += (1 - smooth(0.04, 0.45, m.threat) - m.calm) * Math.min(1, dt * 0.7)
+    m.calm +=
+      (1 - smooth(0.04, 0.45, m.threat) - m.calm) * Math.min(1, dt * 0.7)
     m.now += step
     m.cyc += step * m.calm
   })

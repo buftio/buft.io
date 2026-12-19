@@ -15,20 +15,65 @@ function tri(q: Q, pts: [number, number][], z: number, color: string) {
   }
 }
 
-function disc(q: Q, cx: number, cy: number, r: number, z: number, color: string, n = 8, sx = 1) {
+function disc(
+  q: Q,
+  cx: number,
+  cy: number,
+  r: number,
+  z: number,
+  color: string,
+  n = 8,
+  sx = 1,
+) {
   for (let i = 0; i < n; i++) {
     const a = (i / n) * Math.PI * 2
     const b = ((i + 1) / n) * Math.PI * 2
-    tri(q, [[cx, cy], [cx + Math.cos(b) * r * sx, cy + Math.sin(b) * r], [cx + Math.cos(a) * r * sx, cy + Math.sin(a) * r]], z, color)
+    tri(
+      q,
+      [
+        [cx, cy],
+        [cx + Math.cos(b) * r * sx, cy + Math.sin(b) * r],
+        [cx + Math.cos(a) * r * sx, cy + Math.sin(a) * r],
+      ],
+      z,
+      color,
+    )
   }
 }
 
-function line(q: Q, x0: number, y0: number, x1: number, y1: number, w: number, z: number, color: string) {
+function line(
+  q: Q,
+  x0: number,
+  y0: number,
+  x1: number,
+  y1: number,
+  w: number,
+  z: number,
+  color: string,
+) {
   const a = Math.atan2(y1 - y0, x1 - x0)
   const nx = (-Math.sin(a) * w) / 2
   const ny = (Math.cos(a) * w) / 2
-  tri(q, [[x0 + nx, y0 + ny], [x1 + nx, y1 + ny], [x1 - nx, y1 - ny]], z, color)
-  tri(q, [[x0 + nx, y0 + ny], [x1 - nx, y1 - ny], [x0 - nx, y0 - ny]], z, color)
+  tri(
+    q,
+    [
+      [x0 + nx, y0 + ny],
+      [x1 + nx, y1 + ny],
+      [x1 - nx, y1 - ny],
+    ],
+    z,
+    color,
+  )
+  tri(
+    q,
+    [
+      [x0 + nx, y0 + ny],
+      [x1 - nx, y1 - ny],
+      [x0 - nx, y0 - ny],
+    ],
+    z,
+    color,
+  )
 }
 
 function build(q: Q) {
@@ -38,16 +83,28 @@ function build(q: Q) {
   return g
 }
 
-function blobby(q: Q, cx: number, cy: number, r: number, z: number, color: string, seed: number, dy = 0, sx = 1) {
+function blobby(
+  q: Q,
+  cx: number,
+  cy: number,
+  r: number,
+  z: number,
+  color: string,
+  seed: number,
+  dy = 0,
+  sx = 1,
+) {
   const n = 16
   const pts: [number, number][] = []
   for (let i = 0; i < n; i++) {
     const a = (i / n) * Math.PI * 2
-    const sq = 1 / Math.max(Math.abs(Math.cos(a)), Math.abs(Math.sin(a))) ** 0.55
+    const sq =
+      1 / Math.max(Math.abs(Math.cos(a)), Math.abs(Math.sin(a))) ** 0.55
     const k = r * sq * (0.9 + hash(seed * 31 + i) * 0.16)
     pts.push([cx + Math.cos(a) * k * sx, cy + dy + Math.sin(a) * k])
   }
-  for (let i = 0; i < n; i++) tri(q, [[cx, cy + dy], pts[(i + 1) % n], pts[i]], z, color)
+  for (let i = 0; i < n; i++)
+    tri(q, [[cx, cy + dy], pts[(i + 1) % n], pts[i]], z, color)
 }
 
 function pit(q: Q, cx: number, cy: number, i: number) {
@@ -57,15 +114,43 @@ function pit(q: Q, cx: number, cy: number, i: number) {
   blobby(q, cx, cy, h - 34, 3, '#e3b66a', i + 50, 9)
   for (let k = 0; k < 3; k++) {
     const a = hash(i * 7 + k) * Math.PI * 2
-    disc(q, cx + Math.cos(a) * (h - 4), cy + Math.sin(a) * (h - 4), 16 + hash(i + k * 3) * 12, 3.5, C.sand, 12)
+    disc(
+      q,
+      cx + Math.cos(a) * (h - 4),
+      cy + Math.sin(a) * (h - 4),
+      16 + hash(i + k * 3) * 12,
+      3.5,
+      C.sand,
+      12,
+    )
   }
   if (i % 4 === 1) {
     line(q, cx - h + 20, cy - 30, cx + h - 20, cy - 10, 22, 4, C.wood)
     line(q, cx - h + 20, cy - 21, cx + h - 20, cy - 1, 3, 4.2, C.bark)
   }
   if (i % 4 === 3) {
-    for (const s of [-1, 1]) line(q, cx + 50 + s * 14, cy - h + 22, cx + 50 + s * 14, cy - 10, 4, 4, C.wood)
-    for (let k = 0; k < 5; k++) line(q, cx + 36, cy - h + 32 + k * 18, cx + 64, cy - h + 32 + k * 18, 3, 4.1, C.wood)
+    for (const s of [-1, 1])
+      line(
+        q,
+        cx + 50 + s * 14,
+        cy - h + 22,
+        cx + 50 + s * 14,
+        cy - 10,
+        4,
+        4,
+        C.wood,
+      )
+    for (let k = 0; k < 5; k++)
+      line(
+        q,
+        cx + 36,
+        cy - h + 32 + k * 18,
+        cx + 64,
+        cy - h + 32 + k * 18,
+        3,
+        4.1,
+        C.wood,
+      )
   }
 }
 
@@ -79,10 +164,41 @@ export function groundGeometry() {
   blobby(q, sx, sy, 150, 2, '#c99447', 90, 0, 1.6)
   blobby(q, sx, sy, 132, 2.5, '#9c6a2a', 91, 0, 1.62)
   blobby(q, sx, sy, 118, 3, '#e3b66a', 91, 10, 1.62)
-  for (let k = 0; k < 6; k++) disc(q, sx + Math.cos(k * 1.1) * 250, sy + Math.sin(k * 1.1) * 150, 22 + hash(k + 40) * 14, 3.5, C.sand, 12)
-  DUG.forEach(([c, r], i) => pit(q, GRID.x + (c + 0.5) * CELL, GRID.y + (r + 0.5) * CELL, i))
-  for (let c = 0; c <= GRID.cols; c++) line(q, GRID.x + c * CELL, GRID.y, GRID.x + c * CELL, GRID.y + GRID.rows * CELL, 3.5, 6, '#b85a35')
-  for (let r = 0; r <= GRID.rows; r++) line(q, GRID.x, GRID.y + r * CELL, GRID.x + GRID.cols * CELL, GRID.y + r * CELL, 3.5, 6, '#b85a35')
+  for (let k = 0; k < 6; k++)
+    disc(
+      q,
+      sx + Math.cos(k * 1.1) * 250,
+      sy + Math.sin(k * 1.1) * 150,
+      22 + hash(k + 40) * 14,
+      3.5,
+      C.sand,
+      12,
+    )
+  DUG.forEach(([c, r], i) =>
+    pit(q, GRID.x + (c + 0.5) * CELL, GRID.y + (r + 0.5) * CELL, i),
+  )
+  for (let c = 0; c <= GRID.cols; c++)
+    line(
+      q,
+      GRID.x + c * CELL,
+      GRID.y,
+      GRID.x + c * CELL,
+      GRID.y + GRID.rows * CELL,
+      3.5,
+      6,
+      '#b85a35',
+    )
+  for (let r = 0; r <= GRID.rows; r++)
+    line(
+      q,
+      GRID.x,
+      GRID.y + r * CELL,
+      GRID.x + GRID.cols * CELL,
+      GRID.y + r * CELL,
+      3.5,
+      6,
+      '#b85a35',
+    )
   const tr = track(RIB)
   const at = { x: 0, y: 0, a: 0 }
   for (let d = 30; d < tr.len - 20; d += 58) {
@@ -106,7 +222,11 @@ export function ribbonGeometry() {
       const w = 150 * Math.sin((k / n) * Math.PI) ** 0.5 + 20
       const nx = -Math.sin(at.a) * w
       const ny = Math.cos(at.a) * w
-      rows.push([at.x + nx, at.y + ny, 0], [at.x, at.y, 1], [at.x - nx, at.y - ny, 0])
+      rows.push(
+        [at.x + nx, at.y + ny, 0],
+        [at.x, at.y, 1],
+        [at.x - nx, at.y - ny, 0],
+      )
     }
     const quad = (a: number, b: number, c: number) => {
       for (const j of [a, b, c]) {
@@ -130,7 +250,8 @@ export function signGeometry() {
   const parts = SIGNS.map((s) => {
     const g = new THREE.PlaneGeometry(2.5, 0.5)
     const uv = g.getAttribute('uv')
-    for (let i = 0; i < uv.count; i++) uv.setY(i, 1 - (s.row + 1 - uv.getY(i)) / ROWS)
+    for (let i = 0; i < uv.count; i++)
+      uv.setY(i, 1 - (s.row + 1 - uv.getY(i)) / ROWS)
     g.translate(0, s.y, s.z)
     return placed(g, s.at[0], s.at[1], s.size)
   })
@@ -154,7 +275,13 @@ export function signGeometry() {
 
 const ROWS = 5
 const H = 256 / ROWS
-const LABELS = ['LEVIATHAN MUSEUM', 'TICKETS  2 FAT', 'DIG  -  KEEP OFF', 'TOUCH FOR LUCK', 'AS IT WAS. PROBABLY.']
+const LABELS = [
+  'LEVIATHAN MUSEUM',
+  'TICKETS  2 FAT',
+  'DIG  -  KEEP OFF',
+  'TOUCH FOR LUCK',
+  'AS IT WAS. PROBABLY.',
+]
 
 export function signTexture() {
   const c = document.createElement('canvas')

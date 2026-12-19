@@ -1,5 +1,5 @@
 import { hasShortcutModifier } from '@/lib/keyboard'
-import { measurePage, track } from '../../../public/visit.js'
+import { measurePage, track } from '@/lib/visit'
 import { type Block, type Tool } from './block'
 import { type Pose, type Tip, point, sweep, cos } from './pose'
 import { Table, type Motion, type StudioView } from './table'

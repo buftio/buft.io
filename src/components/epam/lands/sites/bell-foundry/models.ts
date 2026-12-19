@@ -36,7 +36,7 @@ const BELL = [
   [0.63, 0],
 ].map(([r, y]) => new THREE.Vector2(r, y))
 
-export function eyes(k: Kit, y: number, z: number, r: number, gap: number) {
+function eyes(k: Kit, y: number, z: number, r: number, gap: number) {
   for (const side of [-1, 1]) {
     k.add(new THREE.SphereGeometry(r, 8, 6), C.white, side * gap, y, z)
     k.add(

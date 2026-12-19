@@ -1,8 +1,7 @@
-const { chromium } = require('playwright')
 const assert = require('node:assert/strict')
 const { mkdirSync, readFileSync } = require('node:fs')
+const { site, withBrowser, device } = require('./lib/browser.cjs')
 const { arch, bench } = require('./carve-stone.cjs')
-const site = process.argv[2] || 'http://localhost:8771'
 const folder = process.argv[3]
 if (folder) mkdirSync(folder, { recursive: true })
 
@@ -79,15 +78,13 @@ async function run(browser, mode, phone = false) {
     reduced = mode === 'reduced' || flat
   const label = mode + (phone ? '-phone' : '')
   const errors = []
-  const page = await browser.newPage({
-    viewport: phone
-      ? { width: 390, height: 844 }
-      : { width: 1440, height: 900 },
-    deviceScaleFactor: phone ? 2 : 1,
-    isMobile: phone,
-    hasTouch: phone,
-    reducedMotion: reduced ? 'reduce' : 'no-preference',
-  })
+  const page = await browser.newPage(
+    device({
+      width: phone ? 390 : 1440,
+      reduced,
+      deviceScaleFactor: phone ? 2 : 1,
+    }),
+  )
   page.setDefaultTimeout(12500)
   page.on('console', (m) => {
     if (m.type() === 'error') errors.push(m.text().slice(0, 280))
@@ -374,16 +371,8 @@ async function run(browser, mode, phone = false) {
     assert.deepEqual(errors, [])
   }
 }
-async function main() {
-  const browser = await chromium.launch({
-    channel: 'chrome',
-    args: [
-      '--ignore-gpu-blocklist',
-      '--enable-unsafe-swiftshader',
-      '--mute-audio',
-    ],
-  })
-  try {
+function main() {
+  return withBrowser(async (browser) => {
     for (const [mode, phone] of [
       ['desktop', false],
       ['touch', true],
@@ -398,9 +387,7 @@ async function main() {
       await run(browser, mode, phone)
       console.log(mode, phone ? 'phone' : 'desktop', 'passed')
     }
-  } finally {
-    await browser.close()
-  }
+  })
 }
 main().catch((e) => {
   console.error(e)

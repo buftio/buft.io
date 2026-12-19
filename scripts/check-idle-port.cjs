@@ -1,22 +1,19 @@
-const { chromium } = require('playwright')
 const fs = require('node:fs')
 const assert = require('node:assert/strict')
 const sharp = require('sharp')
-const base = process.argv[2] || 'http://localhost:8771'
+const { site: base, withBrowser, device } = require('./lib/browser.cjs')
 const dir = process.argv[3]
 if (dir) fs.mkdirSync(dir, { recursive: true })
 
 async function scene(browser, slug, phone, reduced, check) {
-  const viewport = phone
-    ? { width: 390, height: 844 }
-    : { width: 1440, height: 900 }
-  const id = viewport.width + '-' + slug + (reduced ? '-still' : '')
-  const page = await browser.newPage({
-    viewport,
-    hasTouch: phone,
+  const context = device({
+    width: phone ? 390 : 1440,
+    mobile: false,
+    reduced,
     deviceScaleFactor: 1,
-    reducedMotion: reduced ? 'reduce' : 'no-preference',
   })
+  const id = context.viewport.width + '-' + slug + (reduced ? '-still' : '')
+  const page = await browser.newPage(context)
   const errors = []
   page.on('pageerror', (e) => errors.push(e.message))
   await page.route('**/api/visit*', (r) => r.fulfill({ status: 204 }))
@@ -181,21 +178,13 @@ async function optics({ initial, page, phone, reduced, save, tap }) {
     'Dial offset ' + focus.offset.toFixed(2) + ' px, slide still, scan opened'
   )
 }
-;(async () => {
-  const browser = await chromium.launch({
-    channel: 'chrome',
-    args: ['--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
-  })
-  try {
-    for (const [phone, reduced] of [
-      [false, false],
-      [true, false],
-      [true, true],
-    ]) {
-      await scene(browser, 'epam2021', phone, reduced, optics)
-      await scene(browser, 'marketdata2022', phone, reduced, harbor)
-    }
-  } finally {
-    await browser.close()
+withBrowser(async (browser) => {
+  for (const [phone, reduced] of [
+    [false, false],
+    [true, false],
+    [true, true],
+  ]) {
+    await scene(browser, 'epam2021', phone, reduced, optics)
+    await scene(browser, 'marketdata2022', phone, reduced, harbor)
   }
-})()
+})

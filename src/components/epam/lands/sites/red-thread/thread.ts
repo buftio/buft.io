@@ -6,7 +6,8 @@ const tint = new THREE.Color()
 
 export function threadGeometry(p: Path, r = 15, radial = 6) {
   const pts: THREE.Vector3[] = []
-  for (let i = 0; i < p.n; i += 2) pts.push(new THREE.Vector3(p.x[i], p.y[i], p.z[i]))
+  for (let i = 0; i < p.n; i += 2)
+    pts.push(new THREE.Vector3(p.x[i], p.y[i], p.z[i]))
   const curve = new THREE.CatmullRomCurve3(pts, true, 'centripetal')
   const segs = Math.floor(p.n / 1.5)
   const tube = new THREE.TubeGeometry(curve, segs, r, radial, true)
@@ -37,14 +38,38 @@ export function decalGeometry(p: Path) {
     const y0 = p.fy[i] - p.h[i] * 0.05
     const y1 = p.fy[j] - p.h[j] * 0.05
     if (Math.hypot(x1 - x0, y1 - y0) > 40) continue
-    v.push(x0, y0 - w, 0, x1, y1 - w, 0, x1, y1 + w, 0, x0, y0 - w, 0, x1, y1 + w, 0, x0, y0 + w, 0)
+    v.push(
+      x0,
+      y0 - w,
+      0,
+      x1,
+      y1 - w,
+      0,
+      x1,
+      y1 + w,
+      0,
+      x0,
+      y0 - w,
+      0,
+      x1,
+      y1 + w,
+      0,
+      x0,
+      y0 + w,
+      0,
+    )
   }
   const ribbon = new THREE.BufferGeometry()
   ribbon.setAttribute('position', new THREE.Float32BufferAttribute(v, 3))
   ribbon.computeVertexNormals()
   const parts = [part(ribbon, '#3a1840')]
   const blob = (x: number, y: number, rx: number, ry: number) =>
-    parts.push(part(new THREE.CircleGeometry(1, 20), '#3a1840', { at: [x, -y, 0], size: [rx, ry, 1] }))
+    parts.push(
+      part(new THREE.CircleGeometry(1, 20), '#3a1840', {
+        at: [x, -y, 0],
+        size: [rx, ry, 1],
+      }),
+    )
   for (const [x, y] of PINS) blob(x + 30, y + 6, 48, 22)
   blob(SPOOL[0] + 30, SPOOL[1] + 10, 190, 80)
   blob(SPOOL[0] + 260, SPOOL[1] + 20, 150, 60)
@@ -55,7 +80,7 @@ export function decalGeometry(p: Path) {
   return merge(parts)
 }
 
-export const SIGNS: { at: [number, number, number]; w: number; row: number }[] = [
+const SIGNS: { at: [number, number, number]; w: number; row: number }[] = [
   { at: [SPOOL[0] - 240, SPOOL[1], 265], w: 250, row: 0 },
   { at: [NEEDLE[0] - 300, NEEDLE[1] - 25, 150], w: 220, row: 1 },
   { at: [SAG_POST[0], SAG_POST[1], 165], w: 210, row: 2 },

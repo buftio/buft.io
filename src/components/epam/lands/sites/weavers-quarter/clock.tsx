@@ -5,15 +5,39 @@ import type { RefObject } from 'react'
 import type { Land } from '../../registry'
 import { threat } from '../../threat'
 
-export const birth = (): Life => ({ t: 30, zoom: 0.25, alarm: 0, flee: 0, hit: 0, poll: 0 })
+export const birth = (): Life => ({
+  t: 30,
+  zoom: 0.25,
+  alarm: 0,
+  flee: 0,
+  hit: 0,
+  poll: 0,
+})
 
-export const PERIOD = 84
-export const WEAVE = 64
+const PERIOD = 84
+const WEAVE = 64
 
-export type Life = { t: number; zoom: number; alarm: number; flee: number; hit: number; poll: number }
+export type Life = {
+  t: number
+  zoom: number
+  alarm: number
+  flee: number
+  hit: number
+  poll: number
+}
 
-export function Clock({ life, land, reduced }: { life: RefObject<Life>; land: Land; reduced: boolean }) {
-  useFrame((state, dt) => tick(life.current, land, reduced, dt, state.camera.zoom))
+export function Clock({
+  life,
+  land,
+  reduced,
+}: {
+  life: RefObject<Life>
+  land: Land
+  reduced: boolean
+}) {
+  useFrame((state, dt) =>
+    tick(life.current, land, reduced, dt, state.camera.zoom),
+  )
   return null
 }
 
@@ -53,4 +77,5 @@ export const REELS = 3
 export const REEL_T = 190
 
 export const reelAge = (t: number, k: number) =>
-  (((t - PERIOD - k * PERIOD) % (PERIOD * REELS)) + PERIOD * REELS) % (PERIOD * REELS)
+  (((t - PERIOD - k * PERIOD) % (PERIOD * REELS)) + PERIOD * REELS) %
+  (PERIOD * REELS)

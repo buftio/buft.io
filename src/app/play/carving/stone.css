@@ -242,7 +242,7 @@
   left: 50%;
   top: var(--stone-y);
   z-index: 2;
-  --reach: calc(var(--pitch)*2.98);
+  --reach: calc(var(--pitch) * 2.98);
   --high: min(var(--reach), calc(var(--stone-y) - 26px));
   color: #ffe6ad;
   pointer-events: none;

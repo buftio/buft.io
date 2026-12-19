@@ -1,7 +1,6 @@
-const { chromium } = require('playwright')
 const { mkdirSync } = require('node:fs')
 const assert = require('node:assert/strict')
-const site = process.argv[2] || 'http://localhost:8771'
+const { site, withBrowser, device } = require('./lib/browser.cjs')
 const output = process.argv[3]
 if (output) mkdirSync(output, { recursive: true })
 
@@ -13,12 +12,7 @@ async function kickoff(
   interrupt = false,
 ) {
   const phone = width < 500
-  const page = await browser.newPage({
-    viewport: { width, height },
-    isMobile: phone,
-    hasTouch: phone,
-    reducedMotion: reduced ? 'reduce' : 'no-preference',
-  })
+  const page = await browser.newPage(device({ width, height, reduced }))
   await page.route('**/api/visit*', (r) => r.fulfill({ status: 204 }))
   page.setDefaultTimeout(14500)
   const errors = []
@@ -169,14 +163,9 @@ async function kickoff(
     await page.close()
   }
 }
-;(async () => {
-  const browser = await chromium.launch({ channel: 'chrome' })
-  try {
-    await kickoff(browser, 1440, 900)
-    await kickoff(browser, 390, 844)
-    await kickoff(browser, 375, 667, true)
-    await kickoff(browser, 1024, 768, false, true)
-  } finally {
-    await browser.close()
-  }
-})()
+withBrowser(async (browser) => {
+  await kickoff(browser, 1440, 900)
+  await kickoff(browser, 390, 844)
+  await kickoff(browser, 375, 667, true)
+  await kickoff(browser, 1024, 768, false, true)
+})

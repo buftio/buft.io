@@ -21,7 +21,7 @@ export function useFirstFrame(onReady: () => void) {
 
 // A whole scrolling diorama can be several screens tall. Keep small canvases
 // sharp and limit large ones to roughly two 1440 × 900 screens at 1.5x.
-export function dioramaDpr(width: number, height: number, maxSize: number) {
+function dioramaDpr(width: number, height: number, maxSize: number) {
   const pixels = Math.max(1, width * height)
   return Math.min(
     window.devicePixelRatio,

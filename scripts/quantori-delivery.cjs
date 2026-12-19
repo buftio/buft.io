@@ -1,11 +1,7 @@
 const assert = require('node:assert/strict')
 
 function trackDelivery() {
-  const tracker = (window.__THREE_DEVTOOLS__ = new EventTarget())
-  const scenes = []
-  tracker.addEventListener('observe', ({ detail }) => {
-    if (detail.isScene) scenes.push(detail)
-  })
+  const { scenes } = window
   const room = () => scenes.findLast((s) => s.getObjectByName('hip-contact'))
   window.drops = () =>
     scenes.reduce(

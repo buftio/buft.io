@@ -4,7 +4,19 @@ import { shape } from './body'
 import { FISH, HOUSES, LEGS, NESTS, ROPE, TUFTS } from './cast'
 import { clamp, COS, lay, SIN, smooth, span, stand } from './kit'
 import { EYE, HAND } from './models'
-import { beat, FOLK, heading, hop, inHead, P, pong, top, type Beat, type Mood, type Rig } from './place'
+import {
+  beat,
+  FOLK,
+  heading,
+  hop,
+  inHead,
+  P,
+  pong,
+  top,
+  type Beat,
+  type Mood,
+  type Rig,
+} from './place'
 import { flex, sample, type Spine } from './spine'
 
 export type { Rig } from './place'
@@ -15,8 +27,18 @@ export function animate(r: Rig, sp: Spine, m: Mood) {
   const { time, wake } = m
   const b = beat(time, wake)
   const ph = m.breath
-  const breath = Math.max(b.pre, ph < 0.55 ? smooth(ph / 0.55) : 1 - smooth((ph - 0.55) / 0.45))
-  flex(sp, time, breath, b.pre * 0.05 + wake * 0.04, b.age >= 0 ? Math.exp(-b.age * 1.2) : 0, b.age)
+  const breath = Math.max(
+    b.pre,
+    ph < 0.55 ? smooth(ph / 0.55) : 1 - smooth((ph - 0.55) / 0.45),
+  )
+  flex(
+    sp,
+    time,
+    breath,
+    b.pre * 0.05 + wake * 0.04,
+    b.age >= 0 ? Math.exp(-b.age * 1.2) : 0,
+    b.age,
+  )
   shape(r.body, r.shadow, sp)
   head(r, sp, b, wake, time)
   crest(r, sp, b, wake, m)
@@ -33,7 +55,11 @@ function head(r: Rig, sp: Spine, b: Beat, wake: number, time: number) {
   const push = -34 * b.pre + 60 * b.blast
   const h = r.head
   h.position.set(a.x + a.tx * push, a.y + a.ty * push, a.z + 30 * wake)
-  h.rotation.set(0, -0.35 * b.pre + 0.25 * b.blast - 0.18 * wake, Math.atan2(a.ty, a.tx) - 0.35 * wake + 0.05 * Math.sin(time * 0.3))
+  h.rotation.set(
+    0,
+    -0.35 * b.pre + 0.25 * b.blast - 0.18 * wake,
+    Math.atan2(a.ty, a.tx) - 0.35 * wake + 0.05 * Math.sin(time * 0.3),
+  )
   const s = 1.3 + 0.04 * Math.sin(time * 1.1)
   h.scale.set(s, s, s)
   h.updateMatrix()
@@ -51,7 +77,9 @@ function head(r: Rig, sp: Spine, b: Beat, wake: number, time: number) {
     let y = sg * 30
     let ang = sg * (0.9 - 0.4 * wake)
     for (let j = 0; j < 10; j++) {
-      ang += sg * (0.07 + 0.12 * Math.sin(time * 0.8 + j * 0.45 + side * 2)) - sg * 0.05 * b.blast
+      ang +=
+        sg * (0.07 + 0.12 * Math.sin(time * 0.8 + j * 0.45 + side * 2)) -
+        sg * 0.05 * b.blast
       const nx = x + Math.cos(ang) * 22
       const ny = y + Math.sin(ang) * 22
       const p0 = inHead(h, x, y, 4)
@@ -59,7 +87,17 @@ function head(r: Rig, sp: Spine, b: Beat, wake: number, time: number) {
       const y0 = p0.y
       const z0 = p0.z
       const p1 = inHead(h, nx, ny, 4)
-      span(r.ropes, ROPE.whisker + side * 10 + j, x0, y0, z0, p1.x, p1.y, p1.z, 7 - j * 0.45)
+      span(
+        r.ropes,
+        ROPE.whisker + side * 10 + j,
+        x0,
+        y0,
+        z0,
+        p1.x,
+        p1.y,
+        p1.z,
+        7 - j * 0.45,
+      )
       x = nx
       y = ny
     }
@@ -85,8 +123,20 @@ function crest(r: Rig, sp: Spine, b: Beat, wake: number, m: Mood) {
       const sg = side ? -1 : 1
       const s = a.r / 50
       const off = a.r * 0.8
-      const paddle = 0.15 * Math.sin(m.time * 0.5 + i * 2 + side * 3) * (1 - wake)
-      lay(r.legs, i * 2 + side, a.x - a.ty * off * sg, a.y + a.tx * off * sg, a.z - a.r * 0.2, s, s * sg, s, rz + sg * (paddle - 0.6 * wake), 0)
+      const paddle =
+        0.15 * Math.sin(m.time * 0.5 + i * 2 + side * 3) * (1 - wake)
+      lay(
+        r.legs,
+        i * 2 + side,
+        a.x - a.ty * off * sg,
+        a.y + a.tx * off * sg,
+        a.z - a.r * 0.2,
+        s,
+        s * sg,
+        s,
+        rz + sg * (paddle - 0.6 * wake),
+        0,
+      )
     }
   })
   NESTS.forEach((t, i) => {
@@ -96,13 +146,26 @@ function crest(r: Rig, sp: Spine, b: Beat, wake: number, m: Mood) {
 }
 
 const ROOF = 1.13 * HOUSE
-const roofs: { x: number; y: number; z: number }[] = HOUSES.map(() => ({ x: 0, y: 0, z: 0 }))
+const roofs: { x: number; y: number; z: number }[] = HOUSES.map(() => ({
+  x: 0,
+  y: 0,
+  z: 0,
+}))
 
 function town(r: Rig, sp: Spine, b: Beat, wake: number, time: number) {
   HOUSES.forEach((t, i) => {
     const p = top(sp, t, 0.7)
     const j = 26 * hop(b, i)
-    stand(r.houses, i, p.x, p.y + j * COS, p.z + j * SIN, HOUSE, -0.25 + i * 0.2, 0.04 * Math.sin(time * 0.9 + i))
+    stand(
+      r.houses,
+      i,
+      p.x,
+      p.y + j * COS,
+      p.z + j * SIN,
+      HOUSE,
+      -0.25 + i * 0.2,
+      0.04 * Math.sin(time * 0.9 + i),
+    )
     roofs[i].x = p.x
     roofs[i].y = p.y + j * COS + ROOF * COS
     roofs[i].z = p.z + j * SIN + ROOF * SIN
@@ -128,7 +191,11 @@ function town(r: Rig, sp: Spine, b: Beat, wake: number, time: number) {
       lay(r.beads, s * 5 + k, p.x, p.y - 10, p.z - 4, g, g * 1.25, g)
     }
   }
-  const walkers: [number, number, number][] = [[0.36, 0.7, 26], [0.4, 0.66, 34], [0.34, 0.6, 20]]
+  const walkers: [number, number, number][] = [
+    [0.36, 0.7, 26],
+    [0.4, 0.66, 34],
+    [0.34, 0.6, 20],
+  ]
   walkers.forEach(([lo, hi, speed], k) => {
     const rate = speed / 2700 / (hi - lo)
     const u = pong(time * rate + k * 0.7)
@@ -139,14 +206,42 @@ function town(r: Rig, sp: Spine, b: Beat, wake: number, time: number) {
     const step = Math.abs(Math.sin(time * 7 + k)) * 6 * go
     const cheer = wake > 0.5 ? Math.abs(Math.sin(time * 5 + k * 1.3)) * 22 : 0
     const j = 30 * hop(b, k + 2) + step + cheer
-    stand(r.folk, 2 + k, p.x, p.y + j * COS, p.z + j * SIN, FOLK, dir * 0.6 * go, 0.1 * Math.sin(time * 7 + k) * go)
+    stand(
+      r.folk,
+      2 + k,
+      p.x,
+      p.y + j * COS,
+      p.z + j * SIN,
+      FOLK,
+      dir * 0.6 * go,
+      0.1 * Math.sin(time * 7 + k) * go,
+    )
   })
   const door = top(sp, HOUSES[1], 0.9)
   const dj = 26 * hop(b, 6)
-  stand(r.folk, 6, door.x + 40, door.y - 22 + dj * COS, door.z + 40 + dj * SIN, FOLK * 0.9, -0.3, 0)
+  stand(
+    r.folk,
+    6,
+    door.x + 40,
+    door.y - 22 + dj * COS,
+    door.z + 40 + dj * SIN,
+    FOLK * 0.9,
+    -0.3,
+    0,
+  )
   const porch = top(sp, HOUSES[2], 0.9)
-  const pj = 26 * hop(b, 7) + (wake > 0.5 ? Math.abs(Math.sin(time * 6)) * 24 : 0)
-  stand(r.folk, 7, porch.x - 46, porch.y - 18 + pj * COS, porch.z + 40 + pj * SIN, FOLK, 0.4, 0.35 * Math.sin(time * 4))
+  const pj =
+    26 * hop(b, 7) + (wake > 0.5 ? Math.abs(Math.sin(time * 6)) * 24 : 0)
+  stand(
+    r.folk,
+    7,
+    porch.x - 46,
+    porch.y - 18 + pj * COS,
+    porch.z + 40 + pj * SIN,
+    FOLK,
+    0.4,
+    0.35 * Math.sin(time * 4),
+  )
 }
 
 function tickler(r: Rig, sp: Spine, b: Beat, wake: number, time: number) {
@@ -197,11 +292,27 @@ function tickler(r: Rig, sp: Spine, b: Beat, wake: number, time: number) {
   const holding = s < 0 || s >= 6.7
   f.visible = holding && wake <= 0.5
   f.position.set(HAND.x + 10, HAND.y + 4, HAND.z + 22)
-  f.rotation.set(0, 0, 0.55 + 0.28 * Math.sin(time * 9) * (1 - b.pre) + 0.15 * Math.sin(time * 1.3))
+  f.rotation.set(
+    0,
+    0,
+    0.55 +
+      0.28 * Math.sin(time * 9) * (1 - b.pre) +
+      0.15 * Math.sin(time * 1.3),
+  )
   const d = inHead(h, -6, 0, 52)
   const nod = 0.25 * Math.sin(time * 0.7)
-  const dj = 30 * hop(b, 1) + (wake > 0.5 ? Math.abs(Math.sin(time * 4)) * 30 : 0)
-  stand(r.folk, 1, d.x, d.y + dj * COS, d.z + dj * SIN, FOLK * 0.95, 0, wake > 0.5 ? 0 : nod)
+  const dj =
+    30 * hop(b, 1) + (wake > 0.5 ? Math.abs(Math.sin(time * 4)) * 30 : 0)
+  stand(
+    r.folk,
+    1,
+    d.x,
+    d.y + dj * COS,
+    d.z + dj * SIN,
+    FOLK * 0.95,
+    0,
+    wake > 0.5 ? 0 : nod,
+  )
 }
 
 function fisher(r: Rig, sp: Spine, time: number, b: Beat) {
@@ -217,7 +328,16 @@ function fisher(r: Rig, sp: Spine, time: number, b: Beat) {
   const tip = { x: hx - 150, y: hy + 60 + 8 * Math.sin(time * 1.4), z: hz + 50 }
   span(r.ropes, ROPE.rod, hx, hy, hz, tip.x, tip.y, tip.z, 6)
   const glass = { x: tip.x - 40, y: tip.y - 230, z: 3 }
-  const reel = f < 9 ? 0 : f < 11.5 ? smooth((f - 9) / 2.5) : f < 14 ? 1 : f < 15 ? 1 - smooth(f - 14) : 0
+  const reel =
+    f < 9
+      ? 0
+      : f < 11.5
+        ? smooth((f - 9) / 2.5)
+        : f < 14
+          ? 1
+          : f < 15
+            ? 1 - smooth(f - 14)
+            : 0
   const end = {
     x: glass.x + (tip.x - glass.x) * reel * 0.7 + 6 * Math.sin(time * 1.7),
     y: glass.y + (tip.y - glass.y) * reel * 0.7,
@@ -228,9 +348,14 @@ function fisher(r: Rig, sp: Spine, time: number, b: Beat) {
     const u1 = (k + 1) / 5
     const sag = (u: number) => 18 * Math.sin(Math.PI * u) * Math.sin(time * 0.9)
     span(
-      r.ropes, ROPE.line + k,
-      tip.x + (end.x - tip.x) * u0 + sag(u0), tip.y + (end.y - tip.y) * u0, tip.z + (end.z - tip.z) * u0,
-      tip.x + (end.x - tip.x) * u1 + sag(u1), tip.y + (end.y - tip.y) * u1, tip.z + (end.z - tip.z) * u1,
+      r.ropes,
+      ROPE.line + k,
+      tip.x + (end.x - tip.x) * u0 + sag(u0),
+      tip.y + (end.y - tip.y) * u0,
+      tip.z + (end.z - tip.z) * u0,
+      tip.x + (end.x - tip.x) * u1 + sag(u1),
+      tip.y + (end.y - tip.y) * u1,
+      tip.z + (end.z - tip.z) * u1,
       2.5,
     )
   }
@@ -244,6 +369,16 @@ function fisher(r: Rig, sp: Spine, time: number, b: Beat) {
   } else {
     const u = clamp((f - 14) / 5)
     const s = 30 * (1 - smooth((u - 0.6) / 0.4))
-    lay(pf, 10, end.x + 120 * u + 20 * Math.sin(u * 9), end.y + 260 * u, end.z + 60 * u, s, s * 0.86, s * 0.8, 0.4 * Math.sin(u * 12))
+    lay(
+      pf,
+      10,
+      end.x + 120 * u + 20 * Math.sin(u * 9),
+      end.y + 260 * u,
+      end.z + 60 * u,
+      s,
+      s * 0.86,
+      s * 0.8,
+      0.4 * Math.sin(u * 12),
+    )
   }
 }

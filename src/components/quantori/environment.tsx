@@ -284,7 +284,6 @@ function NightShift({ reduced, lamp }: LabProps) {
   )
 }
 
-/** The lab around the protein: the supercomputer, benches, a whiteboard, plants. */
 const tintedClay = new MeshStandardMaterial({
   vertexColors: true,
   roughness: 0.92,

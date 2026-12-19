@@ -78,7 +78,7 @@ function wedgeGeometry() {
   return geometry
 }
 
-export type Shape = keyof typeof geo
+type Shape = keyof typeof geo
 
 type MeshProps = Omit<ThreeElements['mesh'], 'scale' | 'geometry' | 'material'>
 

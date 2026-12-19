@@ -18,8 +18,19 @@ const Y = new THREE.Vector3(0, 1, 0)
 const CAPS = [CAP_TOP, CAP_BOT]
 
 export function Lock({ mood }: { mood: RefObject<Mood> }) {
-  const shapes = useMemo(() => ({ base: staticGeometry(), leaf: leafGeometry(), cap: capstanGeometry(), flame: flameGeometry() }), [])
-  useEffect(() => () => Object.values(shapes).forEach((g) => g.dispose()), [shapes])
+  const shapes = useMemo(
+    () => ({
+      base: staticGeometry(),
+      leaf: leafGeometry(),
+      cap: capstanGeometry(),
+      flame: flameGeometry(),
+    }),
+    [],
+  )
+  useEffect(
+    () => () => Object.values(shapes).forEach((g) => g.dispose()),
+    [shapes],
+  )
   const leaves = useRef<THREE.InstancedMesh>(null)
   const caps = useRef<THREE.InstancedMesh>(null)
   const flames = useRef<THREE.InstancedMesh>(null)
@@ -36,32 +47,84 @@ export function Lock({ mood }: { mood: RefObject<Mood> }) {
       const th = 0.1 + 1.25 * open
       for (let side = 0; side < 2; side++) {
         const yaw = side ? Math.PI - th : th
-        loc.compose(at.set(side ? g.inner : -g.inner, 0, 0), q.setFromAxisAngle(Y, yaw), size.set(g.leaf, 1, 1))
+        loc.compose(
+          at.set(side ? g.inner : -g.inner, 0, 0),
+          q.setFromAxisAngle(Y, yaw),
+          size.set(g.leaf, 1, 1),
+        )
         lv.setMatrixAt(k * 2 + side, m4.multiplyMatrices(g.matrix, loc))
       }
     })
-    CAPS.forEach(([x, y], k) => cp.setMatrixAt(k, m4.compose(at.set(x, -y, 0), standQ(capAngle(k, c, p), q), size.set(1, 1, 1))))
+    CAPS.forEach(([x, y], k) =>
+      cp.setMatrixAt(
+        k,
+        m4.compose(
+          at.set(x, -y, 0),
+          standQ(capAngle(k, c, p), q),
+          size.set(1, 1, 1),
+        ),
+      ),
+    )
     FIRES.forEach((f, k) => {
-      const s = f.r * (0.3 + 0.7 * m.calm) * (0.85 + 0.15 * Math.sin(m.now * 11 + k * 2.3))
+      const s =
+        f.r *
+        (0.3 + 0.7 * m.calm) *
+        (0.85 + 0.15 * Math.sin(m.now * 11 + k * 2.3))
       const sy = s * (1 + 0.25 * Math.sin(m.now * 7.7 + k))
       q.copy(PITCH)
       fl.setMatrixAt(k, m4.compose(at.copy(f.p), q, size.set(s, sy, s)))
     })
-    lv.instanceMatrix.needsUpdate = cp.instanceMatrix.needsUpdate = fl.instanceMatrix.needsUpdate = true
+    lv.instanceMatrix.needsUpdate =
+      cp.instanceMatrix.needsUpdate =
+      fl.instanceMatrix.needsUpdate =
+        true
   })
 
   return (
     <group>
       <mesh geometry={shapes.base} position={ORIGIN} renderOrder={46}>
-        <meshStandardMaterial vertexColors flatShading roughness={0.8} transparent side={THREE.DoubleSide} />
+        <meshStandardMaterial
+          vertexColors
+          flatShading
+          roughness={0.8}
+          transparent
+          side={THREE.DoubleSide}
+        />
       </mesh>
-      <instancedMesh ref={leaves} args={[shapes.leaf, undefined, 4]} frustumCulled={false} renderOrder={46}>
-        <meshStandardMaterial vertexColors flatShading roughness={0.8} transparent side={THREE.DoubleSide} />
+      <instancedMesh
+        ref={leaves}
+        args={[shapes.leaf, undefined, 4]}
+        frustumCulled={false}
+        renderOrder={46}
+      >
+        <meshStandardMaterial
+          vertexColors
+          flatShading
+          roughness={0.8}
+          transparent
+          side={THREE.DoubleSide}
+        />
       </instancedMesh>
-      <instancedMesh ref={caps} args={[shapes.cap, undefined, 2]} frustumCulled={false} renderOrder={46}>
-        <meshStandardMaterial vertexColors flatShading roughness={0.6} transparent side={THREE.DoubleSide} />
+      <instancedMesh
+        ref={caps}
+        args={[shapes.cap, undefined, 2]}
+        frustumCulled={false}
+        renderOrder={46}
+      >
+        <meshStandardMaterial
+          vertexColors
+          flatShading
+          roughness={0.6}
+          transparent
+          side={THREE.DoubleSide}
+        />
       </instancedMesh>
-      <instancedMesh ref={flames} args={[shapes.flame, undefined, FIRES.length]} frustumCulled={false} renderOrder={48}>
+      <instancedMesh
+        ref={flames}
+        args={[shapes.flame, undefined, FIRES.length]}
+        frustumCulled={false}
+        renderOrder={48}
+      >
         <meshBasicMaterial vertexColors transparent toneMapped={false} />
       </instancedMesh>
       <People mood={mood} />

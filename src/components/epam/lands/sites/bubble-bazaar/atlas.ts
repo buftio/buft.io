@@ -1,9 +1,25 @@
 import * as THREE from 'three'
 
-export const GLYPHS = ['9!', '2', '5?', '3', 'coin', 'heart', '?!', 'NO'] as const
+export const GLYPHS = [
+  '9!',
+  '2',
+  '5?',
+  '3',
+  'coin',
+  'heart',
+  '?!',
+  'NO',
+] as const
 export const glyph = (name: (typeof GLYPHS)[number]) => GLYPHS.indexOf(name)
 
-function banner(g: CanvasRenderingContext2D, y: number, text: string, bg: string, fg: string, size: number) {
+function banner(
+  g: CanvasRenderingContext2D,
+  y: number,
+  text: string,
+  bg: string,
+  fg: string,
+  size: number,
+) {
   g.fillStyle = bg
   g.beginPath()
   g.roundRect(4, y + 6, 248, 52, 10)
@@ -71,6 +87,7 @@ export function atlas() {
 export function strip(row: number, w: number, h: number) {
   const g = new THREE.PlaneGeometry(w, h)
   const uv = g.getAttribute('uv') as THREE.BufferAttribute
-  for (let k = 0; k < uv.count; k++) uv.setY(k, 1 - (row + 1 - uv.getY(k)) * 0.25)
+  for (let k = 0; k < uv.count; k++)
+    uv.setY(k, 1 - (row + 1 - uv.getY(k)) * 0.25)
   return g
 }
