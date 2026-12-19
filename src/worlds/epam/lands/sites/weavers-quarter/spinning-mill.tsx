@@ -15,9 +15,9 @@ import {
   Vector3,
   type Mesh,
 } from 'three'
-import { initialDesign } from '../../../../../components/marketdata/design'
-import { useRugTexture } from '../../../../../components/marketdata/rug'
-import { swatch } from '../../../../../components/paths/weave'
+import { initialDesign } from '../../../../../carpet/design'
+import { useRugTexture } from '../../../../../carpet/rug'
+import { swatch } from '../../../../../carpet/weave'
 import { Handoff } from '../../../../../components/paths/flight/handoff'
 import { MillPin, MillStop } from '../../../mill-stop'
 import type { Life } from './clock'

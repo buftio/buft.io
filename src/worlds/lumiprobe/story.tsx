@@ -6,7 +6,7 @@ import { useGameProgress } from '../../components/use-game-progress'
 import { useVisibleMotion } from '../../components/use-visible-motion'
 
 import { Conservatory } from './conservatory'
-import { Pendant } from '../../components/lumiprobe/pendant'
+import { Pendant } from '../../cameos/moth/pendant'
 import { Loupe } from './loupe'
 import '@/worlds/lumiprobe/lumiprobe.css'
 import '@/worlds/lumiprobe/lumiprobe-furniture.css'

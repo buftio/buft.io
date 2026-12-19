@@ -8,7 +8,7 @@ import {
 } from 'react'
 import { isSolved, newDock, nextRound, step, turn } from './dock'
 import { recordDiscovery } from './notebook'
-import { tone } from '../../components/quantori/sound'
+import { tone } from '../../kit/audio/tones'
 import { isPoke } from './poke'
 
 export function useDock(active: boolean, reduced: boolean) {

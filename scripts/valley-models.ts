@@ -3,7 +3,7 @@ import { silkmoth } from '../src/components/paths/wharf/moth'
 import { lighting } from '../src/three/clay/shaded/light'
 
 import { banks } from '../src/components/paths/banks'
-import { initialDesign } from '../src/components/marketdata/design'
+import { initialDesign } from '../src/carpet/design'
 import { buildHarbor } from '../src/components/paths/wharf/harbor'
 import { castProps } from './cast-props'
 

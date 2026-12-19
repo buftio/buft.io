@@ -5,17 +5,10 @@ import { useLayoutEffect, useMemo, useRef, type RefObject } from 'react'
 import { Group, MathUtils, Vector3, type Object3D } from 'three'
 import { DeliveryTruck, Cart } from './models/vehicles'
 import { Figurine, joints } from './models/figurine'
-import {
-  apron,
-  pickup,
-  rugWidth,
-} from '../../components/marketdata/loom-motion'
-import { Rug } from '../../components/marketdata/rug'
-import { colorsFor } from '../../components/marketdata/design'
-import {
-  type Run,
-  type WorkshopClock,
-} from '../../components/marketdata/workshop-state'
+import { apron, pickup, rugWidth } from '../../carpet/loom-motion'
+import { Rug } from '../../carpet/rug'
+import { colorsFor } from '../../carpet/design'
+import { type Run, type WorkshopClock } from '../../carpet/workshop-state'
 import { type JourneyLayout } from './journey-layout'
 
 const { smoothstep, lerp } = MathUtils

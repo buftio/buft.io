@@ -9,8 +9,8 @@ import {
   PlaneGeometry,
   SRGBColorSpace,
 } from 'three'
-import { colorsFor, initialDesign, paintRug } from '../../marketdata/design'
-import { swatch } from '../weave'
+import { colorsFor, initialDesign, paintRug } from '../../../carpet/design'
+import { swatch } from '../../../carpet/weave'
 import { apprentice } from '../wharf/cargo'
 import { type Finish } from '../../../three/clay/shaded/model'
 import { ease, pulse, sculpt, type Actor } from './actor'

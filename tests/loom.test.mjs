@@ -10,12 +10,9 @@ import {
   apron,
   rugLength,
   bundleRadius,
-} from '../src/components/marketdata/loom-motion.ts'
-import {
-  clothGeometry,
-  shapeCloth,
-} from '../src/components/marketdata/cloth.ts'
-import { STAGGER } from '../src/components/marketdata/workshop-state.ts'
+} from '../src/carpet/loom-motion.ts'
+import { clothGeometry, shapeCloth } from '../src/carpet/cloth.ts'
+import { STAGGER } from '../src/carpet/workshop-state.ts'
 
 test('a queued rug starts with a clean loom and makes it to the truck even at the shortest spacing', () => {
   for (const gap of [STAGGER, 0.125, 0.2, 0.26]) {

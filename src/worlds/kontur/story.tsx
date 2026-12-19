@@ -37,7 +37,7 @@ import {
   pop,
   prepareTones,
   squeak,
-} from '../../components/quantori/sound'
+} from '../../kit/audio/tones'
 import {
   BANKS,
   FACTORY,

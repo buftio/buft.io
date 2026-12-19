@@ -1,7 +1,7 @@
 import { memo, useId } from 'react'
-import { Miniature } from '../../components/paths/miniature'
-import { Eyepiece } from '../../components/epam/eyepiece'
-import { Observer } from '../../components/epam/observer'
+import { Miniature } from '../../cameos/microscope/miniature'
+import { Eyepiece } from '../../cameos/microscope/eyepiece'
+import { Observer } from '../../cameos/microscope/observer'
 import { Passage } from '../../components/paths/passage'
 import { useMemory } from '../../components/paths/memory'
 

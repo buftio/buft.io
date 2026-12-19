@@ -1,4 +1,4 @@
-import { stitchedBall } from '../ball'
+import { stitchedBall } from '../../../cameos/kickabout/ball'
 import {
   Model,
   type XYZ,
@@ -12,7 +12,7 @@ import {
   half,
   zero,
 } from '../../../three/clay/shaded/model'
-import { COLS, ROWS, colorsFor, type RugDesign } from '../../marketdata/design'
+import { COLS, ROWS, colorsFor, type RugDesign } from '../../../carpet/design'
 
 export function runner(
   m: Model,

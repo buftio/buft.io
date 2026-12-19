@@ -1,4 +1,4 @@
-import type { Carpet } from '../../components/marketdata/design'
+import type { Carpet } from '../../carpet/design'
 
 export type PartyPlace = { x: number; z: number; angle: number }
 const PARTY_SINE = 30 / Math.hypot(30, 38)

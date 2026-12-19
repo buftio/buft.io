@@ -1,16 +1,11 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { Block, strike } from '../src/components/carving/block.ts'
-import {
-  chunks,
-  extent,
-  stock,
-  sample,
-} from '../src/components/carving/field.ts'
-import { Score } from '../src/components/carving/score.ts'
-import { Pose, point, sweep, cos } from '../src/components/carving/pose.ts'
-import { Surface } from '../src/components/carving/surface.ts'
-import { remember, loadCarving } from '../src/components/carving/keepsake.ts'
+import { Block, strike } from '../src/toys/carving/block.ts'
+import { chunks, extent, stock, sample } from '../src/toys/carving/field.ts'
+import { Score } from '../src/toys/carving/score.ts'
+import { Pose, point, sweep, cos } from '../src/toys/carving/pose.ts'
+import { Surface } from '../src/toys/carving/surface.ts'
+import { remember, loadCarving } from '../src/toys/carving/keepsake.ts'
 import { stoneMark } from '../src/lib/stone-mark.ts'
 
 const top = { x: 0, y: 100, z: 0 }

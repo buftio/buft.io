@@ -4,7 +4,7 @@ import { useFrame } from '@react-three/fiber'
 import { useRef } from 'react'
 import { MathUtils, type Group } from 'three'
 import { StillLife } from '../../../three/clay/sculpture'
-import { football } from '../../../components/paths/kickabout'
+import { football } from '../../../cameos/kickabout/kickabout'
 import { useMemory } from '../../../components/paths/memory'
 import {
   Bake,

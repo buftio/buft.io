@@ -7,7 +7,7 @@ import {
   stopAt,
   ARRIVAL_END,
   type Run,
-} from '../../components/marketdata/workshop-state'
+} from '../../carpet/workshop-state'
 import { workshopCosts } from './estimate'
 
 export function DeliveryStatus({

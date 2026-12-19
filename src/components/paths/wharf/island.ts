@@ -1,5 +1,5 @@
 import { IcosahedronGeometry } from 'three'
-import type { RugDesign } from '../../marketdata/design'
+import type { RugDesign } from '../../../carpet/design'
 import type { PlaceId } from '../passage'
 import {
   Model,

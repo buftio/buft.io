@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, type RefObject } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { CanvasTexture, SRGBColorSpace } from 'three'
-import { type RugDesign } from '../../components/marketdata/design'
+import { type RugDesign } from '../../carpet/design'
 
 import { workshopCosts } from './estimate'
 

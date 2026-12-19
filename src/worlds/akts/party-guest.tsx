@@ -5,13 +5,13 @@ import { useMemo, useRef, type RefObject } from 'react'
 import { Group, MathUtils, Vector3, type MeshBasicMaterial } from 'three'
 import { Figurine, joints } from './models/figurine'
 import { FloorCushion, TeaTray } from './models/party-props'
-import { Rug } from '../../components/marketdata/rug'
-import { colorsFor, type Carpet } from '../../components/marketdata/design'
+import { Rug } from '../../carpet/rug'
+import { colorsFor, type Carpet } from '../../carpet/design'
 import {
   ARRIVAL_END,
   type Run,
   type WorkshopClock,
-} from '../../components/marketdata/workshop-state'
+} from '../../carpet/workshop-state'
 import { type PartyPlace } from './party-layout'
 
 export function PartyGuest({

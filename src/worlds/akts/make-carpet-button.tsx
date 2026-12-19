@@ -2,11 +2,7 @@
 
 import { useEffect, useRef, type CSSProperties } from 'react'
 import { ArrowRight } from 'lucide-react'
-import {
-  colorsFor,
-  paintRug,
-  type RugDesign,
-} from '../../components/marketdata/design'
+import { colorsFor, paintRug, type RugDesign } from '../../carpet/design'
 
 /* Canvas is a little taller than the 56px button so waves and the shadow can breathe without touching the hit box. */
 const H = 64

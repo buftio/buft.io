@@ -14,13 +14,10 @@ import {
   head,
   rugLength,
   drumRadius,
-} from '../../components/marketdata/loom-motion'
+} from '../../carpet/loom-motion'
 import { CostSheet } from './cost-sheet'
-import { type RugDesign } from '../../components/marketdata/design'
-import {
-  type Run,
-  type WorkshopClock,
-} from '../../components/marketdata/workshop-state'
+import { type RugDesign } from '../../carpet/design'
+import { type Run, type WorkshopClock } from '../../carpet/workshop-state'
 import { type JourneyLayout } from './journey-layout'
 import { Road, Island } from './ground'
 import { Delivery } from './delivery'

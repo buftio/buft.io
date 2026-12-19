@@ -18,8 +18,8 @@ import {
 } from 'react'
 import type { ZoomCommand } from './controls'
 import { Divider } from './comparison'
-import { Observer } from '../../components/epam/observer'
-import { Eyepiece } from '../../components/epam/eyepiece'
+import { Observer } from '../../cameos/microscope/observer'
+import { Eyepiece } from '../../cameos/microscope/eyepiece'
 import { WoolRun } from './wool-run'
 import { Stage } from './stage'
 import {

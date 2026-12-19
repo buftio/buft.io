@@ -18,7 +18,7 @@
     {
       "files": [
         "src/lake/scene.tsx",
-        "src/components/three/**",
+        "src/cameos/boat/skiff.tsx",
         "src/worlds/glite/desert.tsx",
         "src/three/**",
         "src/lake/**",
@@ -29,7 +29,7 @@
         "src/worlds/akts/cost-sheet.tsx",
         "src/worlds/akts/delivery.tsx",
         "src/worlds/akts/party-guest.tsx",
-        "src/components/marketdata/rug.tsx",
+        "src/carpet/rug.tsx",
         "src/worlds/yandex/office.tsx",
         "src/worlds/kontur/models/toll.tsx"
       ],

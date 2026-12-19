@@ -14,7 +14,7 @@ import {
 import { MUZZLE, type Game } from './defense'
 import { stationery } from './fold'
 import { ARENA, GUN, timeline, type Phase } from './layout'
-import { squeak } from '../../components/quantori/sound'
+import { squeak } from '../../kit/audio/tones'
 import { Syringe } from './syringe'
 
 export type Launch = {

@@ -1,4 +1,4 @@
-import { tone } from '../../components/quantori/sound'
+import { tone } from '../../kit/audio/tones'
 
 export const lift = () =>
   tone(

@@ -1,5 +1,5 @@
 import { Mesh, OrthographicCamera, Scene, WebGLRenderer } from 'three'
-import { type Prop, props } from '../src/components/paths/props'
+import { type Prop, props } from '../src/cameos/microscope/props'
 import {
   Model,
   wood,

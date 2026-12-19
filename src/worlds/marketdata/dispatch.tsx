@@ -5,13 +5,8 @@ import { useTravel } from '../../components/world-travel'
 import { Pin, type PathPin } from '../../components/paths/pin'
 import { Handoff } from '../../components/paths/flight/handoff'
 import { envelope, mail } from './mail'
-import { swatch } from '../../components/paths/weave'
-import {
-  initialDesign,
-  colorsFor,
-  COLS,
-  ROWS,
-} from '../../components/marketdata/design'
+import { swatch } from '../../carpet/weave'
+import { initialDesign, colorsFor, COLS, ROWS } from '../../carpet/design'
 import { brass, ivory, plum } from '../../three/clay/finishes'
 import { Practicals } from '../../three/props/practicals'
 import { clay, light, type Clay } from '../../three/clay/painted'

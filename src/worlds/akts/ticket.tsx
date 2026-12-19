@@ -1,5 +1,5 @@
 import { ChevronDown } from 'lucide-react'
-import { type RugDesign, colorsFor } from '../../components/marketdata/design'
+import { type RugDesign, colorsFor } from '../../carpet/design'
 import { workshopCosts } from './estimate'
 
 export function PriceTag({ design }: { design: RugDesign }) {

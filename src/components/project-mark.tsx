@@ -1,6 +1,6 @@
 import Image from 'next/image'
 import { monogram, type Project } from '@/lib/projects'
-import { COLS, ROWS, initialDesign, colorsFor } from './marketdata/design'
+import { COLS, ROWS, initialDesign, colorsFor } from '../carpet/design'
 
 const rugColors = colorsFor(initialDesign)
 

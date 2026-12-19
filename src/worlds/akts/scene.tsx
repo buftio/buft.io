@@ -1,12 +1,12 @@
 'use client'
 
 import { SetPiece } from '../../three/arrival'
-import { Kickabout } from '../../components/paths/kickabout'
+import { Kickabout } from '../../cameos/kickabout/kickabout'
 import type { PathPin } from '../../components/paths/pin'
 import { Spinner } from './spinner'
 import { Handoff } from '../../components/paths/flight/handoff'
 import { CakeCart } from './cake-cart'
-import { initialDesign } from '../../components/marketdata/design'
+import { initialDesign } from '../../carpet/design'
 import {
   DioramaResolution,
   useDioramaResolution,
@@ -16,11 +16,8 @@ import { useThree } from '@react-three/fiber'
 import { PreparedCanvas } from '../../three/canvas/prepared-canvas'
 import { useLayoutEffect, useMemo, useState, type RefObject } from 'react'
 import { Vector3 } from 'three'
-import { type Carpet, type RugDesign } from '../../components/marketdata/design'
-import {
-  type Run,
-  type WorkshopClock,
-} from '../../components/marketdata/workshop-state'
+import { type Carpet, type RugDesign } from '../../carpet/design'
+import { type Run, type WorkshopClock } from '../../carpet/workshop-state'
 import { journeyLayout, GROUND_SINE } from './journey-layout'
 import { type PartyLayout } from './party-layout'
 import Journey from './journey'

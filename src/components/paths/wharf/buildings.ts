@@ -21,7 +21,7 @@ import {
   zero,
 } from '../../../three/clay/shaded/model'
 import { cat, runner, flask, fruitCrate, pig, ball, winding } from './cargo'
-import type { RugDesign } from '../../marketdata/design'
+import type { RugDesign } from '../../../carpet/design'
 
 const honey = '#ffc16c',
   iron = '#294358'

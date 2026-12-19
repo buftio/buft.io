@@ -17,7 +17,7 @@ import {
   patterns,
   patternPixels,
   type RugDesign,
-} from '../../components/marketdata/design'
+} from '../../carpet/design'
 
 const ornaments = {
   medallion:

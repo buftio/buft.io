@@ -1,17 +1,10 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { keepSwatch } from '../../components/paths/weave'
-import {
-  readWorkshop,
-  combineWorkshops,
-} from '../../components/marketdata/workshop-save'
-import { loomSlot } from '../../components/marketdata/loom-motion'
-import {
-  workshopKey,
-  type Carpet,
-  type RugDesign,
-} from '../../components/marketdata/design'
+import { keepSwatch } from '../../carpet/weave'
+import { readWorkshop, combineWorkshops } from '../../carpet/workshop-save'
+import { loomSlot } from '../../carpet/loom-motion'
+import { workshopKey, type Carpet, type RugDesign } from '../../carpet/design'
 import {
   DURATION,
   deliveryStep,
@@ -22,7 +15,7 @@ import {
   remainingCooldown,
   type Run,
   type WorkshopClock,
-} from '../../components/marketdata/workshop-state'
+} from '../../carpet/workshop-state'
 
 export function useWorkshop(reduced: boolean) {
   const [guests, setGuests] = useState<Carpet[]>([])

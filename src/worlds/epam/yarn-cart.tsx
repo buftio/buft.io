@@ -1,5 +1,5 @@
-import { Miniature } from '../../components/paths/miniature'
-import { Visitor } from '../../components/epam/observer'
+import { Miniature } from '../../cameos/microscope/miniature'
+import { Visitor } from '../../cameos/microscope/observer'
 
 export function YarnCart() {
   return (

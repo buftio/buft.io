@@ -15,13 +15,9 @@ import { SceneBoundary } from '../../components/scene-boundary'
 import { Valley } from './valley'
 import { Embroidery } from './embroidery'
 import { Designer } from './designer'
-import { swatch } from '../../components/paths/weave'
-import {
-  colorsFor,
-  initialDesign,
-  type RugDesign,
-} from '../../components/marketdata/design'
-import { loomSlot } from '../../components/marketdata/loom-motion'
+import { swatch } from '../../carpet/weave'
+import { colorsFor, initialDesign, type RugDesign } from '../../carpet/design'
+import { loomSlot } from '../../carpet/loom-motion'
 import { useWorkshop } from './workshop'
 import { partyLayout } from './party-layout'
 import Collection from './collection'

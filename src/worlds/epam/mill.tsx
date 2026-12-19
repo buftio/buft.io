@@ -1,12 +1,7 @@
-import { Miniature } from '../../components/paths/miniature'
+import { Miniature } from '../../cameos/microscope/miniature'
 import { useMemo, useSyncExternalStore } from 'react'
-import {
-  COLS,
-  colorsFor,
-  initialDesign,
-  ROWS,
-} from '../../components/marketdata/design'
-import { swatch } from '../../components/paths/weave'
+import { COLS, colorsFor, initialDesign, ROWS } from '../../carpet/design'
+import { swatch } from '../../carpet/weave'
 
 const stay = () => () => {}
 

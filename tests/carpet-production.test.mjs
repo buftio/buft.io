@@ -1,8 +1,5 @@
-import {
-  combineWorkshops,
-  readWorkshop,
-} from '../src/components/marketdata/workshop-save.ts'
-import { initialDesign } from '../src/components/marketdata/design.ts'
+import { combineWorkshops, readWorkshop } from '../src/carpet/workshop-save.ts'
+import { initialDesign } from '../src/carpet/design.ts'
 import { workshopCosts } from '../src/worlds/akts/estimate.ts'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -19,7 +16,7 @@ import {
   ARRIVAL_END,
   ORDER_COOLDOWN_MS,
   remainingCooldown,
-} from '../src/components/marketdata/workshop-state.ts'
+} from '../src/carpet/workshop-state.ts'
 
 test('restored order cooldown expires normally and never grows after a clock correction', () => {
   const ordered = 100_000

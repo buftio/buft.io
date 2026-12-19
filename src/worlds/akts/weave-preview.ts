@@ -1,8 +1,4 @@
-import {
-  colorsFor,
-  paintRug,
-  type RugDesign,
-} from '../../components/marketdata/design'
+import { colorsFor, paintRug, type RugDesign } from '../../carpet/design'
 
 function swatch(width: number, height: number) {
   const canvas = document.createElement('canvas')

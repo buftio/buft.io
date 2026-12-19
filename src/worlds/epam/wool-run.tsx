@@ -1,5 +1,5 @@
 import { memo, useId, useRef } from 'react'
-import { Moth } from '../../components/lumiprobe/pendant'
+import { Moth } from '../../cameos/moth/pendant'
 import { useMemory } from '../../components/paths/memory'
 import { Passage } from '../../components/paths/passage'
 import { useVisibleMotion } from '../../components/use-visible-motion'

@@ -8,7 +8,7 @@ import {
   type Texture,
 } from 'three'
 import { clay, light } from '../../three/clay/painted'
-import { launch } from '../../components/harbor/launch'
+import { launch } from '../../cameos/boat/hull'
 import { useMemory } from '../../components/paths/memory'
 import { Handoff } from '../../components/paths/flight/handoff'
 import { Pin, type PathPin } from '../../components/paths/pin'

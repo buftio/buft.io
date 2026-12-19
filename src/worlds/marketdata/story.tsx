@@ -10,7 +10,7 @@ import { FullscreenButton, useFullscreen } from '../../components/fullscreen'
 import { SceneBoundary } from '../../components/scene-boundary'
 import { Passage } from '../../components/paths/passage'
 import { remember, useOfficeCat } from '../../components/paths/memory'
-import { launchBoat } from '../../components/three/skiff'
+import { launchBoat } from '../../cameos/boat/skiff'
 
 const steps = [
   [

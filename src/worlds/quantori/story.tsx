@@ -4,7 +4,7 @@ import type { StoryProps } from '../../components/project-dialog'
 import { useGameProgress } from '../../components/use-game-progress'
 import { remember } from '../../components/paths/memory'
 import { Passage } from '../../components/paths/passage'
-import { Moth } from '../../components/lumiprobe/pendant'
+import { Moth } from '../../cameos/moth/pendant'
 
 import '@/worlds/quantori/quantori.css'
 import '@/worlds/quantori/quantori-note.css'
@@ -23,14 +23,7 @@ import { Jigsaw, Sparks } from './jigsaw'
 import { isSolved } from './dock'
 import { timeline, type Phase } from './layout'
 import type { Launch } from './courier'
-import {
-  fitted,
-  fanfare,
-  oink,
-  pickup,
-  pop,
-  sad,
-} from '../../components/quantori/sound'
+import { fitted, fanfare, oink, pickup, pop, sad } from '../../kit/audio/tones'
 
 const steps: Record<Phase, [string, ReactNode]> = {
   dock: ['01 · Docking', 'Match the shadow to the gold outline.'],

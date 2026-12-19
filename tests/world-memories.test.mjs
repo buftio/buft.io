@@ -11,9 +11,9 @@ import {
   readDiscovery,
   recordDiscovery,
 } from '../src/worlds/quantori/notebook.ts'
-import { workshopKey, COLS, ROWS } from '../src/components/marketdata/design.ts'
+import { workshopKey, COLS, ROWS } from '../src/carpet/design.ts'
 
-import { swatch, keepSwatch } from '../src/components/paths/weave.ts'
+import { swatch, keepSwatch } from '../src/carpet/weave.ts'
 import { remember, remembers } from '../src/components/paths/memory.ts'
 
 const data = new Map()

@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { COLS, ROWS, type RugDesign } from '../../components/marketdata/design'
+import { COLS, ROWS, type RugDesign } from '../../carpet/design'
 
 export const twin = (index: number) => index - (index % COLS) * 2 + COLS - 1
 

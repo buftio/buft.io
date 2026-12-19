@@ -11,11 +11,11 @@ import {
   Matrix4,
   MathUtils,
 } from 'three'
-import { type RugDesign } from '../../../components/marketdata/design'
-import { LoomCloth } from '../../../components/marketdata/loom-cloth'
+import { type RugDesign } from '../../../carpet/design'
+import { LoomCloth } from '../../../carpet/loom-cloth'
 import { Weaving } from './weaving'
-import type { LoomPose } from '../../../components/marketdata/loom-motion'
-import { useRugTexture } from '../../../components/marketdata/rug'
+import type { LoomPose } from '../../../carpet/loom-motion'
+import { useRugTexture } from '../../../carpet/rug'
 import { Figurine, joints } from './figurine'
 import { Clay } from '../../../three/clay/primitives'
 import { Mill, weaversTea } from './buildings'
