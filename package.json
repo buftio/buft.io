@@ -15,7 +15,7 @@
     "deploy:worker": "npm run build:worker && opennextjs-cloudflare deploy",
     "typecheck": "tsc --noEmit",
     "test": "node --test tests/*.test.mjs",
-    "check": "oxlint --deny-warnings && tsc --noEmit && npm test",
+    "check": "oxlint --deny-warnings && oxfmt --check && tsc --noEmit && npm test",
     "parity": "node scripts/capture-parity.cjs"
   },
   "dependencies": {
