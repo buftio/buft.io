@@ -44,14 +44,22 @@ export function warmRenderer() {
 
 export function release(gl: WebGLRenderer) {
   gl.domElement.remove()
-  if (cached || gl.getContext().isContextLost()) {
+  if (gl.getContext().isContextLost()) {
     gl.dispose()
+    return
+  }
+  if (cached) {
+    drop(gl)
     return
   }
   cached = gl
   timeout = window.setTimeout(() => {
     cached = undefined
-    gl.dispose()
-    gl.forceContextLoss()
+    drop(gl)
   }, 20000)
+}
+
+function drop(gl: WebGLRenderer) {
+  gl.dispose()
+  gl.forceContextLoss()
 }
