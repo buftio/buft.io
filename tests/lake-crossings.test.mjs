@@ -3,14 +3,14 @@ import { test } from 'node:test'
 import { Group, Line3, Matrix4, PerspectiveCamera, Vector3 } from 'three'
 import { projects, projectAngle, projectPosition } from '../src/lib/projects.ts'
 import { beaconMarker, harborZoom } from '../src/components/harbor/framing.ts'
-import { approachLotus } from '../src/components/three/framing.ts'
+import { approachLotus } from '../src/lake/camera.ts'
 import {
   ascent,
   lakeClear,
   lakeZoom,
   openingHeight,
-} from '../src/components/three/launch.ts'
-import { miniature } from '../src/components/three/miniatures/collection.ts'
+} from '../src/lake/lotus/launch.ts'
+import { miniature } from '../src/lake/lotus/miniatures/collection.ts'
 import { parts } from '../src/components/paths/joints.ts'
 
 const views = [

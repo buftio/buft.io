@@ -3,12 +3,12 @@
 import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
-import type { Ripples } from './ripples'
-import type { LakeSky } from './sunset'
+import type { Ripples } from '../ripples'
+import type { LakeSky } from '../sunset'
 import { projectAngle, projectPosition, type Project } from '@/lib/projects'
-import { useTravel } from '../world-travel'
+import { useTravel } from '../../components/world-travel'
 import { prepareInLake } from './launch'
-import { ease } from '../paths/joints'
+import { ease } from '../../components/paths/joints'
 import { miniature } from './miniatures/collection'
 
 const radius = 1.35

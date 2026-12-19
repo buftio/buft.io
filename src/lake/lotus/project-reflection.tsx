@@ -2,9 +2,9 @@ import { useEffect, useRef, useMemo } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import { projectPosition, projects } from '@/lib/projects'
-import type { LakeSky } from './sunset'
-import { rippleMotion, type Ripples } from './ripples'
-import { waterMotion, windMap } from './water'
+import type { LakeSky } from '../sunset'
+import { rippleMotion, type Ripples } from '../ripples'
+import { waterMotion, windMap } from '../water'
 
 const vertex = `
   varying vec2 p;

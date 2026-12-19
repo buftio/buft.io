@@ -6,7 +6,7 @@ import { follow, type Flight } from './paths/flight/director'
 import { teamAtMatch } from './paths/memory'
 import { crossings, frameShot, matchShots, splitShot } from './paths/framing'
 import { arrivalShot, landmark, sceneTarget } from './paths/journey'
-import { launch, type Launch } from './three/launch'
+import { launch, type Launch } from '../lake/lotus/launch'
 import { projects } from '@/lib/projects'
 
 type Place = number | null

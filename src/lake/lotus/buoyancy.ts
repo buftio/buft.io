@@ -1,4 +1,4 @@
-import type { Ripples } from './ripples'
+import type { Ripples } from '../ripples'
 
 // A lotus rides the long undulations in waveAt. Shorter ripples lift one
 // rim before the other, with a smaller response than a free drop of water.

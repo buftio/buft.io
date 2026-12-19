@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { advanceSky, skyPosition } from '../src/components/three/daylight.ts'
+import { advanceSky, skyPosition } from '../src/lake/daylight.ts'
 
 test('the sun sets before the moon enters from above, leaving both resting views unchanged', () => {
   assert.deepEqual(skyPosition(0), { dusk: 0, height: 0, light: 1 })

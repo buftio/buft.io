@@ -1,8 +1,8 @@
 import { useFrame, useThree } from '@react-three/fiber'
 import { useLayoutEffect, useMemo, type RefObject } from 'react'
 import * as THREE from 'three'
-import { clay, light } from '../harbor/clay'
-import { glaze } from './miniatures/glaze'
+import { clay, light } from '../components/harbor/clay'
+import { glaze } from './lotus/miniatures/glaze'
 import type { Ripples } from './ripples'
 import type { LakeSky } from './sunset'
 

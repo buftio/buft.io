@@ -2,16 +2,20 @@ import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { useFrame } from '@react-three/fiber'
 import { floatLotus } from './buoyancy'
-import type { LakeSky } from './sunset'
+import type { LakeSky } from '../sunset'
 import { projects, projectPosition } from '@/lib/projects'
 import type { SceneProps } from '../scene'
-import { useTravel } from '../world-travel'
+import { useTravel } from '../../components/world-travel'
 import { ProjectReflection } from './project-reflection'
 import { Flower } from './flower'
-import type { Ripples } from './ripples'
-import { ReflectionMaterial } from './valley'
-import { FlameMaterial } from './fire'
-import { petalCount, etchPetal, petalGeometry } from './lotus-geometry'
+import type { Ripples } from '../ripples'
+import { ReflectionMaterial } from '../valley'
+import { FlameMaterial } from '../fire'
+import {
+  petalCount,
+  etchPetal,
+  petalGeometry,
+} from '../../components/three/lotus-geometry'
 
 const count = projects.length
 const lantern = {

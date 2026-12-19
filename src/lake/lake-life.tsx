@@ -3,8 +3,8 @@ import { useRef, useState } from 'react'
 import * as THREE from 'three'
 import { projectAngle, waterLevel } from '@/lib/projects'
 import type { Ripples } from './ripples'
-import { aboveWords, arrivalAngle, shoreRise } from './framing'
-import { hasBoat, Skiff, Origami } from './skiff'
+import { aboveWords, arrivalAngle, shoreRise } from './camera'
+import { hasBoat, Skiff, Origami } from '../components/three/skiff'
 
 function Crossing({
   reduced,

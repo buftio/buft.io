@@ -1,10 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { projectAngle, projects } from '../src/lib/projects.ts'
-import {
-  advanceOrbit,
-  advanceRail,
-} from '../src/components/three/rail-motion.ts'
+import { advanceOrbit, advanceRail } from '../src/lake/rail-motion.ts'
 
 test('a neighboring project responds promptly and settles with only a small bounce', () => {
   const motion = { position: 0, velocity: 0 }

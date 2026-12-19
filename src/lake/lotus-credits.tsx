@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type RefObject } from 'react'
 import { projects } from '@/lib/projects'
-import { projectPath, enhance } from './project-link'
-import { ProjectMark } from './project-mark'
-import '@/app/lotus-credits.css'
+import { projectPath, enhance } from '../components/project-link'
+import { ProjectMark } from '../components/project-mark'
+import '@/lake/lotus-credits.css'
 
 const key = 'buft.lake.visited.v1'
 

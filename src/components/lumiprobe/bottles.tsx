@@ -3,7 +3,7 @@
 import { useFrame } from '@react-three/fiber'
 import { useRef } from 'react'
 import { Group } from 'three'
-import { bottleFill } from '../three/launch'
+import { bottleFill } from '../../lake/lotus/launch'
 import { Practicals, type Glow } from '../three/practicals'
 import { useTravel } from '../world-travel'
 import { glaze, join, oval, turned } from './pottery'

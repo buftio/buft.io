@@ -11,7 +11,7 @@ import {
 } from 'react'
 import { projects } from '@/lib/projects'
 import { homeTitle } from '@/lib/site'
-import { LotusCredits, useVisited } from './lotus-credits'
+import { LotusCredits, useVisited } from '../lake/lotus-credits'
 import { ProjectTrail } from './project-trail'
 import { useSpin } from './use-spin'
 import { useAnalytics } from './use-analytics'
@@ -24,7 +24,7 @@ import { TravelContext, WorldTravel } from './world-travel'
 import { ProjectDialog, warmStory } from './project-dialog'
 import { changePlace } from './paths/journey'
 import { projectPath } from './project-link'
-import { GardenStart } from './three/garden-start'
+import { GardenStart } from '../lake/start'
 import { Soundscape } from './soundscape'
 import { Brand } from './brand'
 
@@ -182,7 +182,7 @@ export function Home({ initial = null }: { initial?: number | null }) {
     // The lake is lazy on direct project links. Fetch its module and models
     // during the departure, before the dialog gives up its canvas.
     if (!root.current?.querySelector('.garden-canvas'))
-      void import('./scene').catch(() => {})
+      void import('../lake/scene').catch(() => {})
     const interrupted = !!travel.current.bloom
     travel.current.cancel()
     travel.current.go(here, null, reduced || flat || interrupted, () => {

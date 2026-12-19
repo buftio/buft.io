@@ -7,7 +7,7 @@ import {
   SphereGeometry,
   Vector3,
 } from 'three'
-import { seedHead } from '../src/components/three/miniatures/seed-head.ts'
+import { seedHead } from '../src/lake/lotus/miniatures/seed-head.ts'
 import {
   petalGeometry,
   petalTilt,

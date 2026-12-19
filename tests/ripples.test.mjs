@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { floatLotus } from '../src/components/three/buoyancy.ts'
-import { Ripples } from '../src/components/three/ripples.ts'
+import { floatLotus } from '../src/lake/lotus/buoyancy.ts'
+import { Ripples } from '../src/lake/ripples.ts'
 
 test('later taps preserve older wavefronts until each fades out', () => {
   const lake = new Ripples()

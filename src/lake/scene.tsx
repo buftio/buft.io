@@ -19,33 +19,28 @@ import {
   projects,
 } from '@/lib/projects'
 import type { Credits } from './lotus-credits'
-import { useCreditPosition } from './three/credit-position'
-import { Lotuses } from './three/lotuses'
-import { Embers, FireLights } from './three/fire'
-import { clearModels, Rock, Samurai } from './three/samurai'
-import {
-  clearPainting,
-  Valley,
-  ReflectionMaterial,
-  Leaves,
-} from './three/valley'
-import { LakeLife } from './three/lake-life'
-import { lakeSky } from './three/sunset'
-import { Verge } from './three/verge'
-import { Shallows } from './three/shallows'
-import { Reeds } from './three/reeds'
-import { GardenFrames } from './three/garden-frames'
-import { Ripples } from './three/ripples'
+import { useCreditPosition } from './credit-position'
+import { Lotuses } from './lotus/lotuses'
+import { Embers, FireLights } from './fire'
+import { clearModels, Rock, Samurai } from './samurai'
+import { clearPainting, Valley, ReflectionMaterial, Leaves } from './valley'
+import { LakeLife } from './lake-life'
+import { lakeSky } from './sunset'
+import { Verge } from './verge'
+import { Shallows } from './shallows'
+import { Reeds } from './reeds'
+import { GardenFrames } from './frames'
+import { Ripples } from './ripples'
 import {
   aboveWords,
   approachLotus,
   arrivalAngle,
   shortScreen,
   shoreRise,
-} from './three/framing'
-import { advanceOrbit } from './three/rail-motion'
-import { LakeLight } from './three/lake-light'
-import { lakeClear } from './three/launch'
+} from './camera'
+import { advanceOrbit } from './rail-motion'
+import { LakeLight } from './lotus/lake-light'
+import { lakeClear } from './lotus/launch'
 
 export function clearLake() {
   clearModels()

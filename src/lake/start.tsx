@@ -4,18 +4,16 @@ import dynamic from 'next/dynamic'
 import { useEffect, useRef, useState } from 'react'
 import { preload } from 'react-dom'
 import { shrinePath } from '@/lib/site'
-import type { SceneProps } from '../scene'
+import type { SceneProps } from './scene'
 import { warmModels } from './lake-models'
-import { GardenPoster } from './garden-poster'
-import { SceneBoundary } from '../scene-boundary'
+import { GardenPoster } from './poster'
+import { SceneBoundary } from '../components/scene-boundary'
 
-const Scene = dynamic(() => import('../scene').then((module) => module.Scene), {
+const Scene = dynamic(() => import('./scene').then((module) => module.Scene), {
   loading: () => null,
 })
 
-const PaperBoat = dynamic(() =>
-  import('../paper-boat').then((m) => m.PaperBoat),
-)
+const PaperBoat = dynamic(() => import('./paper-boat').then((m) => m.PaperBoat))
 
 export function GardenStart({
   landing,
@@ -63,7 +61,7 @@ export function GardenStart({
         <SceneBoundary
           onFailure={() => onUnavailable(true)}
           onRetry={async () => {
-            const { clearLake } = await import('../scene')
+            const { clearLake } = await import('./scene')
             clearLake()
             onUnavailable(false)
           }}

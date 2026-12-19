@@ -17,8 +17,9 @@
   "overrides": [
     {
       "files": [
-        "src/components/scene.tsx",
+        "src/lake/scene.tsx",
         "src/components/three/**",
+        "src/lake/**",
         "src/components/glite/cafe.tsx",
         "src/components/marketdata/journey.tsx",
         "src/components/marketdata/scene.tsx",

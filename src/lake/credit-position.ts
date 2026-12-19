@@ -2,8 +2,8 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { useLayoutEffect, useMemo, useRef } from 'react'
 import { Vector3 } from 'three'
 import { projects, projectPosition } from '@/lib/projects'
-import type { SceneProps } from '../scene'
-import { aboveWords } from './framing'
+import type { SceneProps } from './scene'
+import { aboveWords } from './camera'
 
 const positions = projects.map((_, i) => new Vector3(...projectPosition(i)))
 const ring = Math.hypot(positions[0].x, positions[0].z)

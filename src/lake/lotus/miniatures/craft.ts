@@ -1,6 +1,6 @@
 import * as THREE from 'three'
-import type { Part } from '../../paths/joints.ts'
-import { clay, light, type Clay } from '../../harbor/clay.ts'
+import type { Part } from '../../../components/paths/joints.ts'
+import { clay, light, type Clay } from '../../../components/harbor/clay.ts'
 
 export { clay, light }
 export type { Clay }
