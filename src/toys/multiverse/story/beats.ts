@@ -1,4 +1,9 @@
 export const scenes = {
+  meet: {
+    length: 6.84,
+    caption: 'Pip kept a tally. Every third light was hers to put out.',
+  },
+  hire: { length: 3.26, caption: 'At last, a name beside his own.' },
   return: {
     length: 8.87,
     caption: 'The boat came round from behind the stone.',

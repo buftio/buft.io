@@ -121,6 +121,8 @@ function World({ run, low }: StageProps & { low: boolean }) {
       {playing &&
         run.view.panel !== 'encounter' &&
         ![
+          'meet',
+          'hire',
           'child',
           'ring',
           'maw',

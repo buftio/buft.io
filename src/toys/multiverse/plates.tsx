@@ -49,6 +49,9 @@ function moment(run: Run) {
       'sleep',
     ][shot]
   }
+  if (beat === 'hire') return has(s, 'aiko') ? 'hire-aiko' : 'hire-samuel'
+  if (beat === 'meet' && run.beatTime > 2.09 && run.beatTime < 4.51)
+    return 'snuff'
   if (beat === 'kick' && run.beatTime > 2.56) return 'bell'
   if (beat === 'maw' && run.beatTime > 3.47) return 'stain'
   if (beat === 'twin' && run.beatTime < 3.05) return 'feet'

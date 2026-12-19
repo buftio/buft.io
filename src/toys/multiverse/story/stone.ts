@@ -193,7 +193,7 @@ export function stone(s: Save): Chapter {
                       {
                         label: 'Make room for Wick and Pip',
                         flag: 'joined',
-                        line: 'One keeps a taper. The other keeps a tally.',
+                        beat: 'meet' as const,
                       },
                     ]
                   : asked

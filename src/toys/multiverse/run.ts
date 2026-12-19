@@ -419,6 +419,16 @@ export class Run {
       if (beat) {
         const before = this.beatTime
         this.beatTime += dt
+        if (beat === 'hire' && before < 0.79 && this.beatTime >= 0.79) {
+          this.music.rustle(389, 0.62, 0.281)
+          this.music.tone(92, 0.298, 0.32)
+          this.music.bell(6, 1.25)
+        }
+        if (beat === 'meet') {
+          if (before < 2.11 && this.beatTime >= 2.11)
+            this.music.rustle(778, 0.248, 0.36)
+          if (before < 4.45 && this.beatTime >= 4.45) this.music.bell(6, 2.13)
+        }
         if (beat === 'kick' && before < 2.6 && this.beatTime >= 2.6)
           this.music.bell(8, 4)
         if (this.beatTime >= scenes[beat].length) this.skip()

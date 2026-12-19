@@ -9,6 +9,7 @@ import type { Point } from '../story/types'
 import { ease, mix, type StageProps } from './craft'
 import { finalCamera } from './ending-camera'
 import { input } from './input'
+import { meetingShot } from './meeting'
 
 const target = new T.Vector3(),
   eye = new T.Vector3()
@@ -152,6 +153,22 @@ function compose(run: Run, aspect: number) {
     eye.set(0.59 - 2.61 * k, 2.118 + 1.71 * k, (small ? 4.14 : 2.19) - k * 1.7)
     target.set(-0.61, 1.48 - 0.478 * k, -3.03)
     fov = small ? 52 : 42
+  } else if (run.view.beat === 'meet') {
+    fov = meetingShot(
+      eye,
+      target,
+      settings.reduced ? 3.88 : run.beatTime,
+      small,
+    )
+  } else if (run.view.beat === 'hire') {
+    const k = settings.reduced ? 1 : ease(run.beatTime, 0, 2.74)
+    eye.set(
+      0.081 + 0.413 * k,
+      (small ? 5.51 : 4.04) - 0.31 * k,
+      0.756 - 0.416 * k,
+    )
+    target.set(0.481, 1.881, -0.427 - 0.112 * k)
+    fov = small ? 54 : 32
   } else if (run.view.beat === 'cake') {
     const k = settings.reduced ? 0.69 : ease(run.beatTime, 1, 7.23)
     eye.set(5.81 - 1.03 * k, 2.03 + 5.81 * k, (small ? 6.32 : 4.91) - 0.28 * k)

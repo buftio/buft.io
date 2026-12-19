@@ -5,7 +5,7 @@ import * as T from 'three'
 import { useFrame } from '@react-three/fiber'
 import { rockModel } from '@/lib/models'
 import { Origami } from '@/cameos/boat/skiff'
-import { hullGeometry, pipGeometry } from '@/cameos/lamplighters/models'
+import { Moonboat } from './meeting'
 import { Pilgrim } from './pilgrim'
 import {
   random,
@@ -19,9 +19,7 @@ import { has, owns } from '../story/types'
 import {
   Drift,
   Dust,
-  Figurine,
   Fire,
-  Halo,
   SetPiece,
   Shade,
   tau,
@@ -29,7 +27,7 @@ import {
   useModel,
   type StageProps,
 } from './craft'
-import { Lantern, Traveller, Wick } from './cast'
+import { Lantern, Traveller } from './cast'
 import { Home } from './home'
 import { Jar } from './wall'
 import { Tally } from './tally'
@@ -430,24 +428,7 @@ function Stone({ run }: StageProps) {
       </group>
       {s.chapter === 10 && <Home run={run} />}
       {s.ending === 'wall' && <Jar run={run} />}
-      {s.chapter === 0 && has(s, 'wick') && (
-        <group position={[6.85, -0.4, 1.16]} scale={1.26} rotation-y={-0.88}>
-          <Drift run={run}>
-            <Figurine build={hullGeometry} />
-            <Halo at={[-0.28, 1.31, 0]} />
-            {!has(s, 'joined') ? (
-              <group position={[-0.15, 0.38, 0.18]} scale={0.33}>
-                <Wick run={run} />
-                <Figurine build={pipGeometry} position={[1.05, 0, 0]} />
-              </group>
-            ) : (
-              <group position={[0, 0.462, 0]} scale={0.8}>
-                <Origami />
-              </group>
-            )}
-          </Drift>
-        </group>
-      )}
+      {s.chapter === 0 && has(s, 'wick') && <Moonboat run={run} />}
       {s.chapter === 0 && !s.flame && (
         <group position={[1.25, -0.446, -10.7]} scale={1.49}>
           <Traveller run={run} other />

@@ -203,6 +203,10 @@ function Offer({ run }: Props) {
   }
   const hire = () => {
     run.apply({ flag: c.id, work: { [key]: price } })
+    if (!has(s, 'aiko') && !has(s, 'samuel')) {
+      run.scene('hire')
+      return
+    }
     run.music.bell(6)
     run.close()
     run.notice(

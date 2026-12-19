@@ -21,6 +21,7 @@ import { Dust, Halo, SetPiece, Shade, up, type StageProps } from './craft'
 import { Floor, Gate, Horizon } from './ground'
 import { skyTown } from './shops'
 import { Ginger } from './cast'
+import { Seal } from './seal'
 import { Moth } from './visits'
 
 export function deskTable(m: Model, [x, y, z]: XYZ, w: number, d: number) {
@@ -189,6 +190,7 @@ export function Desk({ run }: StageProps) {
       <Floor type="wood" color="#79473d" />
       <Horizon air="#cf6866" top="#332139" sun="#f88a49" />
       <SetPiece build={hall} />
+      {run.view.beat === 'hire' && <Seal run={run} />}
       <SetPiece build={skyTown} position={[2, -1, -8]} scale={1.24} />
       <Gate at={[0, 0, -5.51]} open={has(s, 'samuel') || has(s, 'aiko')} />
       {[-1, 1].map((d) => (
