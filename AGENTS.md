@@ -27,7 +27,7 @@ A folder is named after **who uses it**, not after the world it was first writte
 
 ## Class prefixes
 
-Each world's CSS owns one prefix. `rg <prefix>` lands mostly in that world's folder; the exceptions are the travel and dialog rules in `src/styles/{project,crossing,traveller}.css`, which style every world's chrome, and shared cameos (`.e-lens` for the microscope lives in `worlds/epam/epam-lens.css` and `worlds/lumiprobe/loupe.css`, `.lumi-wing` for the moth in several worlds).
+Each world's CSS owns one prefix. `rg <prefix>` lands mostly in that world's folder; the exceptions are the travel and dialog rules in `src/styles/{project,crossing,traveller}.css`, which style every world's chrome, and the shared cameos, which keep the prefix of the world they started in: the microscope eyepiece's `.e-lens` and `.e-focus-*` look is `cameos/microscope/eyepiece.css` (Lumiprobe's loupe restyles it in `worlds/lumiprobe/loupe.css`), and the moth's `.lumi-wing` sprite is `cameos/moth/silkmoth.css`, with each world's own wing animation in that world's CSS.
 
 | Prefix    | Owner                                                           |
 | --------- | --------------------------------------------------------------- |
