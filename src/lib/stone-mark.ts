@@ -43,11 +43,16 @@ function engraving(
   }
 }
 
+const savedAt = (data: { saved?: unknown } | null) =>
+  typeof data?.saved === 'number' || typeof data?.saved === 'string'
+    ? Number(data.saved) || 0
+    : 0
+
 export function stoneMark() {
   let latest = engraving(read('buft.stone.v1'), false)
   for (const name of ['buft.spring.v1', 'buft.carving.v1']) {
     const data = read(name)
-    if (Number(data?.saved) > (latest?.saved ?? 0)) {
+    if (savedAt(data) > (latest?.saved ?? 0)) {
       const mark = engraving(
         data,
         name === 'buft.spring.v1',
