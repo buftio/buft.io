@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { shrinePath } from '@/lib/site'
-import { Studio } from '@/components/carving/studio'
+import { Studio } from '@/toys/carving/studio'
 import './spring.css'
 import './stone.css'
 

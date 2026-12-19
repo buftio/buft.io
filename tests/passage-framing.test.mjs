@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { frameShot, splitShot } from '../src/components/paths/framing.ts'
+import { frameShot, splitShot } from '../src/travel/framing.ts'
 
 test('a waterfront crossing fills the frame when following the boat or either pier', () => {
   for (const [w, h, top, height] of [

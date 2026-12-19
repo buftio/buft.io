@@ -13,10 +13,10 @@ import {
   slide,
   strike,
   rebound,
-} from '../src/components/sperasoft/football.ts'
-import { createMatch, TO_WIN } from '../src/components/sperasoft/match.ts'
+} from '../src/worlds/sperasoft/football.ts'
+import { createMatch, TO_WIN } from '../src/worlds/sperasoft/match.ts'
 
-import { landingHeight } from '../src/components/paths/ball.ts'
+import { landingHeight } from '../src/cameos/kickabout/ball.ts'
 
 test('the kick out of the café lands on the pitch and loses height twice', () => {
   const samples = Array.from({ length: 1001 }, (_, n) =>

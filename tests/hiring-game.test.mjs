@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { candidates, vacancy } from '../src/components/yandex/candidates.ts'
+import { candidates, vacancy } from '../src/worlds/yandex/candidates.ts'
 import {
   initialGame,
   gameReducer,
@@ -8,7 +8,7 @@ import {
   offerRange,
   hireBlock,
   results,
-} from '../src/components/yandex/game.ts'
+} from '../src/worlds/yandex/game.ts'
 
 const act = (game, ...actions) => actions.reduce(gameReducer, game)
 const check = (check) => ({ type: 'check', check })

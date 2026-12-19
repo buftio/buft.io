@@ -1,4 +1,4 @@
-.spring {
+.toy {
   position: fixed;
   inset: 0;
   overflow: hidden;
@@ -11,7 +11,7 @@
   );
   color: #ffedda;
 }
-.spring::before {
+.toy::before {
   content: '';
   position: absolute;
   height: 100%;
@@ -23,17 +23,17 @@
   pointer-events: none;
 }
 @media (max-aspect-ratio: 853 / 908) {
-  .spring::before {
+  .toy::before {
     width: 100%;
     height: auto;
     aspect-ratio: 2 / 5;
     background-image: url('/spring-phone.webp');
   }
 }
-.spring canvas:not([data-ready]) {
+.toy canvas:not([data-ready]) {
   opacity: 0;
 }
-.spring canvas {
+.toy canvas {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -42,7 +42,7 @@
   outline: none;
   cursor: crosshair;
 }
-.spring::after {
+.toy::after {
   position: absolute;
   pointer-events: none;
   inset: 0;
@@ -56,7 +56,7 @@
     ),
     linear-gradient(#17091f96, transparent 16%, transparent 82%, #12071c9c);
 }
-.spring header {
+.toy header {
   position: relative;
   z-index: 2;
   display: flex;
@@ -65,12 +65,12 @@
   margin: clamp(16px, 3.4vh, 40px) clamp(18px, 4.4vw, 76px);
   pointer-events: none;
 }
-.spring header h1 {
+.toy header h1 {
   font: var(--weight-display) var(--text-2xl)/1 var(--font-display);
   letter-spacing: var(--track-display);
   margin-right: auto;
 }
-.spring header :is(a, button) {
+.toy header :is(a, button) {
   border: 1px solid #ffd4a759;
   background: #130e2394;
   color: #ffdc9e;
@@ -81,12 +81,12 @@
   height: 44px;
   pointer-events: auto;
 }
-.spring header svg {
+.toy header svg {
   width: 20px;
   height: 20px;
   stroke-width: 1.6;
 }
-.spring p {
+.toy p {
   position: absolute;
   z-index: 2;
   left: 50%;
@@ -145,34 +145,34 @@
   width: 19px;
   transform: rotate(180deg);
 }
-.spring canvas:focus-visible {
+.toy canvas:focus-visible {
   outline: 2px solid #ffda9b;
   outline-offset: -6px;
 }
 
-.spring header button:not(:disabled):hover,
-.spring header a:hover {
+.toy header button:not(:disabled):hover,
+.toy header a:hover {
   border-color: #ffd286b3;
   color: #fff3dd;
   background: #572d36c7;
 }
-.spring header button:focus-visible,
-.spring header a:focus-visible {
+.toy header button:focus-visible,
+.toy header a:focus-visible {
   outline-offset: 3px;
 }
-.spring header #spring-sound {
+.toy header #spring-sound {
   background: transparent;
   border-color: transparent;
 }
-.spring header #spring-sound[aria-pressed='false'] {
+.toy header #spring-sound[aria-pressed='false'] {
   color: #e7d4c4a8;
 }
-.spring header :is(button, a):active:not(:disabled) {
+.toy header :is(button, a):active:not(:disabled) {
   transform: scale(0.93);
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .spring header :is(a, button) {
+  .toy header :is(a, button) {
     transition:
       transform 0.16s,
       background 0.2s,
@@ -192,7 +192,7 @@
       visibility: visible;
     }
   }
-  .spring canvas[data-ready] {
+  .toy canvas[data-ready] {
     animation: arrive-spring 0.39s both;
   }
   @keyframes arrive-spring {
@@ -205,40 +205,40 @@
   }
 }
 @media (max-width: 540px) {
-  .spring header {
+  .toy header {
     margin: calc(env(safe-area-inset-top) + 14px) 14px;
     gap: 6px;
   }
-  .spring header :is(a, button) {
+  .toy header :is(a, button) {
     width: 41px;
     height: 41px;
   }
-  .spring header svg {
+  .toy header svg {
     width: 18px;
     height: 18px;
   }
-  .spring p,
+  .toy p,
   .spring-return {
     bottom: max(env(safe-area-inset-bottom), 8vh);
     font-size: var(--text-sm);
   }
 }
 @media (max-width: 355px) {
-  .spring header {
+  .toy header {
     margin-inline: 10px;
     gap: 4px;
   }
-  .spring header :is(a, button) {
+  .toy header :is(a, button) {
     width: 37px;
     height: 37px;
   }
 }
 @media (max-height: 560px) and (min-aspect-ratio: 1.35) {
-  .spring header {
+  .toy header {
     margin: 12px 16px;
     gap: 7px;
   }
-  .spring p,
+  .toy p,
   .spring-return {
     font-size: var(--text-xs);
     left: 18px;

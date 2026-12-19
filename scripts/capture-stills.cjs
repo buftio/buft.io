@@ -4,7 +4,7 @@ const sharp = require('sharp')
 const { mkdir } = require('node:fs/promises')
 const { strict: assert } = require('node:assert')
 const { projects } = require('../src/lib/projects.ts')
-const { cafePlate } = require('../src/components/glite/framing.ts')
+const { cafePlate } = require('../src/worlds/glite/framing.ts')
 
 const site = process.argv[2] || 'http://localhost:8771'
 // Art direction in a 1440 × 900 frame. Each crop follows the subject
@@ -48,11 +48,11 @@ async function capture(page, id, url) {
   }
   await page.addStyleTag({
     content: `
-    nextjs-portal, .spring header, .spring-return, .carving-rack, .carving-links, .project-window-bar, .e-scan, .full-toggle,
+    nextjs-portal, .toy header, .spring-return, .carving-rack, .carving-links, .project-window-bar, .e-scan, .full-toggle,
     .spera-halo,.spera-match,.spera-ramp,.spera-intro,.spera-artists,.spera-to-match,
     .hiring-light, .hiring-intro, .hiring-office-note, .hiring-office::after, .port-controls,
     .e-objective,.e-hud,.e-atlas,.e-zoom,.e-mine,.e-first-well,.lumi-switch,.lumi-sample svg,
-    .market-stop, .harbor-notes, .spera-sign, .e-intro, .glite-scene-controls {visibility:hidden!important}
+    .akts-stop, .harbor-notes, .spera-sign, .e-intro, .glite-scene-controls {visibility:hidden!important}
   `,
   })
   await page.evaluate(() => document.fonts.ready)
@@ -141,7 +141,7 @@ async function poster(page, name, width, height, size) {
   await frame.waitFor()
   await page.addStyleTag({
     content:
-      '.spring header, .switch-studio, .spring p, .spring::after, .spring::before, nextjs-portal { visibility:hidden!important }',
+      '.toy header, .switch-studio, .toy p, .toy::after, .toy::before, nextjs-portal { visibility:hidden!important }',
   })
   const result = await sharp(await frame.screenshot())
     .resize(size)

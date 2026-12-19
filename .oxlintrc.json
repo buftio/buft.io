@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["typescript", "react", "nextjs", "jsx-a11y"],
+  "plugins": ["typescript", "react", "nextjs", "jsx-a11y", "import"],
   "categories": {
     "correctness": "error"
   },
@@ -12,28 +12,401 @@
         "argsIgnorePattern": "^_",
         "varsIgnorePattern": "^_"
       }
-    ]
+    ],
+    "import/no-cycle": "error"
   },
   "overrides": [
     {
       "files": [
-        "src/components/scene.tsx",
-        "src/components/three/**",
-        "src/components/glite/cafe.tsx",
-        "src/components/marketdata/journey.tsx",
-        "src/components/marketdata/scene.tsx",
-        "src/components/marketdata/collection.tsx",
-        "src/components/marketdata/cost-sheet.tsx",
-        "src/components/marketdata/delivery.tsx",
-        "src/components/marketdata/party-guest.tsx",
-        "src/components/marketdata/rug.tsx",
-        "src/components/yandex/office.tsx",
-        "src/components/kontur/models/toll.tsx"
+        "src/lake/scene.tsx",
+        "src/lake/credit-position.ts",
+        "src/lake/lotus/flower.tsx",
+        "src/lake/stone-door.ts",
+        "src/lake/valley.tsx",
+        "src/lake/visitor.ts",
+        "src/three/canvas/scene-canvas.tsx",
+        "src/cameos/boat/skiff.tsx",
+        "src/worlds/glite/desert.tsx",
+        "src/worlds/glite/cafe.tsx",
+        "src/worlds/akts/journey.tsx",
+        "src/worlds/akts/scene.tsx",
+        "src/worlds/akts/collection.tsx",
+        "src/worlds/akts/cost-sheet.tsx",
+        "src/worlds/akts/delivery.tsx",
+        "src/worlds/akts/party-guest.tsx",
+        "src/carpet/rug.tsx",
+        "src/worlds/yandex/office.tsx",
+        "src/worlds/kontur/models/toll.tsx"
       ],
       "rules": {
         "react/immutability": "off",
         "react/purity": "off",
         "react/preserve-manual-memoization": "off"
+      }
+    },
+    {
+      "files": ["src/worlds/glite/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "**/quantori",
+                  "**/quantori/**",
+                  "**/yandex",
+                  "**/yandex/**",
+                  "**/akts",
+                  "**/akts/**",
+                  "**/marketdata",
+                  "**/marketdata/**",
+                  "**/epam",
+                  "**/epam/**",
+                  "**/sperasoft",
+                  "**/sperasoft/**",
+                  "**/kontur",
+                  "**/kontur/**",
+                  "**/lumiprobe",
+                  "**/lumiprobe/**"
+                ],
+                "message": "A world never imports another world. Move the shared piece to three/, kit/, cameos/ or carpet/ (see AGENTS.md)."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/worlds/quantori/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "**/glite",
+                  "**/glite/**",
+                  "**/yandex",
+                  "**/yandex/**",
+                  "**/akts",
+                  "**/akts/**",
+                  "**/marketdata",
+                  "**/marketdata/**",
+                  "**/epam",
+                  "**/epam/**",
+                  "**/sperasoft",
+                  "**/sperasoft/**",
+                  "**/kontur",
+                  "**/kontur/**",
+                  "**/lumiprobe",
+                  "**/lumiprobe/**"
+                ],
+                "message": "A world never imports another world. Move the shared piece to three/, kit/, cameos/ or carpet/ (see AGENTS.md)."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/worlds/yandex/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "**/glite",
+                  "**/glite/**",
+                  "**/quantori",
+                  "**/quantori/**",
+                  "**/akts",
+                  "**/akts/**",
+                  "**/marketdata",
+                  "**/marketdata/**",
+                  "**/epam",
+                  "**/epam/**",
+                  "**/sperasoft",
+                  "**/sperasoft/**",
+                  "**/kontur",
+                  "**/kontur/**",
+                  "**/lumiprobe",
+                  "**/lumiprobe/**"
+                ],
+                "message": "A world never imports another world. Move the shared piece to three/, kit/, cameos/ or carpet/ (see AGENTS.md)."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/worlds/akts/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "**/glite",
+                  "**/glite/**",
+                  "**/quantori",
+                  "**/quantori/**",
+                  "**/yandex",
+                  "**/yandex/**",
+                  "**/marketdata",
+                  "**/marketdata/**",
+                  "**/epam",
+                  "**/epam/**",
+                  "**/sperasoft",
+                  "**/sperasoft/**",
+                  "**/kontur",
+                  "**/kontur/**",
+                  "**/lumiprobe",
+                  "**/lumiprobe/**",
+                  // Known break: AKTS uses only shortcake(); move it to cameos/shortcake.ts, then drop this line.
+                  "!**/glite/patisserie"
+                ],
+                "message": "A world never imports another world. Move the shared piece to three/, kit/, cameos/ or carpet/ (see AGENTS.md)."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/worlds/marketdata/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "**/glite",
+                  "**/glite/**",
+                  "**/quantori",
+                  "**/quantori/**",
+                  "**/yandex",
+                  "**/yandex/**",
+                  "**/akts",
+                  "**/akts/**",
+                  "**/epam",
+                  "**/epam/**",
+                  "**/sperasoft",
+                  "**/sperasoft/**",
+                  "**/kontur",
+                  "**/kontur/**",
+                  "**/lumiprobe",
+                  "**/lumiprobe/**"
+                ],
+                "message": "A world never imports another world. Move the shared piece to three/, kit/, cameos/ or carpet/ (see AGENTS.md)."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/worlds/epam/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "**/glite",
+                  "**/glite/**",
+                  "**/quantori",
+                  "**/quantori/**",
+                  "**/yandex",
+                  "**/yandex/**",
+                  "**/akts",
+                  "**/akts/**",
+                  "**/marketdata",
+                  "**/marketdata/**",
+                  "**/sperasoft",
+                  "**/sperasoft/**",
+                  "**/kontur",
+                  "**/kontur/**",
+                  "**/lumiprobe",
+                  "**/lumiprobe/**"
+                ],
+                "message": "A world never imports another world. Move the shared piece to three/, kit/, cameos/ or carpet/ (see AGENTS.md)."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/worlds/sperasoft/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "**/glite",
+                  "**/glite/**",
+                  "**/quantori",
+                  "**/quantori/**",
+                  "**/yandex",
+                  "**/yandex/**",
+                  "**/akts",
+                  "**/akts/**",
+                  "**/marketdata",
+                  "**/marketdata/**",
+                  "**/epam",
+                  "**/epam/**",
+                  "**/kontur",
+                  "**/kontur/**",
+                  "**/lumiprobe",
+                  "**/lumiprobe/**"
+                ],
+                "message": "A world never imports another world. Move the shared piece to three/, kit/, cameos/ or carpet/ (see AGENTS.md)."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/worlds/kontur/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "**/glite",
+                  "**/glite/**",
+                  "**/quantori",
+                  "**/quantori/**",
+                  "**/yandex",
+                  "**/yandex/**",
+                  "**/akts",
+                  "**/akts/**",
+                  "**/marketdata",
+                  "**/marketdata/**",
+                  "**/epam",
+                  "**/epam/**",
+                  "**/sperasoft",
+                  "**/sperasoft/**",
+                  "**/lumiprobe",
+                  "**/lumiprobe/**"
+                ],
+                "message": "A world never imports another world. Move the shared piece to three/, kit/, cameos/ or carpet/ (see AGENTS.md)."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/worlds/lumiprobe/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "**/glite",
+                  "**/glite/**",
+                  "**/quantori",
+                  "**/quantori/**",
+                  "**/yandex",
+                  "**/yandex/**",
+                  "**/akts",
+                  "**/akts/**",
+                  "**/marketdata",
+                  "**/marketdata/**",
+                  "**/epam",
+                  "**/epam/**",
+                  "**/sperasoft",
+                  "**/sperasoft/**",
+                  "**/kontur",
+                  "**/kontur/**",
+                  // Known break: the fragment notebook needs dock.ts pieces; move both to cameos/fragments/, then drop this line.
+                  "!**/quantori/notebook"
+                ],
+                "message": "A world never imports another world. Move the shared piece to three/, kit/, cameos/ or carpet/ (see AGENTS.md)."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/three/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "**/lake",
+                  "**/lake/**",
+                  "**/worlds",
+                  "**/worlds/**",
+                  "**/shell",
+                  "**/shell/**",
+                  "**/travel",
+                  "**/travel/**",
+                  "**/toys",
+                  "**/toys/**",
+                  // Known break: useTravel lives in world-travel; move TravelContext + useTravel to three/travel-context.ts, then drop this line.
+                  "!**/travel/world-travel"
+                ],
+                "message": "three/ is the shared engine and never imports a scene, the shell or travel."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/lib/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "react",
+                "message": "lib/ is framework-free: node --test imports it directly."
+              },
+              {
+                "name": "react-dom",
+                "message": "lib/ is framework-free: node --test imports it directly."
+              },
+              {
+                "name": "three",
+                "message": "lib/ is framework-free: node --test imports it directly."
+              }
+            ],
+            "patterns": [
+              {
+                "group": [
+                  "react/**",
+                  "react-dom/**",
+                  "three/**",
+                  "@react-three/**"
+                ],
+                "message": "lib/ is framework-free: node --test imports it directly."
+              }
+            ]
+          }
+        ]
       }
     }
   ]

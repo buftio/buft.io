@@ -1,8 +1,5 @@
 const assert = require('node:assert/strict')
-const {
-  workshopKey,
-  initialDesign,
-} = require('../src/components/marketdata/design.ts')
+const { workshopKey, initialDesign } = require('../src/carpet/design.ts')
 const { site: base, withBrowser } = require('./lib/browser.cjs')
 
 async function visit(context) {

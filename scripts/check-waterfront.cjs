@@ -25,7 +25,7 @@ async function check(browser, phone) {
       const sizes = changes.filter(
         ({ target }) =>
           target instanceof HTMLCanvasElement &&
-          target.closest('.market-canvas, .spera-canvas'),
+          target.closest('.akts-canvas, .spera-canvas'),
       )
       if (!sizes.length) return
       firstSize.disconnect()

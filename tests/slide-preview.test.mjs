@@ -8,7 +8,7 @@ import {
   tileExists,
   tileUrl,
   warmLens,
-} from '../src/components/epam/slide-data.ts'
+} from '../src/worlds/epam/slide-data.ts'
 
 const slide = {
   width: 48_500,

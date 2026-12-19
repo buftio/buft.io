@@ -11,17 +11,17 @@ import {
   HIGH,
   INITIAL_LIFT,
   nextSetting,
-} from '../src/components/sperasoft/course.ts'
+} from '../src/worlds/sperasoft/course.ts'
 import {
   BLUE,
   BOOT,
   BALL_RADIUS,
   STEP,
   CENTRE,
-} from '../src/components/sperasoft/football.ts'
-import { distance } from '../src/components/sperasoft/game.ts'
-import { MAIN_TRACK, PASSER } from '../src/components/sperasoft/types.ts'
-import { createMatch } from '../src/components/sperasoft/match.ts'
+} from '../src/worlds/sperasoft/football.ts'
+import { distance } from '../src/worlds/sperasoft/game.ts'
+import { MAIN_TRACK, PASSER } from '../src/worlds/sperasoft/types.ts'
+import { createMatch } from '../src/worlds/sperasoft/match.ts'
 
 function trial(reduced = false) {
   const s = {

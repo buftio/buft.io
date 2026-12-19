@@ -1,5 +1,5 @@
 import { Mesh, OrthographicCamera, Scene, WebGLRenderer } from 'three'
-import { type Prop, props } from '../src/components/paths/props'
+import { type Prop, props } from '../src/cameos/microscope/props'
 import {
   Model,
   wood,
@@ -12,10 +12,10 @@ import {
   pine,
   zero,
   type XYZ,
-} from '../src/components/paths/wharf/model'
-import { lighting } from '../src/components/paths/wharf/light'
-import { mill, lantern } from '../src/components/paths/wharf/buildings'
-import { pig, apprentice } from '../src/components/paths/wharf/cargo'
+} from '../src/three/clay/shaded/model'
+import { lighting } from '../src/three/clay/shaded/light'
+import { mill, lantern } from '../src/travel/river/buildings'
+import { pig, apprentice } from '../src/travel/river/cargo'
 
 function wheel(m: Model) {
   m.drum(ink, [0, 0, 0], 0.86, 0.234, [half, 0, 0], 0.09, 0.87, 24)

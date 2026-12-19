@@ -97,7 +97,7 @@ async function check(browser, width, height, touch) {
         () => JSON.parse(localStorage.getItem('buft.spring.v1')).depth,
       )
     const river = await carving()
-    await click('.spring header a')
+    await click('.toy header a')
     await live()
     await click('.stone-door')
     await page.waitForSelector('.carving #surface[data-ready]')

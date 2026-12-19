@@ -1,12 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import {
-  Channels,
-  pools,
-  mouth,
-  spring,
-} from '../src/components/spring/channels.ts'
-import { readCuts, storeCuts } from '../src/components/spring/save.ts'
+import { Channels, pools, mouth, spring } from '../src/toys/water/channels.ts'
+import { readCuts, storeCuts } from '../src/toys/water/save.ts'
 import { stoneMark } from '../src/lib/stone-mark.ts'
 
 const [bath, mill, lotus] = pools
@@ -101,7 +96,7 @@ test('a lake visit preserves the exact river. Old engravings survive reset and b
 })
 
 test('a maple leaf can travel a crooked channel, never across dry land', async () => {
-  const { spout } = await import('../src/components/spring/channels.ts')
+  const { spout } = await import('../src/toys/water/channels.ts')
   const net = new Channels()
   const points = [
     mouth,

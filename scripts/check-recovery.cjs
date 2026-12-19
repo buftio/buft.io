@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict')
 const sharp = require('sharp')
-const { cafeFrame, cafePlate } = require('../src/components/glite/framing.ts')
+const { cafeFrame, cafePlate } = require('../src/worlds/glite/framing.ts')
 const { site, withBrowser, device, phone } = require('./lib/browser.cjs')
 
 async function retry(browser, name) {

@@ -58,7 +58,7 @@ async function revisit(page, tap, ready) {
   await observe()
   for (let i = 0; i < 3; i++) {
     await tap('.carving-links button:first-child')
-    await page.locator('.spring:not(.carving) #surface[data-ready]').waitFor()
+    await page.locator('.toy:not(.carving) #surface[data-ready]').waitFor()
     await observe()
     await tap('.switch-studio')
     await ready()
@@ -258,7 +258,7 @@ async function run(browser, mode, phone = false) {
     await open()
     assert.deepEqual(await record(), redone)
     await tap('.carving-links button:first-child')
-    await at('.spring:not(.carving) #surface[data-ready]').waitFor()
+    await at('.toy:not(.carving) #surface[data-ready]').waitFor()
     await tap('.switch-studio')
     await ready()
     assert.deepEqual(await record(), redone)

@@ -1,0 +1,55 @@
+import Image from 'next/image'
+import { monogram, type Project } from '@/lib/projects'
+import { COLS, ROWS, initialDesign, colorsFor } from '../carpet/design'
+
+const rugColors = colorsFor(initialDesign)
+
+const rugPaths = rugColors.map((fill, index) => {
+  let d = ''
+  for (let i = 0; i < initialDesign.pixels.length; i++) {
+    if (initialDesign.pixels[i] === index && index !== 1)
+      d += `M${i % COLS} ${Math.floor(i / COLS)}h1v1h-1Z`
+  }
+  return { fill, d }
+})
+
+function TinyRug() {
+  return (
+    <svg
+      viewBox={`-1 -1 ${COLS + 2} ${ROWS + 2}`}
+      shapeRendering="crispEdges"
+      aria-hidden="true"
+    >
+      <rect
+        x={-1}
+        y={-1}
+        width={COLS + 2}
+        height={ROWS + 2}
+        fill={rugColors[1]}
+      />
+      {rugPaths.map(
+        ({ fill, d }) => d && <path key={fill} fill={fill} d={d} />,
+      )}
+    </svg>
+  )
+}
+
+export function ProjectMark({ project }: { project: Project }) {
+  const src = project.mark ?? project.logo
+  const woven = project.id === 'akts'
+  return (
+    <span
+      className="project-mark"
+      data-company={project.id}
+      aria-hidden="true"
+      data-mark={src || woven ? undefined : monogram(project)}
+      style={{ '--project-color': project.color } as React.CSSProperties}
+    >
+      {woven ? (
+        <TinyRug />
+      ) : src ? (
+        <Image src={src} alt="" width={24} height={24} unoptimized />
+      ) : null}
+    </span>
+  )
+}

@@ -437,7 +437,7 @@ async function inspect(browser, width, height, reduced) {
           .waitFor({ timeout: 12000 })
         await shot(text.split(' ')[0].toLowerCase(), 680)
         assert.equal(await follow.getAttribute('aria-pressed'), 'true')
-        const marker = await center(get('.market-carpet-position'))
+        const marker = await center(get('.akts-carpet-position'))
         assert(marker.y > 0 && marker.y < height, text + ' left the viewport')
       }
     }
