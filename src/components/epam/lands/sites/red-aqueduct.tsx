@@ -11,13 +11,13 @@ import {
   boatGeometry,
   cartGeometry,
   folkGeometry,
+} from './red-aqueduct/actors'
+import {
   gateGeometry,
-  glowTexture,
-  quayGeometry,
-  shadowTexture,
   staticGeometry,
   wheelGeometry,
 } from './red-aqueduct/build'
+import { glowTexture, quayGeometry, shadowTexture } from './red-aqueduct/ground'
 import {
   ACROSS,
   ALONG,

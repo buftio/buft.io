@@ -21,7 +21,8 @@ import {
   rippleGeometry,
   zedGeometry,
 } from './lantern-sea/geo'
-import { animate, COUNT, G, L, SEG, SIZE, type Rig } from './lantern-sea/motion'
+import { animate } from './lantern-sea/motion'
+import { COUNT, G, L, SEG, SIZE, type Rig } from './lantern-sea/rig'
 
 const NIGHT = 2500
 

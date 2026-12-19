@@ -1,11 +1,8 @@
 import * as THREE from 'three'
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import {
   ACROSS,
   ALONG,
   ARC_N,
-  COS,
-  SIN,
   ARC_T0,
   ARC_T1,
   DAM_LEN,
@@ -17,120 +14,34 @@ import {
   SEGS,
   WHEEL_R,
   WHEEL_Z,
-  RIVER_T0,
-  RIVER_T1,
   craneAt,
   damAt,
   loadAt,
   millAt,
   offset,
-  river,
   road,
   spot,
-  standMatrix,
 } from './layout'
-
-const TEAL = '#16b3a0'
-const MINT = '#7dffe6'
-const INK = '#2a1630'
-const WOOD = '#7a4a5c'
-const PLASTER = '#fbf3e6'
-const CRIMSON = '#e01f4c'
-const WHITE = '#ffffff'
-const LOW = '#ecc8da'
-const HIGH = '#f8f0f6'
-const TRIM = '#c7a6d2'
-const DAM = '#d9c3e0'
-const KEY = '#e0457a'
-
-type Parts = THREE.BufferGeometry[]
-
-function paint(g: THREE.BufferGeometry, color: string) {
-  const c = new THREE.Color(color)
-  const n = g.getAttribute('position').count
-  const a = new Float32Array(n * 3)
-  for (let i = 0; i < n; i++) a.set([c.r, c.g, c.b], i * 3)
-  g.setAttribute('color', new THREE.BufferAttribute(a, 3))
-  return g
-}
-
-function part(
-  shape: THREE.BufferGeometry,
-  color: string,
-  x = 0,
-  y = 0,
-  z = 0,
-  rx = 0,
-  ry = 0,
-  rz = 0,
-) {
-  const g = shape.index ? shape.toNonIndexed() : shape
-  if (g !== shape) shape.dispose()
-  g.rotateX(rx)
-  g.rotateY(ry)
-  g.rotateZ(rz)
-  g.translate(x, y, z)
-  g.deleteAttribute('uv')
-  return paint(g, color)
-}
-
-const box = (w: number, h: number, d: number) => new THREE.BoxGeometry(w, h, d)
-
-function merged(parts: Parts) {
-  const g = mergeGeometries(parts)
-  parts.forEach((p) => p.dispose())
-  return g
-}
-
-const m4 = new THREE.Matrix4()
-
-function place(
-  out: Parts,
-  parts: Parts,
-  at: [number, number],
-  turn: number,
-  s = 1,
-) {
-  standMatrix(at, turn, s, m4)
-  for (const p of parts) out.push(p.applyMatrix4(m4))
-}
-
-function eyes(
-  parts: Parts,
-  x: number,
-  y: number,
-  z: number,
-  r: number,
-  gap: number,
-  turn: number,
-) {
-  const d = new THREE.Vector3(0, SIN, COS)
-    .applyAxisAngle(new THREE.Vector3(0, 1, 0), -turn)
-    .multiplyScalar(r * 0.72)
-  for (const side of [-1, 1]) {
-    parts.push(
-      part(new THREE.SphereGeometry(r, 12, 8), WHITE, x + side * gap, y, z),
-    )
-    parts.push(
-      part(
-        new THREE.SphereGeometry(r * 0.48, 8, 6),
-        INK,
-        x + side * gap * 0.92 + d.x,
-        y + d.y - r * 0.28,
-        z + d.z,
-      ),
-    )
-  }
-}
-
-function extrude(shape: THREE.Shape, depth: number, color: string, y = 0) {
-  const g = new THREE.ExtrudeGeometry(shape, {
-    depth,
-    bevelEnabled: false,
-    curveSegments: 7,
-  })
-  return part(g, color, 0, y, -depth / 2)
-}
+import {
+  CRIMSON,
+  DAM,
+  HIGH,
+  INK,
+  KEY,
+  LOW,
+  MINT,
+  PLASTER,
+  TEAL,
+  TRIM,
+  WOOD,
+  box,
+  extrude,
+  eyes,
+  merged,
+  part,
+  place,
+  type Parts,
+} from './kit'
 
 function lowerTier(L: number) {
   const r = L / 2 - 18
@@ -420,200 +331,4 @@ export function gateGeometry() {
   for (const y of [-40, 0, 40]) p.push(part(box(126, 8, 14), INK, 0, y, 0))
   p.push(part(box(8, 120, 4), MINT, 0, 0, 8))
   return merged(p)
-}
-
-export function folkGeometry() {
-  const p: Parts = [
-    part(new THREE.SphereGeometry(0.5, 12, 9), '#4b36a8', 0, 0.5, 0),
-  ]
-  p.push(
-    part(
-      new THREE.CylinderGeometry(0.28, 0.36, 0.16, 10),
-      TEAL,
-      0,
-      0.98,
-      -0.04,
-    ),
-  )
-  for (const side of [-1, 1])
-    p.push(
-      part(new THREE.SphereGeometry(0.1, 6, 5), INK, side * 0.22, 0.04, 0.12),
-    )
-  for (const side of [-1, 1]) {
-    p.push(
-      part(
-        new THREE.SphereGeometry(0.19, 10, 8),
-        WHITE,
-        side * 0.17,
-        0.64,
-        0.34,
-      ),
-    )
-    p.push(
-      part(new THREE.SphereGeometry(0.09, 8, 6), INK, side * 0.15, 0.6, 0.51),
-    )
-  }
-  return merged(p)
-}
-
-export function cartGeometry() {
-  const p: Parts = [part(box(1.6, 0.34, 0.9), WOOD, 0, 0.42, 0)]
-  for (const x of [-0.5, 0.5])
-    for (const z of [-0.5, 0.5])
-      p.push(
-        part(
-          new THREE.CylinderGeometry(0.26, 0.26, 0.1, 10),
-          INK,
-          x,
-          0.26,
-          z,
-          Math.PI / 2,
-        ),
-      )
-  for (const x of [-0.42, 0, 0.42])
-    p.push(part(new THREE.SphereGeometry(0.3, 8, 6), PLASTER, x, 0.78, 0))
-  p.push(part(box(0.06, 0.06, 0.9), INK, 0.95, 0.5, 0, 0, 0.5))
-  return merged(p)
-}
-
-export function boatGeometry() {
-  const p: Parts = [
-    part(
-      new THREE.SphereGeometry(
-        0.75,
-        14,
-        5,
-        0,
-        Math.PI * 2,
-        Math.PI / 2,
-        Math.PI / 2,
-      ).scale(1, 0.6, 1),
-      TEAL,
-      0,
-      0.45,
-      0,
-    ),
-  ]
-  p.push(
-    part(
-      new THREE.TorusGeometry(0.74, 0.07, 4, 18),
-      INK,
-      0,
-      0.45,
-      0,
-      Math.PI / 2,
-    ),
-  )
-  p.push(
-    part(
-      new THREE.CylinderGeometry(0.025, 0.035, 1.9, 4),
-      WOOD,
-      0.75,
-      1.2,
-      0.1,
-      0,
-      0,
-      -0.75,
-    ),
-  )
-  p.push(part(box(0.012, 1.2, 0.012), INK, 1.42, 1.0, 0.1))
-  p.push(part(new THREE.SphereGeometry(0.08, 6, 4), '#ff2d55', 1.42, 0.38, 0.1))
-  return merged(p)
-}
-
-export const beadGeometry = () => new THREE.TorusGeometry(9.5, 6, 4, 9)
-
-export function glowTexture() {
-  const c = document.createElement('canvas')
-  c.width = c.height = 64
-  const g = c.getContext('2d')!
-  const r = g.createRadialGradient(32, 32, 0, 32, 32, 32)
-  r.addColorStop(0, 'rgba(255,150,175,1)')
-  r.addColorStop(0.35, 'rgba(240,60,100,0.5)')
-  r.addColorStop(1, 'rgba(255,40,90,0)')
-  g.fillStyle = r
-  g.fillRect(0, 0, 64, 64)
-  return new THREE.CanvasTexture(c)
-}
-
-export function shadowTexture() {
-  const c = document.createElement('canvas')
-  c.width = c.height = 64
-  const g = c.getContext('2d')!
-  const r = g.createRadialGradient(32, 32, 0, 32, 32, 32)
-  r.addColorStop(0, 'rgba(42,22,48,0.9)')
-  r.addColorStop(0.6, 'rgba(42,22,48,0.45)')
-  r.addColorStop(1, 'rgba(42,22,48,0)')
-  g.fillStyle = r
-  g.fillRect(0, 0, 64, 64)
-  return new THREE.CanvasTexture(c)
-}
-
-const BANDS: [number, number, string][] = [
-  [-6, 18, INK],
-  [18, 58, '#f3ebf4'],
-  [58, 74, INK],
-]
-
-export function quayGeometry() {
-  const loop: [number, number][] = []
-  const A = RIVER_T0 - 30
-  const B = RIVER_T1 - 30
-  const bank = (t: number, side: number) => {
-    const [c, h] = river(Math.min(B, Math.max(A, t)))
-    const u = t < A ? (A - t) / (h + 10) : t > B ? (t - B) / (h + 10) : 0
-    return spot(t, c + side * h * Math.sqrt(Math.max(0, 1 - u * u)))
-  }
-  const ends = (t: number) => river(t)[1] + 10
-  for (let t = A - ends(A); t <= B + ends(B); t += 15) loop.push(bank(t, 1))
-  for (let t = B + ends(B) - 15; t > A - ends(A); t -= 15)
-    loop.push(bank(t, -1))
-  const n = loop.length
-  const out: [number, number][] = loop.map((_, k) => {
-    const a = loop[(k + n - 1) % n]
-    const b = loop[(k + 1) % n]
-    const dx = b[0] - a[0]
-    const dy = b[1] - a[1]
-    const l = Math.hypot(dx, dy) || 1
-    return [dy / l, -dx / l]
-  })
-  const area = loop.reduce(
-    (acc, p, k) =>
-      acc + p[0] * loop[(k + 1) % n][1] - loop[(k + 1) % n][0] * p[1],
-    0,
-  )
-  const sign = area > 0 ? -1 : 1
-  const pos: number[] = []
-  const col: number[] = []
-  const c = new THREE.Color()
-  for (const [a, b, tone] of BANDS) {
-    c.set(tone)
-    for (let k = 0; k < n; k++) {
-      const j = (k + 1) % n
-      const q = [k, j].flatMap((i) =>
-        [a, b].map((d) => [
-          loop[i][0] + sign * out[i][0] * d,
-          -(loop[i][1] + sign * out[i][1] * d),
-        ]),
-      )
-      for (const v of [q[0], q[2], q[1], q[1], q[2], q[3]]) {
-        pos.push(v[0], v[1], 3)
-        col.push(c.r, c.g, c.b, 1)
-      }
-    }
-  }
-  const fill = new THREE.ShapeGeometry(
-    new THREE.Shape(loop.map(([x, y]) => new THREE.Vector2(x, -y))),
-  ).toNonIndexed()
-  const fp = fill.getAttribute('position')
-  c.set(CRIMSON)
-  for (let k = 0; k < fp.count; k++) {
-    pos.push(fp.getX(k), fp.getY(k), 2)
-    col.push(c.r, c.g, c.b, 0.5)
-  }
-  fill.dispose()
-  const g = new THREE.BufferGeometry()
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
-  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 4))
-  return g
 }
