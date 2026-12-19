@@ -25,6 +25,7 @@ async function settle(page, selector) {
   // The lake poster fades on the real animation timeline, which the paused
   // clock does not drive; a shot taken mid-fade reads as a lake change.
   // The page's own timers are frozen, so the deadline lives out here.
+  // Yandex’s office-light alone takes 5.4 s on that timeline.
   let deadline
   await Promise.race([
     page.evaluate(() =>
@@ -37,8 +38,8 @@ async function settle(page, selector) {
     ),
     new Promise((_, fail) => {
       deadline = setTimeout(
-        () => fail(new Error('animations still running after 5 s')),
-        5000,
+        () => fail(new Error('animations still running after 7 s')),
+        7000,
       )
     }),
   ]).finally(() => clearTimeout(deadline))
