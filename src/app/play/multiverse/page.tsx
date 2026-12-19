@@ -1,6 +1,9 @@
 import type { Metadata } from 'next'
 import { Game } from '@/toys/multiverse/game'
 import './game.css'
+import './hud.css'
+import './book.css'
+import './atlas.css'
 
 export const metadata: Metadata = {
   title: 'Someone Always Blinks',

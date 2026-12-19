@@ -1,0 +1,210 @@
+.mv-book {
+  position: relative;
+  width: min(100%, 1010px);
+  display: grid;
+  grid-template-columns: 42% 58%;
+  border: 7px solid #542c2c;
+  box-shadow:
+    0 17px 83px #070408bb,
+    0 0 0 2px #d4a265,
+    0 0 0 5px #6d3f31;
+  border-radius: 5px 10px 10px 4px;
+  color: #492f27;
+  background: #ecd3a2;
+  max-height: calc(100dvh - 60px);
+  animation: mv-in 0.3s both;
+  overflow: hidden;
+}
+.mv-leaf {
+  background:
+    linear-gradient(
+      95deg,
+      #bd915690,
+      transparent 7%,
+      transparent 88%,
+      #89532553
+    ),
+    repeating-linear-gradient(
+      0deg,
+      #905c2608 0px,
+      transparent 1px,
+      transparent 4px
+    ),
+    radial-gradient(at 40% 43%, #f8e8bd, #eacb93);
+  padding: clamp(28px, 4vw, 55px);
+  min-height: min(575px, calc(100dvh - 80px));
+  overflow-y: auto;
+  scrollbar-color: #9d633c transparent;
+  scrollbar-width: thin;
+}
+.mv-right {
+  background:
+    linear-gradient(
+      90deg,
+      #90572589,
+      transparent 10%,
+      transparent 95%,
+      #9e713228
+    ),
+    repeating-linear-gradient(
+      90deg,
+      #804c2607 0,
+      transparent 1px,
+      transparent 5px
+    ),
+    radial-gradient(ellipse farthest-corner at 53% 33%, #f8e9c4, #f2d8a4);
+  border-left: 1px solid #9c672c8a;
+  position: relative;
+}
+.mv-book .mv-close {
+  color: #573626;
+  border-color: #85553062;
+}
+.mv-book :focus-visible {
+  outline-color: #824027;
+}
+.mv-book .mv-label {
+  color: #955337;
+  font-size: 11px;
+}
+.mv-book h2,
+.mv-book h3 {
+  letter-spacing: -0.045em;
+  margin: 15px 0;
+}
+.mv-book h2 {
+  font-size: clamp(35px, 3.2vw, 52px);
+}
+.mv-book h3 {
+  font-size: clamp(26px, 2.2vw, 36px);
+  line-height: 1.15;
+}
+.mv-book p {
+  margin: 10px 0;
+  font-size: 15px;
+  line-height: 1.55;
+  user-select: text;
+}
+.mv-book .mv-mistake,
+.mv-book .mv-script {
+  font:
+    italic 23px/1.41 Georgia,
+    serif;
+  color: #79402d;
+}
+.mv-book s {
+  text-decoration-color: #ac3d2e;
+  text-decoration-thickness: 2px;
+}
+.mv-book .mv-script span {
+  display: block;
+}
+.mv-book .mv-rule {
+  height: 1px;
+  background: #905a346e;
+  margin: 25px 0;
+  position: relative;
+}
+.mv-book .mv-rule:before {
+  content: '✧';
+  position: absolute;
+  left: 50%;
+  top: 0;
+  transform: translate(-50%, -50%);
+  background: #f4dfb0;
+  color: #ae653d;
+  padding: 1px 7px;
+}
+.mv-entry b {
+  color: #a45533;
+}
+.mv-picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 15px 0;
+}
+.mv-picks button {
+  font-size: 16px;
+  min-width: 94px;
+  border: 1px solid #85492480;
+  padding: 10px 18px;
+  background: #fae6b649;
+  border-radius: 5px;
+}
+.mv-picks button:is(:hover, [data-picked='true']) {
+  color: #fff0d0;
+  background: #754334;
+  border-color: #582b1a;
+}
+.mv-ink {
+  background: #2d5751;
+  color: #fff2d2;
+  border: 1px solid #25433a;
+  box-shadow: inset 0 0 0 2px #e0c48552;
+  min-height: 44px;
+  margin-top: 9px;
+}
+.mv-drawing {
+  min-height: 157px;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  color: #88492e;
+  border-block: 1px solid #ac794960;
+  margin-bottom: 12px;
+}
+.mv-drawing p {
+  font:
+    italic 17px/1.35 Georgia,
+    serif;
+  text-align: center;
+}
+.mv-drawing svg {
+  animation: mv-in 0.36s both;
+}
+@media (max-width: 720px) {
+  .mv-book {
+    display: block;
+    overflow-y: auto;
+    max-width: min(97%, 510px);
+    max-height: calc(100dvh - 36px);
+    border-width: 4px;
+    background: #f2d7a6;
+  }
+  .mv-leaf {
+    padding: 24px;
+    min-height: auto;
+    overflow-y: visible;
+  }
+  .mv-right {
+    position: static;
+    border-left: 0;
+    border-top: 1px solid #cba271;
+  }
+  .mv-left {
+    padding-bottom: 14px;
+  }
+  .mv-left h2,
+  .mv-left h4,
+  .mv-left .mv-rule,
+  .mv-left p:not(.mv-mistake) {
+    display: none;
+  }
+  .mv-left .mv-mistake {
+    font-size: 19px;
+    margin-bottom: 0;
+  }
+  .mv-book h3 {
+    font-size: 24px;
+    margin: 11px 0;
+  }
+  .mv-picks button {
+    min-width: 70px;
+    padding: 9px 12px;
+    font-size: 14px;
+  }
+  .mv-drawing {
+    min-height: 120px;
+  }
+}

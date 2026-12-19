@@ -1,0 +1,61 @@
+.mv[data-flat] .mv-poster {
+  filter: brightness(0.46) saturate(0.77);
+}
+.mv[data-flat][data-mode='title'] .mv-poster {
+  filter: none;
+}
+.mv-atlas {
+  position: absolute;
+  inset: 20% 9% 18%;
+  display: grid;
+  grid-template-columns: 1fr minmax(240px, 35%);
+  gap: 5%;
+  align-items: center;
+  pointer-events: auto;
+  background: #170f1eb8;
+  border: 1px solid #b4875a88;
+  box-shadow: 0 8px 45px #0004;
+  border-radius: 4px;
+  padding: 25px;
+  backdrop-filter: blur(7px);
+}
+.mv-atlas svg {
+  max-height: 100%;
+  max-width: 100%;
+}
+.mv-atlas .mv-roster {
+  grid-template-columns: 1fr;
+  max-height: 100%;
+  overflow-y: auto;
+  margin: 0;
+  padding: 5px;
+  scrollbar-width: thin;
+}
+.mv-atlas .mv-action b {
+  font: 12px var(--font-data);
+  color: var(--brass);
+}
+.mv-atlas .mv-fine {
+  font-size: 12px;
+  color: #ecd0a9;
+}
+@media (max-width: 700px) {
+  .mv-atlas {
+    grid-template-columns: 1fr;
+    grid-template-rows: 40% 55%;
+    inset: 19% 4% 14%;
+    padding: 12px;
+  }
+  .mv-atlas svg {
+    margin-inline: auto;
+  }
+  .mv-atlas .mv-roster {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-height: 500px) {
+  .mv-atlas {
+    inset: 30% 5% 22%;
+    padding: 9px;
+  }
+}

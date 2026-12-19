@@ -4,7 +4,11 @@ import { useFrame } from '@react-three/fiber'
 import { useEffect, useMemo, useRef, type RefObject } from 'react'
 import * as THREE from 'three'
 import { Stand } from '../../stand'
-import { ROD, skiffGeometry, starGeometry } from './models'
+import {
+  ROD,
+  skiffGeometry,
+  starGeometry,
+} from '../../../../../cameos/lamplighters/models'
 import { done, ease, flat, lift } from './util'
 
 const CX = 960

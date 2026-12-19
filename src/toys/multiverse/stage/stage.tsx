@@ -1,0 +1,119 @@
+'use client'
+
+import { Canvas, useFrame } from '@react-three/fiber'
+import { Suspense, useRef } from 'react'
+import * as T from 'three'
+import { Blink } from './blink'
+import { Crossing } from './crossing'
+import { Director } from './camera'
+import { Party } from './cast'
+import { Cafe } from './cafe'
+import { Shore } from './shore'
+import type { StageProps } from './craft'
+
+function Destination({ run }: StageProps) {
+  const ref = useRef<T.Mesh>(null)
+  useFrame(() => {
+    const ring = ref.current
+    if (!ring) return
+    const route = run.hero.route
+    const end = route[route.length - 1]
+    ring.visible = !!end
+    if (end) {
+      ring.position.set(end[0], 0.068, end[1])
+      ring.scale.setScalar(
+        run.view.settings.reduced ? 1 : 1 + 0.2 * Math.sin(run.t * 6),
+      )
+    }
+  })
+  return (
+    <mesh rotation-x={-Math.PI / 2} ref={ref}>
+      <ringGeometry args={[0.192, 0.212, 42]} />
+      <meshBasicMaterial color="#ffce74" transparent depthWrite={false} />
+    </mesh>
+  )
+}
+function World({ run, low }: StageProps & { low: boolean }) {
+  const { mode, save } = run.view
+  if (mode === 'travel')
+    return (
+      <>
+        <Director run={run} low={low} />
+        <Crossing run={run} />
+      </>
+    )
+  const playing = mode === 'play'
+  const night =
+    (mode === 'intro' && run.view.shot >= 4) ||
+    (playing && !save.flame && save.chapter > 0)
+  return (
+    <>
+      <Director run={run} low={low} />
+      <color attach="background" args={['#2d1c2f']} />
+      <fogExp2
+        attach="fog"
+        args={[night ? '#233762' : '#aa5450', playing ? 0.034 : 0.022]}
+      />
+      <hemisphereLight
+        color={night ? '#9bbaff' : '#ffe7d0'}
+        groundColor="#9b5e79"
+        intensity={night ? 0.65 : 1.18}
+      />
+      <directionalLight
+        color={night ? '#8cbfff' : '#ffb567'}
+        position={[6, 9, -8]}
+        intensity={night ? 2.3 : 3.64}
+        castShadow={!low}
+        shadow-mapSize-width={1536}
+        shadow-mapSize-height={1536}
+        shadow-bias={-0.00032}
+        shadow-normalBias={0.032}
+        shadow-camera-near={0.1}
+        shadow-camera-far={42}
+        shadow-camera-left={-14}
+        shadow-camera-right={14}
+        shadow-camera-top={14}
+        shadow-camera-bottom={-14}
+      />
+      <directionalLight
+        color="#9abbff"
+        position={[-5, 4, 3]}
+        intensity={night ? 0.54 : 0.91}
+      />
+      {save.chapter === 1 ? <Cafe run={run} /> : <Shore run={run} low={low} />}
+      {mode === 'intro' && run.view.shot === 3 && <Blink run={run} />}
+      {playing && (
+        <>
+          <Party run={run} />
+          <Destination run={run} />
+        </>
+      )}
+    </>
+  )
+}
+export default function Stage({ run }: StageProps) {
+  const quality = run.view.settings.quality
+  const low =
+    quality === 'low' ||
+    (quality === 'auto' &&
+      matchMedia('(max-width: 740px), (pointer: coarse)').matches)
+  return (
+    <div className="mv-floor">
+      <Canvas
+        shadows={low ? false : 'percentage'}
+        dpr={low ? 1 : [1, 1.5]}
+        flat
+        gl={{
+          alpha: false,
+          antialias: false,
+          powerPreference: 'high-performance',
+        }}
+        camera={{ position: [0, 2, 7], near: 0.04, far: 170, fov: 41 }}
+      >
+        <Suspense fallback={null}>
+          <World run={run} low={low} />
+        </Suspense>
+      </Canvas>
+    </div>
+  )
+}
