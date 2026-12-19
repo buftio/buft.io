@@ -413,6 +413,10 @@
                   "@react-three/**"
                 ],
                 "message": "lib/ is framework-free: node --test imports it directly."
+              },
+              {
+                "group": ["@/**", "../**"],
+                "message": "lib/ imports only lib/ (./x.ts): node --test reaches it without the @/ alias, and nothing outside lib/ may leak in."
               }
             ]
           }

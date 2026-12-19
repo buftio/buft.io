@@ -71,7 +71,7 @@ export const candidates: {
 ]
 
 const key = 'buft.docking.v1'
-const rounds = 3
+export const rounds = 3
 
 export function recordDiscovery(sequence: number[]) {
   try {

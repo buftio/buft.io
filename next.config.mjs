@@ -39,6 +39,11 @@ const nextConfig = {
         destination: '/play/carving',
         permanent: false,
       },
+      {
+        source: '/play/carving/relief',
+        destination: '/play/carving',
+        permanent: false,
+      },
     ]
   },
   reactStrictMode: false,

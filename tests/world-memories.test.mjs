@@ -6,11 +6,13 @@ import {
   nextRound,
   newDock,
   isSolved,
+  starts,
 } from '../src/worlds/quantori/dock.ts'
 import {
   candidates,
   readDiscovery,
   recordDiscovery,
+  rounds,
 } from '../src/lib/fragments.ts'
 import { workshopKey, COLS, ROWS } from '../src/carpet/design.ts'
 
@@ -65,6 +67,10 @@ test('the cafe uses the latest valid carpet, including edits to individual squar
   assert.deepEqual(swatch(), rug(3).design)
   assert.deepEqual(swatch('1'), rug(1).design)
   assert.deepEqual(swatch('3'), rug(3).design)
+})
+
+test('the notebook keeps one fitted shadow per puzzle round', () => {
+  assert.equal(starts.length, rounds)
 })
 
 test('the notebook keeps the three fitted shadows in order through another attempt', () => {
