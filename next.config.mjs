@@ -17,6 +17,16 @@ const nextConfig = {
     ROCK_MODEL: model('rock'),
     CAFE_MODEL: model('glite-room'),
   },
+  // OpenNext's cache interception adds stale-while-revalidate to pages, and
+  // Firefox would then show the previous deploy once after every release.
+  async headers() {
+    const fresh = [
+      { key: 'Cache-Control', value: 'public, max-age=0, must-revalidate' },
+    ]
+    return ['/', '/cv', '/thanks', '/play/carving', '/p/:slug'].map(
+      (source) => ({ source, headers: fresh }),
+    )
+  },
   async redirects() {
     return [
       {
