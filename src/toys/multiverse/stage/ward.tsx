@@ -37,6 +37,7 @@ import {
 } from './craft'
 import { Gate, Floor, Horizon } from './ground'
 import { skyTown } from './shops'
+import { shiftLetter } from './visits'
 
 function chirp(r: ReturnType<typeof redstart>, t: number) {
   r.head.rotation.z = 0.17 * Math.sin(t * 4.45)
@@ -248,6 +249,13 @@ export function Ward({ run }: StageProps) {
       <group position={[-7.22, 0, 3.22]} scale={1.61}>
         <Bench />
       </group>
+      {s.doors[4] && (
+        <SetPiece
+          build={shiftLetter}
+          position={[-7.11, 1.432, 3.39]}
+          rotation-y={-0.32}
+        />
+      )}
       <ServerRack position={[-8.23, 0, -6.67]} scale={1.89} />
       <Plant position={[-9.86, 0, -4]} scale={2.45} />
       <Whiteboard position={[7.13, 0, -2.76]} scale={1.78} />

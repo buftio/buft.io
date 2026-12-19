@@ -21,6 +21,7 @@ import { Dust, Halo, SetPiece, Shade, up, type StageProps } from './craft'
 import { Floor, Gate, Horizon } from './ground'
 import { skyTown } from './shops'
 import { Ginger } from './cast'
+import { Moth } from './visits'
 
 export function deskTable(m: Model, [x, y, z]: XYZ, w: number, d: number) {
   for (const s of [-1, 1])
@@ -238,8 +239,18 @@ export function Desk({ run }: StageProps) {
           />
         </>
       )}
+      {s.doors[3] && s.flame && (
+        <group position={[-2.02, 2.76, -0.3]} scale={0.39}>
+          <Moth run={run} free />
+        </group>
+      )}
       {cat && (
         <group position={[-5.24, 1.26, 2.31]} scale={0.65}>
+          <Ginger run={run} />
+        </group>
+      )}
+      {!cat && s.flame && (
+        <group position={[-1.81, 1.31, -0.97]} rotation-y={0.77} scale={0.56}>
           <Ginger run={run} />
         </group>
       )}

@@ -193,7 +193,9 @@ export function customs(s: Save): Chapter {
         1.88,
         0.99,
         filed
-          ? 'The name on the form is “Whoever comes next”.'
+          ? s.doors[1]
+            ? 'The name on the form is “Whoever comes next”. A ball has come to rest against the stamp desk.'
+            : 'The name on the form is “Whoever comes next”.'
           : belt
             ? 'Three circles fit inside one another. A, B, C. No room left for a signature.'
             : 'The stamp is bolted to its desk. Three seals are missing.',

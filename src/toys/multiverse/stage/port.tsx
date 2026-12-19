@@ -1,11 +1,11 @@
-import { useMemo, useEffect, useRef } from 'react'
+import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as T from 'three'
 import { train } from '@/cameos/harbor/rail'
 import { freighter } from '@/cameos/harbor/freighter'
 import { Practicals } from '@/three/props/practicals'
 import { lighthouse } from '@/travel/river/landmarks'
-import { silkmoth } from '@/travel/river/moth'
+import { Moth, wetForm } from './visits'
 import { tug } from '@/travel/river/boat'
 import { lantern, banner } from '@/travel/river/buildings'
 import {
@@ -21,17 +21,7 @@ import {
   random,
 } from '@/three/clay/shaded/model'
 import { has, number } from '../story/types'
-import {
-  Dust,
-  Halo,
-  SetPiece,
-  Shade,
-  ease,
-  finishClay,
-  release,
-  up,
-  type StageProps,
-} from './craft'
+import { Dust, Halo, SetPiece, Shade, ease, up, type StageProps } from './craft'
 import { cable } from './ground'
 import { registry, crate, local, skyTown } from './shops'
 import { Ginger } from './cast'
@@ -182,15 +172,12 @@ function Freight({ run }: StageProps) {
   )
 }
 function Interference({ run }: StageProps) {
-  const moth = useMemo(() => silkmoth(finishClay), [])
   const u = useMemo(() => ({ both: { value: 1 }, level: { value: 0 } }), [])
   const sweep = useRef<T.Group>(null),
     wall = useRef<T.ShaderMaterial>(null)
-  useEffect(() => () => release(moth.root), [moth])
   useFrame(() => {
     const { save, settings, beat } = run.view
     const t = settings.reduced ? 0 : run.t
-    moth.fold(0.16 + 0.176 * (1 + Math.cos(t * 7)))
     if (sweep.current)
       sweep.current.rotation.y = has(save, 'turn')
         ? beat === 'beacon' && !settings.reduced
@@ -211,7 +198,7 @@ function Interference({ run }: StageProps) {
   return (
     <>
       <group position={[1.63, 1.57, -2.74]} scale={0.6}>
-        <primitive object={moth.root} />
+        <Moth run={run} />
       </group>
       <mesh position={[1.63, 1.52, -2.845]}>
         <planeGeometry args={[4.05, 2.64]} />
@@ -250,6 +237,13 @@ export function Port({ run, low }: StageProps & { low: boolean }) {
     <>
       <LakeWater run={run} low={low} />
       <SetPiece build={pier} />
+      {run.view.save.doors[2] && (
+        <SetPiece
+          build={wetForm}
+          position={[-9.87, 0.031, -0.63]}
+          rotation-y={0.14}
+        />
+      )}
       <SetPiece
         build={registry}
         position={[-8.07, -0.59, 2.32]}

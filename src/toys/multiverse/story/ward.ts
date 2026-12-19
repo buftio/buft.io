@@ -118,6 +118,21 @@ export function ward(s: Save): Chapter {
       ),
     ),
     spots: [
+      ...(s.doors[4]
+        ? [
+            spot(
+              'cover',
+              'Change of shift',
+              -7.21,
+              3.24,
+              1.58,
+              0.52,
+              has(s, 'aiko') && has(s, 'samuel')
+                ? 'Two names at the foot of the letter. “We’ve taken the last watch. You can go to sleep.” No one at the desk would have sent this alone.'
+                : 'One name on the rota. A second line in pencil. “If you’re reading this, can you take the last hour?”',
+            ),
+          ]
+        : []),
       spot(
         'dock',
         'Gold outline',

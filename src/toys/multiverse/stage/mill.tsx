@@ -105,6 +105,12 @@ function thread(m: Model) {
     ])
   for (const d of [-1, 1]) m.drum(gold, [0, d * 0.433, 0], 0.447, 0.092)
 }
+function pennant(m: Model) {
+  for (const d of [-1, 1]) {
+    m.rod(gold, [d * 0.81, 3.02, 0], [d * 1.16, 2.39, 0], 0.016)
+    lantern(m, [d * 1.16, 2.18, 0], 0.68)
+  }
+}
 function sail(m: Model) {
   m.rod(wood, [0, 0, 0], [0, 3.55, 0], 0.061)
   m.rod(gold, [-0.839, 3.06, 0], [0.839, 3.06, 0], 0.061)
@@ -116,6 +122,7 @@ export function MillBoat({ run }: StageProps) {
     <Drift run={run} strength={0.031}>
       <SetPiece build={tug} />
       <SetPiece build={sail} position={[0.389, 0, -0.234]}>
+        {run.view.save.doors[8] && <SetPiece build={pennant} />}
         <mesh position={[0, 2.361, -0.068]} rotation-y={Math.PI}>
           <planeGeometry args={[1.54, 1.41]} />
           <meshStandardMaterial

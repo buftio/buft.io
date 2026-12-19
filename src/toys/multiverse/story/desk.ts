@@ -206,7 +206,9 @@ export function desk(s: Save): Chapter {
         2.17,
         0.47,
         s.flame
-          ? 'The shadow has a feather at the brow. When you move your hand it nearly keeps up.'
+          ? s.doors[3]
+            ? 'The moth from the harbor beats against the shade. Its shadow has a feather at the brow.'
+            : 'The shadow has a feather at the brow. When you move your hand it nearly keeps up.'
           : 'A paw print on the letter. One delivery was booked twice.',
         {
           label: s.flame ? 'Turn down the light' : 'Light the desk',

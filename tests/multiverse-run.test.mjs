@@ -5,6 +5,7 @@ import { Run } from '../src/toys/multiverse/run.ts'
 import { fresh, readSave } from '../src/toys/multiverse/save.ts'
 import { chapter } from '../src/toys/multiverse/story/index.ts'
 import { foundPages, pages } from '../src/toys/multiverse/story/imprints.ts'
+import { panes } from '../src/toys/multiverse/story/types.ts'
 import { Walker } from '../src/toys/multiverse/walk.ts'
 
 function storage(t) {
@@ -131,4 +132,48 @@ test('movement uses the physical keys and does not leak through dialogs', (t) =>
     preventDefault() {},
   })
   assert.equal(run.view.panel, undefined)
+})
+
+test('a solved finding lights just one pane before the crossing, even in the dark', () => {
+  const steps = [
+    'word',
+    'editor',
+    'filed',
+    'turn',
+    'aiko',
+    'patient',
+    'label',
+    'mark',
+    'woven',
+  ]
+  const s = fresh()
+  assert.equal(panes(s), 0)
+  for (const [i, flag] of steps.entries()) {
+    s.chapter = i + 1
+    assert.equal(panes(s), i)
+    s.flags.push(flag)
+    s.flame = false
+    assert.equal(panes(s), i + 1)
+    if (flag === 'aiko') s.flags.push('samuel')
+    s.doors.push(i % 2 === 0)
+    assert.equal(panes(s), i + 1)
+  }
+  s.chapter++
+  assert.equal(panes(s), 9)
+})
+test('companions at the rim of the lake stay on shore and out of the fire', () => {
+  const s = { ...fresh(), chapter: 10, doors: Array(9).fill(true) }
+  const area = chapter(s)
+  const hero = new Walker(area)
+  for (const at of [area.start, [5.73, 0], [-5.79, 0], [0, 4], [0, -4]]) {
+    hero.enter(area, at)
+    const positions = hero.follow(5)
+    assert.equal(positions.length, 5)
+    for (const [i, pos] of positions.entries()) {
+      assert.ok(hero.ground.free(pos))
+      assert.ok(Math.hypot(pos[0] - hero.at[0], pos[1] - hero.at[1]) >= 0.75)
+      for (const other of positions.slice(0, i))
+        assert.ok(Math.hypot(other[0] - pos[0], other[1] - pos[1]) >= 0.56)
+    }
+  }
 })

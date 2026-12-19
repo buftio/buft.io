@@ -93,7 +93,7 @@ export function terrain(chapter: Chapter) {
     }
     return points
   }
-  return { path, free }
+  return { path, free, clear }
 }
 
 export class Walker {
@@ -122,6 +122,40 @@ export class Walker {
     this.face = this.yaw + Math.PI * 0.78
     this.distance = c.distance ?? 14
     this.near = undefined
+  }
+  follow(count: number) {
+    const positions: Point[] = []
+    for (let i = 0; i < count; i++) {
+      const side = i % 2 ? 1 : -1
+      const row = 1 + Math.floor(i / 2) * 0.91
+      const bearing =
+        this.yaw + 0.44 * Math.sin(this.face) + side * Math.atan2(0.78, row)
+      let best: Point = this.at
+      let cost = Infinity
+      const radii = [Math.hypot(row, 0.78), 1.09, 1.82, 2.53]
+      for (let k = 0; k < radii.length && cost > 0; k++) {
+        for (let j = 0; j < 16; j++) {
+          const turn = (Math.ceil(j / 2) * Math.PI) / 8
+          const penalty = turn + k * 0.69
+          if (penalty >= cost) break
+          const a = bearing + turn * side * (j % 2 ? 1 : -1)
+          const p: Point = [
+            this.at[0] + radii[k] * Math.sin(a),
+            this.at[1] + radii[k] * Math.cos(a),
+          ]
+          if (
+            positions.some((o) => length(o, p) < 0.696) ||
+            !this.ground.free(p) ||
+            !this.ground.clear(this.at, p)
+          )
+            continue
+          best = p
+          cost = penalty
+        }
+      }
+      positions.push(best)
+    }
+    return positions
   }
   stop() {
     this.walking = false

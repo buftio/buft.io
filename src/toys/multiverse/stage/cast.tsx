@@ -19,7 +19,7 @@ import {
   gold,
   half,
 } from '@/three/clay/shaded/model'
-import { has, owns } from '../story/types'
+import { has, owns, panes, type Point } from '../story/types'
 import {
   damp,
   ease,
@@ -236,7 +236,7 @@ export function Traveller({
       <primitive object={scene} />
       {lit && (
         <group ref={arm}>
-          <Lantern on={save.flame} panes={save.doors.length} />
+          <Lantern on={save.flame} panes={panes(save)} />
           <pointLight
             color="#ff8326"
             intensity={tiny ? 0.032 : save.flame ? 5.5 : 0.1}
@@ -248,12 +248,18 @@ export function Traveller({
     </group>
   )
 }
-export function Wick({ run }: StageProps) {
+export function Wick({ run, guiding }: StageProps & { guiding?: boolean }) {
   const wand = useRef<T.Group>(null)
   useFrame(() => {
-    if (wand.current)
-      wand.current.rotation.z =
-        -0.34 + (run.view.settings.reduced ? 0 : 0.17 * Math.sin(run.t * 1.62))
+    if (!wand.current) return
+    const t = run.view.settings.reduced ? 0 : run.t
+    const search =
+      guiding && !run.hero.walking ? 0.55 + 0.45 * Math.cos(t * 1.29) : 0
+    wand.current.rotation.set(
+      search * 0.67,
+      -search * 0.54,
+      -0.34 + 0.17 * Math.sin(t * 1.62),
+    )
   })
   return (
     <group>
@@ -282,27 +288,35 @@ function Companion({
   run,
   id,
   index,
-}: StageProps & { id: string; index: number }) {
+  places,
+}: StageProps & { id: string; index: number; places: { current: Point[] } }) {
   const ref = useRef<T.Group>(null)
   const person = id === 'aiko' || id === 'samuel'
   useFrame((_, dt) => {
     const g = ref.current
     if (!g) return
     const { hero } = run
-    const side = index % 2 ? 1 : -1,
-      behind = 1 + Math.floor(index / 2) * 0.91
-    const a = hero.yaw + 0.44 * Math.sin(hero.face)
-    const x = hero.at[0] + Math.sin(a) * behind + Math.cos(a) * side * 0.78
-    const z = hero.at[1] + Math.cos(a) * behind - Math.sin(a) * side * 0.78
+    const [x, z] = places.current[index] ?? hero.at
     const v = Math.hypot(x - g.position.x, z - g.position.z)
     const step = v > 4 ? 1 : 1 - Math.exp(-dt * (4.6 - index * 0.25))
     g.position.x = mixPosition(g.position.x, x, step)
     g.position.z = mixPosition(g.position.z, z, step)
+    const lead =
+      id === 'wick'
+        ? run.area.task.targets[0]
+        : id === 'pip'
+          ? 'print-' + run.view.save.chapter
+          : undefined
+    const gaze =
+      lead && !hero.walking && run.area.spots.find((o) => o.id === lead)?.at
+    const target = gaze || hero.at
     const direction =
       v > 0.35
         ? Math.atan2(x - g.position.x, z - g.position.z)
-        : Math.atan2(hero.at[0] - x, hero.at[1] - z)
-    g.rotation.y += Math.sin(direction - g.rotation.y) * Math.min(1, dt * 10)
+        : Math.atan2(target[0] - x, target[1] - z)
+    const delta = direction - g.rotation.y
+    g.rotation.y +=
+      Math.atan2(Math.sin(delta), Math.cos(delta)) * Math.min(1, dt * 10)
     if (!run.view.settings.reduced)
       g.position.y =
         0.035 +
@@ -313,7 +327,7 @@ function Companion({
       <Shade r={0.49} d={0.36} />
       <group scale={person ? 1.15 : id === 'cat' ? 0.59 : 0.49}>
         {id === 'wick' ? (
-          <Wick run={run} />
+          <Wick run={run} guiding />
         ) : id === 'pip' ? (
           <Drift run={run} strength={0.03}>
             <Figurine build={pipGeometry} />
@@ -336,14 +350,10 @@ const mixPosition = (now: number, target: number, part: number) =>
 export function Party({ run }: StageProps) {
   const ref = useRef<T.Group>(null)
   const figure = useRef<T.Group>(null)
+  const places = useRef<Point[]>([])
+  const last = useRef<Point | null>(null)
+  const ground = useRef(run.hero.ground)
   const save = run.view.save
-  useFrame((_, dt) => {
-    if (!ref.current || !figure.current) return
-    ref.current.position.set(run.hero.at[0], 0.038, run.hero.at[1])
-    const delta = run.hero.face - figure.current.rotation.y
-    figure.current.rotation.y +=
-      Math.atan2(Math.sin(delta), Math.cos(delta)) * Math.min(1, dt * 14)
-  }, -3)
   const crew = has(save, 'joined')
     ? [
         'wick',
@@ -351,10 +361,30 @@ export function Party({ run }: StageProps) {
         ...['cat', 'aiko', 'samuel'].filter(
           (id) =>
             has(save, id) &&
-            !(id === 'cat' && save.chapter === 5 && !has(save, 'denial2')),
+            !(
+              id === 'cat' &&
+              save.chapter === 5 &&
+              (!has(save, 'denial2') || save.flame)
+            ),
         ),
       ]
     : []
+  useFrame((_, dt) => {
+    if (!ref.current || !figure.current) return
+    if (
+      last.current !== run.hero.at ||
+      ground.current !== run.hero.ground ||
+      places.current.length !== crew.length
+    ) {
+      places.current = run.hero.follow(crew.length)
+      last.current = run.hero.at
+      ground.current = run.hero.ground
+    }
+    ref.current.position.set(run.hero.at[0], 0.038, run.hero.at[1])
+    const delta = run.hero.face - figure.current.rotation.y
+    figure.current.rotation.y +=
+      Math.atan2(Math.sin(delta), Math.cos(delta)) * Math.min(1, dt * 14)
+  }, -3)
   return (
     <>
       <group ref={ref}>
@@ -373,7 +403,7 @@ export function Party({ run }: StageProps) {
         </mesh>
       </group>
       {crew.map((id, i) => (
-        <Companion key={id} run={run} id={id} index={i} />
+        <Companion key={id} run={run} id={id} index={i} places={places} />
       ))}
     </>
   )

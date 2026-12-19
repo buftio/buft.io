@@ -10,7 +10,7 @@ import { Belts } from './belts'
 import { Kick } from './kick'
 import { chapters } from '../story'
 import { foundPages, pages } from '../story/imprints'
-import { number } from '../story/types'
+import { number, panes } from '../story/types'
 import { words } from '../story/cafe'
 import type { Props } from '../game'
 
@@ -235,11 +235,21 @@ export function Notebook({ run }: Props) {
                 in the lantern.
               </p>
             )}
-            {chapters.slice(0, save.chapter).map((area) => (
-              <p className="mv-entry" key={area(save).site}>
-                <b>{area(save).place}</b> {area(save).finding}
-              </p>
-            ))}
+            {chapters
+              .slice(0, save.chapter ? panes(save) + 1 : 0)
+              .map((area, i) => {
+                const entry = area(save)
+                const door = save.doors[i - 1]
+                return (
+                  <p className="mv-entry" key={entry.site}>
+                    <b>
+                      {entry.place}
+                      {door !== undefined && (door ? ' · open' : ' · shut')}
+                    </b>{' '}
+                    {entry.finding}
+                  </p>
+                )
+              })}
             {letters.length > 0 && (
               <>
                 <div className="mv-rule" />

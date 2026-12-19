@@ -27,6 +27,7 @@ import {
 import { cable, Floor, Gate, Horizon, rubble } from './ground'
 import { skyTown, crate, grocer, registry, local } from './shops'
 
+import { StrayBall } from './visits'
 function booths(m: Model) {
   const rnd = random(705)
   rubble(m, 175, 25, 19, ['#ad7d68', '#643f41', '#ddab7e'])
@@ -192,6 +193,7 @@ export function Customs({ run }: StageProps) {
         rotation-y={1.14}
       />
       <Conveyor run={run} />
+      {s.doors[1] && <StrayBall run={run} />}
       <Gate at={[8.28, 0, -5.62]} open={number(s, 'toll') > 0} />
       <Shade x={-7} z={-4.32} r={3.54} d={2.31} />
       <Shade r={3.32} d={1.12} />

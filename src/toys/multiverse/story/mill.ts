@@ -176,7 +176,9 @@ export function mill(s: Save): Chapter {
           ? 'Eight full plates. One last slice wrapped up for the lake.'
           : woven
             ? 'Eight plates and one little cake. Your knife comes down just to the left of the berry. His does too.'
-            : 'Someone has set the table for everybody, right down to the cat.',
+            : s.doors[7]
+              ? 'A little mask peers over the edge of the table. The cadet from the Academy has followed the smell of cake.'
+              : 'Someone has set the table for everybody, right down to the cat.',
         ...(woven && !party
           ? [
               {

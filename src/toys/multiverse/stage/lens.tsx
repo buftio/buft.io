@@ -32,6 +32,7 @@ import {
 import { Floor, Gate, Horizon, cable } from './ground'
 import { deskTable } from './desk'
 import { Traveller } from './cast'
+import { Bird } from './ward'
 
 const colors = ['#ff8946', '#524bc7', '#eb5076']
 function bottles(m: Model) {
@@ -259,6 +260,11 @@ export function Glasshouse({ run }: StageProps) {
       <Horizon air="#efb881" top="#385b70" sun="#fffac2" />
       <Floor color="#38645c" type="marble" />
       <SetPiece build={bottles} />
+      {run.view.save.doors[5] && (
+        <group position={[-3.89, 2.47, -3.01]} scale={1.12}>
+          <Bird run={run} />
+        </group>
+      )}
       <SetPiece build={arcade} />
       <Tiny run={run} />
       <Throws run={run} />

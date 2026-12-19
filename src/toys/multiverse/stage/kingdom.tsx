@@ -36,6 +36,7 @@ import { lensBody } from './lens'
 import { Sign } from './sign'
 import { greatWall, whaleRib, academy, village, relief } from './citadel'
 import { Field } from './field'
+import { glassBead } from './visits'
 
 function queen(m: Model) {
   m.drum('#ac295e', [0, 0.26, 0], 0.48, 0.51, undefined, 0.211, 0.34)
@@ -356,6 +357,11 @@ export function Kingdom({ run }: StageProps) {
             roughness={0.2}
           />
         </mesh>
+        {s.doors[6] && (
+          <Drift run={run} strength={0.118}>
+            <SetPiece build={glassBead} position={[-0.66, 2.155, 0.649]} />
+          </Drift>
+        )}
         <Halo at={[0.51, 3.08, 0.14]} size={2.37} color="#8dffff" />
       </SetPiece>
       <group position={[10.65, 0.021, 8.88]} rotation-y={-0.46}>

@@ -2,6 +2,7 @@ import { useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as T from 'three'
 import { Figurine as Weaver } from '@/cameos/weavers/figurine'
+import { costumeGeometry } from '@/cameos/academy/folk'
 import { TeaTray } from '@/cameos/weavers/party-props'
 import { shortcake } from '@/cameos/shortcake/shortcake'
 import { PartyFloor } from '@/carpet/party-floor'
@@ -172,6 +173,12 @@ export function Feast({ run }: StageProps) {
           <Weaver color={lanterns[i % 4]} variant={i} pose="sit" scale={1.59} />
         </group>
       ))}
+      {run.view.save.doors[7] && (
+        <group position={[-1.49, 0, -1.862]} rotation-y={0.519}>
+          <Shade r={0.59} />
+          <Figurine build={costumeGeometry} scale={0.96} />
+        </group>
+      )}
       {beat && (
         <>
           <group position={[-0.62, 0.13, -1.83]} rotation-y={0.4} scale={1.08}>

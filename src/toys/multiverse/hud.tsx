@@ -42,18 +42,16 @@ function Clock({ run }: Props) {
       (has(s, 'patient') ? 1 : 0) +
       (has(s, 'shore') && s.chapter === 0 ? 1 : 0),
   )
+  const open = s.doors.filter(Boolean).length
+  const count =
+    9 -
+    off +
+    (off === 8 ? ' fire left' : ' fires left') +
+    ' · ' +
+    open +
+    (open === 1 ? ' open door' : ' open doors')
   return (
-    <div
-      className="mv-clock"
-      title={
-        9 -
-        off +
-        ' fires left · ' +
-        s.doors.filter(Boolean).length +
-        ' open doors'
-      }
-      aria-label={9 - off + ' fires left'}
-    >
+    <div className="mv-clock" title={count} aria-label={count}>
       {Array.from({ length: 9 }, (_, i) => (
         <svg
           key={i}

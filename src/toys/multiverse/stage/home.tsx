@@ -295,10 +295,22 @@ function Friend({
 }: { id: string; index: number } & StageProps) {
   const ref = useRef<T.Group>(null)
   const side = index < 2 ? -1 : 1
+  const light = useRef<T.Group>(null)
+  const handoff = 2.36 + (index % 2) * 0.731 + (index > 1 ? 3.18 : 0)
   useFrame(() => {
     const g = ref.current
     if (!g) return
-    const s = run.since - (index % 2) * 0.731 - 3.56 - (index > 1 ? 3.18 : 0)
+    const s = run.since - handoff - 1.2
+    if (light.current) {
+      const lit = run.view.settings.reduced
+        ? s >= -1
+          ? 1
+          : 0
+        : ease(s, -1.2, -0.77)
+      light.current.visible = lit > 0
+      light.current.scale.setScalar(0.78 * lit)
+      light.current.position.y = 0.792 + 0.23 * (1 - ease(s, -0.67, 0.86))
+    }
     const k = run.view.settings.reduced ? (s < 3 ? 0 : 1) : ease(s, 0, 4.9)
     const x = (1.71 + (index % 2) * 0.71) * side - 0.421
     g.visible = k < 0.99
@@ -326,11 +338,9 @@ function Friend({
           />
         )}
       </group>
-      {run.view.shot >= 1 && (
-        <group position={[0.18, 0.792, 0.291]} scale={0.78}>
-          <Lantern on />
-        </group>
-      )}
+      <group ref={light} position={[0.18, 0.792, 0.291]} scale={0.78}>
+        <Lantern on />
+      </group>
     </group>
   )
 }

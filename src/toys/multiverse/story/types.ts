@@ -94,6 +94,25 @@ export function task(
 export function has(s: Save, flag: string) {
   return s.flags.includes(flag)
 }
+const discoveries = [
+  [],
+  ['word'],
+  ['editor'],
+  ['filed'],
+  ['turn'],
+  ['aiko', 'samuel'],
+  ['pig', 'patient'],
+  ['label'],
+  ['mark'],
+  ['woven'],
+]
+export function panes(s: Save) {
+  const solved = discoveries[s.chapter]?.some((flag) => has(s, flag))
+  return Math.min(
+    9,
+    s.doors.length + (solved && s.chapter > s.doors.length ? 1 : 0),
+  )
+}
 export function owns(s: Save, item: string) {
   return s.pack.includes(item)
 }

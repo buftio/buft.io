@@ -11,7 +11,7 @@ import {
 } from 'lucide-react'
 import type { Props } from './game'
 import { Atlas } from './atlas'
-import { has, type Quality } from './story/types'
+import { has, owns, panes, type Quality } from './story/types'
 
 const supplies: Record<string, [string, string]> = {
   'Paper lantern': [
@@ -70,7 +70,7 @@ function Gear({ run }: Props) {
               <p>{detail}</p>
               {lantern && (
                 <small>
-                  {s.doors.length} of 9 panes · {s.flame ? 'Burning' : 'Dark'}
+                  {panes(s)} of 9 panes · {s.flame ? 'Burning' : 'Dark'}
                 </small>
               )}
             </div>
@@ -173,7 +173,27 @@ function Settings({ run }: Props) {
     </>
   )
 }
+const travelers = [
+  '',
+  'The little baker can send supper to the pitch.',
+  'A stray ball may roll into customs.',
+  'The new form can reach the harbor.',
+  'A moth can follow the light to the desk.',
+  'The night shift can send word to the ward.',
+  'A redstart can follow the glass bells.',
+  'A bead may drop through the lens.',
+  'Even the child in the mask can go to the feast.',
+  'The mill can send its lanterns home.',
+]
 function Door({ run }: Props) {
+  const s = run.view.save
+  const open = s.doors.filter(Boolean).length
+  const consequence =
+    s.chapter <= 5
+      ? 'The Blight follows every open road. Each one brings another attack on the ward.'
+      : !open && owns(s, 'Glass jar')
+        ? 'The jar will only hold with all nine doors shut.'
+        : 'Only an open road can carry a light back here.'
   return (
     <>
       <p>{run.area.finding}</p>
@@ -181,14 +201,15 @@ function Door({ run }: Props) {
         <button onClick={() => run.cross(true)}>
           <DoorOpen />
           <b>Leave it open</b>
-          <span>Friends can cross. So can the Blight.</span>
+          <span>{travelers[s.chapter]}</span>
         </button>
         <button onClick={() => run.cross(false)}>
           <DoorClosed />
           <b>Shut the door</b>
-          <span>The Blight loses a beat. Nothing follows.</span>
+          <span>The Blight loses a beat. The way back closes.</span>
         </button>
       </div>
+      <p className="mv-fine">{consequence}</p>
     </>
   )
 }
