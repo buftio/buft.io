@@ -159,7 +159,9 @@ export function desk(s: Save): Chapter {
           ? 'Lead the party out'
           : 'Recruit the second hire or leave',
         'lift',
-        'Another open seat is optional. The night watch needs at least one pair of hands.',
+        has(s, 'samuel') && has(s, 'aiko')
+          ? 'Both chairs are empty. Your new companions are waiting by the lift.'
+          : 'There is room for a second hire. Take the lift whenever you are ready.',
       ),
     ),
     spots: [

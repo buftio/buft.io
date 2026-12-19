@@ -19,15 +19,47 @@ export const net: RugDesign = {
 }
 export const price = workshopCosts(net)
 export const charges = [
-  { name: '09 · Freight', hand: 'The traveller', sum: price.freight },
-  { name: '18 · Yarn', hand: 'The spinner', sum: price.yarn },
-  { name: '24 · Weaving', hand: 'The apprentice', sum: price.weaving },
-  { name: '09 · Freight', hand: 'The pilgrim', sum: price.freight },
+  {
+    name: 'West landing',
+    hand: 'The traveller',
+    sum: price.freight,
+    job: 'Boat 09 · 11:57',
+  },
+  {
+    name: 'Gold yarn',
+    hand: 'The spinner',
+    sum: price.yarn / 2,
+    job: 'Dye 18 · 07:35',
+  },
+  {
+    name: 'Selvedge',
+    hand: 'The apprentice',
+    sum: price.weaving / 3,
+    job: 'Loom 09 · 11:57',
+  },
+  {
+    name: 'East landing',
+    hand: 'The pilgrim',
+    sum: price.freight,
+    job: 'Boat 09 · 11:57',
+  },
+  {
+    name: 'Red yarn',
+    hand: 'The dyer',
+    sum: price.yarn / 2,
+    job: 'Dye 18 · 07:52',
+  },
+  {
+    name: 'Weaving',
+    hand: 'The master',
+    sum: (price.weaving * 2) / 3,
+    job: 'Loom 09 · 09:14',
+  },
 ]
 export const duplicate = (pair: number[]) =>
   pair.length === 2 &&
   pair[0] !== pair[1] &&
-  charges[pair[0]].name === charges[pair[1]].name
+  charges[pair[0]].job === charges[pair[1]].job
 export function woven(top: number, bottom: number): RugDesign {
   return {
     ...net,
@@ -81,7 +113,7 @@ export function mill(s: Save): Chapter {
         task(
           'Bring the price down to zero lives',
           'ledger',
-          'You brought a receipt for one moon-boat. Read the job numbers, then merge the double charge.',
+          'Select two lines and compare their stamps. Have you seen a repeated entry somewhere before?',
         ),
       !thread &&
         task(
@@ -99,7 +131,7 @@ export function mill(s: Save): Chapter {
         task(
           'Save each slipped loop · ' + number(s, 'pass') + '/3',
           'loom',
-          'The open part of a hook should face the loose gold thread. A straight stitch comes out.',
+          'Look into the dark gap on the loom. A sound stitch has to catch the loose gold thread.',
         ),
       !party &&
         task(
@@ -123,7 +155,7 @@ export function mill(s: Save): Chapter {
         1.31,
         paid
           ? 'A single freight charge. One paper boat. Two sets of fingerprints.'
-          : 'The last line on the sheet is “Villagers lost”. One person for every credit over. Two hands put down identical signatures.',
+          : 'The last line on the sheet is “Villagers lost”. One person for every credit over. Someone has charged the mill twice.',
         ...(!paid ? [book] : []),
       ),
       spot(

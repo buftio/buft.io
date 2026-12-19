@@ -12,13 +12,7 @@ import {
 } from '@/cameos/lamplighters/models'
 import { WindowWorker } from '@/cameos/hiring/worker'
 import { gingerCat } from '@/travel/flight/ginger'
-import {
-  type Model,
-  type XYZ,
-  ink,
-  gold,
-  half,
-} from '@/three/clay/shaded/model'
+import { type Model, ink, gold, half } from '@/three/clay/shaded/model'
 import { has, owns, panes, type Point } from '../story/types'
 import {
   damp,
@@ -35,59 +29,8 @@ import {
   type StageProps,
 } from './craft'
 
-const axis = new T.Vector3(1, 0, 0)
+import { joints } from './pose'
 const hand = new T.Vector3()
-const pointing = new T.Vector3(0, 1, 0)
-function bend(bone: T.Object3D, dir: XYZ) {
-  const parent = bone.parent!.getWorldQuaternion(new T.Quaternion()).invert()
-  const old = pointing.clone().applyQuaternion(bone.quaternion)
-  const next = new T.Vector3(...dir).normalize().applyQuaternion(parent)
-  bone.quaternion.premultiply(new T.Quaternion().setFromUnitVectors(old, next))
-  const rest = bone.quaternion.clone()
-  const hinge = axis.clone().applyQuaternion(parent)
-  return (r: number) =>
-    bone.quaternion.setFromAxisAngle(hinge, r).multiply(rest)
-}
-function joints(body: T.Object3D) {
-  const limb = (key: string) => body.getObjectByName(key)!
-  const hips = limb('Hips')
-  const base = hips.position.clone()
-  const limbs = [-1, 1].map((side) => {
-    const k = side > 0 ? 'Left' : 'Right'
-    const thigh = bend(limb(k + 'UpLeg'), [0.023 * side, -0.45, 0.075])
-    const shin = bend(limb(k + 'Leg'), [-0.02 * side, -0.43, -0.09])
-    bend(limb(k + 'Foot'), [0.025 * side, -0.027, 0.09])
-    const upper = bend(limb(k + 'Arm'), [side * 0.098, -0.235, -0.012])
-    const lower = bend(limb(k + 'ForeArm'), [side * 0.046, -0.215, 0.195])
-    return { thigh, shin, upper, lower, side }
-  })
-  const head = limb('Head'),
-    tilt = head.rotation.x
-  return {
-    grip: limb('LeftHand'),
-    move(phase: number, walk: number, t: number, lit: boolean, hug: number) {
-      hips.position.y =
-        base.y +
-        walk * (Math.sin(2 * phase - 0.9) * 2.45 + 1.4) +
-        0.56 * Math.sin(t * 2.2)
-      hips.position.x = base.x + walk * 2.7 * Math.cos(phase)
-      head.rotation.x = tilt + 0.04 * Math.sin(t * 1.41) - 0.11
-      for (const { side, thigh, shin, upper, lower } of limbs) {
-        const swing = side * Math.sin(phase) * walk
-        const knee = Math.max(0, side * Math.cos(phase)) * walk
-        thigh(-swing * 0.53 - 0.18 * knee)
-        shin(swing * 0.078 + 0.73 * knee)
-        const hold = lit && side > 0
-        upper(
-          (hold ? -0.22 + 0.065 * swing : 0.33 * swing) -
-            hug * (1.24 + side * 0.11),
-        )
-        lower((hold ? -0.69 + 0.049 * swing : 0.25 * swing) - hug * 0.048)
-      }
-    },
-  }
-}
-
 function cage(m: Model) {
   const bronze = '#743c27'
   m.ring(bronze, [0, -0.08, 0], 0.094)

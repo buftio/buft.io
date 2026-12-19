@@ -182,6 +182,7 @@ test('each of the four findings can break the Mark independently', () => {
 })
 
 import {
+  charges,
   duplicate,
   holds,
   net,
@@ -197,6 +198,17 @@ test('the double entry is the only excess, and only a continuous repeat survives
   assert.equal(price.freight, 8)
   assert.ok(duplicate([0, 3]) && duplicate([3, 0]))
   assert.ok(!duplicate([0, 0]) && !duplicate([1, 2]))
+  const extras = charges.reduce((sum, r) => sum + r.sum, 0) - price.total
+  assert.equal(Math.round(100 * extras), 800)
+  assert.equal(charges[1].sum, charges[4].sum)
+  for (const [i, a] of charges.entries())
+    for (const [j, b] of charges.entries()) {
+      assert.equal(
+        duplicate([i, j]),
+        (i === 0 && j === 3) || (i === 3 && j === 0),
+      )
+      if (duplicate([i, j])) assert.equal(a.sum, b.sum)
+    }
   assert.deepEqual(woven(0, 0), net)
   for (let a = 0; a < 9; a++)
     for (let b = 0; b < 9; b++)

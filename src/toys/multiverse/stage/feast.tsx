@@ -174,9 +174,9 @@ export function Feast({ run }: StageProps) {
         </group>
       ))}
       {run.view.save.doors[7] && (
-        <group position={[-1.49, 0, -1.862]} rotation-y={0.519}>
+        <group position={[-1.692, 0.152, -1.584]} rotation-y={0.642}>
           <Shade r={0.59} />
-          <Figurine build={costumeGeometry} scale={0.96} />
+          <Figurine build={costumeGeometry} scale={1.14} />
         </group>
       )}
       {beat && (

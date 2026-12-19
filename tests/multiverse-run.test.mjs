@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { binding, keyDown } from '../src/toys/multiverse/keys.ts'
+import { projectMarker } from '../src/toys/multiverse/markers.ts'
 import { Run } from '../src/toys/multiverse/run.ts'
 import { fresh, readSave } from '../src/toys/multiverse/save.ts'
 import { chapter } from '../src/toys/multiverse/story/index.ts'
@@ -174,6 +175,26 @@ test('companions at the rim of the lake stay on shore and out of the fire', () =
       assert.ok(Math.hypot(pos[0] - hero.at[0], pos[1] - hero.at[1]) >= 0.75)
       for (const other of positions.slice(0, i))
         assert.ok(Math.hypot(other[0] - pos[0], other[1] - pos[1]) >= 0.56)
+    }
+  }
+})
+
+test('identical bearings still give two reachable leads below the objective', () => {
+  for (const [width, height] of [
+    [390, 844],
+    [1440, 900],
+    [844, 390],
+    [320, 568],
+  ]) {
+    const edge = projectMarker(width, height, -5314, -6311, false, [])
+    const next = projectMarker(width, height, -5314, -6311, false, [
+      [edge.x, edge.y],
+    ])
+    assert.ok(edge.off && next.off)
+    assert.ok(Math.hypot(edge.x - next.x, edge.y - next.y) > 75)
+    for (const p of [edge, next]) {
+      assert.ok(p.y >= 125 && p.y < height - 85)
+      assert.ok(p.x >= 25 && p.x <= width - 25)
     }
   }
 })

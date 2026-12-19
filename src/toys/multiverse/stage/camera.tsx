@@ -4,6 +4,8 @@ import { useEffect, useRef } from 'react'
 import * as T from 'three'
 import { attachFilm } from '@/three/canvas/film'
 import type { Run } from '../run'
+import { projectMarker } from '../markers'
+import type { Point } from '../story/types'
 import { ease, mix, type StageProps } from './craft'
 import { finalCamera } from './ending-camera'
 import { input } from './input'
@@ -21,7 +23,15 @@ const portraits: Record<string, number> = {
   spinner: 0.71,
   loom: 0.11,
   feast: -0.226,
-  float: 0.91,
+  float: -1.15,
+  spoon: 0.876,
+  order: -0.12,
+  sandals: 1.06,
+  rail: 0.053,
+  arch: -0.57,
+  lantern: 0.94,
+  lamp: 0.274,
+  parcel: -0.31,
   lampdesk: 0.54,
   cover: 0.14,
   barge: -0.32,
@@ -44,18 +54,21 @@ const portraits: Record<string, number> = {
   indigo: 0.14,
   rose: -0.15,
   lens: -0.54,
+  ladder: 0.366,
+  weavers: -0.37,
+  gatehouse: -0.21,
+  wardgate: -0.34,
   clerk: 1.13,
   seal: 0.66,
   files: 0.58,
   structure: -0.56,
-  route: 0.59,
+  route: -0.527,
   register: -0.79,
   stamp: -0.74,
   gate: -0.42,
   mint: -0.66,
   net: -0.51,
   kit: 0.32,
-  rail: 0.27,
   wire: -0.41,
   ship: -0.59,
   signal: -0.69,
@@ -207,20 +220,49 @@ function compose(run: Run, aspect: number) {
     const from = h.at
     const at = focus ? selected.at : from
     const page = focus && selected.id.startsWith('print-')
-    const angle = focus
+    const hand =
+      focus &&
+      ['sandals', 'spoon', 'order', 'float', 'kit', 'parcel'].includes(
+        selected.id,
+      )
+    const detail = hand || page
+    const shotAngle = focus
       ? page
         ? h.yaw
         : (portraits[selected.id] ?? h.yaw)
       : h.yaw
-    const inspect = focus ? 0.65 : 0
-    const pitch = page ? 1.01 : focus ? Math.min(0.49, h.pitch) : h.pitch
+    const approach = Math.atan2(from[0] - at[0], from[1] - at[1])
+    const offset = Math.atan2(
+      Math.sin(shotAngle - approach),
+      Math.cos(shotAngle - approach),
+    )
+    const angle =
+      hand && Math.abs(offset) < 0.632
+        ? shotAngle + (offset < 0 ? -1 : 1) * (0.632 - Math.abs(offset))
+        : shotAngle
+    const inspect = detail ? 0.92 : focus ? 0.65 : 0
+    const pitch = page
+      ? 1.01
+      : hand
+        ? selected.id === 'order'
+          ? 0.372
+          : 0.83
+        : focus
+          ? selected.id === 'rail' || selected.id === 'feast'
+            ? 0.704
+            : 0.49
+          : h.pitch
     const distance =
       (focus
-        ? page
+        ? detail
           ? 4.54
           : Math.min(h.distance, 7.1 + selected.radius * 1.24)
         : h.distance) * z
-    const lift = focus ? Math.min(2, selected.height) * 0.43 : 1.02
+    const lift = focus
+      ? selected.id === 'dock'
+        ? 1.42
+        : Math.min(2.85, selected.height) * 0.43
+      : 1.02
     target.set(mix(from[0], at[0], inspect), lift, mix(from[1], at[1], inspect))
     const d = distance * Math.cos(pitch)
     eye.set(
@@ -244,6 +286,7 @@ function placeMarkers(
   width: number,
   height: number,
 ) {
+  const reserved: Point[] = []
   for (const o of run.area.spots) {
     const node = document.getElementById('mv-' + o.id)
     if (!node) continue
@@ -255,22 +298,20 @@ function placeMarkers(
     const behind = p.z > 1
     const dx = (behind ? -p.x : p.x) * width * 0.5
     const dy = (behind ? p.y : -p.y) * height * 0.5
-    const margin = Math.min(height * 0.36, width < 710 ? 137 : 124)
-    const scale = Math.max(
-      Math.abs(dx) / (width * 0.5 - 34),
-      Math.abs(dy) / (height * 0.5 - margin),
-      0.0001,
-    )
-    const off = behind || scale > 1
+    const {
+      x: left,
+      y: pos,
+      off,
+      below,
+    } = projectMarker(width, height, dx, dy, behind, active ? reserved : [])
+    if (active) reserved.push([left, pos])
     node.style.visibility = off && !active ? 'hidden' : 'visible'
     if (off && !active) continue
-    const left = width * 0.5 + (off ? dx / scale : dx)
-    const pos = height * 0.5 + (off ? dy / scale : dy)
     const edge = String(off)
     const side = left < 116 ? 'left' : left > width - 116 ? 'right' : ''
     if (node.dataset.edge !== edge) node.dataset.edge = edge
     if (node.dataset.side !== side) node.dataset.side = side
-    node.style.setProperty('--label-top', pos < margin + 25 ? '41px' : 'auto')
+    node.style.setProperty('--label-top', below ? '41px' : 'auto')
     node.style.transform =
       'translate3d(' + left.toFixed(1) + 'px,' + pos.toFixed(1) + 'px,0)'
     if (off) node.style.setProperty('--bearing', Math.atan2(dy, dx) + 'rad')

@@ -5,9 +5,15 @@ export class Music {
   private ctx?: AudioContext
   private master?: GainNode
   private bed?: GainNode
+  private room?: GainNode
   private next = 0
   private pulse = 0
   private lastStep = 0
+  private hush = false
+  private airAt = 0
+  private emberAt = 0
+  private breath = false
+  private scene = -1
   private noise?: AudioBuffer
   wake(volume: number) {
     try {
@@ -15,9 +21,21 @@ export class Music {
         const c = (this.ctx = new AudioContext())
         const master = (this.master = c.createGain())
         master.gain.value = volume * 0.48
-        master.connect(c.destination)
+        const guard = c.createDynamicsCompressor()
+        guard.threshold.value = -7
+        guard.knee.value = 5
+        guard.ratio.value = 8
+        master.connect(guard).connect(c.destination)
+        const room = (this.room = c.createGain())
+        room.connect(master)
         this.bed = c.createGain()
-        this.bed.connect(master)
+        this.bed.connect(room)
+        const echo = c.createDelay(0.5)
+        const decay = c.createGain()
+        echo.delayTime.value = 0.287
+        decay.gain.value = 0.135
+        this.bed.connect(echo).connect(decay).connect(room)
+        decay.connect(echo)
         const noise = (this.noise = c.createBuffer(
           1,
           c.sampleRate * 2,
@@ -56,14 +74,14 @@ export class Music {
     attack = 0.008,
   ) {
     const c = this.ctx
-    if (!c || !this.bed || c.state !== 'running') return
+    if (!c || !this.bed || c.state === 'closed') return
     const t = c.currentTime + delay,
       osc = c.createOscillator(),
       gain = c.createGain()
     osc.type = wave
     osc.frequency.value = f
     gain.gain.setValueAtTime(0.0001, t)
-    gain.gain.exponentialRampToValueAtTime(volume, t + attack)
+    gain.gain.exponentialRampToValueAtTime(Math.min(0.52, volume), t + attack)
     gain.gain.exponentialRampToValueAtTime(0.0001, t + seconds)
     osc.connect(gain).connect(this.bed)
     osc.start(t)
@@ -83,7 +101,7 @@ export class Music {
     ])
       this.tone(f * k, amp, length / (k * 0.4 + 0.6))
   }
-  rustle(f = 820, volume = 0.1, duration = 0.16) {
+  rustle(f = 820, volume = 0.1, duration = 0.16, attack = 0, pan = 0) {
     const c = this.ctx
     if (!c || !this.noise || !this.bed || c.state !== 'running') return
     const src = c.createBufferSource(),
@@ -92,18 +110,73 @@ export class Music {
     src.buffer = this.noise
     filter.type = 'bandpass'
     filter.frequency.value = f
-    g.gain.value = volume
+    g.gain.setValueAtTime(attack ? 0.0001 : volume, c.currentTime)
+    if (attack) g.gain.linearRampToValueAtTime(volume, c.currentTime + attack)
     g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + duration)
-    src.connect(filter).connect(g).connect(this.bed)
+    const panner = c.createStereoPanner()
+    panner.pan.value = pan
+    src.loop = true
+    src.connect(filter).connect(g).connect(panner).connect(this.bed)
     src.start(0, Math.random(), duration)
+  }
+  private landscape(chapter: number, t: number, film: number) {
+    const lake = chapter === 0 || chapter === 10
+    const fire = film < 0 ? lake : (film >= 18 && film < 32) || film >= 83
+    if (fire && t > this.emberAt) {
+      this.rustle(
+        1300 + Math.random() * 2300,
+        0.047 + Math.random() * 0.09,
+        0.07 + Math.random() * 0.11,
+        0,
+        -0.37 + Math.random() * 0.22,
+      )
+      this.emberAt = t + 0.133 + Math.random() * 0.71
+    }
+    if (film >= 27 && film < 30 && !this.breath) {
+      this.rustle(755, 0.126, 2.4, 0.78, 0.21)
+      this.breath = true
+    }
+    if (film < 27) this.breath = false
+    if (chapter !== this.scene) {
+      this.airAt = t + 0.47
+      this.scene = chapter
+    }
+    if (t < this.airAt) return
+    if (film >= 0 && (film < 7 || (film >= 34 && film < 52) || film >= 76))
+      return
+    this.airAt = t + 5 + Math.random() * 5.2
+    const pan = Math.random() * 1.25 - 0.625
+    if (lake || chapter === 4) {
+      this.rustle(510, 0.117, 3.81, 1.36, pan)
+      if (chapter === 4) {
+        this.tone(98, 0.132, 4.66, 0, 'triangle', 0.781)
+        this.tone(149, 0.082, 3.86, 0.132, 'sine', 0.611)
+      }
+    } else if (chapter === 1 || chapter === 2) {
+      this.rustle(chapter === 1 ? 831 : 273, 0.094, 3.67, 1.23, pan)
+    } else if (chapter === 3 || chapter === 9) {
+      this.rustle(390, 0.14, 0.35, 0, pan)
+      this.tone(chapter === 3 ? 277 : 131, 0.04, 0.27, 0.19, 'triangle')
+    } else if (chapter === 5) this.rustle(1333, 0.08, 0.58, 0.115, pan)
+    else if (chapter === 6 || chapter === 8) {
+      this.tone(63, 0.118, 0.44, 0, 'sine', 0.045)
+      this.tone(73, 0.063, 0.33, 0.226, 'sine', 0.03)
+    } else if (chapter === 7) {
+      this.tone(1174, 0.036, 1.92)
+      this.tone(1763, 0.023, 2.27, 0.241)
+    }
   }
   tick(chapter: number, walk: boolean, intro: number) {
     const c = this.ctx
     if (!c || !this.bed || c.state !== 'running') return
     const t = c.currentTime
     const quiet = (intro >= 35 && intro < 38) || (intro >= 76 && intro < 83)
-    this.bed.gain.setTargetAtTime(quiet ? 0 : 1, t, 0.028)
+    if (quiet !== this.hush) {
+      this.hush = quiet
+      this.room?.gain.setTargetAtTime(quiet ? 0 : 1, t, 0.017)
+    }
     if (quiet) return
+    this.landscape(chapter, t, intro)
     if (walk && t > this.lastStep + 0.31) {
       this.rustle(320, 0.34, 0.16)
       this.rustle(1410, 0.075, 0.13)
@@ -112,7 +185,8 @@ export class Music {
     if (
       t < this.next ||
       (intro >= 0 && intro < 7) ||
-      (intro >= 38 && intro < 64)
+      (intro >= 38 && intro < 64) ||
+      intro >= 76
     )
       return
     const melody = [0, 2, 1, 4, 3, 1, 2, 5, 4, 3, 2, 1]

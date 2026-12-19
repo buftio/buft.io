@@ -330,8 +330,8 @@ export function Cafe({ run }: StageProps) {
       {!owns(save, 'Order slip') && !has(save, 'word') && (
         <SetPiece
           build={inkSlip}
-          position={[-6.77, 1.31, -2.411]}
-          rotation-y={0.72}
+          position={[-6.68, 1.31, -2.305]}
+          rotation-y={0.23}
         />
       )}
       <SetPiece build={Spoon} position={[-7.46, 0, 2.33]} />

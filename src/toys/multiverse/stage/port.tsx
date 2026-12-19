@@ -240,8 +240,9 @@ export function Port({ run, low }: StageProps & { low: boolean }) {
       {run.view.save.doors[2] && (
         <SetPiece
           build={wetForm}
-          position={[-9.87, 0.031, -0.63]}
-          rotation-y={0.14}
+          position={[-10.22, 0.107, -1.16]}
+          rotation-y={-0.91}
+          scale-x={-1}
         />
       )}
       <SetPiece

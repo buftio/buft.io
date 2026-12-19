@@ -13,9 +13,16 @@
   width: 100%;
   text-align: left;
   align-items: center;
-  padding: 13px 12px;
+  padding: 9px 10px;
   gap: 8px;
   border-bottom: 1px solid #6c40263b;
+}
+.mv-accounts small {
+  display: block;
+  color: #764127;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.015em;
 }
 .mv-accounts i {
   font-family: Georgia, serif;
@@ -35,7 +42,10 @@
 .mv-accounts > button[data-picked='true'] {
   box-shadow: inset 3px 0 #8e4722;
 }
-.mv-accounts > button[data-merged='true']:nth-of-type(4) {
+.mv-accounts > button:disabled {
+  opacity: 0.93;
+}
+.mv-accounts > button[data-merged='true'] ~ button[data-merged='true'] {
   text-decoration: line-through;
   text-decoration-color: #a4352c;
   text-decoration-thickness: 2px;

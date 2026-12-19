@@ -28,7 +28,10 @@ const supplies: Record<string, [string, string]> = {
     'A warning someone drew from the other side of the lens.',
     'compare',
   ],
-  'Double receipt': ['Two arrivals. One paper boat. One job number.', 'ledger'],
+  'Double receipt': [
+    'One fare per passage. Boat 09 arrived twice at 11:57.',
+    'ledger',
+  ],
   'Glass jar': [
     'Three buttons. It could cover the fire, if every door were shut.',
     'coals',

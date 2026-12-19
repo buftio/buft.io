@@ -87,7 +87,7 @@ export function War({ run }: Props) {
     const trial = campaign(history)
     if (!trial.scan(maw)) return
     if (!watching) {
-      run.music.tone(535, 2.4, 0.6)
+      run.music.tone(535, 0.14, 2.4)
       run.apply({ flag: 'watching' })
     } else if (trial.scan(tick)) {
       run.act({

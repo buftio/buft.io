@@ -168,8 +168,8 @@ export class Run {
     this.beatTime = 0
     if (beat === 'twin') {
       this.music.rustle(170, 0.62, 0.46)
-      this.music.tone(82, 4.54, 0.36, 2.3)
-      this.music.tone(123, 5.1, 0.24, 3.45)
+      this.music.tone(82, 0.36, 4.54, 2.3, 'sine', 0.61)
+      this.music.tone(123, 0.24, 5.1, 3.45, 'sine', 1.23)
     }
     if (beat === 'bird') this.music.songbird()
     this.update({
