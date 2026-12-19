@@ -1,7 +1,7 @@
 export const siteUrl = 'https://buft.io'
 export const contactEmail = 'igor@buft.io'
 export const role = 'Staff software engineer'
-export const homeTitle = `Igor Ostanin — ${role} · buft.io`
+export const homeTitle = `Igor Ostanin — ${role} at Wabi`
 export const shrinePath = '/play/carving'
 
 export const profiles = [
@@ -19,4 +19,4 @@ export const glitePaper = {
   url: 'https://arxiv.org/abs/2606.27416',
 }
 export const description =
-  'Igor Ostanin is a staff software engineer working on personal AI at Wabi. His projects span voice AI at Glite, lab tools at Quantori and EPAM, Halo and FIFA.'
+  'Staff software engineer building a personal agent at Wabi that organizes your life. Step into my CV as nine playable 3D worlds on a lotus lake.'
