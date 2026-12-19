@@ -15,6 +15,7 @@ import { projects } from '@/lib/projects'
 import { useTravel } from '../../travel/world-travel'
 import { tuning } from '../../travel/worlds'
 import { lakeClear, lakeZoom, prepareInLake } from './launch'
+import { crossingLayer } from '../order'
 
 const vertexShader = `
   varying vec2 point;
@@ -96,7 +97,7 @@ export function LakeLight({ reduced }: { reduced: boolean }) {
     const warm = !reduced && !bloom && preparation.current === 'compiled'
     if (warm) preparation.current = 'ready'
     const ready = preparation.current === 'ready'
-    camera.layers.set(ready && t > lakeClear ? 1 : 0)
+    camera.layers.set(ready && t > lakeClear ? crossingLayer : 0)
     const mesh = mask.current!
     mesh.visible = warm || (ready && t > 0 && t <= lakeClear)
     if (!mesh.visible) return

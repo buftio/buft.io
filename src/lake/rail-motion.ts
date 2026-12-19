@@ -1,4 +1,4 @@
-export type RailMotion = { position: number; velocity: number }
+type RailMotion = { position: number; velocity: number }
 
 export function advanceRail(motion: RailMotion, target: number, delta: number) {
   const offset = motion.position - target

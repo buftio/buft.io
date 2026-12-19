@@ -9,13 +9,12 @@ import { useTravel } from '../../travel/world-travel'
 import { ProjectReflection } from './project-reflection'
 import { Flower } from './flower'
 import type { Ripples } from '../ripples'
-import { ReflectionMaterial } from '../valley'
+import { ReflectionMaterial } from '../reflection-material'
 import { FlameMaterial } from '../fire'
-import {
-  petalCount,
-  etchPetal,
-  petalGeometry,
-} from '../../three/props/lotus-geometry'
+import { petalCount, petalGeometry } from '../../three/props/lotus-geometry'
+import { etchPetal } from './petal-shader'
+import { bloomStride, poseStride } from './state'
+import { frameOrder } from '../order'
 
 const count = projects.length
 const lantern = {
@@ -35,11 +34,17 @@ export function Lotuses({
   ripples,
   sky,
 }: SceneProps & { ripples: Ripples; sky: LakeSky }) {
-  const blooms = useMemo(() => ({ value: new Float32Array(count * 4) }), [])
+  const blooms = useMemo(
+    () => ({ value: new Float32Array(count * bloomStride) }),
+    [],
+  )
   const travel = useTravel()
-  const motion = useMemo(() => ({ value: new Float32Array(3 * count) }), [])
-  // Sample after Valley advances the ripples (-0.5) and before each
-  // Flower reads the pose (0), including on the first frame of a tap.
+  const motion = useMemo(
+    () => ({ value: new Float32Array(count * poseStride) }),
+    [],
+  )
+  // Sample after Valley advances the ripples and before each Flower reads
+  // the pose, including on the first frame of a tap.
   useFrame(() => {
     if (reduced) {
       if (!travel.current.bloom) motion.value.fill(0)
@@ -49,7 +54,7 @@ export function Lotuses({
       const [x, , z] = centres[i]
       floatLotus(motion.value, i, x, z, sky.time.value, ripples)
     }
-  }, -0.25)
+  }, frameOrder.float)
   const petals = useRef<THREE.InstancedMesh>(null)
   const flames = useRef<THREE.InstancedMesh>(null)
   const water = useRef<THREE.InstancedMesh>(null)

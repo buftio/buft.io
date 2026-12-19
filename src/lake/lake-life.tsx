@@ -4,6 +4,7 @@ import * as THREE from 'three'
 import { projectAngle, waterLevel } from '@/lib/projects'
 import type { Ripples } from './ripples'
 import { aboveWords, arrivalAngle, shoreRise } from './camera'
+import { frameOrder } from './order'
 import { hasBoat, Skiff, Origami } from '../cameos/boat/skiff'
 
 function Crossing({
@@ -253,7 +254,7 @@ export function LakeLife({
     trout.rotation.z =
       Math.sign(span) * Math.atan2(height * (1 - 2 * u), Math.abs(span))
     tail.current!.rotation.y = Math.sin(u * 24) * 0.65
-  }, -0.75)
+  }, frameOrder.life)
   return (
     <group ref={bank} position-y={waterLevel}>
       {visited && <Crossing reduced={reduced} />}

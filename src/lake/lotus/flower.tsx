@@ -10,6 +10,8 @@ import { useTravel } from '../../travel/world-travel'
 import { prepareInLake } from './launch'
 import { ease } from '../../three/clay/joints'
 import { miniature } from './miniatures/collection'
+import { bloomAt, bloomStride, poseAt, poseStride } from './state'
+import { crossingLayer, frameOrder } from '../order'
 
 const radius = 1.35
 // The first lotus is already open to 0.83 on arrival. The wake belongs to the next lift.
@@ -136,24 +138,30 @@ export function Flower({
       const { x, z } = root.position
       ripples.add(x, z, 0.29)
     }
-    // One vec4 per lotus holds size, opening, model scale and clearance angle.
-    const base = index * 4
+    const base = index * bloomStride
     const spread = ease((approach - 0.39) / 0.61)
     const recede =
       !launch && travel.current.bloom ? travel.current.bloom.approach : 0
-    blooms[base] = state.scale * (1 + 0.28 * spread - 0.32 * recede)
-    blooms[base + 1] = state.bloom
+    blooms[base + bloomAt.scale] =
+      state.scale * (1 + 0.28 * spread - 0.32 * recede)
+    blooms[base + bloomAt.opening] = state.bloom
     const raised = Math.fround(
-      follow(blooms[base + 2], model.current ? amount : 0, delta, 8, still),
+      follow(
+        blooms[base + bloomAt.raised],
+        model.current ? amount : 0,
+        delta,
+        8,
+        still,
+      ),
     )
     if (
       !reduced &&
       (state.bloom !== previous ||
         state.scale !== scale ||
-        raised !== blooms[base + 2])
+        raised !== blooms[base + bloomAt.raised])
     )
       invalidate()
-    blooms[base + 2] = raised
+    blooms[base + bloomAt.raised] = raised
     const distance = camera.position.distanceTo(root.position)
     const pixels =
       (size.height * camera.projectionMatrix.elements[5]) / (2 * distance)
@@ -168,7 +176,7 @@ export function Flower({
     if (!model.current) return
     const { body, open: unfold, tick, aim } = model.current
     if (!launch && body.renderOrder) {
-      body.layers.disable(1)
+      body.layers.disable(crossingLayer)
       body.renderOrder = 0
       body.material.transparent = false
       unfold(0, 1)
@@ -176,11 +184,12 @@ export function Flower({
     if (!plinth.visible) return void body.removeFromParent()
     if (!body.parent) plinth.add(body)
     const time = launch?.time ?? sky.time.value
+    const pose = index * poseStride
     const a = state.attention
-    plinth.position.y = motion[index * 3 + 1]
+    plinth.position.y = motion[pose + poseAt.lift]
     plinth.scale.setScalar(raised * (1 + 0.085 * a))
     plinth.rotation.set(
-      motion[index * 3],
+      motion[pose + poseAt.pitch],
       projectAngle(index) -
         0.24 -
         (index === 0
@@ -188,7 +197,7 @@ export function Flower({
           : 0) +
         0.036 * Math.sin(0.87 * time) +
         0.15 * a,
-      motion[index * 3 + 2],
+      motion[pose + poseAt.roll],
       'ZXY',
     )
     if (launch) {
@@ -196,7 +205,7 @@ export function Flower({
       plinth.rotation.x *= 1 - approach
       plinth.rotation.z *= 1 - approach
       plinth.position.y = plinth.position.y * (1 - approach) + launch.rise
-      body.layers.enable(1)
+      body.layers.enable(crossingLayer)
       body.renderOrder = 101
       body.material.transparent = true
       const target =
@@ -207,8 +216,8 @@ export function Flower({
       if (lamp) launch.beacon = body.localToWorld(lamp).project(camera)
     }
     const clearance = tick(time, a, sky.moon.value, approach)
-    blooms[base + 3] = Math.max(clearance, 1.46 * spread)
-  })
+    blooms[base + bloomAt.clearance] = Math.max(clearance, 1.46 * spread)
+  }, frameOrder.flower)
   return (
     <group position={projectPosition(index)} ref={group}>
       <group ref={holder} />

@@ -24,7 +24,10 @@ import { useCreditPosition } from './credit-position'
 import { Lotuses } from './lotus/lotuses'
 import { Embers, FireLights } from './fire'
 import { clearModels, Rock, Samurai } from './samurai'
-import { clearPainting, Valley, ReflectionMaterial, Leaves } from './valley'
+import { clearPainting, Valley } from './valley'
+import { ReflectionMaterial } from './reflection-material'
+import { Leaves } from './leaves'
+import { frameOrder } from './order'
 import { LakeLife } from './lake-life'
 import { lakeSky } from './sunset'
 import { Verge } from './verge'
@@ -181,7 +184,7 @@ function CameraRail(
       const p = focus.current.project(camera)
       passage.aim((1 + p.x) / 2, (1 - p.y) / 2)
     }
-  }, -1)
+  }, frameOrder.rail)
   return null
 }
 
