@@ -1,5 +1,6 @@
 import { useRef, useEffect, useState } from 'react'
 import { Check, ChevronRight, X, Volume2 } from 'lucide-react'
+import { Dawnhold } from './dawnhold'
 import { Lens } from './lens'
 import { Docking } from './docking'
 import { Hiring } from './hiring'
@@ -151,7 +152,17 @@ function Sketch({ picture }: { picture: string }) {
     </svg>
   )
 }
-const tests = [ImageTest, ImageTest, Kick, Belts, Audit, Hiring, Docking, Lens]
+const tests = [
+  ImageTest,
+  ImageTest,
+  Kick,
+  Belts,
+  Audit,
+  Hiring,
+  Docking,
+  Lens,
+  Dawnhold,
+]
 export function Notebook({ run }: Props) {
   const { panel, save } = run.view
   const writing = panel === 'book'
@@ -167,7 +178,11 @@ export function Notebook({ run }: Props) {
             <p className="mv-mistake">
               <s>{c.wrong}</s>
             </p>
-            <p>My hand. My ink. I don’t remember writing this.</p>
+            <p>
+              {save.flags.includes('other')
+                ? 'His book and mine. He wrote it first.'
+                : 'My hand. My ink. I don’t remember writing this.'}
+            </p>
           </>
         )}
         <div className="mv-rule" />

@@ -129,6 +129,34 @@ function Handles({ run }: Props) {
     </div>
   )
 }
+function Caption({ run }: Props) {
+  const line = useRef<HTMLParagraphElement>(null)
+  const beat = run.view.beat!
+  useEffect(() => {
+    const tick = () => {
+      if (!line.current) return
+      const t = run.beatTime
+      const text =
+        beat === 'twin'
+          ? t < 3
+            ? scenes.twin.caption
+            : t < 8
+              ? '“I never blinked. Ten years. Then once.”'
+              : 'The voice telling the story was coming from my mouth.'
+          : beat === 'maw' && t > 3.3
+            ? 'Then we looked away.'
+            : beat === 'ring' && t > 3.63
+              ? 'The guard stands watch. The Eye is closed.'
+              : scenes[beat].caption
+      if (line.current.textContent !== text) line.current.textContent = text
+    }
+    tick()
+    const id = setInterval(tick, 100)
+    return () => clearInterval(id)
+  }, [beat, run])
+  return <p ref={line}>{scenes[beat].caption}</p>
+}
+
 export function Hud({ run }: Props) {
   const { save, note, failedSave, near } = run.view
   const c = save.chapter,
@@ -137,7 +165,7 @@ export function Hud({ run }: Props) {
   if (beat)
     return (
       <div className="mv-filmbeat">
-        <p>{scenes[beat].caption}</p>
+        <Caption run={run} />
         <button onClick={() => run.skip()}>Skip scene</button>
       </div>
     )

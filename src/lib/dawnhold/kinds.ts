@@ -1,4 +1,4 @@
-import type { Squad, War } from './sim'
+import type { Squad, War } from './sim.ts'
 
 const GUARD = 0
 export const LARD = 1

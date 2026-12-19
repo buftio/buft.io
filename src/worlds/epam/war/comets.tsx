@@ -3,7 +3,7 @@
 import { useFrame } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
-import { BLAST, FALL, type War } from './sim'
+import { BLAST, FALL, type War } from '../../../lib/dawnhold/sim.ts'
 
 const MAX = 48
 const SKY = BLAST * 7

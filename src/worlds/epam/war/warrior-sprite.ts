@@ -1,4 +1,4 @@
-import { STATES } from './kinds'
+import { STATES } from '../../../lib/dawnhold/kinds.ts'
 import { skins } from './warrior-shader'
 
 export const sprite = {

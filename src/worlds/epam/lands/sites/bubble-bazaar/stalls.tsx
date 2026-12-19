@@ -12,8 +12,13 @@ import {
   podiumGeometry,
   shadyGeometry,
   stallGeometry,
-} from './shapes'
-import { boost, kickAt, pose, type Mood } from './kit'
+} from '../../../../../cameos/bazaar/shapes'
+import {
+  boost,
+  kickAt,
+  pose,
+  type Mood,
+} from '../../../../../cameos/bazaar/kit'
 
 const KINDS = [0, 1, 2, 3]
 const SHADY_SIZE = 115

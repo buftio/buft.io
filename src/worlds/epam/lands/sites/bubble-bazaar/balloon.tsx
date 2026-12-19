@@ -16,8 +16,8 @@ import {
   part,
   TEAL,
   type Mood,
-} from './kit'
-import { folkGeometry } from './shapes'
+} from '../../../../../cameos/bazaar/kit'
+import { folkGeometry } from '../../../../../cameos/bazaar/shapes'
 
 export const BALLOON = 240
 export const POLE = 1.05

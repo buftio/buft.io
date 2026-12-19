@@ -131,3 +131,52 @@ test('Pip shields the bed and open doors each cost one extra wave', () => {
     assert.equal(v.lives, 3)
   }
 })
+
+import {
+  campaign,
+  maw,
+  tick,
+  testMark,
+} from '../src/toys/multiverse/campaign.ts'
+import { breakAt, lamps, label } from '../src/toys/multiverse/story/lens.ts'
+
+test('same formula, different names, and the villager always marks a third lamp', () => {
+  const end = label(3, 0),
+    middle = label(3, 1)
+  assert.equal(end.formula, middle.formula)
+  assert.equal(end.name, 'propan-1-ol')
+  assert.equal(middle.name, 'propan-2-ol')
+  for (const [a] of lamps.entries())
+    for (const [b] of lamps.entries()) {
+      if (a === b) continue
+      const mark = breakAt([a, b])
+      assert.ok(lamps[mark])
+      assert.ok(![a, b].includes(mark))
+    }
+})
+test('the chain of five lights can be built either way after the mine, with oil for just two sweeps', () => {
+  assert.equal(campaign('').place(1), 'dark')
+  assert.equal(campaign('').place(0), 'mine')
+  assert.equal(campaign('0').place(4), 'dark')
+  for (const path of ['012345', '015432', '012534']) {
+    const field = campaign(path)
+    assert.equal(field.complete, true)
+    assert.equal(field.war.mines.length, 1)
+    assert.equal(field.war.squads.length, 5)
+    assert.ok(field.war.squads.every((s) => s.from))
+    assert.ok(field.scan(maw))
+    assert.ok(field.scan(tick))
+    assert.deepEqual(field.war.spotted, [true, true])
+    assert.ok(!field.scan(maw))
+  }
+  const detour = campaign('061234')
+  assert.equal(detour.place(5), 'poor')
+  assert.equal(detour.complete, false)
+  assert.equal(campaign('0').oil, 279)
+})
+test('each of the four findings can break the Mark independently', () => {
+  const right = [1, 0, 1, 0]
+  assert.equal(testMark(right), undefined)
+  for (const [n] of right.entries())
+    assert.ok(testMark(right.map((v, i) => (n === i ? 1 - v : v))))
+})

@@ -7,6 +7,7 @@ import { Blink } from './blink'
 import { Crossing } from './crossing'
 import { Director } from './camera'
 import { Party } from './cast'
+import { Kingdom } from './kingdom'
 import { Glasshouse } from './lens'
 import { Ward } from './ward'
 import { Desk } from './desk'
@@ -39,7 +40,17 @@ function Destination({ run }: StageProps) {
     </mesh>
   )
 }
-const worlds = [Shore, Cafe, Pitch, Customs, Port, Desk, Ward, Glasshouse]
+const worlds = [
+  Shore,
+  Cafe,
+  Pitch,
+  Customs,
+  Port,
+  Desk,
+  Ward,
+  Glasshouse,
+  Kingdom,
+]
 function World({ run, low }: StageProps & { low: boolean }) {
   const { mode, save } = run.view
   if (mode === 'travel')
@@ -93,12 +104,16 @@ function World({ run, low }: StageProps & { low: boolean }) {
       />
       <Scene run={run} low={low} />
       {mode === 'intro' && run.view.shot === 3 && <Blink run={run} />}
-      {playing && run.view.panel !== 'encounter' && (
-        <>
-          <Party run={run} />
-          <Destination run={run} />
-        </>
-      )}
+      {playing &&
+        run.view.panel !== 'encounter' &&
+        !['child', 'ring', 'maw', 'twin', 'embrace'].includes(
+          run.view.beat ?? '',
+        ) && (
+          <>
+            <Party run={run} />
+            <Destination run={run} />
+          </>
+        )}
     </>
   )
 }

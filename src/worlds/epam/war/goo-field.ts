@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import type { War } from './sim'
+import type { War } from '../../../lib/dawnhold/sim.ts'
 
 export function softTexture(war: War) {
   const soft = new THREE.DataTexture(

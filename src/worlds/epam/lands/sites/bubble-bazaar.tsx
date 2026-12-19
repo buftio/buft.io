@@ -9,7 +9,7 @@ import { Balloon } from './bubble-bazaar/balloon'
 import { Bunting } from './bubble-bazaar/bunting'
 import { Film } from './bubble-bazaar/film'
 import { Folk } from './bubble-bazaar/folk'
-import type { Mood } from './bubble-bazaar/kit'
+import type { Mood } from '../../../../cameos/bazaar/kit'
 import { Stalls } from './bubble-bazaar/stalls'
 
 export default function Scene({ land, reduced }: SceneProps) {

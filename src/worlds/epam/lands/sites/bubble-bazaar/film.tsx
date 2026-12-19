@@ -4,7 +4,7 @@ import { useFrame } from '@react-three/fiber'
 import { useEffect, useMemo, useRef, type RefObject } from 'react'
 import * as THREE from 'three'
 import { BUBBLES, STALLS, BLOWER, PEARLS, SHADY_B } from './data'
-import { boost, hash, lift, type Mood } from './kit'
+import { boost, hash, lift, type Mood } from '../../../../../cameos/bazaar/kit'
 
 const vertex = `
 attribute vec3 aFilm;

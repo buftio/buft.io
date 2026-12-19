@@ -163,6 +163,11 @@ export class Run {
   scene(beat: Scene) {
     this.hero.stop()
     this.beatTime = 0
+    if (beat === 'twin') {
+      this.music.rustle(170, 0.62, 0.46)
+      this.music.tone(82, 4.54, 0.36, 2.3)
+      this.music.tone(123, 5.1, 0.24, 3.45)
+    }
     if (beat === 'bird') {
       const trill = [1174, 1450, 1773, 1297, 1380, 1834, 1620, 2110]
       trill.forEach((f, i) => this.music.tone(f, 0.086, 0.2, 1.45 + i * 0.104))
@@ -300,6 +305,10 @@ export class Run {
     if (!owns(s, 'Paper lantern'))
       return this.notice('Find the paper lantern on the stone.')
     if (!has(s, 'wick')) return this.seek('fire')
+    if (!on && has(s, 'swept') && !has(s, 'spent')) {
+      this.act({ label: '', flag: 'spent', flame: false, beat: 'twin' })
+      return
+    }
     if (has(s, 'spent'))
       return this.notice('The flame is spent. The panes still shine.')
     if (!has(s, 'joined')) return this.seek('moon')

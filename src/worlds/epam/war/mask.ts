@@ -6,7 +6,7 @@ import {
   type SlideMeta,
 } from '../slide-data'
 import baked from './fat-deposits.json'
-import { CELL } from './sim'
+import { CELL } from '../../../lib/dawnhold/sim.ts'
 import { terrain } from './terrain'
 
 export type TerrainTile = { x: number; y: number; blob: Blob }

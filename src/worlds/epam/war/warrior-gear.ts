@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { BELL, GOOSE, LARD, NET, STAR } from './kinds'
+import { BELL, GOOSE, LARD, NET, STAR } from '../../../lib/dawnhold/kinds.ts'
 import {
   at,
   BELLY,

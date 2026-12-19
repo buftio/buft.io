@@ -1,4 +1,4 @@
-import { CELL, reach, type Squad, type War } from './sim'
+import { CELL, reach, type Squad, type War } from '../../../lib/dawnhold/sim.ts'
 
 export const PATROL = 0
 const FIGHT = 1

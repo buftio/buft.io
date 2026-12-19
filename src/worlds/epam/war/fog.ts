@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { CELL, type War } from './sim'
+import { CELL, type War } from '../../../lib/dawnhold/sim.ts'
 
 export const fog = {
   uFog: { value: null as THREE.DataTexture | null },

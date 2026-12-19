@@ -15,7 +15,7 @@ import {
 import { fitView } from '../src/worlds/epam/slide-data.ts'
 import { LANDS } from '../src/worlds/epam/lands/registry.ts'
 import { LORE } from '../src/worlds/epam/lands/lore.ts'
-import { CASTLES, DEPOSITS } from '../src/worlds/epam/war/sites.ts'
+import { CASTLES, DEPOSITS } from '../src/lib/dawnhold/sites.ts'
 
 const meta = { width: 48500, height: 43500 }
 const castle = CASTLES.find((c) => c.id === 'dawnhold')

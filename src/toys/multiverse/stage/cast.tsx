@@ -22,6 +22,7 @@ import {
 import { has, owns } from '../story/types'
 import {
   damp,
+  ease,
   Drift,
   Figurine,
   finishClay,
@@ -64,7 +65,7 @@ function joints(body: T.Object3D) {
     tilt = head.rotation.x
   return {
     grip: limb('LeftHand'),
-    move(phase: number, walk: number, t: number, lit: boolean) {
+    move(phase: number, walk: number, t: number, lit: boolean, hug: number) {
       hips.position.y =
         base.y +
         walk * (Math.sin(2 * phase - 0.9) * 2.45 + 1.4) +
@@ -77,8 +78,11 @@ function joints(body: T.Object3D) {
         thigh(-swing * 0.53 - 0.18 * knee)
         shin(swing * 0.078 + 0.73 * knee)
         const hold = lit && side > 0
-        upper(hold ? -0.22 + 0.065 * swing : 0.33 * swing)
-        lower(hold ? -0.69 + 0.049 * swing : 0.25 * swing)
+        upper(
+          (hold ? -0.22 + 0.065 * swing : 0.33 * swing) -
+            hug * (1.24 + side * 0.11),
+        )
+        lower((hold ? -0.69 + 0.049 * swing : 0.25 * swing) - hug * 0.048)
       }
     },
   }
@@ -192,7 +196,11 @@ export function Traveller({
   const walk = useRef(0)
   const holder = useRef<T.Group>(null)
   const save = run.view.save
-  const lit = !other && !seated && owns(save, 'Paper lantern')
+  const lit =
+    !other &&
+    !seated &&
+    run.view.beat !== 'embrace' &&
+    owns(save, 'Paper lantern')
   useFrame((_, dt) => {
     const time = run.view.settings.reduced ? 0 : run.t
     if (mixer && !run.view.settings.reduced)
@@ -205,7 +213,15 @@ export function Traveller({
       dt,
     )
     const phase = stride ? time * stride : run.hero.stride
-    rig.move(phase, walk.current, time, lit)
+    rig.move(
+      phase,
+      walk.current,
+      time,
+      lit,
+      run.view.beat === 'embrace'
+        ? ease(run.view.settings.reduced ? 4 : run.beatTime, 0.83, 2.94)
+        : 0,
+    )
     if (lit && holder.current && arm.current) {
       rig.grip.getWorldPosition(hand)
       holder.current.worldToLocal(hand)

@@ -1,4 +1,4 @@
-import type { War } from './sim'
+import type { War } from '../../../lib/dawnhold/sim.ts'
 
 export type Grid = Pick<
   War,

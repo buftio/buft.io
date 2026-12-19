@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { CELL, type War } from './sim'
+import { CELL, type War } from '../../../lib/dawnhold/sim.ts'
 import { STRIDE } from './villager-scan'
 
 export const NEAR_CAP = 5000

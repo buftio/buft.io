@@ -11,6 +11,14 @@ const target = new T.Vector3(),
   eye = new T.Vector3()
 const p = new T.Vector3()
 const portraits: Record<string, number> = {
+  greatwall: 0.78,
+  child: 0.575,
+  queen: 0.11,
+  bazaar: -0.36,
+  campaign: 0.61,
+  compare: -0.52,
+  twin: -0.6,
+  ark: -0.31,
   table: 0.96,
   dock: 0.14,
   piglet: 0.57,
@@ -110,6 +118,35 @@ function compose(run: Run, aspect: number) {
     eye.set(0, small ? 20.7 : 16.45, small ? 14.2 : 11.25)
     target.set(0, 0.35, -0.53)
     fov = small ? 52 : 44
+  } else if (run.view.beat === 'child') {
+    const k = settings.reduced ? 0.22 : ease(run.beatTime, 0, 5)
+    eye.set(-4.11 - k * 1.128, 1.59 - 0.511 * k, -0.29 - 0.44 * k)
+    target.set(-6.41, 0.85, -3.64)
+    fov = small ? 55 : 37
+  } else if (run.view.beat === 'twin') {
+    const k = settings.reduced ? 0.48 : ease(run.beatTime, 0, 12.46),
+      down = settings.reduced ? 1 : ease(run.beatTime, 0.31, 4.93)
+    eye.set(
+      -0.67 + 1.36 * k,
+      0.61 + down * 0.997,
+      (small ? 8.57 : 6.88) - k * 1.63,
+    )
+    target.set(0.17 + 0.31 * k, 0.134 + 1.16 * down, 1.9 + 1.22 * (1 - down))
+    fov = small ? 54 : 35
+  } else if (run.view.beat === 'embrace') {
+    const k = settings.reduced ? 0.63 : ease(run.beatTime, 0, 6.5)
+    eye.set(1.42 - 2.68 * k, 1.72 - 0.34 * k, (small ? 6.72 : 5.8) - 1.32 * k)
+    target.set(0.18, 1.24 + 0.11 * k, 1.86)
+    fov = small ? 52 : 34
+  } else if (run.view.beat === 'maw' || run.view.beat === 'ring') {
+    const k = settings.reduced ? 0.5 : ease(run.beatTime, 0, 7.13)
+    eye.set(
+      -3.23 + 2.53 * k,
+      3.31 + 1.052 * k,
+      (small ? 4.68 : 3.52) - k * 1.48,
+    )
+    target.set(-1.65, 1.37, -0.39)
+    fov = small ? 53 : 41
   } else if (run.view.beat === 'bird' && !settings.reduced) {
     const k = ease(run.beatTime, 0, 5.52)
     eye.set(4.26 - 0.91 * k, 1.29 + 0.53 * k, 0.05 - 1.09 * k)

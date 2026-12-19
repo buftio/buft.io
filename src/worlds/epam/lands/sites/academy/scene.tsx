@@ -24,9 +24,10 @@ import {
   sergeantGeometry,
   targetGeometry,
   tasselGeometry,
-} from './folk'
+} from '../../../../../cameos/academy/folk'
 import { hallsGeometry } from './halls'
-import { C, UPRIGHT } from './kit'
+import { C } from '../../../../../cameos/academy/kit'
+import { UPRIGHT } from './kit'
 import { BOARD, DUMMIES, GRADS, HALL, STAGE, TARGETS, THROWERS } from './layout'
 import { marksGeometry } from './marks'
 import {

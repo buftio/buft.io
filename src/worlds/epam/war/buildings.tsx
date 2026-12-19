@@ -3,10 +3,10 @@
 import { useFrame } from '@react-three/fiber'
 import { useEffect, useMemo, useRef, type RefObject } from 'react'
 import * as THREE from 'three'
-import { MAX_POSTS } from './build'
+import { MAX_POSTS } from '../../../lib/dawnhold/build.ts'
 import { lighthouseGeometry, mineGeometry } from './castle'
 import { animated, state, tick } from './fortress-shade'
-import { CELL, CREW, type War } from './sim'
+import { CELL, CREW, type War } from '../../../lib/dawnhold/sim.ts'
 
 const TOWER = 520
 const MINE = 620

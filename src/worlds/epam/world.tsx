@@ -23,7 +23,7 @@ import {
 import { Tiles } from './tiles'
 import { landOf } from './war/land'
 import type { Terrain } from './war/terrain'
-import { CASTLES } from './war/sites'
+import { CASTLES } from '../../lib/dawnhold/sites.ts'
 import { War, type Status, type Tap } from './war/war'
 import { warmUp } from './war/warm'
 

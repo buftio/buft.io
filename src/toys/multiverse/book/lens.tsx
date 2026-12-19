@@ -145,7 +145,7 @@ const points = [
   [216, 193],
   [80, 193],
 ]
-function SmallBoard({
+export function SmallBoard({
   lit,
   mark,
   traveller = -1,

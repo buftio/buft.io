@@ -1,3 +1,4 @@
+import { dawning } from './dawnhold.ts'
 import { lens } from './lens.ts'
 import { ward } from './ward.ts'
 import { desk } from './desk.ts'
@@ -17,6 +18,7 @@ export const chapters: ((s: Save) => Chapter)[] = [
   desk,
   ward,
   lens,
+  dawning,
 ]
 export function chapter(s: Save) {
   return chapters[s.chapter](s)

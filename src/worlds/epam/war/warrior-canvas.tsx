@@ -5,7 +5,7 @@ import { SceneCanvas } from '@/three/canvas/scene-canvas'
 import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { PATROL } from './crowd'
-import { dress } from './kinds'
+import { dress } from '../../../lib/dawnhold/kinds.ts'
 import { army } from './warriors'
 
 const PITCH = 0.8726646

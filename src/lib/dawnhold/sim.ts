@@ -1,4 +1,3 @@
-import type { Deposit } from './fat'
 import {
   attack,
   COMET,
@@ -9,9 +8,10 @@ import {
   sight,
   STAR,
   widen,
-} from './kinds'
-import { CASTLES, siteAt } from './sites'
+} from './kinds.ts'
+import { CASTLES, siteAt } from './sites.ts'
 
+export type Deposit = { x: number; y: number; rich: number }
 export const CELL = 128
 const RADIUS = 2000
 export const CREW = 100

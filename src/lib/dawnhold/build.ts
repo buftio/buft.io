@@ -1,4 +1,4 @@
-import { recruit } from './kinds'
+import { recruit } from './kinds.ts'
 import {
   CELL,
   CREW,
@@ -8,7 +8,7 @@ import {
   type Point,
   type Squad,
   type War,
-} from './sim'
+} from './sim.ts'
 
 export const LINK = 3500
 export const POST = 80

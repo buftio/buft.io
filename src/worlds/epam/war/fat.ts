@@ -1,3 +1,4 @@
+import type { Deposit } from '../../../lib/dawnhold/sim.ts'
 import { box } from './folk'
 
 const SPREAD_UM = 160
@@ -9,7 +10,7 @@ const APART_UM = 1200
 export const DEPOSITS = 10
 const CANDIDATES = 24
 
-export type Deposit = { x: number; y: number; rich: number }
+export type { Deposit }
 
 const blur = (src: Float32Array, w: number, h: number, sigma: number) => {
   const size = Math.max(1, Math.round(Math.sqrt(4 * sigma * sigma + 1)))

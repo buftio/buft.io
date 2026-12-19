@@ -3,7 +3,7 @@
 import { useFrame } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
-import type { Point, War } from './sim'
+import type { Point, War } from '../../../lib/dawnhold/sim.ts'
 
 const BURSTS = 16
 const SPARKS = 48

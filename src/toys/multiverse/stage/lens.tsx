@@ -138,7 +138,7 @@ function arcade(m: Model) {
   m.drum('#74cbd7', [-8.12, 1.061, 4.31], 0.613, 0.08)
   apprentice(m, [4.65, 0.05, 3.44], 1.19)
 }
-function lensBody(m: Model) {
+export function lensBody(m: Model) {
   m.drum('#165158', [0, 0.32, 0], 1.87, 0.67, undefined, 0.18, 1.58)
   for (const h of [0.09, 0.53, 0.66]) m.ring(gold, [0, h, 0], 1.73, up)
   m.drum('#4d2d40', [0, 0.839, 0], 1.63, 0.27)

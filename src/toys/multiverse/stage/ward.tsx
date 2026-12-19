@@ -44,10 +44,7 @@ function chirp(r: ReturnType<typeof redstart>, t: number) {
   r.other.rotation.x = -r.first.rotation.x
   r.bird.rotation.y = -0.33 + 0.12 * Math.cos(t * 2.49)
 }
-function Bird({
-  run,
-  thread = false,
-}: StageProps & { thread?: boolean }) {
+function Bird({ run, thread = false }: StageProps & { thread?: boolean }) {
   const r = useMemo(
     () => redstart(new T.MeshBasicMaterial({ vertexColors: true })),
     [],

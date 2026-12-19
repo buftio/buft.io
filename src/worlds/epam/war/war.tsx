@@ -12,15 +12,29 @@ import { field } from '../lands/threat'
 import { Corruption, fieldTexture } from './corruption'
 import { Comets } from './comets'
 import { Fireworks } from './fireworks'
-import { DEPOSITS } from './sites'
+import { DEPOSITS } from '../../../lib/dawnhold/sites.ts'
 import { FirstBuild, NextLight, Question, isWhy, type Ask } from './ask'
-import { build, charge, economy, relink, MINE, POST, spotAt } from './build'
+import {
+  build,
+  charge,
+  economy,
+  relink,
+  MINE,
+  POST,
+  spotAt,
+} from '../../../lib/dawnhold/build.ts'
 import { aimFog, clearFog, fog, fogTexture, paintFog } from './fog'
 import { Buildings, type Ghost } from './buildings'
 import { Deposits } from './deposits'
 import { createCrowd, headcount, syncCrowd } from './crowd'
 import type { Terrain } from './terrain'
-import { CELL, observe, reveal, step, warriors } from './sim'
+import {
+  CELL,
+  observe,
+  reveal,
+  step,
+  warriors,
+} from '../../../lib/dawnhold/sim.ts'
 import { warOf } from './warm'
 import { Network } from './network'
 import { Villagers } from './villagers'

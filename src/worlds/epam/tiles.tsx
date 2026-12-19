@@ -14,7 +14,7 @@ import {
   tileUrl,
   type SlideMeta,
 } from './slide-data'
-import { CASTLES } from './war/sites'
+import { CASTLES } from '../../lib/dawnhold/sites.ts'
 import { capitalView } from './journey'
 
 type Entry = {

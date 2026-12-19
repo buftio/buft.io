@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { SPOT } from './build'
+import { SPOT } from '../../../lib/dawnhold/build.ts'
 import { K } from './fortress-shade'
 import {
   ball,

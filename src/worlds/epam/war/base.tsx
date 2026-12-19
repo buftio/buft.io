@@ -4,9 +4,9 @@ import { useFrame } from '@react-three/fiber'
 import { useEffect, useMemo, useRef, type RefObject } from 'react'
 import * as THREE from 'three'
 import { animated, state, tick } from './fortress-shade'
-import { CELL, type Point, type War } from './sim'
+import { CELL, type Point, type War } from '../../../lib/dawnhold/sim.ts'
 import { CRYSTAL } from './capital'
-import { CASTLES, siteAt } from './sites'
+import { CASTLES, siteAt } from '../../../lib/dawnhold/sites.ts'
 import { castleShape, CROWN } from './warm'
 
 const CASTLE = 900

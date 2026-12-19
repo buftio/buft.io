@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { KINDS, STATES } from './kinds'
+import { KINDS, STATES } from '../../../lib/dawnhold/kinds.ts'
 import {
   BANNER,
   BODY,

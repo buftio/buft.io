@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { BOARD, DESKS, HALL, RANGE, STAGE } from './layout'
-import { C, eyes, merged, part, stood, UPRIGHT } from './kit'
+import { C, eyes, merged, part } from '../../../../../cameos/academy/kit'
+import { stood, UPRIGHT } from './kit'
 
 const Q = Math.PI / 4
 
