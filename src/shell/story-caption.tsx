@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { ArrowRight, ArrowUpRight, List } from 'lucide-react'
-import { projects, type ProjectId } from '@/lib/projects'
+import { projects } from '@/lib/projects'
 import { role, wabi } from '@/lib/site'
 import { enhance, projectPath } from '../kit/project-link'
 
@@ -13,19 +13,6 @@ export function StoryCaption({
   index: number
   onEnter: (choice: number) => void
 }) {
-  const shortcut = (id: ProjectId, title: string) => {
-    const choice = projects.findIndex((p) => p.id === id)
-    return (
-      <a
-        className="work-link"
-        data-trip={id}
-        href={projectPath(choice)}
-        onClick={enhance(() => onEnter(choice))}
-      >
-        {title}
-      </a>
-    )
-  }
   const project = index >= 0 ? projects[index] : null
   return (
     <div className="story-caption">
@@ -54,13 +41,11 @@ export function StoryCaption({
             Ostanin<span className="hot-dot">.</span>
           </h1>
           <p>
-            I build chat at{' '}
+            I’m building a personal agent at{' '}
             <a className="wabi-link" href={wabi.url}>
               Wabi
-            </a>
-            . {flat ? 'Browse' : 'Play through'} my work on{' '}
-            {shortcut('glite', 'voice AI')}, {shortcut('quantori', 'lab tools')}
-            , {shortcut('sperasoft', 'Halo and FIFA')}.
+            </a>{' '}
+            that organizes your life. Step into my story.
           </p>
           <div className="hero-actions">
             <a

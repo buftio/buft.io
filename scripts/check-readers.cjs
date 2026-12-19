@@ -142,12 +142,10 @@ async function readers(browser, width, height) {
       /paper boat/,
     )
     await at('.site-header a[href^="mailto:"]').waitFor()
-    const studio = at('.story-caption .work-link[href="/p/sperasoft2019"]')
-    assert.equal(await studio.textContent(), 'Halo and FIFA')
-    if (phone) await hit(studio)
-    else await studio.press('Enter')
-    await page.waitForURL(base + '/p/sperasoft2019')
-    await at('.spera-story').waitFor()
+    assert.match(
+      await at('.story-caption p').textContent(),
+      /personal agent at Wabi that organizes your life\. Step into my story\./,
+    )
     assert.deepEqual(errors, [])
     console.log(width, 'print, CV and credit returns, 404 and lake passed')
   } finally {
