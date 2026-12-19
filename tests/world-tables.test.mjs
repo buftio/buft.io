@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readdirSync, readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { projects } from '../src/lib/projects.ts'
 import { banks } from '../src/travel/banks.ts'
@@ -25,4 +26,23 @@ test('crossing pairs name two worlds in project order, or they fall back to ligh
 
 test('every world brings its travel tuning, reachable without a bundler', () => {
   assert.deepEqual(sorted(Object.keys(tuning)), sorted(ids))
+})
+
+test('lint keeps every world from importing each of the others', () => {
+  const lint = JSON.parse(readFileSync('.oxlintrc.json', 'utf8'))
+  for (const id of ids) {
+    const block = lint.overrides.find((o) =>
+      o.files.includes(`src/worlds/${id}/**`),
+    )
+    assert.ok(block, `.oxlintrc.json has no boundary block for ${id}`)
+    const groups = block.rules['no-restricted-imports'][1].patterns.flatMap(
+      (p) => p.group,
+    )
+    for (const other of ids.filter((o) => o !== id))
+      assert.ok(groups.includes(`**/${other}/**`), `${id} may import ${other}`)
+  }
+})
+
+test('node reaches every lib/ file without a bundler', async () => {
+  for (const file of readdirSync('src/lib')) await import(`../src/lib/${file}`)
 })

@@ -1,7 +1,7 @@
 'use client'
 
 import { useCursor } from '@react-three/drei'
-import { useFrame, type ThreeEvent } from '@react-three/fiber'
+import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber'
 import { useRef, useState, type ReactNode } from 'react'
 import type { Group } from 'three'
 import type { V3 } from './layout'
@@ -29,7 +29,8 @@ export function Poke({
   const ref = useRef<Group>(null)
   const taps = useRef({ count: 0, at: -10, start: 0 })
   const [hovered, hover] = useState(false)
-  useCursor(hovered, 'pointer', '')
+  const canvas = useThree((s) => s.gl.domElement)
+  useCursor(hovered, 'pointer', '', canvas)
   useFrame(() => {
     const group = ref.current
     if (!group || !taps.current.count) return

@@ -24,17 +24,24 @@ async function settle(page, selector) {
   await page.evaluate(() => document.fonts.ready)
   // The lake poster fades on the real animation timeline, which the paused
   // clock does not drive; a shot taken mid-fade reads as a lake change.
-  await page.evaluate(() =>
-    Promise.race([
+  // The page's own timers are frozen, so the deadline lives out here.
+  let deadline
+  await Promise.race([
+    page.evaluate(() =>
       Promise.all(
         document
           .getAnimations()
           .filter((a) => a.effect?.getComputedTiming().endTime !== Infinity)
           .map((a) => a.finished.catch(() => {})),
       ),
-      new Promise((done) => setTimeout(done, 5000)),
-    ]),
-  )
+    ),
+    new Promise((_, fail) => {
+      deadline = setTimeout(
+        () => fail(new Error('animations still running after 5 s')),
+        5000,
+      )
+    }),
+  ]).finally(() => clearTimeout(deadline))
   const fallback = await page
     .locator('.story-print, output.scene-still, output.scene-error')
     .count()

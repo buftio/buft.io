@@ -1,7 +1,7 @@
 'use client'
 
 import { useCursor } from '@react-three/drei'
-import { useFrame, type ThreeEvent } from '@react-three/fiber'
+import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber'
 import { useRef, useState, type RefObject } from 'react'
 import { MeshBasicMaterial, type Group, type Mesh } from 'three'
 import { Clay, geo } from '../../three/clay/primitives'
@@ -64,7 +64,8 @@ export function Capsule({
   const halo = useRef<Mesh>(null)
   const shadow = useRef<Mesh>(null)
   const [hovered, hover] = useState(false)
-  useCursor(hovered, 'pointer', '')
+  const canvas = useThree((s) => s.gl.domElement)
+  useCursor(hovered, 'pointer', '', canvas)
   useFrame(() => {
     const group = body.current
     if (!group) return

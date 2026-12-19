@@ -22,6 +22,9 @@ const shots = {
   carving: [720, 394, 881],
 }
 
+for (const { id } of projects)
+  assert(shots[id], `scripts/capture-stills.cjs needs a crop for ${id}`)
+
 async function capture(page, id, url) {
   if (id === 'sperasoft') {
     // Taking the ferry from the café brings the two supporters and their scarf.
