@@ -9,7 +9,7 @@ import {
   turn,
   step,
   starts,
-} from '../src/components/quantori/dock.ts'
+} from '../src/worlds/quantori/dock.ts'
 
 test('each opening has a distinct shape and a short path to the outline', () => {
   let dock = newDock()

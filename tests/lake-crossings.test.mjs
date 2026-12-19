@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { Group, Line3, Matrix4, PerspectiveCamera, Vector3 } from 'three'
 import { projects, projectAngle, projectPosition } from '../src/lib/projects.ts'
-import { beaconMarker, harborZoom } from '../src/components/harbor/framing.ts'
+import { beaconMarker, harborZoom } from '../src/worlds/marketdata/framing.ts'
 import { approachLotus } from '../src/lake/camera.ts'
 import {
   ascent,

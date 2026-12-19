@@ -20,7 +20,7 @@ import {
 } from 'react'
 import { projects } from '@/lib/projects'
 import { cafeModel } from '@/lib/models'
-import { loadSlide, warmLens } from './epam/slide-data'
+import { loadSlide, warmLens } from '../worlds/epam/slide-data'
 import { SceneBoundary } from './scene-boundary'
 import { StoryPrint } from './story-print'
 import { ProjectMark } from './project-mark'
@@ -50,48 +50,48 @@ type World = {
 const worlds: Record<string, World> = {
   marketdata: {
     skin: 'harbor-dialog',
-    Story: dynamic(() => import('./harbor/story')),
-    warm: () => import('./harbor/story'),
+    Story: dynamic(() => import('../worlds/marketdata/story')),
+    warm: () => import('../worlds/marketdata/story'),
   },
   glite: {
     skin: 'glite-dialog',
-    Story: dynamic(() => import('./glite/story')),
-    warm: () => import('./glite/story'),
+    Story: dynamic(() => import('../worlds/glite/story')),
+    warm: () => import('../worlds/glite/story'),
   },
   akts: {
     skin: 'market-dialog',
-    Story: dynamic(() => import('./marketdata/story')),
-    warm: () => import('./marketdata/story'),
+    Story: dynamic(() => import('../worlds/akts/story')),
+    warm: () => import('../worlds/akts/story'),
   },
   yandex: {
     skin: 'yandex-dialog',
-    Story: dynamic(() => import('./yandex/story')),
-    warm: () => import('./yandex/story'),
+    Story: dynamic(() => import('../worlds/yandex/story')),
+    warm: () => import('../worlds/yandex/story'),
   },
   sperasoft: {
     skin: 'spera-dialog',
-    Story: dynamic(() => import('./sperasoft/story')),
-    warm: () => import('./sperasoft/story'),
+    Story: dynamic(() => import('../worlds/sperasoft/story')),
+    warm: () => import('../worlds/sperasoft/story'),
   },
   lumiprobe: {
     skin: 'lumiprobe-dialog',
-    Story: dynamic(() => import('./lumiprobe/story')),
-    warm: () => import('./lumiprobe/story'),
+    Story: dynamic(() => import('../worlds/lumiprobe/story')),
+    warm: () => import('../worlds/lumiprobe/story'),
   },
   quantori: {
     skin: 'quantori-dialog',
-    Story: dynamic(() => import('./quantori/story')),
-    warm: () => import('./quantori/story'),
+    Story: dynamic(() => import('../worlds/quantori/story')),
+    warm: () => import('../worlds/quantori/story'),
   },
   kontur: {
     skin: 'kontur-dialog',
-    Story: dynamic(() => import('./kontur/story')),
-    warm: () => import('./kontur/story'),
+    Story: dynamic(() => import('../worlds/kontur/story')),
+    warm: () => import('../worlds/kontur/story'),
   },
   epam: {
     skin: 'epam-dialog',
-    Story: dynamic(() => import('./epam/story')),
-    warm: () => import('./epam/story'),
+    Story: dynamic(() => import('../worlds/epam/story')),
+    warm: () => import('../worlds/epam/story'),
   },
 }
 

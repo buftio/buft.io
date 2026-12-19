@@ -11,11 +11,11 @@ import {
   passage,
   DURATION,
   SWEEP,
-} from '../src/components/epam/journey.ts'
-import { fitView } from '../src/components/epam/slide-data.ts'
-import { LANDS } from '../src/components/epam/lands/registry.ts'
-import { LORE } from '../src/components/epam/lands/lore.ts'
-import { CASTLES, DEPOSITS } from '../src/components/epam/war/sites.ts'
+} from '../src/worlds/epam/journey.ts'
+import { fitView } from '../src/worlds/epam/slide-data.ts'
+import { LANDS } from '../src/worlds/epam/lands/registry.ts'
+import { LORE } from '../src/worlds/epam/lands/lore.ts'
+import { CASTLES, DEPOSITS } from '../src/worlds/epam/war/sites.ts'
 
 const meta = { width: 48500, height: 43500 }
 const castle = CASTLES.find((c) => c.id === 'dawnhold')

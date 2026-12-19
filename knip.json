@@ -5,7 +5,7 @@
     "tests/*.test.mjs",
     "scripts/tidy/move.mjs",
     "open-next.config.ts",
-    "src/components/epam/war/cells.ts"
+    "src/worlds/epam/war/cells.ts"
   ],
   "project": [
     "src/**/*.{ts,tsx}",

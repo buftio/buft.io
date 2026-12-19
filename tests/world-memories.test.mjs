@@ -6,11 +6,11 @@ import {
   nextRound,
   newDock,
   candidates,
-} from '../src/components/quantori/dock.ts'
+} from '../src/worlds/quantori/dock.ts'
 import {
   readDiscovery,
   recordDiscovery,
-} from '../src/components/quantori/notebook.ts'
+} from '../src/worlds/quantori/notebook.ts'
 import { workshopKey, COLS, ROWS } from '../src/components/marketdata/design.ts'
 
 import { swatch, keepSwatch } from '../src/components/paths/weave.ts'

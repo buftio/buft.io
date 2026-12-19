@@ -6,8 +6,8 @@ import {
   fireAhead,
   MUZZLE,
   step,
-} from '../src/components/quantori/defense.ts'
-import { station, ARENA } from '../src/components/quantori/layout.ts'
+} from '../src/worlds/quantori/defense.ts'
+import { station, ARENA } from '../src/worlds/quantori/layout.ts'
 import { PerspectiveCamera, Vector3 } from 'three'
 
 test('holding for the same length of time sends the same number of serum drops on a slower display', () => {

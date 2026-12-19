@@ -14,19 +14,15 @@ import {
   remove,
   step,
   isOpen,
-} from '../src/components/kontur/factory.ts'
-import {
-  nextJob,
-  perform,
-  needsPermit,
-} from '../src/components/kontur/orders.ts'
-import { key, sites } from '../src/components/kontur/map.ts'
+} from '../src/worlds/kontur/factory.ts'
+import { nextJob, perform, needsPermit } from '../src/worlds/kontur/orders.ts'
+import { key, sites } from '../src/worlds/kontur/map.ts'
 import {
   connect,
   nextRoute,
   routes,
   linkCost,
-} from '../src/components/kontur/routes.ts'
+} from '../src/worlds/kontur/routes.ts'
 
 function trade() {
   const g = newGame()

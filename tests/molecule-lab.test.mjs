@@ -1,10 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import {
-  challenges,
-  isUnlocked,
-} from '../src/components/lumiprobe/challenges.ts'
-import { nameMolecule } from '../src/components/lumiprobe/naming.ts'
+import { challenges, isUnlocked } from '../src/worlds/lumiprobe/challenges.ts'
+import { nameMolecule } from '../src/worlds/lumiprobe/naming.ts'
 import {
   addAtom,
   attachmentError,
@@ -16,9 +13,9 @@ import {
   structureKey,
   toSmiles,
   validateMolecule,
-} from '../src/components/lumiprobe/molecule.ts'
+} from '../src/worlds/lumiprobe/molecule.ts'
 
-import { example, transfer } from '../src/components/lumiprobe/sample.ts'
+import { example, transfer } from '../src/worlds/lumiprobe/sample.ts'
 
 test('only the red bead changes sockets and the formula survives the move', () => {
   const end = example(false)

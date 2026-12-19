@@ -4,7 +4,7 @@ const sharp = require('sharp')
 const { mkdir } = require('node:fs/promises')
 const { strict: assert } = require('node:assert')
 const { projects } = require('../src/lib/projects.ts')
-const { cafePlate } = require('../src/components/glite/framing.ts')
+const { cafePlate } = require('../src/worlds/glite/framing.ts')
 
 const site = process.argv[2] || 'http://localhost:8771'
 // Art direction in a 1440 × 900 frame. Each crop follows the subject

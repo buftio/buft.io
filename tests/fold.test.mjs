@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Vector3, Triangle } from 'three'
-import { stationery } from '../src/components/quantori/fold.ts'
+import { stationery } from '../src/worlds/quantori/fold.ts'
 
 test('the note starts flat, keeps its printed area and never stretches as it curls into the syringe barrel', () => {
   const { geo, fold } = stationery()

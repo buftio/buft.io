@@ -10,10 +10,10 @@ const root = new URL('../', import.meta.url)
 const { outputFiles } = await build({
   stdin: {
     contents: `
-      export { terrain } from './src/components/epam/war/terrain'
-      export { fatty, patchArea } from './src/components/epam/war/cells'
-      export { CELL } from './src/components/epam/war/sim'
-      export { SLIDE_URL, TERRAIN_LEVEL, tileExists, tileUrl } from './src/components/epam/slide-data'
+      export { terrain } from './src/worlds/epam/war/terrain'
+      export { fatty, patchArea } from './src/worlds/epam/war/cells'
+      export { CELL } from './src/worlds/epam/war/sim'
+      export { SLIDE_URL, TERRAIN_LEVEL, tileExists, tileUrl } from './src/worlds/epam/slide-data'
     `,
     resolveDir: fileURLToPath(root),
     loader: 'ts',
@@ -83,7 +83,7 @@ const deposits = await fatty(land.deposits, async ({ x, y }) => {
   return { data: await paint(size, size, tiles), size, um }
 })
 
-const out = new URL('src/components/epam/war/fat-deposits.json', root)
+const out = new URL('src/worlds/epam/war/fat-deposits.json', root)
 const slide = SLIDE_URL.replace('/slides/', '')
 await writeFile(out, JSON.stringify({ slide, deposits }, null, 2) + '\n')
 console.log(

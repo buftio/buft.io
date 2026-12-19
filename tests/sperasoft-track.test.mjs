@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { BALL_RADIUS } from '../src/components/sperasoft/football.ts'
-import { distance } from '../src/components/sperasoft/game.ts'
-import { MAIN_TRACK } from '../src/components/sperasoft/types.ts'
-import { railLines, supply } from '../src/components/sperasoft/track.ts'
+import { BALL_RADIUS } from '../src/worlds/sperasoft/football.ts'
+import { distance } from '../src/worlds/sperasoft/game.ts'
+import { MAIN_TRACK } from '../src/worlds/sperasoft/types.ts'
+import { railLines, supply } from '../src/worlds/sperasoft/track.ts'
 
 function gap(p, a, b) {
   const dx = b.x - a.x,

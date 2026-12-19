@@ -1,9 +1,9 @@
 type Shelf = { shelf: (() => unknown)[] }
 
 const shelves: Record<string, () => Promise<Shelf>> = {
-  glite: () => import('./glite/shelf'),
-  akts: () => import('./marketdata/shelf'),
-  quantori: () => import('./quantori/shelf'),
+  glite: () => import('../worlds/glite/shelf'),
+  akts: () => import('../worlds/akts/shelf'),
+  quantori: () => import('../worlds/quantori/shelf'),
 }
 const started = new Set<string>()
 

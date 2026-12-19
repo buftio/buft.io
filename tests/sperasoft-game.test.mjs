@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { distance } from '../src/components/sperasoft/game.ts'
+import { distance } from '../src/worlds/sperasoft/game.ts'
 import {
   grabBall,
   moveBall,
@@ -10,8 +10,8 @@ import {
   ballPosition,
   CHANNEL_LENGTH,
   FIRST_BALL_LENGTH,
-} from '../src/components/sperasoft/rolling.ts'
-import { PASSER } from '../src/components/sperasoft/types.ts'
+} from '../src/worlds/sperasoft/rolling.ts'
+import { PASSER } from '../src/worlds/sperasoft/types.ts'
 
 test('all footballs travel continuously through the chute; the first reaches the passer', () => {
   const balls = releaseBalls()
