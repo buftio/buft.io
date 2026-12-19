@@ -5,7 +5,7 @@ import { useRef, type RefObject } from 'react'
 import { InstancedMesh, Object3D } from 'three'
 import { FLOOD, type Game } from './factory'
 import { H, W, sites, toWorld } from './map'
-import { itemGeometry } from './models/items'
+import { itemGeometry } from './models/goods'
 import { itemMaterial } from './models/kit'
 
 const dummy = new Object3D()

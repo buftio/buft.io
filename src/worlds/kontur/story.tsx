@@ -50,7 +50,7 @@ import {
 import { cheer, chink, gate, lift, nag, thud } from './sound'
 import type { Look } from './input'
 import type { Signal } from './world'
-import { snap, stepOf } from './ticket'
+import { snap, stepOf } from './steps'
 import { useTurnFocus } from './use-turn-focus'
 import { nextJob, perform } from './orders'
 

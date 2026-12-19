@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { roundedCube } from '../src/three/clay/triangle-index.ts'
-import { itemGeometry, itemHeight } from '../src/worlds/kontur/models/items.ts'
+import { itemGeometry, itemHeight } from '../src/worlds/kontur/models/goods.ts'
 
 test('sharing clay vertices keeps the original triangles, shading and texture coordinates', () => {
   for (const radius of [0.06, 0.08]) {

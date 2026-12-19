@@ -9,7 +9,7 @@ import {
   Vector2,
   type InstancedMesh,
 } from 'three'
-import { tints } from './items'
+import { tints } from './belts'
 import { BORDER, H, sites, W, toWorld } from './map'
 
 const cell = 48

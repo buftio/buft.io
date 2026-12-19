@@ -4,7 +4,7 @@ import { useFrame } from '@react-three/fiber'
 import { useRef, type RefObject } from 'react'
 import { Vector3 } from 'three'
 import { type Game } from './factory'
-import { eachItem, heightOf } from './items'
+import { eachItem, heightOf } from './belts'
 import { key, sites, toWorld, type Kind } from './map'
 import { nextJob } from './orders'
 
