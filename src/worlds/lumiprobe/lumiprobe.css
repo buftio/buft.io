@@ -81,7 +81,6 @@
 .lumi-intro .lumi-term:is(:hover, [aria-expanded='true']) {
   color: #422942;
 }
-/* Bench */
 .lumi-bench {
   flex: 1;
   display: flex;
@@ -431,7 +430,6 @@
   box-shadow: 0 0 0 6px #a5764f;
 }
 
-/* Notes */
 .lumi-notes {
   display: flex;
   align-items: center;

@@ -3,7 +3,6 @@ import type { Painted } from '../../three/clay/painted'
 
 const cap = '#184e59'
 
-// The cat has taken the next boat to the office. A paw seal remains on the letter.
 export function mail({ soft, drum, oval }: Painted, hired: boolean) {
   if (!hired) {
     drum(-0.76, 0.622, 0.22, 0.312, 0.33, 0.21, cap)

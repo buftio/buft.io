@@ -102,7 +102,6 @@ function terrace(side: number) {
 terrace(-1)
 terrace(1)
 
-// A supporter left their striped scarf hanging over the last row.
 plinth.add('#228dee', 12.7, 245.85, -0.31, 7.5, 1.55, 1.22)
 for (const x of [10.1, 14.85]) {
   const y = x < 12 ? 248 : 247.22

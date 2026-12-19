@@ -97,8 +97,6 @@ function lift(time: number, side: number) {
   return pulse(time + (side > 0 ? 0.11 : 0.29), 0.46)
 }
 
-// The children handed their ball to the team. Both pairs of hands now
-// hold a strip from the same loom, with a little slack between them.
 function Scarf({
   map,
   play,
