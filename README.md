@@ -19,7 +19,7 @@ npm run build:worker
 npm run dev:worker
 ```
 
-The last command fills the local page cache and serves the production Worker at http://localhost:8771. The `deploy:worker` command fills the remote page cache and publishes to buft.io.
+The last command serves the production Worker at http://localhost:8771. Every page is prerendered and served from the Worker's static assets; nothing revalidates, so there is no KV or R2 cache. Cloudflare Workers Builds runs `npm run build:worker` then `npm run deploy:worker` on every push to main; `deploy:worker` publishes what the build left in `.open-next/`.
 
 ## Content and assets
 
