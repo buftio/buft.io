@@ -1,4 +1,4 @@
-.spring.carving::before {
+.toy.carving::before {
   width: 100%;
   height: 100%;
   background: radial-gradient(
@@ -8,7 +8,7 @@
     #130d1b
   );
 }
-.spring.carving::after {
+.toy.carving::after {
   background:
     radial-gradient(
       ellipse 74% 81% at 49% 45%,
@@ -18,20 +18,20 @@
     ),
     linear-gradient(#15091baf, transparent 13%, transparent 81%, #15091bb5);
 }
-.spring.carving header {
+.toy.carving header {
   gap: clamp(6px, 1.15vw, 16px);
 }
-.spring.carving header :is(a, button) {
+.toy.carving header :is(a, button) {
   background: #160f22a6;
   backdrop-filter: blur(10px);
 }
-.spring.carving header h1 {
+.toy.carving header h1 {
   text-shadow: 0 1px 16px #180d18c7;
 }
-.spring.carving #surface[data-pointer] {
+.toy.carving #surface[data-pointer] {
   outline: none;
 }
-.spring.carving #detail {
+.toy.carving #detail {
   position: absolute;
   width: 136px;
   height: 136px;
@@ -150,7 +150,7 @@
   justify-content: center;
   padding: 0;
 }
-.spring:not(.carving) .switch-studio {
+.toy:not(.carving) .switch-studio {
   position: absolute;
   left: clamp(16px, 4.4vw, 76px);
   bottom: max(env(safe-area-inset-bottom), 4vh);
@@ -159,7 +159,7 @@
 .carving:not([data-loaded]) .carving-rack {
   visibility: hidden;
 }
-.spring.carving p[role='alert'] {
+.toy.carving p[role='alert'] {
   text-wrap: balance;
   white-space: normal;
   bottom: 16vh;
@@ -169,12 +169,12 @@
   font-size: var(--text-sm);
 }
 @media (max-width: 790px) {
-  .spring:not(.carving) .switch-studio {
+  .toy:not(.carving) .switch-studio {
     left: 50%;
     transform: translateX(-50%);
     bottom: max(10px, env(safe-area-inset-bottom));
   }
-  .spring:not(.carving) :is(p, .spring-return) {
+  .toy:not(.carving) :is(p, .spring-return) {
     bottom: calc(max(10px, env(safe-area-inset-bottom)) + 54px);
   }
 }
@@ -184,28 +184,28 @@
     font-size: var(--text-sm);
     gap: 6px;
   }
-  .spring.carving header h1 span {
+  .toy.carving header h1 span {
     display: none;
   }
-  .spring.carving header h1 {
+  .toy.carving header h1 {
     text-transform: capitalize;
   }
 }
 @media (max-height: 550px) and (max-width: 720px) {
-  .spring.carving header h1 {
+  .toy.carving header h1 {
     visibility: hidden;
     width: 0;
   }
-  .spring.carving header > :first-child {
+  .toy.carving header > :first-child {
     order: -2;
   }
-  .spring.carving header #spring-sound {
+  .toy.carving header #spring-sound {
     order: -1;
   }
-  .spring.carving header {
+  .toy.carving header {
     align-items: flex-start;
   }
-  .spring.carving header button:not(:first-child) {
+  .toy.carving header button:not(:first-child) {
     width: 36px;
     height: 36px;
   }
@@ -221,7 +221,7 @@
   }
 }
 @media (max-height: 500px) {
-  .spring.carving #detail {
+  .toy.carving #detail {
     width: 98px;
     height: 98px;
   }
@@ -229,10 +229,10 @@
     bottom: 8px;
     inset-inline: 12px;
   }
-  .spring.carving header {
+  .toy.carving header {
     margin: 9px 12px;
   }
-  .spring.carving header :is(button, a) {
+  .toy.carving header :is(button, a) {
     height: 38px;
     width: 38px;
   }

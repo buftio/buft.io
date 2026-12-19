@@ -57,10 +57,10 @@ export default function CarpetFactoryStory({
   const shown = workshop.active?.design ?? design
   return (
     <article
-      className="market-story"
+      className="akts-story"
       style={{ backgroundColor: colorsFor(design)[0] }}
     >
-      <header className="market-intro">
+      <header className="akts-intro">
         <div>
           <span className="world-role">Staff software engineer</span>
           <h1 id="project-heading">AKTS</h1>
@@ -80,8 +80,8 @@ export default function CarpetFactoryStory({
           launched={launched}
         />
       )}
-      <div className="market-workshop">
-        <div className="market-designer-position">
+      <div className="akts-workshop">
+        <div className="akts-designer-position">
           <Designer
             design={design}
             onDesign={setDesign}
@@ -93,9 +93,9 @@ export default function CarpetFactoryStory({
             reduced={reduced}
           />
         </div>
-        <div className="market-environment">
+        <div className="akts-environment">
           <figure
-            className="market-canvas"
+            className="akts-canvas"
             aria-label="A clay carpet factory, delivery truck, warehouse, shop, and customers flying home to a carpet party"
           >
             <SceneBoundary compact onFailure={onUnavailable}>
@@ -146,64 +146,54 @@ export default function CarpetFactoryStory({
                 : 'Follow the children to play football at Sperasoft'
             }
           />
-          <div className="market-journey" ref={route}>
+          <div className="akts-journey" ref={route}>
             <Embroidery stop="mill" />
             <Embroidery stop="storage" />
             <Embroidery stop="shop" />
             <Valley arrival={workshop.lastFinished} />
             <span
               ref={carpetPosition}
-              className="market-carpet-position"
+              className="akts-carpet-position"
               aria-hidden="true"
             />
             <div
-              id="market-mill"
-              className="market-stop market-stop-mill"
+              id="akts-mill"
+              className="akts-stop akts-stop-mill"
               data-weaving={loomSlot(workshop.queue).rug ? true : undefined}
             >
               <span>01</span> The mill
             </div>
-            <div
-              id="market-freight"
-              className="market-stop market-stop-freight"
-            >
+            <div id="akts-freight" className="akts-stop akts-stop-freight">
               <span>02</span> On the road
             </div>
-            <div className="market-copy market-copy-invoices">
+            <div className="akts-copy akts-copy-invoices">
               <p>
                 Each delivery meant checking invoices by hand. I automated that
                 step.
               </p>
             </div>
-            <div
-              id="market-storage"
-              className="market-stop market-stop-storage"
-            >
+            <div id="akts-storage" className="akts-stop akts-stop-storage">
               <span>03</span> Into storage
             </div>
-            <div id="market-flight" className="market-stop market-stop-flight">
+            <div id="akts-flight" className="akts-stop akts-stop-flight">
               <span>04</span> A flying delivery
             </div>
-            <div className="market-copy market-copy-costs">
+            <div className="akts-copy akts-copy-costs">
               <p>
                 The factory used Excel to price carpets. I moved the
                 calculations into the app.
               </p>
             </div>
-            <div id="market-shop" className="market-stop market-stop-shop">
+            <div id="akts-shop" className="akts-stop akts-stop-shop">
               <span>05</span> In the shop
             </div>
-            <div className="market-copy market-copy-owner">
+            <div className="akts-copy akts-copy-owner">
               <p>
                 I led backend development and built the factory team’s screens.
               </p>
             </div>
           </div>
-          <section
-            className="market-party"
-            aria-label="Carpet party"
-            ref={party}
-          >
+          <section className="akts-party" aria-label="Carpet party" ref={party}>
             <p className="sr-only" aria-live="polite">
               {workshop.lastFinished
                 ? `${workshop.lastFinished} joined the party.`

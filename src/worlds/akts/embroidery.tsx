@@ -33,7 +33,7 @@ export function Embroidery({ stop }: { stop: Stop }) {
   const x = stop === 'mill' ? 158 : 366
   return (
     <svg
-      className={`market-hills market-hills-${stop}`}
+      className={`akts-hills akts-hills-${stop}`}
       viewBox="0 0 500 420"
       aria-hidden="true"
     >

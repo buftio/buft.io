@@ -151,7 +151,7 @@ export function Studio() {
   if (garden) return <Spring onCarve={() => switchMode(false)} />
   return (
     <main
-      className="spring carving"
+      className="toy carving"
       data-tool={state.tool}
       data-turning={state.inspecting || undefined}
       data-loaded={state.ready || undefined}

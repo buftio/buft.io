@@ -66,10 +66,7 @@ export function Spring({ onCarve }: { onCarve: () => void }) {
     }
   }
   return (
-    <main
-      className="spring"
-      data-complete={state.filled === 7 ? '' : undefined}
-    >
+    <main className="toy" data-complete={state.filled === 7 ? '' : undefined}>
       <header>
         {reader ? (
           <button

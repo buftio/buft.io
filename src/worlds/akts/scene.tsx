@@ -70,7 +70,7 @@ function Environment(props: Props) {
       },
       { root: route.closest('dialog'), rootMargin: '480px 0px' },
     )
-    for (const stop of route.querySelectorAll('#market-storage, #market-shop'))
+    for (const stop of route.querySelectorAll('#akts-storage, #akts-shop'))
       view.observe(stop)
     view.observe(party)
     return () => view.disconnect()

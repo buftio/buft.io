@@ -1,8 +1,8 @@
-.market-dialog {
+.akts-dialog {
   --focus-ring: #ffd68b;
   background: #241422;
 }
-.market-story {
+.akts-story {
   --loom-width: 1100px;
   --thread-light: #ffba60;
   --thread-sun: #d46246;
@@ -41,8 +41,8 @@
       #19222f
     );
 }
-.market-story::before,
-.market-story::after {
+.akts-story::before,
+.akts-story::after {
   content: '';
   position: absolute;
   inset-block: 0;
@@ -55,38 +55,38 @@
     #1c101e80;
   border-inline: 1px dashed #ffc477ab;
 }
-.market-story::before {
+.akts-story::before {
   left: 0;
 }
-.market-story::after {
+.akts-story::after {
   right: 0;
 }
-.market-intro,
-.market-workshop,
+.akts-intro,
+.akts-workshop,
 .workshop-status {
   max-width: var(--loom-width);
   margin-inline: auto;
 }
-.market-intro {
+.akts-intro {
   display: flex;
   align-items: center;
   gap: clamp(28px, 5vw, 80px);
   margin-bottom: clamp(16px, 3vh, 32px);
 }
-.market-intro span {
+.akts-intro span {
   white-space: nowrap;
 }
-.market-intro h1 {
+.akts-intro h1 {
   font: var(--weight-display) var(--display-title)/1 var(--font-display);
   color: #fff1db;
   letter-spacing: var(--track-display);
   margin: 2px 0 0;
 }
-.market-intro p {
+.akts-intro p {
   max-width: 530px;
 }
-.market-intro p,
-.market-copy p {
+.akts-intro p,
+.akts-copy p {
   font-size: var(--text-md);
   line-height: var(--leading-copy);
   margin: 0;
@@ -140,14 +140,14 @@
 .workshop-actions button:hover {
   background: #ffffff20;
 }
-.market-workshop {
+.akts-workshop {
   position: relative;
 }
-.market-environment {
+.akts-environment {
   position: relative;
   isolation: isolate;
 }
-.market-hills {
+.akts-hills {
   position: absolute;
   z-index: -1;
   width: 56%;
@@ -158,11 +158,11 @@
     transparent 98%
   );
 }
-.market-hills-mill {
+.akts-hills-mill {
   top: 17.5%;
   left: 23%;
 }
-.market-hills-storage {
+.akts-hills-storage {
   top: 47%;
   left: 77%;
   width: 49%;
@@ -171,7 +171,7 @@
   --thread-shade: #8e4663;
   --thread-pine: #302041;
 }
-.market-hills-shop {
+.akts-hills-shop {
   top: 72.5%;
   left: 25%;
   width: 48%;
@@ -181,44 +181,44 @@
   --thread-pine: #19223b;
 }
 @media (max-width: 650px) {
-  .market-hills-mill {
+  .akts-hills-mill {
     top: 50cqw;
     left: 45%;
     width: 112%;
   }
-  .market-hills-storage {
+  .akts-hills-storage {
     top: 55.5%;
     left: 49%;
     width: 91%;
   }
-  .market-hills-shop {
+  .akts-hills-shop {
     top: 71.9%;
     left: 32%;
     width: 87%;
   }
 }
-.market-designer-position {
+.akts-designer-position {
   position: absolute;
   right: 0;
   top: 5px;
   width: 45%;
   z-index: 2;
 }
-.market-journey {
+.akts-journey {
   position: relative;
   width: 100%;
   aspect-ratio: 1 / 2;
   pointer-events: none;
 }
-.market-canvas {
+.akts-canvas {
   position: absolute;
   inset: 0;
   margin: 0;
 }
-.market-canvas canvas {
+.akts-canvas canvas {
   touch-action: pan-y;
 }
-.market-carpet-position {
+.akts-carpet-position {
   position: absolute;
   top: 0;
   left: 0;
@@ -227,26 +227,26 @@
   pointer-events: none;
   scroll-margin-top: calc(var(--world-top) + 64px);
 }
-.market-copy {
+.akts-copy {
   position: absolute;
   width: 39%;
   text-shadow: 0 1px 7px #291027;
   z-index: 1;
   pointer-events: auto;
 }
-.market-copy-invoices {
+.akts-copy-invoices {
   left: 0;
   top: 30%;
 }
-.market-copy-costs {
+.akts-copy-costs {
   right: 0;
   top: 57%;
 }
-.market-copy-owner {
+.akts-copy-owner {
   left: 0;
   top: 79.8%;
 }
-.market-stop {
+.akts-stop {
   position: absolute;
   color: #643338;
   background: #fff4d9ed;
@@ -263,38 +263,38 @@
   pointer-events: none;
   scroll-margin-top: 100px;
 }
-.market-stop span {
+.akts-stop span {
   font-family: var(--font-data);
   color: #a16550;
   font-size: var(--text-xs);
 }
-.market-stop-mill {
+.akts-stop-mill {
   top: 22.1%;
   left: 16%;
 }
-.market-stop-mill[data-weaving] {
+.akts-stop-mill[data-weaving] {
   opacity: 0;
   translate: 0 6px;
 }
-.market-stop-freight {
+.akts-stop-freight {
   top: 30%;
   left: 49%;
   transform: rotate(34deg);
 }
-.market-stop-storage {
+.akts-stop-storage {
   top: 53%;
   right: 11%;
 }
-.market-stop-flight {
+.akts-stop-flight {
   top: 56%;
   left: 44%;
   transform: rotate(-32deg);
 }
-.market-stop-shop {
+.akts-stop-shop {
   top: 77%;
   left: 13%;
 }
-.market-party {
+.akts-party {
   position: relative;
   margin-top: 8px;
   pointer-events: none;
@@ -328,38 +328,38 @@
   color: #ffcc96;
 }
 
-.market-story :is(input, button, summary) {
+.akts-story :is(input, button, summary) {
   scroll-margin-block: calc(var(--world-top) + 70px) 12px;
 }
 @media (max-width: 960px) {
-  .market-designer-position {
+  .akts-designer-position {
     width: 48%;
   }
-  .market-journey {
+  .akts-journey {
     min-height: 1540px;
   }
-  .market-stop-freight {
+  .akts-stop-freight {
     left: 16%;
     top: 26%;
     transform: rotate(23deg);
   }
-  .market-stop-flight {
+  .akts-stop-flight {
     left: 38%;
   }
 }
 @media (max-width: 650px) {
-  .market-story {
+  .akts-story {
     padding-inline: 24px;
   }
-  .market-intro {
+  .akts-intro {
     display: block;
     margin-bottom: clamp(18px, 6vw, 32px);
   }
-  .market-intro h1 {
+  .akts-intro h1 {
     margin-bottom: 8px;
   }
-  .market-intro p,
-  .market-copy p {
+  .akts-intro p,
+  .akts-copy p {
     font-size: var(--text-md);
     line-height: var(--leading-copy);
   }
@@ -372,56 +372,56 @@
   .workshop-actions button span {
     display: none;
   }
-  .market-workshop {
+  .akts-workshop {
     container-type: inline-size;
   }
-  .market-designer-position {
+  .akts-designer-position {
     position: absolute;
     left: -3px;
     width: 89%;
     top: calc(69cqw + 42px);
   }
-  .market-journey {
+  .akts-journey {
     aspect-ratio: auto;
     height: calc(1580px + 170vw);
   }
-  .market-copy {
+  .akts-copy {
     width: 90%;
     background: linear-gradient(90deg, #36192999 70%, transparent);
     padding: 9px;
   }
-  .market-copy-invoices {
+  .akts-copy-invoices {
     top: 38%;
     left: 0;
     width: 67%;
   }
-  .market-copy-costs {
+  .akts-copy-costs {
     top: calc(55.5% + 13cqw + 45px);
     right: 0;
   }
-  .market-copy-owner {
+  .akts-copy-owner {
     top: 78%;
     left: 0;
     width: 70%;
   }
-  .market-stop-mill {
+  .akts-stop-mill {
     top: 65cqw;
     left: 30%;
   }
-  .market-stop-freight {
+  .akts-stop-freight {
     top: 43.3%;
     left: 55%;
   }
-  .market-stop-storage {
+  .akts-stop-storage {
     top: calc(55.5% + 13cqw);
     left: 3%;
     right: auto;
   }
-  .market-stop-flight {
+  .akts-stop-flight {
     top: 66%;
     left: 60%;
   }
-  .market-stop-shop {
+  .akts-stop-shop {
     top: calc(71.9% + 13cqw);
     left: 0;
   }
@@ -440,12 +440,12 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .market-stop-mill {
+  .akts-stop-mill {
     transition:
       opacity 180ms ease,
       translate 180ms ease;
   }
-  .market-story {
+  .akts-story {
     transition: background-color 0.5s ease;
   }
 }

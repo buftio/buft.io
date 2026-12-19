@@ -5,7 +5,7 @@ export function Valley({ arrival }: { arrival: string }) {
   const [wish, setWish] = useState(0)
   return (
     <>
-      <div className="market-valley" aria-hidden />
+      <div className="akts-valley" aria-hidden />
       <button
         type="button"
         aria-label="Send up lanterns from the cottage"

@@ -135,27 +135,27 @@
   background: #ffda83;
   box-shadow: 0 0 4px #ffce68;
 }
-.market-environment .rug-invitation {
+.akts-environment .rug-invitation {
   width: 13%;
   aspect-ratio: 0.94;
   height: auto;
   border-radius: 30%;
 }
-.market-environment .party-game {
+.akts-environment .party-game {
   width: 22%;
   height: auto;
   aspect-ratio: 1.83;
   border-radius: 20%;
 }
 @media (max-width: 650px) {
-  .market-environment .rug-invitation {
+  .akts-environment .rug-invitation {
     width: 22%;
   }
-  .market-environment .party-game {
+  .akts-environment .party-game {
     width: 33%;
   }
 }
-.market-story .workshop-actions .workshop-skip {
+.akts-story .workshop-actions .workshop-skip {
   color: #ffdc94;
 }
 @media (max-width: 700px) {
@@ -163,7 +163,7 @@
     min-width: 40px;
     min-height: 40px;
   }
-  .market-story .workshop-status .workshop-actions .workshop-skip span {
+  .akts-story .workshop-status .workshop-actions .workshop-skip span {
     display: inline;
   }
   .workshop-status-text strong {
@@ -184,7 +184,7 @@
   .designer-needle {
     flex-basis: 62px;
   }
-  .market-story .workshop-status .workshop-actions .workshop-skip span {
+  .akts-story .workshop-status .workshop-actions .workshop-skip span {
     display: none;
   }
 }
@@ -194,7 +194,7 @@
   }
 }
 
-.market-valley {
+.akts-valley {
   background: url('/akts-valley.svg') center / cover no-repeat;
   position: absolute;
   inset: auto -5% -4%;
@@ -307,7 +307,7 @@
   }
 }
 @media (max-width: 650px) {
-  .market-valley {
+  .akts-valley {
     height: 25%;
     bottom: -3%;
     mask-image: linear-gradient(transparent, #000 27%, #000 81%, transparent);
@@ -374,15 +374,15 @@
   .loom-ticket summary {
     padding: 8px 6px;
   }
-  .market-designer-position .designer-workbench {
+  .akts-designer-position .designer-workbench {
     gap: 10px;
   }
-  .market-designer-position .designer-tools {
+  .akts-designer-position .designer-tools {
     gap: 3px;
   }
 }
 @media (max-width: 355px) {
-  .market-designer-position .rug-patterns button {
+  .akts-designer-position .rug-patterns button {
     font-size: var(--text-xs);
   }
   .loom-stitches {
@@ -395,7 +395,7 @@
     display: none;
   }
 }
-.market-environment .mill-yarn {
+.akts-environment .mill-yarn {
   width: 14%;
   aspect-ratio: 1.39;
   height: auto;
@@ -407,7 +407,7 @@
   bottom: calc(100% - 5px);
 }
 @media (max-width: 650px) {
-  .market-environment .mill-yarn {
+  .akts-environment .mill-yarn {
     width: 22%;
   }
 }

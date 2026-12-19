@@ -282,7 +282,7 @@ async function inspect(browser, width, height, reduced = false) {
     await at('dialog').evaluate((d) => {
       d.scrollTop = 0
     })
-    const mill = await at('.market-hills-mill').evaluate((node) => {
+    const mill = await at('.akts-hills-mill').evaluate((node) => {
       const r = node.getBoundingClientRect()
       return [r.left + r.width * 0.5, r.top + r.height * 0.51]
     })
@@ -325,7 +325,7 @@ async function inspect(browser, width, height, reduced = false) {
         // A new plane has full UVs until its first weaving frame.
         cloth.geometry.attributes.uv.version > 0 &&
         cloth.geometry.attributes.uv.getY(0) > 0.12 &&
-        getComputedStyle(document.querySelector('#market-mill')).opacity === '0'
+        getComputedStyle(document.querySelector('#akts-mill')).opacity === '0'
       )
     })
     if (reduced) {

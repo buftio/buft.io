@@ -59,7 +59,7 @@ const worlds: Record<string, World> = {
     warm: () => import('../worlds/glite/story'),
   },
   akts: {
-    skin: 'market-dialog',
+    skin: 'akts-dialog',
     Story: dynamic(() => import('../worlds/akts/story')),
     warm: () => import('../worlds/akts/story'),
   },
