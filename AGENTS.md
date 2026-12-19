@@ -8,25 +8,25 @@ A folder is named after **who uses it**, not after the world it was first writte
 
 ## I want to… → go to
 
-| I want to…                                                             | Go to                                                                                                                       |
-| ---------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| change a world's scene, copy or game                                   | `src/worlds/<id>/story.tsx` and its siblings; its CSS sits in the same folder                                               |
-| add a world or edit a project's title, slug or summary                 | `src/lib/projects.ts`, then its literal `import()` in `src/travel/project-dialog.tsx`                                       |
-| change how you fly from the lake into a world, or back                 | `src/travel/world-travel.tsx`, `journey.ts`, `framing.ts`; the crossing cover is `crossing.tsx` + `src/styles/crossing.css` |
-| hide a HUD element during travel                                       | the `:is(…)` list in `src/styles/crossing.css`                                                                              |
-| change the objects that fly between rooms                              | `src/travel/flight/`                                                                                                        |
-| change the river strip at the foot of a world                          | `src/travel/river/`                                                                                                         |
-| change the lake: water, valley, start screen, camera                   | `src/lake/` (`scene.tsx` wires it); lotuses and their miniatures are `src/lake/lotus/`                                      |
-| change how clay looks across worlds                                    | `src/three/clay/` (`primitives.tsx` Clay, `bake.tsx`, `finishes.ts`)                                                        |
-| change canvas setup, frame pacing or the film grade                    | `src/three/canvas/`                                                                                                         |
-| change the moth, microscope, football or boat that recur across worlds | `src/cameos/<name>/`                                                                                                        |
-| change the rug model or the workshop save                              | `src/carpet/`                                                                                                               |
-| change the carving or water toys                                       | `src/toys/carving/`, `src/toys/water/`; the route and its CSS are `src/app/play/carving/`                                   |
-| change the header, caption, trail or page-wide CSS                     | `src/shell/`; `src/styles/` is loaded by `src/app/layout.tsx` in cascade order                                              |
+| I want to…                                                             | Go to                                                                                                                                                                                       |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| change a world's scene, copy or game                                   | `src/worlds/<id>/story.tsx` and its siblings; its CSS sits in the same folder                                                                                                               |
+| add a world or edit a project's title, slug or summary                 | `src/lib/projects.ts`, then its literal `import()` in `src/travel/project-dialog.tsx`, then follow tsc; give the new folder its boundary block in `.oxlintrc.json` (copy a sibling world's) |
+| change how you fly from the lake into a world, or back                 | `src/travel/world-travel.tsx`, `journey.ts`, `framing.ts`; the crossing cover is `crossing.tsx` + `src/styles/crossing.css`                                                                 |
+| hide a HUD element during travel                                       | the `:is(…)` list in `src/styles/crossing.css`                                                                                                                                              |
+| change the objects that fly between rooms                              | `src/travel/flight/`                                                                                                                                                                        |
+| change the river strip at the foot of a world                          | `src/travel/river/`                                                                                                                                                                         |
+| change the lake: water, valley, start screen, camera                   | `src/lake/` (`scene.tsx` wires it); lotuses and their miniatures are `src/lake/lotus/`                                                                                                      |
+| change how clay looks across worlds                                    | `src/three/clay/` (`primitives.tsx` Clay, `bake.tsx`, `finishes.ts`)                                                                                                                        |
+| change canvas setup, frame pacing or the film grade                    | `src/three/canvas/`                                                                                                                                                                         |
+| change the moth, microscope, football or boat that recur across worlds | `src/cameos/<name>/`                                                                                                                                                                        |
+| change the rug model or the workshop save                              | `src/carpet/`                                                                                                                                                                               |
+| change the carving or water toys                                       | `src/toys/carving/`, `src/toys/water/`; the route and its CSS are `src/app/play/carving/`                                                                                                   |
+| change the header, caption, trail or page-wide CSS                     | `src/shell/`; `src/styles/` is loaded by `src/app/layout.tsx` in cascade order                                                                                                              |
 
 ## Class prefixes
 
-Each world's CSS owns one prefix, so `rg <prefix>` lands in one folder.
+Each world's CSS owns one prefix. `rg <prefix>` lands mostly in that world's folder; the exceptions are the travel and dialog rules in `src/styles/{project,crossing,traveller}.css`, which style every world's chrome, and shared cameos (`.e-lens` for the microscope lives in `worlds/epam/epam-lens.css` and `worlds/lumiprobe/loupe.css`, `.lumi-wing` for the moth in several worlds).
 
 | Prefix    | Owner                                                           |
 | --------- | --------------------------------------------------------------- |

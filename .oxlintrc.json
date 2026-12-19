@@ -19,10 +19,14 @@
     {
       "files": [
         "src/lake/scene.tsx",
+        "src/lake/credit-position.ts",
+        "src/lake/lotus/flower.tsx",
+        "src/lake/stone-door.ts",
+        "src/lake/valley.tsx",
+        "src/lake/visitor.ts",
+        "src/three/canvas/scene-canvas.tsx",
         "src/cameos/boat/skiff.tsx",
         "src/worlds/glite/desert.tsx",
-        "src/three/**",
-        "src/lake/**",
         "src/worlds/glite/cafe.tsx",
         "src/worlds/akts/journey.tsx",
         "src/worlds/akts/scene.tsx",
@@ -393,10 +397,10 @@
             "patterns": [
               {
                 "group": [
-                  "react/*",
-                  "react-dom/*",
-                  "three/*",
-                  "@react-three/*"
+                  "react/**",
+                  "react-dom/**",
+                  "three/**",
+                  "@react-three/**"
                 ],
                 "message": "lib/ is framework-free: node --test imports it directly."
               }
