@@ -131,6 +131,7 @@ export function Traveller({
     () => () => {
       mixer?.uncacheRoot(scene)
       scene.traverse((o) => {
+        if (o instanceof T.SkinnedMesh) o.skeleton.dispose()
         if (o instanceof T.Mesh) o.material.dispose()
       })
     },
