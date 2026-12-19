@@ -1,6 +1,6 @@
 import { useThree } from '@react-three/fiber'
 import { useEffect } from 'react'
-import { useTravel } from '../../travel/world-travel'
+import { useTravelView } from '../travel-view'
 
 export function AmbientFrames({
   paused,
@@ -11,7 +11,7 @@ export function AmbientFrames({
   fps?: number
   minVisible?: number
 }) {
-  const travel = useTravel()
+  const travel = useTravelView()
   const invalidate = useThree((state) => state.invalidate)
   const canvas = useThree((state) => state.gl.domElement)
   useEffect(() => {

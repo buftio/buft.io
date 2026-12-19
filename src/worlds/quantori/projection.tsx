@@ -13,7 +13,7 @@ import {
   type ShaderMaterial,
 } from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { candidates } from './dock'
+import { candidates } from '@/lib/fragments'
 import { tint } from './models/specimen'
 
 const up = new Vector3(0, 1, 0)

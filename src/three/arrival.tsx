@@ -1,7 +1,7 @@
 import { useFrame } from '@react-three/fiber'
 import { useRef, type ReactNode } from 'react'
 import type { Group } from 'three'
-import { useTravel } from '../travel/world-travel'
+import { useTravelView } from './travel-view'
 
 // Amount of travel left, with a small rebound as the prop lands.
 export function remaining(progress: number, start: number, end: number) {
@@ -15,7 +15,7 @@ export function remaining(progress: number, start: number, end: number) {
 // Run before the camera projects hit areas. Demand-driven scenes need a
 // last frame at their exact rest pose even when the transition is skipped.
 export function useArrival(place: (progress: number) => void) {
-  const travel = useTravel()
+  const travel = useTravelView()
   const settled = useRef(false)
   useFrame(({ invalidate }) => {
     if (settled.current) return

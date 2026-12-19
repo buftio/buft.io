@@ -2,6 +2,7 @@
 import { SetPiece } from '../../three/arrival'
 import { useFirstFrame } from '../../three/canvas/first-frame'
 import { useTravelCamera } from '../../three/travel-camera'
+import { useTravel } from '../../travel/world-travel'
 
 import { PreparedCanvas } from '../../three/canvas/prepared-canvas'
 import { useFrame, useThree } from '@react-three/fiber'
@@ -61,7 +62,8 @@ function CameraRig({
   reduced: boolean
   full: boolean
 }) {
-  const travel = useTravelCamera()
+  useTravelCamera()
+  const travel = useTravel()
   const get = useThree((state) => state.get)
   const { width, height } = useThree((state) => state.size)
   const aspect = width / Math.max(1, height)

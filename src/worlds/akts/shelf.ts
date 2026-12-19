@@ -1,5 +1,5 @@
 import { still } from '../../three/clay/sculpture'
-import { shortcake } from '../glite/patisserie'
+import { shortcake } from '../../cameos/shortcake/shortcake'
 import { football, shoe } from '../../cameos/kickabout/kickabout'
 import { stall, strawberries, tutor } from './cake-cart'
 import { shuttle, skein, spinner } from './spinner'

@@ -70,7 +70,7 @@
                   "**/lumiprobe",
                   "**/lumiprobe/**"
                 ],
-                "message": "A world never imports another world. Move the shared piece to three/, kit/, cameos/ or carpet/ (see AGENTS.md)."
+                "message": "A world never imports another world. Move the shared piece to three/, kit/, lib/, cameos/ or carpet/ (see AGENTS.md)."
               }
             ]
           }
@@ -103,7 +103,7 @@
                   "**/lumiprobe",
                   "**/lumiprobe/**"
                 ],
-                "message": "A world never imports another world. Move the shared piece to three/, kit/, cameos/ or carpet/ (see AGENTS.md)."
+                "message": "A world never imports another world. Move the shared piece to three/, kit/, lib/, cameos/ or carpet/ (see AGENTS.md)."
               }
             ]
           }
@@ -136,7 +136,7 @@
                   "**/lumiprobe",
                   "**/lumiprobe/**"
                 ],
-                "message": "A world never imports another world. Move the shared piece to three/, kit/, cameos/ or carpet/ (see AGENTS.md)."
+                "message": "A world never imports another world. Move the shared piece to three/, kit/, lib/, cameos/ or carpet/ (see AGENTS.md)."
               }
             ]
           }
@@ -167,11 +167,9 @@
                   "**/kontur",
                   "**/kontur/**",
                   "**/lumiprobe",
-                  "**/lumiprobe/**",
-                  // Known break: AKTS uses only shortcake(); move it to cameos/shortcake.ts, then drop this line.
-                  "!**/glite/patisserie"
+                  "**/lumiprobe/**"
                 ],
-                "message": "A world never imports another world. Move the shared piece to three/, kit/, cameos/ or carpet/ (see AGENTS.md)."
+                "message": "A world never imports another world. Move the shared piece to three/, kit/, lib/, cameos/ or carpet/ (see AGENTS.md)."
               }
             ]
           }
@@ -204,7 +202,7 @@
                   "**/lumiprobe",
                   "**/lumiprobe/**"
                 ],
-                "message": "A world never imports another world. Move the shared piece to three/, kit/, cameos/ or carpet/ (see AGENTS.md)."
+                "message": "A world never imports another world. Move the shared piece to three/, kit/, lib/, cameos/ or carpet/ (see AGENTS.md)."
               }
             ]
           }
@@ -237,7 +235,7 @@
                   "**/lumiprobe",
                   "**/lumiprobe/**"
                 ],
-                "message": "A world never imports another world. Move the shared piece to three/, kit/, cameos/ or carpet/ (see AGENTS.md)."
+                "message": "A world never imports another world. Move the shared piece to three/, kit/, lib/, cameos/ or carpet/ (see AGENTS.md)."
               }
             ]
           }
@@ -270,7 +268,7 @@
                   "**/lumiprobe",
                   "**/lumiprobe/**"
                 ],
-                "message": "A world never imports another world. Move the shared piece to three/, kit/, cameos/ or carpet/ (see AGENTS.md)."
+                "message": "A world never imports another world. Move the shared piece to three/, kit/, lib/, cameos/ or carpet/ (see AGENTS.md)."
               }
             ]
           }
@@ -303,7 +301,7 @@
                   "**/lumiprobe",
                   "**/lumiprobe/**"
                 ],
-                "message": "A world never imports another world. Move the shared piece to three/, kit/, cameos/ or carpet/ (see AGENTS.md)."
+                "message": "A world never imports another world. Move the shared piece to three/, kit/, lib/, cameos/ or carpet/ (see AGENTS.md)."
               }
             ]
           }
@@ -334,11 +332,9 @@
                   "**/sperasoft",
                   "**/sperasoft/**",
                   "**/kontur",
-                  "**/kontur/**",
-                  // Known break: the fragment notebook needs dock.ts pieces; move both to cameos/fragments/, then drop this line.
-                  "!**/quantori/notebook"
+                  "**/kontur/**"
                 ],
-                "message": "A world never imports another world. Move the shared piece to three/, kit/, cameos/ or carpet/ (see AGENTS.md)."
+                "message": "A world never imports another world. Move the shared piece to three/, kit/, lib/, cameos/ or carpet/ (see AGENTS.md)."
               }
             ]
           }
@@ -379,9 +375,7 @@
                   "**/travel",
                   "**/travel/**",
                   "**/toys",
-                  "**/toys/**",
-                  // Known break: useTravel lives in world-travel; move TravelContext + useTravel to three/travel-context.ts, then drop this line.
-                  "!**/travel/world-travel"
+                  "**/toys/**"
                 ],
                 "message": "three/ is the shared engine and never imports a scene, the shell or travel."
               }

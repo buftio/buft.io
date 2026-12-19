@@ -5,6 +5,7 @@ import { Handoff } from '../../travel/flight/handoff'
 import { SetPiece, useArrival } from '../../three/arrival'
 import { useFirstFrame } from '../../three/canvas/first-frame'
 import { useTravelCamera } from '../../three/travel-camera'
+import { useTravel } from '../../travel/world-travel'
 
 import { BaseShadow } from '../../three/props/base-shadow'
 import { AmbientFrames } from '../../three/canvas/ambient-frames'
@@ -27,7 +28,8 @@ import { Rug } from '../../carpet/rug'
 import { swatch } from '../../carpet/weave'
 import { dressFriends } from './friends'
 import { details, mountMiniatures, StillLife } from '../../three/clay/sculpture'
-import { dressCafe, shortcake, strawberry, teapotAndCoffee } from './patisserie'
+import { dressCafe, strawberry, teapotAndCoffee } from './patisserie'
+import { shortcake } from '../../cameos/shortcake/shortcake'
 import { tableRig, useTableTalk } from './table-talk'
 import { LampLight, CafeFloor, CafeShadows } from './lighting'
 import { Garland } from './garland'
@@ -302,7 +304,8 @@ function Characters({
 }
 
 function Camera({ paused, corrected }: Pick<Props, 'paused' | 'corrected'>) {
-  const travel = useTravelCamera()
+  useTravelCamera()
+  const travel = useTravel()
   const beacon = useMemo(() => new Vector3(), [])
   const { camera, size } = useThree()
   const frame = useMemo(

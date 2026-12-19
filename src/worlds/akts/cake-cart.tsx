@@ -9,7 +9,7 @@ import {
   honey,
   plum,
 } from '../../three/clay/sculpture'
-import { shortcake } from '../glite/patisserie'
+import { shortcake } from '../../cameos/shortcake/shortcake'
 import { Handoff } from '../../travel/flight/handoff'
 import { Pin, type PathPin } from '../../kit/pin'
 import { useMemory } from '../../kit/memory'

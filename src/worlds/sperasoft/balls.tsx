@@ -2,6 +2,7 @@
 
 import { useFrame } from '@react-three/fiber'
 import { useTravelCamera } from '../../three/travel-camera'
+import { useTravel } from '../../travel/world-travel'
 import { stitchedBall, landingHeight } from '../../cameos/kickabout/ball'
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import {
@@ -52,7 +53,8 @@ export function Balls({
   jumper: Orb | null
   gilded: boolean
 }) {
-  const travel = useTravelCamera()
+  useTravelCamera()
+  const travel = useTravel()
   const flying = useRef(false)
   const ref = useRef<InstancedMesh>(null)
   const gold = useRef<InstancedMesh>(null)

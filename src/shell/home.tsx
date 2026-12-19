@@ -20,7 +20,7 @@ import { focusHeading } from './focus-heading'
 import { ContactLinks } from './story-end'
 import { StoryCaption } from './story-caption'
 import { Crossing } from '../travel/crossing'
-import { TravelContext, WorldTravel } from '../travel/world-travel'
+import { TravelProvider, WorldTravel } from '../travel/world-travel'
 import { ProjectDialog, warmStory } from '../travel/project-dialog'
 import { changePlace } from '../travel/journey'
 import { projectPath } from '../kit/project-link'
@@ -340,7 +340,7 @@ export function Home({ initial = null }: { initial?: number | null }) {
   }, [isOpen])
 
   return (
-    <TravelContext.Provider value={travel}>
+    <TravelProvider travel={travel}>
       <main
         ref={root}
         className={`portfolio ${reduced ? 'reduced-motion' : ''}`}
@@ -465,6 +465,6 @@ export function Home({ initial = null }: { initial?: number | null }) {
         )}
         <Crossing />
       </main>
-    </TravelContext.Provider>
+    </TravelProvider>
   )
 }

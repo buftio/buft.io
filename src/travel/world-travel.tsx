@@ -1,6 +1,11 @@
 'use client'
 
-import { createContext, useContext, type RefObject } from 'react'
+import {
+  createContext,
+  useContext,
+  type ReactNode,
+  type RefObject,
+} from 'react'
 import { coverMs, embark, openingMs, type Voyage } from './river/boarding'
 import { follow, type Flight } from './flight/director'
 import { teamAtMatch } from '../kit/memory'
@@ -9,12 +14,13 @@ import { arrivalShot, landmark } from './journey'
 import { launch, type Launch } from '../lake/lotus/launch'
 import { projects, type ProjectId } from '@/lib/projects'
 import { tuning } from './worlds'
+import { TravelViewContext, type TravelView } from '../three/travel-view'
 
 type Place = number | null
 
 // A single journey spans the lake and the project dialog. Only one game needs
 // to be mounted at a time, including on devices with a limited WebGL budget.
-export class WorldTravel {
+export class WorldTravel implements TravelView {
   root: HTMLElement | null = null
   depth = 0
   focusAmount = 0
@@ -474,7 +480,24 @@ export class WorldTravel {
   }
 }
 
-export const TravelContext = createContext<RefObject<WorldTravel> | null>(null)
+const TravelContext = createContext<RefObject<WorldTravel> | null>(null)
+
+export function TravelProvider({
+  travel,
+  children,
+}: {
+  travel: RefObject<WorldTravel>
+  children: ReactNode
+}) {
+  return (
+    <TravelContext.Provider value={travel}>
+      <TravelViewContext.Provider value={travel}>
+        {children}
+      </TravelViewContext.Provider>
+    </TravelContext.Provider>
+  )
+}
+
 export function useTravel() {
   const travel = useContext(TravelContext)
   if (!travel) throw new Error('Missing journey provider')

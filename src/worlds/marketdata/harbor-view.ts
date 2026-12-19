@@ -9,6 +9,7 @@ import {
 } from 'react'
 import * as THREE from 'three'
 import { useTravelCamera } from '../../three/travel-camera'
+import { useTravel } from '../../travel/world-travel'
 
 import {
   beaconMarker,
@@ -33,7 +34,8 @@ export function useHarborView(
   ref: RefObject<Orbit | null>,
   { step, reset, visit, reduced, full }: Aim,
 ) {
-  const travel = useTravelCamera()
+  useTravelCamera()
+  const travel = useTravel()
   const bounds = useRef<DOMRect | null>(null)
   const lamp = useMemo(() => new THREE.Vector3(), [])
   const manual = useRef(false)
