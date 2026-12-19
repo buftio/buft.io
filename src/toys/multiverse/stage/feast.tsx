@@ -1,0 +1,193 @@
+import { useRef } from 'react'
+import { useFrame } from '@react-three/fiber'
+import * as T from 'three'
+import { Figurine as Weaver } from '@/cameos/weavers/figurine'
+import { TeaTray } from '@/cameos/weavers/party-props'
+import { shortcake } from '@/cameos/shortcake/shortcake'
+import { PartyFloor } from '@/carpet/party-floor'
+import { partyLayout } from '@/carpet/party-layout'
+import {
+  type Model,
+  gold,
+  ivory,
+  wood,
+  red,
+  mint,
+  ink,
+} from '@/three/clay/shaded/model'
+import { has } from '../story/types'
+import { Traveller } from './cast'
+import {
+  ease,
+  Figurine,
+  SetPiece,
+  Shade,
+  tau,
+  up,
+  type StageProps,
+} from './craft'
+
+const lanterns = ['#ba3a40', '#497b6f', '#df894b', '#695392']
+const terrace = partyLayout([], true)
+
+function spread(m: Model) {
+  m.drum('#583441', [0, 0.37, 0], 0.76, 0.74, undefined, 0.2, 0.518)
+  m.drum(wood, [0, 0.73, 0], 1.978, 0.19)
+  m.drum('#813845', [0, 0.823, 0], 1.97, 0.061)
+  for (const r of [0.68, 1.916]) m.ring(gold, [0, 0.819, 0], r, up)
+  for (let i = 0; i < 8; i++) {
+    const a = (tau * i) / 8
+    const x = Math.sin(a) * 1.418,
+      z = Math.cos(a) * 1.418
+    m.drum(ivory, [x, 0.878, z], 0.319, 0.051)
+    m.ring(gold, [x, 0.922, z], 0.322, up)
+    m.rod(
+      ivory,
+      [x + 0.362 * Math.cos(a), 0.893, z - 0.362 * Math.sin(a)],
+      [
+        x + 0.392 * Math.cos(a) + 0.32 * Math.sin(a),
+        0.894,
+        z - 0.392 * Math.sin(a) + 0.32 * Math.cos(a),
+      ],
+      0.016,
+    )
+    m.oval(
+      '#c0dadd',
+      [x + 0.362 * Math.cos(a), 0.894, z - 0.362 * Math.sin(a)],
+      [0.051, 0.021, 0.089],
+      [0, a, 0],
+    )
+    m.oval(
+      lanterns[i % 4],
+      [Math.sin(a) * 2.41, 0.154, Math.cos(a) * 2.41],
+      [0.526, 0.181, 0.526],
+    )
+  }
+}
+function slice(m: Model) {
+  for (const [i, hue] of ['#f6b65d', '#ae1634', '#fac687', ivory].entries()) {
+    const g = new T.CylinderGeometry(
+      0.593,
+      0.593,
+      0.109,
+      8,
+      1,
+      false,
+      -0.38,
+      0.76,
+    )
+    m.put(g, hue, [0, 0.061 + i * 0.109, 0])
+  }
+  for (const s of [-1, 1])
+    m.oval(ivory, [s * 0.085, 0.451, 0.482], [0.072, 0.072, 0.071])
+  m.oval(red, [0, 0.52, 0.31], [0.084, 0.117, 0.092])
+  m.oval(mint, [0.044, 0.634, 0.316], [0.111, 0.025, 0.054], [0.25, 0.21, 0.11])
+}
+function knife(m: Model) {
+  m.box(ink, [0, 0, -0.507], [0.061, 0.091, 0.409])
+  m.ring(gold, [0, 0, -0.31], 0.056)
+  m.box('#dbe5eb', [0, 0, 0.011], [0.035, 0.176, 0.67])
+  m.oval(ivory, [0, -0.016, 0.336], [0.017, 0.071, 0.098])
+}
+function Cut({ run }: StageProps) {
+  const whole = useRef<T.Group>(null)
+  const knives = useRef<T.Group>(null)
+  const slices = useRef<T.Group>(null)
+  useFrame(() => {
+    if (!whole.current || !knives.current || !slices.current) return
+    const p =
+      run.view.beat === 'cake' && !run.view.settings.reduced
+        ? run.beatTime
+        : has(run.view.save, 'party')
+          ? 9
+          : 0
+    const k = ease(p, 2.54, 5.29),
+      cut = ease(p, 0.39, 2.32),
+      up = ease(p, 2.36, 3.44)
+    whole.current.visible = p < 2.48
+    knives.current.visible = p > 0 && p < 3.44
+    knives.current.position.y = 0.72 - cut * 0.56 + 0.53 * up
+    knives.current.rotation.x = 0.37 * (1 - cut)
+    knives.current.rotation.y = 0.119 + 0.25 * cut
+    slices.current.visible = p >= 2.48
+    slices.current.children.forEach((o, i) => {
+      const a = (tau * i) / 8,
+        d = 1.044 * k
+      o.position.set(
+        Math.sin(a) * d,
+        0.057 * k + 0.094 * Math.sin(k * Math.PI),
+        Math.cos(a) * d,
+      )
+      o.rotation.y = a
+    })
+  })
+  return (
+    <group position-y={0.862}>
+      <group ref={whole}>
+        <Figurine build={shortcake} scale={1.796} />
+      </group>
+      <group ref={knives}>
+        <SetPiece
+          build={knife}
+          position={[-0.157, 0, 0.036]}
+          rotation-y={0.71}
+        />
+        <SetPiece
+          build={knife}
+          position={[0.167, 0, 0.018]}
+          rotation-y={-0.71}
+        />
+      </group>
+      <group ref={slices}>
+        {Array.from({ length: 8 }, (_, i) => (
+          <group key={i}>
+            <SetPiece build={slice} />
+          </group>
+        ))}
+      </group>
+    </group>
+  )
+}
+export function Feast({ run }: StageProps) {
+  const beat = run.view.beat === 'cake'
+  return (
+    <group position={[5.31, 0.021, 1.51]}>
+      <group position-y={0.034}>
+        <PartyFloor layout={terrace} />
+      </group>
+      <SetPiece build={spread} />
+      <Shade r={2.23} d={2.08} />
+      <Cut run={run} />
+      <TeaTray position={[2.97, 0, 0.446]} scale={1.43} />
+      {[1, 2, 6, 7].map((i) => (
+        <group
+          key={i}
+          position={[
+            Math.sin((tau * i) / 8) * 2.469,
+            0.238,
+            Math.cos((tau * i) / 8) * 2.469,
+          ]}
+          rotation-y={Math.PI + (tau * i) / 8}
+        >
+          <Weaver color={lanterns[i % 4]} variant={i} pose="sit" scale={1.59} />
+        </group>
+      ))}
+      {beat && (
+        <>
+          <group position={[-0.62, 0.13, -1.83]} rotation-y={0.4} scale={1.08}>
+            <Traveller run={run} />
+          </group>
+          <group position={[0.62, 0.13, -1.83]} rotation-y={-0.4} scale={1.08}>
+            <Traveller run={run} other />
+          </group>
+        </>
+      )}
+      <pointLight
+        color="#ffd282"
+        position={[0.51, 3.99, 1.14]}
+        intensity={9.24}
+        distance={6.6}
+      />
+    </group>
+  )
+}

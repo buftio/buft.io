@@ -13,6 +13,18 @@ function tallyTexture(count: number) {
   pen.lineCap = 'round'
   const cols = 39
   for (let i = 0; i < count; i++) {
+    if (count === 1) {
+      pen.beginPath()
+      pen.moveTo(306, 92)
+      pen.lineTo(355, 431)
+      pen.strokeStyle = '#211326'
+      pen.lineWidth = 32
+      pen.stroke()
+      pen.strokeStyle = '#ffdda2'
+      pen.lineWidth = 17
+      pen.stroke()
+      break
+    }
     const bundle = Math.floor(i / 5),
       line = i % 5
     const x = 35 + (bundle % cols) * 50.6 + line * 9.1

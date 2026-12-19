@@ -1,4 +1,4 @@
-import type { RugDesign } from '../../carpet/design'
+import type { RugDesign } from './design.ts'
 
 export function workshopCosts(design: RugDesign) {
   const stitches = design.pixels.filter((p) => p !== 0).length

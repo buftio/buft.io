@@ -17,6 +17,7 @@ import {
   ArrowLeft,
   SkipForward,
 } from 'lucide-react'
+import { Ending } from './ending'
 import { Run } from './run'
 import { shots, filmLength } from './prologue'
 import { chapters, chapter } from './story'
@@ -165,7 +166,8 @@ function Film({ run }: Props) {
         {shots[shot][1]}
       </p>
       <button className="mv-skip mv-label" onClick={() => run.skip()}>
-        Skip intro <SkipForward size={14} />
+        {run.view.mode === 'end' ? 'Skip ending' : 'Skip intro'}{' '}
+        <SkipForward size={14} />
       </button>
       <div className="mv-track" />
     </div>
@@ -220,6 +222,7 @@ export function Game() {
       className="mv"
       data-mode={mode}
       data-ready={ready || undefined}
+      data-ending={view.save.ending}
       data-chapter={view.save.chapter}
       data-reduced={settings.reduced || undefined}
       data-flat={run.map || undefined}
@@ -246,6 +249,12 @@ export function Game() {
       <div className="mv-overlay" inert={!!panel}>
         {mode === 'title' && <Opening run={run} />}
         {mode === 'intro' && <Film run={run} />}
+        {mode === 'end' &&
+          (view.save.ending === 'watch' && !view.curtain ? (
+            <Film run={run} />
+          ) : (
+            <Ending run={run} />
+          ))}
         {mode === 'play' && panel !== 'encounter' && <Hud run={run} />}
         {mode === 'travel' && (
           <>

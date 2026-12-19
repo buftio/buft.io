@@ -197,6 +197,7 @@ export function Traveller({
   const holder = useRef<T.Group>(null)
   const save = run.view.save
   const lit =
+    !save.ending &&
     !other &&
     !seated &&
     run.view.beat !== 'embrace' &&

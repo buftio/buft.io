@@ -7,6 +7,8 @@ import { Blink } from './blink'
 import { Crossing } from './crossing'
 import { Director } from './camera'
 import { Party } from './cast'
+import { Shut } from './wall'
+import { Weavers } from './mill'
 import { Kingdom } from './kingdom'
 import { Glasshouse } from './lens'
 import { Ward } from './ward'
@@ -50,6 +52,8 @@ const worlds = [
   Ward,
   Glasshouse,
   Kingdom,
+  Weavers,
+  Shore,
 ]
 function World({ run, low }: StageProps & { low: boolean }) {
   const { mode, save } = run.view
@@ -61,11 +65,18 @@ function World({ run, low }: StageProps & { low: boolean }) {
       </>
     )
   const playing = mode === 'play'
-  const Scene = worlds[save.chapter]
+  const Scene =
+    save.ending === 'wall' && run.view.shot > 0
+      ? run.view.shot === 1
+        ? Cafe
+        : Shut
+      : worlds[save.chapter]
   const night =
-    (mode === 'intro' && run.view.shot >= 4) ||
+    ((mode === 'intro' || save.ending === 'watch') && run.view.shot >= 4) ||
+    (save.ending === 'turns' && run.view.shot < 5) ||
+    save.ending === 'wall' ||
     (playing &&
-      ((!save.flame && save.chapter > 0) ||
+      ((!save.flame && save.chapter > 0 && save.chapter !== 9) ||
         save.chapter === 2 ||
         (save.chapter === 6 && !save.flags.includes('morning'))))
   return (
@@ -103,12 +114,21 @@ function World({ run, low }: StageProps & { low: boolean }) {
         intensity={night ? 0.54 : 0.91}
       />
       <Scene run={run} low={low} />
-      {mode === 'intro' && run.view.shot === 3 && <Blink run={run} />}
+      {(mode === 'intro' || save.ending === 'watch') && run.view.shot === 3 && (
+        <Blink run={run} />
+      )}
       {playing &&
         run.view.panel !== 'encounter' &&
-        !['child', 'ring', 'maw', 'twin', 'embrace'].includes(
-          run.view.beat ?? '',
-        ) && (
+        ![
+          'child',
+          'ring',
+          'maw',
+          'twin',
+          'embrace',
+          'loom',
+          'cake',
+          'return',
+        ].includes(run.view.beat ?? '') && (
           <>
             <Party run={run} />
             <Destination run={run} />

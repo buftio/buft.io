@@ -69,6 +69,10 @@ export class Music {
     osc.start(t)
     osc.stop(t + seconds + 0.03)
   }
+  songbird() {
+    const trill = [1174, 1450, 1773, 1297, 1380, 1834, 1620, 2110]
+    trill.forEach((f, i) => this.tone(f, 0.086, 0.2, 1.45 + i * 0.104))
+  }
   bell(i = 3, length = 2.9) {
     const f = notes[i % notes.length]
     for (const [k, amp] of [

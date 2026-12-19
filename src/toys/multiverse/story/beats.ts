@@ -1,4 +1,10 @@
 export const scenes = {
+  return: {
+    length: 8.87,
+    caption: 'The boat came round from behind the stone.',
+  },
+  loom: { length: 7.9, caption: 'One loom taught the next. The knot held.' },
+  cake: { length: 8.55, caption: 'The same little turn of the knife.' },
   child: {
     length: 5.36,
     caption: 'The guards lose sight of him the moment he turns.',

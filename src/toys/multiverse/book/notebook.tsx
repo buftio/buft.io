@@ -1,5 +1,6 @@
 import { useRef, useEffect, useState } from 'react'
 import { Check, ChevronRight, X, Volume2 } from 'lucide-react'
+import { MillBook } from './mill'
 import { Dawnhold } from './dawnhold'
 import { Lens } from './lens'
 import { Docking } from './docking'
@@ -162,6 +163,7 @@ const tests = [
   Docking,
   Lens,
   Dawnhold,
+  MillBook,
 ]
 export function Notebook({ run }: Props) {
   const { panel, save } = run.view
@@ -170,43 +172,47 @@ export function Notebook({ run }: Props) {
   const Test = tests[save.chapter]
   return (
     <section className="mv-book">
-      <div className="mv-leaf mv-left">
-        <span className="mv-label">{c.place} · Field notes</span>
-        <h2>{c.title}</h2>
-        {c.wrong && (
-          <>
-            <p className="mv-mistake">
-              <s>{c.wrong}</s>
-            </p>
-            <p>
-              {save.flags.includes('other')
-                ? 'His book and mine. He wrote it first.'
-                : 'My hand. My ink. I don’t remember writing this.'}
-            </p>
-          </>
-        )}
-        <div className="mv-rule" />
-        <h4 className="mv-label">The question</h4>
-        <p>{c.task.goal}</p>
-        {save.chapter === 1 && (
-          <>
-            <p>What the tutor wrote</p>
-            <p className="mv-script">
-              {words.map((w, i) => (
-                <span key={w.word}>
-                  {i < number(save, 'words') ? (
-                    <>
-                      <s>{w.heard}</s> {w.word}
-                    </>
-                  ) : (
-                    w.heard
-                  )}{' '}
-                </span>
-              ))}
-            </p>
-          </>
-        )}
-      </div>
+      {writing && save.chapter === 9 ? (
+        <div className="mv-leaf mv-left" aria-label="A blank page" />
+      ) : (
+        <div className="mv-leaf mv-left">
+          <span className="mv-label">{c.place} · Field notes</span>
+          <h2>{c.title}</h2>
+          {c.wrong && (
+            <>
+              <p className="mv-mistake">
+                <s>{c.wrong}</s>
+              </p>
+              <p>
+                {save.flags.includes('other')
+                  ? 'His book and mine. He wrote it first.'
+                  : 'My hand. My ink. I don’t remember writing this.'}
+              </p>
+            </>
+          )}
+          <div className="mv-rule" />
+          <h4 className="mv-label">The question</h4>
+          <p>{c.task.goal}</p>
+          {save.chapter === 1 && (
+            <>
+              <p>What the tutor wrote</p>
+              <p className="mv-script">
+                {words.map((w, i) => (
+                  <span key={w.word}>
+                    {i < number(save, 'words') ? (
+                      <>
+                        <s>{w.heard}</s> {w.word}
+                      </>
+                    ) : (
+                      w.heard
+                    )}{' '}
+                  </span>
+                ))}
+              </p>
+            </>
+          )}
+        </div>
+      )}
       <div className="mv-leaf mv-right">
         <button
           className="mv-close"

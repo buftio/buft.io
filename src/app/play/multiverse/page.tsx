@@ -5,6 +5,8 @@ import './hud.css'
 import './book.css'
 import './work.css'
 import './night.css'
+import './mill.css'
+import './ending.css'
 import './dawnhold.css'
 import './atlas.css'
 

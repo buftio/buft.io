@@ -3,9 +3,14 @@
 import { useEffect, useMemo, useRef, type RefObject } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { CanvasTexture, SRGBColorSpace } from 'three'
-import { type RugDesign } from '../../carpet/design'
+import { type RugDesign } from './design.ts'
 
 import { workshopCosts } from './estimate'
+
+function publish(texture: CanvasTexture) {
+  texture.colorSpace = SRGBColorSpace
+  texture.needsUpdate = true
+}
 
 export function CostSheet({
   design,
@@ -109,8 +114,7 @@ export function CostSheet({
       ctx.fillText('CHECKED', 0, 10)
       ctx.restore()
     }
-    texture.colorSpace = SRGBColorSpace
-    texture.needsUpdate = true
+    publish(texture)
   })
   useEffect(() => () => texture.dispose(), [texture])
   return (

@@ -31,6 +31,8 @@ import {
   type StageProps,
 } from './craft'
 import { Lantern, Traveller, Wick } from './cast'
+import { Home } from './home'
+import { Jar } from './wall'
 import { Tally } from './tally'
 import { patina } from './ground'
 import { Flowers, LakeWater } from './lake-water'
@@ -66,7 +68,9 @@ function hearth(m: Model) {
 }
 function WatchFire({ run }: StageProps) {
   const ref = useRef<T.PointLight>(null)
-  const low = run.view.save.chapter === 10 && run.view.mode === 'play'
+  const low =
+    run.view.save.chapter === 10 &&
+    (run.view.mode === 'play' || run.view.save.ending === 'wall')
   useFrame(() => {
     const t = run.view.settings.reduced ? 0 : run.t
     if (ref.current)
@@ -418,7 +422,7 @@ function Camp({ run }: StageProps) {
       <group position={[-0.91, 0.47, 0.57]} scale={0.57}>
         <WatchFire run={run} />
       </group>
-      {!title && <Tally />}
+      {!title && <Tally first={mode === 'end'} />}
       {shot === 5 && !title && (
         <group position={[0.593, 0.654, 0.987]} scale={1.23}>
           <Traveller run={run} />
@@ -465,7 +469,9 @@ function Stone({ run }: StageProps) {
       <group position={[-5.52, 0, -2.16]} scale={0.74} rotation-y={2.92}>
         <SetPiece build={bough} />
       </group>
-      {has(s, 'wick') && (
+      {s.chapter === 10 && <Home run={run} />}
+      {s.ending === 'wall' && <Jar run={run} />}
+      {s.chapter === 0 && has(s, 'wick') && (
         <group position={[6.85, -0.4, 1.16]} scale={1.26} rotation-y={-0.88}>
           <Drift run={run}>
             <Figurine build={hullGeometry} />
@@ -483,7 +489,7 @@ function Stone({ run }: StageProps) {
           </Drift>
         </group>
       )}
-      {!s.flame && (
+      {s.chapter === 0 && !s.flame && (
         <group position={[1.25, -0.446, -10.7]} scale={1.49}>
           <Traveller run={run} other />
         </group>

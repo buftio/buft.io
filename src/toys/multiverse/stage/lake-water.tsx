@@ -56,7 +56,7 @@ const surfaceFrag = `
   ${day}
   ${waterMotion}
   uniform sampler2D tDiffuse;
-  uniform float mirror, tide, portal;
+  uniform float mirror, tide, portal,portalHome;
   varying vec3 world;
   varying vec4 surface;
   void main(){
@@ -84,7 +84,7 @@ const surfaceFrag = `
     c+=sunset*path*(.06+.85*flake)*smoothstep(.015,.12,look.y);
     c+=vec3(.37,.39,.57)*smoothstep(.071,.086,length(n))*.51;
     if(portal>0.) {
-      vec2 center=(world.xz-vec2(0.,2.4))*vec2(.138,.18);
+      vec2 center=(world.xz-(portalHome>.5?vec2(3.42,5.46):vec2(0.,2.4)))*(portalHome>.5?vec2(.31,.37):vec2(.138,.18));
       float r=length(center);
       vec2 u=vec2(.65,.52)+center*vec2(.27,-.47)+n*.46;
       vec3 place=texture2D(painting,clamp(u,.001,.999)).rgb;
@@ -112,6 +112,7 @@ export function LakeWater({ run, low }: StageProps & { low: boolean }) {
       time: { value: 0 },
       tide: { value: 1 },
       portal: { value: 0 },
+      portalHome: { value: 0 },
       mirror: { value: low ? 0 : 1 },
     }),
     [painting, low],
@@ -154,7 +155,7 @@ export function LakeWater({ run, low }: StageProps & { low: boolean }) {
       ? ease(s, 36, 38)
       : mode === 'end'
         ? save.ending === 'turns'
-          ? 1 - ease(s, 2, 12)
+          ? 1 - ease(s, 31, 39)
           : 0.97
         : save.chapter === 10
           ? 0.93
@@ -164,7 +165,12 @@ export function LakeWater({ run, low }: StageProps & { low: boolean }) {
     u.dawn.value = intro ? ease(s, 6.2, 16.3) : 1
     u.discScale.value = intro ? ease(s, 6.7, 10) : 1
     u.tide.value = save.chapter === 10 && mode === 'play' ? 0.17 : 1
-    u.portal.value = intro ? ease(s, 52, 58) * (1 - ease(s, 65, 67)) : 0
+    u.portalHome.value = save.ending === 'turns' ? 1 : 0
+    u.portal.value = intro
+      ? ease(s, 52, 58) * (1 - ease(s, 65, 67))
+      : save.ending === 'turns'
+        ? 0.91 * ease(s, 19, 21) * (1 - ease(s, 23, 25))
+        : 0
     const material = sky.current
     if (material)
       for (const key of ['dawn', 'discScale', 'time', 'moon'])
@@ -228,7 +234,11 @@ function fireLevel(run: Run, i: number, reflected: boolean) {
     return save.ending === 'wall'
       ? 0.44
       : save.doors[i]
-        ? ease(s, 1 + i * 0.73, 2.2 + i * 0.73)
+        ? ease(
+            s,
+            24.81 + i * 0.91 + (reflected ? 0.41 : 0),
+            25.72 + i * 0.91 + (reflected ? 0.41 : 0),
+          )
         : 0
   if (mode === 'play' && save.chapter === 10) return 0
   if (mode === 'play' && i === 0 && has(save, 'shore')) return 0

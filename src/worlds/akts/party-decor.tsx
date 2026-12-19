@@ -3,11 +3,11 @@
 import { useEffect, useMemo } from 'react'
 import { CatmullRomCurve3, TubeGeometry, Vector3 } from 'three'
 import { Practicals, type Glow } from '../../three/props/practicals'
-import { Studio, studio, piece, plum, honey } from './models/studio'
-import { FloorCushion, TeaTray, Radio } from './models/party-props'
-import { PartyFloor } from './party-floor'
-import { Figurine } from './models/figurine'
-import { type PartyLayout } from './party-layout'
+import { Studio, studio, piece, plum, honey } from '../../cameos/weavers/studio'
+import { FloorCushion, TeaTray, Radio } from '../../cameos/weavers/party-props'
+import { PartyFloor } from '../../carpet/party-floor'
+import { Figurine } from '../../cameos/weavers/figurine'
+import { type PartyLayout } from '../../carpet/party-layout'
 
 export function PartyDecor({ layout }: { layout: PartyLayout }) {
   const side = layout.width / 2 - 0.65

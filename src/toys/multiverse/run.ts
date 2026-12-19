@@ -1,4 +1,5 @@
 import { scenes, type Scene } from './story/beats.ts'
+import { choices, epilogues, phase } from './story/lake.ts'
 import { chapter, chapters } from './story/index.ts'
 import {
   add,
@@ -35,6 +36,7 @@ type View = {
   note?: Message
   beat?: Scene
   shot: number
+  curtain?: 'roll' | 'done'
   failedSave: boolean
 }
 
@@ -149,6 +151,7 @@ export class Run {
     this.hero.enter(this.area, save.position)
     this.update({
       save,
+      curtain: undefined,
       canResume: true,
       mode: 'play',
       beat: undefined,
@@ -168,10 +171,7 @@ export class Run {
       this.music.tone(82, 4.54, 0.36, 2.3)
       this.music.tone(123, 5.1, 0.24, 3.45)
     }
-    if (beat === 'bird') {
-      const trill = [1174, 1450, 1773, 1297, 1380, 1834, 1620, 2110]
-      trill.forEach((f, i) => this.music.tone(f, 0.086, 0.2, 1.45 + i * 0.104))
-    }
+    if (beat === 'bird') this.music.songbird()
     this.update({
       beat,
       panel: undefined,
@@ -184,6 +184,16 @@ export class Run {
       this.update({ beat: undefined })
       return
     }
+    if (this.view.mode === 'end') {
+      const credits = !!this.view.curtain
+      const ending = this.view.save.ending!
+      this.since = epilogues[ending].time + (credits ? 6 : 0)
+      this.update({
+        curtain: credits ? 'done' : 'roll',
+        shot: ending === 'watch' ? 7 : phase(ending, this.since),
+      })
+      return
+    }
     if (this.view.mode === 'intro') this.enter(fresh())
     else if (this.view.mode === 'travel') {
       const s = this.view.save
@@ -191,17 +201,14 @@ export class Run {
       if (chapters[next.chapter]) {
         next.position = chapter(next).start
         this.enter(next)
+        if (next.chapter === 10) this.scene('return')
         this.music.bell((next.chapter + 3) % 9)
       }
     }
   }
   cross(leaveOpen = true) {
     const s = this.view.save
-    if (!chapters[s.chapter + 1]) {
-      this.notice('The next crossing is still being built.')
-      this.close()
-      return
-    }
+    if (!chapters[s.chapter + 1]) return
     const doors = s.chapter === 0 ? s.doors : [...s.doors, leaveOpen]
     this.since = 0
     this.music.rustle(900, 0.5, 0.95)
@@ -215,10 +222,16 @@ export class Run {
     })
   }
   end(ending: Ending) {
+    if (!choices(this.view.save)[ending]) return
     this.since = 0
+    this.lastBell = -1
+    this.music.bell(ending === 'turns' ? 5 : 1, 6)
     this.update({
       mode: 'end',
       save: { ...this.view.save, ending },
+      shot: 0,
+      curtain: undefined,
+      selected: undefined,
       panel: undefined,
       note: undefined,
     })
@@ -232,6 +245,8 @@ export class Run {
     this.area = chapter(s)
     this.update({
       mode: 'title',
+      curtain: undefined,
+      shot: 0,
       panel: undefined,
       note: undefined,
       save: s,
@@ -333,14 +348,38 @@ export class Run {
         this.music.bell(8, 5)
     }
     if (note && this.t > this.noteUntil) this.update({ note: undefined })
-    if (mode !== 'title') this.elapsed += dt
+    if (this.view.curtain === 'done') return
+    if (mode !== 'title' && mode !== 'end') this.elapsed += dt
     if (!panel) this.since += dt
     this.music.tick(
       save.chapter,
       this.hero.walking,
-      mode === 'intro' ? this.since : -1,
+      mode === 'intro' || save.ending === 'watch' ? this.since : -1,
     )
-    if (mode === 'intro') {
+    if (mode === 'end' && save.ending) {
+      const ending = save.ending
+      const length = epilogues[ending].time
+      if (this.since >= length) {
+        if (!this.view.curtain || this.since >= length + 6) this.skip()
+        return
+      }
+      if (ending !== 'watch') {
+        const shot = phase(ending, this.since)
+        if (shot !== this.view.shot) {
+          this.update({ shot })
+          if (ending === 'turns' && shot === 7) this.music.songbird()
+          if (ending === 'turns' && shot === 5)
+            this.music.rustle(670, 0.62, 0.74)
+        }
+        const i = Math.floor((this.since - 24.9) / 0.91)
+        if (ending === 'turns' && i >= 0 && i < 9 && i !== this.lastBell) {
+          this.lastBell = i
+          if (save.doors[i]) this.music.bell(i, 3.71)
+        }
+        return
+      }
+    }
+    if (mode === 'intro' || mode === 'end') {
       const shot = shots.filter(([a]) => this.since >= a).length - 1
       if (shot !== this.view.shot) {
         this.update({ shot })
@@ -402,7 +441,12 @@ export class Run {
       { mode, panel } = this.view
     if (k === 'escape') {
       if (panel) this.close()
-      else if (this.view.beat || mode === 'intro' || mode === 'travel')
+      else if (
+        this.view.beat ||
+        mode === 'intro' ||
+        mode === 'travel' ||
+        mode === 'end'
+      )
         this.skip()
       else this.open('settings')
       return

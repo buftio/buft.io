@@ -77,7 +77,7 @@ function Salon({ run }: StageProps) {
   const mount = useRef<T.Group>(null)
   useFrame((_, dt) => {
     const reduced = run.view.settings.reduced
-    if (!reduced && phase > 0) mixer.update(dt * 0.53)
+    if (!reduced && s.ending !== 'wall' && phase > 0) mixer.update(dt * 0.53)
     const group = mount.current
     if (!group) return
     shell.position.setY(
@@ -117,9 +117,11 @@ function Salon({ run }: StageProps) {
           </>
         )}
       </group>
-      <group position={[0, 0.049, 0]} rotation-y={0.28}>
-        <Rug design={initialDesign} width={2.17} length={2.85} />
-      </group>
+      {s.ending !== 'wall' && (
+        <group position={[0, 0.049, 0]} rotation-y={0.28}>
+          <Rug design={initialDesign} width={2.17} length={2.85} />
+        </group>
+      )}
       <Shade r={1.28} d={1.48} y={0.068} />
     </group>
   )

@@ -5,12 +5,23 @@ import * as T from 'three'
 import { attachFilm } from '@/three/canvas/film'
 import type { Run } from '../run'
 import { ease, mix, type StageProps } from './craft'
+import { finalCamera } from './ending-camera'
 import { input } from './input'
 
 const target = new T.Vector3(),
   eye = new T.Vector3()
 const p = new T.Vector3()
 const portraits: Record<string, number> = {
+  skiff: 1.2,
+  still: -1.06,
+  pillow: 0.56,
+  friend: -0.59,
+  coals: 0.43,
+  ledger: 0.38,
+  spinner: 0.71,
+  loom: 0.11,
+  feast: -0.51,
+  barge: -0.32,
   greatwall: 0.78,
   child: 0.575,
   queen: 0.11,
@@ -114,10 +125,22 @@ function compose(run: Run, aspect: number) {
         fov = 44
       }
     }
+  } else if (mode === 'end' || run.view.beat === 'return') {
+    fov = finalCamera(run, small, eye, target)
   } else if (panel === 'encounter' && save.chapter === 6) {
     eye.set(0, small ? 20.7 : 16.45, small ? 14.2 : 11.25)
     target.set(0, 0.35, -0.53)
     fov = small ? 52 : 44
+  } else if (run.view.beat === 'loom') {
+    const k = settings.reduced ? 0.52 : ease(run.beatTime, 0, 7.32)
+    eye.set(0.59 - 2.61 * k, 2.118 + 1.71 * k, (small ? 4.14 : 2.19) - k * 1.7)
+    target.set(-0.61, 1.48 - 0.478 * k, -3.03)
+    fov = small ? 52 : 42
+  } else if (run.view.beat === 'cake') {
+    const k = settings.reduced ? 0.69 : ease(run.beatTime, 1, 7.23)
+    eye.set(5.81 - 1.03 * k, 2.03 + 5.81 * k, (small ? 6.32 : 4.91) - 0.28 * k)
+    target.set(5.31, 1.193 - 0.32 * k, 1.51)
+    fov = small ? 53 : 35 + k * 14
   } else if (run.view.beat === 'child') {
     const k = settings.reduced ? 0.22 : ease(run.beatTime, 0, 5)
     eye.set(-4.11 - k * 1.128, 1.59 - 0.511 * k, -0.29 - 0.44 * k)

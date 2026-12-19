@@ -27,12 +27,19 @@ const supplies: Record<string, [string, string]> = {
   'Glass pin': ['A little red mount for the loupe.', 'lens'],
   'Marked slide': [
     'A warning someone drew from the other side of the lens.',
-    'slide',
+    'compare',
   ],
-  'Double receipt': [
-    'Two arrivals. One paper boat. One job number.',
-    'dispatch',
+  'Double receipt': ['Two arrivals. One paper boat. One job number.', 'ledger'],
+  'Glass jar': [
+    'Three buttons. It could cover the fire, if every door were shut.',
+    'coals',
   ],
+  'Crystal crown': ['The Queen lends the first light.', 'campaign'],
+  'The Mark': ['A pattern seen without an eye overhead.', 'loom'],
+  'Paid invoice': ['Two signatures on the same line.', 'loom'],
+  'Magenta thread': ['Someone still lives here.', 'loom'],
+  'Woven net': ['Nine diamonds in one current.', 'coals'],
+  'A last slice': ['A little paper parcel tied up in string.', 'coals'],
   'Seventh file': ['Sealed at the hiring desk.', 'seal'],
   'Land survey': ['There is a blank in the register.', 'clerk'],
   'Blank form': ['The banks take turns making a seal.', 'belts'],

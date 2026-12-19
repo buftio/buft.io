@@ -6,7 +6,7 @@ import {
   type GroupProps,
   type Item,
   type Vec3,
-} from '../../../three/clay/primitives'
+} from '../../three/clay/primitives'
 import { Beads, honey, ivory, jade, madder, piece, plum } from './studio'
 
 type Pose = 'push' | 'sit' | 'fly' | 'dance' | 'wave' | 'recline'

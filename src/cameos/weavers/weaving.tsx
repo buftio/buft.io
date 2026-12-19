@@ -10,9 +10,9 @@ import {
   type Mesh,
   type MeshStandardMaterial,
 } from 'three'
-import { colorsFor, COLS, ROWS, type RugDesign } from '../../../carpet/design'
-import { rugWidth, type LoomPose } from '../../../carpet/loom-motion'
-import { geo, Instanced } from '../../../three/clay/primitives'
+import { colorsFor, COLS, ROWS, type RugDesign } from '../../carpet/design'
+import { rugWidth, type LoomPose } from '../../carpet/loom-motion'
+import { geo, Instanced } from '../../three/clay/primitives'
 import {
   piece,
   honey,

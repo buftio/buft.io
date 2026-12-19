@@ -180,3 +180,89 @@ test('each of the four findings can break the Mark independently', () => {
   for (const [n] of right.entries())
     assert.ok(testMark(right.map((v, i) => (n === i ? 1 - v : v))))
 })
+
+import {
+  duplicate,
+  holds,
+  net,
+  price,
+  seam,
+  woven,
+} from '../src/toys/multiverse/story/mill.ts'
+import { choices, phase } from '../src/toys/multiverse/story/lake.ts'
+import { readSave, writeSave, defaults } from '../src/toys/multiverse/save.ts'
+
+test('the double entry is the only excess, and only a continuous repeat survives the loom', () => {
+  assert.equal(price.total, 63.84)
+  assert.equal(price.freight, 8)
+  assert.ok(duplicate([0, 3]) && duplicate([3, 0]))
+  assert.ok(!duplicate([0, 0]) && !duplicate([1, 2]))
+  assert.deepEqual(woven(0, 0), net)
+  for (let a = 0; a < 9; a++)
+    for (let b = 0; b < 9; b++)
+      assert.equal(seam(woven(a, b)), a ? 'upper' : b ? 'lower' : '')
+  for (const [pass, good] of [0, 2, 0].entries()) {
+    assert.equal(holds(pass, 1), false)
+    assert.equal(holds(pass, good), true)
+    assert.equal(holds(pass, 2 - good), false)
+  }
+})
+test('the jar needs every door shut, and every open door adds two fires', () => {
+  for (let mask = 0; mask < 512; mask++) {
+    const doors = Array.from({ length: 9 }, (_, i) => Boolean(mask & (1 << i)))
+    const s = { ...fresh(), chapter: 10, doors }
+    const a = choices(s),
+      b = choices({ ...s, pack: ['Glass jar'] })
+    assert.ok(a.watch && b.watch)
+    assert.equal(a.wall, false)
+    assert.equal(b.wall, mask === 0)
+    assert.equal(a.turns, mask !== 0)
+    assert.equal(b.turns, mask !== 0)
+    assert.equal(b.open * 2, doors.filter(Boolean).length * 2)
+  }
+  assert.equal(phase('turns', 52.19), 7)
+  assert.equal(phase('turns', 52.2), 8)
+  assert.equal(phase('wall', 17.2), 3)
+})
+test('one isolated save round-trips choices and fails gracefully without storage', () => {
+  const original = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')
+  const entries = new Map([['buft.lake.visited.v1', 'unchanged']])
+  const storage = {
+    getItem: (key) => entries.get(key),
+    setItem: (key, value) => entries.set(key, value),
+  }
+  const save = {
+    ...fresh(),
+    chapter: 10,
+    doors: new Array(9).fill(true),
+    flags: ['pig', 'samuel'],
+    ending: 'turns',
+  }
+  try {
+    Object.defineProperty(globalThis, 'localStorage', {
+      value: storage,
+      configurable: true,
+    })
+    assert.equal(writeSave(defaults, save), true)
+    assert.deepEqual(
+      [...entries.keys()],
+      ['buft.lake.visited.v1', 'buft.multiverse.v1'],
+    )
+    assert.deepEqual(readSave(true).save, save)
+    storage.setItem('buft.multiverse.v1', '{')
+    assert.equal(readSave(false).save, null)
+    assert.equal(writeSave(defaults, { ...save, doors: [] }), true)
+    assert.equal(readSave(false).save, null)
+    Object.defineProperty(globalThis, 'localStorage', {
+      get() {
+        throw Error('denied')
+      },
+      configurable: true,
+    })
+    assert.equal(readSave(false).save, null)
+    assert.equal(writeSave(defaults, save), false)
+  } finally {
+    if (original) Object.defineProperty(globalThis, 'localStorage', original)
+    else delete globalThis.localStorage
+  }
+})

@@ -18,6 +18,7 @@ import { scenes } from './story/beats'
 import { Atlas } from './atlas'
 import { Night } from './night'
 import { Panels } from './panels'
+import { Decide } from './ending'
 import { Notebook } from './book/notebook'
 
 const numbers = [
@@ -143,11 +144,13 @@ function Caption({ run }: Props) {
             : t < 8
               ? '“I never blinked. Ten years. Then once.”'
               : 'The voice telling the story was coming from my mouth.'
-          : beat === 'maw' && t > 3.3
-            ? 'Then we looked away.'
-            : beat === 'ring' && t > 3.63
-              ? 'The guard stands watch. The Eye is closed.'
-              : scenes[beat].caption
+          : beat === 'cake' && t > 4
+            ? 'One shortcake. Eight plates. Enough for the journey, too.'
+            : beat === 'maw' && t > 3.3
+              ? 'Then we looked away.'
+              : beat === 'ring' && t > 3.63
+                ? 'The guard stands watch. The Eye is closed.'
+                : scenes[beat].caption
       if (line.current.textContent !== text) line.current.textContent = text
     }
     tick()
@@ -308,7 +311,9 @@ export function Windows({ run }: Props) {
           tabIndex={-1}
         />
       </form>
-      {panel === 'encounter' ? (
+      {panel === 'choice' ? (
+        <Decide run={run} />
+      ) : panel === 'encounter' ? (
         <Night run={run} />
       ) : panel === 'inspect' && selected ? (
         <section className="mv-sheet mv-dialogue">

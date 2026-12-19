@@ -3,8 +3,8 @@
 import { useFrame, useThree } from '@react-three/fiber'
 import { useMemo, useRef, type RefObject } from 'react'
 import { Group, MathUtils, Vector3, type MeshBasicMaterial } from 'three'
-import { Figurine, joints } from './models/figurine'
-import { FloorCushion, TeaTray } from './models/party-props'
+import { Figurine, joints } from '../../cameos/weavers/figurine'
+import { FloorCushion, TeaTray } from '../../cameos/weavers/party-props'
 import { Rug } from '../../carpet/rug'
 import { colorsFor, type Carpet } from '../../carpet/design'
 import {
@@ -12,7 +12,7 @@ import {
   type Run,
   type WorkshopClock,
 } from '../../carpet/workshop-state'
-import { type PartyPlace } from './party-layout'
+import { type PartyPlace } from '../../carpet/party-layout'
 
 export function PartyGuest({
   carpet,

@@ -1,6 +1,6 @@
 import { ChevronDown } from 'lucide-react'
 import { type RugDesign, colorsFor } from '../../carpet/design'
-import { workshopCosts } from './estimate'
+import { workshopCosts } from '../../carpet/estimate'
 
 export function PriceTag({ design }: { design: RugDesign }) {
   const { stitches, yarns, yarn, weaving, freight, total } =
