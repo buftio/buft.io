@@ -20,6 +20,8 @@ import {
   ChevronRight,
 } from 'lucide-react'
 import { SceneBoundary } from '../scene-boundary'
+import { Passage } from '../paths/passage'
+import { bringCatToOffice, remember } from '../paths/memory'
 import { candidates, evidenceNames, vacancy, type Evidence } from './candidates'
 import {
   gameReducer,
@@ -63,7 +65,10 @@ export default function YandexStory({ reduced, onReady }: StoryProps) {
   )
   const hour = finished ? 6 : game.order.indexOf(game.current)
   const paper = useRef<HTMLDivElement>(null)
+  useEffect(bringCatToOffice, [])
   const cat = useRef<HTMLButtonElement>(null)
+  const observatory = useRef<HTMLAnchorElement>(null)
+  const harbor = useRef<HTMLAnchorElement>(null)
   const air = useRef<HTMLDivElement>(null)
   const desk = useRef<HTMLDivElement>(null)
   const feedback = useRef<HTMLDivElement>(null)
@@ -121,9 +126,14 @@ export default function YandexStory({ reduced, onReady }: StoryProps) {
   }, [said, file.reply, scroll])
   useEffect(() => {
     if (!file.decision) return
+    if (
+      file.decision.kind === 'hire' &&
+      (candidate.id === 'aiko' || candidate.id === 'samuel')
+    )
+      remember(candidate.id)
     feedback.current?.querySelector('h2')?.focus({ preventScroll: true })
     story.current?.scrollIntoView({ block: 'start', behavior: scroll })
-  }, [file.decision, scroll])
+  }, [candidate.id, file.decision, scroll])
   useEffect(() => {
     const heading = finished
       ? desk.current?.querySelector<HTMLElement>('.hiring-results h2')
@@ -171,6 +181,8 @@ export default function YandexStory({ reduced, onReady }: StoryProps) {
           >
             <HiringOffice
               cat={cat}
+              observatory={observatory}
+              harbor={harbor}
               air={air}
               hour={hour}
               cue={file.seen.length + file.offers.length}
@@ -188,12 +200,28 @@ export default function YandexStory({ reduced, onReady }: StoryProps) {
         </figure>
         <DeskAir air={air} hour={hour} lit={lit} />
         {!sceneFailed && (
-          <button
-            type="button"
-            className="hiring-cat"
-            aria-label="Pet the sleeping cat"
-            ref={cat}
-          />
+          <>
+            <Passage
+              pin={harbor}
+              to="marketdata"
+              className="hiring-harbor"
+              carry="boat"
+              label="Follow the delivery boat to MarketData’s lighthouse"
+            />
+            <Passage
+              pin={observatory}
+              to="quantori"
+              className="hiring-observatory"
+              carry="pig"
+              label="Visit the pig at Quantori’s night observatory"
+            />
+            <button
+              type="button"
+              className="hiring-cat"
+              aria-label="Pet the sleeping cat"
+              ref={cat}
+            />
+          </>
         )}
         <button
           className="hiring-light"
@@ -206,11 +234,13 @@ export default function YandexStory({ reduced, onReady }: StoryProps) {
         <div className="hiring-office-note">
           <i />
           <time>{String(9 + hour * 2).padStart(2, '0')}:00</time>
-          {phase === 'brief'
-            ? 'VACANCY FS-03'
-            : finished
-              ? 'OFFICE CLOSED'
-              : candidate.name}
+          <span>
+            {phase === 'brief'
+              ? 'VACANCY FS-03'
+              : finished
+                ? 'OFFICE CLOSED'
+                : candidate.name}
+          </span>
         </div>
         {said &&
           phase === 'file' &&
@@ -340,7 +370,10 @@ export default function YandexStory({ reduced, onReady }: StoryProps) {
         )}
       </div>
       <footer className="hiring-outro">
-        <p>The job uses my stack. I made up the candidates and their pay.</p>
+        <p>
+          I put my own tech stack in the job ad and wrote six fictional
+          applications.
+        </p>
       </footer>
     </article>
   )

@@ -11,6 +11,29 @@ export const home = new THREE.Spherical().setFromVector3(
   new THREE.Vector3(...start).sub(new THREE.Vector3(...target)),
 )
 
+export const harborZoom = (zoom: number, depth: number) =>
+  zoom * (1 + 5 * depth ** 2)
+
+export function beaconMarker(
+  canvasBounds: () => DOMRect,
+  travel: { depth: number; focusAmount: number },
+) {
+  return {
+    offsetX: 0,
+    offsetY: 0,
+    zoom: 1,
+    getBoundingClientRect() {
+      const box = canvasBounds()
+      const diameter = 0.74 * harborZoom(this.zoom, travel.depth)
+      const distance = 1 - travel.focusAmount
+      box.x += (box.width - diameter) / 2 - this.offsetX * distance
+      box.y += (box.height - diameter) / 2 - this.offsetY * distance
+      box.width = box.height = diameter
+      return box
+    },
+  }
+}
+
 export const shots = [
   {
     theta: home.theta,
@@ -19,16 +42,16 @@ export const shots = [
     zoom: 1,
   },
   {
-    theta: -0.28,
-    phi: 1.11,
-    center: new THREE.Vector3(-0.63, 0.94, 1.25),
-    zoom: 1.38,
+    theta: 0.55,
+    phi: 1.04,
+    center: new THREE.Vector3(0.18, 0.4, 1.42),
+    zoom: 1.08,
   },
   {
-    theta: 0.91,
-    phi: 1.27,
-    center: new THREE.Vector3(0.58, 0.58, 0.39),
-    zoom: 1.1,
+    theta: 0.615,
+    phi: 1.16,
+    center: new THREE.Vector3(0.23, 0.52, 0.95),
+    zoom: 0.94,
   },
 ]
 
@@ -46,7 +69,7 @@ export function framing(
     : THREE.MathUtils.lerp(0.6, 0.95, blend)
   const availableHeight = THREE.MathUtils.lerp(
     portrait ? 0.46 : 0.78,
-    0.92,
+    0.8,
     blend,
   )
   const zoom =
@@ -55,7 +78,8 @@ export function framing(
       (height * availableHeight) / Math.max(6.1, 2 * halfHeight),
     ) * THREE.MathUtils.lerp(focus, 1, blend * 0.68)
   const x = portrait ? 0 : -width * 0.165 * (1 - blend)
-  const y = portrait ? height * 0.101 * (1 - blend) : 0
+  const y =
+    height * THREE.MathUtils.lerp(portrait ? 0.129 : 0.031, 0.063, blend)
 
   return { zoom, x, y }
 }

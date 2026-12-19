@@ -34,12 +34,9 @@
 .designer-heading h2 {
   white-space: nowrap;
   margin: 0;
-  font:
-    500 clamp(30px, 3vw, 42px)/1 Cormorant,
-    Georgia,
-    serif;
+  font: var(--weight-display) var(--text-2xl)/1 var(--font-display);
   color: #ffe2b8;
-  letter-spacing: -0.04em;
+  letter-spacing: var(--track-display);
 }
 .designer-workbench {
   display: grid;
@@ -208,7 +205,7 @@
   display: flex;
   align-items: center;
   gap: 9px;
-  font-size: 13px;
+  font-size: var(--text-sm);
   padding: 6px 10px;
   min-height: 36px;
   border-radius: 4px;
@@ -232,8 +229,8 @@
 }
 .draw-toggle {
   text-align: left;
-  font-size: 13px;
-  font-weight: 800;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-strong);
   color: #ffda9e;
   padding: 4px 0;
   min-height: 36px;
@@ -245,7 +242,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 12px;
+  font-size: var(--text-xs);
   text-align: left;
   color: #fff0d5;
 }
@@ -273,7 +270,7 @@
   display: flex;
   align-items: center;
   gap: 5px;
-  font-size: 11px;
+  font-size: var(--text-xs);
   margin-top: 12px;
 }
 .rug-brushes input {
@@ -293,7 +290,7 @@
   color: #fff1de;
   padding: 8px 0;
   font: inherit;
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 .carpet-name input::placeholder {
   color: #f2c7bf;
@@ -360,7 +357,7 @@
   min-height: 40px;
 }
 .rug-undo {
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: #ffe3aa;
 }
 .rug-undo:disabled {
@@ -369,7 +366,7 @@
 .rug-brushes label {
   min-height: 36px;
   margin-top: 4px;
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 .rug-brushes fieldset button[aria-pressed='true'] {
   box-shadow:
@@ -377,5 +374,5 @@
     inset 0 0 0 3px #43192c;
 }
 .carpet-name input {
-  font-size: 16px;
+  font-size: var(--text-md);
 }

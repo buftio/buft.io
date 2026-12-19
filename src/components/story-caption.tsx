@@ -18,6 +18,7 @@ export function StoryCaption({
     return (
       <a
         className="work-link"
+        data-trip={id}
         href={projectPath(choice)}
         onClick={enhance(() => onEnter(choice))}
       >
@@ -38,6 +39,7 @@ export function StoryCaption({
           <p>{project.summary}</p>
           <a
             className="enter-button"
+            data-trip={project.id}
             href={projectPath(index)}
             onClick={enhance(() => onEnter(index))}
           >
@@ -63,6 +65,7 @@ export function StoryCaption({
           <div className="hero-actions">
             <a
               className="enter-button"
+              data-trip={projects[0].id}
               href={projectPath(0)}
               onClick={enhance(() => onEnter(0))}
             >

@@ -1,6 +1,8 @@
 import { useMemo } from 'react'
 import { Color, DoubleSide } from 'three'
 import { Practicals } from './practicals'
+import { swatch } from '../paths/weave'
+import { remembers } from '../paths/memory'
 import { launch } from '../harbor/launch'
 
 const key = 'buft.harbor.v1'
@@ -12,6 +14,7 @@ export function launchBoat() {
 }
 
 export function hasBoat() {
+  if (remembers('beacon')) return true
   try {
     return localStorage.getItem(key) === '1'
   } catch {
@@ -20,7 +23,7 @@ export function hasBoat() {
 }
 
 export function Skiff() {
-  const hull = useMemo(() => launch(), [])
+  const hull = useMemo(() => launch(swatch()), [])
   return (
     <mesh>
       <bufferGeometry {...hull} />

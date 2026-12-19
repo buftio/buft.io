@@ -1,5 +1,6 @@
 'use client'
 
+import { SetPiece } from '../../three/arrival'
 import { useFrame, useThree } from '@react-three/fiber'
 import { useLayoutEffect, useRef, type RefObject } from 'react'
 import {
@@ -168,55 +169,66 @@ export function MillDetails({
         invalidate()
       }}
     >
-      <Mill />
-      <Weaving design={design} motion={motion} working={working} />
-      {working && <LoomCloth design={design} motion={motion} map={map} />}
-      <TeaSteam vents={weaversTea} paused={still} />
-      <group ref={cord} name="whistle-cord" position={[-0.84, 1.3, 1.12]}>
-        <Clay
-          shape="cylinder"
-          color="#ffe299"
-          size={[0.019, 0.45, 0.019]}
-          position={[0, -0.225, 0]}
-          castShadow={false}
-        />
-        <Clay
-          shape="torus"
-          color="#ffb643"
-          size={[0.12, 0.11, 0.2]}
-          position={[0, -0.45, 0]}
-          castShadow={false}
-        />
-      </group>
-      <mesh
-        name="roof-carpet"
-        rotation={[-Math.PI / 2, 0, Math.atan2(0.7, 1.2), 'ZXY']}
-        position={[-0.048, 2.035, 0]}
-        receiveShadow
-      >
-        <planeGeometry ref={cloth} args={[0.98, 1.65, 8, 4]} />
-        <meshStandardMaterial map={map} roughness={0.92} />
-      </mesh>
-      <group ref={worker}>
-        <Figurine
-          weaver
-          position={[-1.185, 0.145, 1.115]}
-          rotation={[0, 0.45, 0]}
-          variant={1}
-          color="#277c81"
-          scale={0.8}
-          pose="wave"
-        />
-      </group>
-      <instancedMesh
-        ref={trim}
-        args={[undefined, undefined, 13]}
-        position={[0, 1.45, 1.027]}
-      >
-        <planeGeometry args={[0.26, 0.26]} />
-        <meshStandardMaterial map={map} />
-      </instancedMesh>
-      <Steam still={still} whistle={whistle} />
+      <SetPiece from={[0, -1.53, 0]} start={0.01} end={0.68}>
+        <Mill />
+        <Weaving design={design} motion={motion} working={working} />
+        {working && <LoomCloth design={design} motion={motion} map={map} />}
+        <TeaSteam vents={weaversTea} paused={still} />
+        <group ref={cord} name="whistle-cord" position={[-0.84, 1.3, 1.12]}>
+          <Clay
+            shape="cylinder"
+            color="#ffe299"
+            size={[0.019, 0.45, 0.019]}
+            position={[0, -0.225, 0]}
+            castShadow={false}
+          />
+          <Clay
+            shape="torus"
+            color="#ffb643"
+            size={[0.12, 0.11, 0.2]}
+            position={[0, -0.45, 0]}
+            castShadow={false}
+          />
+        </group>
+        <SetPiece
+          from={[0, 1.22, 0]}
+          turn={[0.11, 0, -0.02]}
+          start={0.34}
+          end={1}
+        >
+          <mesh
+            name="roof-carpet"
+            rotation={[-Math.PI / 2, 0, Math.atan2(0.7, 1.2), 'ZXY']}
+            position={[-0.048, 2.035, 0]}
+            receiveShadow
+          >
+            <planeGeometry ref={cloth} args={[0.98, 1.65, 8, 4]} />
+            <meshStandardMaterial map={map} roughness={0.92} />
+          </mesh>
+        </SetPiece>
+        <SetPiece from={[-0.94, 0, 0.1]} start={0.24}>
+          <group ref={worker}>
+            <Figurine
+              weaver
+              position={[-1.185, 0.145, 1.115]}
+              rotation={[0, 0.45, 0]}
+              variant={1}
+              color="#277c81"
+              scale={0.8}
+              pose="wave"
+            />
+          </group>
+        </SetPiece>
+        <instancedMesh
+          ref={trim}
+          args={[undefined, undefined, 13]}
+          position={[0, 1.45, 1.027]}
+        >
+          <planeGeometry args={[0.26, 0.26]} />
+          <meshStandardMaterial map={map} />
+        </instancedMesh>
+        <Steam still={still} whistle={whistle} />
+      </SetPiece>
     </group>
   )
 }

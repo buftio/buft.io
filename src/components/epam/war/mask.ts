@@ -1,35 +1,51 @@
-import { tileExists, tileUrl, type SlideMeta } from '../slide-data'
-import { fatty } from './cells'
+import {
+  TERRAIN_LEVEL as LEVEL,
+  tileExists,
+  tileUrl,
+  loadTile,
+  type SlideMeta,
+} from '../slide-data'
+import baked from './fat-deposits.json'
 import { CELL } from './sim'
 import { terrain } from './terrain'
 
-const LEVEL = 2
+export type TerrainTile = { x: number; y: number; blob: Blob }
 
-export async function loadTerrain(meta: SlideMeta) {
+export function terrainTiles(meta: SlideMeta, signal: AbortSignal) {
+  const span = 2 ** (meta.zmax - LEVEL) * meta.tile
+  const jobs: Promise<TerrainTile>[] = []
+  for (let y = 0; y * span < meta.height; y++)
+    for (let x = 0; x * span < meta.width; x++) {
+      if (!tileExists(meta, LEVEL, x, y)) continue
+      jobs.push(
+        loadTile(tileUrl(meta, LEVEL, x, y), signal).then((blob) => ({
+          x,
+          y,
+          blob,
+        })),
+      )
+    }
+  return Promise.all(jobs)
+}
+
+export async function loadTerrain(meta: SlideMeta, tiles: TerrainTile[]) {
   const cols = Math.ceil(meta.width / CELL)
   const rows = Math.ceil(meta.height / CELL)
   const scale = 2 ** (meta.zmax - LEVEL)
   const per = CELL / scale
-  const span = Math.ceil(meta.width / scale / meta.tile)
-  const down = Math.ceil(meta.height / scale / meta.tile)
   const canvas = new OffscreenCanvas(cols * per, rows * per)
   const context = canvas.getContext('2d', { willReadFrequently: true })
   if (!context) throw new Error('no 2d context')
-  const jobs: Promise<void>[] = []
-  for (let y = 0; y < down; y++)
-    for (let x = 0; x < span; x++) {
-      if (!tileExists(meta, LEVEL, x, y)) continue
-      jobs.push(
-        fetch(tileUrl(meta, LEVEL, x, y))
-          .then((response) => response.blob())
-          .then((blob) => createImageBitmap(blob))
-          .then((bitmap) => {
-            context.drawImage(bitmap, x * meta.tile, y * meta.tile)
-            bitmap.close()
-          }),
-      )
-    }
-  await Promise.all(jobs)
+  await Promise.all(
+    tiles.map(async ({ x, y, blob }) => {
+      const bitmap = await createImageBitmap(blob)
+      try {
+        context.drawImage(bitmap, x * meta.tile, y * meta.tile)
+      } finally {
+        bitmap.close()
+      }
+    }),
+  )
   const { data } = context.getImageData(0, 0, canvas.width, canvas.height)
   const land = terrain(
     data,
@@ -41,5 +57,5 @@ export async function loadTerrain(meta: SlideMeta) {
     meta.mpp,
     meta.tumors,
   )
-  return { ...land, deposits: await fatty(meta, land.deposits) }
+  return { ...land, deposits: baked.deposits }
 }

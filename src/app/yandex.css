@@ -31,7 +31,7 @@
   position: absolute;
   top: calc(var(--world-top) + clamp(26px, 5vh, 80px));
   left: 6%;
-  width: min(35%, 480px);
+  width: min(25%, 390px);
   color: #fff5df;
   text-shadow: 0 2px 12px #221a13a6;
   z-index: 1;
@@ -44,22 +44,20 @@
   overflow: hidden;
 }
 .hiring-intro h1 {
-  font:
-    500 clamp(56px, 7.5vw, 120px)/0.98 Cormorant,
-    Georgia,
-    serif;
-  letter-spacing: -0.055em;
+  font: var(--weight-display) var(--display-title)/var(--leading-display)
+    var(--font-display);
+  letter-spacing: var(--track-display);
   margin: 12px 0 18px;
 }
 .hiring-intro p {
   margin: 0;
   max-width: 390px;
-  font-size: clamp(15px, 1.32vw, 20px);
-  line-height: 1.55;
+  font-size: var(--text-lede);
+  line-height: var(--leading-copy);
 }
 .hiring-office {
   flex: none;
-  height: clamp(295px, 39dvh, 490px);
+  height: clamp(320px, max(39dvh, 23vw + 72px), 490px);
   position: relative;
   background: #425854;
 }
@@ -78,6 +76,7 @@
 }
 .hiring-office .hiring-cat {
   position: absolute;
+  z-index: 2;
   inset: 0 auto auto 0;
   transform: translate(-200%, -200%);
   border: 0;
@@ -101,9 +100,7 @@
   display: flex;
   gap: 9px;
   align-items: center;
-  font:
-    12px 'DM Mono',
-    monospace;
+  font: var(--text-xs) var(--font-data);
   color: #eef0de;
   padding: 8px 12px;
   border-radius: 4px;
@@ -132,16 +129,14 @@
   padding: 14px 26px;
   background: #1a4540;
   color: #f1eed8;
-  font:
-    13px 'DM Mono',
-    monospace;
+  font: var(--text-sm) var(--font-data);
   border-top: 1px solid #91a080;
   border-bottom: 4px solid #26352d;
 }
 .hiring-daybar > strong {
   margin-right: auto;
   color: #f7d56c;
-  font-weight: 400;
+  font-weight: var(--weight-regular);
 }
 
 .hiring-daybar span {
@@ -168,8 +163,8 @@
   box-shadow:
     2px 4px 0 #6c503b28,
     0 9px 22px #33261320;
-  font-size: 14px;
-  line-height: 1.6;
+  font-size: var(--text-sm);
+  line-height: var(--leading-copy);
   min-width: 0;
 }
 .hiring-paper p {
@@ -177,23 +172,21 @@
 }
 .hiring-paper h2,
 .hiring-paper h4 {
-  line-height: 1.3;
+  line-height: var(--leading-ui);
   margin: 8px 0 14px;
 }
 .hiring-paper h2 {
-  font-size: 22px;
-  letter-spacing: -0.035em;
-  font-weight: 800;
+  font-size: var(--text-lg);
+  letter-spacing: var(--track-head);
+  font-weight: var(--weight-strong);
 }
 .hiring-paper h4 {
-  font-size: 16px;
-  font-weight: 800;
+  font-size: var(--text-md);
+  font-weight: var(--weight-strong);
 }
 .hiring-paper small,
 .hiring-meta {
-  font:
-    12px/1.6 'DM Mono',
-    monospace;
+  font: var(--text-xs)/var(--leading-copy) var(--font-data);
   color: #6d715d;
 }
 .hiring-vacancy {
@@ -236,9 +229,7 @@
   padding: 2px 7px;
   border: 1px solid #aab39e;
   border-radius: 4px;
-  font:
-    12px/1.6 'DM Mono',
-    monospace;
+  font: var(--text-xs)/var(--leading-copy) var(--font-data);
   background: #e4e8d7;
 }
 .hiring-file {
@@ -257,7 +248,7 @@
 .hiring-facts dd {
   margin: 0;
   text-align: right;
-  font-weight: 700;
+  font-weight: var(--weight-strong);
 }
 .hiring-evidence {
   display: flex;
@@ -270,8 +261,8 @@
   margin: 7px 0;
   min-height: 44px;
   cursor: pointer;
-  font-size: 13px;
-  line-height: 1.45;
+  font-size: var(--text-sm);
+  line-height: var(--leading-ui);
   scroll-margin-block: calc(var(--world-top) + 65px) 112px;
   animation: hiring-paper-in 220ms ease-out;
 }
@@ -292,9 +283,7 @@
 }
 .hiring-evidence strong {
   display: block;
-  font:
-    500 12px/1.6 'DM Mono',
-    monospace;
+  font: var(--text-xs)/var(--leading-copy) var(--font-data);
   color: #39503d;
 }
 .hiring-evidence strong + span {
@@ -316,15 +305,15 @@
   border: 1px solid #a9b39f;
   background: #f2f1df;
   border-radius: 6px;
-  font-size: 13px;
-  line-height: 1.4;
+  font-size: var(--text-sm);
+  line-height: var(--leading-ui);
 }
 .hiring-tool svg {
   flex-shrink: 0;
 }
 .hiring-tool small {
   display: block;
-  font-size: 11px;
+  font-size: var(--text-xs);
 }
 .hiring-tool:hover:enabled {
   background: #f8dd8a;
@@ -340,7 +329,7 @@
 }
 .hiring-offer label {
   display: block;
-  font-size: 13px;
+  font-size: var(--text-sm);
   margin: 8px 0;
 }
 .hiring-offer input {
@@ -350,9 +339,7 @@
   cursor: pointer;
 }
 .hiring-offer output {
-  font:
-    24px 'DM Mono',
-    monospace;
+  font: var(--text-xl) var(--font-data);
 }
 .hiring-decisions {
   position: sticky;
@@ -374,11 +361,9 @@
   padding: 12px 20px;
   border: 3px double currentColor;
   border-radius: 7px;
-  font:
-    700 18px 'DM Mono',
-    monospace;
+  font: var(--weight-strong) var(--text-lg) var(--font-label);
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: var(--track-caps);
   box-shadow: 2px 4px 0 #46341b44;
   transform: rotate(-3deg);
   background: #ede3c6;
@@ -397,7 +382,7 @@
 .hiring-decision-note {
   margin: 0;
   flex: 1;
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: #3e3f30;
 }
 .hiring-receipt {
@@ -410,12 +395,12 @@
 }
 .hiring-receipt h2 {
   margin: 0 0 10px;
-  font-size: 21px;
-  letter-spacing: -0.025em;
+  font-size: var(--text-lg);
+  letter-spacing: var(--track-head);
 }
 .hiring-receipt p {
-  font-size: 14px;
-  line-height: 1.65;
+  font-size: var(--text-sm);
+  line-height: var(--leading-copy);
   margin: 8px 0 16px;
 }
 .hiring-next {
@@ -430,14 +415,14 @@
   display: inline-flex;
   gap: 10px;
   align-items: center;
-  font-size: 14px;
+  font-size: var(--text-sm);
 }
 .hiring-results {
   max-width: 810px;
   margin: 0 auto;
 }
 .hiring-results h2 {
-  font-size: 29px;
+  font-size: var(--text-xl);
 }
 .hiring-result-numbers {
   display: flex;
@@ -449,12 +434,10 @@
 }
 .hiring-result-numbers strong {
   display: block;
-  font:
-    28px 'DM Mono',
-    monospace;
+  font: var(--text-xl) var(--font-data);
 }
 .hiring-result-numbers span {
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 .hiring-ledger {
   list-style: none;
@@ -476,8 +459,8 @@
   background: #483026;
   color: #ffebc9;
   padding: 14px 5%;
-  font-size: 14px;
-  line-height: 1.7;
+  font-size: var(--text-sm);
+  line-height: var(--leading-copy);
 }
 .hiring-outro p {
   margin: 0;

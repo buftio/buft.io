@@ -1,5 +1,6 @@
 import { CanvasTexture, RepeatWrapping } from 'three'
 
+export const observatoryU = 1210 / 2048
 export const moonU = 773 / 2048
 
 export function shoreline() {
@@ -84,7 +85,50 @@ export function shoreline() {
     }
     if (i % 7 === 0) glow(x, height - 3, 6, ['#fed38bd4', '#ffd28d00'])
   }
+  const dome = observatoryU * width
+  observatory(ctx, dome, height)
+  glow(dome - 17, height - 11, 13, ['#ffca7588', '#ffac4a00'])
+  glow(dome + 35, height - 62, 9, ['#9eeaff9c', '#88e8ff00'])
   const texture = new CanvasTexture(art)
   texture.wrapS = RepeatWrapping
   return texture
+}
+
+function observatory(g: CanvasRenderingContext2D, x: number, y: number) {
+  g.save()
+  g.translate(x, y)
+  g.fillStyle = '#152541'
+  g.fillRect(-39, -20, 78, 21)
+  for (let i = -4; i <= 4; i++) {
+    g.fillStyle = i % 2 ? '#fbba73' : '#f3dc98'
+    g.fillRect(i * 7.75 - 2.7, -16, 5.4, 11.5)
+  }
+  const enamel = g.createLinearGradient(-37, 0, 37, 0)
+  enamel.addColorStop(0, '#6c8598')
+  enamel.addColorStop(0.3, '#344764')
+  enamel.addColorStop(0.68, '#243a63')
+  enamel.addColorStop(1, '#181e44')
+  g.fillStyle = enamel
+  g.beginPath()
+  g.arc(0, -20, 36, Math.PI, Math.PI * 2)
+  g.fill()
+  g.strokeStyle = '#9a9fba'
+  g.lineWidth = 1.75
+  g.beginPath()
+  g.ellipse(0, -20, 21, 36, 0, Math.PI, 2 * Math.PI)
+  g.stroke()
+  g.fillStyle = '#f6c184'
+  g.fillRect(-40, -23, 80, 3)
+  g.fillStyle = '#233457'
+  g.fillRect(-42, -20, 84, 2.1)
+  g.translate(17, -49)
+  g.rotate(-0.58)
+  g.fillStyle = '#162141'
+  g.fillRect(-7, -6, 32, 12)
+  g.fillStyle = '#849dbf'
+  g.fillRect(-7, -5, 32, 2.3)
+  g.fillStyle = '#ffcc86'
+  g.fillRect(-4, -6, 3, 12)
+  g.fillRect(22, -7, 3.5, 14)
+  g.restore()
 }

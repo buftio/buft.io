@@ -1,5 +1,6 @@
 import * as THREE from 'three'
-import { clay, light, type Clay } from '../../harbor/clay'
+import type { Part } from '../../paths/joints.ts'
+import { clay, light, type Clay } from '../../harbor/clay.ts'
 
 export { clay, light }
 export type { Clay }
@@ -10,8 +11,13 @@ export type Gesture = (
   part: THREE.Object3D,
   t: number,
   attention: number,
+  approach: number,
 ) => void
-export type Sculptor = (base: Clay, mobile: Clay) => Gesture
+export type Sculptor = (
+  base: Clay,
+  mobile: Clay,
+  cut: (part: Part) => void,
+) => Gesture
 
 export const brass = '#ffc054'
 export const enamel = '#fff0d1'

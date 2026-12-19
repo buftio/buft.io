@@ -1,4 +1,8 @@
 'use client'
+import { openCafe } from './opening'
+import { cafeFrame } from './framing'
+import { Handoff } from '../paths/flight/handoff'
+import { SetPiece, useArrival } from '../three/arrival'
 import { useFirstFrame } from '../three/first-frame'
 import { useTravelCamera } from '../three/travel-camera'
 
@@ -6,8 +10,10 @@ import { BaseShadow } from '../three/base-shadow'
 import { AmbientFrames } from '../three/ambient-frames'
 import { Steam } from '../three/steam'
 import { PreparedCanvas } from '../three/prepared-canvas'
-import { createPortal, useFrame, useThree } from '@react-three/fiber'
-import { useAnimations, useGLTF } from '@react-three/drei'
+import { createPortal, useFrame, useLoader, useThree } from '@react-three/fiber'
+import { useAnimations } from '@react-three/drei'
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import {
   useEffect,
   useLayoutEffect,
@@ -18,15 +24,16 @@ import {
 import { clone } from 'three/addons/utils/SkeletonUtils.js'
 import { Group, MathUtils, Vector3, type Object3D } from 'three'
 import { Rug } from '../marketdata/rug'
-import { deliveredDesign } from '../marketdata/design'
+import { swatch } from '../paths/weave'
 import { dressFriends } from './friends'
-import { mountMiniatures, StillLife } from './miniature'
+import { details, mountMiniatures, StillLife } from './miniature'
 import { dressCafe, shortcake, strawberry, teapotAndCoffee } from './patisserie'
 import { tableRig, useTableTalk } from './table-talk'
 import { LampLight, CafeFloor, CafeShadows } from './lighting'
 import { Garland } from './garland'
 import { Clay, type Piece } from './clay'
 import { DesertEnvironment, DesertHat } from '../three/glite-desert'
+import { cafeModel } from '@/lib/models'
 
 type Props = {
   carpet: string
@@ -39,10 +46,11 @@ type Props = {
   onSwap: () => void
 }
 
-if (typeof window !== 'undefined') useGLTF.preload('/glite-room.glb')
+const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
+if (typeof window !== 'undefined') useLoader.preload(loader, cafeModel)
 
 export function clearCafe() {
-  useGLTF.clear('/glite-room.glb')
+  useLoader.clear(loader, cafeModel)
 }
 
 const sand: Piece[] = [
@@ -115,12 +123,14 @@ function Plate({
           <Clay pieces={garnish} />
         </group>
       </group>
-      <group ref={cake}>
-        <StillLife build={shortcake} />
-      </group>
-      <group ref={berry} name="strawberry">
-        <StillLife build={strawberry} />
-      </group>
+      <Handoff prop="cake">
+        <group ref={cake}>
+          <StillLife build={shortcake} />
+        </group>
+        <group ref={berry} name="strawberry">
+          <StillLife build={strawberry} />
+        </group>
+      </Handoff>
     </group>
   )
 }
@@ -135,16 +145,16 @@ function Characters({
   handle,
   onSwap,
 }: Props) {
-  const source = useGLTF('/glite-room.glb')
-  const rug = useMemo(() => deliveredDesign(carpet), [carpet])
-  const { scene, salon, rig } = useMemo(() => {
+  const source = useLoader(loader, cafeModel)
+  const rug = useMemo(() => swatch(carpet), [carpet])
+  const { scene, salon, rig, opening } = useMemo(() => {
     const result = clone(source.scene)
     if (rug) {
       result.getObjectByName('Rug')?.removeFromParent()
       result.getObjectByName('RugInner')?.removeFromParent()
     }
     const replaced =
-      /^(ArchBackdrop|ArchMoon|Skirting|ShelfBook|StackCup|LampLight|TableNotebook|Cup[AB])/
+      /^(ArchBackdrop|ArchMoon|Skirting|ShelfBook|StackCup|LampLight|TableNotebook|Stool[AB](Seat|Leg|Foot)|Cup[AB])/
     const removed: typeof result.children = []
     result.traverse((item) => {
       if (
@@ -166,17 +176,23 @@ function Characters({
         if (!permanent.includes(item.name)) salon.add(item)
       room.add(salon)
     }
-    return { scene: result, salon, rig: tableRig(result) }
+    return {
+      scene: result,
+      salon,
+      rig: tableRig(result),
+      opening: openCafe(result, salon),
+    }
   }, [source.scene, rug])
   useLayoutEffect(
     () =>
-      mountMiniatures(scene, (attach) => {
-        dressFriends(attach)
-        dressCafe(source.scene, attach)
-      }),
+      mountMiniatures(scene, [
+        ...details(dressFriends),
+        ...details((attach) => dressCafe(source.scene, attach), source.scene),
+      ]),
     [scene, source.scene],
   )
 
+  useArrival(opening)
   const lamp = scene.getObjectByName('Lamp')
   const lampBase = scene.getObjectByName('LampBase')
   const bulb = scene.getObjectByName('LampBulb')
@@ -277,7 +293,9 @@ function Characters({
         <mesh visible={false} position={[0, 0.91, 0]}>
           <cylinderGeometry args={[0.48, 0.48, 0.32, 12]} />
         </mesh>
-        <Plate phase={phase} berry={berry} />
+        <SetPiece from={[0, 0.61, 0]} start={0.2} end={1}>
+          <Plate phase={phase} berry={berry} />
+        </SetPiece>
       </group>
     </>
   )
@@ -287,6 +305,10 @@ function Camera({ paused, corrected }: Pick<Props, 'paused' | 'corrected'>) {
   const travel = useTravelCamera()
   const beacon = useMemo(() => new Vector3(), [])
   const { camera, size } = useThree()
+  const frame = useMemo(
+    () => cafeFrame(size.width, size.height),
+    [size.width, size.height],
+  )
   useEffect(() => {
     camera.position.set(4.2, 4.4, 6)
     camera.lookAt(0, 1.18, -0.2)
@@ -330,27 +352,9 @@ function Camera({ paused, corrected }: Pick<Props, 'paused' | 'corrected'>) {
     )
     const w = size.width,
       h = size.height
-    const landscape = h <= 500
-    const portrait = w / h < 1.1 && !landscape
-    const narrow = portrait && (h < 730 || w > 500)
-    const zoom =
-      Math.min(
-        (w * (portrait ? 1 : landscape ? 0.575 : 0.686)) / 6.65,
-        (h * (portrait ? (narrow ? 0.52 : 0.59) : landscape ? 0.736 : 0.87)) /
-          4.85,
-      ) *
-      (1 + 3.3 * travel.current.depth ** 2)
-    const left = portrait ? 0 : (landscape ? -0.198 : -0.155) * w * (1 - t)
-    const lift = portrait
-      ? w > 500
-        ? 0.145
-        : narrow
-          ? 0.17
-          : 0.14
-      : landscape
-        ? -0.068
-        : -0.043 * MathUtils.smoothstep(w / h, 1.586, 1.79)
-    const top = h * lift * (1 - t)
+    const zoom = frame.zoom * (1 + 3.3 * travel.current.depth ** 2)
+    const left = frame.left * (1 - t)
+    const top = frame.top * (1 - t)
     if (
       camera.zoom !== zoom ||
       camera.view?.fullWidth !== w ||
@@ -411,7 +415,6 @@ export default function Cafe(props: Props) {
       orthographic
       camera={{ position: [4.2, 4.4, 6], zoom: 85 }}
       dpr={[1, 1.5]}
-      gl={{ alpha: true, antialias: true }}
     >
       <AmbientFrames paused={props.paused} minVisible={0.3} />
       <Camera corrected={props.corrected} paused={props.paused} />

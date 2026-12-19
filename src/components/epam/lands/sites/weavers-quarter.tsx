@@ -9,6 +9,7 @@ import { decals } from './weavers-quarter/ground'
 import { Haul } from './weavers-quarter/haul'
 import { Loom } from './weavers-quarter/loom'
 import { statics } from './weavers-quarter/statics'
+import { SpinningMill } from './weavers-quarter/spinning-mill'
 
 export default function Scene({ land, reduced }: SceneProps) {
   const life = useRef(birth())
@@ -18,11 +19,22 @@ export default function Scene({ land, reduced }: SceneProps) {
     <group>
       <Clock life={life} land={land} reduced={reduced} />
       <mesh geometry={geos.floor} renderOrder={44}>
-        <meshBasicMaterial vertexColors transparent side={2} depthWrite={false} />
+        <meshBasicMaterial
+          vertexColors
+          transparent
+          side={2}
+          depthWrite={false}
+        />
       </mesh>
       <Loom life={life} />
+      <SpinningMill life={life} />
       <mesh geometry={geos.town}>
-        <meshStandardMaterial vertexColors flatShading roughness={0.8} side={2} />
+        <meshStandardMaterial
+          vertexColors
+          flatShading
+          roughness={0.8}
+          side={2}
+        />
       </mesh>
       <Fence life={life} />
       <Haul life={life} />

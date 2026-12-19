@@ -1,6 +1,8 @@
 'use client'
 
 import type { StoryProps } from '../project-dialog'
+import { Passage } from '../paths/passage'
+import { bringTeamHome } from '../paths/memory'
 import { useGameProgress } from '../use-game-progress'
 import { useVisibleMotion } from '../use-visible-motion'
 
@@ -9,7 +11,8 @@ import '@/app/sperasoft-sky.css'
 import '@/app/sperasoft-ramp.css'
 
 import GameScene from './scene'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { placeReader } from '../paths/journey'
 import { ArrowDown, Snowflake, Sun, MoveRight } from 'lucide-react'
 import { FullscreenButton, useFullscreen } from '../fullscreen'
 import { SceneBoundary } from '../scene-boundary'
@@ -46,6 +49,10 @@ export default function SperasoftStory({
   onUnavailable,
 }: StoryProps) {
   const game = useGame(reduced)
+  const goals = game.scene.score[0]
+  useEffect(() => {
+    if (goals) bringTeamHome()
+  }, [goals])
   useGameProgress(
     'sperasoft',
     game.scene.jump !== 'waiting' ||
@@ -81,6 +88,14 @@ export default function SperasoftStory({
     return () => watch.disconnect()
   }, [])
   const { setPitchLive } = game
+  // Visitors following the ball arrive below the ski jump. Render the field
+  // on the first frame, before the observer can see the new scroll position.
+  useLayoutEffect(() => {
+    const page = pitch.current?.closest('dialog')
+    if (!page || location.hash !== '#pitch') return
+    placeReader(page)
+    setPitchLive(true)
+  }, [setPitchLive])
   useEffect(() => {
     const zone = pitch.current
     if (!zone) return
@@ -173,7 +188,12 @@ export default function SperasoftStory({
               bottom: 100 - worldPercent(126) + '%',
             }}
           />
-          <div className="spera-pitch-zone" ref={pitch} aria-hidden="true" />
+          <div
+            className="spera-pitch-zone"
+            data-arrival="glite akts"
+            ref={pitch}
+            aria-hidden="true"
+          />
           <figure
             className="spera-canvas"
             aria-label="A ski jump leads to a football stadium by an underground railway"
@@ -246,6 +266,13 @@ export default function SperasoftStory({
           <RampControl game={game} world={world} />
           <TrackBall game={game} full={full} />
           <Pitch game={game} />
+          <Passage
+            to="kontur"
+            label="Follow the fruit seller to Kontur"
+            className="spera-fruit-stall"
+            carry="fruit"
+            style={{ top: worldPercent(254.55) + '%' }}
+          />
           <LooseBalls
             balls={game.scene.balls}
             world={world}

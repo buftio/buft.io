@@ -14,9 +14,7 @@
   color: #ffe1a2;
   box-shadow: 0 3px 16px #360e3935;
   white-space: nowrap;
-  font:
-    700 12px Manrope,
-    sans-serif;
+  font: var(--weight-strong) var(--text-xs) var(--font-text);
 }
 .e-mine:hover,
 .e-post:hover {
@@ -89,7 +87,7 @@
   .e-post {
     padding-inline: 10px;
     gap: 3px;
-    font-size: 11px;
+    font-size: var(--text-xs);
   }
 }
 @media (max-height: 500px) {

@@ -2,6 +2,7 @@ const { chromium } = require('playwright')
 const assert = require('node:assert/strict')
 const { mkdirSync } = require('node:fs')
 const sharp = require('sharp')
+const { settledPitch, assertRemembered } = require('./live-story.cjs')
 const base = process.argv[2] || 'http://localhost:8771'
 const captures = process.argv[3]
 if (captures) mkdirSync(captures, { recursive: true })
@@ -58,7 +59,7 @@ async function check(browser, width, height, reduced = false) {
     })
     if (slug === 'sperasoft2019') {
       await hit(at('.spera-to-match'))
-      await at('.spera-world[data-floodlights]').waitFor()
+      await settledPitch(page)
     }
     await wait(1000)
     await at('dialog canvas')
@@ -97,13 +98,25 @@ async function check(browser, width, height, reduced = false) {
       assert(air.y > pose.y + (phone ? 5 : 35), 'moth did not take off')
       assert(
         await moth.evaluate((el) => {
-          const body = el.getScreenCTM()
-          return [...el.querySelectorAll('.lumi-wing')].every((wing) => {
-            const { e, f } = wing.getScreenCTM()
-            return Math.hypot(e - body.e, f - body.f) < 1
-          })
+          const wing = el.querySelector('.lumi-wing')
+          const a = el.getBoundingClientRect()
+          const b = wing.getBoundingClientRect()
+          const flight = wing
+            .getAnimations()
+            .find((animation) => animation.animationName === 'lumi-flap')
+          return (
+            getComputedStyle(wing).backgroundImage.includes('moth.webp') &&
+            flight?.playState === 'running' &&
+            a.width > 20 &&
+            Math.hypot(
+              a.x - b.x,
+              a.y - b.y,
+              a.width - b.width,
+              a.height - b.height,
+            ) < 1
+          )
         }),
-        'wings detached',
+        'The wing frames must animate in place around the moving body',
       )
       if (phone)
         assert(air.y + air.height < (await at('.lumi-intro p').boundingBox()).y)
@@ -159,6 +172,7 @@ async function check(browser, width, height, reduced = false) {
     }
     await wait(150)
     await idle('solved bottle')
+    await assertRemembered(page, 'bottle')
     await hit(at('.lumi-board-primary'))
     assert.equal(await reward.count(), 0)
     await hit(carbon)
@@ -223,7 +237,7 @@ async function check(browser, width, height, reduced = false) {
         jump,
       )
       assert(moving > 50 && far > 50 && jump > 20)
-      await wait(950)
+      await wait(1380)
       await idle('after wave')
       const reverse = await poke()
       const up = await reverse(330, 'reverse')

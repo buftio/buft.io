@@ -2,32 +2,6 @@ const { chromium } = require('playwright')
 const fs = require('node:fs')
 const assert = require('node:assert/strict')
 const sharp = require('sharp')
-async function center(image, [left, top, width, height], color) {
-  const pixels = await sharp(image)
-    .extract({ left, top, width, height })
-    .removeAlpha()
-    .raw()
-    .toBuffer()
-  let count = 0,
-    total = 0
-  for (let i = 0; i < pixels.length; i += 3) {
-    const r = pixels[i],
-      g = pixels[i + 1],
-      b = pixels[i + 2]
-    if (!color(r, g, b)) continue
-    count++
-    total += Math.floor(i / 3 / width)
-  }
-  return count ? total / count + top : 0
-}
-const red = (r, g, b) => r > 120 && r > g * 1.48 && r > b * 1.42
-const white = (r, g, b) => r > 230 && g > 220 && b > 168
-const positions = (image, phone) =>
-  Promise.all([
-    center(image, phone ? [193, 386, 22, 28] : [954, 576, 54, 51], red),
-    center(image, phone ? [143, 384, 9, 16] : [834, 566, 17, 34], white),
-  ])
-
 const base = process.argv[2] || 'http://localhost:8771'
 const dir = process.argv[3]
 if (dir) fs.mkdirSync(dir, { recursive: true })
@@ -46,6 +20,7 @@ async function scene(browser, slug, phone, reduced, check) {
   const errors = []
   page.on('pageerror', (e) => errors.push(e.message))
   await page.route('**/api/visit*', (r) => r.fulfill({ status: 204 }))
+  if (slug === 'marketdata2022') await require('./harbor-observer.cjs')(page)
   await page.goto(base + '/p/' + slug)
   await page.waitForSelector('.project-window-bar:not([data-loading])')
   await page.waitForSelector('main:not([data-crossing])')
@@ -62,42 +37,65 @@ async function scene(browser, slug, phone, reduced, check) {
 }
 
 async function harbor({ initial, page, phone, reduced, save, tap }) {
-  const [rest, down] = await positions(initial, phone)
-  assert(rest && down, 'Missing cargo or lantern')
-  const threshold = phone ? 4 : 10
-  let rise = 0,
-    lift = 0
-  let settled = false
-  const deadline = Date.now() + 12500
+  const watch = () =>
+    page.evaluate(() => ({
+      cargo: portPoint('freight', [0, -0.13, 0]),
+      lamp: portPoint('dockhand-lantern', [0, -0.062, 0]),
+      flash: portObject('freighter-distress').scale.x,
+      wake: portObject('fairway-wake').visible,
+    }))
+  const read = async ([x, y], img) => {
+    const r = phone ? 5 : 9
+    const { channels } = await sharp(img)
+      .extract({ left: x - r, top: y - r, width: r * 2, height: r * 2 })
+      .stats()
+    return channels[0].max
+  }
+  const idle = await watch()
+  assert(!idle.wake)
+  assert((await read(idle.cargo, initial)) > 130, 'Cargo missing from the boat')
+  let rise = 0
   if (reduced) {
-    await page.waitForTimeout(2850)
+    await page.waitForTimeout(2800)
+    assert.deepEqual(await watch(), idle)
     const still = await page.screenshot()
-    assert.deepEqual(await positions(still, phone), [rest, down])
+    const water = (img) =>
+      sharp(img)
+        .extract({ left: 0, top: 180, width: 390, height: 250 })
+        .raw()
+        .toBuffer()
+    assert(
+      (await water(still)).equals(await water(initial)),
+      'Reduced motion should leave the water still',
+    )
     save('rest', still)
   } else {
-    while (Date.now() < deadline) {
-      await page.waitForTimeout(275)
-      const img = await page.screenshot()
-      const [box, light] = await positions(img, phone)
-      if (!box || !light) continue
-      if (!rise && down - light > threshold && rest - box < 2) {
-        rise = down - light
-        save('signal', img)
-      }
-      if (rise && !lift && rest - box > threshold) {
-        lift = rest - box
-        save('lift', img)
-      }
-      if (lift && Math.abs(box - rest) < 0.5 && Math.abs(light - down) < 0.5) {
-        settled = true
-        save('rest', img)
-        break
-      }
-    }
-    assert(
-      rise && lift && settled,
-      'Expected dockhand signal, cargo lift, then rest',
+    await page.waitForFunction(
+      () => portObject('dockhand-sleeve').rotation.z < -0.4,
     )
+    const down = await watch()
+    await page.waitForFunction(
+      () => portObject('dockhand-sleeve').rotation.z > 0.68,
+    )
+    const up = await watch()
+    rise = down.lamp[1] - up.lamp[1]
+    assert(rise > (phone ? 4 : 10), 'Dockhand never raised the lantern')
+    const lit = await page.screenshot()
+    assert((await read(up.lamp, lit)) > 220, 'Lantern not lit')
+    save('signal', lit)
+    await page.waitForFunction(
+      () => portObject('dockhand-sleeve').rotation.z < -0.4,
+    )
+    await page.waitForFunction(
+      () => portObject('freighter-distress').scale.x > 0.87,
+    )
+    const boat = await watch()
+    save('flash', await page.screenshot())
+    assert(
+      !boat.wake && Math.abs(boat.cargo[0] - idle.cargo[0]) < 4,
+      'Freighter left before the signal',
+    )
+    assert(boat.flash > 0.45)
   }
   assert.equal(
     await page.locator('.harbor-notes [aria-pressed=true]').innerText(),
@@ -109,13 +107,7 @@ async function harbor({ initial, page, phone, reduced, save, tap }) {
   })
   await tap(monitoring)
   assert.equal(await monitoring.getAttribute('aria-pressed'), 'true')
-  return (
-    'Lantern raised ' +
-    rise.toFixed(1) +
-    ' px before cargo lifted ' +
-    lift.toFixed(1) +
-    ' px'
-  )
+  return 'Lantern rose ' + rise + ' px while the freighter waited offshore'
 }
 
 async function optics({ initial, page, phone, reduced, save, tap }) {

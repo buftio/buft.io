@@ -1,6 +1,7 @@
 const { chromium } = require('playwright')
 const assert = require('node:assert/strict')
 const sharp = require('sharp')
+const { cafeFrame, cafePlate } = require('../src/components/glite/framing.ts')
 const site = process.argv[2] || 'http://localhost:8771'
 
 async function retry(browser, name) {
@@ -15,7 +16,7 @@ async function retry(browser, name) {
     let offline = true
     let retried = false
     await page.route(
-      new RegExp('/' + name + '\\.(avif|webp|glb)$'),
+      new RegExp('/' + name + '\\.(avif|webp|glb)(\\?|$)'),
       (route) => {
         if (offline) return route.abort('failed')
         retried = true
@@ -53,7 +54,7 @@ async function slowVisit(browser, fault) {
     await page.goto(site + '/#' + slug)
     await page.locator('.garden-canvas.is-live').waitFor()
     await page.route(
-      model ? '**/glite-room.glb' : '**/_next/static/chunks/**.js',
+      model ? '**/glite-room.glb*' : '**/_next/static/chunks/**.js',
       async (route) => {
         requests++
         if (!stalled) return route.continue()
@@ -72,7 +73,18 @@ async function slowVisit(browser, fault) {
     await fallback.locator('img').evaluate((img) => img.decode())
     await page.locator('.lake-link').waitFor()
     assert(requests > 0)
-    if (model) assert.equal(requests, 1, 'load the café model once')
+    if (model) {
+      assert.equal(requests, 1, 'load the café model once')
+      const box = await page.locator('.glite-cafe').boundingBox()
+      const still = await fallback.locator('img').boundingBox()
+      const { zoom, left, top } = cafeFrame(box.width, box.height)
+      const near = (a, b) =>
+        assert(Math.abs(a - b) < 1, 'The café preview jumps on load')
+      near(still.width, cafePlate.width * zoom)
+      near(still.height, cafePlate.height * zoom)
+      near(still.x + still.width / 2, box.x + box.width / 2 - left)
+      near(still.y + still.height / 2, box.y + box.height / 2 - top)
+    }
     if (!model) {
       assert.match(await fallback.innerText(), /Kontur/)
       assert.equal(
@@ -88,6 +100,94 @@ async function slowVisit(browser, fault) {
     await fallback.waitFor({ state: 'detached' })
     if (model) assert.equal(requests, 1)
     console.log(slug, fault, 'illustration, navigation and recovery passed')
+  } finally {
+    resolve()
+    await page.close()
+  }
+}
+
+async function progressiveLens(browser) {
+  const page = await browser.newPage({
+    viewport: { width: 1440, height: 900 },
+    deviceScaleFactor: 1.5,
+    reducedMotion: 'reduce',
+  })
+  const { promise, resolve } = Promise.withResolvers()
+  let detailed = 0,
+    whole = 0
+  const errors = []
+  page.setDefaultTimeout(8000)
+  page.on('pageerror', (e) => errors.push(e.message))
+  try {
+    await page.route('**/api/visit*', (r) => r.fulfill({ status: 204 }))
+    await page.route('**/slides/**/0/0_0.webp', (r) => {
+      whole++
+      return r.continue()
+    })
+    await page.route('**/slides/**/2/*.webp', async (r) => {
+      detailed++
+      await promise
+      await r.continue()
+    })
+    await page.goto(site + '/#epam2021')
+    await page.locator('.garden-canvas.is-live').waitFor()
+    const enter = page.locator('a.enter-button')
+    const opening = page.waitForResponse('**/slides/**/0/0_0.webp')
+    await enter.hover()
+    await opening
+    assert.equal(detailed, 0, 'Hover started the desktop tile grid')
+    await enter.click()
+    await page
+      .locator(
+        'dialog[data-project="epam2021"] .project-window-bar:not([data-loading])',
+      )
+      .waitFor()
+    const scan = page.locator('.e-scan')
+    await scan.click({ trial: true })
+    assert(detailed > 0)
+    const sample = async () => {
+      const frame = await page.locator('.e-stage figure canvas').screenshot()
+      const image = sharp(frame).removeAlpha()
+      const { width, height } = await image.metadata()
+      const r = Math.floor(Math.min(width, height) / 4)
+      return image
+        .extract({ left: r, top: r, width: r * 2, height: r * 2 })
+        .raw()
+        .toBuffer()
+    }
+    const early = await sample()
+    assert(whole === 1, 'The lens must reuse the preview it warmed')
+    resolve()
+    await page.waitForLoadState('networkidle')
+    await page.waitForTimeout(450)
+    const late = await sample()
+    assert.equal(early.length, late.length)
+    let exposed = 0,
+      changes = 0,
+      delta = 0
+    for (let i = 0; i < early.length; i += 3) {
+      if (early[i + 2] - early[i + 1] > 28) exposed++
+      const difference = Math.abs(early[i + 1] - late[i + 1])
+      if (difference > 8) changes++
+      delta += difference
+    }
+    const pixels = early.length / 3
+    assert(
+      exposed / pixels > 0.09,
+      'Expected tissue beneath the lens before detail',
+    )
+    assert(changes / pixels > 0.03, 'Expected the sharper layer to arrive')
+    assert(
+      delta / pixels < 20,
+      'The preview and the final field of view disagree',
+    )
+    await scan.click()
+    await page.locator('.e-zoom').waitFor()
+    assert.equal(detailed, 9)
+    assert.deepEqual(errors, [])
+    console.log(
+      'One overview on hover, complete lens while all nine detail tiles are paused, sharp after release',
+    )
   } finally {
     resolve()
     await page.close()
@@ -238,9 +338,17 @@ async function controls(browser, reducedMotion) {
         .waitFor({ state: 'attached' })
       await page.locator('[data-crossing]').waitFor({ state: 'detached' })
     }
-    for (const name of ['quantori', 'yandex']) {
+    for (const name of ['sperasoft', 'kontur', 'marketdata', 'yandex']) {
       await settle()
-      await page.locator('.bar-steps button').last().press('Enter')
+      await page
+        .locator(
+          (name === 'sperasoft' ? '.river-right' : 'article a') +
+            '[data-path="' +
+            name +
+            '"]',
+        )
+        .first()
+        .press('Enter')
       await page.waitForURL(new RegExp('/p/' + name))
     }
     await settle()
@@ -292,6 +400,7 @@ async function controls(browser, reducedMotion) {
 ;(async () => {
   const browser = await chromium.launch({ channel: 'chrome' })
   try {
+    await progressiveLens(browser)
     await solidFrames(browser)
     for (const slug of ['quantori2024', 'epam2021'])
       await restoreFrame(browser, slug)

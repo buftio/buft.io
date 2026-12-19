@@ -264,7 +264,7 @@ export function Clipboard({
       >
         <span className="lumi-eyebrow">Free build</span>
         <h2 id="lumi-clipboard-title">Your bench</h2>
-        <p>Up to eight carbons and one OH group. The screen reads it back.</p>
+        <p>Try a branch. Watch the name change on the laptop.</p>
         <div className="lumi-clipboard-actions">
           <button type="button" onClick={() => lab.chooseTask(0)}>
             <RotateCcw size={12} aria-hidden="true" /> Try it again

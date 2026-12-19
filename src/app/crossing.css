@@ -1,32 +1,32 @@
 .crossing {
   display: none;
 }
-.portfolio[data-crossing] {
+.portfolio[data-crossing] .crossing {
   --light: #ffb053;
   --core: #ffefc2;
   --sky: #783526;
 }
-.portfolio[data-crossing='sky'] {
+.portfolio[data-crossing='sky'] .crossing {
   --light: #b3d6fa;
   --core: #fff6dc;
   --sky: #4f699f;
 }
-.portfolio:is([data-crossing='paper'], [data-crossing='thread']) {
+.portfolio:is([data-crossing='paper'], [data-crossing='thread']) .crossing {
   --light: #f8c48e;
   --core: #fbe2bb;
   --sky: #b76a4e;
 }
-.portfolio:is([data-crossing='lens'], [data-crossing='glass']) {
+.portfolio:is([data-crossing='lens'], [data-crossing='glass']) .crossing {
   --light: #99f2eb;
   --core: #d3f5ee;
   --sky: #3766a4;
 }
-.portfolio[data-crossing='dawn'] {
+.portfolio[data-crossing='dawn'] .crossing {
   --light: #ffad74;
   --core: #fff3c8;
   --sky: #613659;
 }
-.portfolio[data-crossing='town'] {
+.portfolio[data-crossing='town'] .crossing {
   --light: #ffdda4;
   --core: #fff4d7;
   --sky: #aa8752;
@@ -48,19 +48,19 @@
 .portfolio:has(.project-dialog) > .crossing {
   display: none;
 }
-.crossing i,
-.crossing b {
+.crossing-glow,
+.crossing-rings {
   position: absolute;
   inset: 0;
 }
-.crossing i {
+.crossing-glow {
   background: radial-gradient(
     ellipse closest-side,
     var(--core) 2%,
     transparent 100%
   );
 }
-.crossing b {
+.crossing-rings {
   transform: scale(1.5);
   opacity: 0.16;
   background: repeating-radial-gradient(
@@ -78,7 +78,7 @@
 [data-crossing][data-scene] .crossing {
   animation: travel-light var(--flight) linear var(--direction) both;
 }
-[data-crossing][data-scene] .crossing b {
+[data-crossing][data-scene] .crossing-rings {
   animation: travel-rings var(--flight) ease-in var(--direction) both;
 }
 @keyframes travel-light {
@@ -131,14 +131,16 @@
     .site-header,
     .story-end,
     .project-dialog article:not(.harbor) header:not(.lumi-intro),
-    .lumi-intro > :is(span, h1, p),
+    .lumi-words,
+    .lumi-intro > h1,
     .glite-scene-controls,
     .q-intro,
     .q-turns,
     .harbor-notes,
     .port-controls,
     .full-toggle,
-    .e-hud,
+    .e-story[data-playing] .e-hud,
+    .e-story:not([data-playing]) .e-hud :is(.e-scale, span.e-scan-label),
     .e-atlas,
     .e-guide,
     .e-zoom,
@@ -149,7 +151,7 @@
   animation: var(--chrome, none) var(--flight) ease-in var(--direction) both;
   transition: none;
 }
-[data-match]
+:is([data-match], [data-through])
   :is(
     .lumi-clipboard,
     .lumi-tools,
@@ -157,7 +159,13 @@
     .hiring-brief,
     .hiring-light,
     .k-stamp,
+    .workshop-status,
     .designer-tools,
+    .spera-match,
+    .spera-captain,
+    .spera-field,
+    .spera-narrative,
+    .spera-season,
     .designer-heading,
     .carpet-name,
     .rug-edit
@@ -169,36 +177,90 @@
 [data-crossing][data-scene] {
   --chrome: travel-chrome;
 }
+[data-through][data-scene] .project-dialog > :is(article, .river),
 [data-crossing][data-scene]:not(
     [data-scene='glite'],
     [data-scene='quantori'],
     [data-scene='marketdata']
   )
   .project-dialog
-  > article {
+  > :is(article, .river) {
   transform-origin: var(--pivot, center);
   animation: travel-zoom var(--flight) cubic-bezier(0.33, 0, 0.67, 0.33)
     var(--direction) both;
 }
-[data-match][data-scene][data-crossing] .project-dialog > article {
+[data-crossing][data-scene] .project-dialog > .river.river {
+  transform-origin: var(--river-pivot, center);
+}
+[data-match][data-scene][data-crossing] .project-dialog > :is(article, .river) {
   animation-timing-function: cubic-bezier(0.4, 0.08, 0.58, 0.97);
 }
 [data-crossing] .project-dialog {
   overflow: hidden;
 }
+/* Keep the live flower behind the modal until the room has drawn. */
+[data-launch] .project-dialog::backdrop {
+  background: transparent;
+}
+[data-launch]:not([data-assembling]) .project-dialog {
+  opacity: 0;
+  pointer-events: none;
+}
+[data-launch] > .crossing {
+  visibility: hidden;
+}
+[data-launch]:not([data-scene]) .scene-shade {
+  opacity: 0;
+}
+[data-crossing][data-launch] .project-dialog > .crossing {
+  background: transparent;
+  animation: none;
+}
+[data-launch] .crossing-glow {
+  display: none;
+}
+[data-launch] .crossing canvas {
+  display: block;
+  pointer-events: none;
+  animation: leave-flower var(--flight) ease-in-out both;
+}
+@keyframes leave-flower {
+  0%,
+  43% {
+    opacity: 1;
+  }
+  69%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* The river's own canvas moves into the dialog while the room mounts. */
+[data-crossing][data-shore] .project-dialog > :is(article, .river, .crossing) {
+  animation: none;
+}
+[data-crossing][data-shore] .project-dialog > .crossing {
+  background: transparent;
+}
+[data-crossing][data-shore] :is(.crossing-art, .crossing-glow) {
+  display: none;
+}
+[data-shore] .crossing canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
 .portfolio[data-landed] .crossing {
   pointer-events: none;
 }
-.crossing svg,
-.crossing g,
+.crossing-art,
+.crossing-art > g,
 :is([data-crossing='sky'], [data-crossing='paper'], [data-crossing='thread'])
-  .crossing
-  b {
+  .crossing-rings {
   display: none;
 }
 :is([data-crossing='paper'], [data-crossing='thread'], [data-crossing='sky'])
-  .crossing
-  svg {
+  .crossing-art {
   display: block;
   position: absolute;
   inset: 0;
@@ -216,7 +278,7 @@
   stroke: #a23b2755;
   stroke-width: 3;
 }
-[data-crossing='thread'] .crossing-yarn path:nth-child(4) {
+[data-crossing='thread'] .crossing-knot {
   stroke-width: 5;
   stroke-linecap: round;
   stroke-dasharray: 0.005 0.02;
@@ -227,17 +289,16 @@
   opacity: 0.6;
   transform-origin: 50% 100%;
 }
-:is([data-crossing='glass'], [data-crossing='lens']) .crossing b {
+:is([data-crossing='glass'], [data-crossing='lens']) .crossing-rings {
   opacity: 0.7;
 }
 
-[data-scene][data-crossing='sky'] .crossing svg {
+[data-scene][data-crossing='sky'] .crossing-art {
   transform-origin: 50% 100%;
   animation: travel-sky var(--flight) ease-in var(--direction) both;
 }
 [data-scene]:is([data-crossing='paper'], [data-crossing='thread'])
-  .crossing
-  svg {
+  .crossing-art {
   animation: travel-thread var(--flight) ease-in var(--direction) both;
 }
 @keyframes travel-sky {
@@ -257,21 +318,23 @@
   }
 }
 
-[data-crossing][data-match] {
+[data-crossing][data-match] .crossing {
   --sky: #30152e;
   --core: #ffdcc7;
   --light: #cf703c;
 }
 [data-crossing]:is(
-  [data-match='quantori'],
-  [data-match='marketdata'],
-  [data-match='epam']
-) {
+    [data-match='quantori'],
+    [data-match='marketdata'],
+    [data-match='epam']
+  )
+  .crossing {
   --sky: #102040;
   --core: #fff2be;
   --light: #69acb9;
 }
-[data-crossing]:is([data-match='lumiprobe'], [data-match='sperasoft']) {
+[data-crossing]:is([data-match='lumiprobe'], [data-match='sperasoft'])
+  .crossing {
   --sky: #211733;
   --core: #ffddc7;
   --light: #925a93;
@@ -282,10 +345,12 @@
 [data-match][data-fade-only] .crossing {
   background: var(--light);
 }
-[data-match][data-fade-only] .crossing i {
+[data-match][data-fade-only] .crossing-glow {
   display: none;
 }
-[data-crossing][data-match][data-fade-only] .project-dialog > article {
+[data-crossing][data-match][data-fade-only]
+  .project-dialog
+  > :is(article, .river) {
   animation: none;
 }
 @keyframes passage-glow {
@@ -309,10 +374,33 @@ html[data-passage]::view-transition-new(root) {
 }
 html[data-passage]::view-transition-old(root) {
   animation:
-    passage-dissolve 0.22s ease-in-out both,
-    passage-drift 0.5s cubic-bezier(0.23, 0.63, 0.22, 1) both;
+    passage-dissolve 0.145s ease-in-out both,
+    passage-drift 0.56s cubic-bezier(0.12, 0.46, 0.36, 1) both;
   z-index: 2;
   mix-blend-mode: normal;
+}
+[data-match] :is(.crossing-art, .crossing-rings),
+[data-match][data-shortcut] .crossing-glow {
+  display: none;
+}
+html[data-passage]:has([data-assembling])::view-transition-old(root) {
+  animation-duration: 0.088s, 0.42s;
+}
+html[data-passage]:has([data-follow])::view-transition-old(root) {
+  animation-name: passage-dissolve, follow-object;
+  animation-duration: 0.082s, 0.32s;
+  animation-timing-function: ease-in-out, cubic-bezier(0.22, 0.52, 0.41, 1);
+}
+@keyframes follow-object {
+  from {
+    transform: none;
+  }
+  to {
+    transform: var(--close-up);
+  }
+}
+html[data-passage]:has([data-shortcut])::view-transition-old(root) {
+  animation-duration: 0.13s, 1.25s;
 }
 html[data-passage='holding']::view-transition-old(root) {
   animation-play-state: paused, running;
@@ -330,11 +418,15 @@ html[data-passage='holding']::view-transition-old(root) {
     transform: scale(1);
   }
   to {
-    transform: scale(1.168);
+    transform: scale(1.22);
   }
 }
 [data-match][data-scene='lake'] .scene-shade {
   animation: relax-shade var(--flight) ease-in-out var(--direction) both;
+}
+[data-launch][data-scene='lake'] .scene-shade {
+  animation-name: travel-chrome;
+  animation-duration: calc(2.2 * var(--flight));
 }
 @keyframes relax-shade {
   0%,
@@ -345,7 +437,7 @@ html[data-passage='holding']::view-transition-old(root) {
     opacity: 0.21;
   }
 }
-[data-match='marketdata'] .crossing i::after {
+[data-match='marketdata'] .crossing-glow::after {
   content: '';
   position: absolute;
   inset: -20%;
@@ -361,7 +453,7 @@ html[data-passage='holding']::view-transition-old(root) {
     radial-gradient(circle, #fffef3, transparent 27%);
   transform: rotate(9deg);
 }
-[data-match='marketdata'][data-scene] .crossing i::after {
+[data-match='marketdata'][data-scene] .crossing-glow::after {
   animation: beacon-sweep var(--flight) linear var(--direction) both;
 }
 @keyframes beacon-sweep {

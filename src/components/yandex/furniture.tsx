@@ -1,3 +1,4 @@
+import { SetPiece } from '../three/arrival'
 import { ivory, brass, plum } from '../three/finishes'
 import { Instanced, type Item, type Vec3 } from '../marketdata/models/clay'
 
@@ -17,9 +18,10 @@ function part(
 
 const boxes = [
   part('#96a69a', [0, -0.18, 0], [13, 0.2, 7]),
-  part('#397675', [0, 5, -2.7], [20, 12, 0.2]),
-  part('#603b39', [0, 0.65, 1.35], [19, 0.24, 2.4]),
-  part('#c37c4e', [0, 0.81, 1.35], [19, 0.09, 2.45]),
+  part('#397675', [0, 5, -6.5], [25, 12, 0.2]),
+  part('#533034', [0, 0.26, 2.36], [25, 0.59, 0.22]),
+  part('#603b39', [0, 0.65, 1.35], [25, 0.24, 2.4]),
+  part('#c37c4e', [0, 0.81, 1.35], [25, 0.09, 2.45]),
   part('#275c5e', [0, 0.875, 1.7], [10.7, 0.03, 1.6]),
   part('#33585c', [-4.96, 1.2, -1.85], [1.8, 2.3, 0.72]),
   part(wood, [-4.96, 2.36, -1.85], [1.88, 0.08, 0.81]),
@@ -27,10 +29,10 @@ const boxes = [
   part('#d69457', [0, 0.72, -2.24], [11.25, 0.06, 0.55]),
 ]
 const strips = [
-  part('#5e3939', [0, 3.08, -2.4], [10.96, 4.98, 0.16]),
+  part('#5e3939', [0, 2.25, -6.2], [10.96, 4.98, 0.16]),
   part(wood, [0, 3.69, -2.26], [10.9, 0.09, 0.11]),
   part('#c98b56', [0, 3.65, -2.195], [10.9, 0.018, 0.025]),
-  part('#d39756', [0, 0.735, 2.554], [19, 0.018, 0.012]),
+  part('#d39756', [0, 0.735, 2.554], [25, 0.018, 0.012]),
   part('#a69766', [0, 0.891, 2.39], [10.3, 0.002, 0.022]),
 ]
 const round = [
@@ -96,8 +98,8 @@ for (const [i, color] of [coral, jade, brass, '#71a99b'].entries()) {
   soft.push(part(ink, [x, 1.02, 1.535], [0.063, 0.063, 0.018]))
 }
 for (const [i, color] of ['#ffc86c', '#ffe9a8', '#92dcc0'].entries()) {
-  const x = -2.59 + i * 0.39
-  const y = 1.42 + (i % 2) * 0.1
+  const x = -3.61 + i * 0.39
+  const y = 1.85 + (i % 2) * 0.1
   for (let line = 0; line < 3; line++) {
     strips.push(
       part(
@@ -171,14 +173,23 @@ export function Furniture() {
       <Instanced items={strips} shape="slab" />
       <Instanced items={soft} shape="sphere" />
       <Instanced items={round} shape="cylinder" />
-      <group position={[-3.57, 0.9, 0.78]} rotation={[0, 0.2, 0]}>
-        <Instanced items={computer} />
-        <Instanced items={keys} shape="slab" castShadow={false} />
-        <Instanced shape="sphere" items={portrait} />
-      </group>
-      <group position={[2.43, 0.89, 1.58]} rotation={[0, -0.2, 0]}>
-        <Instanced items={notepad} />
-      </group>
+      <SetPiece from={[-2.85, 0, 0]} start={0.03} end={0.77}>
+        <group position={[-3.57, 0.9, 0.78]} rotation={[0, 0.2, 0]}>
+          <Instanced items={computer} />
+          <Instanced items={keys} shape="slab" castShadow={false} />
+          <Instanced shape="sphere" items={portrait} />
+        </group>
+      </SetPiece>
+      <SetPiece
+        from={[1.38, 0, 0.07]}
+        turn={[0, -0.2, 0]}
+        start={0.32}
+        end={0.97}
+      >
+        <group position={[2.43, 0.89, 1.58]} rotation={[0, -0.2, 0]}>
+          <Instanced items={notepad} />
+        </group>
+      </SetPiece>
     </>
   )
 }

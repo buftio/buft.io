@@ -7,6 +7,11 @@ export function enginePosition(time: number) {
   return ((time * speed + 17.5) % 48) - 24
 }
 export const track = -H / 2 - 1.12
+export const westBank = -5.36
+export const eastBank = -1.71
+export const caboose = -2.9
+export const bay = { x: -6.14, z: -6.4 }
+export const oranges = ['#ff9540', '#ffb82b', '#ff7634']
 export const stacks = [
   [-9.55, 3.36, -8.58],
   [-8.63, 2.93, -8.58],
@@ -17,7 +22,42 @@ const midnight = '#384256'
 const axle: [number, number, number] = [Math.PI / 2, 0, 0]
 
 export function railway({ slab, box, drum, glass, wedge }: SetPieces) {
-  slab('#82797a', [0, -0.028, track], [52, 0.09, 1.02])
+  for (const [left, right] of [
+    [-26, westBank],
+    [eastBank, 26],
+  ]) {
+    slab(
+      '#82797a',
+      [(left + right) / 2, -0.028, track],
+      [right - left, 0.09, 1.02],
+    )
+  }
+  const span = eastBank - westBank
+  const center = (eastBank + westBank) / 2
+  slab(midnight, [center, -0.1, track], [span, 0.23, 1.04])
+  for (const s of [-1, 1]) {
+    const z = track + s * 0.5
+    box(enamel, [center, -0.052, z], [span, 0.13, 0.105])
+    slab(brass, [center, 0.035, z], [span, 0.057, 0.108])
+    for (let i = 0; i < 8; i++) {
+      const x = westBank + ((i + 0.5) * span) / 8
+      box(
+        enamel,
+        [x, 0.184, z],
+        [0.071, 0.57, 0.069],
+        [0, 0, (i % 2 ? 1 : -1) * 0.95],
+      )
+      if (i % 2) {
+        box(enamel, [x - span / 16, 0.166, z], [0.071, 0.356, 0.081])
+        glass(ivory, [x - span / 16, 0.366, z], [0.068, 0.065, 0.07])
+      }
+    }
+    slab(enamel, [center, 0.344, z], [span, 0.056, 0.069])
+    for (const x of [westBank + 0.13, eastBank - 0.13]) {
+      drum('#804337', [x, -0.19, z], [0.17, 0.91, 0.17])
+      drum(brass, [x, 0.14, z], [0.185, 0.065, 0.185])
+    }
+  }
   for (let x = -25; x <= 25; x += 0.46)
     slab('#664b49', [x, 0.038, track], [0.16, 0.052, 0.84])
   for (const side of [-1, 1])
@@ -41,6 +81,22 @@ export function railway({ slab, box, drum, glass, wedge }: SetPieces) {
     slab('#64aa9e', [x + 1.16, 2.23, -7.97], [0.09, 0.13, 2.56])
     for (const z of [-7.1, -7.81, -8.52])
       glass('#e8a64e', [x + 1.185, 1.94, z], [0.025, 0.36, 0.59])
+    if (i === 3) {
+      box(midnight, [bay.x, 0.84, -6.78], [1.06, 1.18, 0.12])
+      glass('#fabb6a', [bay.x, 1.19, -6.71], [0.91, 0.33, 0.04])
+      for (const s of [-1, 0, 1])
+        slab(enamel, [bay.x + s * 0.31, 1.19, -6.68], [0.043, 0.39, 0.05])
+      slab(ivory, [bay.x, 0.965, -6.7], [1.09, 0.068, 0.23])
+      slab(midnight, [bay.x, 0.194, bay.z], [1.06, 0.096, 0.651])
+      for (let j = -2; j <= 2; j++)
+        drum(
+          brass,
+          [bay.x, 0.24, bay.z + j * 0.112],
+          [0.04, 1, 0.04],
+          [0, 0, Math.PI / 2],
+        )
+      continue
+    }
     const center = x + 0.59
     box(midnight, [center, 0.94, -6.78], [0.91, 1.02, 0.12])
     for (const side of [-1, 1])
@@ -56,10 +112,10 @@ export function railway({ slab, box, drum, glass, wedge }: SetPieces) {
 
 export function freightTrain() {
   const train = miniatures()
-  const { box, drum, slab, glass } = train
+  const { box, drum, slab, glass, round } = train
   const along: [number, number, number] = [0, 0, Math.PI / 2]
   slab(midnight, [-1.26, 0.37, 0], [4.02, 0.09, 0.12])
-  for (const x of [0, -1.54, -2.9]) {
+  for (const x of [0, -1.54, caboose]) {
     const engine = x === 0
     box(
       engine ? '#c24939' : midnight,
@@ -73,14 +129,21 @@ export function freightTrain() {
       drum(brass, [wheel, 0.29, 0], [0.105, 0.84, 0.105], axle)
     }
     if (engine) continue
-    box(x < -2 ? '#c86c45' : '#eca34a', [x, 0.67, 0], [1.19, 0.3, 0.78])
-    for (const offset of [-0.27, 0.27]) {
-      box(
-        x < -2 ? '#efb77c' : '#80b8ad',
-        [x + offset, 0.88, 0],
-        [0.51, 0.35, 0.65],
-      )
-      slab(ivory, [x + offset, 0.93, 0], [0.075, 0.27, 0.668])
+    box('#259590', [x, 0.655, 0], [1.19, 0.22, 0.78])
+    for (const side of [-1, 1]) {
+      box('#73ddd1', [x, 0.803, side * 0.374], [1.2, 0.088, 0.077])
+      for (const i of [-1, 0, 1])
+        slab(enamel, [x + i * 0.47, 0.67, side * 0.402], [0.073, 0.247, 0.037])
+    }
+    if (x !== caboose) {
+      for (let i = 0; i < 6; i++)
+        round(
+          oranges[i % 3],
+          [x + ((i % 3) - 1) * 0.34, 0.891, i < 3 ? 0.17 : -0.17],
+          0.346,
+        )
+      round(oranges[1], [x - 0.157, 1.098, 0], 0.346)
+      round(oranges[2], [x + 0.18, 1.098, 0], 0.346)
     }
   }
   box(enamel, [-0.45, 0.91, 0], [0.61, 0.81, 0.73])

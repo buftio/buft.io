@@ -9,13 +9,13 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   gap: 10px 28px;
-  padding: 12px 16px 12px 28px;
+  padding: 12px 16px;
   border-top: 1px solid #ffc7a136;
   background: linear-gradient(106deg, #281824, #17121f 60%, #2e1c27);
   color: #f1dcc7;
-  font-family: Manrope, sans-serif;
+  font-family: var(--font-text);
   --focus-ring: #ffad68;
 }
 .story-end-talk {
@@ -25,9 +25,9 @@
   gap: 0 20px;
 }
 .story-end-talk > span {
-  font-family: 'DM Mono', monospace;
-  font-size: 11px;
-  letter-spacing: 0.12em;
+  font-family: var(--font-label);
+  font-size: var(--text-xs);
+  letter-spacing: var(--track-caps);
   text-transform: uppercase;
   opacity: 0.75;
 }
@@ -36,40 +36,12 @@
   align-items: center;
   gap: 4px;
   min-height: 44px;
-  font-size: 14px;
-  font-weight: 600;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-regular);
   text-underline-offset: 4px;
 }
 .story-end-talk a:hover {
   text-decoration: underline;
-}
-.story-end-next {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  margin-left: auto;
-  padding: 0 16px 0 18px;
-  border-radius: 999px;
-  border: 1px solid #ffdfbb38;
-  background: #ffca9812;
-  font-size: 14px;
-  transition: background 0.2s;
-}
-.story-end-next:hover {
-  background: #ffffff2b;
-}
-.story-end-next > span:first-child {
-  opacity: 0.75;
-}
-.story-end-next strong {
-  font-weight: 800;
-}
-.story-end-next > svg {
-  transition: transform 0.25s;
-}
-.story-end-next:hover > svg {
-  transform: translateX(3px);
 }
 @media (max-width: 600px) {
   .story-end {
@@ -77,11 +49,6 @@
     align-items: stretch;
     gap: 6px;
     padding: 14px 18px calc(14px + env(safe-area-inset-bottom));
-  }
-  .story-end-next {
-    justify-content: center;
-    min-height: 48px;
-    margin: 0;
   }
   .story-end-talk {
     gap: 0 18px;
@@ -232,8 +199,8 @@
   text-wrap: balance;
 }
 .lost-caption h1 {
-  font-size: clamp(46px, min(6vw, 12vh), 84px);
-  line-height: 1.02;
+  font-size: var(--display-title);
+  line-height: 1;
   margin: 22px 0;
 }
 @media (max-aspect-ratio: 1/1) {
@@ -260,7 +227,6 @@
   }
   .lost-caption h1 {
     margin: 12px 0;
-    font-size: clamp(42px, 10vw, 72px);
   }
 }
 @media (max-height: 500px) and (orientation: landscape) {
@@ -271,7 +237,6 @@
     top: 10px;
   }
   .lost-caption h1 {
-    font-size: 10dvh;
     margin-block: 9px;
   }
 

@@ -8,15 +8,18 @@ import { Building2, Package, RadioTower, RotateCcw } from 'lucide-react'
 import { useCallback, useRef, useState } from 'react'
 import { FullscreenButton, useFullscreen } from '../fullscreen'
 import { SceneBoundary } from '../scene-boundary'
+import { Passage } from '../paths/passage'
+import { remember, useOfficeCat } from '../paths/memory'
+import { launchBoat } from '../three/skiff'
 
 const steps = [
   [
     'Audit',
-    'Sellers could track their shops. I audited the service they relied on. How would the team spot a failure?',
+    'I audited the service sellers used to track their shops. The freighter is waiting for a signal.',
   ],
   [
     'Roadmap',
-    'I ranked the fixes and helped the engineers agree on one way to ship changes.',
+    'I helped the team decide what to fix first and how to roll out each change.',
   ],
   [
     'Monitoring',
@@ -28,7 +31,14 @@ const icons = [Package, Building2, RadioTower]
 export default function HarborStory({ reduced, onReady }: StoryProps) {
   const [{ step, visit }, setView] = useState({ step: 0, visit: 0 })
   const [turned, setTurned] = useState(false)
+  const mail = useOfficeCat()
+  const lab = useRef<HTMLAnchorElement>(null)
+  const office = useRef<HTMLAnchorElement>(null)
   const select = useCallback((step: number) => {
+    if (step !== 0) {
+      remember('beacon')
+      launchBoat()
+    }
     setTurned(false)
     setView((prev) => ({ step, visit: prev.visit + 1 }))
   }, [])
@@ -48,6 +58,9 @@ export default function HarborStory({ reduced, onReady }: StoryProps) {
         <figure>
           <SceneBoundary compact still="marketdata" onFailure={onReady}>
             <Port
+              office={office}
+              mail={mail}
+              lab={!full && !turned && step === 0 ? lab : undefined}
               step={step}
               visit={visit}
               onSelect={select}
@@ -60,6 +73,26 @@ export default function HarborStory({ reduced, onReady }: StoryProps) {
             />
           </SceneBoundary>
         </figure>
+        <Passage
+          to="yandex"
+          pin={office}
+          className="port-office"
+          carry={mail ? 'mail' : 'cat'}
+          label={
+            mail
+              ? 'Take the paw-stamped letter to the Yandex hiring desk'
+              : 'Follow the ginger cat to the Yandex dispatch desk'
+          }
+        />
+        {!turned && !full && step === 0 && (
+          <Passage
+            pin={lab}
+            to="quantori"
+            className="port-dome"
+            carry="telescope"
+            label="Cross the bay to the Quantori observatory"
+          />
+        )}
         {!turned && !reset && !full && step === 0 && (
           <svg
             className="port-orbit"

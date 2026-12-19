@@ -1,12 +1,12 @@
 const { chromium } = require('playwright')
 const assert = require('node:assert/strict')
 const { projects } = require('../src/lib/projects.ts')
-const { assertLiveStory } = require('./live-story.cjs')
+const { assertLiveStory, storyLoop, storyDoor } = require('./live-story.cjs')
 const site = process.argv[2] || 'http://localhost:8771'
 
 const route = process.argv[3] || 'tour'
 const phone = process.argv[4] === 'phone'
-assert(['tour', 'reverse', 'lake'].includes(route))
+assert(['tour', 'reverse', 'lake', 'paths', 'river'].includes(route))
 
 function instrument() {
   const stats = (window.travelStats = { frames: [], stages: [] })
@@ -99,23 +99,32 @@ async function measure(page) {
     const { metrics } = await cdp.send('Performance.getMetrics')
     return metrics.find((m) => m.name === 'RecalcStyleDuration').value
   }
-  const order = route === 'reverse' ? projects.toReversed() : projects
+  const waterfront = route === 'river'
+  const paths = route === 'paths' || waterfront
+  const order = paths
+    ? storyLoop.map((id) => projects.find((p) => p.id === id))
+    : route === 'reverse'
+      ? projects.toReversed()
+      : projects
   await page.goto(site + '/#' + order[0].slug)
   await page.waitForSelector('.garden-canvas.is-live')
   await page.waitForTimeout(1250)
   const count = (await page.locator('.project-nav a').count()) - 1
-  assert.equal(count, order.length)
+  assert.equal(count, projects.length)
   const results = []
   const enter = 'a.enter-button',
     leave = '.lake-link'
-  const step =
-    route === 'reverse'
-      ? '.bar-steps button:first-child'
-      : '.bar-steps button:last-child'
+  const itinerary = order
+    .slice(1)
+    .map((p) =>
+      paths
+        ? storyDoor(p.id, waterfront)
+        : '.dialog-nav button[aria-label="' + p.name + '"]',
+    )
   const path =
     route === 'lake'
       ? Array(count).fill([enter, leave]).flat()
-      : [enter, ...Array(count - 1).fill(step), leave]
+      : [enter, ...itinerary, leave]
   for (const [i, control] of path.entries()) {
     if (route === 'lake' && i > 0 && i % 2 === 0) {
       await page
@@ -124,11 +133,21 @@ async function measure(page) {
         .click()
       await page.waitForTimeout(780)
     }
+    if (paths) {
+      const passage = page.locator(control).first()
+      await passage.waitFor()
+      // Sample the actual waterfront, including a live boat if present.
+      // Clicking a link below the fold skips its scene and zooms into a void.
+      await passage.scrollIntoViewIfNeeded()
+      if (waterfront && control !== enter && control !== leave)
+        await page.locator('.river[data-live] canvas').waitFor()
+      await page.waitForTimeout(350)
+    }
     const before = await styleTime()
     await page.evaluate((selector) => {
       window.travelStats.stages = []
       window.travelStats.frames = []
-      document.querySelector(selector).click()
+      document.querySelector(selector).closest('a,button').click()
     }, control)
     await page.waitForFunction(
       () => window.travelStats.stages.at(-1)?.scene === 'idle',

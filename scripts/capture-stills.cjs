@@ -4,25 +4,33 @@ const sharp = require('sharp')
 const { mkdir } = require('node:fs/promises')
 const { strict: assert } = require('node:assert')
 const { projects } = require('../src/lib/projects.ts')
+const { cafePlate } = require('../src/components/glite/framing.ts')
 
 const site = process.argv[2] || 'http://localhost:8771'
 // Art direction in a 1440 × 900 frame. Each crop follows the subject
 // of the shot and keeps the surrounding controls out of the thumbnail.
 const shots = {
-  glite: [918, 492, 720],
+  glite: [919, 473, 795],
   quantori: [961, 459, 854],
-  yandex: [559, 410, 350],
+  yandex: [608, 335, 562],
   akts: [430, 555, 630],
-  marketdata: [963, 442, 940],
+  marketdata: [966, 539, 944],
   epam: [693, 388, 809],
-  sperasoft: [710, 515, 885],
+  sperasoft: [720, 434, 1200],
   kontur: [940, 364, 886],
-  lumiprobe: [719, 586, 520],
+  lumiprobe: [1056, 246, 678],
   carving: [720, 394, 881],
 }
 
 async function capture(page, id, url) {
-  await page.goto(site + url)
+  if (id === 'sperasoft') {
+    // Taking the ferry from the café brings the two supporters and their scarf.
+    await page.goto(
+      site + '/p/' + projects.find((p) => p.id === 'glite').slug + '#cafe',
+    )
+    await page.locator('.river-right .river-houses').click()
+    await page.locator('.spera-pitch-zone').waitFor()
+  } else await page.goto(site + url)
   if (id === 'carving') {
     await page.waitForSelector('#surface[data-ready]')
     const controls = await bench(page)
@@ -41,7 +49,7 @@ async function capture(page, id, url) {
   await page.addStyleTag({
     content: `
     nextjs-portal, .spring header, .spring-return, .carving-rack, .carving-links, .project-window-bar, .e-scan, .full-toggle,
-    .spera-halo,.spera-ramp,.spera-intro,.spera-artists,.spera-to-match,
+    .spera-halo,.spera-match,.spera-ramp,.spera-intro,.spera-artists,.spera-to-match,
     .hiring-light, .hiring-intro, .hiring-office-note, .hiring-office::after, .port-controls,
     .e-objective,.e-hud,.e-atlas,.e-zoom,.e-mine,.e-first-well,.lumi-switch,.lumi-sample svg,
     .market-stop, .harbor-notes, .spera-sign, .e-intro, .glite-scene-controls {visibility:hidden!important}
@@ -58,10 +66,8 @@ async function capture(page, id, url) {
     console.log(label, result.size, 'bytes WebP')
   }
   if (id === 'glite') {
-    await cover('dunes', 484, 100, 938, 770)
     await page.locator('.glite-correction').click()
     await page.waitForTimeout(490)
-    await cover('glite', 484, 100, 938, 770)
   }
   if (id === 'yandex') await cover(id, 270, 107, 1170, 419)
   if (id === 'marketdata') await cover(id, 525, 48, 910, 760)
@@ -84,6 +90,48 @@ async function capture(page, id, url) {
     .jpeg({ quality: 74, mozjpeg: true })
     .toFile('public/stills/' + id + '.jpg')
   console.log(id, result.size, 'bytes')
+}
+
+// Keep the horizon live. Render the room alone from its neutral angle,
+// in world units, so a single frame fits every screen like the 3D camera.
+async function cafeFrames(page) {
+  const pixels = 108
+  await page.setViewportSize({
+    width: pixels * cafePlate.width,
+    height: pixels * cafePlate.height,
+  })
+  await page.addInitScript(() => {
+    const scenes = []
+    window.__THREE_DEVTOOLS__ = new EventTarget()
+    window.__THREE_DEVTOOLS__.addEventListener('observe', ({ detail }) => {
+      if (detail.isScene) scenes.push(detail)
+    })
+    window.captureRoom = (zoom) => {
+      const room = scenes.find((s) =>
+        s.__r3f?.root.getState().gl.domElement.closest('.glite-cafe'),
+      )
+      const { camera, gl } = room.__r3f.root.getState()
+      const eye = camera.clone()
+      eye.clearViewOffset()
+      eye.zoom = zoom
+      eye.updateProjectionMatrix()
+      gl.render(room, eye)
+      return gl.domElement.toDataURL('image/png')
+    }
+  })
+  await page.goto(site + '/p/' + projects.find((p) => p.id === 'glite').slug)
+  await page.locator('.project-window-bar:not([data-loading])').waitFor()
+  for (const label of ['dunes', 'glite']) {
+    if (label === 'glite') await page.locator('.glite-correction').click()
+    await page.waitForTimeout(760)
+    const data = await page.evaluate((zoom) => window.captureRoom(zoom), pixels)
+    const image = sharp(Buffer.from(data.split(',')[1], 'base64'))
+    const { channels, size } = await image
+      .webp({ quality: 72, alphaQuality: 55, effort: 5 })
+      .toFile('public/stills/' + label + '.webp')
+    assert.equal(channels, 4)
+    console.log(label, size, 'bytes WebP')
+  }
 }
 
 async function poster(page, name, width, height, size) {
@@ -155,6 +203,11 @@ async function main() {
     if (cards.length) {
       const page = await camera(2)
       for (const { id, slug } of cards) await capture(page, id, '/p/' + slug)
+      await page.close()
+    }
+    if (includes('glite') || includes('cafe-frames')) {
+      const page = await camera(1)
+      await cafeFrames(page)
       await page.close()
     }
     if (includes('reflections') || cards.length) await reflections()

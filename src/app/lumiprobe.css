@@ -17,7 +17,7 @@
   min-height: 100dvh;
   color-scheme: light;
   overflow: clip;
-  font-family: Manrope, sans-serif;
+  font-family: var(--font-text);
   background:
     radial-gradient(ellipse 44% 36% at 77% 17%, #ec995953, transparent),
     repeating-linear-gradient(
@@ -30,9 +30,9 @@
 }
 .lumi-eyebrow {
   display: block;
-  font-family: 'DM Mono', monospace;
-  font-size: 10px;
-  letter-spacing: 0.14em;
+  font-family: var(--font-label);
+  font-size: var(--text-xs);
+  letter-spacing: var(--track-caps);
   text-transform: uppercase;
   color: var(--lumi-muted);
 }
@@ -55,25 +55,21 @@
   mask-image: linear-gradient(90deg, transparent, #0003 20%, #000 44%);
 }
 .lumi-intro > span {
-  font:
-    12px 'DM Mono',
-    monospace;
+  font: var(--text-xs) var(--font-label);
   text-transform: uppercase;
-  letter-spacing: 0.12em;
+  letter-spacing: var(--track-caps);
   color: #ffcf88;
 }
 .lumi-intro h1 {
   margin: 8px 0 12px;
-  font:
-    500 clamp(60px, 7.7vw, 118px)/0.95 Cormorant,
-    Georgia,
-    serif;
-  letter-spacing: -0.055em;
+  font: var(--weight-display) var(--display-title)/var(--leading-display)
+    var(--font-display);
+  letter-spacing: var(--track-display);
 }
 .lumi-intro p {
   margin: 0;
-  font-size: clamp(15px, 1.3vw, 20px);
-  line-height: 1.55;
+  font-size: var(--text-lede);
+  line-height: var(--leading-copy);
   text-shadow:
     0 2px 5px #12091c,
     0 1px 8px #170c20;
@@ -189,9 +185,9 @@
   border-radius: 5px;
   background: #fbf6ee;
   color: var(--lumi-plum);
-  font-family: 'DM Mono', monospace;
-  font-size: 10px;
-  line-height: 1.25;
+  font-family: var(--font-data);
+  font-size: var(--text-xs);
+  line-height: var(--leading-tight);
   letter-spacing: 0;
   text-align: center;
   overflow-wrap: anywhere;
@@ -207,13 +203,8 @@
 .lumi-label span {
   display: flex;
   align-items: center;
-  font-size: 9px;
+  font-size: var(--text-xs);
   color: var(--lumi-accent);
-}
-.lumi-label b {
-  font-weight: 500;
-  font-size: 9px;
-  white-space: nowrap;
 }
 .lumi-label:hover {
   background: #fff;
@@ -251,8 +242,8 @@
 .lumi-atom i {
   visibility: hidden;
   font-style: normal;
-  font-weight: 800;
-  font-size: 12px;
+  font-weight: var(--weight-strong);
+  font-size: var(--text-xs);
   color: var(--lumi-cream);
 }
 .lumi-atom::after {
@@ -303,8 +294,8 @@
   height: 26px;
   border-radius: 50%;
   font-style: normal;
-  font-weight: 800;
-  font-size: 11px;
+  font-weight: var(--weight-strong);
+  font-size: var(--text-xs);
   color: var(--lumi-cream);
   box-shadow: inset -3px -4px 0 #0002;
 }
@@ -322,9 +313,9 @@
   padding: 1px 7px;
   border-radius: 999px;
   background: #fbf6eed9;
-  font-family: 'DM Mono', monospace;
-  font-size: 10px;
-  letter-spacing: 0.02em;
+  font-family: var(--font-data);
+  font-size: var(--text-xs);
+  letter-spacing: 0;
   white-space: nowrap;
   color: var(--lumi-plum);
   box-shadow: 0 1px 0 #cbbfa9;
@@ -455,8 +446,8 @@
 .lumi-notes p {
   margin: 0;
   max-width: 720px;
-  font-size: 15px;
-  line-height: 1.8;
+  font-size: var(--text-md);
+  line-height: var(--leading-copy);
   color: #eedbd4;
 }
 .lumi-notes a {
@@ -466,8 +457,8 @@
   padding-bottom: 4px;
   border-bottom: 1px solid var(--lumi-accent);
   border-radius: 0;
-  font-size: 14px;
-  font-weight: 700;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-strong);
   color: #ffd89d;
 }
 .lumi-notes a:hover {
@@ -486,8 +477,8 @@
   border-radius: 50%;
   transform: translate(-50%, -86%);
   font-style: normal;
-  font-weight: 800;
-  font-size: 12px;
+  font-weight: var(--weight-strong);
+  font-size: var(--text-xs);
   color: var(--lumi-cream);
   box-shadow:
     inset 5px 7px 9px #fff2,

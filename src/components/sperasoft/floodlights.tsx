@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef } from 'react'
 import { useThree, useFrame } from '@react-three/fiber'
-import type { Mesh, PlaneGeometry, ShaderMaterial } from 'three'
+import type { Mesh, PlaneGeometry, ShaderMaterial, Texture } from 'three'
 
 const vertex = /* glsl */ `
   varying vec2 coord;
@@ -10,18 +10,21 @@ const vertex = /* glsl */ `
   }
 `
 // Slip the light and the nap of the grass between the turf and the chalk.
-export function Grass() {
+export function Grass({ yarn }: { yarn: Texture }) {
   return (
     <mesh
-      position={[0, 135 - 221.5, -1.48]}
+      name="woven-turf"
+      position={[0, 135 - 221.5, -1.436]}
       renderOrder={-1}
       raycast={() => {}}
     >
       <planeGeometry args={[60, 61]} />
       <shaderMaterial
         vertexShader={vertex}
+        uniforms={{ weave: { value: yarn } }}
         fragmentShader={`
           varying vec2 coord;
+          uniform sampler2D weave;
           float fiber(vec2 cell){
             vec3 p=fract(vec3(cell.xyx)*vec3(.1031,.103,.0973));
             p+=dot(p,p.yzx+33.33);
@@ -45,7 +48,15 @@ export function Grass() {
             float shade=.06+edge+.16*smoothstep(13.,29.,uv.y)*(1.-beam)-min(0.,grain)*.41;
             vec3 tint=mix(vec3(.32,.84,.61),vec3(.93,.96,.52),fall*beam);
             vec3 rgb=mix(vec3(.018,.095,.17),tint,light/(shade+light));
-            gl_FragColor=vec4(rgb,min(.78,shade+light));
+            vec3 thread=texture2D(weave,coord).rgb;
+            float pile=dot(thread,vec3(.34,.52,.14));
+            float braid=1.-smoothstep(6.5,7.6,wall);
+            vec3 mow=mix(vec3(.025,.31,.27),vec3(.59,.81,.48),pile);
+            mow=mix(mow,sqrt(thread)*.92,.2+.61*braid);
+            float cover=.57+.32*braid;
+            float spill=min(.78,shade+light);
+            float opacity=cover+(1.-cover)*spill;
+            gl_FragColor=vec4(mix(mow,rgb,spill/opacity),opacity);
           }`}
         transparent
         depthWrite={false}
@@ -74,6 +85,7 @@ const fragment = /* glsl */ `
     float edge=smoothstep(0.,4.,50.-abs(p.x))*smoothstep(0.,5.,41.-abs(p.y));
     float flash=uFlash*step(1.,p.y*uEnd);
     float amount=(ray*.165+glow*.48+core*.24)*uOn+flash*(.32*ray+.48*glow);
+    amount*=1.-.47*(1.-smoothstep(-18.,0.,p.x))*(1.-smoothstep(-28.,-8.,p.y));
     gl_FragColor=vec4(mix(vec3(1.,.65,.24),vec3(1.,.94,.66),core+.34*ray),edge*amount);
   }
 `

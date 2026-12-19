@@ -11,14 +11,14 @@
 }
 .glite-test-scale strong {
   display: block;
-  font-size: clamp(27px, 3vw, 36px);
-  line-height: 1.15;
-  letter-spacing: -0.045em;
+  font-size: var(--text-2xl);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--track-head);
   color: #315b45;
   margin: 24px 0 7px;
 }
 .glite-test-scale span {
-  font-size: 14px;
+  font-size: var(--text-sm);
   color: #58604d;
 }
 .glite-phone {
@@ -63,8 +63,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 10px;
-  font-weight: 800;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-strong);
   flex-shrink: 0;
 }
 .phone-camera {
@@ -82,12 +82,12 @@
   flex-shrink: 0;
 }
 .phone-app > span:first-child {
-  font-size: 26px;
-  font-weight: 800;
-  letter-spacing: -0.06em;
+  font-size: var(--text-xl);
+  font-weight: var(--weight-strong);
+  letter-spacing: var(--track-head);
 }
 .phone-app > span:last-child {
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: #61705c;
 }
 .phone-feed {
@@ -103,17 +103,17 @@
   outline: none;
 }
 .phone-feed h2 {
-  font-size: 23px;
-  font-weight: 800;
-  letter-spacing: -0.035em;
-  line-height: 1.2;
+  font-size: var(--text-xl);
+  font-weight: var(--weight-strong);
+  letter-spacing: var(--track-head);
+  line-height: var(--leading-tight);
   margin: 12px 0;
 }
 .phone-feed:not(.quiz-result) h2 {
   min-height: 2.4em;
 }
 .phone-feed > p {
-  font-size: 14px;
+  font-size: var(--text-sm);
   margin-bottom: 16px;
 }
 .quiz-choices {
@@ -127,8 +127,8 @@
   gap: 8px;
   align-items: center;
   text-align: left;
-  font-size: 14px;
-  line-height: 1.35;
+  font-size: var(--text-sm);
+  line-height: var(--leading-ui);
   background: #fffef5;
   border: 1px solid #c2cdb9;
   border-radius: 10px;
@@ -137,7 +137,7 @@
   min-width: 0;
 }
 .quiz-choices .quiz-letter {
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: #60725b;
 }
 .quiz-choices button > svg {
@@ -160,8 +160,8 @@
 }
 .quiz-feedback {
   display: block;
-  font-size: 13px;
-  line-height: 1.5;
+  font-size: var(--text-sm);
+  line-height: var(--leading-copy);
   padding-top: 13px;
   min-height: 92px;
 }
@@ -177,7 +177,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 13px;
+  font-size: var(--text-sm);
   padding: 8px 0;
 }
 .phone-home {
@@ -215,18 +215,18 @@
   stroke: #608456;
 }
 .quiz-score strong {
-  font-size: 43px;
-  letter-spacing: -0.07em;
+  font-size: var(--text-2xl);
+  letter-spacing: var(--track-head);
 }
 .quiz-score strong span {
-  font-size: 23px;
+  font-size: var(--text-xl);
   margin-left: 3px;
 }
 .quiz-result h2 {
-  font-size: 20px;
+  font-size: var(--text-lg);
 }
 .quiz-result > p {
-  line-height: 1.5;
+  line-height: var(--leading-copy);
 }
 .quiz-recap {
   list-style: none;
@@ -238,7 +238,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: #536849;
 }
 .quiz-recap button {

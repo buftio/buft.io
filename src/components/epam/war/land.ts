@@ -1,14 +1,19 @@
 import type { SlideMeta } from '../slide-data'
-import { loadTerrain } from './mask'
+import { loadTerrain, terrainTiles } from './mask'
 import type { Terrain } from './terrain'
 
-export function landOf(meta: SlideMeta, signal: AbortSignal) {
-  if (typeof Worker === 'undefined') return loadTerrain(meta)
+export async function landOf(meta: SlideMeta, signal: AbortSignal) {
+  const tiles = await terrainTiles(meta, signal)
+  signal.throwIfAborted()
+  if (typeof Worker === 'undefined') return loadTerrain(meta, tiles)
   return new Promise<Terrain>((resolve, reject) => {
     const worker = new Worker(new URL('./terrain-worker.ts', import.meta.url), {
       type: 'module',
     })
-    const done = () => worker.terminate()
+    const done = () => {
+      signal.removeEventListener('abort', done)
+      worker.terminate()
+    }
     signal.addEventListener('abort', done)
     worker.onmessage = (event: MessageEvent<Terrain | { error: string }>) => {
       done()
@@ -17,8 +22,8 @@ export function landOf(meta: SlideMeta, signal: AbortSignal) {
     }
     worker.onerror = () => {
       done()
-      loadTerrain(meta).then(resolve, reject)
+      loadTerrain(meta, tiles).then(resolve, reject)
     }
-    worker.postMessage(meta)
+    worker.postMessage({ meta, tiles })
   })
 }

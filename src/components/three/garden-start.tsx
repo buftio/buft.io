@@ -29,10 +29,9 @@ export function GardenStart({
 }) {
   if (landing) {
     for (const font of [
-      'cormorant',
-      'manrope-extrabold',
+      'fraunces-light',
+      'manrope-semibold',
       'manrope-regular',
-      'dm-mono',
     ])
       preload('/fonts/' + font + '.woff2', {
         as: 'font',

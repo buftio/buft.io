@@ -2,8 +2,9 @@
 
 import { useFrame } from '@react-three/fiber'
 import { useRef, type RefObject } from 'react'
-import { MathUtils, type Group } from 'three'
+import { MathUtils, MeshStandardMaterial, type Group } from 'three'
 import { timeline } from '../layout'
+import { Bake, Slim } from '../bake'
 import { Clay, palette, type GroupProps } from '../../marketdata/models/clay'
 
 export type PigProps = GroupProps & {
@@ -13,6 +14,10 @@ export type PigProps = GroupProps & {
   curious?: RefObject<{ step: number; stride: number; sniff: number }>
 }
 
+export const tinted = new MeshStandardMaterial({
+  vertexColors: true,
+  roughness: 0.92,
+})
 const pink = '#f5b0be'
 const blush = '#e990a7'
 const feet: [number, number][] = [
@@ -102,9 +107,9 @@ export function Pig({ since, contact, still, curious, ...props }: PigProps) {
     },
     contact ? -1 : 0,
   )
-  return (
+  const model = (
     <group {...props}>
-      <group ref={body} name="pig">
+      <group ref={body} name="pig" userData={{ live: true }}>
         {contact && (
           <group
             ref={contact}
@@ -124,7 +129,12 @@ export function Pig({ since, contact, still, curious, ...props }: PigProps) {
           size={[0.66, 0.3, 0.51]}
           position={[-0.02, 0.32, 0]}
         />
-        <group ref={head} name="pig-head" position={[0.38, 0.58, 0]}>
+        <group
+          ref={head}
+          name="pig-head"
+          userData={{ live: true }}
+          position={[0.38, 0.58, 0]}
+        >
           <Clay shape="sphere" color={pink} size={[0.49, 0.47, 0.46]} />
           <Clay
             shape="sphere"
@@ -158,6 +168,7 @@ export function Pig({ since, contact, still, curious, ...props }: PigProps) {
                   ears.current[i] = node
                 }}
                 name={`pig-ear-${i}`}
+                userData={{ live: true }}
                 position={[-0.04, 0.17, side * 0.14]}
                 rotation={[side * 0.25, 0, -0.32]}
               >
@@ -176,7 +187,11 @@ export function Pig({ since, contact, still, curious, ...props }: PigProps) {
               </group>
             </group>
           ))}
-          <group ref={eyes} position={[0.13, 0.075, 0]}>
+          <group
+            ref={eyes}
+            userData={{ live: true }}
+            position={[0.13, 0.075, 0]}
+          >
             {[-1, 1].map((side) => (
               <group
                 key={side}
@@ -205,6 +220,7 @@ export function Pig({ since, contact, still, curious, ...props }: PigProps) {
           </group>
           <group
             ref={mouth}
+            userData={{ live: true }}
             name="pig-surprise"
             position={[0.185, -0.15, 0]}
             rotation={[0, Math.PI / 2, 0]}
@@ -218,7 +234,11 @@ export function Pig({ since, contact, still, curious, ...props }: PigProps) {
               position={[0, 0, 0.012]}
             />
           </group>
-          <group ref={smile} position={[0.17, -0.14, 0]}>
+          <group
+            ref={smile}
+            userData={{ live: true }}
+            position={[0.17, -0.14, 0]}
+          >
             {[-1, 1].map((side) => (
               <Clay
                 key={side}
@@ -231,7 +251,12 @@ export function Pig({ since, contact, still, curious, ...props }: PigProps) {
             ))}
           </group>
         </group>
-        <group ref={tail} name="pig-tail" position={[-0.485, 0.51, 0]}>
+        <group
+          ref={tail}
+          name="pig-tail"
+          userData={{ live: true }}
+          position={[-0.485, 0.51, 0]}
+        >
           <Clay
             shape="sphere"
             color={blush}
@@ -259,6 +284,7 @@ export function Pig({ since, contact, still, curious, ...props }: PigProps) {
               limbs.current[i] = node
             }}
             name={`pig-leg-${i}`}
+            userData={{ live: true }}
             position={[x, 0.27, z]}
           >
             <Clay
@@ -281,5 +307,10 @@ export function Pig({ since, contact, still, curious, ...props }: PigProps) {
         ))}
       </group>
     </group>
+  )
+  return (
+    <Bake tint={tinted}>
+      <Slim>{model}</Slim>
+    </Bake>
   )
 }

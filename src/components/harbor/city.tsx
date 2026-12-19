@@ -1,7 +1,10 @@
+import { SetPiece } from '../three/arrival'
 import { brass } from '../three/finishes'
 import { WaterLights } from './waterlights'
 import { Practicals } from '../three/practicals'
-import { Crane, dock, container } from './crane'
+import { Crane, dock } from './crane'
+import type { Channel } from './channel'
+import { Railway, rails } from './railway'
 import { useMemo } from 'react'
 import * as THREE from 'three'
 import { clay, light, type Clay } from './clay'
@@ -28,7 +31,6 @@ const red = light('#ff735d', { color: '#ff3f34', radius: 0.28, strength: 0.61 })
 const iron = '#27344e'
 const paint = '#fff0ce'
 const roofs = ['#598996', '#586390', '#658aa8', '#97768d', '#417d8a']
-const freight = ['#e76350', '#47b3a9', '#efab4d', '#6375ae']
 
 function quay(model: Clay, x: number, z: number, w: number, d: number) {
   const { slab, drum, tire } = model
@@ -258,11 +260,14 @@ function walkways({ box, drum, oval }: Clay) {
       box(x, 0.006, -0.17 + i * 0.18, 0.024, 0.009, 0.089, brass)
 }
 
-function waterfront() {
-  const model = clay()
+function island(model: Clay) {
+  quay(model, 2.54, -0.18, 1.88, 2.75)
+  lighthouse(model)
+}
+
+function waterfront(model: Clay) {
   const { box, soft } = model
   quay(model, -1.15, -0.56, 4.2, 2.96)
-  quay(model, 2.54, -0.18, 1.88, 2.75)
   quay(model, -1.27, 1.93, 3.62, 0.83)
   skyline(model)
   sheds(model, -2.74, 0.43, 4)
@@ -278,24 +283,23 @@ function waterfront() {
     for (const x of [0.95, 1.28, 1.61])
       box(x, 0.123, z, 0.04, 0.119, 0.04, iron)
   }
-  ;[1, 2, 2, 3].forEach((count, i) => {
-    for (let j = 0; j < count; j++)
-      container(
-        model,
-        -2.707 + i * 0.427,
-        0.104 + j * 0.219,
-        1.92,
-        freight[(i + j) % 4],
-      )
-  })
+  rails(model)
   dock(model)
-  lighthouse(model)
   walkways(model)
-  return { geometry: model.finish(), lights: model.lights }
 }
 
-export function City({ step, reduced }: { step: number; reduced: boolean }) {
-  const { geometry, lights } = useMemo(() => waterfront(), [])
+function Block({
+  build,
+  reduced,
+}: {
+  build: (model: Clay) => void
+  reduced: boolean
+}) {
+  const { geometry, lights } = useMemo(() => {
+    const model = clay()
+    build(model)
+    return { geometry: model.finish(), lights: model.lights }
+  }, [build])
   return (
     <>
       <mesh>
@@ -304,7 +308,29 @@ export function City({ step, reduced }: { step: number; reduced: boolean }) {
       </mesh>
       <Practicals lights={lights} />
       <WaterLights lights={lights} reduced={reduced} />
-      <Crane step={step} reduced={reduced} />
+    </>
+  )
+}
+
+export function City({
+  channel,
+  reduced,
+  trading,
+}: {
+  channel: Channel
+  reduced: boolean
+  trading: boolean
+}) {
+  return (
+    <>
+      <Block build={island} reduced={reduced} />
+      <SetPiece from={[0, -1.86, 0]} start={0} end={0.87}>
+        <Block build={waterfront} reduced={reduced} />
+        <Railway channel={channel} reduced={reduced} trading={trading} />
+      </SetPiece>
+      <SetPiece from={[0, 2.13, 0]} start={0.19} end={0.93}>
+        <Crane channel={channel} trading={trading} />
+      </SetPiece>
     </>
   )
 }

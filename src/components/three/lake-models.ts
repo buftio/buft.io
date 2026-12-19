@@ -1,4 +1,6 @@
-export const models = ['/sitting.glb', '/rock.glb']
+import { rockModel, sittingModel } from '@/lib/models'
+
+export const models = [sittingModel, rockModel]
 
 // Let the 3D loader consume exactly the requests the landing page starts.
 // WebKit can download both files twice with link preloads for fetch().

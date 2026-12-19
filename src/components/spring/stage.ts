@@ -38,7 +38,7 @@ export async function stage(
     startTime = performance.now()
   }
   const context = canvas.getContext('webgl2', {
-    antialias: true,
+    antialias: false,
     alpha: false,
     powerPreference: 'high-performance',
   })
@@ -46,7 +46,7 @@ export async function stage(
   const renderer = new THREE.WebGLRenderer({
     canvas,
     context,
-    antialias: true,
+    antialias: false,
     alpha: false,
     powerPreference: 'high-performance',
   })

@@ -1,7 +1,8 @@
+import { SetPiece } from '../three/arrival'
 import { plum, ivory } from '../three/finishes'
 import { memo } from 'react'
 import type { SceneState } from './types'
-import { Floodlights, Grass } from './floodlights'
+import { Floodlights } from './floodlights'
 import { Instanced, type Item, type Vec3 } from '../marketdata/models/clay'
 import { Beads } from './figures'
 import { GOAL_HALF } from './football'
@@ -74,6 +75,7 @@ function terrace(side: number) {
   }
   for (const end of [-1, 1]) {
     const y = 221.5 + end * 32.15
+    if (home && end > 0) continue
     const x = home ? 8 : 94.25
     plinth.add(plum, x, y - end * 3.3, -3, 2.3, 7.7, 1.9)
     trim.add(copper, x, y - end * 3.3, -1.9, 0.66, 7.7, 0.6)
@@ -87,9 +89,11 @@ function terrace(side: number) {
       lamps.add('#fff3ae', u - 0.07, v - 0.09, 0.09, 1.59, 1.59, 0.75)
     }
     const board = 221.5 + end * 33.25
-    plinth.add(navy, 50 + side * 20, board, -3, 25.8, 4.4, 2.4)
-    for (let n = 0; n < 6; n++) {
-      const u = 50 + side * (9.8 + n * 4.1)
+    const stripes = end > 0 ? 3 : 6
+    const centre = 50 + side * (end > 0 ? 28 : 20)
+    plinth.add(navy, centre, board, -3, stripes * 4.1 + 1.2, 4.4, 2.4)
+    for (let n = 0; n < stripes; n++) {
+      const u = centre + side * (n - (stripes - 1) / 2) * 4.1
       trim.add(n % 2 ? kit : '#f5b043', u, board, -1.72, 3.98, 2.85, 0.48)
       trim.add(ivory, u - side * 0.75, board, -1.41, 0.6, 3, 0.24, side * 0.44)
     }
@@ -234,12 +238,15 @@ export const Stadium = memo(function Stadium(props: GoalProps) {
       <Instanced shape="box" items={plinth.items} />
       <Instanced shape="slab" items={trim.items} />
       <Instanced shape="slab" items={turf.items} castShadow={false} />
-      <Grass />
       <Instanced shape="cone" items={firs.items} castShadow={false} />
       <Instanced shape="cylinder" items={posts.items} />
       <Beads lit items={lamps.items} />
-      <Net end={-1} {...props} />
-      <Net end={1} {...props} />
+      <SetPiece from={[0, 17, 0]} start={0.03} end={0.79}>
+        <Net end={-1} {...props} />
+      </SetPiece>
+      <SetPiece from={[0, -17, 0]} start={0.1} end={0.88}>
+        <Net end={1} {...props} />
+      </SetPiece>
       <Floodlights
         on={props.pitchLive}
         end={props.reaction === 'cheer' ? 1 : -1}

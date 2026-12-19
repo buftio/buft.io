@@ -1,51 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 
-function Moth() {
+import './silkmoth.css'
+
+export function Moth({ className = 'lumi-moth' }: { className?: string }) {
   return (
-    <svg aria-hidden="true" className="lumi-moth" viewBox="-30 -22 60 48">
-      {[-1, 1].map((side) => (
-        <g key={side} transform={`scale(${side} 1)`}>
-          <path
-            d="M1 -7 Q3 -15 9 -17 Q5 -10 1 -7"
-            fill="#603043"
-            stroke="#ffe5aa"
-            strokeWidth=".8"
-          />
-          <g className="lumi-wing" stroke="#342138" strokeWidth="1.3">
-            <path
-              d="M1 0 C14 -6 21 2 16 10 Q9 18 16 23 C7 22 2 14 1 0Z"
-              fill="#69bdab"
-            />
-            <path
-              d="M1 -5 Q14 -19 28 -16 Q27 -1 19 7 Q10 5 1 1Z"
-              fill="#c5fbd2"
-            />
-            <path
-              d="M3 -6 Q14 -19 28 -16 L27 -12 Q19 -15 3 -6"
-              fill="#5e3458"
-              stroke="none"
-            />
-            <path
-              d="M23 -13 Q25 -5 17 5 M6 10 Q11 12 15 8"
-              fill="none"
-              stroke="#fff7bd"
-              strokeWidth="2"
-            />
-            <circle cx="15" cy="-5" r="3.6" fill="#513555" stroke="#ffdc83" />
-            <circle cx="14" cy="-6" r="1.3" fill="#fff8cc" stroke="none" />
-          </g>
-        </g>
-      ))}
-      <ellipse cy="2" rx="2.4" ry="10" fill="#452339" />
-      <ellipse
-        cy="-4"
-        rx="3"
-        ry="5"
-        fill="#ffda8c"
-        stroke="#452339"
-        strokeWidth="1.6"
-      />
-    </svg>
+    <span className={className} aria-hidden="true">
+      <span className="lumi-wing" />
+    </span>
   )
 }
 

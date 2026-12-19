@@ -6,7 +6,8 @@ import type { Group } from 'three'
 import { Clay, palette, type GroupProps } from '../../marketdata/models/clay'
 
 export type ScientistProps = GroupProps & {
-  variant?: number
+  variant?: number | 'aiko'
+  reduced?: boolean
   action?: 'think' | 'write' | 'peer' | 'cheer'
 }
 
@@ -218,11 +219,17 @@ function Hair({ style, color }: { style: number; color: string }) {
 export function Scientist({
   variant = 0,
   action = 'think',
+  reduced = false,
   ...props
 }: ScientistProps) {
-  const index =
-    ((Math.floor(variant) % looks.length) + looks.length) % looks.length
-  const look = looks[index]
+  const aiko = variant === 'aiko'
+  const index = aiko
+    ? 3
+    : ((Math.floor(variant) % looks.length) + looks.length) % looks.length
+  const look = aiko
+    ? { skin: '#6f4a31', hair: '#2b2622', shirt: '#6d7950' }
+    : looks[index]
+  const frames = aiko ? '#25bbac' : '#556675'
   const root = useRef<Group>(null)
   const torso = useRef<Group>(null)
   const head = useRef<Group>(null)
@@ -233,8 +240,8 @@ export function Scientist({
   const clipboard = useRef<Group>(null)
   const pencil = useRef<Group>(null)
   useFrame(({ clock }, dt) => {
-    const t = clock.elapsedTime + variant * 1.73
-    const k = 1 - Math.exp(-dt * 8)
+    const t = reduced ? 2.24 : clock.elapsedTime + (aiko ? 0 : index * 1.73)
+    const k = reduced ? 1 : 1 - Math.exp(-dt * 8)
     const sway = Math.sin(t * 1.5)
     const scratch = Math.pow(Math.max(0, Math.sin(t * 0.63)), 12)
     const glance = Math.pow(Math.max(0, Math.sin(t * 0.7)), 8)
@@ -243,7 +250,11 @@ export function Scientist({
     blend(torso.current, action === 'peer' ? 0.24 : 0, 0, sway * 0.035, k)
     blend(
       head.current,
-      writing ? 0.25 - glance * 0.4 : action === 'peer' ? -0.1 : -0.06,
+      writing
+        ? 0.25 - glance * (aiko ? 0.73 : 0.4)
+        : action === 'peer'
+          ? -0.1
+          : -0.06,
       writing ? glance * 0.35 : Math.sin(t * 0.6) * 0.14,
       cheering ? sway * 0.08 : sway * 0.07,
       k,
@@ -365,6 +376,14 @@ export function Scientist({
                 position={[s * 0.093, 0.34, 0.185]}
                 rotation={[0, 0, s * -0.2]}
               />
+              {aiko && (
+                <Clay
+                  color="#f3b447"
+                  size={[0.018, 0.21, 0.018]}
+                  position={[s * 0.05, 0.34, 0.21]}
+                  rotation={[0, 0, s * -0.2]}
+                />
+              )}
               <Clay
                 color="#e4ebed"
                 size={[0.105, 0.11, 0.025]}
@@ -401,7 +420,7 @@ export function Scientist({
                 />
                 <Clay
                   shape="torus"
-                  color="#556675"
+                  color={frames}
                   size={[0.135, 0.13, 0.16]}
                   position={[s * 0.078, 0.02, 0.175]}
                 />
@@ -413,14 +432,14 @@ export function Scientist({
                 />
                 <Clay
                   shape="sphere"
-                  color="#e3a193"
+                  color={aiko ? '#bc6e54' : '#e3a193'}
                   size={[0.065, 0.035, 0.026]}
                   position={[s * 0.115, -0.05, 0.15]}
                 />
               </group>
             ))}
             <Clay
-              color="#556675"
+              color={frames}
               size={[0.048, 0.014, 0.025]}
               position={[0, 0.02, 0.184]}
             />
@@ -432,7 +451,7 @@ export function Scientist({
             />
             <Clay
               shape="smile"
-              color="#805b55"
+              color={aiko ? '#442532' : '#805b55'}
               size={0.08}
               position={[0, -0.08, 0.166]}
               rotation={[0, 0, Math.PI]}

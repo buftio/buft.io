@@ -7,6 +7,8 @@ import type { Ripples } from './ripples'
 import type { LakeSky } from './sunset'
 import { projectAngle, projectPosition, type Project } from '@/lib/projects'
 import { useTravel } from '../world-travel'
+import { prepareInLake } from './launch'
+import { ease } from '../paths/joints'
 import { miniature } from './miniatures/collection'
 
 const radius = 1.35
@@ -63,6 +65,13 @@ export function Flower({
   const invalidate = useThree((state) => state.invalidate)
   const canvas = useThree((state) => state.gl.domElement)
   const first = home && index === 0
+  useEffect(() => {
+    if (reduced || model.current) return
+    return prepareInLake(110 + index * 68, () => {
+      if (!document.hidden && !travel.current.bloom && !model.current)
+        model.current = miniature(project.id, project.color)
+    })
+  }, [index, project, reduced, travel])
   useEffect(
     () => () => {
       model.current?.body.removeFromParent()
@@ -81,7 +90,11 @@ export function Flower({
     }
   }, [hovered, canvas])
   useFrame(({ camera, size, events }, delta) => {
-    if (hovered && !hoverEye.current.equals(camera.position)) {
+    if (
+      hovered &&
+      !travel.current.bloom &&
+      !hoverEye.current.equals(camera.position)
+    ) {
       hoverEye.current.copy(camera.position)
       events.update?.()
     }
@@ -90,8 +103,13 @@ export function Flower({
       plinth = holder.current
     if (!root || !area || !plinth) return
     const state = flower.current
+    const launch =
+      travel.current.lotus === index ? travel.current.bloom : undefined
+    const approach = launch?.approach ?? 0
+    const still = reduced && !travel.current.bloom
     const approaching =
-      travel.current.focusAmount > 0 && travel.current.lotus === index
+      !!launch ||
+      (travel.current.focusAmount > 0 && travel.current.lotus === index)
     const near = hovered || preview || open || approaching
     const amount =
       active || open || approaching ? 1 : near ? 0.91 : first ? 0.78 : 0
@@ -104,26 +122,29 @@ export function Flower({
       near ? 1 : active ? 0.91 : first ? 0.83 : 0.65,
       delta,
       6,
-      reduced,
+      still,
     )
     state.scale = follow(
       scale,
       active ? 0.59 : near ? 0.56 : first ? 0.515 : 0.39,
       delta,
       7,
-      reduced,
+      still,
     )
-    state.attention = follow(state.attention, near ? 1 : 0, delta, 8, reduced)
+    state.attention = follow(state.attention, near ? 1 : 0, delta, 8, still)
     if (!reduced && previous < rippleAt && state.bloom >= rippleAt) {
       const { x, z } = root.position
       ripples.add(x, z, 0.29)
     }
     // One vec4 per lotus holds size, opening, model scale and clearance angle.
     const base = index * 4
-    blooms[base] = state.scale
+    const spread = ease((approach - 0.39) / 0.61)
+    const recede =
+      !launch && travel.current.bloom ? travel.current.bloom.approach : 0
+    blooms[base] = state.scale * (1 + 0.28 * spread - 0.32 * recede)
     blooms[base + 1] = state.bloom
     const raised = Math.fround(
-      follow(blooms[base + 2], model.current ? amount : 0, delta, 8, reduced),
+      follow(blooms[base + 2], model.current ? amount : 0, delta, 8, still),
     )
     if (
       !reduced &&
@@ -145,9 +166,16 @@ export function Flower({
     area.position.y = 0.53 * state.scale + 0.414 * raised
     plinth.visible = raised > 0.018
     if (!model.current) return
-    if (!plinth.visible) return void model.current.body.removeFromParent()
-    if (!model.current.body.parent) plinth.add(model.current.body)
-    const time = sky.time.value
+    const { body, open: unfold, tick, aim } = model.current
+    if (!launch && body.renderOrder) {
+      body.layers.disable(1)
+      body.renderOrder = 0
+      body.material.transparent = false
+      unfold(0, 1)
+    }
+    if (!plinth.visible) return void body.removeFromParent()
+    if (!body.parent) plinth.add(body)
+    const time = launch?.time ?? sky.time.value
     const a = state.attention
     plinth.position.y = motion[index * 3 + 1]
     plinth.scale.setScalar(raised * (1 + 0.085 * a))
@@ -163,7 +191,23 @@ export function Flower({
       motion[index * 3 + 2],
       'ZXY',
     )
-    blooms[base + 3] = model.current.tick(time, a, sky.moon.value)
+    if (launch) {
+      plinth.rotation.y += (launch.face - plinth.rotation.y) * approach
+      plinth.rotation.x *= 1 - approach
+      plinth.rotation.z *= 1 - approach
+      plinth.position.y = plinth.position.y * (1 - approach) + launch.rise
+      body.layers.enable(1)
+      body.renderOrder = 101
+      body.material.transparent = true
+      const target =
+        launch.target && launch.open > 0.06
+          ? aim(body, camera, size, launch.target)
+          : undefined
+      const lamp = unfold(launch.open, size.width / size.height, target)
+      if (lamp) launch.beacon = body.localToWorld(lamp).project(camera)
+    }
+    const clearance = tick(time, a, sky.moon.value, approach)
+    blooms[base + 3] = Math.max(clearance, 1.46 * spread)
   })
   return (
     <group position={projectPosition(index)} ref={group}>

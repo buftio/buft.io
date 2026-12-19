@@ -11,7 +11,15 @@ import {
 import { Controls, type ZoomCommand } from './controls'
 import type { Land } from './lands/registry'
 import { Lands } from './lands/lands'
-import { EYE, GLASS, type SlideMeta, type View } from './slide-data'
+import { MillStop } from './mill-stop'
+import type { PathPin } from '../paths/pin'
+import {
+  EYE,
+  GLASS,
+  forgetPreview,
+  type SlideMeta,
+  type View,
+} from './slide-data'
 import { Tiles } from './tiles'
 import { landOf } from './war/land'
 import type { Terrain } from './war/terrain'
@@ -31,6 +39,7 @@ export default function World({
   onView,
   opening,
   visiting,
+  millStop,
   cut,
   onLand,
   onReady,
@@ -47,6 +56,7 @@ export default function World({
   opening: boolean
   cut: RefObject<number> | null
   visiting: Land | null
+  millStop: PathPin | null
   onLand: () => void
   onReady: () => void
   onStatus: (status: Status) => void
@@ -78,7 +88,11 @@ export default function World({
     const stop = new AbortController()
     landOf(meta, stop.signal).then(
       (next) => !stop.signal.aborted && setLand(next),
-      () => !stop.signal.aborted && onTerrainError(),
+      () => {
+        if (stop.signal.aborted) return
+        forgetPreview()
+        onTerrainError()
+      },
     )
     return () => stop.abort()
   }, [meta, land, prepare, onTerrainError])
@@ -107,7 +121,6 @@ export default function World({
       resize={{ scroll: false, offsetSize: true, debounce: 0 }}
       camera={{ position: [0, 0, EYE], zoom: 0.01, near: 1, far: 2 * EYE }}
       dpr={[1, playing ? 1.5 : 2]}
-      gl={{ antialias: true }}
       onCreated={({ gl }) => gl.setClearColor(GLASS)}
     >
       <Controls
@@ -151,14 +164,16 @@ export default function World({
         intensity={3.6}
       />
       {ready && (
-        <Lands
-          key={`lands-${round}`}
-          reduced={reduced}
-          visiting={visiting}
-          opening={opening}
-          hold={hold?.round === round && active ? hold : null}
-          onClose={onClose}
-        />
+        <MillStop.Provider value={millStop}>
+          <Lands
+            key={`lands-${round}`}
+            reduced={reduced}
+            visiting={visiting}
+            opening={opening}
+            hold={hold?.round === round && active ? hold : null}
+            onClose={onClose}
+          />
+        </MillStop.Provider>
       )}
     </Canvas>
   )

@@ -10,9 +10,9 @@ import {
   pearl,
   wire,
   type Sculptor,
-} from './craft'
+} from './craft.ts'
 
-export const teacup: Sculptor = (cup, cactus) => {
+export const teacup: Sculptor = (cup, cactus, cut) => {
   const x = -0.063
   cup.drum(x, 0.035, 0, 0.226, 0.18, 0.07, brass, 22)
   lathe(
@@ -34,7 +34,6 @@ export const teacup: Sculptor = (cup, cactus) => {
     ],
     enamel,
   )
-  band(cup, x, 0.435, 0, 0.397, 0.019, brass)
   band(cup, x, 0.1, 0, 0.274, 0.013, cherry)
   band(cup, x, 0.364, 0, 0.4, 0.012, marine)
   wire(
@@ -49,15 +48,17 @@ export const teacup: Sculptor = (cup, cactus) => {
     0.043,
     brass,
   )
-  cup.oval(x, 0.421, 0, 0.749, 0.072, 0.742, '#efab66')
-  cup.oval(x, 0.454, 0, 0.366, 0.019, 0.266, '#a9563e')
   cup.oval(x, 0.265, 0.386, 0.205, 0.208, 0.052, marine, 0, 0, 0.245)
   enamelStar(cup, x, 0.267, 0.414, 0.072, pearl)
   for (const side of [-1, 1])
     cup.oval(x + 0.164 * side, 0.278, 0.352, 0.03, 0.03, 0.032, brass)
+  cup.oval(x, 0.421, 0, 0.749, 0.072, 0.742, '#efab66')
+  cup.oval(x, 0.454, 0, 0.366, 0.019, 0.266, '#a9563e')
   cup.oval(x + 0.232, 0.457, 0.112, 0.144, 0.096, 0.106, '#e36936')
   cup.oval(x + 0.194, 0.451, 0.187, 0.075, 0.058, 0.071, '#b9523d')
   cup.oval(x - 0.198, 0.448, 0.169, 0.074, 0.068, 0.081, light('#ffe798'))
+  cut('front')
+  band(cup, x, 0.435, 0, 0.397, 0.019, brass)
 
   const aloe = '#4dc69b',
     blue = '#299780'

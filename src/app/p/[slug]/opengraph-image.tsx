@@ -23,10 +23,9 @@ export default async function Image({
   const keepEdge = ['quantori', 'lumiprobe', 'kontur', 'marketdata'].includes(
     project.id,
   )
-  const [heading, body, mono, icon, still] = await Promise.all([
-    readFile(join(root, 'src/app/p/cormorant.woff')),
+  const [heading, body, icon, still] = await Promise.all([
+    readFile(join(root, 'src/app/p/fraunces-light.woff')),
     readFile(join(root, 'public/fonts/manrope-regular.ttf')),
-    readFile(join(root, 'public/fonts/dm-mono.ttf')),
     readFile(join(root, 'src/app/icon.svg')),
     readFile(join(root, 'src/app/p/card-art', project.id + '.jpg')),
   ])
@@ -101,9 +100,8 @@ export default async function Image({
             display: 'flex',
             alignItems: 'center',
             gap: 18,
-            fontFamily: 'DM Mono',
             fontSize: 24,
-            letterSpacing: 3.2,
+            letterSpacing: 2.9,
             color: project.color,
           }}
         >
@@ -114,11 +112,11 @@ export default async function Image({
         </div>
         <div
           style={{
-            fontSize: project.title.length > 24 ? 82 : 89,
-            fontFamily: 'Cormorant',
-            fontWeight: 500,
+            fontSize: project.title.length > 24 ? 70 : 76,
+            fontFamily: 'Fraunces',
+            fontWeight: 300,
             lineHeight: 1,
-            letterSpacing: -3.2,
+            letterSpacing: -2.4,
             marginTop: 20,
             marginBottom: 27,
             marginLeft: -3,
@@ -143,9 +141,8 @@ export default async function Image({
     {
       ...size,
       fonts: [
-        { name: 'Cormorant', data: heading, weight: 500 },
+        { name: 'Fraunces', data: heading, weight: 300 },
         { name: 'Manrope', data: body, weight: 400 },
-        { name: 'DM Mono', data: mono, weight: 400 },
       ],
     },
   )

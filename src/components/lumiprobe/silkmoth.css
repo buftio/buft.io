@@ -1,0 +1,6 @@
+.lumi-wing {
+  display: block;
+  width: 100%;
+  aspect-ratio: 132 / 106;
+  background: url(/valley/moth.webp) 0 0 / 1300% 100% no-repeat;
+}

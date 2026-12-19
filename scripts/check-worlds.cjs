@@ -102,7 +102,13 @@ async function walk(browser, width, height, reducedMotion) {
         ),
     )
   }
-  const ctrl = dialog.locator('.bar-steps button')
+  const select = async (index) => {
+    const compass = dialog.locator('.world-compass')
+    if (await compass.isVisible()) await compass.click()
+    await dialog.locator('.dialog-nav button').nth(index).click()
+    await ready(index)
+    assert.equal(await compass.getAttribute('aria-expanded'), 'false')
+  }
   try {
     await page.goto(base + '/#glite2025')
     await page.waitForSelector('.garden-canvas.is-live')
@@ -111,8 +117,7 @@ async function walk(browser, width, height, reducedMotion) {
     await dialog.locator('.glite-correction').click()
     await dialog.locator('.glite-story:not(.is-desert)').waitFor()
     for (let i = 1; i < order.length; i++) {
-      await ctrl.last().click()
-      await ready(i)
+      await select(i)
       if (i === 1) {
         const turns = dialog.locator('.q-turns')
         const right = turns.getByRole('button', { name: 'Turn right' })
@@ -159,9 +164,13 @@ async function walk(browser, width, height, reducedMotion) {
       if (i === 4) {
         assert.equal(
           await page.evaluate(() => localStorage.getItem('buft.harbor.v1')),
-          '1',
+          null,
         )
         await dialog.getByText('Roadmap', { exact: true }).click()
+        assert.equal(
+          await page.evaluate(() => localStorage.getItem('buft.harbor.v1')),
+          '1',
+        )
         await dialog.locator('.full-toggle').click()
         await dialog.locator('[data-full]').waitFor()
         await page.keyboard.press('Escape')
@@ -173,9 +182,7 @@ async function walk(browser, width, height, reducedMotion) {
         assert(page.workers().length > 0, 'No scan worker running')
       }
     }
-    assert(await ctrl.last().isDisabled())
-    await ctrl.first().click()
-    await ready(7)
+    await select(7)
     await page.keyboard.press('Escape')
     await page.waitForURL(base + '/#' + order[7])
     await idle()
@@ -190,10 +197,10 @@ async function walk(browser, width, height, reducedMotion) {
     await dialog.waitFor({ state: 'detached' })
     await page.goto(base + '/p/glite2025')
     await ready(0)
-    await dialog.locator('.story-end-next').click()
-    await ready(1)
+    await dialog.locator('.river-left').click()
+    await ready(3)
     await dialog.locator('.lake-link').click()
-    await page.waitForURL(base + '/#' + order[1])
+    await page.waitForURL(base + '/#' + order[3])
     await idle()
     await page.locator('.project-nav [aria-label=Home]').click()
     await page.waitForSelector('.garden-canvas.is-live')

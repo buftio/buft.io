@@ -55,3 +55,49 @@ export function AmbientFrames({
   }, [paused, fps, keepOffscreen, canvas, invalidate, travel, minVisible])
   return null
 }
+
+export function displayClock(
+  invalidate: () => void,
+  running: () => boolean,
+  fps = 60,
+) {
+  const gap = 1000 / fps
+  let due = 0
+  let frame = 0
+  const tick = (now: number) => {
+    frame = 0
+    if (!running()) return
+    if (now >= due - 2) {
+      due = Math.max(due + gap, now + gap - 4)
+      invalidate()
+    }
+    frame = requestAnimationFrame(tick)
+  }
+  return {
+    start() {
+      if (!frame) frame = requestAnimationFrame(tick)
+    },
+    stop() {
+      cancelAnimationFrame(frame)
+      frame = 0
+    },
+  }
+}
+
+export function DisplayFrames({
+  paused,
+  fps = 60,
+}: {
+  paused: boolean
+  fps?: number
+}) {
+  const invalidate = useThree((state) => state.invalidate)
+  useEffect(() => {
+    invalidate()
+    if (paused) return
+    const clock = displayClock(invalidate, () => true, fps)
+    clock.start()
+    return clock.stop
+  }, [paused, fps, invalidate])
+  return null
+}

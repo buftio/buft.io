@@ -11,15 +11,16 @@ import {
   pearl,
   wire,
   type Sculptor,
-} from './craft'
+} from './craft.ts'
 
-export const observatory: Sculptor = (scope, atoms) => {
+export const observatory: Sculptor = (scope, atoms, cut) => {
   scope.drum(0, 0.056, 0, 0.336, 0.392, 0.096, indigo, 22)
   band(scope, 0, 0.118, 0, 0.305, 0.023, brass)
   scope.drum(0, 0.151, 0, 0.156, 0.31, 0.091, marine, 22)
   scope.drum(0, 0.195, 0, 0.14, 0.15, 0.08, light(mint))
   scope.drum(0, 0.244, 0, 0.185, 0.145, 0.064, brass)
   for (const side of [-1, 1]) {
+    cut(side < 0 ? 'west' : 'east')
     const x = 0.441 * side
     wire(
       scope,
@@ -35,6 +36,7 @@ export const observatory: Sculptor = (scope, atoms) => {
     scope.oval(x, 0.63, 0, 0.162, 0.166, 0.168, brass)
     scope.oval(x, 0.63, 0.07, 0.092, 0.091, 0.082, pearl)
   }
+  cut('roof')
   for (const [r, size, z, color] of [
     [0.377, 0.059, -0.031, indigo],
     [0.392, 0.024, 0.034, brass],
@@ -73,8 +75,8 @@ export const observatory: Sculptor = (scope, atoms) => {
     atoms.oval(x, y, z, 0.129, 0.131, 0.134, color)
   }
   atoms.oval(...core, 0.198, 0.198, 0.198, light('#ffd476'))
-  return (group, t, active) => {
-    group.position.set(0, 0.638, 0.033)
+  return (group, t, active, approach) => {
+    group.position.set(0, 0.638, 0.033 + 0.22 * approach)
     group.rotation.set(
       0.15 * Math.sin(t * 0.82),
       t * 0.53 + active * 0.87,
@@ -84,13 +86,14 @@ export const observatory: Sculptor = (scope, atoms) => {
   }
 }
 
-export const microscope: Sculptor = (rig, barrel) => {
+export const microscope: Sculptor = (rig, barrel, cut) => {
   const hose = '#3d456f',
     edge = '#5ae8e8'
   rig.soft(0.026, 0.061, 0, 0.81, 0.132, 0.526, hose)
   rig.slab(0.026, 0.125, 0, 0.748, 0.039, 0.474, brass)
   rig.drum(-0.147, 0.142, 0, 0.095, 0.13, 0.049, marine)
   rig.drum(-0.147, 0.178, 0, 0.071, 0.084, 0.035, light('#e387fc'))
+  cut('east')
   wire(
     rig,
     [
@@ -123,6 +126,7 @@ export const microscope: Sculptor = (rig, barrel) => {
   rig.oval(-0.052, 0.746, 0, 0.247, 0.247, 0.231, hose)
   rig.oval(-0.052, 0.746, 0.128, 0.176, 0.176, 0.062, brass)
   rig.oval(-0.052, 0.746, 0.164, 0.095, 0.095, 0.035, pearl)
+  cut('front')
   rig.slab(-0.096, 0.292, 0, 0.722, 0.077, 0.451, indigo)
   rig.slab(-0.154, 0.34, 0, 0.45, 0.042, 0.288, light(mint), 0, 0.1)
   rig.oval(-0.145, 0.376, 0.012, 0.144, 0.055, 0.137, light('#f392fd'))

@@ -1,0 +1,73 @@
+.river {
+  position: relative;
+  isolation: isolate;
+  flex-shrink: 0;
+  width: 100%;
+  height: clamp(202px, 26vw, 640px);
+  overflow: clip;
+  contain: paint;
+  container-type: size;
+  background: #17132a;
+}
+.river picture,
+.river img,
+.river-scene,
+.river-scene canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.river-scene {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+.river[data-live] .river-scene {
+  opacity: 1;
+  transition: opacity 150ms;
+}
+.river .river-bank {
+  --distance: min(27.7cqw, 119.65cqh);
+  top: 39%;
+  width: min(34%, 65cqh);
+  height: 65%;
+  border-radius: 34%;
+  pointer-events: none;
+  touch-action: manipulation;
+}
+.river .river-left {
+  left: calc(50% - var(--distance));
+}
+.river .river-right {
+  left: calc(50% + var(--distance));
+}
+.river-houses,
+.river-ferry {
+  position: absolute;
+  inset: 0;
+  min-width: 44px;
+  min-height: 44px;
+  pointer-events: auto;
+  border-radius: inherit;
+}
+.river-ferry {
+  inset: auto auto -18% calc(50% - var(--distance));
+  width: min(30cqw, 89cqh);
+  height: 56%;
+  translate: -50%;
+}
+.river .river-bank:focus-visible {
+  outline: 2px solid #fff6be;
+  box-shadow: 0 0 18px #ffc76666;
+}
+@media (max-width: 610px) {
+  .river {
+    height: clamp(178px, 55vw, 278px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .river[data-live] .river-scene {
+    transition: none;
+  }
+}

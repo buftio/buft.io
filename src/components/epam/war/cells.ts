@@ -8,15 +8,15 @@ const SMALL_UM = 25
 const LARGE_UM = 160
 const CELLS = 6
 
-async function patch(meta: SlideMeta, x: number, y: number) {
+export type Patch = { data: ArrayLike<number>; size: number; um: number }
+
+// The square around a candidate deposit, and the level-3 tiles under it.
+export function patchArea(meta: SlideMeta, x: number, y: number) {
   const scale = 2 ** (meta.zmax - LEVEL)
   const size = Math.round(SPAN / scale)
   const x0 = Math.round(x / scale - size / 2)
   const y0 = Math.round(y / scale - size / 2)
-  const canvas = new OffscreenCanvas(size, size)
-  const context = canvas.getContext('2d', { willReadFrequently: true })
-  if (!context) throw new Error('no 2d context')
-  const jobs: Promise<void>[] = []
+  const tiles: { url: string; left: number; top: number }[] = []
   for (
     let ty = Math.floor(y0 / meta.tile);
     ty <= Math.floor((y0 + size) / meta.tile);
@@ -28,25 +28,16 @@ async function patch(meta: SlideMeta, x: number, y: number) {
       tx++
     ) {
       if (!tileExists(meta, LEVEL, tx, ty)) continue
-      jobs.push(
-        fetch(tileUrl(meta, LEVEL, tx, ty))
-          .then((response) => response.blob())
-          .then((blob) => createImageBitmap(blob))
-          .then((bitmap) => {
-            context.drawImage(bitmap, tx * meta.tile - x0, ty * meta.tile - y0)
-            bitmap.close()
-          }),
-      )
+      tiles.push({
+        url: tileUrl(meta, LEVEL, tx, ty),
+        left: tx * meta.tile - x0,
+        top: ty * meta.tile - y0,
+      })
     }
-  await Promise.all(jobs)
-  return {
-    data: context.getImageData(0, 0, size, size).data,
-    size,
-    um: scale * meta.mpp,
-  }
+  return { size, um: scale * meta.mpp, tiles }
 }
 
-function cells(data: Uint8ClampedArray, size: number, um: number) {
+function cells({ data, size, um }: Patch) {
   const white = new Uint8Array(size * size)
   const r = size / 2
   for (let i = 0; i < white.length; i++) {
@@ -83,16 +74,13 @@ function cells(data: Uint8ClampedArray, size: number, um: number) {
   return count
 }
 
-export async function fatty(meta: SlideMeta, found: Deposit[]) {
-  const kept = await Promise.all(
-    found.map(async (d) => {
-      try {
-        const { data, size, um } = await patch(meta, d.x, d.y)
-        return cells(data, size, um) >= CELLS
-      } catch {
-        return true
-      }
-    }),
-  )
-  return found.filter((_, k) => kept[k]).slice(0, DEPOSITS)
+// Run by scripts/bake-deposits.mjs: the slide never changes, so the kingdom
+// ships the result instead of downloading level-3 tiles to recount the cells.
+export async function fatty(
+  found: Deposit[],
+  patch: (d: Deposit) => Promise<Patch>,
+) {
+  const kept: Deposit[] = []
+  for (const d of found) if (cells(await patch(d)) >= CELLS) kept.push(d)
+  return kept.slice(0, DEPOSITS)
 }

@@ -1,14 +1,20 @@
 'use client'
-import { useFirstFrame, DioramaResolution } from '../three/first-frame'
+import { SetPiece } from '../three/arrival'
+import {
+  useFirstFrame,
+  DioramaResolution,
+  useDioramaResolution,
+} from '../three/first-frame'
 
 import { useThree } from '@react-three/fiber'
 import { PreparedCanvas as Canvas } from '@/components/three/prepared-canvas'
-import { useEffect, useLayoutEffect, useMemo, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo } from 'react'
 import { Workshop } from './workshop'
 import { SkiJump } from './ski-jump'
 import { Celebration } from './celebration'
 import { Balls } from './balls'
 import { Crowd } from './crowd'
+import { Concourse } from './concourse'
 import { Footballer, Squad } from './opponents'
 import { Stadium } from './stadium'
 import { Instanced, type Item } from '../marketdata/models/clay'
@@ -101,7 +107,9 @@ function World({ state, ramp, workshop }: View) {
         <Workshop snow={state.snow} />
       </group>
       <Rails />
-      <Squad captain={state.captain} />
+      <SetPiece from={[-17, 0, 0]} start={0.18} end={0.86}>
+        <Squad captain={state.captain} />
+      </SetPiece>
       <Balls
         orbs={state.balls}
         open={open}
@@ -118,24 +126,39 @@ function World({ state, ramp, workshop }: View) {
             goalAt={state.goalAt}
             goalAge={state.goalAge}
           />
-          <Crowd
-            reaction={state.reaction}
-            reduced={state.reduced}
-            pokes={state.fanPokes}
-            live={state.pitchLive}
-          />
-          <Footballer
-            kit={state.captain}
-            point={state.player}
-            active={active}
-            paused={state.paused}
-          />
-          <Footballer
-            kit="defender"
-            point={state.keeper}
-            active={active}
-            paused={state.paused}
-          />
+          <SetPiece from={[0, 14, 0]} start={0.04} end={0.76}>
+            <Crowd
+              reaction={state.reaction}
+              reduced={state.reduced}
+              pokes={state.fanPokes}
+              live={state.pitchLive}
+            />
+          </SetPiece>
+          <SetPiece from={[0, -18, 0]} start={0.1} end={0.85}>
+            <Concourse
+              live={state.pitchLive}
+              snow={state.snow}
+              reduced={state.reduced}
+              reaction={state.reaction}
+              pokes={state.fanPokes}
+            />
+          </SetPiece>
+          <SetPiece from={[-17, -8, 0]} start={0.28} end={1}>
+            <Footballer
+              kit={state.captain}
+              point={state.player}
+              active={active}
+              paused={state.paused}
+            />
+          </SetPiece>
+          <SetPiece from={[18, 8, 0]} start={0.22} end={0.95}>
+            <Footballer
+              kit="defender"
+              point={state.keeper}
+              active={active}
+              paused={state.paused}
+            />
+          </SetPiece>
           <Trace points={state.trace} />
           {state.outcome === 'won' && <Celebration reduced={state.reduced} />}
         </group>
@@ -148,16 +171,17 @@ export default function Scene({
   onReady,
   ...view
 }: View & { onReady: () => void }) {
-  const [dpr, setDpr] = useState(1)
+  const { gl, dpr, setDpr, measure } = useDioramaResolution()
   return (
     <Canvas
+      gl={gl}
       orthographic
       shadows="percentage"
       frameloop="demand"
       resize={{ offsetSize: true, scroll: false }}
       camera={{ position: [0, 0, 300], zoom: 8, near: 1, far: 600 }}
+      ref={measure}
       dpr={dpr}
-      gl={{ alpha: true, antialias: true }}
     >
       <DioramaResolution set={setDpr} />
       <Rig />

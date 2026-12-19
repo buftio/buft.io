@@ -1,10 +1,16 @@
 'use client'
 
 import { Canvas, useThree } from '@react-three/fiber'
-import { useLayoutEffect, type ComponentProps, type ReactNode } from 'react'
+import {
+  useLayoutEffect,
+  useState,
+  type ComponentProps,
+  type ReactNode,
+} from 'react'
 import type { Vector4 } from 'three'
 import { attachFilm, type Film } from './film'
 import { release } from './release'
+import { sitUnderBar } from './under-bar'
 
 type Options = { film?: Film; sun?: Vector4 }
 
@@ -13,6 +19,11 @@ function Lifetime({ children, film, sun }: { children: ReactNode } & Options) {
   const renderer = useThree((state) => state.gl)
   const invalidate = useThree((state) => state.invalidate)
   useLayoutEffect(() => {
+    renderer.debug.checkShaderErrors = process.env.NODE_ENV !== 'production'
+    // Each first extension query waits for the GPU to drain. Ask now, while
+    // the new context has nothing queued, not after the room has uploaded.
+    renderer.extensions.has('KHR_parallel_shader_compile')
+    renderer.capabilities.getMaxAnisotropy()
     // Restoring a WebGL context clears the last frame of an idle scene.
     const canvas = renderer.domElement
     const redraw = () => invalidate()
@@ -22,22 +33,39 @@ function Lifetime({ children, film, sun }: { children: ReactNode } & Options) {
       release(scene, renderer)
     }
   }, [scene, renderer, invalidate])
+  useLayoutEffect(() => sitUnderBar(renderer.domElement), [renderer])
   useLayoutEffect(() => {
     if (film) return attachFilm(scene, renderer, film, sun)
   }, [scene, renderer, film, sun])
   return children
 }
 
+// Context startup can consume a whole frame. Let the transition paint before
+// asking Fiber to assemble the scene on the same thread.
+function Assemble({ children }: { children: ReactNode }) {
+  const [waiting, wait] = useState(
+    () => !document.hidden && !!document.querySelector('main[data-crossing]'),
+  )
+  useLayoutEffect(() => {
+    if (!waiting) return
+    const frame = requestAnimationFrame(() => wait(false))
+    return () => cancelAnimationFrame(frame)
+  }, [waiting])
+  return waiting ? null : children
+}
+
 export function SceneCanvas({
   children,
   film,
   sun,
+  gl,
   ...props
 }: ComponentProps<typeof Canvas> & Options) {
+  // The finishing pass antialiases the view in its own target.
   return (
-    <Canvas {...props}>
+    <Canvas {...props} gl={film ? { ...gl, antialias: false } : gl}>
       <Lifetime film={film} sun={sun}>
-        {children}
+        <Assemble>{children}</Assemble>
       </Lifetime>
     </Canvas>
   )

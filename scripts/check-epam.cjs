@@ -1,3 +1,4 @@
+const { assertRemembered } = require('./live-story.cjs')
 const { chromium } = require('playwright')
 const assert = require('node:assert/strict')
 
@@ -155,6 +156,7 @@ async function check(browser, width, height, reducedMotion) {
     if (width < 500) await firstPost.tap()
     else await firstPost.press('Enter')
     await firstPost.waitFor({ state: 'detached' })
+    await assertRemembered(page, 'lantern')
     await page.waitForFunction(
       (before) =>
         Number(document.querySelector('.e-meter').dataset.fat) < before - 40,
@@ -233,6 +235,38 @@ async function check(browser, width, height, reducedMotion) {
     await click('.e-place')
     assert.equal(await page.locator('.e-page p').count(), 2)
     assert.equal(await fat(), balance)
+    if (width >= 390) {
+      await click('.e-place')
+      const next = '[aria-label="Next place"]'
+      for (
+        let i = 0;
+        i < 25 && !(await page.locator('.e-quarter-mill').count());
+        i++
+      )
+        await click(next)
+      const mill = page.locator('.e-quarter-mill')
+      await mill.waitFor({ timeout: 5500 })
+      assert.equal(await mill.getAttribute('href'), '/p/akts2022')
+      await mill.click({ trial: true })
+      if (process.argv[3])
+        await page.screenshot({
+          path: process.argv[3] + '/epam-loom-' + width + '.png',
+        })
+      await click('.e-place')
+      assert(!(await mill.isVisible()))
+      await click('.e-place')
+      await click('.e-compare')
+      assert(!(await mill.isVisible()))
+      await click('.e-compare')
+      await mill.click({ trial: true })
+      await click('.e-full')
+      assert(!(await mill.isVisible()))
+      await click('.e-full')
+      await mill.click({ trial: true })
+      await click(next)
+      assert(!(await mill.isVisible()))
+      assert.equal(await fat(), balance)
+    }
     await page.keyboard.press('Escape')
     await page.waitForFunction(
       (b) => Number(document.querySelector('.e-meter').dataset.fat) > b,
@@ -243,6 +277,12 @@ async function check(browser, width, height, reducedMotion) {
     assert.equal(await page.locator('[data-opening]').count(), 0)
     assert.deepEqual(errors, [])
     console.log(width, height, reducedMotion, 'passed')
+  } catch (error) {
+    if (process.argv[3])
+      await page.screenshot({
+        path: process.argv[3] + '/epam-fail-' + width + '.png',
+      })
+    throw error
   } finally {
     await page.close()
   }

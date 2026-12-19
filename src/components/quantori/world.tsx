@@ -1,4 +1,5 @@
 'use client'
+import { SetPiece } from '../three/arrival'
 import { useFirstFrame } from '../three/first-frame'
 import { useTravelCamera } from '../three/travel-camera'
 
@@ -29,8 +30,11 @@ import { Slim } from './bake'
 import { Patient, Pig } from './models'
 import { CuriousPig } from './curious-pig'
 import { Courier, type Launch } from './courier'
+import { Pin, type PathPin } from '../paths/pin'
 
 type Props = {
+  lamp: PathPin
+  harbor: PathPin
   controls: RefObject<HTMLFieldSetElement | null>
   full: boolean
   matched: number[]
@@ -176,6 +180,8 @@ function Ready({ onReady }: { onReady: () => void }) {
 
 function Scene({
   controls,
+  lamp,
+  harbor,
   matched,
   launch,
   full,
@@ -236,6 +242,9 @@ function Scene({
       <Ready onReady={onReady} />
       <color attach="background" args={['#11213e']} />
       <Observatory reduced={reduced} game={game} />
+      {phase === 'dock' && !full && (
+        <Pin link={harbor} position={[3.94, 2.08, -11]} />
+      )}
       <AmbientFrames
         paused={
           reduced || phase === 'play' || phase === 'flight' || phase === 'grail'
@@ -264,14 +273,23 @@ function Scene({
       </directionalLight>
       {!arena && (
         <group ref={room}>
-          <Docking
-            controls={controls}
-            dock={dock}
-            phase={phase}
-            reduced={reduced}
-            dragAngle={dragAngle}
-          />
-          <Lab reduced={reduced} />
+          <SetPiece
+            from={[0, 0.48, 0]}
+            turn={[0, -0.04, 0]}
+            start={0.14}
+            end={0.92}
+          >
+            <Docking
+              controls={controls}
+              dock={dock}
+              phase={phase}
+              reduced={reduced}
+              dragAngle={dragAngle}
+            />
+          </SetPiece>
+          <SetPiece from={[0, 0, -3.4]} start={0.03} end={0.74}>
+            <Lab reduced={reduced} lamp={lamp} />
+          </SetPiece>
           {(phase === 'grail' ||
             phase === 'papers' ||
             phase === 'flight' ||
@@ -287,6 +305,9 @@ function Scene({
         </mesh>
         {!reduced && <Air />}
         <group position={ARENA}>
+          {(phase === 'won' || phase === 'lost') && (
+            <Pin link={lamp} position={[-1.32, 1.62, 0]} />
+          )}
           <Slim>
             <Patient
               pose={

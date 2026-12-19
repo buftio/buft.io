@@ -167,10 +167,10 @@ export default function Thanks() {
                 </Source>
               }
             >
-              The microscope slide is real. Thank you to Radboud UMC and UMC
-              Utrecht for sharing <code>tumor_091</code> under CC0, and to the
-              pathologists who drew the outlines. The spread in the game is
-              fictional.
+              Thank you to Radboud UMC and UMC Utrecht for sharing{' '}
+              <code>tumor_091</code> under CC0, and to the pathologists who drew
+              the tumor outlines. I built the kingdom on that slide and gave it
+              a curse.
             </Credit>
             <Credit id="glite" source="The café voice">
               Thank you, Dvortygirl, for recording{' '}
@@ -204,8 +204,8 @@ export default function Thanks() {
             <p>
               The icons come from{' '}
               <Source href="https://lucide.dev/">Lucide</Source>. The type is{' '}
-              <Source href="https://github.com/CatharsisFonts/Cormorant">
-                Cormorant
+              <Source href="https://github.com/undercasetype/Fraunces">
+                Fraunces
               </Source>
               ,{' '}
               <Source href="https://fonts.google.com/specimen/Manrope">

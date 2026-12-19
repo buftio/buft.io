@@ -127,6 +127,9 @@ export function clay(withNormals = false) {
   }
 
   return {
+    get vertexCount() {
+      return positions.length / 3
+    },
     lights,
     box: place(cube),
     soft: place(rounded),

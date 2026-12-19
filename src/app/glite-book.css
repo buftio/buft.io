@@ -15,7 +15,7 @@
   color-scheme: light;
   color: var(--book-ink);
   transform: rotate(-1.5deg);
-  font-family: Georgia, 'Times New Roman', serif;
+  font-family: var(--font-display);
   font-variant-numeric: lining-nums;
 }
 .glite-book::before {
@@ -51,9 +51,9 @@
 }
 .book-heading {
   text-align: center;
-  font-size: 26px;
-  line-height: 1.16;
-  letter-spacing: -0.035em;
+  font-size: var(--text-2xl);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--track-display);
 }
 .dictionary-search {
   display: flex;
@@ -73,9 +73,7 @@
   width: 100%;
   background: transparent;
   border: 0;
-  font:
-    400 16px/1.4 Manrope,
-    sans-serif;
+  font: var(--text-md)/var(--leading-ui) var(--font-text);
   color: var(--book-ink);
 }
 .dictionary-search span,
@@ -97,8 +95,8 @@
   gap: 7px;
   min-height: var(--row);
   padding: 6px 0;
-  line-height: 1.15;
-  font-size: 18px;
+  line-height: var(--leading-tight);
+  font-size: var(--text-lg);
   text-align: left;
 }
 .index-entry::after {
@@ -147,7 +145,7 @@
 .dictionary-empty {
   margin-block: 12px;
   font-style: italic;
-  line-height: 1.45;
+  line-height: var(--leading-ui);
 }
 .book-definition {
   touch-action: pan-y pinch-zoom;
@@ -168,11 +166,9 @@
   display: flex;
   align-items: center;
   gap: 0.7em;
-  font:
-    500 11px/1.15 'DM Mono',
-    monospace;
+  font: var(--text-xs)/var(--leading-tight) var(--font-label);
   text-transform: uppercase;
-  letter-spacing: 0.15em;
+  letter-spacing: var(--track-caps);
   color: var(--book-red);
 }
 .word-kind::before,
@@ -184,9 +180,9 @@
 }
 .book-entry .word-title {
   font-size: clamp(30px, 4.4vw, 40px);
-  font-weight: 400;
-  line-height: 1.03;
-  letter-spacing: -0.035em;
+  font-weight: var(--weight-display);
+  line-height: 1;
+  letter-spacing: var(--track-display);
   margin: 7px auto 0;
 }
 .book-entry .word-accent {
@@ -197,9 +193,7 @@
   padding: 3px 7px;
   gap: 6px;
   margin-bottom: -5px;
-  font:
-    13px/1 'DM Mono',
-    monospace;
+  font: var(--text-sm)/1 var(--font-data);
   color: #23604e;
   border-radius: 4px;
 }
@@ -207,13 +201,13 @@
   background: #799a6a22;
 }
 .book-entry p {
-  font-size: 17px;
-  line-height: 1.38;
+  font-size: var(--text-lg);
+  line-height: var(--leading-ui);
   margin: 13px 0 0;
   max-width: 25ch;
 }
 .book-entry .word-example {
-  font-size: 16px;
+  font-size: var(--text-lg);
   color: #68603f;
   font-style: italic;
   margin-top: 12px;
@@ -234,7 +228,7 @@
   align-items: center;
   height: 18px;
   gap: 6px;
-  font-size: 14px;
+  font-size: var(--text-sm);
   color: #7d5e32;
 }
 .book-folio button {
@@ -425,9 +419,6 @@
   .book-leaf {
     padding-bottom: 58px;
   }
-  .book-heading {
-    font-size: clamp(18px, 4.8vw, 25px);
-  }
   .dictionary-search {
     margin: 13px 0 6px;
     gap: 5px;
@@ -436,25 +427,25 @@
     --row: 37px;
   }
   .index-entry {
-    font-size: clamp(14px, 3.62vw, 18px);
+    font-size: var(--text-md);
     gap: 3px;
-  }
-  .book-entry .word-title {
-    font-size: clamp(23px, 5.8vw, 32px);
   }
   .book-plate {
     height: 90px;
     width: 100%;
     margin-top: 2px;
   }
+  .book-entry .word-title {
+    font-size: clamp(23px, 5.8vw, 32px);
+  }
   .book-entry p,
   .book-entry .word-example {
-    font-size: clamp(14px, 3.66vw, 16px);
-    line-height: 1.37;
+    font-size: var(--text-md);
+    line-height: var(--leading-ui);
     margin-top: 11px;
   }
   .book-entry .word-accent {
-    font-size: 12px;
+    font-size: var(--text-xs);
     min-height: 34px;
   }
   .book-flourish,
@@ -474,8 +465,8 @@
     --page-margin: 14px;
   }
   .index-entry {
-    font-size: 14px;
-    letter-spacing: -0.01em;
+    font-size: var(--text-sm);
+    letter-spacing: var(--track-display);
   }
   .index-entry > span,
   .index-entry::after {
@@ -486,7 +477,7 @@
   }
   .dictionary-search span,
   .dictionary-search input::placeholder {
-    font-size: 14px;
+    font-size: var(--text-sm);
   }
   .book-plate {
     height: 77px;

@@ -224,6 +224,7 @@ export function useSample(lab: Lab, view: View, reduced: boolean) {
   return {
     active,
     middle,
+    progress,
     compare: () => land(false),
     slide,
     fit,

@@ -1,6 +1,7 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { remember } from '../paths/memory'
 import { challenges, isUnlocked } from './challenges'
 import { example } from './sample'
 import { nameMolecule } from './naming'
@@ -47,6 +48,9 @@ export function useLab() {
     layoutRevision: 0,
     celebration: null,
   })
+  useEffect(() => {
+    if (state.completed.includes(0)) remember('bottle')
+  }, [state.completed])
   const commit = (
     change: (m: Molecule) => Molecule,
     message = '',

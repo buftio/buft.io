@@ -30,13 +30,13 @@
   background: #fffaf2;
   color: #3b3540;
   box-shadow: 0 8px 28px #332b4933;
-  font-family: Manrope, sans-serif;
-  font-size: 13px;
-  line-height: 1.45;
+  font-family: var(--font-text);
+  font-size: var(--text-sm);
+  line-height: var(--leading-ui);
 }
 .lumi-term-tooltip strong {
   color: #5f4f86;
-  font-size: 14px;
+  font-size: var(--text-sm);
 }
 .lumi-term-example {
   padding-top: 8px;

@@ -183,16 +183,3 @@ export function isCarpet(value: unknown): value is Carpet {
 }
 
 export const workshopKey = 'buft.marketdata.workshop.v1'
-
-export function deliveredDesign(invitation?: string): RugDesign | null {
-  try {
-    const saved = JSON.parse(localStorage.getItem(workshopKey) ?? 'null')
-    if (saved?.version === 2 && Array.isArray(saved.carpets)) {
-      const carpets: Carpet[] = saved.carpets.filter(isCarpet)
-      const requested =
-        invitation && carpets.find((rug) => rug.id === invitation)
-      return (requested || carpets.at(-1))?.design ?? null
-    }
-  } catch {}
-  return null
-}

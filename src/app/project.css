@@ -43,6 +43,10 @@ dialog.project-dialog {
   backdrop-filter: blur(12px);
   background-color: #160e216b;
 }
+.project-dialog[data-scrolled][data-over-scene] > .project-window-bar {
+  backdrop-filter: none;
+  background-color: #160e21eb;
+}
 .project-window-bar:before {
   content: '';
   position: absolute;
@@ -65,9 +69,7 @@ dialog.project-dialog {
   gap: 5px;
   min-height: 44px;
   color: #fff1dc;
-  font:
-    700 14px Manrope,
-    sans-serif;
+  font: var(--weight-strong) var(--text-sm) var(--font-text);
 }
 .reader-back:is(:hover, :focus-visible) {
   color: #ffb67b;
@@ -79,7 +81,7 @@ dialog.project-dialog {
 }
 @media (max-width: 388px) {
   .reader-back {
-    font-size: 12px;
+    font-size: var(--text-xs);
     gap: 2px;
   }
   .reader-back + .lake-link.brand svg {
@@ -100,44 +102,8 @@ dialog.project-dialog {
 .lake-link:is(:hover, :focus-visible) .back-arrow {
   transform: translateX(-3px);
 }
-.bar-steps {
-  display: flex;
-  justify-self: end;
-  align-items: center;
-}
-.bar-steps button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-width: 44px;
-  height: 44px;
-  border-radius: 22px;
-}
-.bar-steps button:hover:enabled {
-  background: #fff2;
-}
-.bar-steps span {
-  padding-left: 16px;
-  font: 600 14px Manrope;
-  letter-spacing: 0;
-}
-.bar-steps button:has(span:not(:empty)) {
-  padding-right: 12px;
-  background: linear-gradient(135deg, #ffebca12, #11081a61);
-  border: 1px solid #ffe5c852;
-  box-shadow:
-    inset 0 1px #ffebd10d,
-    0 5px 18px #1308201f;
-}
-.bar-steps button:enabled svg {
-  transition: transform 0.22s;
-}
-.bar-steps button:enabled:hover svg {
-  transform: translateX(2px);
-}
-.bar-steps button:enabled:first-child:hover svg {
-  transform: translateX(-2px);
+.world-compass {
+  display: none;
 }
 .world-name {
   display: none;
@@ -161,16 +127,6 @@ dialog.project-dialog {
   .nav-title {
   opacity: 0;
 }
-@media (max-width: 1020px) {
-  .bar-steps span {
-    display: none;
-  }
-  .bar-steps button:has(span:not(:empty)) {
-    padding: 0;
-    background: none;
-    border: 0;
-  }
-}
 @media (max-width: 760px), (max-height: 500px) {
   dialog.project-dialog {
     --world-top: calc(58px + env(safe-area-inset-top));
@@ -186,7 +142,7 @@ dialog.project-dialog {
   .world-name {
     display: grid;
     justify-items: center;
-    font: 600 14px/1.3 Manrope;
+    font: var(--text-sm)/var(--leading-ui) var(--font-text);
     letter-spacing: 0;
   }
   .world-name > span {
@@ -196,9 +152,7 @@ dialog.project-dialog {
     gap: 6px;
   }
   .world-name small {
-    font:
-      10px/1.5 'DM Mono',
-      monospace;
+    font: var(--text-xs)/var(--leading-copy) var(--font-data);
     color: #ffe1c2;
   }
   .lake-link.brand {
@@ -246,7 +200,7 @@ dialog.project-dialog {
   justify-content: center;
   min-height: 44px;
   padding: 0 18px;
-  font-size: 13px;
+  font-size: var(--text-sm);
   border: 1px solid #ffdaaaa3;
   background: #170f20dc;
   color: #ffefd4;
@@ -283,23 +237,19 @@ dialog.project-dialog {
 .garden-night img {
   object-position: 68% 50%;
 }
-.glite-cafe .scene-still {
-  left: 33%;
+.glite-cafe:has(.scene-still) canvas {
+  visibility: hidden;
 }
 .glite-cafe .scene-still img {
-  mask-image: linear-gradient(to right, transparent, #000 26%);
+  width: var(--still-width) !important;
+  height: auto !important;
+  max-width: none;
+  transform: var(--still-center) translate(-50%, -50%);
 }
 .glite-conversation:has(.scene-still) .glite-pull {
   display: none;
 }
 @media (max-width: 700px), (max-aspect-ratio: 94/100) {
-  .glite-cafe .scene-still {
-    left: 0;
-    height: min(68%, 136vw);
-  }
-  .glite-cafe .scene-still img {
-    mask-image: linear-gradient(#000 74%, transparent);
-  }
   .hiring-office .scene-still img {
     object-position: 72% 50%;
   }
@@ -335,25 +285,22 @@ dialog.project-dialog {
 }
 .story-print figcaption {
   margin-top: 8px;
-  font-size: 11px;
+  font-size: var(--text-xs);
   opacity: 0.85;
 }
 .story-print h1 {
   margin: 0.2em 0;
-  font:
-    500 clamp(54px, 6.6vw, 120px)/1 Cormorant,
-    Georgia,
-    serif;
-  letter-spacing: -0.047em;
+  font: var(--weight-display) var(--display-title)/1 var(--font-display);
+  letter-spacing: var(--track-display);
 }
 .story-print .world-role {
   color: var(--accent);
 }
 .story-print p {
-  line-height: 1.55;
+  line-height: var(--leading-copy);
   max-width: 39em;
   margin: 1em 0;
-  font-size: clamp(15px, 1.18vw, 21px);
+  font-size: var(--text-lede);
 }
 .story-print button {
   margin-top: 10px;
@@ -380,9 +327,6 @@ dialog.project-dialog {
   .story-print figure {
     width: min(83%, 350px);
     margin-inline: auto;
-  }
-  .story-print h1 {
-    font-size: clamp(46px, 13vw, 76px);
   }
 }
 .full-toggle {
@@ -450,10 +394,8 @@ dialog.project-dialog {
 }
 
 .world-role {
-  font:
-    clamp(10px, 1vw, 14px)/1.5 'DM Mono',
-    monospace;
-  letter-spacing: 0.1em;
+  font: var(--text-xs)/var(--leading-copy) var(--font-label);
+  letter-spacing: var(--track-caps);
   text-transform: uppercase;
   color: #ffd59b;
 }

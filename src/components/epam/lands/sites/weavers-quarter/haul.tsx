@@ -10,6 +10,7 @@ import { along, path, WIRES, yarn } from './threads'
 
 const H = Math.PI / 2
 const PER = 4
+const BALL = 23
 const B = WIRES.length * PER + 1
 const m = new THREE.Matrix4()
 const p = new THREE.Vector3()
@@ -41,7 +42,10 @@ function rollGeometry() {
 }
 
 export function Haul({ life }: { life: RefObject<Life> }) {
-  const geos = useMemo(() => ({ roll: rollGeometry(), bob: new THREE.SphereGeometry(1, 10, 8) }), [])
+  const geos = useMemo(
+    () => ({ roll: rollGeometry(), bob: new THREE.SphereGeometry(1, 10, 8) }),
+    [],
+  )
   useEffect(() => () => Object.values(geos).forEach((g) => g.dispose()), [geos])
   const rolls = useRef<THREE.InstancedMesh>(null)
   const bobs = useRef<THREE.InstancedMesh>(null)
@@ -61,16 +65,22 @@ export function Haul({ life }: { life: RefObject<Life> }) {
       }
       haul(u, v)
       const fade = Math.min(1, (1 - u) * 12)
-      orient(v.z + H, q).multiply(roll.setFromAxisAngle(X, Math.sin(t * 7 + k) * 0.08))
+      orient(v.z + H, q).multiply(
+        roll.setFromAxisAngle(X, Math.sin(t * 7 + k) * 0.08),
+      )
       air(v.x, v.y, ROLL + 12 + Math.abs(Math.sin(t * 7 + k)) * 4, p)
-      R.setMatrixAt(k, m.compose(p, q, s.set(LONG * fade, ROLL * fade, ROLL * fade)))
+      R.setMatrixAt(
+        k,
+        m.compose(p, q, s.set(LONG * fade, ROLL * fade, ROLL * fade)),
+      )
     }
     R.instanceMatrix.needsUpdate = true
     if (!colored.current) {
       colored.current = true
       let i = 0
-      for (const w of WIRES) for (let k = 0; k < PER; k++) b.setColorAt(i++, w.color)
-      b.setColorAt(i, new THREE.Color(C.saffron))
+      for (const w of WIRES)
+        for (let k = 0; k < PER; k++) b.setColorAt(i++, w.color)
+      b.setColorAt(i, new THREE.Color(C.magenta))
       if (b.instanceColor) b.instanceColor.needsUpdate = true
     }
     b.visible = L.zoom > 0.1
@@ -86,17 +96,39 @@ export function Haul({ life }: { life: RefObject<Life> }) {
       }
     })
     yarn(t, v)
-    air(v.x, v.y, 15, p)
-    b.setMatrixAt(i, m.compose(p, q.setFromAxisAngle(X, -t * 4), s.setScalar(15)))
+    air(v.x, v.y, BALL, p)
+    b.setMatrixAt(
+      i,
+      m.compose(
+        p,
+        q.setFromAxisAngle(X, -t * 4),
+        s.set(BALL, BALL * 0.93, BALL * 1.08),
+      ),
+    )
     b.instanceMatrix.needsUpdate = true
   })
 
   return (
     <group>
-      <instancedMesh ref={rolls} args={[geos.roll, undefined, REELS]} frustumCulled={false} renderOrder={47}>
-        <meshStandardMaterial vertexColors roughness={0.7} emissive={C.magenta} emissiveIntensity={0.15} />
+      <instancedMesh
+        ref={rolls}
+        args={[geos.roll, undefined, REELS]}
+        frustumCulled={false}
+        renderOrder={47}
+      >
+        <meshStandardMaterial
+          vertexColors
+          roughness={0.7}
+          emissive={C.magenta}
+          emissiveIntensity={0.15}
+        />
       </instancedMesh>
-      <instancedMesh ref={bobs} args={[geos.bob, undefined, B]} frustumCulled={false} renderOrder={47}>
+      <instancedMesh
+        ref={bobs}
+        args={[geos.bob, undefined, B]}
+        frustumCulled={false}
+        renderOrder={47}
+      >
         <meshStandardMaterial roughness={0.5} />
       </instancedMesh>
     </group>

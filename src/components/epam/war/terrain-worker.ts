@@ -1,8 +1,10 @@
 import type { SlideMeta } from '../slide-data'
-import { loadTerrain } from './mask'
+import { loadTerrain, type TerrainTile } from './mask'
 
-self.onmessage = (event: MessageEvent<SlideMeta>) =>
-  loadTerrain(event.data).then(
+self.onmessage = (
+  event: MessageEvent<{ meta: SlideMeta; tiles: TerrainTile[] }>,
+) =>
+  loadTerrain(event.data.meta, event.data.tiles).then(
     (land) =>
       self.postMessage(land, {
         transfer: [land.tissue.buffer, land.folk.buffer],

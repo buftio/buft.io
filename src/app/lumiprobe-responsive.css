@@ -26,21 +26,18 @@
   .lumi-intro {
     padding-bottom: 18px;
   }
-  .lumi-intro h1 {
-    font-size: clamp(39px, 11vw, 66px);
-  }
   .lumi-intro p {
     position: relative;
     max-width: 510px;
-    font-size: 14px;
+    font-size: var(--text-sm);
   }
   .lumi-intro > span {
-    font-size: 10px;
+    font-size: var(--text-xs);
   }
 }
 @media (max-width: 650px) {
   .lumi-label {
-    font-size: 12px;
+    font-size: var(--text-xs);
     padding: 4px;
     min-height: 32px;
   }
@@ -48,10 +45,10 @@
     display: none;
   }
   .lumi-label > span {
-    font-size: 12px;
+    font-size: var(--text-xs);
   }
   .lumi-notes p {
-    font-size: 14px;
+    font-size: var(--text-sm);
   }
 }
 @media (max-height: 680px) {
@@ -182,7 +179,7 @@
   left: 50%;
   top: 50%;
   translate: -50% -50%;
-  width: clamp(31px, 3.4vw, 54px);
+  width: clamp(37px, 4.15vw, 68px);
   pointer-events: auto;
   filter: drop-shadow(0 2px 2px #39162d9c);
 }
@@ -215,11 +212,11 @@
     animation-play-state: var(--motion-state, paused);
   }
   .lumi-story:not(.is-reduced) .lumi-wing {
-    animation: lumi-stir 5.4s ease-in-out infinite;
+    animation: lumi-stir 5.4s steps(7) infinite;
     animation-play-state: var(--motion-state, paused);
   }
   .lumi-story:not(.is-reduced) .lumi-perch[data-flying] .lumi-wing {
-    animation: lumi-flap 145ms ease-in-out infinite alternate;
+    animation: lumi-flap 122ms steps(12) infinite alternate;
   }
   .lumi-pendant:is(:hover, :focus-visible)::after {
     background: #fff6ce;
@@ -261,21 +258,20 @@
   }
 }
 @keyframes lumi-stir {
+  0%,
+  11%,
+  23%,
+  100% {
+    background-position: 0 0;
+  }
   6%,
   15% {
-    transform: rotateY(50deg);
-  }
-  11%,
-  23% {
-    transform: none;
+    background-position: 58.33333% 0;
   }
 }
 @keyframes lumi-flap {
-  from {
-    transform: rotateY(8deg) skewY(-5deg);
-  }
   to {
-    transform: rotateY(69deg) skewY(13deg);
+    background-position: 100% 0;
   }
 }
 @keyframes lumi-sway {

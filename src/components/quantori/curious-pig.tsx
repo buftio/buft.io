@@ -1,6 +1,7 @@
 import { useFrame, useThree } from '@react-three/fiber'
 import { useLayoutEffect, useRef } from 'react'
 import { MathUtils, type Group } from 'three'
+import { Handoff } from '../paths/flight/handoff'
 import { Slim } from './bake'
 import type { Dock } from './dock'
 import { ARENA, PIG, type Phase } from './layout'
@@ -74,24 +75,26 @@ export function CuriousPig({
   return (
     <group position={PIG}>
       <group ref={root} name="pig-walk">
-        <BaseShadow width={1.61} depth={0.96} height={0.009} />
-        <group ref={body}>
-          <Poke
-            enabled={phase === 'papers' || phase === 'dock'}
-            position={[0, 0, 0]}
-            reduced={reduced}
-            onPoke={(streak) => {
-              if (phase === 'papers') return onPoke(streak)
-              const t = time.current
-              t.turn = reduced ? (t.turn === 0.36 ? 10 : 0.36) : 0
-              invalidate()
-            }}
-          >
-            <Slim>
-              <Pig curious={walk} still={reduced} />
-            </Slim>
-          </Poke>
-        </group>
+        <Handoff prop="pig">
+          <BaseShadow width={1.61} depth={0.96} height={0.009} />
+          <group ref={body}>
+            <Poke
+              enabled={phase === 'papers' || phase === 'dock'}
+              position={[0, 0, 0]}
+              reduced={reduced}
+              onPoke={(streak) => {
+                if (phase === 'papers') return onPoke(streak)
+                const t = time.current
+                t.turn = reduced ? (t.turn === 0.36 ? 10 : 0.36) : 0
+                invalidate()
+              }}
+            >
+              <Slim>
+                <Pig curious={walk} still={reduced} />
+              </Slim>
+            </Poke>
+          </group>
+        </Handoff>
       </group>
     </group>
   )

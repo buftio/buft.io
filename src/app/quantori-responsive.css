@@ -15,8 +15,8 @@
     padding: 9px 12px;
   }
   .q-step p {
-    font-size: 13px;
-    line-height: 1.4;
+    font-size: var(--text-sm);
+    line-height: var(--leading-ui);
   }
   .q-full {
     top: 10px;
@@ -33,7 +33,7 @@
     bottom: 10px;
     gap: 10px;
     padding: 7px 12px;
-    font-size: 12px;
+    font-size: var(--text-xs);
   }
   .q-stage:is(.is-won, .is-lost) .q-hud {
     display: none;
@@ -58,11 +58,11 @@
     padding: 12px 14px;
   }
   .q-result strong {
-    font-size: 18px;
+    font-size: var(--text-lg);
   }
   .q-result button {
     padding: 8px 16px;
-    font-size: 13px;
+    font-size: var(--text-sm);
   }
   .q-egg {
     top: auto;
@@ -105,24 +105,22 @@
   z-index: 2;
   color: #f3f7ff;
   --focus-ring: #a6ebff;
-  font-size: clamp(15px, 1.3vw, 21px);
-  line-height: 1.5;
+  font-size: var(--text-lede);
+  line-height: var(--leading-copy);
   text-wrap: pretty;
 }
 .q-intro .world-role {
   color: #a2e9ff;
 }
 .q-title {
-  font:
-    500 min(7.8vw, 12dvh)/0.95 Cormorant,
-    Georgia,
-    serif;
-  letter-spacing: -0.06em;
+  font: var(--weight-display) var(--display-title)/var(--leading-display)
+    var(--font-display);
+  letter-spacing: var(--track-display);
   margin: 0.22em 0;
 }
 .q-instruction {
   color: #ace9ff;
-  font-size: clamp(14px, 1.15vw, 18px);
+  font-size: var(--text-md);
   margin: 2.5dvh 0;
 }
 .q-intro .q-agent {
@@ -143,7 +141,7 @@
   background: transparent;
   border: none;
   color: #e4f8ff;
-  font: 600 14px Manrope;
+  font: var(--text-sm) var(--font-text);
   text-decoration: underline;
   text-decoration-color: #aff4ff69;
   text-underline-offset: 4px;
@@ -157,7 +155,7 @@
   max-width: 940px;
 }
 .q-outro p:first-child {
-  font-size: 16px;
+  font-size: var(--text-md);
   color: #f3f7ff;
 }
 .q-stage:not(.is-dock, [data-full]) {
@@ -178,10 +176,8 @@
     top: 61%;
     transform: none;
     width: 88%;
-    font-size: clamp(14px, 1.9dvh, 18px);
   }
   .q-title {
-    font-size: clamp(45px, 7.2dvh, 76px);
     margin: 0.1em 0;
   }
   .q-instruction {
@@ -203,10 +199,7 @@
   .q-intro {
     width: 32%;
     top: 55%;
-    font-size: 13px;
-  }
-  .q-title {
-    font-size: 42px;
+    font-size: var(--text-sm);
   }
   .q-intro .world-role {
     display: none;
@@ -215,7 +208,7 @@
     align-items: start;
   }
   .q-instruction {
-    font-size: 13px;
+    font-size: var(--text-sm);
   }
   .q-stage.is-dock:not([data-full]) .q-full {
     top: auto;
@@ -244,9 +237,7 @@
   justify-content: space-between;
   pointer-events: none;
   color: #effcff;
-  font:
-    12px 'DM Mono',
-    monospace;
+  font: var(--text-xs) var(--font-data);
   white-space: nowrap;
   --focus-ring: #ffda89;
 }
@@ -298,7 +289,7 @@
   border: 1px solid #c3dfff3d;
 }
 .q-clue {
-  font: 700 14px Manrope;
+  font: var(--weight-strong) var(--text-sm) var(--font-text);
   color: #ffda89;
 }
 .q-clue ~ span {
@@ -343,7 +334,7 @@
   }
   .q-stage:is(.is-ready, .is-play, .is-papers) .q-step p {
     margin: 0;
-    font-size: 12px;
+    font-size: var(--text-xs);
   }
   .q-stage .q-bonus .q-badge {
     display: none;
@@ -353,9 +344,9 @@
     padding: 9px;
   }
   .q-stage .q-bonus strong {
-    font-size: 15px;
+    font-size: var(--text-md);
   }
   .q-stage .q-bonus .q-stats {
-    font-size: 11px;
+    font-size: var(--text-xs);
   }
 }

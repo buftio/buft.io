@@ -1,6 +1,7 @@
 import { useMemo, useRef, type RefObject } from 'react'
 import { useFrame } from '@react-three/fiber'
 import {
+  type BufferGeometry,
   Color,
   CylinderGeometry,
   MathUtils,
@@ -35,29 +36,32 @@ function molecule({ cells, color }: (typeof candidates)[number]) {
       ),
   )
   const edges: [number, number][] = []
-  const parts = nodes.flatMap((p, i) => {
-    const hue = new Color(color).lerp(
-      new Color('#fff0bd'),
-      i === 0 ? 0.5 : i % 2 ? 0.13 : 0,
-    )
-    const bead = tint(
-      atom.clone().translate(p.x, p.y, p.z),
-      '#' + hue.getHexString(),
-      true,
-    )
-    const highlight = tint(
-      facet
-        .clone()
-        .scale(0.055, 0.032, 0.012)
-        .translate(p.x + 0.053, p.y + 0.077, p.z + 0.113),
-      '#fff8db',
-    )
-    return [bead, highlight]
-  })
   cells.forEach(([a, b], i) =>
     cells.slice(0, i).forEach(([u, v], j) => {
-      if (Math.abs(a - u) + Math.abs(b - v) !== 1) return
-      edges.push([i, j])
+      if (Math.abs(a - u) + Math.abs(b - v) === 1) edges.push([i, j])
+    }),
+  )
+  function build() {
+    const parts = nodes.flatMap((p, i) => {
+      const hue = new Color(color).lerp(
+        new Color('#fff0bd'),
+        i === 0 ? 0.5 : i % 2 ? 0.13 : 0,
+      )
+      const bead = tint(
+        atom.clone().translate(p.x, p.y, p.z),
+        '#' + hue.getHexString(),
+        true,
+      )
+      const highlight = tint(
+        facet
+          .clone()
+          .scale(0.055, 0.032, 0.012)
+          .translate(p.x + 0.053, p.y + 0.077, p.z + 0.113),
+        '#fff8db',
+      )
+      return [bead, highlight]
+    })
+    for (const [i, j] of edges) {
       const center = nodes[i].clone().lerp(nodes[j], 0.5)
       const axis = nodes[i].clone().sub(nodes[j])
       parts.push(
@@ -73,9 +77,18 @@ function molecule({ cells, color }: (typeof candidates)[number]) {
           true,
         ),
       )
-    }),
-  )
-  return { nodes, edges, geometry: mergeGeometries(parts), color }
+    }
+    return mergeGeometries(parts)
+  }
+  let geometry: BufferGeometry | undefined
+  return {
+    nodes,
+    edges,
+    color,
+    get geometry() {
+      return (geometry ??= build())
+    },
+  }
 }
 
 export const molecules = candidates.map(molecule)

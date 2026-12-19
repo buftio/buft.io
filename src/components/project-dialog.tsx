@@ -1,25 +1,40 @@
 'use client'
 
-import { hasShortcutModifier } from '@/lib/keyboard'
+import { prepareFlight } from './paths/flight/director'
+import { placeReader } from './paths/journey'
+import { River } from './paths/river'
+import { WorldIndex } from './paths/world-index'
 import { ArrowLeft } from 'lucide-react'
 import { preload } from 'react-dom'
 import dynamic from 'next/dynamic'
 import { Brand } from './brand'
 import { useReaderReturn } from './use-reader-return'
-import { Crossing, useTravel } from './world-travel'
-import { useState, useEffect, useCallback, type Ref } from 'react'
+import { Crossing } from './crossing'
+import { useTravel } from './world-travel'
+import {
+  useState,
+  useEffect,
+  useLayoutEffect,
+  useCallback,
+  type Ref,
+} from 'react'
 import { projects } from '@/lib/projects'
+import { cafeModel } from '@/lib/models'
 import { loadSlide, warmLens } from './epam/slide-data'
 import { SceneBoundary } from './scene-boundary'
 import { StoryPrint } from './story-print'
 import { ProjectMark } from './project-mark'
-import { BarSteps, StoryEnd } from './story-end'
+import { StoryEnd } from './story-end'
 
-type OpenProject = (index: number, anchor?: `#${string}`) => void
+import { PassageContext, type OpenProject } from './paths/passage'
+import { prebuild } from './prebuild'
+import { watchBar } from './three/under-bar'
+
 export type StoryProps = {
   onSwitch: OpenProject
   reduced: boolean
   onReady: () => void
+  onPreview?: () => void
   onUnavailable: () => void
 }
 type World = {
@@ -27,6 +42,7 @@ type World = {
   Story: React.ComponentType<StoryProps>
   warm: () => Promise<{ default: React.ComponentType<StoryProps> }>
   ready?: React.ComponentType<StoryProps>
+  pending?: ReturnType<World['warm']>
 }
 
 // Next extracts route CSS from literal imports inside dynamic(). The second
@@ -80,9 +96,14 @@ const worlds: Record<string, World> = {
 }
 
 async function loadWorld(world: World) {
-  const entry = await world.warm()
-  world.ready = entry.default
-  return entry.default
+  if (world.ready) return world.ready
+  try {
+    const entry = await (world.pending ??= world.warm())
+    world.ready = entry.default
+    return entry.default
+  } finally {
+    world.pending = undefined
+  }
 }
 
 // Keep the server-rendered story on direct visits. During travel we normally
@@ -113,24 +134,49 @@ function Visit({
   return Story ? <Story {...props} /> : <StoryPrint index={index} />
 }
 
+// The first child moves the dialog into the top layer before React measures
+// the room inside it, so the room is styled once, and marks a scrolled page.
+function openTop(mark: HTMLElement | null) {
+  const dialog = mark?.parentElement
+  if (!mark || !(dialog instanceof HTMLDialogElement)) return
+  if (!dialog.matches(':modal')) {
+    dialog.close()
+    dialog.showModal()
+  }
+  const observer = new IntersectionObserver(
+    (entries) =>
+      dialog.toggleAttribute('data-scrolled', !entries.at(-1)?.isIntersecting),
+    { root: dialog },
+  )
+  observer.observe(mark)
+  const bar = dialog.querySelector<HTMLElement>(':scope > .project-window-bar')
+  const unwatch = bar ? watchBar(dialog, bar) : undefined
+  return () => {
+    observer.disconnect()
+    unwatch?.()
+  }
+}
+
 function warmCafe() {
-  preload('/glite-room.glb', {
+  preload(cafeModel, {
     as: 'fetch',
     crossOrigin: 'anonymous',
     fetchPriority: 'low',
   })
 }
 
-export function warmStory(index: number) {
+export function warmStory(index: number, tentative = false) {
   const { id } = projects[index]
+  if (worlds[id].pending && (id !== 'epam' || tentative)) return
   if (id === 'glite') warmCafe()
   const story = loadWorld(worlds[id])
+  prebuild(id, story)
   if (id === 'epam')
     void Promise.all([loadSlide(), story])
       .then(([meta]) => {
         const css = getComputedStyle(document.documentElement)
         const diameter = parseFloat(css.getPropertyValue('--e-aperture'))
-        warmLens(meta, diameter, window.devicePixelRatio)
+        warmLens(meta, diameter, window.devicePixelRatio, tentative)
       })
       .catch(() => {})
   else void story.catch(() => {})
@@ -151,7 +197,6 @@ export function ProjectDialog({
   onClose: () => void
   onSwitch: OpenProject
 }) {
-  const [focused, setFocused] = useState<number | null>(null)
   const opened = projects[index]
   const reader = useReaderReturn()
   if (opened.id === 'glite' && prerendered) warmCafe()
@@ -166,20 +211,28 @@ export function ProjectDialog({
   const onReady = useCallback(() => {
     markLoaded(index)
   }, [index])
-  useEffect(() => {
-    if (loaded === index || print === index) travel.current.ready(index)
+  useLayoutEffect(() => {
+    if (loaded !== index && print !== index) return
+    const page =
+      travel.current.root?.querySelector<HTMLElement>('.project-dialog')
+    if (page) placeReader(page)
+    travel.current.ready(index)
   }, [index, loaded, print, travel])
-  const props = { onSwitch, reduced, onReady, onUnavailable }
+  useEffect(() => {
+    if (reduced || print === index || opened.id === 'glite') return
+    if (loaded === index) return prepareFlight(travel.current.root)
+  }, [reduced, print, index, opened.id, loaded, travel])
+  const onPreview = useCallback(
+    () => travel.current.ready(index, true),
+    [travel, index],
+  )
+  const props = { onSwitch, reduced, onReady, onPreview, onUnavailable }
   return (
     <dialog
       open
       className={`project-dialog ${skin}`}
       ref={ref}
       data-project={opened.slug}
-      onScroll={(event) => {
-        const dialog = event.currentTarget
-        dialog.toggleAttribute('data-scrolled', dialog.scrollTop > 8)
-      }}
       onCancel={(event) => {
         event.preventDefault()
         if (reader) window.history.back()
@@ -187,6 +240,11 @@ export function ProjectDialog({
       }}
       aria-labelledby="project-heading"
     >
+      <i
+        ref={openTop}
+        aria-hidden="true"
+        style={{ position: 'absolute', top: 0, width: 1, height: 8 }}
+      />
       <div
         className="project-window-bar"
         data-loading={(loaded !== index && print !== index) || undefined}
@@ -219,68 +277,43 @@ export function ProjectDialog({
           </span>
           <small>{opened.period}</small>
         </span>
-        <nav className="dialog-nav project-tabs" aria-label="Projects">
-          {projects.map((item, at) => (
-            <button
-              key={item.id}
-              onClick={() => onSwitch(at)}
-              tabIndex={(focused ?? index) === at ? 0 : -1}
-              onFocus={() => setFocused(at)}
-              onBlur={() => setFocused(null)}
-              onKeyDown={(event) => {
-                if (hasShortcutModifier(event)) return
-                const count = projects.length
-                const next = new Map([
-                  ['Home', 0],
-                  ['End', count - 1],
-                  ['ArrowRight', (at + 1) % count],
-                  ['ArrowLeft', (at + count - 1) % count],
-                ]).get(event.key)
-                if (next === undefined) return
-                event.preventDefault()
-                event.stopPropagation()
-                event.currentTarget
-                  .parentElement!.querySelectorAll('button')
-                  [next].focus({ preventScroll: true })
-              }}
-              className={index === at ? 'current' : ''}
-              aria-label={item.name}
-              aria-current={index === at ? 'page' : undefined}
-            >
-              <span className="nav-title">
-                {item.name} · {item.period}
-              </span>
-              <ProjectMark project={item} />
-              <i />
-            </button>
-          ))}
-        </nav>
-        <BarSteps index={index} onSwitch={onSwitch} />
+        <WorldIndex index={index} onSwitch={onSwitch} />
       </div>
-      {print === index ? (
-        <StoryPrint
+      <PassageContext.Provider value={onSwitch}>
+        {print === index ? (
+          <StoryPrint
+            index={index}
+            retry={() => {
+              setPrint(null)
+              markLoaded(null)
+            }}
+          />
+        ) : (
+          <SceneBoundary
+            key={index}
+            onFailure={onReady}
+            fallback={
+              <StoryPrint
+                index={index}
+                retry={() => window.location.reload()}
+              />
+            }
+          >
+            {prerendered ? (
+              <Story {...props} />
+            ) : (
+              <Visit world={worlds[opened.id]} index={index} {...props} />
+            )}
+          </SceneBoundary>
+        )}
+        <River
+          key={opened.id}
           index={index}
-          retry={() => {
-            setPrint(null)
-            markLoaded(null)
-          }}
+          reduced={reduced}
+          prerendered={prerendered}
         />
-      ) : (
-        <SceneBoundary
-          key={index}
-          onFailure={onReady}
-          fallback={
-            <StoryPrint index={index} retry={() => window.location.reload()} />
-          }
-        >
-          {prerendered ? (
-            <Story {...props} />
-          ) : (
-            <Visit world={worlds[opened.id]} index={index} {...props} />
-          )}
-        </SceneBoundary>
-      )}
-      <StoryEnd index={index} onSwitch={onSwitch} />
+      </PassageContext.Provider>
+      <StoryEnd />
       <Crossing />
     </dialog>
   )

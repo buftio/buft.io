@@ -2,6 +2,8 @@
 
 import type { StoryProps } from '../project-dialog'
 import { useGameProgress } from '../use-game-progress'
+import { Passage } from '../paths/passage'
+import { remember } from '../paths/memory'
 
 import '@/app/kontur.css'
 import '@/app/kontur-responsive.css'
@@ -94,6 +96,7 @@ export default function KonturStory({
   const [look, setLook] = useState<Look | null>(null)
   const [stamped, setStamped] = useState(false)
   const stage = useRef<HTMLDivElement>(null)
+  const port = useRef<HTMLAnchorElement>(null)
   const guide = useRef<HTMLDivElement>(null)
   useTurnFocus(stage)
   const [full, onFull] = useFullscreen(stage)
@@ -112,6 +115,7 @@ export default function KonturStory({
       window.setTimeout(
         () => {
           register(game.current)
+          remember('trading')
           pickup()
           timers.current = []
           onChange()
@@ -144,8 +148,8 @@ export default function KonturStory({
           <h1 id="project-heading">Kontur</h1>
         </div>
         <p>
-          I built online registration for new businesses. Here you can open one
-          with a stamp.
+          I built online registration for new businesses. Stamp the form to open
+          yours.
         </p>
       </header>
       <div
@@ -160,6 +164,7 @@ export default function KonturStory({
               key={round}
               game={game}
               guide={guide}
+              port={port}
               onChange={onChange}
               onSignal={onSignal}
               onStamp={stamp}
@@ -172,6 +177,13 @@ export default function KonturStory({
             />
           </SceneBoundary>
         </figure>
+        <Passage
+          pin={port}
+          label="Follow the train carrying oranges to MarketData harbor"
+          className="k-harbor"
+          carry="train"
+          to="marketdata"
+        />
         <div className="k-guide" ref={guide} hidden>
           <i aria-hidden />
           <b aria-hidden />

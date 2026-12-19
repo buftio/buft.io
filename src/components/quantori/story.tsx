@@ -2,10 +2,14 @@
 
 import type { StoryProps } from '../project-dialog'
 import { useGameProgress } from '../use-game-progress'
+import { remember } from '../paths/memory'
+import { Passage } from '../paths/passage'
+import { Moth } from '../lumiprobe/pendant'
 
 import '@/app/quantori.css'
 import '@/app/quantori-note.css'
 import '@/app/quantori-responsive.css'
+import './moth.css'
 
 import World from './world'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
@@ -63,6 +67,8 @@ export default function QuantoriStory({
   const armed = useRef(-1)
 
   const controls = useRef<HTMLFieldSetElement>(null)
+  const harbor = useRef<HTMLAnchorElement>(null)
+  const lamp = useRef<HTMLAnchorElement>(null)
   const stage = useRef<HTMLDivElement>(null)
   const [full, onFull] = useFullscreen(stage)
   const docked = isSolved(dock)
@@ -78,7 +84,10 @@ export default function QuantoriStory({
     return () => clearTimeout(timer)
   }, [phase, docked, reduced])
   useEffect(() => {
-    if (phase === 'won') fanfare()
+    if (phase === 'won') {
+      remember('night-watch')
+      fanfare()
+    }
     if (phase === 'lost') sad()
   }, [phase])
   useEffect(() => {
@@ -172,6 +181,8 @@ export default function QuantoriStory({
           <SceneBoundary compact onFailure={onUnavailable}>
             <World
               controls={controls}
+              harbor={harbor}
+              lamp={lamp}
               matched={matched}
               launch={launch}
               phase={phase}
@@ -188,6 +199,27 @@ export default function QuantoriStory({
           </SceneBoundary>
         </figure>
 
+        {!full && (phase === 'dock' || phase === 'won' || phase === 'lost') && (
+          <Passage
+            pin={lamp}
+            to="lumiprobe"
+            label="Follow the moth to Lumiprobe’s chemistry bench"
+            carry="moth"
+            className={`q-moth${reduced ? '' : ' is-flying'}`}
+          >
+            <Moth className="q-wings" />
+          </Passage>
+        )}
+
+        {phase === 'dock' && !full && (
+          <Passage
+            pin={harbor}
+            to="marketdata"
+            className="q-lighthouse"
+            carry="beacon"
+            label="Cross the bay to the MarketData lighthouse"
+          />
+        )}
         {phase === 'dock' && !full ? (
           <div className="q-intro">
             <span className="world-role">Staff software engineer</span>

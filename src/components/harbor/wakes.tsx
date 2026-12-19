@@ -15,7 +15,9 @@ const vertexShader = `
     float age=mix(-1.,3.54,uv.x);
     float a=bearing-float(gl_InstanceID)*${(2 * Math.PI) / tugCount}+${course.rate}*age;
     vec2 point=vec2(cos(a),sin(a));
-    vec2 across=track.yx*point;
+    float turn=${course.bend}*pow(max(0.,point.y),3.);
+    vec2 across=vec2(track.y+4.*turn,track.x)*point;
+    track.y+=turn;
     float side=(uv.y-.5)*1.96;
     water=point*track+side*normalize(across);
     trail=vec2(age*${course.rate}*length(across),side);
@@ -25,6 +27,7 @@ const vertexShader = `
 
 const fragmentShader = `
   uniform float flash;
+  uniform float opened;
   varying vec2 trail;
   varying vec2 water;
   varying float reply;
@@ -46,6 +49,9 @@ const fragmentShader = `
     float shimmer=exp(-6.8*abs(aft)-3.86*d)*(.4+.6*broken);
     vec3 lamp=mix(vec3(1.,.54,.14),vec3(.06,1.,.88),reply);
     float shine=shimmer*(.47+1.63*reply*flash);
+    float traced=smoothstep(.3,1.18,opened)*(1.-.76*smoothstep(3.8,8.1,opened));
+    color=mix(color,vec3(.18,1.,.86),traced*smoothstep(.0,.25,density));
+    density+=traced*wake*(.6*foam+.38*wash);
     gl_FragColor=vec4(mix(color,lamp,clamp(4.*shine,0.,1.)),min(.93,density+shade+shine));
   }`
 
@@ -54,10 +60,12 @@ export function reflectSignal(
   time: number,
   boat: number,
   brightness: number,
+  opened: number,
 ) {
   foam.uniforms.bearing.value = heading(0, time)
   foam.uniforms.answering.value = brightness ? boat : -1
   foam.uniforms.flash.value = brightness
+  foam.uniforms.opened.value = opened
 }
 export function Wakes({ ref }: { ref: Ref<ShaderMaterial> }) {
   const uniforms = useMemo(
@@ -65,6 +73,7 @@ export function Wakes({ ref }: { ref: Ref<ShaderMaterial> }) {
       bearing: { value: 0 },
       answering: { value: -1 },
       flash: { value: 0 },
+      opened: { value: 0 },
     }),
     [],
   )

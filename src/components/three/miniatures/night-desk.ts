@@ -11,17 +11,19 @@ import {
   pearl,
   wire,
   type Sculptor,
-} from './craft'
+} from './craft.ts'
 
-export const desk: Sculptor = (lamp, cat) => {
+export const desk: Sculptor = (lamp, cat, cut) => {
   const fur = '#f69232',
     cocoa = '#4a2134',
     stripe = '#b44023'
   lamp.slab(0, 0.056, 0, 1.04, 0.093, 0.59, indigo)
   lamp.slab(0, 0.109, 0, 1.01, 0.021, 0.57, brass)
+  cut('front')
   lamp.slab(-0.077, 0.134, 0.095, 0.734, 0.033, 0.453, enamel, 0, -0.056)
   lamp.slab(0.041, 0.148, 0.074, 0.774, 0.019, 0.475, light('#ffe3ab'), 0, 0.09)
   lamp.oval(0.31, 0.168, 0.225, 0.117, 0.031, 0.118, cherry)
+  cut('west')
   lamp.drum(-0.36, 0.144, -0.114, 0.111, 0.139, 0.085, marine)
   band(lamp, -0.36, 0.159, -0.114, 0.125, 0.013, brass)
   wire(
@@ -42,6 +44,7 @@ export const desk: Sculptor = (lamp, cat) => {
     lamp.oval(x, y, -0.1, 0.138, 0.14, 0.09, marine)
     lamp.oval(x, y, -0.043, 0.061, 0.061, 0.036, pearl)
   }
+  cut('roof')
   lamp.oval(0.001, 0.786, 0.01, 0.29, 0.286, 0.286, marine, 0.32)
   lamp.place(new THREE.CylinderGeometry(0.104, 0.225, 0.134, 18))(
     0.041,
@@ -130,7 +133,8 @@ export const desk: Sculptor = (lamp, cat) => {
   }
 }
 
-export const lantern: Sculptor = (rock, beacon) => {
+export const lantern: Sculptor = (rock, beacon, cut) => {
+  cut('front')
   rock.drum(0, 0.06, 0, 0.403, 0.321, 0.115, indigo, 9)
   band(rock, 0, 0.096, 0, 0.346, 0.015, brass)
   for (let i = 0; i < 9; i++) {
@@ -168,6 +172,7 @@ export const lantern: Sculptor = (rock, beacon) => {
   rock.drum(0, 0.732, 0, 0.241, 0.141, 0.082, indigo)
   band(rock, 0, 0.766, 0, 0.221, 0.023, brass)
   rock.drum(0, 0.79, 0, 0.172, 0.181, 0.047, marine)
+  cut('roof')
   for (let j = 0; j < 6; j++)
     rock.box(
       Math.cos((j * Math.PI) / 3) * 0.152,

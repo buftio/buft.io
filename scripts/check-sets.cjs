@@ -1,6 +1,7 @@
 const { chromium } = require('playwright')
 const assert = require('node:assert/strict')
 const { mkdirSync } = require('node:fs')
+const { settledPitch, assertRemembered } = require('./live-story.cjs')
 const base = process.argv[2] || 'http://localhost:8771'
 const captures = process.argv[3]
 if (captures) mkdirSync(captures, { recursive: true })
@@ -187,8 +188,10 @@ async function check(browser, width, height, reducedMotion) {
           assert.equal(await at('#hiring-salary').getAttribute('min'), '110')
           await at('#hiring-salary').press('ArrowLeft')
           assert.equal(await at('#hiring-salary').inputValue(), '110')
-        } else
+        } else {
           assert.equal(await at('#hiring-salary').getAttribute('max'), '110')
+          assert.equal(await at('#hiring-salary').inputValue(), '105')
+        }
         await hit(offer)
         await at('dialog').evaluate((d) =>
           d.scrollTo({ top: 0, behavior: 'instant' }),
@@ -224,6 +227,8 @@ async function check(browser, width, height, reducedMotion) {
       /Aiko and Samuel for 215/,
     )
     await snap('hiring-day')
+    await assertRemembered(page, 'aiko')
+    await assertRemembered(page, 'samuel')
     await hit(at('.hiring-results .hiring-next'))
     await at('.hiring-file').waitFor()
     assert.match(await at('.hiring-daybar').innerText(), /CANDIDATE 1 OF 6/)
@@ -383,8 +388,7 @@ async function check(browser, width, height, reducedMotion) {
   async function football() {
     await open('sperasoft2019')
     await hit(at('.spera-to-match'))
-    await at('.spera-world[data-floodlights]').waitFor()
-    await page.waitForTimeout(800)
+    await settledPitch(page)
     await idle('kickoff')
     await snap('kickoff')
     const story = at('.spera-story')

@@ -8,15 +8,15 @@ import '@/app/loom.css'
 
 import WorkshopScene from './scene'
 import { useMemo, useRef, useState } from 'react'
-import { ArrowRight, Coffee } from 'lucide-react'
-import { enhance, projectPath } from '../project-link'
-import { projects } from '@/lib/projects'
+import { useAtMatch } from '../paths/memory'
+import { Passage } from '../paths/passage'
 import { DeliveryStatus } from './delivery-status'
 import { SceneBoundary } from '../scene-boundary'
 import { Valley } from './valley'
 import { Embroidery } from './embroidery'
 import { Designer } from './designer'
-import { colorsFor, initialDesign } from './design'
+import { swatch } from '../paths/weave'
+import { colorsFor, initialDesign, type RugDesign } from './design'
 import { loomSlot } from './loom-motion'
 import { useWorkshop } from './workshop'
 import { partyLayout } from './party-layout'
@@ -26,11 +26,14 @@ export default function CarpetFactoryStory({
   reduced,
   onReady,
   onUnavailable,
-  onSwitch,
 }: StoryProps) {
-  const [design, setDesign] = useState(initialDesign)
+  const away = useAtMatch()
+  const [draft, setDesign] = useState<RugDesign>()
   const carpetPosition = useRef<HTMLSpanElement>(null)
   const route = useRef<HTMLDivElement>(null)
+  const yarn = useRef<HTMLAnchorElement>(null)
+  const coffee = useRef<HTMLAnchorElement>(null)
+  const kids = useRef<HTMLAnchorElement>(null)
   const party = useRef<HTMLElement>(null)
   const controls = useRef(new Map<string, HTMLButtonElement>())
   const workshop = useWorkshop(reduced)
@@ -43,11 +46,14 @@ export default function CarpetFactoryStory({
     [workshop.guests],
   )
   const [launched, setLaunched] = useState(false)
-  const last =
-    workshop.guests[workshop.guests.length - workshop.queue.length - 1]
-  const cafe = projects.findIndex((project) => project.id === 'glite')
+  const last = workshop.guests.at(-1)
   const invitation: `#${string}` =
     last && /^[a-z0-9-]+$/i.test(last.id) ? `#cafe/${last.id}` : '#cafe'
+  const design =
+    draft ??
+    last?.design ??
+    (workshop.storageError ? swatch() : null) ??
+    initialDesign
   const shown = workshop.active?.design ?? design
   return (
     <article
@@ -94,6 +100,9 @@ export default function CarpetFactoryStory({
           >
             <SceneBoundary compact onFailure={onUnavailable}>
               <WorkshopScene
+                yarn={yarn}
+                coffee={coffee}
+                kids={kids}
                 design={shown}
                 queue={workshop.queue}
                 guests={workshop.guests}
@@ -110,6 +119,33 @@ export default function CarpetFactoryStory({
               />
             </SceneBoundary>
           </figure>
+          <Passage
+            pin={yarn}
+            to="epam"
+            className="mill-yarn"
+            carry="yarn"
+            label="Visit the tiny weavers under the EPAM microscope"
+          />
+          <Passage
+            pin={coffee}
+            to="glite"
+            anchor={invitation}
+            className="rug-invitation"
+            carry="cake"
+            label="Follow the cake cart to the Glite café"
+          />
+          <Passage
+            pin={kids}
+            to="sperasoft"
+            anchor="#pitch"
+            className="party-game"
+            carry={away ? 'bags' : undefined}
+            label={
+              away
+                ? 'Join the children at the Sperasoft pitch'
+                : 'Follow the children to play football at Sperasoft'
+            }
+          />
           <div className="market-journey" ref={route}>
             <Embroidery stop="mill" />
             <Embroidery stop="storage" />
@@ -185,19 +221,6 @@ export default function CarpetFactoryStory({
           </section>
         </div>
       </div>
-      {last && !workshop.storageError && (
-        <a
-          className="rug-invitation"
-          href={projectPath(cafe) + invitation}
-          onClick={enhance(() => onSwitch(cafe, invitation))}
-        >
-          <Coffee size={19} />
-          <span>
-            See <b>{last.name}</b> in the Glite café
-          </span>{' '}
-          <ArrowRight size={17} />
-        </a>
-      )}
     </article>
   )
 }

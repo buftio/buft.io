@@ -33,8 +33,8 @@
   white-space: nowrap;
   padding: 7px 13px;
   border-radius: 24px;
-  font-weight: 700;
-  font-size: clamp(12px, 1.26vw, 14px);
+  font-weight: var(--weight-strong);
+  font-size: var(--text-sm);
 }
 .spera-ramp[aria-disabled='true'] {
   opacity: 0;
@@ -139,9 +139,7 @@
   right: -10%;
   bottom: -4%;
   color: #fff8e8;
-  font:
-    600 clamp(10px, 1vw, 14px) 'DM Mono',
-    monospace;
+  font: clamp(var(--text-xs), 1vw, var(--text-sm)) var(--font-data);
   background: #1e304e;
   border-radius: 45%;
 }

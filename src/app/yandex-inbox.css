@@ -9,9 +9,7 @@
   display: flex;
   gap: 5px;
   align-items: center;
-  font:
-    500 12px/1.45 'DM Mono',
-    monospace;
+  font: var(--text-xs)/var(--leading-ui) var(--font-data);
   color: #814b33;
   margin: 10px 0 6px;
 }
@@ -60,9 +58,7 @@
   box-shadow:
     0 2px 2px #6a33236b,
     0 4px 8px #6a332353;
-  font:
-    500 clamp(10px, 1vw, 12px)/1.4 'DM Mono',
-    monospace;
+  font: var(--text-xs)/var(--leading-ui) var(--font-data);
   color: #2b4739;
   transform: rotate(-4deg);
   transition:
@@ -138,7 +134,7 @@
 }
 .hiring-extras {
   color: #626249;
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 .hiring-compare .hiring-tag {
   display: flex;
@@ -156,9 +152,7 @@
   display: flex;
   gap: 2px;
   align-items: center;
-  font:
-    12px 'DM Mono',
-    monospace;
+  font: var(--text-xs) var(--font-data);
   color: #ffdc83;
 }
 .hiring-mark {
@@ -169,16 +163,14 @@
   margin-bottom: 16px;
 }
 .hiring-mark h2 {
-  font-weight: 700;
+  font-weight: var(--weight-strong);
   margin: 0;
 }
 .hiring-ink {
   display: inline-block;
   padding: 1px 7px;
-  font:
-    700 18px/1.35 'DM Mono',
-    monospace;
-  letter-spacing: 0.07em;
+  font: var(--weight-strong) var(--text-lg)/var(--leading-ui) var(--font-label);
+  letter-spacing: var(--track-caps);
   color: #ac3827;
   border: 4px double;
   border-radius: 4px;
@@ -206,10 +198,10 @@
     gap: 18px;
   }
   .hiring-brief h2 {
-    font-size: 21px;
+    font-size: var(--text-lg);
   }
   .hiring-sort {
-    font-size: 11px;
+    font-size: var(--text-xs);
     padding-inline: 4px;
   }
 }
@@ -224,7 +216,7 @@
     width: 49px;
   }
   .hiring-count {
-    font-size: 11px;
+    font-size: var(--text-xs);
   }
   .hiring-filter {
     margin-block: 7px 0;
@@ -236,28 +228,28 @@
     gap: 3px;
   }
   .hiring-compare .hiring-tag {
-    font-size: 11px;
+    font-size: var(--text-xs);
     padding-inline: 3px;
   }
   .hiring-sort {
-    font-size: 11px;
+    font-size: var(--text-xs);
     padding-inline: 4px;
   }
 }
 @media (max-width: 365px) {
   .hiring-brief small {
-    font-size: 10px;
+    font-size: var(--text-xs);
   }
   .hiring-compare {
     display: grid;
     grid-template-columns: 1fr 1fr;
   }
   .hiring-sort {
-    font-size: 10px;
+    font-size: var(--text-xs);
     padding-inline: 3px;
   }
   .hiring-id > span {
-    font: 10px/1.5 system-ui;
+    font: var(--text-xs)/var(--leading-copy) var(--font-text);
     padding: 2px;
   }
 }

@@ -19,8 +19,10 @@ import { useGardenInput } from './use-garden-input'
 import { focusHeading } from './focus-heading'
 import { ContactLinks } from './story-end'
 import { StoryCaption } from './story-caption'
-import { Crossing, TravelContext, WorldTravel } from './world-travel'
+import { Crossing } from './crossing'
+import { TravelContext, WorldTravel } from './world-travel'
 import { ProjectDialog, warmStory } from './project-dialog'
+import { changePlace } from './paths/journey'
 import { projectPath } from './project-link'
 import { GardenStart } from './three/garden-start'
 import { Soundscape } from './soundscape'
@@ -47,6 +49,48 @@ export function Home({ initial = null }: { initial?: number | null }) {
     const route = travel.current
     route.root = root.current
     return () => route.cancel()
+  }, [])
+  useEffect(() => {
+    const main = root.current
+    if (!main) return
+    const connection = (
+      navigator as Navigator & {
+        connection?: { saveData?: boolean; effectiveType?: string }
+      }
+    ).connection
+    if (connection?.saveData || connection?.effectiveType?.includes('2g'))
+      return
+    let timer = 0
+    function cancel() {
+      clearTimeout(timer)
+    }
+    function intent(event: Event) {
+      const el = (event.target as Element).closest<HTMLElement>(
+        '[data-trip], [data-path]',
+      )
+      if (!el || main?.hasAttribute('data-crossing')) return
+      const index = projects.findIndex(
+        (item) => item.id === (el.dataset.path ?? el.dataset.trip),
+      )
+      if (index < 0 || el.hasAttribute('aria-current')) return
+      cancel()
+      if (event.type === 'pointerover') {
+        timer = window.setTimeout(() => {
+          if (el.isConnected && el.matches(':hover')) warmStory(index, true)
+        }, 85)
+      } else warmStory(index, event.type === 'focusin')
+    }
+    main.addEventListener('pointerover', intent)
+    main.addEventListener('pointerout', cancel)
+    main.addEventListener('focusin', intent)
+    main.addEventListener('pointerdown', intent)
+    return () => {
+      cancel()
+      main.removeEventListener('pointerover', intent)
+      main.removeEventListener('pointerout', cancel)
+      main.removeEventListener('focusin', intent)
+      main.removeEventListener('pointerdown', intent)
+    }
   }, [])
   const [paperBoat, setPaperBoat] = useState(false)
   const [flat, setFlat] = useState(false)
@@ -108,24 +152,26 @@ export function Home({ initial = null }: { initial?: number | null }) {
   )
 
   const switchProject = useCallback(
-    (index: number, anchor = '') => {
+    (index: number, anchor = '', through?: HTMLAnchorElement) => {
       warmStory(index)
-      travel.current.go(selectedRef.current, index, reduced, () => {
-        focusAfterSwitch.current =
-          !document.activeElement?.closest('.dialog-nav')
-        window.scrollTo({
-          top: (index + 1) * window.innerHeight,
-          behavior: 'instant',
-        })
-        setSelected(index)
-        window.history.replaceState(
-          { dialog: window.history.state?.dialog },
-          '',
-          projectPath(index) + anchor,
-        )
-        dialog.current?.scrollTo({ top: 0, behavior: 'instant' })
-        dialog.current?.removeAttribute('data-scrolled')
-      })
+      travel.current.go(
+        selectedRef.current,
+        index,
+        reduced,
+        () => {
+          focusAfterSwitch.current =
+            !document.activeElement?.closest('.dialog-nav')
+          window.scrollTo({
+            top: (index + 1) * window.innerHeight,
+            behavior: 'instant',
+          })
+          setSelected(index)
+          changePlace(index, anchor, through)
+          dialog.current?.scrollTo({ top: 0, behavior: 'instant' })
+          dialog.current?.removeAttribute('data-scrolled')
+        },
+        through,
+      )
     },
     [reduced],
   )
@@ -137,12 +183,15 @@ export function Home({ initial = null }: { initial?: number | null }) {
     // during the departure, before the dialog gives up its canvas.
     if (!root.current?.querySelector('.garden-canvas'))
       void import('./scene').catch(() => {})
+    const interrupted = !!travel.current.bloom
     travel.current.cancel()
-    travel.current.go(here, null, reduced || flat, () => {
+    travel.current.go(here, null, reduced || flat || interrupted, () => {
       setSelected(null)
-      if (window.history.state?.dialog) {
+      const { dialog: fromLake, hops = 0 } = window.history.state ?? {}
+      const steps = hops + Number(Boolean(fromLake))
+      if (steps > 0 && steps < window.history.length) {
         closing.current = here
-        window.history.back()
+        window.history.go(-steps)
       } else {
         navigate(here)
         window.history.replaceState(null, '', '/')
@@ -211,6 +260,10 @@ export function Home({ initial = null }: { initial?: number | null }) {
       const index = projects.findIndex(
         (item) => `/p/${item.slug}` === window.location.pathname,
       )
+      if (index >= 0 && index !== selectedRef.current) {
+        focusAfterSwitch.current = true
+        dialog.current?.scrollTo({ top: 0, behavior: 'instant' })
+      }
       setSelected(index < 0 ? null : index)
       if (index < 0) {
         if (!window.location.hash) navigate(-1)
@@ -258,16 +311,14 @@ export function Home({ initial = null }: { initial?: number | null }) {
   const spin = useSpin(navigate, selected === null)
   useGardenInput(navigate, openProject, selected === null, travel)
   const isOpen = selected !== null
-  // Move the dialog into the top layer in the same paint that switches
-  // the transition cover. Closing it before React removes it exposes the lake.
+  // The dialog enters the top layer in the same paint that switches the
+  // transition cover. Closing it before React removes it exposes the lake.
   useLayoutEffect(() => {
     if (!isOpen) return
     const element = dialog.current
     const focus = previousFocus.current
     const oldOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
-    element?.close()
-    element?.showModal()
     const stopFocus = element ? focusHeading(element) : undefined
     return () => {
       stopFocus?.()

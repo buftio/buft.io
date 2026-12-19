@@ -1,5 +1,6 @@
 'use client'
 
+import { SetPiece } from '../three/arrival'
 import { useFrame, useThree } from '@react-three/fiber'
 import { useRef, type RefObject } from 'react'
 import type { Group } from 'three'
@@ -14,6 +15,7 @@ import { RocketSite } from './models/rocket'
 import { Shop } from './models/shop'
 import { TaxOffice } from './models/tax'
 import { Toll } from './models/toll'
+import { Handoff } from '../paths/flight/handoff'
 import { Workshop } from './models/workshop'
 
 const back = (x: number) => 1 + 2.7 * (x - 1) ** 3 + 1.7 * (x - 1) ** 2
@@ -83,7 +85,14 @@ export function Sites({
         if (name === 'business' && !state.registered)
           return (
             <group key="lot" position={[x, 0, z]}>
-              <Lot game={game} stamped={stamped} reduced={reduced} />
+              <SetPiece
+                from={[0, 1.59, 0]}
+                turn={[0, 0.21, 0]}
+                start={0.31}
+                end={1}
+              >
+                <Lot game={game} stamped={stamped} reduced={reduced} />
+              </SetPiece>
             </group>
           )
         if (name === 'workshop' && !state.minted) return null
@@ -93,28 +102,41 @@ export function Sites({
             position={[x, 0, z]}
             rotation-y={tall && name !== 'booth' ? Math.PI / 2 : 0}
           >
-            <Bounce game={game} reduced={reduced} site={name}>
-              {name === 'shop' ? (
-                <Shop game={game} reduced={reduced} />
-              ) : name === 'business' ? (
-                <Business game={game} reduced={reduced} />
-              ) : name === 'tax' ? (
-                <TaxOffice game={game} reduced={reduced} banks={state.banks} />
-              ) : name === 'bank' ? (
-                <Bank game={game} reduced={reduced} connected={state.banks} />
-              ) : name === 'booth' ? (
-                <Customs game={game} reduced={reduced} />
-              ) : name === 'workshop' ? (
-                <Workshop game={game} reduced={reduced} />
-              ) : (
-                <RocketSite
-                  key={stage === 'plot' ? 'pad' : 'gantry'}
-                  game={game}
-                  stage={stage}
-                  reduced={reduced}
-                />
-              )}
-            </Bounce>
+            <SetPiece
+              from={[0, 2.68, 0]}
+              start={0.04 + 0.27 * Math.min(1, (z + 7) / 14)}
+              end={0.87 + 0.11 * Math.min(1, (z + 7) / 14)}
+            >
+              <Bounce game={game} reduced={reduced} site={name}>
+                {name === 'shop' ? (
+                  <>
+                    <Handoff prop="fruit" position={[0, 1.66, -0.38]} />
+                    <Shop game={game} reduced={reduced} />
+                  </>
+                ) : name === 'business' ? (
+                  <Business game={game} reduced={reduced} />
+                ) : name === 'tax' ? (
+                  <TaxOffice
+                    game={game}
+                    reduced={reduced}
+                    banks={state.banks}
+                  />
+                ) : name === 'bank' ? (
+                  <Bank game={game} reduced={reduced} connected={state.banks} />
+                ) : name === 'booth' ? (
+                  <Customs game={game} reduced={reduced} />
+                ) : name === 'workshop' ? (
+                  <Workshop game={game} reduced={reduced} />
+                ) : (
+                  <RocketSite
+                    key={stage === 'plot' ? 'pad' : 'gantry'}
+                    game={game}
+                    stage={stage}
+                    reduced={reduced}
+                  />
+                )}
+              </Bounce>
+            </SetPiece>
             {name === 'booth' && <Toll game={game} />}
           </group>
         )

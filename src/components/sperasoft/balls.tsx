@@ -1,10 +1,10 @@
 'use client'
 
+import { useFrame } from '@react-three/fiber'
+import { useTravelCamera } from '../three/travel-camera'
+import { stitchedBall, landingHeight } from '../paths/ball'
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import {
-  Color,
-  Float32BufferAttribute,
-  IcosahedronGeometry,
   MeshStandardMaterial,
   Object3D,
   Quaternion,
@@ -21,27 +21,11 @@ const resting: Orb[] = Array.from({ length: SPARES }, (_, index) => ({
   spin: 0,
 }))
 
-function stitchedBall(gold = false) {
-  const shape = new IcosahedronGeometry(BALL_RADIUS, 2)
-  const count = shape.getAttribute('position').count
-  const colors = new Float32BufferAttribute(new Float32Array(count * 3), 3)
-  const ink = new Color(gold ? '#632431' : '#211c32')
-  const leather = new Color(gold ? '#ffcf39' : '#fff9e7')
-  // Each face splits into nine triangles. Five neighboring corners form one pentagon.
-  for (let i = 0; i < count; i += 3) {
-    const triangle = (i / 3) % 9
-    const patch = triangle === 0 || triangle === 4 || triangle === 8
-    const { r, g, b } = patch ? ink : leather
-    for (let k = 0; k < 3; k++) colors.setXYZ(i + k, r, g, b)
-  }
-  shape.setAttribute('color', colors)
-  return shape.rotateX(0.55)
-}
 const ball = new Object3D()
 const axis = new Vector3()
 const step = new Quaternion()
-const shape = stitchedBall()
-const prize = stitchedBall(true)
+const shape = stitchedBall(BALL_RADIUS)
+const prize = stitchedBall(BALL_RADIUS, true)
 const material = new MeshStandardMaterial({
   vertexColors: true,
   roughness: 0.9,
@@ -68,6 +52,8 @@ export function Balls({
   jumper: Orb | null
   gilded: boolean
 }) {
+  const travel = useTravelCamera()
+  const flying = useRef(false)
   const ref = useRef<InstancedMesh>(null)
   const gold = useRef<InstancedMesh>(null)
   const previous = useRef<Point | null>(null)
@@ -108,7 +94,12 @@ export function Balls({
       if (orb.id === 0) {
         const arch = Math.max(0, 1 - Math.abs(orb.x - 78.5) / 4.5)
         place(orb, orb.spin, 2 + arch * 5, true, 1.18 + arch * 0.28)
-      } else place(orb, orb.spin + orb.id * 0.71, orb.held ? 6 : 0)
+      } else
+        place(
+          orb,
+          orb.spin + orb.id * 0.71,
+          orb.held || (orb.loose && orb.y > 241) ? 10 : 0,
+        )
     }
     if (match) {
       const from = previous.current
@@ -128,6 +119,25 @@ export function Balls({
     mesh.count = index
     mesh.instanceMatrix.needsUpdate = true
   }, [orbs, open, match, roll, jumper, gilded])
+  useFrame(({ camera }) => {
+    const pass = travel.current.pass
+    const active = pass && match === CENTRE && !gilded
+    if (!active && !flying.current) return
+    flying.current = Boolean(active)
+    if (match !== CENTRE || gilded) return
+    const mesh = ref.current!
+    const t = pass?.time ?? 1
+    const lift = landingHeight(t)
+    const scale = active
+      ? Math.max(1, pass.size / (camera.zoom * BALL_RADIUS))
+      : 1
+    ball.position.set(0, 135 - CENTRE.y, lift * 6)
+    ball.rotation.set(4.8 * (t - 1), 0.53 * (1 - t), 2.7 * (t - 1))
+    ball.scale.setScalar(1 + (scale - 1) * lift)
+    ball.updateMatrix()
+    mesh.setMatrixAt(mesh.count - 1, ball.matrix)
+    mesh.instanceMatrix.needsUpdate = true
+  })
   return (
     <>
       <instancedMesh

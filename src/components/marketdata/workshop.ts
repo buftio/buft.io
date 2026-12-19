@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { keepSwatch } from '../paths/weave'
 import { readWorkshop, combineWorkshops } from './workshop-save'
 import { loomSlot } from './loom-motion'
 import { workshopKey, type Carpet, type RugDesign } from './design'
@@ -164,6 +165,7 @@ export function useWorkshop(reduced: boolean) {
       createdAt: now,
       progress: nextDeparture(clock.current.runs),
     }
+    keepSwatch(rug)
     clock.current.runs = [...clock.current.runs, rug]
     setGuests((current) => [...current, rug])
     clock.current.progress = clock.current.runs[0].progress

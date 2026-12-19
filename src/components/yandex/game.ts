@@ -222,13 +222,13 @@ export function gameReducer(game: Game, action: Action): Game {
       const message =
         action.kind === 'hire'
           ? correct
-            ? 'Offer signed. The role, experience, checks, and salary line up.'
-            : 'The file was complete, but the evidence did not support this hire.'
+            ? 'Offer signed. The candidate meets the requirements and fits the budget.'
+            : 'This hire missed a requirement. Check the interview notes.'
           : correct
             ? supported
-              ? 'A supported decision. The cited evidence explains the mismatch.'
-              : 'The decision was right, but that document did not establish the mismatch.'
-            : 'A suitable candidate was turned away. There was a way to complete this hire.'
+              ? 'You spotted the mismatch and picked the document that shows it.'
+              : 'Right call. A different document shows why.'
+            : 'This candidate had the skills and experience for the job.'
       return update({
         ...file,
         decision: {

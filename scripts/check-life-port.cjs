@@ -81,7 +81,7 @@ async function harbor({ page, mobile, reduced, initial, tap, wait, save }) {
   const [x, y] = await beacon()
   if (reduced) {
     const tower = crop([x, y], 21)
-    await tap(50, 409)
+    await tap(27, 442)
     await wait(250)
     const lit = await page.screenshot()
     save('reply', lit)
@@ -90,8 +90,8 @@ async function harbor({ page, mobile, reduced, initial, tap, wait, save }) {
       'Audit',
       'Tapping a tug changed the project stage',
     )
-    const moored = [33, 388, 35, 35]
-    const glow = (r, g, b) => r > 138 && g > 188 && b > 208
+    const moored = [9, 423, 35, 35]
+    const glow = lamp
     assert(
       (await count(lit, moored, glow)) >
         (await count(initial, moored, glow)) + 80,
@@ -168,16 +168,16 @@ async function harbor({ page, mobile, reduced, initial, tap, wait, save }) {
 }
 
 async function orchard({ page, mobile, reduced, initial, tap, wait, save }) {
-  const plant = mobile ? [291, 183, 30, 32] : [592, 299, 45, 35]
-  const mouth = mobile ? [179, 180, 38, 32] : [548, 375, 42, 40]
-  const [x, y] = mobile ? [208, 183] : [532, 387]
-  const ripe = mobile ? 150 : 305
-  const bitten = mobile ? 125 : 295
+  const plant = mobile ? [216, 218, 30, 28] : [592, 299, 45, 35]
+  const mouth = mobile ? [145, 204, 35, 33] : [548, 375, 42, 40]
+  const [x, y] = mobile ? [164, 210] : [532, 387]
+  const ripe = mobile ? 95 : 305
+  const bitten = mobile ? 62 : 295
   assert(
     (await count(initial, plant, red)) > ripe &&
       (await count(initial, mouth, red)) < 50,
   )
-  if (reduced) await tap(307, 199)
+  if (reduced) await tap(230, 231)
   else await tap(x, y)
   if (!reduced) {
     await wait(450)
@@ -191,7 +191,7 @@ async function orchard({ page, mobile, reduced, initial, tap, wait, save }) {
     'Rabbit did not bring back the tomato',
     async (image) =>
       (await count(image, mouth, red)) > bitten &&
-      (await count(image, plant, red)) < 95,
+      (await count(image, plant, red)) < (mobile ? 75 : 95),
   )
   save('snack', snack)
   if (reduced) {

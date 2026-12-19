@@ -12,7 +12,7 @@ import {
   wire,
   type Clay,
   type Sculptor,
-} from './craft'
+} from './craft.ts'
 
 function football(body: Clay) {
   body.place(new THREE.SphereGeometry(0.137, 18, 13))(0, 0, 0, 1, 1, 1, enamel)
@@ -36,12 +36,13 @@ function football(body: Clay) {
   }
 }
 
-export const orbit: Sculptor = (sky, ball) => {
+export const orbit: Sculptor = (sky, ball, cut) => {
   const tilt = new THREE.Euler(0.21, 0, 0.36)
   const y = 0.557
   sky.drum(0, 0.071, 0, 0.232, 0.342, 0.129, indigo)
   band(sky, 0, 0.082, 0, 0.274, 0.024, brass)
   sky.drum(0, 0.183, 0, 0.148, 0.087, 0.168, brass)
+  cut('roof')
   sky.place(new THREE.SphereGeometry(0.36, 28, 20))(0, y, 0, 1, 1, 1, '#7357ab')
   for (const [a, b, color] of [
     [-0.75, -0.6, '#a876ab'],
@@ -62,6 +63,7 @@ export const orbit: Sculptor = (sky, ball) => {
     band.applyQuaternion(new THREE.Quaternion().setFromEuler(tilt))
     sky.place(band)(0, y, 0, 1, 1, 1, color)
   }
+  cut('front')
   for (const [r, w, c] of [
     [0.491, 0.019, brass],
     [0.535, 0.008, pearl],
@@ -72,12 +74,17 @@ export const orbit: Sculptor = (sky, ball) => {
     ring.applyQuaternion(new THREE.Quaternion().setFromEuler(tilt))
     sky.place(ring)(0, y, 0, 1, 1, 1, c)
   }
+  cut('roof')
   sky.oval(-0.347, 0.817, -0.149, 0.137, 0.137, 0.137, '#ffa777')
   sky.oval(-0.397, 0.972, -0.082, 0.049, 0.049, 0.05, pearl)
   football(ball)
-  return (part, t, attention) => {
+  let front: number | undefined
+  return (part, t, attention, approach) => {
     const phase = t * 0.752 + attention * 0.24
-    const a = phase - 0.29 * Math.sin(2 * phase) - 0.102
+    const orbit = phase - 0.29 * Math.sin(2 * phase) - 0.102
+    if (!approach) front = undefined
+    front ??= 1.24 + 2 * Math.PI * Math.round((orbit - 1.24) / (2 * Math.PI))
+    const a = THREE.MathUtils.lerp(orbit, front, approach)
     part.position
       .set(0.733 * Math.cos(a), 0, 0.733 * Math.sin(a))
       .applyEuler(tilt)
@@ -86,8 +93,9 @@ export const orbit: Sculptor = (sky, ball) => {
   }
 }
 
-export const prism: Sculptor = (vial, moth) => {
+export const prism: Sculptor = (vial, moth, cut) => {
   const purple = '#7d47d7'
+  cut('front')
   lathe(
     vial,
     0,
@@ -121,8 +129,10 @@ export const prism: Sculptor = (vial, moth) => {
   band(vial, 0, 0.471, 0, 0.282, 0.016, light('#f3a8ff'))
   band(vial, 0, 0.785, 0, 0.144, 0.029, brass)
   band(vial, 0, 0.842, 0, 0.144, 0.036, '#dcfaff')
+  cut('roof')
   vial.drum(0, 0.907, 0, 0.116, 0.101, 0.117, '#bc5532', 12)
   band(vial, 0, 0.949, 0, 0.116, 0.012, brass)
+  cut('front')
   wire(
     vial,
     [
@@ -177,12 +187,12 @@ export const prism: Sculptor = (vial, moth) => {
       -side * 0.47,
     )
   }
-  return (part, t, attention) => {
+  return (part, t, attention, approach) => {
     const phase = 0.57 * t + 0.61
     part.position.set(
-      0.369 * Math.cos(phase),
+      THREE.MathUtils.lerp(0.369 * Math.cos(phase), 0.225, approach),
       0.903 + 0.115 * Math.sin(t * 1.64) + 0.131 * attention,
-      0.31 * Math.sin(phase),
+      THREE.MathUtils.lerp(0.31 * Math.sin(phase), 0.185, approach),
     )
     part.rotation.set(
       0.18,

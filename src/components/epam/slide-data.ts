@@ -65,6 +65,7 @@ export function tileLevel(meta: SlideMeta, scale: number, dpr: number) {
   return Math.max(0, meta.zmax - level)
 }
 
+export const TERRAIN_LEVEL = 2
 export const TILE_BATCH = 16
 const preview = new Map<string, Promise<Blob>>()
 
@@ -74,10 +75,22 @@ async function download(url: string, signal?: AbortSignal) {
   return response.blob()
 }
 
+function warmTile(url: string) {
+  const existing = preview.get(url)
+  if (existing) return existing
+  const image = download(url)
+  preview.set(url, image)
+  image.catch(() => {
+    if (preview.get(url) === image) preview.delete(url)
+  })
+  return image
+}
+
 export function warmLens(
   meta: SlideMeta,
   aperture: number,
   pixelRatio: number,
+  tentative = false,
 ) {
   const size = Math.round(aperture)
   if (!(size > 0)) return
@@ -86,21 +99,31 @@ export function warmLens(
   const span = meta.tile * 2 ** (meta.zmax - z)
   const cols = Math.ceil(meta.width / span)
   const rows = Math.ceil(meta.height / span)
+  // One overview tile fills the entire glass. Keep the full desktop grid
+  // off the wire until a visitor commits to the trip.
+  if (z >= TERRAIN_LEVEL) {
+    warmTile(tileUrl(meta, 0, 0, 0))
+    if (tentative) return
+  }
   if (cols * rows > TILE_BATCH) return
   for (let y = 0; y < rows; y++)
     for (let x = 0; x < cols; x++) {
       if (!tileExists(meta, z, x, y)) continue
-      const url = tileUrl(meta, z, x, y)
-      if (preview.has(url)) continue
-      const image = download(url)
-      preview.set(url, image)
-      image.catch(() => {
-        if (preview.get(url) === image) preview.delete(url)
-      })
+      warmTile(tileUrl(meta, z, x, y))
     }
 }
 
+// A successful response can still be an unreadable image. The worker
+// decodes the grid as a whole, so its retry needs a fresh grid.
+export function forgetPreview(url?: string) {
+  if (url) preview.delete(url)
+  else preview.clear()
+}
+
 export function loadTile(url: string, signal: AbortSignal) {
+  // Only nine immutable blobs (about 420 KiB) are shared by the lens and
+  // the terrain worker. Each consumer decodes with its own orientation.
+  if (url.startsWith(`${SLIDE_URL}/${TERRAIN_LEVEL}/`)) return warmTile(url)
   const image = preview.get(url)
   if (!image) return download(url, signal)
   preview.delete(url)

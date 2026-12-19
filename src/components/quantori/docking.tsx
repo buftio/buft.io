@@ -1,6 +1,8 @@
 'use client'
 
+import { SetPiece } from '../three/arrival'
 import { Sparkles } from '@react-three/drei'
+import { Handoff } from '../paths/flight/handoff'
 import { useFrame, useThree } from '@react-three/fiber'
 import {
   useEffect,
@@ -355,13 +357,21 @@ export function Docking({
         </group>
       )}
       <group ref={molecule} position={POCKET}>
+        <Handoff prop="telescope" />
         {!raised && (
-          <Match
-            key={dock.round}
-            dock={dock}
-            reduced={reduced}
-            dragAngle={dragAngle}
-          />
+          <SetPiece
+            from={[0, 0, 1.07]}
+            turn={[0, 0, 1.38]}
+            start={0.33}
+            end={1}
+          >
+            <Match
+              key={dock.round}
+              dock={dock}
+              reduced={reduced}
+              dragAngle={dragAngle}
+            />
+          </SetPiece>
         )}
         {raised &&
           dock.sequence.map((id, i) => (

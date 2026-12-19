@@ -12,9 +12,7 @@
     1px 2px #b6985b,
     2px 4px #ffe7b2,
     3px 6px 12px #190b18a1;
-  font:
-    12px/1.35 'DM Mono',
-    monospace;
+  font: var(--text-xs)/var(--leading-ui) var(--font-data);
   border-block: 1px dashed #6e482b80;
 }
 .loom-ticket summary {
@@ -64,7 +62,7 @@
 }
 .loom-amount b {
   display: inline-block;
-  font-weight: 500;
+  font-weight: var(--weight-regular);
   font-size: 1.35em;
   color: #194839;
 }
@@ -93,7 +91,7 @@
 }
 @media (max-width: 960px) {
   .loom-ticket {
-    font-size: 11px;
+    font-size: var(--text-xs);
   }
 }
 @media (max-width: 389px), (min-width: 651px) and (max-width: 775px) {
@@ -137,30 +135,25 @@
   background: #ffda83;
   box-shadow: 0 0 4px #ffce68;
 }
-.rug-invitation {
-  max-width: min(94%, 560px);
-  width: fit-content;
-  padding: 10px 16px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  min-height: 48px;
-  font-size: 14px;
-  border: 1px dashed #e5b563;
-  background: linear-gradient(90deg, #532138, #662139);
-  border-radius: 6px;
-  margin: 15px auto 0;
-  color: #ffe9b1;
-  text-decoration: none;
-  text-align: center;
-  overflow-wrap: anywhere;
+.market-environment .rug-invitation {
+  width: 13%;
+  aspect-ratio: 0.94;
+  height: auto;
+  border-radius: 30%;
 }
-.rug-invitation svg {
-  flex-shrink: 0;
+.market-environment .party-game {
+  width: 22%;
+  height: auto;
+  aspect-ratio: 1.83;
+  border-radius: 20%;
 }
-.rug-invitation:hover {
-  background: #903442;
+@media (max-width: 650px) {
+  .market-environment .rug-invitation {
+    width: 22%;
+  }
+  .market-environment .party-game {
+    width: 33%;
+  }
 }
 .market-story .workshop-actions .workshop-skip {
   color: #ffdc94;
@@ -184,7 +177,7 @@
     display: none;
   }
   .workshop-status-text {
-    font-size: 11px;
+    font-size: var(--text-xs);
   }
 }
 @media (max-width: 355px) {
@@ -352,10 +345,10 @@
 @media (max-width: 650px) {
   .party-hit:last-child:not(:disabled) > span b {
     max-width: 7ch;
-    font-size: 11px;
+    font-size: var(--text-xs);
   }
   .loom-ticket {
-    font-size: 12px;
+    font-size: var(--text-xs);
   }
   .lantern-parade i:nth-child(2) {
     --sail: -52cqw;
@@ -376,7 +369,7 @@
     display: none;
   }
   .loom-ticket {
-    font-size: 11px;
+    font-size: var(--text-xs);
   }
   .loom-ticket summary {
     padding: 8px 6px;
@@ -390,15 +383,31 @@
 }
 @media (max-width: 355px) {
   .market-designer-position .rug-patterns button {
-    font-size: 12px;
+    font-size: var(--text-xs);
   }
   .loom-stitches {
-    font-size: 9px;
+    font-size: var(--text-xs);
   }
   .loom-ticket {
-    font-size: 10px;
+    font-size: var(--text-xs);
   }
   .loom-swatches svg {
     display: none;
+  }
+}
+.market-environment .mill-yarn {
+  width: 14%;
+  aspect-ratio: 1.39;
+  height: auto;
+  border-radius: 40%;
+}
+.mill-yarn .path-glint {
+  left: 29%;
+  scale: 0.72;
+  bottom: calc(100% - 5px);
+}
+@media (max-width: 650px) {
+  .market-environment .mill-yarn {
+    width: 22%;
   }
 }

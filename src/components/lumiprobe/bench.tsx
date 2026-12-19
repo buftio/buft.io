@@ -284,7 +284,6 @@ export default function Bench(props: Props) {
       resize={{ offsetSize: true, scroll: false }}
       camera={{ position: [0, 40, 40], zoom: 60, near: 0.1, far: 200 }}
       dpr={[1, 1.5]}
-      gl={{ alpha: true, antialias: true }}
     >
       <Stage {...props} />
     </PreparedCanvas>

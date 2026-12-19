@@ -7,7 +7,7 @@ import { BORDER, H, W, toWorld } from '../map'
 import type { ModelProps } from './kit'
 import { Miniatures, miniatures } from './miniatures'
 import { plantOrchard } from './orchard'
-import { railway } from './railway'
+import { eastBank, railway, westBank } from './railway'
 import { Lamplight } from './lamplight'
 import { SceneryLife } from './scenery-life'
 
@@ -34,11 +34,19 @@ function frame() {
       for (const pin of [-0.13, 0.13])
         drum(ivory, [x + pin, 0.07, s * (depth + 0.14)], [0.065, 0.028, 0.065])
     }
-    slab(
-      '#96b890',
-      [(edge - 19) / 2, -0.14, s * (depth + 4.75)],
-      [19 + edge, 0.18, 9.5],
-    )
+    const banks =
+      s < 0
+        ? [
+            [-19, westBank],
+            [eastBank, edge],
+          ]
+        : [[-19, edge]]
+    for (const [left, right] of banks)
+      slab(
+        '#96b890',
+        [(left + right) / 2, -0.14, s * (depth + 4.75)],
+        [right - left, 0.18, 9.5],
+      )
     slab(
       '#e9c78d',
       [(edge + 19) / 2, -0.14, s * (depth + 4.75)],
@@ -163,7 +171,6 @@ function grove() {
     [-14.9, -2.95, 1.27],
     [-14.6, 0.75, 1.14],
     [-12.7, -7.8, 1.31],
-    [-4, -8.3, 0.9],
     [1.7, -7.7, 1.08],
     [5.8, -9, 1.26],
     [-12.1, 7.4, 0.87],
@@ -237,7 +244,7 @@ function promenade() {
 
 frame()
 railway(town)
-station(-1.2, -8.05, '#bb5045')
+station(-0.35, -8.82, '#bb5045')
 station(4, -8.37, '#408f8d')
 grove()
 promenade()

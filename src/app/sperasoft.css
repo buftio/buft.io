@@ -24,15 +24,15 @@
 }
 .spera-narrative h2 {
   margin: 0 0 8px;
-  font-size: clamp(10px, 1vw, 12px);
+  font: var(--text-xs) var(--font-label);
   text-transform: uppercase;
-  letter-spacing: 0.1em;
+  letter-spacing: var(--track-caps);
   color: #435c4d;
 }
 .spera-narrative p {
   margin: 0;
-  font-size: clamp(12px, 1.24vw, 15px);
-  line-height: 1.5;
+  font-size: var(--text-sm);
+  line-height: var(--leading-copy);
 }
 .spera-artists {
   left: 5%;
@@ -147,6 +147,18 @@
   outline-offset: 1px;
   outline-width: 1px;
 }
+.spera-world .spera-fruit-stall {
+  left: 10%;
+  width: 19%;
+  height: 9.2%;
+  border-radius: 35% 35% 10% 10%;
+  z-index: 1;
+}
+.spera-fruit-stall::before {
+  content: '';
+  position: absolute;
+  inset: 66% -48% 0 96%;
+}
 
 .spera-band,
 .spera-pitch-zone {
@@ -156,7 +168,7 @@
 }
 @media (max-width: 650px) {
   .spera-narrative p {
-    font-size: 12px;
+    font-size: var(--text-xs);
   }
   .spera-artists {
     top: 22%;
@@ -362,9 +374,8 @@
   box-shadow: 0 2px 4px #14342950;
   background: #122537ea;
   padding: 7px 15px;
-  font:
-    700 clamp(15px, 2vw, 22px) Manrope,
-    sans-serif;
+  font: var(--weight-strong) clamp(var(--text-md), 2vw, var(--text-lg))
+    var(--font-text);
 }
 .spera-touch {
   display: none;
@@ -392,9 +403,7 @@
   z-index: 5;
   border-radius: 26px;
   background: #121a32ea;
-  font:
-    600 clamp(12px, 1.3vw, 16px) Manrope,
-    sans-serif;
+  font: clamp(var(--text-sm), 1.3vw, var(--text-md)) var(--font-text);
 }
 .spera-frame {
   padding-bottom: 68px;
@@ -428,7 +437,7 @@
   padding: 0 16px;
   background: #ffe6ab;
   color: #193545;
-  font-weight: 800;
+  font-weight: var(--weight-strong);
   border-radius: 100px;
 }
 .spera-match button:hover {
@@ -441,9 +450,7 @@
   border: 1px solid #ffe4a685;
   background: #122537;
   padding: 5px 12px;
-  font:
-    500 clamp(18px, 2vw, 26px) 'DM Mono',
-    monospace;
+  font: clamp(var(--text-lg), 2vw, var(--text-xl)) var(--font-data);
 }
 .spera-score span:first-child {
   color: #9cdcff;
@@ -464,7 +471,7 @@
 @media (max-width: 480px), (max-height: 520px) {
   .spera-match {
     gap: 8px;
-    font-size: 12px;
+    font-size: var(--text-xs);
   }
   .spera-match button {
     padding-inline: 11px;
@@ -476,7 +483,7 @@
 }
 @media (max-height: 500px) {
   .spera-narrative:not(.spera-halo) p {
-    font-size: 11px;
+    font-size: var(--text-xs);
   }
 }
 
@@ -485,8 +492,8 @@
   align-items: center;
   gap: 8px;
   color: #ffd59b;
-  font-size: 14px;
-  font-weight: 700;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-strong);
   min-height: 44px;
 }
 .spera-to-match:hover {

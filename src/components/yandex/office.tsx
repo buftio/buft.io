@@ -1,8 +1,9 @@
 'use client'
+import { SetPiece } from '../three/arrival'
 import { useFirstFrame } from '../three/first-frame'
 
 import { useFrame, useThree } from '@react-three/fiber'
-import { SceneCanvas as Canvas } from '@/components/three/scene-canvas'
+import { PreparedCanvas as Canvas } from '@/components/three/prepared-canvas'
 import { useCallback, useLayoutEffect, useRef, type RefObject } from 'react'
 import { type Object3D, Group, MathUtils, Vector3 } from 'three'
 import { Clay } from '../marketdata/models/clay'
@@ -12,6 +13,9 @@ import { DeskCat } from './desk-cat'
 import { DeskLamp } from './lamp'
 import { Lamplight } from './lamplight'
 import { Shopper, shopperParts } from '../marketdata/models/people'
+import type { PathPin } from '../paths/pin'
+import { Observatory } from './observatory'
+import { seatX, WindowSeat } from './window-seat'
 
 export type OfficeStage =
   | 'brief'
@@ -25,6 +29,8 @@ export type OfficeStage =
   | 'closed'
 type Props = {
   cat: RefObject<HTMLButtonElement | null>
+  observatory: PathPin
+  harbor: PathPin
   air: RefObject<HTMLDivElement | null>
   cue: number
   candidate: number
@@ -53,7 +59,6 @@ const shirts = [
   '#837595',
   '#48847d',
 ]
-const seatX = (index: number) => 1.21 + index * 0.89
 const ease = (from: number, to: number, t: number) =>
   MathUtils.smootherstep(t, from, to)
 
@@ -73,6 +78,7 @@ function useDeskCamera(brief: boolean, instant: boolean) {
       camera.lookAt(0, lift, 0)
       camera.zoom = zoom
       camera.updateProjectionMatrix()
+      camera.updateMatrixWorld()
     },
     [camera],
   )
@@ -80,11 +86,14 @@ function useDeskCamera(brief: boolean, instant: boolean) {
     const { width, height } = size
     // The brief folds away before the resize observer publishes the new frame.
     if (gl.domElement.parentElement?.clientHeight !== height) return
-    const zoom = MathUtils.clamp(
-      height / (brief ? 4.75 : 3.2),
-      width / (brief ? 15 : 14),
-      width / (brief ? 7.9 : 8.2),
-    )
+    const stacked = brief && width <= 950
+    const available = brief
+      ? stacked
+        ? height - 208
+        : height * 0.76
+      : height - (width <= 760 ? 58 : 72)
+    const minSpan = width > 950 ? (brief ? 11.4 : 12.5) : brief ? 7.9 : 8.2
+    const zoom = MathUtils.clamp(available / 3.64, width / 24, width / minSpan)
     const lift = Math.max(1.54, height / zoom / 2 - 0.11)
     const oldHeight = briefHeight.current
     briefHeight.current = brief ? height : 0
@@ -116,11 +125,13 @@ function useDeskCamera(brief: boolean, instant: boolean) {
     )
     if (t === 1) move.current = null
     else m.age += Math.min(delta, 0.05)
-  })
+  }, -2)
 }
 
 function Office({
   cat,
+  observatory,
+  harbor,
   air,
   candidate,
   cue,
@@ -197,7 +208,9 @@ function Office({
     if (person.current) {
       const visitor = person.current
       visitor.visible = present && travel < 1
-      const destination = hiredNow ? seatX(hired.indexOf(candidate)) : -7.8
+      const destination = hiredNow
+        ? seatX(candidate, hired.indexOf(candidate))
+        : -7.8
       const sit = hiredNow ? ease(0.46, 1, travel) : 0
       const moving = (!returning && approach < 1) || (travel > 0 && travel < 1)
       const stride = moving
@@ -213,7 +226,9 @@ function Office({
       visitor.scale.setScalar(1.7 - (hiredNow ? 0.48 * travel : 0))
       visitor.rotation.y =
         0.3 * (1 - approach) +
-        (leaving ? -1.15 * ease(0, 0.55, t) : 0.52 * Math.sin(travel * Math.PI))
+        (leaving
+          ? -1.15 * ease(0, 0.55, t)
+          : Math.sign(destination) * 0.52 * Math.sin(travel * Math.PI))
       const { arm, head } = parts.current
       const wave = hiredNow
         ? 1 - ease(0.15, 0.8, t)
@@ -255,7 +270,7 @@ function Office({
         ? 0
         : 0.56 * (2 * ease(0, 1.08, t) - 1)
     }
-  })
+  }, -1)
   return (
     <>
       <ambientLight color="#dedaff" intensity={0.37 - hour * 0.05} />
@@ -278,7 +293,8 @@ function Office({
         color={hour === 6 ? '#98caff' : '#ffc16c'}
         intensity={5.3 - hour * 0.38}
       />
-      <City hour={hour} air={air} />
+      <City hour={hour} air={air} harbor={harbor} lit={lit} reduced={paused} />
+      <Observatory link={observatory} lit={lit} reduced={paused} />
       <Furniture />
       <DeskCat
         target={cat}
@@ -287,8 +303,10 @@ function Office({
         arriving={!arrived && stage === 'review'}
         stamped={stage === 'hired' || stage === 'rejected'}
       />
-      <DeskLamp lit={lit} toggle={toggle} />
-      <Lamplight lit={lit} />
+      <SetPiece from={[1.7, 0, 0]} start={0.15} end={0.84}>
+        <DeskLamp lit={lit} toggle={toggle} />
+        <Lamplight lit={lit} />
+      </SetPiece>
       <group key={candidate} ref={person} position={[0, 0, -0.1]} scale={1.7}>
         <Shopper
           variant={candidate + 1}
@@ -296,38 +314,44 @@ function Office({
           color={shirts[candidate]}
         />
       </group>
-      <group ref={paper} position={[0, 0.9, 1.4]} rotation={[0, 0.13, 0]}>
-        <Clay color="#f4eedb" size={[1.3, 0.02, 0.75]} />
-        {[0, 1, 2].map((i) => (
-          <Clay
-            key={i}
-            color="#8f9484"
-            size={[0.5 + i * 0.2, 0.012, 0.015]}
-            position={[0, 0.018, -0.12 + i * 0.11]}
-          />
-        ))}
-        <group ref={scanner}>
-          <Clay
-            color="#9bc9a7"
-            size={[0.025, 0.02, 0.72]}
-            position={[0, 0.04, 0]}
-          />
+      <SetPiece
+        from={[-1.42, 0.99, -0.8]}
+        turn={[-0.24, 0.37, 0.15]}
+        start={0.26}
+        end={1}
+      >
+        <group ref={paper} position={[0, 0.9, 1.4]} rotation={[0, 0.13, 0]}>
+          <Clay color="#f4eedb" size={[1.3, 0.02, 0.75]} />
+          {[0, 1, 2].map((i) => (
+            <Clay
+              key={i}
+              color="#8f9484"
+              size={[0.5 + i * 0.2, 0.012, 0.015]}
+              position={[0, 0.018, -0.12 + i * 0.11]}
+            />
+          ))}
+          <group ref={scanner}>
+            <Clay
+              color="#9bc9a7"
+              size={[0.025, 0.02, 0.72]}
+              position={[0, 0.04, 0]}
+            />
+          </group>
         </group>
-      </group>
+      </SetPiece>
       {hired.map((variant, i) => (
         <group
           key={variant}
           visible={variant !== candidate || stage !== 'hired'}
           ref={variant === candidate ? newHire : undefined}
-          position={[seatX(i), 0.4, -1.57]}
+          position={[seatX(variant, i), 0.4, -1.57]}
           scale={1.22}
         >
-          <Clay
-            color="#c4973d"
-            size={[0.6, 0.38, 0.65]}
-            position={[0, -0.17, 0]}
+          <WindowSeat
+            candidate={variant}
+            color={shirts[variant]}
+            reduced={paused}
           />
-          <Shopper variant={variant + 1} pose="sit" color={shirts[variant]} />
         </group>
       ))}
     </>
@@ -344,7 +368,6 @@ export default function HiringOffice(props: Props) {
       resize={{ offsetSize: true, scroll: false }}
       camera={{ position: [0, 3.5, 9], zoom: 70, near: 0.1, far: 60 }}
       dpr={[1, 1.5]}
-      gl={{ alpha: true, antialias: true }}
     >
       <Office {...props} />
     </Canvas>
