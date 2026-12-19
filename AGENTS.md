@@ -64,5 +64,5 @@ These look like names you could tidy, but something outside the file reads them.
   - `travel/`: `check-paths`, `check-voyages`, `check-flights`, `check-waterfront`, `check-kickoff`
   - `three/`, `lake/lotus/miniatures/`: `check-miniatures`, `check-idle-miniatures`, `check-life-miniatures`, `check-sets`, `check-idle-sets`, `check-life-sets`
   - worlds: EPAM `check-epam`; EPAM + MarketData `check-idle-port`; Kontur `check-conveyors`, `check-idle-kontur`; Kontur + MarketData `check-port-town`, `check-life-port`; Lumiprobe `check-prints`; Quantori `check-controls`; AKTS and `carpet/` `check-workshop`
-  - `toys/`: `check-carving`, `check-spring`
+  - `toys/`: `check-carving`, `check-water-garden`
   - `check-life-port` has a timing flake: rerun it once alone before believing a failure.

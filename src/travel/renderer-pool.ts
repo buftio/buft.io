@@ -59,7 +59,14 @@ export function release(gl: WebGLRenderer) {
   }, 20000)
 }
 
+// A spare freed on purpose loses its context too; that loss is not news
+// for the renderer still parked here.
+const dropped = new WeakSet<EventTarget>()
+export const wasDropped = (canvas: EventTarget | null) =>
+  !!canvas && dropped.has(canvas)
+
 function drop(gl: WebGLRenderer) {
+  dropped.add(gl.domElement)
   gl.dispose()
   gl.forceContextLoss()
 }
