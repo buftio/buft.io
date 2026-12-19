@@ -1,0 +1,24 @@
+.mv {
+  isolation: isolate;
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  color: #fff1d8;
+  background: #100f19;
+  font-family: var(--font-text);
+}
+.mv-opening {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 24px;
+  background:
+    linear-gradient(#100f1955, #100f19de),
+    url('/garden-wide.avif') center / cover;
+  font: 300 clamp(16px, 1.5vw, 24px) var(--font-display);
+}
+.mv-opening h1 {
+  font-size: clamp(32px, 6vw, 96px);
+}

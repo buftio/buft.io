@@ -1,0 +1,14 @@
+import type { Metadata } from 'next'
+import { Game } from '@/toys/multiverse/game'
+import './game.css'
+
+export const metadata: Metadata = {
+  title: 'Someone Always Blinks',
+  description:
+    'Nine fires are going out on the lake. Follow a stranger through nine clay worlds in a single-player adventure.',
+  alternates: { canonical: '/play/multiverse' },
+}
+
+export default function Page() {
+  return <Game />
+}
