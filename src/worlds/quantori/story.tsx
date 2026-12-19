@@ -6,9 +6,9 @@ import { remember } from '../../kit/memory'
 import { Passage } from '../../travel/passage'
 import { Moth } from '../../cameos/moth/pendant'
 
-import '@/worlds/quantori/quantori.css'
-import '@/worlds/quantori/quantori-note.css'
-import '@/worlds/quantori/quantori-responsive.css'
+import './quantori.css'
+import './quantori-note.css'
+import './quantori-responsive.css'
 import './moth.css'
 
 import World from './world'

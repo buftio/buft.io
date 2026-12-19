@@ -3,10 +3,10 @@
 import type { StoryProps } from '../../travel/project-dialog'
 import { useGameProgress } from '../../kit/use-game-progress'
 
-import '@/worlds/yandex/yandex.css'
-import '@/worlds/yandex/yandex-flow.css'
-import '@/worlds/yandex/yandex-inbox.css'
-import '@/worlds/yandex/yandex-responsive.css'
+import './yandex.css'
+import './yandex-flow.css'
+import './yandex-inbox.css'
+import './yandex-responsive.css'
 
 import HiringOffice from './office'
 import { DeskAir } from './desk-air'

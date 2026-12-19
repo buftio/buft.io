@@ -6,7 +6,7 @@ import { hasShortcutModifier } from '@/lib/keyboard'
 import { sounds, type OrderWord } from './order'
 import { binding } from './binding'
 import { plates } from './plates'
-import '@/worlds/glite/glite-book.css'
+import './glite-book.css'
 
 const entries = [
   {

@@ -1,7 +1,7 @@
 'use client'
 
 import type { StoryProps } from '../../travel/project-dialog'
-import '@/worlds/marketdata/marketdata.css'
+import './marketdata.css'
 
 import Port from './port'
 import { Building2, Package, RadioTower, RotateCcw } from 'lucide-react'

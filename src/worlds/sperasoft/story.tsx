@@ -6,9 +6,9 @@ import { bringTeamHome } from '../../kit/memory'
 import { useGameProgress } from '../../kit/use-game-progress'
 import { useVisibleMotion } from '../../kit/use-visible-motion'
 
-import '@/worlds/sperasoft/sperasoft.css'
-import '@/worlds/sperasoft/sperasoft-sky.css'
-import '@/worlds/sperasoft/sperasoft-ramp.css'
+import './sperasoft.css'
+import './sperasoft-sky.css'
+import './sperasoft-ramp.css'
 
 import GameScene from './scene'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
