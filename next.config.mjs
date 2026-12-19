@@ -10,7 +10,6 @@ const model = (name) => {
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  transpilePackages: ['three'],
   devIndicators: false,
   agentRules: false,
   env: {

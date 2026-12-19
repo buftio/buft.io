@@ -19,8 +19,9 @@ export function useVoice() {
     }
   }, [])
   function pronounce(word: OrderWord) {
-    const audio = (player.current ??= new Audio())
-    audio.src = `/words/${word}.mp3`
+    player.current?.pause()
+    const audio = new Audio(`/words/${word}.mp3`)
+    player.current = audio
     void audio.play().catch(() => {
       // A new order can interrupt the current word. Stress is also written.
     })
