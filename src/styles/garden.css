@@ -692,17 +692,6 @@
   text-decoration-color: #ffbf9080;
   text-underline-offset: 0.2em;
 }
-.work-link {
-  color: inherit;
-  text-decoration: underline;
-  text-decoration-color: #ffdec056;
-  text-underline-offset: 0.2em;
-  white-space: nowrap;
-}
-.work-link:is(:hover, :focus-visible) {
-  color: #ffcd99;
-  text-decoration-color: currentColor;
-}
 .wabi-link:hover {
   color: #fff1dc;
 }
