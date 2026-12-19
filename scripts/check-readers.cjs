@@ -1,18 +1,12 @@
-const { chromium } = require('playwright')
 const assert = require('node:assert/strict')
 const { mkdirSync } = require('node:fs')
-const base = process.argv[2] || 'http://localhost:8771'
+const { site: base, withBrowser, device } = require('./lib/browser.cjs')
 const shots = process.argv[3]
 if (shots) mkdirSync(shots, { recursive: true })
 
 async function readers(browser, width, height) {
   const phone = width < 500
-  const page = await browser.newPage({
-    viewport: { width, height },
-    isMobile: phone,
-    hasTouch: phone,
-    reducedMotion: phone ? 'reduce' : 'no-preference',
-  })
+  const page = await browser.newPage(device({ width, height, reduced: phone }))
   page.setDefaultTimeout(9000)
   const errors = []
   page.on('pageerror', (e) => errors.push(e.message))
@@ -160,12 +154,7 @@ async function readers(browser, width, height) {
     await page.close()
   }
 }
-;(async () => {
-  const browser = await chromium.launch({ channel: 'chrome' })
-  try {
-    for (const w of [1440, 390, 320])
-      await readers(browser, w, w === 1440 ? 900 : w === 390 ? 844 : 568)
-  } finally {
-    await browser.close()
-  }
-})()
+withBrowser(async (browser) => {
+  for (const w of [1440, 390, 320])
+    await readers(browser, w, w === 1440 ? 900 : w === 390 ? 844 : 568)
+})

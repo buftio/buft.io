@@ -1,7 +1,5 @@
-const { chromium } = require('playwright')
 const assert = require('node:assert/strict')
-
-const site = process.argv[2] || 'http://localhost:8771'
+const { site, withBrowser } = require('./lib/browser.cjs')
 
 function instrument() {
   const stats = (window.gardenStats = { frames: [], lcp: 0, ready: 0 })
@@ -149,29 +147,18 @@ async function lakeMotion(browser) {
   return { idle, ripple, nightTransition, moonlight, reduced }
 }
 
-async function main() {
-  const browser = await chromium.launch({
-    channel: 'chrome',
-    headless: true,
-    args: ['--ignore-gpu-blocklist', '--enable-unsafe-swiftshader'],
-  })
-  try {
-    const samples = []
-    for (let i = 0; i < 3; i++) samples.push(await sample(browser))
-    const median = Object.fromEntries(
-      Object.keys(samples[0]).map((key) => [
-        key,
-        samples.map((s) => s[key]).sort((a, b) => a - b)[1],
-      ]),
-    )
-    console.table({ ...samples, median })
-    console.table({ fps: await lakeMotion(browser) })
-  } finally {
-    await browser.close()
-  }
-}
-
-main().catch((error) => {
+withBrowser(async (browser) => {
+  const samples = []
+  for (let i = 0; i < 3; i++) samples.push(await sample(browser))
+  const median = Object.fromEntries(
+    Object.keys(samples[0]).map((key) => [
+      key,
+      samples.map((s) => s[key]).sort((a, b) => a - b)[1],
+    ]),
+  )
+  console.table({ ...samples, median })
+  console.table({ fps: await lakeMotion(browser) })
+}).catch((error) => {
   console.error(error)
   process.exitCode = 1
 })

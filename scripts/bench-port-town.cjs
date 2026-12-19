@@ -1,7 +1,6 @@
-const { chromium } = require('playwright')
 const fs = require('node:fs')
 const assert = require('node:assert/strict')
-const base = process.argv[2] || 'http://localhost:8771'
+const { site: base, withBrowser, device } = require('./lib/browser.cjs')
 const out = process.argv[3]
 const results = {}
 
@@ -111,11 +110,7 @@ function summary({ frames, events }) {
 }
 
 async function measure(browser, slug) {
-  const page = await browser.newPage({
-    viewport: { width: 1440, height: 900 },
-    deviceScaleFactor: 1.5,
-    reducedMotion: 'no-preference',
-  })
+  const page = await browser.newPage(device({ deviceScaleFactor: 1.5 }))
   const errors = []
   page.on('pageerror', (e) => errors.push(e.message))
   await page.addInitScript(instrument)
@@ -220,18 +215,10 @@ async function measure(browser, slug) {
   assert.deepEqual(errors, [])
   await page.close()
 }
-;(async () => {
-  const browser = await chromium.launch({
-    channel: 'chrome',
-    args: ['--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
-  })
-  try {
-    const slugs = process.argv.slice(4)
-    for (const slug of slugs.length
-      ? slugs
-      : ['marketdata2022', 'kontur2017', 'epam2021'])
-      await measure(browser, slug)
-  } finally {
-    await browser.close()
-  }
-})()
+withBrowser(async (browser) => {
+  const slugs = process.argv.slice(4)
+  for (const slug of slugs.length
+    ? slugs
+    : ['marketdata2022', 'kontur2017', 'epam2021'])
+    await measure(browser, slug)
+})

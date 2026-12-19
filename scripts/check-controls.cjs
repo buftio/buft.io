@@ -1,17 +1,10 @@
 const assert = require('node:assert/strict')
-const { chromium } = require('playwright')
-const { projects } = require('../src/lib/projects.ts')
-const site = process.argv[2] || 'http://localhost:8771'
+const { site, projects, withBrowser, device } = require('./lib/browser.cjs')
 
 async function check(browser, touch) {
   const width = touch ? 390 : 1440
   const height = touch ? 844 : 900
-  const page = await browser.newPage({
-    viewport: { width, height },
-    hasTouch: touch,
-    isMobile: touch,
-    reducedMotion: touch ? 'reduce' : 'no-preference',
-  })
+  const page = await browser.newPage(device({ width, reduced: touch }))
   page.setDefaultTimeout(8000)
   const errors = []
   page.on('pageerror', (e) => errors.push(e.message))
@@ -148,12 +141,7 @@ async function check(browser, touch) {
     await page.close()
   }
 }
-;(async () => {
-  const browser = await chromium.launch({ channel: 'chrome' })
-  try {
-    await check(browser, false)
-    await check(browser, true)
-  } finally {
-    await browser.close()
-  }
-})()
+withBrowser(async (browser) => {
+  await check(browser, false)
+  await check(browser, true)
+})

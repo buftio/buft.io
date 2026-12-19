@@ -1,7 +1,6 @@
-const { chromium } = require('playwright')
 const assert = require('node:assert/strict')
 const { writeFileSync } = require('node:fs')
-const base = process.argv[2] || 'http://localhost:8771'
+const { site: base, withBrowser, device } = require('./lib/browser.cjs')
 const width = Number(process.argv[3]) || 1440
 const height = width < 700 ? 844 : 900
 const dpr = Number(process.argv[4]) || 1
@@ -77,13 +76,9 @@ function stats(frames) {
 }
 
 async function run(browser) {
-  const page = await browser.newPage({
-    viewport: { width, height },
-    deviceScaleFactor: dpr,
-    hasTouch: width < 700,
-    isMobile: width < 700,
-    reducedMotion: 'no-preference',
-  })
+  const page = await browser.newPage(
+    device({ width, height, touch: width < 700, deviceScaleFactor: dpr }),
+  )
   const errors = []
   page.on('pageerror', (e) => errors.push(e.message))
   await page.addInitScript(monitor)
@@ -230,16 +225,10 @@ async function run(browser) {
   await page.close()
 }
 
-;(async () => {
-  const browser = await chromium.launch({ channel: 'chrome', headless: true })
-  try {
-    await run(browser)
-  } finally {
-    await browser.close()
-    if (process.argv[5])
-      writeFileSync(
-        process.argv[5],
-        JSON.stringify({ base, width, height, dpr, cpu, results }, null, 2),
-      )
-  }
-})()
+withBrowser(run).finally(() => {
+  if (process.argv[5])
+    writeFileSync(
+      process.argv[5],
+      JSON.stringify({ base, width, height, dpr, cpu, results }, null, 2),
+    )
+})

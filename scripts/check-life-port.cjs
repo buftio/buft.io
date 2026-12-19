@@ -1,9 +1,8 @@
-const { chromium } = require('playwright')
 const sharp = require('sharp')
 const fs = require('node:fs')
 const assert = require('node:assert/strict')
+const { site: base, withBrowser, device } = require('./lib/browser.cjs')
 
-const base = process.argv[2] || 'http://localhost:8771'
 const dir = process.argv[3]
 if (dir) fs.mkdirSync(dir, { recursive: true })
 
@@ -13,14 +12,14 @@ async function scene(browser, slug, mobile, reduced, check) {
     mobile ? 'phone' : 'desktop',
     reduced ? 'still' : 'live',
   ].join('-')
-  const page = await browser.newPage({
-    viewport: mobile
-      ? { width: 390, height: 844 }
-      : { width: 1440, height: 900 },
-    deviceScaleFactor: 1,
-    hasTouch: mobile,
-    reducedMotion: reduced ? 'reduce' : 'no-preference',
-  })
+  const page = await browser.newPage(
+    device({
+      width: mobile ? 390 : 1440,
+      mobile: false,
+      reduced,
+      deviceScaleFactor: 1,
+    }),
+  )
   const errors = []
   page.on('pageerror', (e) => errors.push(e.message))
   await page.route('**/api/visit*', (r) => r.fulfill({ status: 204 }))
@@ -229,21 +228,13 @@ async function orchard({ page, mobile, reduced, initial, tap, wait, save }) {
   save('sale', await page.screenshot())
 }
 
-;(async () => {
-  const browser = await chromium.launch({
-    channel: 'chrome',
-    args: ['--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
-  })
-  try {
-    for (const [mobile, reduced] of [
-      [false, false],
-      [true, false],
-      [true, true],
-    ]) {
-      await scene(browser, 'marketdata2022', mobile, reduced, harbor)
-      await scene(browser, 'kontur2017', mobile, reduced, orchard)
-    }
-  } finally {
-    await browser.close()
+withBrowser(async (browser) => {
+  for (const [mobile, reduced] of [
+    [false, false],
+    [true, false],
+    [true, true],
+  ]) {
+    await scene(browser, 'marketdata2022', mobile, reduced, harbor)
+    await scene(browser, 'kontur2017', mobile, reduced, orchard)
   }
-})()
+})

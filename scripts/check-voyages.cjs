@@ -1,10 +1,14 @@
 // node scripts/check-voyages.cjs http://127.0.0.1:3262
-const { chromium } = require('playwright')
 const assert = require('node:assert/strict')
-const { projects } = require('../src/lib/projects.ts')
 const { assertLiveStory } = require('./live-story.cjs')
+const {
+  site,
+  projects,
+  withBrowser,
+  device,
+  observeScenes,
+} = require('./lib/browser.cjs')
 
-const site = process.argv[2] || 'http://localhost:8771'
 const mill = projects.find((project) => project.id === 'akts')
 const cafe = projects.find((project) => project.id === 'glite')
 const lab = projects.find((project) => project.id === 'lumiprobe')
@@ -12,7 +16,7 @@ const lab = projects.find((project) => project.id === 'lumiprobe')
 // A successful URL change alone cannot distinguish sailing from a fallback.
 // Sample the actual canvas and the hinges on the live room in the same frame.
 function instrument() {
-  const scenes = []
+  const { scenes } = window
   let lake
   const gl = WebGL2RenderingContext.prototype
   const link = gl.linkProgram
@@ -21,10 +25,6 @@ function instrument() {
       window.bloom.links++
     return link.call(this, program)
   }
-  window.__THREE_DEVTOOLS__ = new EventTarget()
-  window.__THREE_DEVTOOLS__.addEventListener('observe', ({ detail }) => {
-    if (detail.isScene) scenes.push(detail)
-  })
   window.addEventListener(
     'click',
     (e) => {
@@ -101,17 +101,11 @@ function instrument() {
 }
 
 async function test(browser, phone) {
-  const page = await browser.newPage({
-    viewport: phone
-      ? { width: 390, height: 844 }
-      : { width: 1440, height: 900 },
-    hasTouch: phone,
-    isMobile: phone,
-    reducedMotion: 'no-preference',
-  })
+  const page = await browser.newPage(device({ width: phone ? 390 : 1440 }))
   const errors = []
   page.on('pageerror', (e) => errors.push(e.message))
   await page.route('**/api/visit*', (r) => r.fulfill({ status: 204 }))
+  await observeScenes(page)
   await page.addInitScript(instrument)
   page.setDefaultTimeout(12000)
   const boarding = page.locator('main[data-shore] .crossing canvas')
@@ -279,18 +273,10 @@ async function test(browser, phone) {
   }
 }
 
-;(async () => {
-  const browser = await chromium.launch({
-    channel: 'chrome',
-    args: ['--ignore-gpu-blocklist', '--enable-unsafe-swiftshader'],
-  })
-  try {
-    await test(browser, false)
-    await test(browser, true)
-  } finally {
-    await browser.close()
-  }
-})().catch((e) => {
+withBrowser(async (browser) => {
+  await test(browser, false)
+  await test(browser, true)
+}).catch((e) => {
   console.error(e)
   process.exitCode = 1
 })

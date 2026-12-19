@@ -1,9 +1,8 @@
-const { chromium } = require('playwright')
 const assert = require('node:assert/strict')
 const { mkdirSync } = require('node:fs')
 const sharp = require('sharp')
 const { observeLake } = require('./lake-observer.cjs')
-const site = process.argv[2] || 'http://localhost:8771'
+const { site, withBrowser, device } = require('./lib/browser.cjs')
 const output = process.argv[3]
 if (output) mkdirSync(output, { recursive: true })
 
@@ -26,12 +25,7 @@ async function changed(a, b) {
 
 async function check(browser, width, height, reduced) {
   const phone = width < 500
-  const page = await browser.newPage({
-    viewport: { width, height },
-    hasTouch: phone,
-    isMobile: phone,
-    reducedMotion: reduced ? 'reduce' : 'no-preference',
-  })
+  const page = await browser.newPage(device({ width, height, reduced }))
   const errors = []
   page.on('pageerror', (e) => errors.push(e.message))
   await page.route('**/api/visit*', (r) => r.fulfill({ status: 204 }))
@@ -196,13 +190,8 @@ async function check(browser, width, height, reduced) {
   }
 }
 
-;(async () => {
-  const browser = await chromium.launch({ channel: 'chrome' })
-  try {
-    await check(browser, 1440, 900, false)
-    await check(browser, 390, 844, false)
-    await check(browser, 390, 844, true)
-  } finally {
-    await browser.close()
-  }
-})()
+withBrowser(async (browser) => {
+  await check(browser, 1440, 900, false)
+  await check(browser, 390, 844, false)
+  await check(browser, 390, 844, true)
+})

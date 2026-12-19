@@ -1,15 +1,13 @@
-const { chromium } = require('playwright')
 const assert = require('node:assert/strict')
-const { projects } = require('../src/lib/projects.ts')
 const { assertLiveStory } = require('./live-story.cjs')
-const base = process.argv[2] || 'http://localhost:8771'
+const {
+  site: base,
+  projects,
+  withBrowser,
+  device,
+} = require('./lib/browser.cjs')
 
-const phone = {
-  viewport: { width: 390, height: 844 },
-  hasTouch: true,
-  isMobile: true,
-  deviceScaleFactor: 1.5,
-}
+const phone = device({ width: 390, deviceScaleFactor: 1.5 })
 
 async function lake(browser, options) {
   const page = await browser.newPage(options)
@@ -127,13 +125,8 @@ async function crossings(browser, options) {
   await page.close()
 }
 
-;(async () => {
-  const browser = await chromium.launch({ channel: 'chrome' })
-  try {
-    await revisit(browser)
-    await crossings(browser, { viewport: { width: 1440, height: 900 } })
-    await crossings(browser, phone)
-  } finally {
-    await browser.close()
-  }
-})()
+withBrowser(async (browser) => {
+  await revisit(browser)
+  await crossings(browser, { viewport: { width: 1440, height: 900 } })
+  await crossings(browser, phone)
+})

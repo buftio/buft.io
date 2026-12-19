@@ -1,17 +1,14 @@
-const { chromium } = require('playwright')
 const assert = require('node:assert/strict')
+const { site, withBrowser, device } = require('./lib/browser.cjs')
 
-const site = process.argv[2] || 'http://localhost:8771'
 async function run(browser, phone, flat, still) {
-  const page = await browser.newPage({
-    viewport: phone
-      ? { width: 390, height: 844 }
-      : { width: 1440, height: 900 },
-    isMobile: phone,
-    hasTouch: phone,
-    deviceScaleFactor: phone ? 2 : 1,
-    reducedMotion: still ? 'reduce' : 'no-preference',
-  })
+  const page = await browser.newPage(
+    device({
+      width: phone ? 390 : 1440,
+      reduced: still,
+      deviceScaleFactor: phone ? 2 : 1,
+    }),
+  )
   const errors = []
   page.setDefaultTimeout(8500)
   page.on('pageerror', (e) => errors.push(e.message))
@@ -186,24 +183,12 @@ async function run(browser, phone, flat, still) {
     await page.close()
   }
 }
-;(async () => {
-  const browser = await chromium.launch({
-    channel: 'chrome',
-    args: [
-      '--ignore-gpu-blocklist',
-      '--enable-unsafe-swiftshader',
-      '--mute-audio',
-    ],
-  })
-  try {
-    await run(browser, false, false, false)
-    await run(browser, true, false, false)
-    await run(browser, true, false, true)
-    await run(browser, true, true, true)
-  } finally {
-    await browser.close()
-  }
-})().catch((e) => {
+withBrowser(async (browser) => {
+  await run(browser, false, false, false)
+  await run(browser, true, false, false)
+  await run(browser, true, false, true)
+  await run(browser, true, true, true)
+}).catch((e) => {
   console.error(e)
   process.exitCode = 1
 })

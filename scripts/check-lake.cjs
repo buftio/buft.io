@@ -1,17 +1,12 @@
-const { chromium } = require('playwright')
 const assert = require('node:assert/strict')
 
-const base = process.argv[2] || 'http://localhost:8771'
-
 const { observeLake } = require('./lake-observer.cjs')
+const { site: base, withBrowser, device } = require('./lib/browser.cjs')
 
 async function check(browser, width, height, touch) {
-  const page = await browser.newPage({
-    viewport: { width, height },
-    isMobile: touch,
-    hasTouch: touch,
-    reducedMotion: touch ? 'reduce' : 'no-preference',
-  })
+  const page = await browser.newPage(
+    device({ width, height, touch, reduced: touch }),
+  )
   page.setDefaultTimeout(15000)
   const errors = []
   page.on('pageerror', (e) => errors.push(e.message))
@@ -124,22 +119,10 @@ async function check(browser, width, height, touch) {
   }
 }
 
-;(async () => {
-  const browser = await chromium.launch({
-    channel: 'chrome',
-    args: [
-      '--ignore-gpu-blocklist',
-      '--enable-unsafe-swiftshader',
-      '--mute-audio',
-    ],
-  })
-  try {
-    await check(browser, 1440, 900, false)
-    await check(browser, 390, 844, true)
-  } finally {
-    await browser.close()
-  }
-})().catch((e) => {
+withBrowser(async (browser) => {
+  await check(browser, 1440, 900, false)
+  await check(browser, 390, 844, true)
+}).catch((e) => {
   console.error(e)
   process.exitCode = 1
 })

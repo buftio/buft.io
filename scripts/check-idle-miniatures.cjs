@@ -1,20 +1,19 @@
 const assert = require('node:assert/strict')
 const { mkdirSync } = require('node:fs')
-const { chromium } = require('playwright')
+const {
+  site: base,
+  withBrowser,
+  device,
+  observeScenes,
+} = require('./lib/browser.cjs')
 
-const base = process.argv[2] || 'http://localhost:8771'
 const output = process.argv[3]
 if (output) mkdirSync(output, { recursive: true })
 
 async function inspect(browser, phone, reduced = false) {
   const width = phone ? 390 : 1440
   const id = width + (reduced ? '-still' : '')
-  const page = await browser.newPage({
-    viewport: { width, height: phone ? 844 : 900 },
-    isMobile: phone,
-    hasTouch: phone,
-    reducedMotion: reduced ? 'reduce' : 'no-preference',
-  })
+  const page = await browser.newPage(device({ width, reduced }))
   const errors = []
   page.on('pageerror', (e) => errors.push(e.message))
   page.on('console', (m) => {
@@ -23,14 +22,8 @@ async function inspect(browser, phone, reduced = false) {
   })
   page.setDefaultTimeout(18000)
   await page.route('**/api/visit*', (r) => r.fulfill({ status: 204 }))
+  await observeScenes(page)
   await page.addInitScript(() => {
-    const scenes = []
-    window.__THREE_DEVTOOLS__ = new EventTarget()
-    window.__THREE_DEVTOOLS__.addEventListener('observe', ({ detail }) => {
-      if (detail.isScene) scenes.push(detail)
-    })
-    window.piece = (name) =>
-      scenes.find((s) => s.getObjectByName(name))?.getObjectByName(name)
     window.steam = () => {
       const vapor = piece('tea-steam')
       for (let parent = vapor; parent; parent = parent.parent)
@@ -152,13 +145,8 @@ async function inspect(browser, phone, reduced = false) {
   }
 }
 
-;(async () => {
-  const browser = await chromium.launch({ channel: 'chrome' })
-  try {
-    await inspect(browser, false)
-    await inspect(browser, true)
-    await inspect(browser, true, true)
-  } finally {
-    await browser.close()
-  }
-})()
+withBrowser(async (browser) => {
+  await inspect(browser, false)
+  await inspect(browser, true)
+  await inspect(browser, true, true)
+})

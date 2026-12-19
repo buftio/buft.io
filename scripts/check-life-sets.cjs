@@ -1,9 +1,8 @@
-const { chromium } = require('playwright')
 const assert = require('node:assert/strict')
 const { mkdirSync } = require('node:fs')
 const sharp = require('sharp')
 const { settledPitch, assertRemembered } = require('./live-story.cjs')
-const base = process.argv[2] || 'http://localhost:8771'
+const { site: base, withBrowser, device } = require('./lib/browser.cjs')
 const captures = process.argv[3]
 if (captures) mkdirSync(captures, { recursive: true })
 
@@ -27,12 +26,7 @@ async function changed(before, after, area) {
 async function check(browser, width, height, reduced = false) {
   const phone = width < 500
   const name = width + (reduced ? '-still' : '')
-  const page = await browser.newPage({
-    viewport: { width, height },
-    hasTouch: phone,
-    isMobile: phone,
-    reducedMotion: reduced ? 'reduce' : 'no-preference',
-  })
+  const page = await browser.newPage(device({ width, height, reduced }))
   page.setDefaultTimeout(15000)
   const errors = []
   page.on('pageerror', (e) => errors.push(e.message))
@@ -264,13 +258,8 @@ async function check(browser, width, height, reduced = false) {
   }
 }
 
-;(async () => {
-  const browser = await chromium.launch({ channel: 'chrome', headless: true })
-  try {
-    await check(browser, 1440, 900)
-    await check(browser, 390, 844)
-    await check(browser, 390, 844, true)
-  } finally {
-    await browser.close()
-  }
-})()
+withBrowser(async (browser) => {
+  await check(browser, 1440, 900)
+  await check(browser, 390, 844)
+  await check(browser, 390, 844, true)
+})

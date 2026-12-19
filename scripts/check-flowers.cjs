@@ -1,8 +1,13 @@
-const { chromium } = require('playwright')
 const { strict: assert } = require('node:assert')
-const { projects, projectPosition } = require('../src/lib/projects.ts')
 const { assertLiveStory } = require('./live-story.cjs')
-const site = process.argv[2] || 'http://localhost:8771'
+const {
+  site,
+  projects,
+  projectPosition,
+  withBrowser,
+  device,
+  observeScenes,
+} = require('./lib/browser.cjs')
 
 async function checkMarks(nav) {
   const row = await nav
@@ -37,7 +42,7 @@ async function checkMarks(nav) {
 async function checkWaterline(page) {
   const track = await page.evaluate(async () => {
     let wave, holder
-    window.garden.traverse((object) => {
+    window.scenes[0].traverse((object) => {
       const uniforms = object.material?.uniforms
       if (uniforms?.floatPose) wave = uniforms.floatPose.value
       if (uniforms?.split?.value > 0) holder = object.parent
@@ -72,15 +77,13 @@ async function checkWaterline(page) {
 }
 
 async function visit(browser, phone, { reduced = false, legacy = false } = {}) {
-  const page = await browser.newPage({
-    viewport: phone
-      ? { width: 390, height: 844 }
-      : { width: 1440, height: 900 },
-    hasTouch: phone,
-    isMobile: phone,
-    deviceScaleFactor: phone ? 2 : 1,
-    reducedMotion: reduced ? 'reduce' : 'no-preference',
-  })
+  const page = await browser.newPage(
+    device({
+      width: phone ? 390 : 1440,
+      reduced,
+      deviceScaleFactor: phone ? 2 : 1,
+    }),
+  )
   const errors = []
   page.on('pageerror', (e) => errors.push(e.message))
   page.on('console', (m) => {
@@ -95,13 +98,7 @@ async function visit(browser, phone, { reduced = false, legacy = false } = {}) {
       })
   }, legacy)
   const checkWaves = !legacy && !reduced
-  if (checkWaves)
-    await page.addInitScript(() => {
-      const tracker = (window.__THREE_DEVTOOLS__ = new EventTarget())
-      tracker.addEventListener('observe', ({ detail }) => {
-        if (detail.isScene) window.garden ??= detail
-      })
-    })
+  if (checkWaves) await observeScenes(page)
   const watch = () =>
     page.evaluate(() => {
       window.journeys = []
@@ -151,7 +148,7 @@ async function visit(browser, phone, { reduced = false, legacy = false } = {}) {
   }
   const tap = async (index) => {
     const [x, y] = await page.evaluate((center) => {
-      const { camera, gl } = window.garden.__r3f.root.getState()
+      const { camera, gl } = window.scenes[0].__r3f.root.getState()
       const r = gl.domElement.getBoundingClientRect()
       const point = camera.position.clone().fromArray(center)
       point.y += 0.61
@@ -336,22 +333,13 @@ async function checkPacing(browser) {
   }
 }
 
-async function main() {
-  const browser = await chromium.launch({
-    channel: 'chrome',
-    args: ['--ignore-gpu-blocklist', '--enable-unsafe-swiftshader'],
-  })
-  try {
-    await checkPacing(browser)
-    await visit(browser, false)
-    await visit(browser, true)
-    await visit(browser, false, { legacy: true })
-    await visit(browser, true, { reduced: true })
-  } finally {
-    await browser.close()
-  }
-}
-main().catch((e) => {
+withBrowser(async (browser) => {
+  await checkPacing(browser)
+  await visit(browser, false)
+  await visit(browser, true)
+  await visit(browser, false, { legacy: true })
+  await visit(browser, true, { reduced: true })
+}).catch((e) => {
   console.error(e)
   process.exitCode = 1
 })

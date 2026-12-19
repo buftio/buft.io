@@ -1,8 +1,6 @@
-const { chromium } = require('playwright')
 const assert = require('node:assert/strict')
-const { projects } = require('../src/lib/projects.ts')
 const { assertLiveStory, storyLoop, storyDoor } = require('./live-story.cjs')
-const site = process.argv[2] || 'http://localhost:8771'
+const { site, projects, withBrowser, device } = require('./lib/browser.cjs')
 
 const route = process.argv[3] || 'tour'
 const phone = process.argv[4] === 'phone'
@@ -171,24 +169,10 @@ async function measure(page) {
   else console.table(results)
 }
 
-;(async () => {
-  const browser = await chromium.launch({
-    channel: 'chrome',
-    args: ['--ignore-gpu-blocklist', '--enable-unsafe-swiftshader'],
-  })
-  try {
-    await measure(
-      await browser.newPage({
-        viewport: phone
-          ? { width: 390, height: 844 }
-          : { width: 1440, height: 900 },
-        isMobile: phone,
-        hasTouch: phone,
-        deviceScaleFactor: 1.5,
-        reducedMotion: 'no-preference',
-      }),
-    )
-  } finally {
-    await browser.close()
-  }
-})()
+withBrowser(async (browser) => {
+  await measure(
+    await browser.newPage(
+      device({ width: phone ? 390 : 1440, deviceScaleFactor: 1.5 }),
+    ),
+  )
+})

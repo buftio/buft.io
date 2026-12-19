@@ -127,7 +127,7 @@ Inside each story compare browser callbacks with frames containing WebGL draws. 
 
 ## Playing through the scenes
 
-Start a local production build and use a separate terminal for the checks. Each script starts Chrome in a fresh browser context. Use the Playwright installation above.
+Start a local production build and use a separate terminal for the checks. Each script starts Chrome in a fresh browser context. Use the Playwright installation above. The scripts share their setup in `scripts/lib/browser.cjs`: the site URL from the first argument (default `http://localhost:8771`), headless system Chrome (set `HEADED=1` to watch), the desktop and 390 × 844 phone contexts, and a list of every three.js scene on the page.
 
 ```sh
 export NODE_PATH="$tools_dir/node_modules"
@@ -137,11 +137,26 @@ node scripts/check-search.mjs
 for scene in controls lake worlds paths waterfront workshop miniatures port-town epam sets carving spring; do
   node "scripts/check-$scene.cjs" "$site" || break
 done
+for scene in flowers revisits readers prints recovery conveyors kickoff; do
+  node "scripts/check-$scene.cjs" "$site" || break
+done
 ```
 
 The controls check swipes across the water and slides along the project marks with mouse and touch. A quick phone swipe moves one stop. The strip lets you cross multiple projects and lift your finger to stay on a preview. The check also follows focus into and out of full screen.
 
-The lake check reads the ripple uniforms sent to WebGL and checks the separate saves for the cube and Water garden with mouse and touch. The worlds check covers direct links before JavaScript, keyboard navigation, browser history and the trip home. The paths check orders a new rug, follows it through the worlds, retraces the route, checks the shortcuts across the bay, and goes by river with JavaScript disabled. The other checks play through the individual stories. Run the performance scripts separately so the other Chrome instances do not compete for frames.
+The lake check reads the ripple uniforms sent to WebGL and checks the separate saves for the cube and Water garden with mouse and touch. The worlds check covers direct links before JavaScript, keyboard navigation, browser history and the trip home. The paths check orders a new rug, follows it through the worlds, retraces the route, checks the shortcuts across the bay, and goes by river with JavaScript disabled. The other checks in the first loop play through the individual stories. Run the performance scripts separately so the other Chrome instances do not compete for frames.
+
+The second loop covers the edges between the stories:
+
+| Check     | What it guards                                                                                                                                    |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| flowers   | The project marks and lotus flowers on the lake: entering every project from its flower, the launch and reveal steps, and the waterline bob.      |
+| revisits  | Visiting each project twice from the lake releases its room, measured with forced garbage collection, on desktop and phone.                       |
+| readers   | The CV, its print layout and save button, returning from the CV and credits to the same scroll position, the 404 page, at 1440, 390 and 320 wide. |
+| prints    | With WebGL unavailable, every project falls back to its illustration, navigation still works, and the scenes come back once the GPU does.         |
+| recovery  | Retry after a failed model download, slow or failed visits, WebGL context loss in idle scenes, progressive EPAM lens tiles and return focus.      |
+| conveyors | Kontur from registration through all six conveyors, the orbit and replay, by keyboard with reduced motion and by touch.                           |
+| kickoff   | Sperasoft from the art and captain through the ramp, catch, chute, kickoff and goal, then the pause and the physics settling at rest.             |
 
 In Quantori, assemble the paper after binding all three fragments. Selecting a piece leaves the frame blank. A wrong drag should return the piece to the tray. Try a tap on a piece followed by a tap in the frame. With a keyboard, pick up a piece with Enter or Space, use the arrows to choose a position, then confirm with Enter or Space. Escape cancels the choice. Only a matching piece should stay in the frame.
 

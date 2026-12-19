@@ -1,19 +1,16 @@
-const { chromium } = require('playwright')
 const assert = require('node:assert/strict')
 const { mkdirSync } = require('node:fs')
+const {
+  site: base,
+  withBrowser,
+  device,
+  observeScenes,
+} = require('./lib/browser.cjs')
 
-const base = process.argv[2] || 'http://localhost:8771'
 const output = process.argv[3]
 if (output) mkdirSync(output, { recursive: true })
 
 function observe() {
-  const scenes = []
-  window.__THREE_DEVTOOLS__ = new EventTarget()
-  window.__THREE_DEVTOOLS__.addEventListener('observe', ({ detail }) => {
-    if (detail.isScene) scenes.push(detail)
-  })
-  window.piece = (name) =>
-    scenes.find((scene) => scene.getObjectByName(name))?.getObjectByName(name)
   const gl = WebGL2RenderingContext.prototype
   const clear = gl.clear
   gl.clear = function (mask) {
@@ -33,12 +30,7 @@ function observe() {
 async function check(browser, width, reduced = false) {
   const phone = width < 500
   const id = width + (reduced ? '-still' : '')
-  const page = await browser.newPage({
-    viewport: { width, height: phone ? 844 : 900 },
-    isMobile: phone,
-    hasTouch: phone,
-    reducedMotion: reduced ? 'reduce' : 'no-preference',
-  })
+  const page = await browser.newPage(device({ width, reduced }))
   const errors = []
   const shot = async (name) => {
     if (output)
@@ -50,6 +42,7 @@ async function check(browser, width, reduced = false) {
   page.on('pageerror', (e) => errors.push(e.message))
   await page.route('**/api/visit*', (r) => r.fulfill({ status: 204 }))
   page.setDefaultTimeout(9500)
+  await observeScenes(page)
   await page.addInitScript(observe)
   try {
     await page.goto(base + '/p/kontur2017')
@@ -122,13 +115,8 @@ async function check(browser, width, reduced = false) {
     await page.close()
   }
 }
-;(async () => {
-  const browser = await chromium.launch({ channel: 'chrome' })
-  try {
-    await check(browser, 1440)
-    await check(browser, 390)
-    await check(browser, 390, true)
-  } finally {
-    await browser.close()
-  }
-})()
+withBrowser(async (browser) => {
+  await check(browser, 1440)
+  await check(browser, 390)
+  await check(browser, 390, true)
+})
