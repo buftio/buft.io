@@ -23,9 +23,14 @@ const nextConfig = {
     const fresh = [
       { key: 'Cache-Control', value: 'public, max-age=0, must-revalidate' },
     ]
-    return ['/', '/cv', '/thanks', '/play/carving', '/p/:slug'].map(
-      (source) => ({ source, headers: fresh }),
-    )
+    return [
+      '/',
+      '/cv',
+      '/thanks',
+      '/play/carving',
+      '/play/multiverse',
+      '/p/:slug',
+    ].map((source) => ({ source, headers: fresh }))
   },
   async redirects() {
     return [
