@@ -1,6 +1,11 @@
-import { Vector4, type MeshStandardMaterial } from 'three'
+import { waterLevel } from '../lib/projects.ts'
+import { Vector4, type MeshStandardMaterial, type Texture } from 'three'
 
 export const lakeSky = () => ({
+  painting: { value: null as Texture | null },
+  dawn: { value: 0 },
+  discScale: { value: 1 },
+  arrival: { value: 0 },
   moon: { value: 0 },
   sun: { value: new Vector4(0, 0, 0, 0) },
   crop: { value: new Vector4() },
@@ -47,14 +52,57 @@ export function backlight(
           '#include <begin_vertex>',
           '#include <begin_vertex>\n mineral = position;',
         )
+    shader.vertexShader =
+      'uniform float arrival; uniform vec4 sun; varying float elevation; varying vec3 plate;\n' +
+      shader.vertexShader.replace(
+        '#include <project_vertex>',
+        `
+        #include <project_vertex>
+        elevation = (modelMatrix * vec4(transformed,1.)).y;
+        ${
+          stone
+            ? ''
+            : `
+        if (arrival < .73) {
+          float seat = smoothstep(.395,.73,arrival);
+          vec2 source = (vec2(sun.x,min(.794,sun.y))*2.-1.)/vec2(projectionMatrix[0][0],projectionMatrix[1][1]);
+          vec3 center = (viewMatrix * vec4(.52,1.22,-.07,1.)).xyz;
+          mvPosition.xy += (-source*center.z-center.xy)*(1.-seat);
+          gl_Position = projectionMatrix*mvPosition;
+          plate = gl_Position.xyw;
+        }
+        `
+        }
+      `,
+      )
     shader.fragmentShader = `
-      ${stone ? 'varying vec3 mineral;' : ''}
+      varying float elevation;
+      ${stone ? 'varying vec3 mineral;' : 'varying vec3 plate;'}
+      uniform float arrival;
+      uniform float dawn;
       uniform float daylight;
       uniform float moon;
+      ${
+        stone
+          ? ''
+          : `
+      uniform float time;
+      uniform float shore;
+      uniform float discHeight;
+      uniform vec4 crop;
+      uniform sampler2D painting;
+      ${sunlight}
+      `
+      }
       ${shader.fragmentShader}
     `.replace(
       '#include <opaque_fragment>',
       `
+      ${
+        stone
+          ? `if (arrival < .45 && elevation < ${waterLevel}) discard;`
+          : 'if (arrival < .37) discard;'
+      }
       vec3 view = normalize(vViewPosition);
       float grazing = 1. - clamp(dot(view,normal), 0., 1.);
       float up = .55 + .45*normal.y;
@@ -82,14 +130,49 @@ export function backlight(
         outgoingLight += vec3(.02,.025,.044)*thread*(1.-up);
       `
       }
+      if (arrival < 1. || dawn < 1.) {
+        float lit = smoothstep(.49,.85,dawn)*smoothstep(.52,1.,arrival);
+        outgoingLight *= mix(${stone ? '.24' : '.1'},1.,lit);
+        outgoingLight += light * pow(grazing, 5.) * (1.-lit) * up * (.41 + .52*smoothstep(.57,.9,arrival));
+      }
       #include <opaque_fragment>
       `,
     )
+    // Start with the light behind the figure, including cloud
+    // detail. As the glare recedes, the silhouette catches a bright rim.
+    if (!stone)
+      shader.fragmentShader = shader.fragmentShader.replace(
+        '#include <dithering_fragment>',
+        `
+        #include <dithering_fragment>
+        if (arrival < .53) {
+          vec2 skyUV = (.5+.5*plate.xy/plate.z)*crop.xy+crop.zw;
+          skyUV.y -= min(shore,skyUV.y*.36);
+          vec2 offset = (skyUV-vec2(.6574,.6825))*vec2(2.,1.);
+          vec3 sunlit = veil(textureLod(painting,skyUV,0.).rgb,skyUV);
+          if (dawn < 1.) sunlit = firstLight(sunlit,offset);
+          float shadow = smoothstep(.37,.418+.112*grazing*grazing,arrival);
+          gl_FragColor.rgb = max(sunlit*(1.-shadow),gl_FragColor.rgb*shadow);
+        }
+      `,
+      )
   }
 }
 
 // In the painting's coordinate system, the tree line is at .457.
-export const atmosphere = `
+const sunlight = `
+  vec3 firstLight(vec3 color, vec2 d) {
+    float radius = length(d);
+    float focus = 1.-smoothstep(.117,.212,radius);
+    float morning = smoothstep(.04,.38,dawn);
+    float lit = smoothstep(.49,.8,dawn - .16*min(1., radius*1.74));
+    vec3 shade = mix(vec3(.62,.50,.65),vec3(.625,.47,.51),morning);
+    float transmission = smoothstep(.28,.79,dawn);
+    color *= mix(shade, vec3(1.), max(focus,lit));
+    color *= mix(vec3(1.,.67,.65),vec3(1.),transmission);
+    return color + vec3(.055,.029,.008) * sin(lit*3.14159) * (1.-focus);
+  }
+
   vec3 veil(vec3 color, vec2 uv) {
     vec2 sun = (uv - vec2(.6574,.6825)) * vec2(2.,1.);
     vec3 tint = mix(vec3(1.,.58,.205),vec3(.33,.61,1.),moon);
@@ -97,7 +180,7 @@ export const atmosphere = `
       float radius = length(sun - vec2(0.,discHeight));
       float sky = smoothstep(.46,.68,uv.y);
       float halo = 1. - smoothstep(.066,.373,radius);
-      color += tint * halo * daylight * (.028+.143*sky);
+      color += tint * halo * daylight * (.028+.143*sky)*smoothstep(.15,.5,dawn);
       if (uv.y < .54) {
         float wind = time*.005;
         float x = sun.x;
@@ -111,6 +194,10 @@ export const atmosphere = `
     return color;
   }
 
+`
+
+export const atmosphere = `
+  ${sunlight}
   // Approximate the rock tiers and seated figure with soft ellipsoids.
   float reflectionMask(vec3 ray, vec3 center, vec3 radii, float blur) {
     vec3 v = ray / radii;
@@ -127,7 +214,8 @@ export const atmosphere = `
     float side = dot(across,fromRock);
     float swell = .17*wave + wind.y + tilt.y;
     float fine = capillary(surface.xz,wind,time);
-    float path = 1.-smoothstep(.0,.125,abs(uv.x-.657+.019*wind.x+.004*wave));
+    float spread = mix(.125, .028 + .29 * max(0.,.457-uv.y), .34);
+    float path = 1.-smoothstep(.0,spread,abs(uv.x-.657+.019*wind.x+.004*wave));
     float crest = smoothstep(.28,1.15,swell+.52*fine);
     float flash = crest*path;
     vec3 sky = mix(vec3(1.,.68,.34),vec3(.49,.74,1.), moon);
@@ -135,7 +223,7 @@ export const atmosphere = `
     color += sky * (flash*(.1+.37*daylight)+sparkle);
     color *= 1.+.085*clamp(swell,-1.,1.);
 
-    if (depth > -3. && depth < 8.5 && abs(side) < 4.) {
+    if (island > 0. && depth > -3. && depth < 8.5 && abs(side) < 4.) {
       vec3 ray = normalize((surface-cameraPosition)*vec3(1.,-1.,1.));
       ray.xz += across*(.022*wave+.109*wind.x+.12*tilt.x);
       ray.y += .122*swell+.04*tilt.y;
@@ -145,7 +233,7 @@ export const atmosphere = `
       float lower = reflectionMask(ray,base,vec3(1.96,1.12,1.99),blur);
       float upper = reflectionMask(ray,base+vec3(.28,1.04,.88),vec3(1.58,.9,1.36),blur);
       float cloak = reflectionMask(ray,base+vec3(-.12,2.86,1.94),vec3(.72,1.39,.83),blur+.13);
-      float ink = max(max(lower,upper*.94),cloak*.78)*(1.-fade);
+      float ink = max(max(lower,upper*.94),cloak*.78*smoothstep(.53,.8,arrival))*(1.-fade)*smoothstep(.03,.36,arrival);
       color = mix(color, vec3(.063,.035,.078),ink*clamp(.86-.11*swell,.47,.96));
       color += (flash*.11+sparkle*.29) * sky * ink;
     }

@@ -76,6 +76,68 @@ async function checkWaterline(page) {
   )
 }
 
+function flowerSpot(page, index) {
+  return page.evaluate((center) => {
+    const { camera, gl } = window.scenes[0].__r3f.root.getState()
+    const r = gl.domElement.getBoundingClientRect()
+    const point = camera.position.clone().fromArray(center)
+    point.y += 0.61
+    point.project(camera)
+    return [
+      r.left + (r.width * (1 + point.x)) / 2,
+      r.top + (r.height * (1 - point.y)) / 2,
+    ]
+  }, projectPosition(index))
+}
+
+async function skipOnWater(browser, phone) {
+  const page = await browser.newPage(device({ width: phone ? 390 : 1440 }))
+  try {
+    await observeScenes(page)
+    await page.goto(site, { waitUntil: 'domcontentloaded' })
+    await page.waitForSelector('.garden-canvas.is-live[data-assembling]')
+    await page.waitForTimeout(1100)
+    const [x, y] = await flowerSpot(page, 0)
+    const scale = await page.evaluate(() => {
+      let value
+      window.scenes[0].traverse(({ material }) => {
+        if (material?.uniforms?.blooms)
+          value = material.uniforms.blooms.value[0]
+      })
+      return value
+    })
+    assert.equal(scale, 0, 'Glite has not bloomed yet')
+    if (phone) await page.touchscreen.tap(x, y)
+    else {
+      await page.mouse.move(x, y)
+      assert.notEqual(
+        await page
+          .locator('.garden-canvas canvas')
+          .evaluate((el) => el.style.cursor),
+        'pointer',
+      )
+      // Release after the skip has revealed the flower under the mouse.
+      await page.mouse.click(x, y, { delay: 100 })
+    }
+    await page
+      .locator('.garden-canvas[data-assembling]')
+      .waitFor({ state: 'detached', timeout: 700 })
+    await page.waitForTimeout(1000)
+    assert.equal(new URL(page.url()).pathname, '/')
+    assert.equal(await page.locator('dialog[open]').count(), 0)
+    const [u, v] = await flowerSpot(page, 0)
+    if (phone) await page.touchscreen.tap(u, v)
+    else await page.mouse.click(u, v)
+    await page.waitForURL('**/p/glite2025', { timeout: 5000 })
+    console.log(
+      phone ? 'Touch' : 'Mouse',
+      'empty water skips, grown flower opens',
+    )
+  } finally {
+    await page.close()
+  }
+}
+
 async function visit(browser, phone, { reduced = false, legacy = false } = {}) {
   const page = await browser.newPage(
     device({
@@ -147,17 +209,7 @@ async function visit(browser, phone, { reduced = false, legacy = false } = {}) {
     )
   }
   const tap = async (index) => {
-    const [x, y] = await page.evaluate((center) => {
-      const { camera, gl } = window.scenes[0].__r3f.root.getState()
-      const r = gl.domElement.getBoundingClientRect()
-      const point = camera.position.clone().fromArray(center)
-      point.y += 0.61
-      point.project(camera)
-      return [
-        r.left + (r.width * (1 + point.x)) / 2,
-        r.top + (r.height * (1 - point.y)) / 2,
-      ]
-    }, projectPosition(index))
+    const [x, y] = await flowerSpot(page, index)
     if (phone) return page.touchscreen.tap(x, y)
     await page.mouse.move(x, y)
     await page.waitForTimeout(190)
@@ -334,6 +386,7 @@ async function checkPacing(browser) {
 }
 
 withBrowser(async (browser) => {
+  for (const phone of [false, true]) await skipOnWater(browser, phone)
   await checkPacing(browser)
   await visit(browser, false)
   await visit(browser, true)

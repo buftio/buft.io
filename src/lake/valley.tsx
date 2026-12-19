@@ -4,6 +4,8 @@ import { useFrame, useLoader, useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { windMap, waterMotion } from './water'
+import { assembly } from './assembly'
+import { landscapeLayers, ridges } from './ridges'
 import { Lanterns } from './lanterns'
 import { atmosphere, frameSky, type LakeSky } from './sunset'
 import { rippleMotion, type Ripples } from './ripples'
@@ -31,9 +33,14 @@ const landscape = `
   uniform vec4 crop;
   uniform float time;
   uniform float shore;
+  uniform float dawn;
+  uniform float discScale;
+  uniform float island;
+  uniform float arrival;
   uniform float moon;
   ${skyMotion}
   ${atmosphere}
+  ${landscapeLayers}
   void main() {
     vec2 uv = coord*crop.xy+crop.zw;
     uv.y -= min(shore, uv.y * .36);
@@ -58,6 +65,11 @@ const landscape = `
       }
     }
     vec3 color = texture2D(painting, uv).rgb;
+    if (dawn < .52 && uv.y > .457) color = rise(uv,color);
+    if (dawn < .52 && skyUV.y < .52) {
+      float edge = 1.-smoothstep(.0,.061,abs(skyUV.y-.457));
+      color = mix(color,vec3(.55,.21,.11),edge*(1.-smoothstep(.06,.31,dawn)));
+    }
     if (water) {
       float incidence = -normalize(sightline).y;
       float nearWater = smoothstep(.12,.53,incidence);
@@ -66,6 +78,7 @@ const landscape = `
       vec2 mirror = vec2(skyUV.x,.457+elevation);
       mirror += vec2(.013,.051) * (wind+tilt+vec2(.12,.23)*wave);
       vec3 skyColor = textureLod(painting,mirror,2.45).rgb;
+      if (dawn < .52) skyColor = rise(mirror,skyColor);
       vec3 deep = vec3(.087,.043,.119);
       color = mix(color, skyColor, lake*(.30+.13*nearWater));
       color = mix(color, deep, lake*(.045+.32*nearWater));
@@ -97,6 +110,27 @@ const landscape = `
     }
     vec3 glint = mix(vec3(.53,.36,.18),vec3(.26,.39,.59),moon);
     color += lake * (glint * max(shine,0.) + color * .65 * min(shine,0.));
+    if (dawn < 1.) {
+      vec2 d = (skyUV-vec2(.6574,.6825))*vec2(2.,1.);
+      color = firstLight(color,d);
+      if (water) {
+        // Soft copper beneath the individual wave crests. At the far
+        // bank the highlights merge into a narrow band of light.
+        float depth = .457-skyUV.y;
+        float dx = abs(d.x+.012*wind.x+.003*wave);
+        float core = exp(-dx/(.009+depth*.102));
+        float gleam = smoothstep(.21,.7,wind.y+.27*wave);
+        float spark = mix(.55,gleam,smoothstep(.01,.13,depth));
+        float strength = (1.-smoothstep(.24,.6,dawn))*(1.-smoothstep(.045,.36,depth));
+        color += vec3(.43,.156,.067)*exp(-dx*16.)*strength;
+        color += vec3(1.,.77,.42)*core*strength*(.14+1.51*spark);
+      }
+      float thread = exp(-abs(skyUV.y-.457)*720.-abs(d.x)*5.);
+      color += vec3(.95,.45,.17)*thread*(1.-smoothstep(.06,.32,dawn));
+    }
+    if (water && arrival > 0. && arrival < .8) {
+      color += glint*smoothstep(.0,.04,.457-skyUV.y)*.78*breakingWave(p,wind,arrival);
+    }
     gl_FragColor = vec4(color,1.);
   }`
 
@@ -126,40 +160,59 @@ export function Valley({
   sky,
   reduced,
   night,
+  skip,
+  finish,
+  island,
+  onDraw,
+  onBloom,
   ripples,
 }: {
   sky: LakeSky
   ripples: Ripples
   reduced: boolean
   night: boolean
+  skip: boolean
+  finish: (value: boolean) => void
+  island: boolean
+  onDraw?: () => void
+  onBloom: (done: boolean) => void
 }) {
   const invalidate = useThree((state) => state.invalidate)
   const progress = useRef(Number(night))
+  const assemble = useMemo(() => assembly(sky), [sky])
   const drift = useRef(0)
   const keyLight = useRef<THREE.DirectionalLight>(null)
   const rim = useRef<THREE.DirectionalLight>(null)
   const painting = useLoader(PaintingLoader, '/valley.avif')
-  const shader = useRef<THREE.ShaderMaterial>(null)
   const tapped = useRef(false)
   const swell = useMemo(
     () => displayClock(invalidate, () => ripples.count > 0),
     [invalidate, ripples],
   )
   useEffect(() => swell.stop, [swell])
-  const initial = useMemo(
+  // Constructor arguments keep the shared sky uniforms by reference.
+  // Fiber copies the individual wrappers when applying a uniforms prop.
+  const material = useMemo(
     () => ({
-      painting: { value: painting },
-      windMap: { value: windMap },
-      unproject: { value: new THREE.Matrix4() },
-      ...sky,
-      ...ripples.uniforms(),
+      uniforms: {
+        ridges: { value: ridges },
+        island: { value: 0 },
+        windMap: { value: windMap },
+        unproject: { value: new THREE.Matrix4() },
+        ...sky,
+        ...ripples.uniforms(),
+      },
     }),
-    [painting, ripples, sky],
+    [ripples, sky],
   )
+  useFrame(() => {
+    assemble(!onDraw, island, skip || reduced, onBloom, finish, invalidate)
+  }, frameOrder.opening)
   useFrame(({ size, pointer, camera }, delta) => {
     const dt = Math.min(delta, 0.05)
-    const uniforms = shader.current!.uniforms
-    uniforms.shore.value = sky.shore.value
+    const { uniforms } = material
+    sky.painting.value = painting
+    uniforms.island.value = Number(island)
     camera.updateMatrixWorld()
     uniforms.unproject.value
       .extractRotation(camera.matrixWorld)
@@ -169,9 +222,9 @@ export function Valley({
       const next = reduced ? target : advanceSky(progress.current, night, delta)
       progress.current = next
       const { dusk, height, light } = skyPosition(next)
-      sky.moon.value = uniforms.moon.value = dusk
-      sky.discHeight.value = uniforms.discHeight.value = height
-      sky.daylight.value = uniforms.daylight.value = light
+      sky.moon.value = dusk
+      sky.discHeight.value = height
+      sky.daylight.value = light
       keyLight.current!.color.lerpColors(sunColor, moonColor, dusk)
       keyLight.current!.intensity = (2.2 - 1.2 * dusk) * (0.64 + 0.36 * light)
       rim.current!.color.lerpColors(warmRim, coolRim, dusk)
@@ -185,7 +238,6 @@ export function Valley({
       else if (tapped.current) invalidate()
       else swell.start()
     } else ripples.count = 0
-    sky.time.value = uniforms.time.value
     ripples.sync(uniforms)
     drift.current = THREE.MathUtils.damp(
       drift.current,
@@ -193,8 +245,12 @@ export function Valley({
       3,
       dt,
     )
-    frameSky(sky, size.width / size.height, drift.current)
-    uniforms.crop.value.copy(sky.crop.value)
+    frameSky(
+      sky,
+      size.width / size.height,
+      drift.current * THREE.MathUtils.smoothstep(sky.dawn.value, 0.06, 0.18),
+    )
+    sky.sun.value.w *= THREE.MathUtils.smoothstep(sky.dawn.value, 0.18, 0.62)
   }, frameOrder.valley)
   return (
     <>
@@ -211,13 +267,16 @@ export function Valley({
         color="#ffaf78"
       />
       <Lanterns frame={sky} />
-      <mesh frustumCulled={false} renderOrder={-20}>
+      <mesh
+        frustumCulled={false}
+        renderOrder={-20}
+        onAfterRender={onDraw ?? THREE.Object3D.prototype.onAfterRender}
+      >
         <planeGeometry args={[2, 2]} />
         <shaderMaterial
           depthTest={false}
           depthWrite={false}
-          ref={shader}
-          uniforms={initial}
+          args={[material]}
           vertexShader={skyVertex}
           fragmentShader={landscape}
         />

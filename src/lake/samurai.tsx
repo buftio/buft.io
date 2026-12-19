@@ -1,9 +1,9 @@
 'use client'
 
-import { useLoader, type ThreeEvent } from '@react-three/fiber'
+import { useFrame, useLoader, type ThreeEvent } from '@react-three/fiber'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
-import { useLayoutEffect, useMemo } from 'react'
+import { useLayoutEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { models, warmModels } from './lake-models'
 import { rockModel, sittingModel } from '@/lib/models'
@@ -110,9 +110,15 @@ export function Rock({
     })
     return result
   }, [source.scene, sky])
+  const rock = useRef<THREE.Group>(null)
   useStoneDoor(scene, link, reduced, ripples)
+  useFrame(() => {
+    const lift = THREE.MathUtils.smoothstep(sky.arrival.value, 0.025, 0.405)
+    rock.current!.position.y = -0.9 - 2.26 * (1 - lift)
+  })
   return (
     <primitive
+      ref={rock}
       object={scene}
       onPointerOver={blockHitsBehindRock}
       onClick={blockHitsBehindRock}

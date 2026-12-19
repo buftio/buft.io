@@ -1,0 +1,283 @@
+/* Match frameSky's crop and the tree line at .457 in the painting. */
+.lake-dawn {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+  pointer-events: none;
+  overflow: hidden;
+}
+.dawn-sky {
+  --x: calc(66% + max(0.08cqh, 0.04032cqw));
+  --y: 31.75%;
+  --shore: 54.3%;
+  --gold: #ffca74;
+  --ember: #ff6839;
+  --rim: #ff9f58;
+  --fire: 255 116 37;
+  --haze: 166 45 42;
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      ellipse 40% 1.8% at var(--x) var(--shore),
+      rgb(var(--fire) / 0.58),
+      transparent
+    ),
+    radial-gradient(
+      ellipse 70cqh 29cqh at var(--x) var(--shore),
+      rgb(var(--haze) / 0.28),
+      transparent
+    ),
+    radial-gradient(
+      ellipse 72cqh 52cqh at var(--x) var(--y),
+      #301932,
+      transparent
+    ),
+    #100d1c;
+}
+.lake-dawn[data-night] .dawn-sky {
+  --gold: #c3eaff;
+  --ember: #869aea;
+  --rim: #d9ebff;
+  --fire: 106 151 255;
+  --haze: 42 73 131;
+  background-color: #090f26;
+}
+@container (min-height: 501px) and ((max-width: 699px) or (max-aspect-ratio: 94/100)) {
+  .dawn-sky {
+    --x: calc(54% + 0.08cqh);
+    /* Same quadratic rise as shoreRise, using the actual lake height. */
+    --short: clamp(0, tan(atan2(800px - 100cqh, 200px)), 1);
+    --lift: calc(8.7cqh * var(--short) * var(--short));
+    --y: calc(20.35% - var(--lift));
+    --shore: calc(42.9% - var(--lift));
+  }
+}
+@container (aspect-ratio > 2) {
+  .dawn-sky {
+    --shore: calc(31% + 11.65cqw);
+    --y: calc(31% + 0.375cqw);
+  }
+}
+.dawn-sun {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: max(25.6cqh, 12.8cqw);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  scale: 0.075;
+  border-radius: 50%;
+  background: linear-gradient(var(--rim), var(--ember));
+  box-shadow:
+    0 0 2cqh rgb(var(--fire) / 0.8),
+    0 0 9cqh 4cqh rgb(var(--fire) / 0.19),
+    0 0 12cqh 6cqh rgb(var(--haze) / 0.58);
+  transition: scale 0.6s cubic-bezier(0.24, 0.58, 0.28, 1);
+}
+.dawn-sun::before {
+  content: '';
+  position: absolute;
+  inset: -105%;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    #fffbd8,
+    var(--gold) 12%,
+    rgb(var(--fire) / 0.42) 24%,
+    transparent 75%
+  );
+  scale: 5;
+  transition:
+    scale 0.6s ease-out,
+    opacity 0.6s;
+}
+[data-kindled] .dawn-sun {
+  scale: 0.73;
+}
+[data-kindled] .dawn-sun::before {
+  scale: 1;
+  opacity: 0;
+}
+[data-seen] + .dawn-sky .dawn-sun,
+[data-seen] + .dawn-sky .dawn-sun::before {
+  scale: 1;
+  transition: none;
+}
+[data-seen] + .dawn-sky .dawn-sun::before {
+  opacity: 0;
+}
+.dawn-motes {
+  position: absolute;
+  top: var(--y);
+  left: var(--x);
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  color: var(--gold);
+  box-shadow:
+    -12cqh 11cqh 1px,
+    8cqh 9cqh,
+    9cqh 9.4cqh 1px,
+    19cqh -8cqh 1px,
+    -32cqh 4cqh,
+    -4cqh -12cqh 1px,
+    11cqh -9cqh 2px 1px,
+    -7cqh 13cqh,
+    -19cqh -3cqh 2px 1px,
+    22cqh 17cqh,
+    16cqh 3cqh 1px,
+    -16cqh 15cqh 1px,
+    -9cqh -7cqh,
+    6cqh 17cqh 1px;
+}
+.dawn-water {
+  position: absolute;
+  inset: var(--shore) 0 0;
+  background:
+    radial-gradient(
+      ellipse 32% 2px at var(--x) 0,
+      #fffbd8,
+      var(--gold) 22%,
+      transparent
+    ),
+    radial-gradient(
+      ellipse 5cqh 30cqh at var(--x) 0,
+      rgb(var(--fire) / 0.68),
+      transparent 64%
+    ),
+    radial-gradient(
+      ellipse 19cqh 38cqh at var(--x) 0,
+      rgb(var(--fire) / 0.48),
+      rgb(var(--haze) / 0.26) 58%,
+      transparent
+    ),
+    radial-gradient(
+      ellipse 90cqh 53cqh at var(--x) 0,
+      rgb(var(--haze) / 0.54),
+      transparent
+    ),
+    #110e1d;
+}
+.dawn-water svg {
+  position: absolute;
+  left: var(--x);
+  translate: -50%;
+  width: 34cqh;
+  height: 90%;
+  mask-image: linear-gradient(#000 10%, transparent);
+  fill: var(--gold);
+}
+.dawn-water path:first-child {
+  fill: #fff4ca;
+}
+.dawn-water::after {
+  content: '';
+  position: absolute;
+  width: 48cqh;
+  height: 7cqh;
+  left: var(--x);
+  top: 11cqh;
+  translate: -50% -50%;
+  border: 1px solid transparent;
+  border-block-color: var(--gold);
+  border-radius: 50%;
+  opacity: 0.17;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dawn-water::after {
+    animation: dawn-ripple 2.6s ease-out infinite;
+  }
+  .dawn-motes {
+    animation: dawn-drift 4s ease-in-out infinite alternate;
+  }
+  .dawn-water path {
+    animation: dawn-glimmer 1.55s ease-in-out infinite alternate;
+  }
+  .dawn-water path:first-child {
+    animation-direction: alternate-reverse;
+  }
+  @keyframes dawn-drift {
+    from {
+      opacity: 0.42;
+      transform: translateY(2cqh);
+    }
+    to {
+      opacity: 0.94;
+      transform: translateY(-2cqh);
+    }
+  }
+  @keyframes dawn-ripple {
+    from {
+      scale: 0.12;
+      opacity: 0.75;
+    }
+    to {
+      scale: 1.65;
+      opacity: 0;
+    }
+  }
+  @keyframes dawn-glimmer {
+    from {
+      opacity: 0.25;
+      transform: translateX(-2px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(3px);
+    }
+  }
+}
+.lake-dawn:has(~ .has-water) {
+  visibility: hidden;
+  transition: visibility 0s 0.14s;
+}
+.lake-dawn:has(~ .has-water) *,
+.lake-dawn:has(~ .has-water) .dawn-water::after {
+  animation-play-state: paused;
+}
+
+/* Keep projected labels and hit areas off empty water. */
+.portfolio:has(.garden-canvas[data-assembling]) .lotus-credits,
+.garden-canvas[data-assembling] ~ :is(.visitor-call, .stone-door) {
+  visibility: hidden !important;
+}
+
+/* A failed script download never hydrates the dawn. WebKit fetches
+   images in background keyframes early, so animate the variable instead. */
+@media (scripting: enabled) {
+  .lake-dawn:not([data-kindled]) .dawn-sky::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--fallback, none) center / cover no-repeat;
+    /* A delayed image swap has no motion, even in reduced mode. */
+    animation: still-lake 0s 2.8s forwards !important;
+  }
+  .dawn-sky {
+    --still: url('/garden-desktop.webp');
+  }
+  @container (min-height: 501px) and ((max-width: 699px) or (max-aspect-ratio: 94/100)) {
+    .dawn-sky {
+      --still: url('/garden-portrait.webp');
+    }
+  }
+  @container (min-height: 501px) and (max-aspect-ratio: 57/100) {
+    .dawn-sky {
+      --still: url('/garden-phone.webp');
+    }
+  }
+  @container (min-aspect-ratio: 21/10) or ((max-height: 500px) and (min-aspect-ratio: 17/10)) {
+    .dawn-sky {
+      --still: url('/garden-wide.webp');
+    }
+  }
+  @keyframes still-lake {
+    from {
+      --fallback: none;
+    }
+    to {
+      --fallback: var(--still);
+    }
+  }
+}

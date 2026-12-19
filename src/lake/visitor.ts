@@ -180,7 +180,9 @@ export function useVisitor(
     bird.position.x -= 0.708 * air
     bird.position.y += 0.839 * air
     bird.position.z += 0.341 * air
-    bird.scale.setScalar(0.775)
+    bird.scale.setScalar(
+      0.775 * THREE.MathUtils.smoothstep(sky.arrival.value, 0.62, 0.86),
+    )
     const dx = (at.x - ledge.x) * 1.5 * air - 0.708 * (4 - 8 * t)
     const dz = (at.z - ledge.z) * 1.5 * air + 0.341 * (4 - 8 * t)
     const direction = state.invited ? 1 : -1

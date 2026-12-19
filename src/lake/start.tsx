@@ -6,6 +6,7 @@ import { preload } from 'react-dom'
 import { shrinePath } from '@/lib/site'
 import type { SceneProps } from './scene'
 import { warmModels } from './lake-models'
+import { Dawn } from './dawn'
 import { GardenPoster } from './poster'
 import { SceneBoundary } from '../kit/scene-boundary'
 
@@ -46,6 +47,28 @@ export function GardenStart({
 
   const visitor = useRef<HTMLButtonElement>(null)
   const stoneLink = useRef<HTMLAnchorElement>(null)
+  const [done, finish] = useState(!landing)
+  useEffect(() => {
+    if (done) return
+    const skip = (event: Event) => {
+      if (
+        event instanceof KeyboardEvent &&
+        (event.metaKey ||
+          event.ctrlKey ||
+          event.altKey ||
+          ['Shift', 'Meta', 'Control', 'Alt', 'AltGraph', 'CapsLock'].includes(
+            event.key,
+          ))
+      )
+        return
+      finish(true)
+    }
+    const events = ['pointerdown', 'keydown', 'wheel', 'click']
+    for (const type of events) window.addEventListener(type, skip, true)
+    return () => {
+      for (const type of events) window.removeEventListener(type, skip, true)
+    }
+  }, [done])
   const [showScene, setShowScene] = useState(landing)
   useEffect(() => {
     if (landing) warmModels()
@@ -55,7 +78,16 @@ export function GardenStart({
 
   return (
     <>
-      <GardenPoster night={flat && scene.night} full={showScene} />
+      {flat || !showScene ? (
+        <GardenPoster night={flat && scene.night} full={showScene} />
+      ) : (
+        <>
+          <Dawn night={scene.night} />
+          <noscript>
+            <GardenPoster night={false} full />
+          </noscript>
+        </>
+      )}
       {flat && scene.paperBoat && scene.active === -1 && <PaperBoat />}
       {showScene && (
         <SceneBoundary
@@ -66,7 +98,13 @@ export function GardenStart({
             onUnavailable(false)
           }}
         >
-          <Scene {...scene} stoneLink={stoneLink} visitor={visitor} />
+          <Scene
+            {...scene}
+            skip={done || !landing}
+            finish={finish}
+            stoneLink={stoneLink}
+            visitor={visitor}
+          />
           <button
             ref={visitor}
             hidden={scene.active !== -1 || scene.selected !== null}

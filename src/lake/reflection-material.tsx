@@ -10,6 +10,7 @@ import { bloomsUniform, lanternUniform } from './lotus/state'
 export function ReflectionMaterial({
   reduced,
   stone = false,
+  arrival,
   lights,
   blooms,
   ripples,
@@ -17,19 +18,23 @@ export function ReflectionMaterial({
   ripples: Ripples
   reduced: boolean
   stone?: boolean
+  arrival?: { value: number }
   lights?: { value: Float32Array }
   blooms?: { value: Float32Array }
 }) {
   const ref = useRef<THREE.ShaderMaterial>(null)
-  const uniforms = useMemo(
+  const material = useMemo(
     () => ({
-      time: { value: 0 },
-      stone: { value: stone },
-      windMap: { value: windMap },
-      ...(lights && blooms ? { lantern: lights, blooms } : {}),
-      ...ripples.uniforms(),
+      uniforms: {
+        time: { value: 0 },
+        arrival: arrival ?? { value: 1 },
+        stone: { value: stone },
+        windMap: { value: windMap },
+        ...(lights && blooms ? { lantern: lights, blooms } : {}),
+        ...ripples.uniforms(),
+      },
     }),
-    [stone, ripples, lights, blooms],
+    [stone, ripples, lights, blooms, arrival],
   )
   useFrame((_, dt) => {
     if (!ref.current) return
@@ -45,7 +50,7 @@ export function ReflectionMaterial({
       polygonOffsetFactor={-1}
       polygonOffsetUnits={-1}
       depthWrite={false}
-      uniforms={uniforms}
+      args={[material]}
       vertexShader={`
         varying vec2 coord;
         varying vec2 surface;
@@ -74,6 +79,7 @@ export function ReflectionMaterial({
         varying vec2 surface;
         varying vec3 gleam;
         uniform float time;
+        uniform float arrival;
         uniform bool stone;
         void main(){
           float r=length(coord);
@@ -103,6 +109,7 @@ export function ReflectionMaterial({
           }
           float shine = .52*field.x + .32*dot(direction,field.yz);
           tint += vec3(.53,.36,.18) * max(shine,0.) + tint * .65 * min(shine,0.);
+          if(stone)alpha*=smoothstep(.02,.38,arrival);
           gl_FragColor=vec4(mix(tint,vec3(1.,.67,.34),ripple),alpha);
         }`}
     />

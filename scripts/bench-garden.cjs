@@ -121,7 +121,11 @@ async function lakeMotion(browser) {
   await page.goto(site)
   await page.waitForSelector('.garden-canvas.is-live')
   await page.mouse.move(800, 671)
+  // Let parallax settle during the opening, before the fish jumps at 5.6 s.
   await page.waitForTimeout(2400)
+  await page
+    .locator('.garden-canvas[data-assembling]')
+    .waitFor({ state: 'detached' })
   const fps = () =>
     page.evaluate(async () => {
       const { frames } = window.gardenStats

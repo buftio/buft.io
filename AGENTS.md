@@ -47,7 +47,7 @@ Each world's CSS owns one prefix. `rg <prefix>` lands mostly in that world's fol
 These look like names you could tidy, but something outside the file reads them. Change one only together with every reader.
 
 - **DOM attributes the checks read**: `data-loading`, `data-crossing`, `data-ready`, `data-live`, `data-project`, `data-path` and the rest of the `data-*` and class selectors in `scripts/check-*.cjs` and `scripts/capture-*.cjs`. Rename a class or attribute, then `rg` it in `scripts/`.
-- **Storage keys** (visitors' saved state): `buft.marketdata.workshop.v1` (the AKTS workshop, kept as `workshopKey`), `buft.harbor.v1`, `buft.spring.v1`, `buft.carving.v1`, `buft.stone.v1`, `buft.docking.v1`, `buft.lake.visited.v1`, `buft.valley.v1.*`.
+- **Storage keys** (visitors' saved state): `buft.marketdata.workshop.v1` (the AKTS workshop, kept as `workshopKey`), `buft.harbor.v1`, `buft.spring.v1`, `buft.carving.v1`, `buft.stone.v1`, `buft.docking.v1`, `buft.lake.visited.v1`, `buft.lake.assembled.v1` (per tab), `buft.valley.v1.*`.
 - **Object names** that checks look up with `getObjectByName` (e.g. `Learner`, `TutorHead`, `loom-roller`, `freight`). Checks also count renders through three's `window.__THREE_DEVTOOLS__` hook, so keep scenes on stock renderers.
 - **URLs**: `/`, `/p/<slug>`, `#cafe`, `#pitch`, `/play/carving`, `#water`, and every asset under `/stills`, `/valley`, `/garden-*` and the card art in `src/app/p/card-art/`.
 - **Analytics ids**: the page ids passed to `track`/`measurePage` in `src/lib/visit.ts` (`home`, world ids, `cv`, `thanks`, `carving`) and their event names; see `docs/posthog.md`.

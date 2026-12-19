@@ -10,9 +10,10 @@ import { useTravel } from '../../travel/world-travel'
 import { prepareInLake } from './launch'
 import { ease } from '../../three/clay/joints'
 import { miniature } from './miniatures/collection'
-import { bloomAt, bloomStride, poseAt, poseStride } from './state'
+import { ignition, bloomAt, bloomStride, poseAt, poseStride } from './state'
 import { crossingLayer, frameOrder } from '../order'
 
+const noHit = () => {}
 const radius = 1.35
 // The first lotus is already open to 0.83 on arrival. The wake belongs to the next lift.
 const rippleAt = 0.87
@@ -142,9 +143,16 @@ export function Flower({
     const spread = ease((approach - 0.39) / 0.61)
     const recede =
       !launch && travel.current.bloom ? travel.current.bloom.approach : 0
+    const delay = ignition[index]
+    const growth = THREE.MathUtils.smoothstep(
+      sky.dawn.value - delay,
+      0.69,
+      0.855,
+    )
+    const bloom = growth * (1 + 0.096 * Math.sin(Math.PI * growth))
     blooms[base + bloomAt.scale] =
-      state.scale * (1 + 0.28 * spread - 0.32 * recede)
-    blooms[base + bloomAt.opening] = state.bloom
+      bloom * state.scale * (1 + 0.28 * spread - 0.32 * recede)
+    blooms[base + bloomAt.opening] = growth * state.bloom
     const raised = Math.fround(
       follow(
         blooms[base + bloomAt.raised],
@@ -170,7 +178,10 @@ export function Flower({
       THREE.MathUtils.clamp(23 / pixels, 0.52 * w, w),
       0.798 * raised,
     )
-    area.scale.set(w, h, w)
+    // Fiber records intersections on pointer-down, before a skip can
+    // unfold the lake under the pointer and deliver the click.
+    area.raycast = growth ? THREE.Mesh.prototype.raycast : noHit
+    area.scale.set(w, h, w).multiplyScalar(growth)
     area.position.y = 0.53 * state.scale + 0.414 * raised
     plinth.visible = raised > 0.018
     if (!model.current) return
@@ -187,7 +198,7 @@ export function Flower({
     const pose = index * poseStride
     const a = state.attention
     plinth.position.y = motion[pose + poseAt.lift]
-    plinth.scale.setScalar(raised * (1 + 0.085 * a))
+    plinth.scale.setScalar(growth * raised * (1 + 0.085 * a))
     plinth.rotation.set(
       motion[pose + poseAt.pitch],
       projectAngle(index) -
