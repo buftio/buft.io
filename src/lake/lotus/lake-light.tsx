@@ -13,7 +13,9 @@ import {
 } from 'three'
 import { projects } from '@/lib/projects'
 import { useTravel } from '../../travel/world-travel'
+import { tuning } from '../../travel/worlds'
 import { lakeClear, lakeZoom, prepareInLake } from './launch'
+import { crossingLayer } from '../order'
 
 const vertexShader = `
   varying vec2 point;
@@ -46,20 +48,11 @@ const fragmentShader = `
     gl_FragColor=vec4(glow,open);
   }`
 
-const apertures: Record<string, [number, number, number, number]> = {
-  quantori: [0, 0.084, 1, 1],
-  yandex: [0, 0.16, 0.74, 1.22],
-  akts: [0, 0, 1.37, 0.83],
-  marketdata: [0, 0.37, 0.55, 1.67],
-  epam: [-0.17, -0.21, 1, 1],
-  kontur: [0, 0, 1.36, 0.91],
-  lumiprobe: [0, 0.35, 1, 1.6],
-}
 const sunset = new Color('#ffb65e')
 const windows = projects.map(({ id, color }) => ({
-  aperture: new Vector4(...(apertures[id] ?? [0, 0, 1, 1])),
+  aperture: new Vector4(...(tuning[id].aperture ?? [0, 0, 1, 1])),
   wick: new Color(color).lerp(sunset, 0.5).convertLinearToSRGB(),
-  beacon: Number(id === 'marketdata'),
+  beacon: Number(!!tuning[id].beacon),
 }))
 
 export function LakeLight({ reduced }: { reduced: boolean }) {
@@ -104,7 +97,7 @@ export function LakeLight({ reduced }: { reduced: boolean }) {
     const warm = !reduced && !bloom && preparation.current === 'compiled'
     if (warm) preparation.current = 'ready'
     const ready = preparation.current === 'ready'
-    camera.layers.set(ready && t > lakeClear ? 1 : 0)
+    camera.layers.set(ready && t > lakeClear ? crossingLayer : 0)
     const mesh = mask.current!
     mesh.visible = warm || (ready && t > 0 && t <= lakeClear)
     if (!mesh.visible) return

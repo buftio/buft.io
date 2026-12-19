@@ -100,14 +100,14 @@
   pointer-events: none;
   font-size: var(--text-md);
 }
-.spring-skip {
+.toy-skip {
   position: fixed;
   left: 50%;
   transform: translateX(-50%);
   bottom: 84px;
   z-index: 3;
 }
-.spring-skip button:not(:focus) {
+.toy-skip button:not(:focus) {
   position: fixed;
   top: 110vh;
   left: 0;
@@ -118,8 +118,8 @@
   padding: 0;
   pointer-events: none;
 }
-.spring-skip button:focus,
-.spring-return {
+.toy-skip button:focus,
+.toy-return {
   color: #ffedd0;
   background: #231527e0;
   backdrop-filter: blur(15px);
@@ -128,7 +128,7 @@
   border-radius: 35px;
   white-space: nowrap;
 }
-.spring-return {
+.toy-return {
   position: absolute;
   z-index: 3;
   bottom: 4.4vh;
@@ -141,7 +141,7 @@
   font-weight: var(--weight-regular);
   line-height: var(--leading-tight);
 }
-.spring-return svg {
+.toy-return svg {
   width: 19px;
   transform: rotate(180deg);
 }
@@ -160,11 +160,11 @@
 .toy header a:focus-visible {
   outline-offset: 3px;
 }
-.toy header #spring-sound {
+.toy header #toy-sound {
   background: transparent;
   border-color: transparent;
 }
-.toy header #spring-sound[aria-pressed='false'] {
+.toy header #toy-sound[aria-pressed='false'] {
   color: #e7d4c4a8;
 }
 .toy header :is(button, a):active:not(:disabled) {
@@ -179,9 +179,9 @@
       color 0.2s,
       border-color 0.2s;
   }
-  .spring-return {
+  .toy-return {
     animation:
-      arrive-spring 0.53s 1.6s both,
+      toy-arrive 0.53s 1.6s both,
       reveal-return 1.6s step-end;
   }
   @keyframes reveal-return {
@@ -193,9 +193,9 @@
     }
   }
   .toy canvas[data-ready] {
-    animation: arrive-spring 0.39s both;
+    animation: toy-arrive 0.39s both;
   }
-  @keyframes arrive-spring {
+  @keyframes toy-arrive {
     from {
       opacity: 0;
     }
@@ -218,7 +218,7 @@
     height: 18px;
   }
   .toy p,
-  .spring-return {
+  .toy-return {
     bottom: max(env(safe-area-inset-bottom), 8vh);
     font-size: var(--text-sm);
   }
@@ -239,7 +239,7 @@
     gap: 7px;
   }
   .toy p,
-  .spring-return {
+  .toy-return {
     font-size: var(--text-xs);
     left: 18px;
     bottom: 18px;
@@ -249,11 +249,11 @@
     line-height: var(--leading-ui);
     width: 18vw;
   }
-  .spring-return {
+  .toy-return {
     padding: 8px 12px;
     border-radius: 10px;
   }
-  .spring-return svg {
+  .toy-return svg {
     flex-shrink: 0;
   }
 }

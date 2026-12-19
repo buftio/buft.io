@@ -13,7 +13,7 @@ import {
   unhold,
   type Game,
 } from './factory'
-import { BeltTile, Items, eachItem, heightOf, turnOf } from './items'
+import { BeltTile, Items, eachItem, heightOf, turnOf } from './belts'
 import { feed, nearRabbit, type RabbitState } from './models/rabbit'
 import {
   BORDER,

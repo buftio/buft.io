@@ -8,22 +8,12 @@ import {
   type CSSProperties,
   type ReactNode,
 } from 'react'
-import { projects } from '@/lib/projects'
+import { projects, type ProjectId } from '@/lib/projects'
 import { projectPath } from '../kit/project-link'
 import { useVisibleMotion } from '../kit/use-visible-motion'
 import { registerFlight, type Prop } from './flight/director'
 import type { PathPin } from '../kit/pin'
 
-export type PlaceId =
-  | 'glite'
-  | 'akts'
-  | 'sperasoft'
-  | 'kontur'
-  | 'marketdata'
-  | 'yandex'
-  | 'quantori'
-  | 'lumiprobe'
-  | 'epam'
 export type OpenProject = (
   index: number,
   anchor?: `#${string}`,
@@ -33,7 +23,7 @@ export const PassageContext = createContext<OpenProject | undefined>(undefined)
 
 type Props = {
   carry?: Prop
-  to: PlaceId
+  to: ProjectId
   label: string
   pin?: PathPin
   anchor?: `#${string}`

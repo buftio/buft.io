@@ -1,7 +1,8 @@
 'use client'
 import { SetPiece } from '../../three/arrival'
-import { useFirstFrame } from '../../three/canvas/first-frame'
+import { FirstFrame } from '../../three/canvas/first-frame'
 import { useTravelCamera } from '../../three/travel-camera'
+import { useTravel } from '../../travel/world-travel'
 
 import { PreparedCanvas } from '../../three/canvas/prepared-canvas'
 import { useFrame, useThree } from '@react-three/fiber'
@@ -14,7 +15,7 @@ import {
   type PerspectiveCamera,
 } from 'three'
 import { Sparkles } from '@react-three/drei'
-import { AmbientFrames } from '../../three/canvas/ambient-frames'
+import { Frames } from '../../three/canvas/frames'
 import { LabFloor } from './lab-floor'
 import { Observatory } from './observatory'
 import { Arena } from './arena'
@@ -61,7 +62,8 @@ function CameraRig({
   reduced: boolean
   full: boolean
 }) {
-  const travel = useTravelCamera()
+  useTravelCamera()
+  const travel = useTravel()
   const get = useThree((state) => state.get)
   const { width, height } = useThree((state) => state.size)
   const aspect = width / Math.max(1, height)
@@ -173,11 +175,6 @@ function usePhaseClock(phase: Phase) {
   return { since, escape }
 }
 
-function Ready({ onReady }: { onReady: () => void }) {
-  useFirstFrame(onReady)
-  return null
-}
-
 function Scene({
   controls,
   lamp,
@@ -239,13 +236,13 @@ function Scene({
   return (
     <>
       <CameraRig since={since} full={full} phase={phase} reduced={reduced} />
-      <Ready onReady={onReady} />
+      <FirstFrame onReady={onReady} />
       <color attach="background" args={['#11213e']} />
       <Observatory reduced={reduced} game={game} />
       {phase === 'dock' && !full && (
         <Pin link={harbor} position={[3.94, 2.08, -11]} />
       )}
-      <AmbientFrames
+      <Frames
         paused={
           reduced || phase === 'play' || phase === 'flight' || phase === 'grail'
         }
@@ -399,9 +396,6 @@ export default function World(props: Props) {
     <PreparedCanvas
       film="lab"
       shadows="percentage"
-      frameloop="demand"
-      dpr={[1, 1.5]}
-      resize={{ offsetSize: true, debounce: 0, scroll: false }}
       camera={{ fov: 40, near: 0.1, far: 80, position: stations.dock.position }}
     >
       <Scene {...props} />

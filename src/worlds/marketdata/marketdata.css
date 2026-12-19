@@ -27,6 +27,23 @@
 .harbor-stage:active {
   cursor: grabbing;
 }
+.harbor-stage:has(.scene-still) :is(.port-orbit, .port-controls) {
+  display: none;
+}
+.harbor-stage .scene-still img {
+  mask-image: linear-gradient(to right, transparent, #000 55%);
+}
+.harbor-stage .scene-still button {
+  right: 6vw;
+}
+@media (min-height: 501px) and ((max-width: 699px) or (max-aspect-ratio: 94/100)) {
+  .harbor-stage .scene-still {
+    height: 65%;
+  }
+  .harbor-stage .scene-still img {
+    mask-image: linear-gradient(#000 63%, transparent);
+  }
+}
 .harbor-stage figure,
 .harbor-stage:after {
   position: absolute;

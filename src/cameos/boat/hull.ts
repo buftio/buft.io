@@ -1,10 +1,10 @@
 import { ivory } from '../../three/clay/finishes'
 import * as THREE from 'three'
 import { colorsFor, COLS, ROWS, type RugDesign } from '../../carpet/design'
-import { clay, light } from '../../three/clay/painted'
+import { painted, light } from '../../three/clay/painted'
 
 export function launch(rug?: RugDesign | null) {
-  const { place, soft, oval, drum, window: panel, finish } = clay()
+  const { place, soft, oval, drum, window: panel, finish } = painted()
   const iron = '#2b3048'
   place(new THREE.CylinderGeometry(1, 0.66, 1, 12))(
     0,

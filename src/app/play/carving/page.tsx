@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { shrinePath } from '@/lib/site'
 import { Studio } from '@/toys/carving/studio'
-import './spring.css'
+import './water-garden.css'
 import './stone.css'
 
 export const metadata: Metadata = {

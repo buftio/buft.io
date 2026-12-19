@@ -1,19 +1,26 @@
 'use client'
 
-import { createContext, useContext, type RefObject } from 'react'
+import {
+  createContext,
+  useContext,
+  type ReactNode,
+  type RefObject,
+} from 'react'
 import { coverMs, embark, openingMs, type Voyage } from './river/boarding'
 import { follow, type Flight } from './flight/director'
 import { teamAtMatch } from '../kit/memory'
-import { crossings, frameShot, matchShots, splitShot } from './framing'
-import { arrivalShot, landmark, sceneTarget } from './journey'
+import { crossings, frameShot, splitShot, type Pair } from './framing'
+import { arrivalShot, landmark } from './journey'
 import { launch, type Launch } from '../lake/lotus/launch'
-import { projects } from '@/lib/projects'
+import { projects, type ProjectId } from '@/lib/projects'
+import { tuning } from './worlds'
+import { TravelViewContext, type TravelView } from '../three/travel-view'
 
 type Place = number | null
 
 // A single journey spans the lake and the project dialog. Only one game needs
 // to be mounted at a time, including on devices with a limited WebGL budget.
-export class WorldTravel {
+export class WorldTravel implements TravelView {
   root: HTMLElement | null = null
   depth = 0
   focusAmount = 0
@@ -88,10 +95,13 @@ export class WorldTravel {
     const root = this.root
     if (!root) return
     const id = index === null ? 'lake' : projects[index].id
+    const world = id === 'lake' ? undefined : tuning[id]
     const link = root.dataset.through
     const shot =
-      root.dataset.match && !link && !this.shortcut ? matchShots[id] : undefined
-    const selector = shot?.target ?? sceneTarget(id, root.dataset.crossing)
+      root.dataset.match && !link && !this.shortcut
+        ? world?.matchShot
+        : undefined
+    const selector = shot?.target ?? world?.sceneTarget?.(root.dataset.crossing)
     const marker =
       !link && selector ? root.querySelector<HTMLElement>(selector) : null
     if (shot?.target) this.bloom?.track(marker)
@@ -111,9 +121,9 @@ export class WorldTravel {
       through?.querySelector('.river-ferry:hover') ??
       through?.querySelector('.river-houses') ??
       through
-    const target = link && !through ? landmark(root, id) : null
+    const target = link && !through ? landmark(root, world) : null
     const box = link
-      ? (object?.getBoundingClientRect() ?? arrivalShot(id, root, target))
+      ? (object?.getBoundingClientRect() ?? arrivalShot(world, root, target))
       : marker?.getBoundingClientRect()
     if (this.flight && !through && box) this.flight.land(box, target)
     const framed =
@@ -123,17 +133,12 @@ export class WorldTravel {
         (box.left + box.width / 2) / width,
         (box.top +
           box.height / 2 -
-          (!link && id === 'lumiprobe' ? box.width * 0.27 : 0)) /
+          (!link && world?.aimLift ? box.width * world.aimLift : 0)) /
           height,
       )
     } else {
-      const targets: Record<string, [number, number]> = {
-        sperasoft: [0.55, mobile ? 0.7 : 0.62],
-        kontur: mobile ? [0.5, 0.34] : [0.52, 0.57],
-        lumiprobe: mobile ? [0.82, 0.13] : [0.77, 0.19],
-        epam: [0.5, 0.5],
-      }
-      const [x, y] = targets[id] ?? (mobile ? [0.5, 0.38] : [0.64, 0.5])
+      const [x, y] =
+        world?.aim?.(mobile) ?? (mobile ? [0.5, 0.38] : [0.64, 0.5])
       this.aim(x, y)
     }
     const article = root.querySelector('.project-dialog > article')
@@ -144,15 +149,13 @@ export class WorldTravel {
         : link
           ? !through && !this.pass
             ? 1.24
-            : id === 'sperasoft' && !through
-              ? 1.62
+            : !through && world?.passZoom
+              ? world.passZoom
               : mobile
                 ? 2.27
                 : 2.56
           : shot && (framed || !shot.target)
-            ? id === 'sperasoft' && mobile
-              ? 2.98
-              : shot.zoom
+            ? (mobile && shot.mobileZoom) || shot.zoom
             : 1.48
       const river = root
         .querySelector('.project-dialog > .river')
@@ -216,16 +219,13 @@ export class WorldTravel {
       return
     }
     this.focusAmount = depth
-    const bridge = this.matching
     const scene = this.root?.dataset.scene
-    let limit = 1
-    if (bridge) {
-      if (scene === 'lake') limit = 0.635
-      else if (scene === 'quantori') limit = 0.31
-      else if (scene === 'marketdata') limit = 0.747
-      else if (scene === 'glite')
-        limit = innerWidth < innerHeight ? 0.831 : 0.605
-    }
+    const portrait = innerWidth < innerHeight
+    const limit = !this.matching
+      ? 1
+      : scene === 'lake'
+        ? 0.635
+        : (tuning[scene as ProjectId]?.bridgeLimit?.(portrait) ?? 1)
     this.depth = depth * limit
     if (depth) this.projectLight()
     this.wakeCamera?.()
@@ -290,12 +290,10 @@ export class WorldTravel {
     this.destination = to
     this.stage = 'leaving'
     const root = this.root
-    const pair =
+    const pair: Pair | undefined =
       from === null || to === null
-        ? ''
-        : projects[Math.min(from, to)].id +
-          '/' +
-          projects[Math.max(from, to)].id
+        ? undefined
+        : `${projects[Math.min(from, to)].id}/${projects[Math.max(from, to)].id}`
     if (through?.matches('.party-game') && !teamAtMatch()) {
       this.pass = { time: 0, size: 0 }
     }
@@ -303,7 +301,7 @@ export class WorldTravel {
     this.shortcut = !!pair && !through
     if (this.shortcut) root.dataset.shortcut = ''
     if (through && !this.pass) this.flight = follow(through)
-    root.dataset.crossing = crossings[pair] ?? 'light'
+    root.dataset.crossing = (pair && crossings[pair]) ?? 'light'
     if (through && from !== null) root.dataset.through = projects[from].id
     if (this.flight) root.dataset.flight = this.flight.prop
     if (from === null) this.bloom = launch(root)
@@ -482,7 +480,24 @@ export class WorldTravel {
   }
 }
 
-export const TravelContext = createContext<RefObject<WorldTravel> | null>(null)
+const TravelContext = createContext<RefObject<WorldTravel> | null>(null)
+
+export function TravelProvider({
+  travel,
+  children,
+}: {
+  travel: RefObject<WorldTravel>
+  children: ReactNode
+}) {
+  return (
+    <TravelContext.Provider value={travel}>
+      <TravelViewContext.Provider value={travel}>
+        {children}
+      </TravelViewContext.Provider>
+    </TravelContext.Provider>
+  )
+}
+
 export function useTravel() {
   const travel = useContext(TravelContext)
   if (!travel) throw new Error('Missing journey provider')

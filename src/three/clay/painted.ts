@@ -25,7 +25,7 @@ export const light = (color: string, halo?: Omit<Glow, 'position'>) => ({
 type Paint = string | ReturnType<typeof light>
 
 // Bake the two coastal lights into the vertices so lamps and clay share one draw.
-export function clay(withNormals = false) {
+export function painted(withNormals = false) {
   const directions: number[] = []
   const positions: number[] = []
   const colors: number[] = []
@@ -144,4 +144,4 @@ export function clay(withNormals = false) {
   }
 }
 
-export type Clay = ReturnType<typeof clay>
+export type Painted = ReturnType<typeof painted>

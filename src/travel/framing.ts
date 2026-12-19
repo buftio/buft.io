@@ -1,3 +1,5 @@
+import type { ProjectId } from '../lib/projects.ts'
+
 // Keep a ferry shot inside the water even when the whole panorama is only
 // a quarter of a portrait screen tall. Aim for the subject where possible.
 export function frameShot(
@@ -44,15 +46,9 @@ export function splitShot(
   }
 }
 
-export const matchShots: Record<string, { target?: string; zoom: number }> = {
-  yandex: { target: '.hiring-cat', zoom: 2.86 },
-  akts: { target: '.rug-preview', zoom: 1.91 },
-  sperasoft: { target: '.spera-planet', zoom: 2.51 },
-  lumiprobe: { target: '.lumi-label:first-child', zoom: 3.36 },
-  kontur: { zoom: 1.79 },
-}
+export type Pair = `${ProjectId}/${ProjectId}`
 
-export const crossings: Record<string, string> = {
+export const crossings: Partial<Record<Pair, string>> = {
   'glite/akts': 'thread',
   'glite/sperasoft': 'dawn',
   'akts/sperasoft': 'thread',

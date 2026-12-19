@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type RefObject } from 'react'
 import { projects } from '@/lib/projects'
 import { projectPath, enhance } from '../kit/project-link'
 import { ProjectMark } from '../kit/project-mark'
-import '@/lake/lotus-credits.css'
+import './lotus-credits.css'
 
 const key = 'buft.lake.visited.v1'
 

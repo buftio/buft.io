@@ -1,7 +1,7 @@
 'use client'
 
 import { useThree } from '@react-three/fiber'
-import { SceneCanvas as Canvas } from '@/three/canvas/scene-canvas'
+import { SceneCanvas } from './scene-canvas'
 import { Suspense, useLayoutEffect, useState, type ComponentProps } from 'react'
 import { Object3D, type Camera, type Scene, type WebGLRenderer } from 'three'
 
@@ -87,14 +87,14 @@ export function PreparedCanvas({
   children,
   frameloop,
   ...props
-}: ComponentProps<typeof Canvas>) {
+}: ComponentProps<typeof SceneCanvas>) {
   const [prepared, setPrepared] = useState(false)
   return (
-    <Canvas {...props} frameloop={prepared ? frameloop : 'never'}>
+    <SceneCanvas {...props} frameloop={prepared ? frameloop : 'never'}>
       <Suspense fallback={null}>
         {children}
         {!prepared && <Prepare done={setPrepared} />}
       </Suspense>
-    </Canvas>
+    </SceneCanvas>
   )
 }

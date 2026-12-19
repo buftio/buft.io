@@ -3,8 +3,8 @@
 import type { StoryProps } from '../../travel/project-dialog'
 import { useGameProgress } from '../../kit/use-game-progress'
 
-import '@/worlds/epam/epam.css'
-import '@/worlds/epam/epam-scan.css'
+import './epam.css'
+import './epam-scan.css'
 
 import { preload } from 'react-dom'
 import World from './world'

@@ -18,7 +18,7 @@ import {
   useCallback,
   type Ref,
 } from 'react'
-import { projects } from '@/lib/projects'
+import { projects, type ProjectId } from '@/lib/projects'
 import { cafeModel } from '@/lib/models'
 import { loadSlide, warmLens } from '../worlds/epam/slide-data'
 import { SceneBoundary } from '../kit/scene-boundary'
@@ -47,7 +47,7 @@ type World = {
 
 // Next extracts route CSS from literal imports inside dynamic(). The second
 // import starts the same chunk while the camera is still moving toward it.
-const worlds: Record<string, World> = {
+const worlds: Record<ProjectId, World> = {
   marketdata: {
     skin: 'harbor-dialog',
     Story: dynamic(() => import('../worlds/marketdata/story')),

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { readDiscovery } from '../quantori/notebook'
+import { readDiscovery } from '@/lib/fragments'
 
 export function FieldSketch() {
   const [pencil] = useState(readDiscovery)

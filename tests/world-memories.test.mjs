@@ -5,12 +5,15 @@ import {
   turn,
   nextRound,
   newDock,
-  candidates,
+  isSolved,
+  starts,
 } from '../src/worlds/quantori/dock.ts'
 import {
+  candidates,
   readDiscovery,
   recordDiscovery,
-} from '../src/worlds/quantori/notebook.ts'
+  rounds,
+} from '../src/lib/fragments.ts'
 import { workshopKey, COLS, ROWS } from '../src/carpet/design.ts'
 
 import { swatch, keepSwatch } from '../src/carpet/weave.ts'
@@ -66,13 +69,19 @@ test('the cafe uses the latest valid carpet, including edits to individual squar
   assert.deepEqual(swatch('3'), rug(3).design)
 })
 
+test('the notebook keeps one fitted shadow per puzzle round', () => {
+  assert.equal(starts.length, rounds)
+})
+
 test('the notebook keeps the three fitted shadows in order through another attempt', () => {
   let dock = newDock()
   for (let i = 0; i < 2; i++) dock = nextRound(turn(dock, 0))
-  recordDiscovery(dock)
+  assert.equal(isSolved(dock), false)
   assert.equal(readDiscovery(), null)
-  recordDiscovery(turn(dock, 0))
-  recordDiscovery(newDock())
+  dock = turn(dock, 0)
+  assert.equal(isSolved(dock), true)
+  recordDiscovery(dock.sequence)
+  assert.equal(isSolved(newDock()), false)
   assert.deepEqual(
     readDiscovery(),
     dock.sequence.map((id) => candidates[id]),

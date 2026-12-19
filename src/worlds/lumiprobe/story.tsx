@@ -8,11 +8,11 @@ import { useVisibleMotion } from '../../kit/use-visible-motion'
 import { Conservatory } from './conservatory'
 import { Pendant } from '../../cameos/moth/pendant'
 import { Loupe } from './loupe'
-import '@/worlds/lumiprobe/lumiprobe.css'
-import '@/worlds/lumiprobe/lumiprobe-furniture.css'
-import '@/worlds/lumiprobe/lumiprobe-glossary.css'
-import '@/worlds/lumiprobe/lumiprobe-responsive.css'
-import '@/worlds/lumiprobe/lumiprobe-names.css'
+import './lumiprobe.css'
+import './lumiprobe-furniture.css'
+import './lumiprobe-glossary.css'
+import './lumiprobe-responsive.css'
+import './lumiprobe-names.css'
 import './loupe.css'
 
 import { challenges } from './challenges'
@@ -25,7 +25,6 @@ import {
   useState,
   type KeyboardEvent,
   type PointerEvent,
-  type RefObject,
 } from 'react'
 import { ArrowUpRight } from 'lucide-react'
 import { SceneBoundary } from '../../kit/scene-boundary'
@@ -54,28 +53,9 @@ import { propPoses } from './prop-placement'
 import { useSample } from './try-it'
 import { ChemistryTerm } from './chemistry-term'
 import { FullscreenButton, useFullscreen } from '../../kit/fullscreen'
+import { useSize } from '../../kit/use-size'
 
 const STEP = 0.35
-
-function useSize(ref: RefObject<HTMLElement | null>) {
-  const [size, setSize] = useState({ width: 0, height: 0 })
-  useEffect(() => {
-    const element = ref.current
-    if (!element) return
-    const measure = () =>
-      setSize((current) =>
-        current.width === element.offsetWidth &&
-        current.height === element.offsetHeight
-          ? current
-          : { width: element.offsetWidth, height: element.offsetHeight },
-      )
-    measure()
-    const observer = new ResizeObserver(measure)
-    observer.observe(element)
-    return () => observer.disconnect()
-  }, [ref])
-  return size
-}
 
 export default function LumiprobeStory({ reduced, onReady }: StoryProps) {
   const lab = useLab()

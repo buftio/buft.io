@@ -2,14 +2,14 @@ import { useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import type { Group } from 'three'
 import {
-  Miniature,
+  Sculpture,
   StillLife,
   ivory,
   jam,
   honey,
   plum,
 } from '../../three/clay/sculpture'
-import { shortcake } from '../glite/patisserie'
+import { shortcake } from '../../cameos/shortcake/shortcake'
 import { Handoff } from '../../travel/flight/handoff'
 import { Pin, type PathPin } from '../../kit/pin'
 import { useMemory } from '../../kit/memory'
@@ -23,7 +23,7 @@ const gold = '#f7ac50'
 const window = '#f9c381'
 
 export function stall() {
-  const m = new Miniature()
+  const m = new Sculpture()
   m.disc('#78434a', [0, -0.06, 0], 1.04, 0.16, 0.975)
   m.disc('#efaf81', [0, 0.028, 0], 1.04, 0.025)
   m.block(mint, [0, 0.44, -0.25], [1.53, 0.53, 0.68], 0.062)
@@ -62,7 +62,7 @@ export function stall() {
 }
 
 export function strawberries() {
-  const m = new Miniature()
+  const m = new Sculpture()
   for (const x of [-0.24, 0.15]) {
     m.oval(jam, [x, 2.046, -0.47], [0.236, 0.258, 0.215], x * 1.04)
     for (const side of [-1, 1]) {
@@ -79,7 +79,7 @@ export function strawberries() {
 }
 
 export function tutor() {
-  const m = new Miniature()
+  const m = new Sculpture()
   m.oval('#33ada2', [0, 0.156, 0], [0.25, 0.222, 0.181])
   m.oval(ivory, [0, 0.144, 0.081], [0.196, 0.158, 0.147])
   for (const sign of [-1, 1]) {

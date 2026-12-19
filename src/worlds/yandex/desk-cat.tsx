@@ -2,7 +2,7 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useRef, useState, type RefObject } from 'react'
 import { Group, MathUtils, Vector3 } from 'three'
 import { Clay, Instanced, type Item } from '../../three/clay/primitives'
-import { AmbientFrames } from '../../three/canvas/ambient-frames'
+import { Frames } from '../../three/canvas/frames'
 import { ivory, plum } from '../../three/clay/finishes'
 import { useTravel } from '../../travel/world-travel'
 import { catVoice } from './purr'
@@ -278,7 +278,7 @@ export function DeskCat({
   })
   return (
     <group ref={cat}>
-      <AmbientFrames paused={reduced || !waiting} fps={10} />
+      <Frames paused={reduced || !waiting} fps={10} />
       <group ref={body} position={[-1.56, 1.16, 1.29]}>
         <Instanced items={coat} shape="sphere" />
       </group>

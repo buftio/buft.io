@@ -1,6 +1,7 @@
 import { projects } from '@/lib/projects'
 import { followBall } from '../kit/memory'
 import { projectPath } from '../kit/project-link'
+import type { Tuning } from './tuning'
 
 // The project strip switches chapters in place. Following someone into a
 // neighboring scene is a real trip, so Back can take the reader to that spot.
@@ -49,31 +50,15 @@ export function placeReader(page: HTMLElement) {
   })
 }
 
-const desk = '.hiring-brief, .hiring-file'
-export function sceneTarget(id: string, crossing?: string) {
-  if (id === 'yandex')
-    return crossing === 'paper' ? desk : '.hiring-office figure'
-  if (id === 'akts') return '.rug-preview'
-  if (id === 'epam') return '.e-scan'
-}
-
 // Follow a real control, when present, as the destination opens.
-export function landmark(root: HTMLElement, id: string) {
-  const frame: Record<string, string> = {
-    glite: '.glite-cafe',
-    epam: root.dataset.flight === 'yarn' ? '.e-spool' : '.e-scan svg',
-    sperasoft: '.spera-field',
-    yandex: root.dataset.flight === 'mail' ? desk : '.hiring-cat',
-    lumiprobe: '.lumi-moth',
-    akts: '.mill-yarn',
-  }
-  const selector = frame[id]
+export function landmark(root: HTMLElement, world?: Tuning) {
+  const selector = world?.landmark?.(root.dataset.flight)
   return selector ? root.querySelector(selector) : null
 }
 
 // Start with a framing estimate until any projected 3D target is ready.
 export function arrivalShot(
-  id: string,
+  world: Tuning | undefined,
   root: HTMLElement,
   target: Element | null,
 ) {
@@ -82,15 +67,8 @@ export function arrivalShot(
     if (rect.width > 0 && rect.top < innerHeight && rect.bottom > 0) return rect
   }
   const portrait = innerHeight > innerWidth
-  const targets: Record<string, [number, number]> = {
-    akts: portrait ? [0.43, 0.4] : [0.28, 0.58],
-    quantori: portrait ? [0.87, 0.43] : [0.87, 0.7],
-    kontur: portrait ? [0.44, 0.42] : [0.79, 0.35],
-    marketdata: portrait ? [0.33, 0.42] : [0.555, 0.55],
-  }
-  if (id === 'marketdata' && root.dataset.through === 'quantori') {
-    targets.marketdata = portrait ? [0.73, 0.405] : [0.79, 0.472]
-  }
-  const [x, y] = targets[id] ?? (portrait ? [0.5, 0.39] : [0.66, 0.52])
+  const [x, y] =
+    world?.arrival?.(portrait, root.dataset.through) ??
+    (portrait ? [0.5, 0.39] : [0.66, 0.52])
   return new DOMRect(innerWidth * x, innerHeight * y)
 }

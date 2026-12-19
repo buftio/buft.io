@@ -1,0 +1,93 @@
+.e-lens {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at center,
+    transparent 39cqmin,
+    #5b396628 44cqmin,
+    #261a3a9c 48cqmin,
+    transparent 49cqmin
+  );
+}
+.e-lens::before {
+  content: '';
+  position: absolute;
+  inset: 2%;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse 45% 27% at 21% 13%, #f3ffffba, transparent 89%),
+    radial-gradient(ellipse 40% 23% at 82% 88%, #ffccac7a, transparent),
+    linear-gradient(
+      125deg,
+      transparent 19%,
+      #bffffe29 19.2% 22%,
+      transparent 22.2%
+    );
+  box-shadow:
+    inset 0.65cqmin 0.8cqmin 2cqmin #f3ffff8a,
+    inset -1.2cqmin -0.5cqmin 2.8cqmin #30456566;
+}
+.e-lens > svg {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  width: 108cqmin;
+  height: 108cqmin;
+  overflow: visible;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  box-shadow:
+    1cqmin 3cqmin 3cqmin #0b0718b3,
+    2cqmin 6cqmin 10cqmin #04061aa1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .e-focus-grip {
+    --adjust: translateX(31px);
+    --correct: translateX(-7px);
+  }
+  .e-focus-dial {
+    transform-box: fill-box;
+    transform-origin: center;
+    --adjust: rotate(3.45deg);
+    --correct: rotate(-0.78deg);
+  }
+  .e-focus-grip,
+  .e-focus-dial,
+  .e-pilot-halo {
+    animation: e-fine-focus 8.6s ease-in-out infinite;
+    animation-play-state: var(--motion-state, paused);
+  }
+  .e-pilot-halo {
+    animation-name: e-pilot-light;
+  }
+}
+@keyframes e-fine-focus {
+  0%,
+  7%,
+  63%,
+  100% {
+    transform: none;
+  }
+  25%,
+  31% {
+    transform: var(--adjust);
+  }
+  46%,
+  51% {
+    transform: var(--correct);
+  }
+}
+@keyframes e-pilot-light {
+  0%,
+  8%,
+  62%,
+  100% {
+    opacity: 1;
+  }
+  29%,
+  42% {
+    opacity: 0.38;
+  }
+}

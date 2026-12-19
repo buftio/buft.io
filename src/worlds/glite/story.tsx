@@ -1,9 +1,9 @@
 'use client'
 
 import type { StoryProps } from '../../travel/project-dialog'
-import '@/worlds/glite/glite-objects.css'
-import '@/worlds/glite/glite-order.css'
-import '@/worlds/glite/glite.css'
+import './glite-objects.css'
+import './glite-order.css'
+import './glite.css'
 
 import { glitePaper } from '@/lib/site'
 import Image from 'next/image'

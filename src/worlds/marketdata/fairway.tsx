@@ -2,7 +2,7 @@ import { useFrame } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { courseIn, type Channel } from './channel'
-import { clay, light } from '../../three/clay/painted'
+import { painted, light } from '../../three/clay/painted'
 import { Practicals } from '../../three/props/practicals'
 
 function fairway() {
@@ -21,7 +21,7 @@ function fairway() {
     position.setXYZ(i, x, -0.323, z)
   }
 
-  const buoys = clay()
+  const buoys = painted()
   for (const p of [0.37, 0.57, 0.77]) {
     for (const side of [-1, 1]) {
       const { x, z } = sample(p, side * 0.755)

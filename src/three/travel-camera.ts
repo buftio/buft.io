@@ -1,11 +1,11 @@
 import { useFrame, useThree } from '@react-three/fiber'
 import { useLayoutEffect, useRef } from 'react'
-import { useTravel } from '../travel/world-travel'
+import { useTravelView } from './travel-view'
 
 // The camera follows display frames during travel. The scene's slower ambient
 // timer takes over once the camera has arrived.
 export function useTravelCamera() {
-  const travel = useTravel()
+  const travel = useTravelView()
   const invalidate = useThree((state) => state.invalidate)
   const sample = useRef({ frames: 0, seconds: 0, restore: 0 })
   useLayoutEffect(() => travel.current.follow(invalidate), [travel, invalidate])
@@ -27,5 +27,4 @@ export function useTravelCamera() {
     }
     speed.frames = speed.seconds = 0
   })
-  return travel
 }

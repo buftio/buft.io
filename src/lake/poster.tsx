@@ -11,11 +11,11 @@ const frames = [
 ]
 
 export function GardenPoster({
-  full = true,
-  night = false,
+  full,
+  night,
 }: {
-  full?: boolean
-  night?: boolean
+  full: boolean
+  night: boolean
 }) {
   if (night)
     return (

@@ -7,11 +7,11 @@ import {
   TorusGeometry,
   type Group,
 } from 'three'
-import { clay, light } from '../../three/clay/painted'
+import { painted, light } from '../../three/clay/painted'
 import { Handoff } from '../../travel/flight/handoff'
 import { Pin, type PathPin } from '../../kit/pin'
 import { Practicals } from '../../three/props/practicals'
-import { Miniature } from './miniature'
+import { PaintedMesh } from './painted-mesh'
 
 const ink = '#172744'
 const enamel = '#3878a0'
@@ -25,7 +25,7 @@ const brassLight = light('#ffe294', {
 })
 
 function observatory() {
-  const { soft, box, drum, oval, place, lights, finish } = clay()
+  const { soft, box, drum, oval, place, lights, finish } = painted()
   soft(0, 0, 0, 1.85, 0.5, 1.48, enamel)
   soft(0, 0.03, 0.61, 1.99, 0.125, 0.838, ink)
   soft(0, 0.102, 0.59, 2, 0.036, 0.89, '#907967')
@@ -127,15 +127,15 @@ function observatory() {
 function piglet() {
   const pink = '#f5b0be'
   const blush = '#e990a7'
-  const body = clay()
+  const body = painted()
   body.oval(0.116, 0.128, -0.075, 0.577, 0.41, 0.489, pink)
   body.oval(0.14, 0.061, -0.045, 0.445, 0.285, 0.4, '#fac1cb')
   body.tire(0.427, 0.2, -0.044, 0.121, 0.121, 0.106, blush)
-  const face = clay()
+  const face = painted()
   face.oval(0, 0, 0, 0.505, 0.461, 0.438, pink)
   face.oval(0, -0.035, 0.204, 0.281, 0.178, 0.14, blush)
   face.oval(0, -0.027, 0.253, 0.249, 0.155, 0.086, '#ffbac8')
-  const feet = clay()
+  const feet = painted()
   for (const side of [-1, 1]) {
     const x = side * 0.13
     face.oval(x, 0.203, 0, 0.131, 0.239, 0.09, pink, -side * 0.31)
@@ -209,13 +209,13 @@ function PigAtWindow({ lit, reduced }: { lit: boolean; reduced: boolean }) {
   return (
     <group name="pig-at-window" position={[0.316, 0, 0.664]}>
       <group ref={body}>
-        <Miniature parts={pig.body} />
+        <PaintedMesh parts={pig.body} />
       </group>
       <group ref={face}>
-        <Miniature parts={pig.face} />
+        <PaintedMesh parts={pig.face} />
       </group>
       <group ref={feet}>
-        <Miniature parts={pig.feet} />
+        <PaintedMesh parts={pig.feet} />
       </group>
     </group>
   )
@@ -233,7 +233,7 @@ export function Observatory({
   const { shell, lights } = useMemo(() => observatory(), [])
   return (
     <group name="quantori-observatory" position={[1.436, 0.92, -4.15]}>
-      <Miniature parts={shell} />
+      <PaintedMesh parts={shell} />
       <Practicals lights={lights} />
       <Handoff prop="pig" departure>
         <PigAtWindow lit={lit} reduced={reduced} />

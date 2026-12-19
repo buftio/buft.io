@@ -1,8 +1,9 @@
 'use client'
 import { useTravel } from '@/travel/world-travel'
+import { tuning } from '@/travel/worlds'
 
 import { useFrame } from '@react-three/fiber'
-import { SceneCanvas as Canvas } from '@/three/canvas/scene-canvas'
+import { SceneCanvas } from '@/three/canvas/scene-canvas'
 import {
   Suspense,
   useCallback,
@@ -23,7 +24,10 @@ import { useCreditPosition } from './credit-position'
 import { Lotuses } from './lotus/lotuses'
 import { Embers, FireLights } from './fire'
 import { clearModels, Rock, Samurai } from './samurai'
-import { clearPainting, Valley, ReflectionMaterial, Leaves } from './valley'
+import { clearPainting, Valley } from './valley'
+import { ReflectionMaterial } from './reflection-material'
+import { Leaves } from './leaves'
+import { frameOrder } from './order'
 import { LakeLife } from './lake-life'
 import { lakeSky } from './sunset'
 import { Verge } from './verge'
@@ -156,8 +160,7 @@ function CameraRail(
           depth,
         )
       } else {
-        // Match the port's beacon above the center of the miniature tower.
-        flower.y += projects[passage.lotus].id === 'marketdata' ? 1.16 : 0.873
+        flower.y += tuning[projects[passage.lotus].id].lakeFocus ?? 0.873
         eye.copy(flower).setY(waterLevel + 1.13)
         eye.x += Math.sin(angle) * 0.88
         eye.z += Math.cos(angle) * 0.88
@@ -181,7 +184,7 @@ function CameraRail(
       const p = focus.current.project(camera)
       passage.aim((1 + p.x) / 2, (1 - p.y) / 2)
     }
-  }, -1)
+  }, frameOrder.rail)
   return null
 }
 
@@ -220,12 +223,13 @@ export function Scene(
   }, [])
 
   return (
-    <Canvas
+    <SceneCanvas
       film="lake"
       sun={sky.sun.value}
       className={`garden-canvas${live ? ' is-live' : ''}`}
       style={{ position: 'absolute', pointerEvents: live ? 'auto' : 'none' }}
       frameloop={visible ? 'demand' : 'never'}
+      resize={{ scroll: true }}
       dpr={[1, dprLimit]}
       camera={{ position: [-6.5, 2.5, 10], fov: 43 }}
       gl={{
@@ -297,6 +301,6 @@ export function Scene(
         behind={behind}
         lowerDpr={lowerDpr}
       />
-    </Canvas>
+    </SceneCanvas>
   )
 }

@@ -5,6 +5,7 @@ import { useMemo, useLayoutEffect, useRef, type ReactNode } from 'react'
 import {
   Float32BufferAttribute,
   Group,
+  MathUtils,
   PlaneGeometry,
   type MeshStandardMaterial,
 } from 'three'
@@ -151,7 +152,12 @@ export function Trash({
     const gap = target - group.rotation.x
     if (Math.abs(gap) < 0.001) group.rotation.x = target
     else {
-      group.rotation.x += gap * (1 - Math.exp(-Math.min(delta, 0.05) * 16))
+      group.rotation.x = MathUtils.damp(
+        group.rotation.x,
+        target,
+        16,
+        Math.min(delta, 0.05),
+      )
       invalidate()
     }
   })

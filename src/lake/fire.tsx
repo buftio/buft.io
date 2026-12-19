@@ -3,9 +3,9 @@
 import { useFrame } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
 import * as THREE from 'three'
-import { projects } from '@/lib/projects'
+import { bloomsUniform, lanternUniform, poseUniform } from './lotus/state'
 
-export function Embers({ reduced = false }: { reduced?: boolean }) {
+export function Embers({ reduced }: { reduced: boolean }) {
   const ref = useRef<THREE.ShaderMaterial>(null)
   const uniforms = useMemo(() => ({ uTime: { value: 0 } }), [])
   const positions = useMemo(() => {
@@ -80,10 +80,10 @@ export function FireLights() {
 const flameVertex = `
   varying float hidden;
   varying float clearance;
-  uniform vec3 lantern[${projects.length}];
+  ${lanternUniform}
   varying vec3 wickColor;
-  uniform vec4 blooms[${projects.length}];
-  uniform vec3 floatPose[${projects.length}];
+  ${bloomsUniform}
+  ${poseUniform}
   varying vec2 p;
   varying float seed;
   void main(){

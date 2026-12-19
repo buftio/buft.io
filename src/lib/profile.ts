@@ -5,7 +5,7 @@ import {
   role,
   siteUrl,
   wabi,
-} from './site'
+} from './site.ts'
 
 export const person = {
   '@type': 'Person',

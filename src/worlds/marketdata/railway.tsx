@@ -4,7 +4,7 @@ import { useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { brass, ivory } from '../../three/clay/finishes'
 import { Practicals } from '../../three/props/practicals'
-import { clay, light, type Clay } from '../../three/clay/painted'
+import { painted, light, type Painted } from '../../three/clay/painted'
 import type { Channel } from './channel'
 
 const steel = '#25364d'
@@ -12,7 +12,7 @@ const enamel = '#259590'
 const fruit = ['#ff9540', '#ffb82b', '#ff7634']
 const track = 1.92
 
-export function orangeCrate(model: Clay) {
+export function orangeCrate(model: Painted) {
   const { slab, box, oval } = model
   slab(0, -0.17, 0, 0.39, 0.126, 0.56, '#ce6841')
   for (const side of [-1, 1]) {
@@ -32,7 +32,7 @@ export function orangeCrate(model: Clay) {
     )
 }
 
-export function rails({ slab, box, drum }: Clay) {
+export function rails({ slab, box, drum }: Painted) {
   slab(-3.341, -0.067, track, 0.675, 0.112, 0.604, '#52617a')
   for (const z of [track - 0.218, track + 0.218]) {
     drum(-3.58, -0.166, z, 0.064, 0.079, 0.442, steel)
@@ -44,7 +44,7 @@ export function rails({ slab, box, drum }: Clay) {
 }
 
 function train(trading: boolean) {
-  const model = clay()
+  const model = painted()
   const { box, soft, slab, oval, drum, place } = model
   const axle = place(new THREE.CylinderGeometry(0.5, 0.5, 1, 12))
   const wheel = (x: number, d: number, length: number, paint: string) =>

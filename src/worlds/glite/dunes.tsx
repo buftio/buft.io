@@ -1,5 +1,5 @@
 import { BufferAttribute, Color, MathUtils, PlaneGeometry } from 'three'
-import { Clay, type Piece } from './clay'
+import { Pebbles, type Piece } from './pebbles'
 import { sandstone } from './sand'
 import { StillLife } from '../../three/clay/sculpture'
 
@@ -187,8 +187,8 @@ export function Dunes() {
           onBeforeCompile={sandstone}
         />
       </StillLife>
-      <Clay pieces={branches} />
-      <Clay pieces={pebbles} shape="grain" />
+      <Pebbles pieces={branches} />
+      <Pebbles pieces={pebbles} shape="grain" />
     </>
   )
 }

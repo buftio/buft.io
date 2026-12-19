@@ -1,7 +1,7 @@
 import { useFrame, useThree } from '@react-three/fiber'
 import { useLayoutEffect, useMemo, type RefObject } from 'react'
 import * as THREE from 'three'
-import { clay, light } from '../three/clay/painted'
+import { painted, light } from '../three/clay/painted'
 import { glaze } from './lotus/miniatures/glaze'
 import type { Ripples } from './ripples'
 import type { LakeSky } from './sunset'
@@ -12,9 +12,9 @@ const ledge = new THREE.Vector3(-0.863, 0.605, -1.315)
 const torso = new THREE.Vector3(0.52, 1.615, -0.07)
 
 function redstart() {
-  const feathers = clay(true),
-    face = clay(true),
-    wing = clay(true)
+  const feathers = painted(true),
+    face = painted(true),
+    wing = painted(true)
   const orange = '#ff8321',
     white = '#fffad3',
     ink = '#34223b',

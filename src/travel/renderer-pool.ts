@@ -44,14 +44,29 @@ export function warmRenderer() {
 
 export function release(gl: WebGLRenderer) {
   gl.domElement.remove()
-  if (cached || gl.getContext().isContextLost()) {
+  if (gl.getContext().isContextLost()) {
     gl.dispose()
+    return
+  }
+  if (cached) {
+    drop(gl)
     return
   }
   cached = gl
   timeout = window.setTimeout(() => {
     cached = undefined
-    gl.dispose()
-    gl.forceContextLoss()
+    drop(gl)
   }, 20000)
+}
+
+// A spare freed on purpose loses its context too; that loss is not news
+// for the renderer still parked here.
+const dropped = new WeakSet<EventTarget>()
+export const wasDropped = (canvas: EventTarget | null) =>
+  !!canvas && dropped.has(canvas)
+
+function drop(gl: WebGLRenderer) {
+  dropped.add(gl.domElement)
+  gl.dispose()
+  gl.forceContextLoss()
 }

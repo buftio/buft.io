@@ -7,11 +7,12 @@ import {
   openingHeight,
   type LandingMarker,
 } from '../launch.ts'
+import type { ProjectId } from '../../../lib/projects.ts'
 
 type Point = [number, number, number]
 const zero: Point = [0, 0, 0]
 
-export function landing(id: string) {
+export function landing(id: ProjectId) {
   const center = new Vector3()
   const target = { center, width: 0, height: 0 }
   return (
@@ -61,7 +62,7 @@ export function landing(id: string) {
 
 type Target = { center: Vector3; width: number; height: number }
 
-export function opening(id: string, panels: Matrix4[]) {
+export function opening(id: ProjectId, panels: Matrix4[]) {
   const [base, west, east, roof, front, actor] = panels
   const angles = new Euler()
   const shift = new Vector3()
@@ -258,6 +259,8 @@ export function opening(id: string, panels: Matrix4[]) {
         move(actor, 0, -0.39 * Math.sin(pass * Math.PI), 0)
         break
       }
+      default:
+        id satisfies never
     }
   }
 }

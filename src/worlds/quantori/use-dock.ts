@@ -7,7 +7,7 @@ import {
   type PointerEvent,
 } from 'react'
 import { isSolved, newDock, nextRound, step, turn } from './dock'
-import { recordDiscovery } from './notebook'
+import { recordDiscovery } from '@/lib/fragments'
 import { tone } from '../../kit/audio/tones'
 import { isPoke } from './poke'
 
@@ -53,7 +53,7 @@ export function useDock(active: boolean, reduced: boolean) {
       reduced ? 0 : 320,
     )
     if (isSolved(dock)) {
-      recordDiscovery(dock)
+      recordDiscovery(dock.sequence)
       return () => clearTimeout(chime)
     }
     const advance = setTimeout(() => setDock(nextRound), reduced ? 480 : 940)

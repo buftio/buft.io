@@ -187,6 +187,8 @@ function load(m: Model, tide: Tide) {
     case 'epam':
       winding(m, [0.731, 1.661, 0.115], 0.666, -0.286)
       break
+    default:
+      tide.from satisfies never
   }
 }
 

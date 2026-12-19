@@ -1,10 +1,10 @@
 'use client'
 
 import type { StoryProps } from '../../travel/project-dialog'
-import '@/worlds/akts/akts-designer.css'
-import '@/worlds/akts/akts-button.css'
-import '@/worlds/akts/akts.css'
-import '@/worlds/akts/loom.css'
+import './akts-designer.css'
+import './akts-button.css'
+import './akts.css'
+import './loom.css'
 
 import WorkshopScene from './scene'
 import { useMemo, useRef, useState } from 'react'

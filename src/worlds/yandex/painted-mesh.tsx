@@ -1,9 +1,13 @@
 import { MeshBasicMaterial } from 'three'
-import type { Clay } from '../../three/clay/painted'
+import type { Painted } from '../../three/clay/painted'
 
 const finish = new MeshBasicMaterial({ vertexColors: true, toneMapped: false })
 
-export function Miniature({ parts }: { parts: ReturnType<Clay['finish']> }) {
+export function PaintedMesh({
+  parts,
+}: {
+  parts: ReturnType<Painted['finish']>
+}) {
   return (
     <mesh material={finish}>
       <bufferGeometry {...parts} />

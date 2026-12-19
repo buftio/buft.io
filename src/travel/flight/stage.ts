@@ -1,6 +1,6 @@
 import { Mesh, OrthographicCamera, Scene, type WebGLRenderer } from 'three'
 import { lighting } from '../../three/clay/shaded/light'
-import { acquire, release, warmRenderer } from '../../three/renderer-pool'
+import { acquire, release, wasDropped, warmRenderer } from '../renderer-pool'
 import { ease, mix, type Actor } from './actor'
 import type { Flight, Prop } from './director'
 import { lanternMoth, piglet } from './visitors'
@@ -20,7 +20,8 @@ const backstage = new Scene()
 
 // Every flight shares these programs. Keep them linked while the context
 // lives so a second trip takes off without compiling.
-function retire() {
+function retire(event: Event) {
+  if (wasDropped(event.target)) return
   finish.clay.dispose()
   finish.lights.dispose()
 }

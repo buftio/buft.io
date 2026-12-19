@@ -3,7 +3,7 @@ import {
   honey,
   ivory,
   jam,
-  Miniature,
+  Sculpture,
   mint,
   plum,
 } from '../../three/clay/sculpture'
@@ -16,7 +16,7 @@ const sea = '#45baba'
 const porcelain = '#d5fff1'
 
 function learner() {
-  const m = new Miniature()
+  const m = new Sculpture()
   m.oval(skin, [0, 0.225, 0], [0.282, 0.278, 0.271])
   m.oval(cocoa, [0, 0.284, -0.084], [0.31, 0.28, 0.262])
   m.oval(cocoa, [-0.12, 0.437, 0.117], [0.184, 0.095, 0.124], 0.51)
@@ -62,7 +62,7 @@ function learner() {
 }
 
 function tutor() {
-  const m = new Miniature()
+  const m = new Sculpture()
   m.oval(sea, [0, 0.22, 0], [0.35, 0.306, 0.301])
   m.oval(porcelain, [0, 0.218, 0.208], [0.291, 0.192, 0.106])
   for (const s of [-1, 1]) {
@@ -82,7 +82,7 @@ function tutor() {
 }
 
 function bowTie() {
-  const m = new Miniature()
+  const m = new Sculpture()
   for (const s of [-1, 1]) {
     m.oval(jam, [s * 0.083, 0.939, 0.211], [0.085, 0.069, 0.041], 0, s * 0.33)
     m.oval('#ff826e', [s * 0.099, 0.97, 0.247], [0.031, 0.008, 0.008], s * 0.33)
@@ -92,7 +92,7 @@ function bowTie() {
 }
 
 function cardigan() {
-  const m = new Miniature()
+  const m = new Sculpture()
   m.oval(jam, [0, 0.953, 0], [0.252, 0.084, 0.228])
   m.oval('#ff7258', [-0.147, 0.923, 0.169], [0.084, 0.073, 0.068])
   m.oval(jam, [-0.164, 0.823, 0.165], [0.063, 0.136, 0.035], -0.26, -0.55)
@@ -104,7 +104,7 @@ function cardigan() {
 }
 
 function sleeve(robot: boolean, side: number) {
-  const m = new Miniature()
+  const m = new Sculpture()
   const color = robot ? sea : '#ef9369'
   const hand = robot ? porcelain : skin
   const reach = robot ? 0.149 : 0.175

@@ -2,6 +2,8 @@ import { ivory } from '../../three/clay/finishes'
 import { useVisibleMotion } from '../../kit/use-visible-motion'
 import { memo, useId, useRef } from 'react'
 
+import './eyepiece.css'
+
 export const Eyepiece = memo(function Eyepiece({
   active,
 }: {

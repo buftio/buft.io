@@ -1,4 +1,5 @@
 import type { Ripples } from '../ripples'
+import { poseAt, poseStride } from './state.ts'
 
 // A lotus rides the long undulations in waveAt. Shorter ripples lift one
 // rim before the other, with a smaller response than a free drop of water.
@@ -30,7 +31,8 @@ export function floatLotus(
     pitch += dz * tilt
     roll += dx * tilt
   }
-  pose[index * 3] = -Math.max(-0.16, Math.min(0.16, pitch))
-  pose[index * 3 + 1] = Math.max(-0.04, Math.min(0.075, lift))
-  pose[index * 3 + 2] = Math.max(-0.16, Math.min(0.16, roll))
+  const at = index * poseStride
+  pose[at + poseAt.pitch] = -Math.max(-0.16, Math.min(0.16, pitch))
+  pose[at + poseAt.lift] = Math.max(-0.04, Math.min(0.075, lift))
+  pose[at + poseAt.roll] = Math.max(-0.16, Math.min(0.16, roll))
 }

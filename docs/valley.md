@@ -134,7 +134,7 @@ export NODE_PATH="$tools_dir/node_modules"
 site=http://localhost:8771
 node --test tests/*.test.mjs
 node scripts/check-search.mjs
-for scene in controls lake worlds paths waterfront workshop miniatures port-town epam sets carving spring; do
+for scene in controls lake worlds paths waterfront workshop miniatures port-town epam sets carving water-garden; do
   node "scripts/check-$scene.cjs" "$site" || break
 done
 for scene in flowers revisits readers prints recovery conveyors kickoff; do

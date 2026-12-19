@@ -1,7 +1,7 @@
 'use client'
 
 import { useFrame } from '@react-three/fiber'
-import { SceneCanvas as Canvas } from '@/three/canvas/scene-canvas'
+import { SceneCanvas } from '@/three/canvas/scene-canvas'
 import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { PATROL } from './crowd'
@@ -61,7 +61,7 @@ function Figure({ kind, still }: { kind: number; still: boolean }) {
   )
 }
 
-export function Miniature({ kind }: { kind: number }) {
+export function WarriorCanvas({ kind }: { kind: number }) {
   const still = useMemo(
     () =>
       typeof matchMedia !== 'undefined' &&
@@ -69,15 +69,16 @@ export function Miniature({ kind }: { kind: number }) {
     [],
   )
   return (
-    <Canvas
+    <SceneCanvas
       className="e-mini"
       orthographic
       frameloop={still ? 'demand' : 'always'}
+      resize={{ scroll: true }}
       camera={{ position: [0, 0, 10] }}
       dpr={[1, 2]}
       gl={{ antialias: true, alpha: true }}
     >
       <Figure kind={kind} still={still} />
-    </Canvas>
+    </SceneCanvas>
   )
 }

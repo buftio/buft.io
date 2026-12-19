@@ -1,7 +1,7 @@
-import type { PlaceId } from './passage'
+import type { ProjectId } from '../lib/projects.ts'
 
 // The index is chronological. The river follows what people make.
-const order: PlaceId[] = [
+const order: ProjectId[] = [
   'akts',
   'glite',
   'sperasoft',

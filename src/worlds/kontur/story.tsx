@@ -5,10 +5,10 @@ import { useGameProgress } from '../../kit/use-game-progress'
 import { Passage } from '../../travel/passage'
 import { remember } from '../../kit/memory'
 
-import '@/worlds/kontur/kontur.css'
-import '@/worlds/kontur/kontur-responsive.css'
-import '@/worlds/kontur/kontur-guide.css'
-import '@/worlds/kontur/kontur-ticket.css'
+import './kontur.css'
+import './kontur-responsive.css'
+import './kontur-guide.css'
+import './kontur-ticket.css'
 
 import Inspect from './inspect'
 import World from './world'
@@ -50,7 +50,7 @@ import {
 import { cheer, chink, gate, lift, nag, thud } from './sound'
 import type { Look } from './input'
 import type { Signal } from './world'
-import { snap, stepOf } from './ticket'
+import { snap, stepOf } from './steps'
 import { useTurnFocus } from './use-turn-focus'
 import { nextJob, perform } from './orders'
 

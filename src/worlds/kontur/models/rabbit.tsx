@@ -4,7 +4,7 @@ import { useFrame } from '@react-three/fiber'
 import { useRef, type RefObject } from 'react'
 import { Group, MathUtils, Vector3, type Mesh, type Ray } from 'three'
 import { ivory } from '../../../three/clay/finishes'
-import { itemGeometry } from './items'
+import { itemGeometry } from './goods'
 import { Miniatures, miniatures } from './miniatures'
 
 const fur = miniatures()

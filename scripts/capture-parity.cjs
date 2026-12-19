@@ -8,6 +8,7 @@ const sharp = require('sharp')
 const { projects } = require('../src/lib/projects.ts')
 
 const TIME = new Date('2026-12-18T18:40:00+04:00').getTime()
+const SHOTS = ['lake', ...projects.map((p) => p.id), 'cv']
 const LAYOUTS = [
   ['desk', { width: 1440, height: 900 }, 1],
   ['phone', { width: 390, height: 844 }, 2],
@@ -21,6 +22,30 @@ async function settle(page, selector) {
   }
   await page.clock.runFor(4000)
   await page.evaluate(() => document.fonts.ready)
+  // The lake poster fades on the real animation timeline, which the paused
+  // clock does not drive; a shot taken mid-fade reads as a lake change.
+  // The page's own timers are frozen, so the deadline lives out here.
+  let deadline
+  await Promise.race([
+    page.evaluate(() =>
+      Promise.all(
+        document
+          .getAnimations()
+          .filter((a) => a.effect?.getComputedTiming().endTime !== Infinity)
+          .map((a) => a.finished.catch(() => {})),
+      ),
+    ),
+    new Promise((_, fail) => {
+      deadline = setTimeout(
+        () => fail(new Error('animations still running after 5 s')),
+        5000,
+      )
+    }),
+  ]).finally(() => clearTimeout(deadline))
+  const fallback = await page
+    .locator('.story-print, output.scene-still, output.scene-error')
+    .count()
+  if (fallback) throw new Error('fell back to its still image')
 }
 
 async function capture(base, out) {
@@ -72,10 +97,17 @@ async function capture(base, out) {
 
 async function diff(a, b) {
   const rows = []
+  const expected = LAYOUTS.flatMap(([name]) =>
+    SHOTS.map((id) => `${name}-${id}.png`),
+  )
   const shots = (d) => readdirSync(d).filter((f) => f.endsWith('.png'))
-  for (const file of shots(b).filter((f) => !shots(a).includes(f)))
-    rows.push([file, 'missing in A'])
-  for (const file of shots(a)) {
+  for (const file of [...shots(a), ...shots(b)])
+    if (!expected.includes(file)) rows.push([file, 'unexpected shot'])
+  for (const file of expected) {
+    if (!shots(a).includes(file)) {
+      rows.push([file, 'missing in A'])
+      continue
+    }
     try {
       const [x, y] = await Promise.all(
         [a, b].map((d) =>

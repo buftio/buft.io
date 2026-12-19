@@ -128,10 +128,7 @@ async function run(browser, mode, phone = false) {
     const work = await bench(page, phone)
     const { tap, stroke, turn, shape, cut, square, xy } = work
     assert.equal(await at('#surface[data-flat]').count(), Number(flat))
-    assert.equal(
-      await at('#spring-sound').getAttribute('aria-pressed'),
-      'false',
-    )
+    assert.equal(await at('#toy-sound').getAttribute('aria-pressed'), 'false')
     await shot('cube')
     if (mode === 'revisit') {
       await stroke([[0, 0]])
@@ -344,10 +341,10 @@ async function run(browser, mode, phone = false) {
         await shot('magnifier')
         await key('m')
       }
-      await tap('#spring-sound')
-      await at('#spring-sound[aria-pressed=true]').waitFor()
-      await tap('#spring-sound')
-      await at('#spring-sound[aria-pressed=false]').waitFor()
+      await tap('#toy-sound')
+      await at('#toy-sound[aria-pressed=true]').waitFor()
+      await tap('#toy-sound')
+      await at('#toy-sound[aria-pressed=false]').waitFor()
       await page.evaluate(() =>
         document
           .querySelector('#surface')

@@ -1,0 +1,25 @@
+import { projects } from '../../lib/projects.ts'
+
+// Per-lotus state the CPU writes each frame and the petal, flame and pool
+// shaders read by gl_InstanceID. The offsets below are the GLSL components.
+
+// blooms: one vec4 per lotus, written by Flower.
+export const bloomStride = 4
+export const bloomAt = {
+  scale: 0, // .x size of the lotus
+  opening: 1, // .y how far its petals are open
+  raised: 2, // .z the miniature's scale as it rises
+  clearance: 3, // .w petal angle that clears the miniature
+} as const
+
+// floatPose: one vec3 per lotus, written by floatLotus from waves and ripples.
+export const poseStride = 3
+export const poseAt = {
+  pitch: 0, // .x
+  lift: 1, // .y
+  roll: 2, // .z
+} as const
+
+export const bloomsUniform = `uniform vec4 blooms[${projects.length}];`
+export const poseUniform = `uniform vec3 floatPose[${projects.length}];`
+export const lanternUniform = `uniform vec3 lantern[${projects.length}];`

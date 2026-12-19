@@ -68,6 +68,18 @@
 .glite-cafe canvas {
   touch-action: pan-y;
 }
+.glite-cafe:has(.scene-still) canvas {
+  visibility: hidden;
+}
+.glite-cafe .scene-still img {
+  width: var(--still-width) !important;
+  height: auto !important;
+  max-width: none;
+  transform: var(--still-center) translate(-50%, -50%);
+}
+.glite-conversation:has(.scene-still) .glite-pull {
+  display: none;
+}
 .glite-notebook {
   max-width: 1180px;
   margin: auto;
