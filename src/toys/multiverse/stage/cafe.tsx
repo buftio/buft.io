@@ -335,7 +335,9 @@ export function Cafe({ run }: StageProps) {
         />
       )}
       <SetPiece build={Spoon} position={[-7.46, 0, 2.33]} />
-      {has(save, 'print') && <SetPiece build={prints} />}
+      {has(save, 'print') && !save.flame && !save.ending && (
+        <SetPiece build={prints} />
+      )}
       <Gate at={[6.08, 0, -5.43]} open={has(save, 'cafe')} turn={-0.42} />
       <Dust run={run} span={27} color="#ffe5aa" high={6.7} />
     </>

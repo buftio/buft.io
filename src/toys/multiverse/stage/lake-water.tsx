@@ -8,6 +8,7 @@ import { landscapeLayers, ridges } from '@/lake/ridges'
 import { petalCount, petalGeometry } from '@/three/props/lotus-geometry'
 import { etchPetal } from '@/lake/lotus/petal-shader'
 import { FlameMaterial } from '@/lake/fire'
+import { FireTrails } from './fire-trails'
 import { has } from '../story/types'
 import { ease, tau, type StageProps } from './craft'
 import type { Run } from '../run'
@@ -205,6 +206,17 @@ const starts = [
   [-7.36, -2],
   [7.61, -1.35],
 ]
+const returning = [
+  [-8.12, -6.04],
+  [-5.69, -7.07],
+  [-3.87, -6.34],
+  [-1.78, -8.37],
+  [0, -7.38],
+  [1.78, -8.37],
+  [3.87, -6.34],
+  [5.69, -7.07],
+  [8.12, -6.04],
+]
 const title = [
   [-4.89, -1.6],
   [-2.1, 0.74],
@@ -257,9 +269,10 @@ export function Flowers({ run, wide }: StageProps & { wide: boolean }) {
   )
   const geometry = useMemo(() => petalGeometry(), [])
   useEffect(() => () => geometry.dispose(), [geometry])
+  const centers =
+    run.view.save.ending === 'turns' ? returning : wide ? starts : title
   useLayoutEffect(() => {
     const pivot = new T.Object3D()
-    const centers = wide ? starts : title
     for (const [i, [x, z]] of centers.entries()) {
       pivot.position.set(x, lakeLevel + 0.06, z)
       pivot.rotation.set(0, 0, 0)
@@ -279,12 +292,19 @@ export function Flowers({ run, wide }: StageProps & { wide: boolean }) {
     }
     petals.current!.instanceMatrix.needsUpdate = true
     flames.current!.instanceMatrix.needsUpdate = true
-  }, [wide])
+  }, [centers])
   const set = (reflected: boolean) =>
     lightFlowers(run, reflected, wide, motion, blooms)
   useFrame(() => set(false))
   return (
     <>
+      <FireTrails
+        run={run}
+        level={lakeLevel}
+        wide={wide}
+        centers={centers}
+        brightness={(i) => fireLevel(run, i, true)}
+      />
       <instancedMesh
         ref={petals}
         args={[geometry, undefined, 9 * petalCount]}

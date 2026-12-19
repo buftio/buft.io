@@ -118,6 +118,11 @@ function Handles({ run }: Props) {
             className="mv-marker"
             id={'mv-' + o.id}
             data-active={active.includes(o.id)}
+            data-imprint={
+              (o.id.startsWith('print-') &&
+                !has(save, 'copy-' + save.chapter)) ||
+              undefined
+            }
             data-visited={has(save, 'seen-' + o.id)}
             data-near={o.id === near}
             onClick={() => run.seek(o.id)}

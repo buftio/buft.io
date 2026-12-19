@@ -65,6 +65,7 @@ export type Chapter = {
   yaw?: number
   distance?: number
   blocks?: [number, number, number][]
+  walls?: [number, number, number, number][]
   spots: Spot[]
   task: Task
   wrong: string

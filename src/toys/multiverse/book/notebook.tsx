@@ -9,6 +9,7 @@ import { Audit } from './audit'
 import { Belts } from './belts'
 import { Kick } from './kick'
 import { chapters } from '../story'
+import { foundPages, pages } from '../story/imprints'
 import { number } from '../story/types'
 import { words } from '../story/cafe'
 import type { Props } from '../game'
@@ -170,6 +171,7 @@ export function Notebook({ run }: Props) {
   const writing = panel === 'book'
   const c = run.area
   const Test = tests[save.chapter]
+  const letters = foundPages(save)
   return (
     <section className="mv-book">
       {writing && save.chapter === 9 ? (
@@ -238,6 +240,17 @@ export function Notebook({ run }: Props) {
                 <b>{area(save).place}</b> {area(save).finding}
               </p>
             ))}
+            {letters.length > 0 && (
+              <>
+                <div className="mv-rule" />
+                <div className="mv-label">Copied by moonlight</div>
+                {letters.map((n) => (
+                  <p className="mv-entry" key={n}>
+                    <b>{pages[n]?.title}</b> “{pages[n]?.line}”
+                  </p>
+                ))}
+              </>
+            )}
             <button className="mv-ink" onClick={() => run.open('map')}>
               Follow a lead <ChevronRight size={15} />
             </button>

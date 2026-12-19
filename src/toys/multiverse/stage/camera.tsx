@@ -85,19 +85,19 @@ function compose(run: Run, aspect: number) {
         eye.set(
           0.94 * k,
           mix(-0.32, 2.02, k),
-          mix(11.3, small ? 10.61 : 8.88, k),
+          mix(small ? 13.86 : 11.3, small ? 16.12 : 9.96, k),
         )
         target.set(0.3 * k, mix(0.16, 0.73, k), 0)
-        fov = small ? 56 : 44
+        fov = small ? 69 : 44
         break
       }
       case 2: {
         const k = s(18, 30)
-        eye.set(mix(1.73, 0.39, k), mix(0.84, 1.42, k), mix(3, 2.63, k))
+        eye.set(mix(1.26, 0.39, k), mix(0.647, 1.42, k), mix(3.47, 2.63, k))
         target.set(
-          mix(0.235, -0.064, k),
-          mix(0.42, 1.253, k),
-          mix(0.92, 0.276, k),
+          mix(0.036, -0.064, k),
+          mix(0.245, 1.253, k),
+          mix(1.24, 0.276, k),
         )
         fov = small ? 48 : 36
         break
@@ -107,9 +107,9 @@ function compose(run: Run, aspect: number) {
         target.set(0.1, 2.6, 0)
         break
       case 4:
-        eye.set(1.4, 3.43, small ? 14 : 10.28)
+        eye.set(small ? 0.32 : 1.4, small ? 5.3 : 3.43, small ? 17.71 : 10.67)
         target.set(0.13, 0.04, -0.1)
-        fov = small ? 58 : 40
+        fov = small ? 69 : 40
         break
       case 5: {
         const k = s(52, 64)
@@ -175,20 +175,20 @@ function compose(run: Run, aspect: number) {
     eye.set(4.26 - 0.91 * k, 1.29 + 0.53 * k, 0.05 - 1.09 * k)
     target.set(3.49, 1.09, -2.48)
     fov = 40
-  } else if (run.view.beat === 'glass' && !settings.reduced) {
-    const k = ease(run.beatTime, 0, 5.61)
+  } else if (run.view.beat === 'glass') {
+    const k = settings.reduced ? 0.65 : ease(run.beatTime, 0, 5.61)
     eye.set(3.27 + 1.38 * k, 3.24 - 0.94 * k, 2.71 - 2.62 * k)
     target.set(4.15, 1.78, -1.95)
     fov = small ? 58 : 42
-  } else if (run.view.beat === 'stripe' && !settings.reduced) {
-    const k = ease(run.beatTime, 0, 4.65)
+  } else if (run.view.beat === 'stripe') {
+    const k = settings.reduced ? 0.56 : ease(run.beatTime, 0, 4.65)
     eye.set(2.19 - 0.84 * k, 1.96, 1.48 - k * 1.73)
     target.set(1.63, 1.43, -2.76)
     fov = small ? 62 : 45
-  } else if (run.view.beat === 'beacon' && !settings.reduced) {
-    const k = ease(run.beatTime, 0, 5.84)
-    eye.set(-9.14 + 11.85 * k, 2.45 + 3.87 * k, 2.87 + 4.81 * k)
-    target.set(-1.04, 3.6, -3.82)
+  } else if (run.view.beat === 'beacon') {
+    const k = settings.reduced ? 0.54 : ease(run.beatTime, 0, 5.84)
+    eye.set(-5.38 + 8.81 * k, 3.68 + 2.83 * k, 1.73 + 5.61 * k)
+    target.set(-0.88, 4.39 - 1.18 * k, -3.93)
     fov = small ? 62 : 45
   } else if (run.view.beat === 'kick' && !settings.reduced) {
     const k = ease(run.beatTime, 0.35, 2.65)
@@ -203,12 +203,19 @@ function compose(run: Run, aspect: number) {
     const focus = !!selected && panel === 'inspect' && !settings.reduced
     const from = h.at
     const at = focus ? selected.at : from
-    const angle = focus ? (portraits[selected.id] ?? h.yaw) : h.yaw
+    const page = focus && selected.id.startsWith('print-')
+    const angle = focus
+      ? page
+        ? h.yaw
+        : (portraits[selected.id] ?? h.yaw)
+      : h.yaw
     const inspect = focus ? 0.65 : 0
-    const pitch = focus ? Math.min(0.49, h.pitch) : h.pitch
+    const pitch = page ? 1.01 : focus ? Math.min(0.49, h.pitch) : h.pitch
     const distance =
       (focus
-        ? Math.min(h.distance, 7.1 + selected.radius * 1.24)
+        ? page
+          ? 4.54
+          : Math.min(h.distance, 7.1 + selected.radius * 1.24)
         : h.distance) * z
     const lift = focus ? Math.min(2, selected.height) * 0.43 : 1.02
     target.set(mix(from[0], at[0], inspect), lift, mix(from[1], at[1], inspect))
@@ -238,21 +245,32 @@ function placeMarkers(
     const node = document.getElementById('mv-' + o.id)
     if (!node) continue
     p.set(o.at[0], o.height + 0.35, o.at[1]).project(camera)
-    const x = (p.x * 0.5 + 0.5) * width,
-      y = (0.5 - p.y * 0.5) * height
-    const active = run.area.task.targets.includes(o.id)
-    const small = width < 710
-    const top = small ? 123 : 108,
-      bottom = height - (small ? 121 : 125)
-    const off = p.z > 1 || x < 32 || x > width - 32 || y < top || y > bottom
+    const active =
+      run.area.task.targets.includes(o.id) ||
+      (o.id.startsWith('print-') &&
+        !run.view.save.flags.includes('copy-' + run.view.save.chapter))
+    const behind = p.z > 1
+    const dx = (behind ? -p.x : p.x) * width * 0.5
+    const dy = (behind ? p.y : -p.y) * height * 0.5
+    const margin = Math.min(height * 0.36, width < 710 ? 137 : 124)
+    const scale = Math.max(
+      Math.abs(dx) / (width * 0.5 - 34),
+      Math.abs(dy) / (height * 0.5 - margin),
+      0.0001,
+    )
+    const off = behind || scale > 1
     node.style.visibility = off && !active ? 'hidden' : 'visible'
-    node.dataset.edge = off ? 'true' : 'false'
-    const left = Math.max(29, Math.min(width - 29, x))
-    const pos = Math.max(top, Math.min(bottom, y))
+    if (off && !active) continue
+    const left = width * 0.5 + (off ? dx / scale : dx)
+    const pos = height * 0.5 + (off ? dy / scale : dy)
+    const edge = String(off)
+    const side = left < 116 ? 'left' : left > width - 116 ? 'right' : ''
+    if (node.dataset.edge !== edge) node.dataset.edge = edge
+    if (node.dataset.side !== side) node.dataset.side = side
+    node.style.setProperty('--label-top', pos < margin + 25 ? '41px' : 'auto')
     node.style.transform =
       'translate3d(' + left.toFixed(1) + 'px,' + pos.toFixed(1) + 'px,0)'
-    if (off)
-      node.style.setProperty('--bearing', Math.atan2(y - pos, x - left) + 'rad')
+    if (off) node.style.setProperty('--bearing', Math.atan2(dy, dx) + 'rad')
   }
 }
 export function Director({ run, low }: StageProps & { low: boolean }) {
@@ -285,7 +303,7 @@ export function Director({ run, low }: StageProps & { low: boolean }) {
     if (!(camera instanceof T.PerspectiveCamera)) return
     const { mode, settings, shot } = run.view
     const fov = compose(run, size.width / size.height)
-    const key = mode + c + '-' + shot
+    const key = mode + c + '-' + shot + '-' + (run.view.beat ?? '')
     const amount =
       last.current !== key || settings.reduced || mode !== 'play'
         ? 1

@@ -132,14 +132,31 @@
 .mv-marker[data-visited='true']:not([data-active='true']):not(:hover) {
   opacity: 0.57;
 }
+.mv-marker[data-active='true'] {
+  z-index: 2;
+}
+.mv-marker[data-edge='true']::before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  background: #1b1020de;
+  border: 1px solid #fcd18a;
+  box-shadow:
+    0 0 0 3px #26142894,
+    0 0 15px #e0955859;
+}
 .mv-marker[data-edge='true'] i {
   transform: rotate(var(--bearing));
   width: 15px;
   height: 18px;
+  box-shadow: none;
   clip-path: polygon(0 0, 100% 50%, 0 100%, 19% 50%);
 }
 .mv-marker span {
   position: absolute;
+  height: max-content;
+  top: var(--label-top, auto);
   bottom: calc(100% - 1px);
   white-space: nowrap;
   opacity: 0;
@@ -159,8 +176,33 @@
 }
 .mv-marker:hover span,
 .mv-marker:focus-visible span,
-.mv-marker[data-active='true'][data-edge='false'] span {
+.mv-marker[data-active='true'] span {
   opacity: 1;
+  pointer-events: auto;
+}
+.mv-marker[data-side='left'] span {
+  left: 1px;
+}
+.mv-marker[data-side='right'] span {
+  right: 1px;
+}
+.mv-marker[data-edge='true'] span {
+  border-color: #f1c27799;
+  background: #1c1021eb;
+}
+.mv-marker[data-imprint] i {
+  background: #9aefff;
+  border-color: #d3ffff;
+  box-shadow:
+    0 0 16px #49d3ff,
+    inset 0 0 0 2px #28708c;
+}
+.mv-marker[data-imprint] span {
+  opacity: 1;
+  color: #bcfaff;
+  pointer-events: auto;
+  border-color: #7fddffab;
+  background: #101f32e8;
 }
 .mv-belt {
   position: absolute;

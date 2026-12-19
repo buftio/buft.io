@@ -20,6 +20,36 @@ export const defaults: Settings = {
   reduced: false,
 }
 
+function validPages({ work, flags }: Save) {
+  const limits = {
+    words: 3,
+    course: 2,
+    toll: 12,
+    repaired: 3,
+    file: 6,
+    round: 4,
+    fit: 3,
+    bottle: 2,
+    breach: 4,
+    pass: 2,
+  }
+  for (const [name, max] of Object.entries(limits)) {
+    const n = work[name]
+    if (
+      n !== undefined &&
+      (typeof n !== 'number' || !Number.isInteger(n) || n < 0 || n > max)
+    )
+      return false
+  }
+  if (work.hire !== undefined && work.hire !== 'aiko' && work.hire !== 'samuel')
+    return false
+  return (
+    (work.words !== 3 || flags.includes('word')) &&
+    (work.course !== 2 || flags.includes('editor')) &&
+    (work.fit !== 3 || flags.includes('patient'))
+  )
+}
+
 function valid(s: Save) {
   return (
     !!s &&
@@ -38,13 +68,15 @@ function valid(s: Save) {
     Object.values(s.work).every(
       (w) => typeof w === 'string' || Number.isFinite(w),
     ) &&
+    validPages(s) &&
     Array.isArray(s.position) &&
     s.position.length === 2 &&
     s.position.every(Number.isFinite) &&
     Number.isFinite(s.seconds) &&
     s.seconds >= 0 &&
     typeof s.flame === 'boolean' &&
-    (!s.ending || ['watch', 'wall', 'turns'].includes(s.ending))
+    (s.ending === undefined ||
+      (s.chapter === 10 && ['watch', 'wall', 'turns'].includes(s.ending)))
   )
 }
 export function readSave(reduced: boolean) {

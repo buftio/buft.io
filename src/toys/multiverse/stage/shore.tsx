@@ -6,7 +6,7 @@ import { useFrame } from '@react-three/fiber'
 import { rockModel } from '@/lib/models'
 import { Origami } from '@/cameos/boat/skiff'
 import { hullGeometry, pipGeometry } from '@/cameos/lamplighters/models'
-import { whaleGeometry } from '@/cameos/whale/folk'
+import { Pilgrim } from './pilgrim'
 import {
   random,
   type Model,
@@ -19,7 +19,6 @@ import { has, owns } from '../story/types'
 import {
   Drift,
   Dust,
-  ease,
   Figurine,
   Fire,
   Halo,
@@ -323,49 +322,9 @@ function reeds(m: Model) {
       [x, -0.37, z],
       [0.34, 0.16 + rnd() * 0.25, 0.37],
     )
-    if (i % 3 === 0) reed(m, rnd, x * 1.1, z * 1.14, 0.22 + rnd() * 0.32)
+    if (i % 3 === 0 && z < 0.89)
+      reed(m, rnd, x * 1.1, z * 1.14, 0.22 + rnd() * 0.32)
   }
-}
-function Pilgrim({ run }: StageProps) {
-  const walker = useRef<T.Group>(null),
-    shadow = useRef<T.Group>(null)
-  const whale = useMemo(() => whaleGeometry(), [])
-  useFrame(() => {
-    const k = ease(run.since, 64, 76)
-    if (walker.current)
-      walker.current.position.x = run.view.settings.reduced ? 0 : -2.1 + 4.2 * k
-    if (shadow.current)
-      shadow.current.position.x = run.view.settings.reduced ? 0 : 3.5 - 7 * k
-  })
-  return (
-    <>
-      <group
-        ref={walker}
-        position={[0, -0.45, 0]}
-        rotation-y={1.06}
-        scale={1.64}
-      >
-        <Traveller run={run} other stride={5.4} />
-      </group>
-      <group
-        ref={shadow}
-        position={[0, -0.438, 1.5]}
-        rotation={[-1.43, 0, 0.17]}
-        scale={2.9}
-      >
-        <mesh geometry={whale} renderOrder={4}>
-          <meshBasicMaterial
-            color="#a2d7f2"
-            transparent
-            depthWrite={false}
-            opacity={0.41}
-            side={T.DoubleSide}
-            vertexColors
-          />
-        </mesh>
-      </group>
-    </>
-  )
 }
 function ledge(m: Model) {
   const rnd = random(551)

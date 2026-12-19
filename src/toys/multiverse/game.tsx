@@ -19,6 +19,7 @@ import {
 } from 'lucide-react'
 import { Ending } from './ending'
 import { Run } from './run'
+import { binding, keyDown } from './keys'
 import { shots, filmLength } from './prologue'
 import { chapters, chapter } from './story'
 import { Hud, Windows } from './hud'
@@ -184,8 +185,8 @@ function useJourney(run: Run) {
       last = now
       frame = requestAnimationFrame(tick)
     }
-    const down = (e: KeyboardEvent) => run.key(e)
-    const up = (e: KeyboardEvent) => run.hero.keys.delete(e.key.toLowerCase())
+    const down = (e: KeyboardEvent) => keyDown(run, e)
+    const up = (e: KeyboardEvent) => run.hero.keys.delete(binding(e))
     const blur = () => {
       run.hero.keys.clear()
       run.save()

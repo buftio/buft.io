@@ -60,6 +60,11 @@ export function pitch(s: Save): Chapter {
     distance: 14.5,
     wrong: 'No time to test.',
     finding: 'Try it small first. A ghost can miss a hundred times.',
+    walls: [
+      [4.81, -6.59, 8.55, -3.43],
+      [-1.91, -7.57, 1.91, -6.4],
+      [6.76, 1.37, 7.84, 4.33],
+    ],
     blocks: [
       [-1.05, 0, 0.63],
       [0, 0, 0.63],
@@ -127,8 +132,8 @@ export function pitch(s: Save): Chapter {
         'Upper stand',
         6.68,
         -4.72,
-        2.85,
-        1,
+        3.32,
+        1.77,
         ball || lit
           ? 'The net holds a few grains of sugar.'
           : 'The last match ball is wedged between two seats. Stretch as far as you like. It stays a finger away.',

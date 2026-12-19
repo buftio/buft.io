@@ -9,6 +9,7 @@ import { customs } from './customs.ts'
 import { pitch } from './pitch.ts'
 import { stone } from './stone.ts'
 import { cafe } from './cafe.ts'
+import { imprint } from './imprints.ts'
 import type { Chapter, Save } from './types.ts'
 
 export const chapters: ((s: Save) => Chapter)[] = [
@@ -25,5 +26,8 @@ export const chapters: ((s: Save) => Chapter)[] = [
   lake,
 ]
 export function chapter(s: Save) {
-  return chapters[s.chapter](s)
+  const area = chapters[s.chapter](s)
+  const trace = imprint(s)
+  if (trace) area.spots.push(trace)
+  return area
 }

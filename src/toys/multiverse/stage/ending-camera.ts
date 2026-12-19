@@ -71,11 +71,11 @@ export function finalCamera(
     case 4: {
       const q = k(24.6, 35.3)
       eye.set(
-        1.77 - 2.41 * q,
-        1.23 + 1.34 * q,
-        (small ? -34.13 : -19.72) - 0.92 * q,
+        1.72 - 1.72 * q,
+        1.51 + 3.09 * q,
+        (small ? -37.76 : -21.94) - 0.75 * q,
       )
-      target.set(0, 0.61, -6.032)
+      target.set(0, 0.41 - q * 0.69, -6.93)
       return small ? 66 : 41
     }
     case 5: {

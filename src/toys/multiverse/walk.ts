@@ -17,6 +17,13 @@ export function terrain(chapter: Chapter) {
       (round && (x / w) ** 2 + (z / h) ** 2 > 1)
     )
       return false
+    if (
+      chapter.walls?.some(
+        ([x0, z0, x1, z1]) =>
+          x > x0 - 0.24 && x < x1 + 0.24 && z > z0 - 0.24 && z < z1 + 0.24,
+      )
+    )
+      return false
     return all.every(
       ([cx, cz, r]) => (x - cx) ** 2 + (z - cz) ** 2 > (r + 0.22) ** 2,
     )

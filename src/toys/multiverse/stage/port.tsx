@@ -192,7 +192,11 @@ function Interference({ run }: StageProps) {
     const t = settings.reduced ? 0 : run.t
     moth.fold(0.16 + 0.176 * (1 + Math.cos(t * 7)))
     if (sweep.current)
-      sweep.current.rotation.y = has(save, 'turn') ? t * 0.72 : 0.41
+      sweep.current.rotation.y = has(save, 'turn')
+        ? beat === 'beacon' && !settings.reduced
+          ? -2.62 + run.beatTime * 1.11
+          : t * 0.72
+        : 0.41
     if (wall.current) {
       const u = wall.current.uniforms
       u.level.value = number(save, 'repaired') === 3 ? 1 : 0.18

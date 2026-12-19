@@ -99,7 +99,7 @@ export function cafe(s: Save): Chapter {
         ),
       !revealed &&
         task(
-          'Find what the lamp conceals',
+          'Look under the café rug',
           'rug',
           'Pip can snuff the light. Look beneath the table in the dark.',
         ),
@@ -252,8 +252,7 @@ export function cafe(s: Save): Chapter {
                 flag: 'cafe',
                 flame: true,
                 use: 'Rug thread',
-                line: '“I heard: cake for two.”',
-                speaker: 'Tutor',
+                line: 'Pip points her snuffer at the arch. More tracks, on the other side.',
               },
             ]
           : []),

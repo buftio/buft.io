@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { useMemo, useEffect } from 'react'
 import { random } from '@/three/clay/shaded/model'
 import { patina } from './ground'
@@ -49,14 +50,17 @@ function tallyTexture(count: number) {
 }
 export function Tally({ first = false }: { first?: boolean }) {
   const map = useMemo(() => tallyTexture(first ? 1 : 3653), [first])
+  const slab = useMemo(
+    () => new RoundedBoxGeometry(1.93, 0.647, 0.528, 2, 0.067),
+    [],
+  )
   useEffect(() => () => map.dispose(), [map])
   return (
-    <group position={[0.016, 0.303, 1.016]} rotation={[-0.09, 0.112, 0.026]}>
-      <mesh castShadow receiveShadow>
-        <boxGeometry args={[1.93, 0.647, 0.41]} />
+    <group position={[0.014, 0.136, 1.088]} rotation={[-0.06, 0.098, 0.016]}>
+      <mesh geometry={slab} castShadow receiveShadow>
         <meshStandardMaterial color="#73606b" onBeforeCompile={rock} />
       </mesh>
-      <mesh position-z={0.206}>
+      <mesh position-z={0.265}>
         <planeGeometry args={[1.86, 0.559]} />
         <meshStandardMaterial
           transparent

@@ -103,7 +103,7 @@ export function customs(s: Save): Chapter {
         task(
           'Stamp the shared form',
           'stamp',
-          'Carry the three seals to the red office.',
+          'Take the seals to the desk under the red awning.',
         ),
       open &&
         task(

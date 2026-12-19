@@ -35,7 +35,10 @@ export function Belts({ run }: Props) {
   }, [step, busy, cells, run])
   return (
     <>
-      <div className="mv-label">Factory · {17 - cells.length} links left</div>
+      <div className="mv-label">
+        Factory · {17 - cells.length} {cells.length === 16 ? 'link' : 'links'}{' '}
+        left
+      </div>
       <h3>One continuous belt</h3>
       <p>
         From the coin to A, then B, then C. Tap adjacent tiles to lay a belt.

@@ -1,4 +1,5 @@
 import { lamps } from './lens.ts'
+import { foundPages } from './imprints.ts'
 import {
   book,
   door,
@@ -267,7 +268,9 @@ export function dawning(s: Save): Chapter {
           2.04,
           0.73,
           heard
-            ? 'He turns your empty lantern over. A first light is still burning in the glass.'
+            ? foundPages(s).length
+              ? 'Your copies lie on top of his pages. Each letter fills a little hollow. He runs a finger over the words you found.'
+              : 'He turns your empty lantern over. A first light is still burning in the glass.'
             : '“You saw my lake. Mine went out first. Every time I came near, you raised the light. I couldn’t reach you.” His thumb leaves an ink stain on yours.',
           ...(!heard
             ? [

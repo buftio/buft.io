@@ -15,6 +15,7 @@ import { Ward } from './ward'
 import { Desk } from './desk'
 import { Port } from './port'
 import { Customs } from './customs'
+import { Imprints } from './imprints'
 import { Pitch } from './pitch'
 import { Cafe } from './cafe'
 import { Shore } from './shore'
@@ -131,6 +132,7 @@ function World({ run, low }: StageProps & { low: boolean }) {
         ].includes(run.view.beat ?? '') && (
           <>
             <Party run={run} />
+            <Imprints run={run} />
             <Destination run={run} />
           </>
         )}

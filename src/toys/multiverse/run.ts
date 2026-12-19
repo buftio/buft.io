@@ -16,10 +16,10 @@ import {
   type WindowName,
 } from './story/types.ts'
 import { fresh, defaults, readSave, writeSave } from './save.ts'
-import { filmLength, shots } from './prologue'
-import { Music } from './sound'
-import { Watch } from './watch'
-import { Walker, terrain } from './walk'
+import { filmLength, shots } from './prologue.ts'
+import { Music } from './sound.ts'
+import { Watch } from './watch.ts'
+import { Walker, terrain } from './walk.ts'
 
 type Mode = 'title' | 'intro' | 'play' | 'travel' | 'end'
 type Message = { line: string; speaker?: string }
@@ -196,21 +196,27 @@ export class Run {
     }
     if (this.view.mode === 'intro') this.enter(fresh())
     else if (this.view.mode === 'travel') {
-      const s = this.view.save
-      const next = { ...s, chapter: s.chapter + 1 }
-      if (chapters[next.chapter]) {
-        next.position = chapter(next).start
-        this.enter(next)
-        if (next.chapter === 10) this.scene('return')
-        this.music.bell((next.chapter + 3) % 9)
-      }
+      if (!this.saved) return
+      const arrival = this.saved
+      this.enter(arrival)
+      if (arrival.chapter === 10) this.scene('return')
+      this.music.bell((arrival.chapter + 3) % 9)
     }
   }
   cross(leaveOpen = true) {
     const s = this.view.save
-    if (!chapters[s.chapter + 1]) return
+    if (this.view.mode !== 'play' || !chapters[s.chapter + 1]) return
     const doors = s.chapter === 0 ? s.doors : [...s.doors, leaveOpen]
+    const arrival = {
+      ...s,
+      doors,
+      chapter: s.chapter + 1,
+      seconds: Math.round(this.elapsed),
+    }
+    arrival.position = chapter(arrival).start
+    this.saved = arrival
     this.since = 0
+    this.hero.stop()
     this.music.rustle(900, 0.5, 0.95)
     this.music.bell(leaveOpen ? 5 : 1, 4)
     this.update({
@@ -220,6 +226,7 @@ export class Run {
       note: undefined,
       selected: undefined,
     })
+    this.save()
   }
   end(ending: Ending) {
     if (!choices(this.view.save)[ending]) return
@@ -260,6 +267,11 @@ export class Run {
     const save = change(this.view.save, p)
     this.area = chapter(save)
     this.hero.ground = terrain(this.area)
+    if (
+      this.hero.toward &&
+      !this.area.spots.some((o) => o.id === this.hero.toward?.id && !o.hidden)
+    )
+      this.hero.stop()
     this.update({ save })
     this.save()
   }
@@ -330,10 +342,13 @@ export class Run {
     this.apply({ flame: on })
     if (on) this.music.bell(5, 1)
     else this.music.rustle(314, 0.43, 0.6)
+    const clue = this.area.spots.find((o) => o.id.startsWith('print-'))
     this.notice(
       on
         ? 'Light reaches as far as your hand can carry it.'
-        : 'In the dark another pair of feet keeps pace.',
+        : clue
+          ? 'See the blue footprints? Follow them.'
+          : 'In the dark another pair of feet keeps pace.',
       on ? 'Old Wick' : 'Pip',
     )
   }
@@ -433,58 +448,6 @@ export class Run {
       )
         this.save()
       this.wasMoving = this.hero.walking
-    }
-  }
-  key(e: KeyboardEvent) {
-    if (e.altKey || e.ctrlKey || e.metaKey) return
-    const k = e.key.toLowerCase(),
-      { mode, panel } = this.view
-    if (k === 'escape') {
-      if (panel) this.close()
-      else if (
-        this.view.beat ||
-        mode === 'intro' ||
-        mode === 'travel' ||
-        mode === 'end'
-      )
-        this.skip()
-      else this.open('settings')
-      return
-    }
-    if (panel === 'encounter' && this.watch.playable && !e.repeat) {
-      if (k === ' ') {
-        e.preventDefault()
-        this.watch.toggle()
-      }
-      if (/^[1-4]$/.test(k)) this.defend(Number(k) - 1)
-      return
-    }
-    if (mode !== 'play' || panel || this.view.beat) return
-    if (
-      [
-        'w',
-        's',
-        'd',
-        'a',
-        'arrowleft',
-        'arrowright',
-        'arrowup',
-        'arrowdown',
-        'shift',
-        'e',
-        'q',
-      ].includes(k)
-    ) {
-      e.preventDefault()
-      this.hero.keys.add(k)
-    } else if (!e.repeat) {
-      if (k === 'f' && this.hero.near) this.inspect(this.hero.near)
-      if (k === 'i') this.open('pack')
-      if (k === 'm') this.open('map')
-      if (k === 'j') this.open('notes')
-      if (k === '1') this.light(true)
-      if (k === '2') this.light(false)
-      if (k === '-' || k === '=') this.hero.zoom(k === '-' ? 0.12 : -0.12)
     }
   }
 }

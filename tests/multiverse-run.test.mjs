@@ -1,0 +1,134 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { binding, keyDown } from '../src/toys/multiverse/keys.ts'
+import { Run } from '../src/toys/multiverse/run.ts'
+import { fresh, readSave } from '../src/toys/multiverse/save.ts'
+import { chapter } from '../src/toys/multiverse/story/index.ts'
+import { foundPages, pages } from '../src/toys/multiverse/story/imprints.ts'
+import { Walker } from '../src/toys/multiverse/walk.ts'
+
+function storage(t) {
+  const entries = new Map()
+  const original = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')
+  Object.defineProperty(globalThis, 'localStorage', {
+    configurable: true,
+    value: {
+      getItem: (key) => entries.get(key),
+      setItem: (key, v) => entries.set(key, v),
+    },
+  })
+  t.after(() => {
+    if (original) Object.defineProperty(globalThis, 'localStorage', original)
+    else delete globalThis.localStorage
+  })
+  return entries
+}
+test('a door choice survives reload even on the first frame of a crossing', (t) => {
+  storage(t)
+  const run = new Run()
+  run.enter(fresh())
+  const doors = []
+  for (let next = 1; next <= 10; next++) {
+    const open = next % 2 === 0
+    if (next > 1) doors.push(open)
+    run.cross(open)
+    run.cross(!open)
+    run.save()
+    const { save } = readSave(false)
+    assert.equal(run.view.mode, 'travel')
+    assert.equal(run.view.save.chapter, next - 1)
+    assert.equal(save.chapter, next)
+    assert.deepEqual(save.doors, doors)
+    assert.deepEqual(save.position, chapter(save).start)
+    run.skip()
+    assert.deepEqual(run.view.save, save)
+  }
+  assert.equal(run.view.beat, 'return')
+})
+test('corrupt notebook progress cannot index a missing page', (t) => {
+  const entries = storage(t)
+  for (const work of [
+    { file: -1 },
+    { fit: 99 },
+    { course: 2 },
+    { words: 3 },
+    { pass: 0.5 },
+    { hire: 'unknown' },
+    { toll: '12' },
+  ]) {
+    entries.set(
+      'buft.multiverse.v1',
+      JSON.stringify({ save: { ...fresh(), work } }),
+    )
+    assert.equal(readSave(false).save, null, JSON.stringify(work))
+  }
+})
+test('all six imprints can be copied and persist when Wick lights the lantern', (t) => {
+  storage(t)
+  const run = new Run()
+  for (const n of Object.keys(pages).map(Number)) {
+    const save = {
+      ...fresh(),
+      chapter: n,
+      doors: Array(n - 1).fill(true),
+      flags: ['joined', 'wick'],
+      flame: true,
+      pack: ['Paper lantern'],
+    }
+    save.position = chapter(save).start
+    run.enter(save)
+    const name = 'print-' + n
+    assert(!run.area.spots.some((o) => o.id === name))
+    run.light(false)
+    run.seek(name)
+    run.light(true)
+    assert(!run.hero.toward)
+    run.light(false)
+    run.seek(name)
+    for (let i = 0; i < 500 && !run.view.panel; i++) run.tick(1 / 30)
+    assert.equal(run.view.selected?.id, name)
+    run.act(run.view.selected.options[0])
+    run.light(true)
+    assert.deepEqual(foundPages(readSave(false).save), [n])
+    assert(!run.area.spots.some((o) => o.id === name))
+  }
+})
+test('the long hook reaches the ball from the edge of the seats', () => {
+  const area = chapter({ ...fresh(), chapter: 2 })
+  const hero = new Walker(area)
+  for (const id of ['kit', 'net', 'editor', 'net']) {
+    const o = area.spots.find((s) => s.id === id)
+    hero.go(o.at, o)
+    let target
+    for (let i = 0; i < 500 && !target; i++) {
+      target = hero.step(1 / 30, area, false)
+      const [x, z] = hero.at
+      assert(
+        !(x > 4.81 && x < 8.55 && z > -6.59 && z < -3.43),
+        hero.at.toString(),
+      )
+    }
+    assert.equal(target?.id, id)
+  }
+})
+test('movement uses the physical keys and does not leak through dialogs', (t) => {
+  storage(t)
+  const run = new Run()
+  run.enter(fresh())
+  const w = { key: 'ц', code: 'KeyW', preventDefault() {} }
+  keyDown(run, w)
+  assert(run.hero.keys.has('w'))
+  assert.equal(binding(w), 'w')
+  run.open('settings')
+  keyDown(run, w)
+  assert.equal(run.hero.keys.size, 0)
+  keyDown(run, { key: 'Escape', code: 'Escape', preventDefault() {} })
+  assert.equal(run.view.panel, undefined)
+  keyDown(run, {
+    key: 'Escape',
+    code: 'Escape',
+    repeat: true,
+    preventDefault() {},
+  })
+  assert.equal(run.view.panel, undefined)
+})
