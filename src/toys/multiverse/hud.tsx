@@ -12,8 +12,9 @@ import {
   UsersRound,
 } from 'lucide-react'
 import { useEffect, useRef, type ReactNode } from 'react'
-import { has, owns, safe } from './story/types'
+import { has, number, owns, safe } from './story/types'
 import type { Props } from './game'
+import { scenes } from './story/beats'
 import { Atlas } from './atlas'
 import { Panels } from './panels'
 import { Notebook } from './book/notebook'
@@ -129,6 +130,14 @@ export function Hud({ run }: Props) {
   const { save, note, failedSave, near } = run.view
   const c = save.chapter,
     area = run.area
+  const beat = run.view.beat
+  if (beat)
+    return (
+      <div className="mv-filmbeat">
+        <p>{scenes[beat].caption}</p>
+        <button onClick={() => run.skip()}>Skip scene</button>
+      </div>
+    )
   const nearby = area.spots.find((o) => o.id === near)
   return (
     <>
@@ -162,6 +171,9 @@ export function Hud({ run }: Props) {
       </div>
       {!run.view.panel &&
         (run.map ? <Atlas run={run} /> : <Handles run={run} />)}
+      {c === 3 && number(save, 'toll') > 0 && (
+        <output className="mv-timer">Customs · {number(save, 'toll')} s</output>
+      )}
       <div className="mv-corner">
         <button
           className="mv-round"

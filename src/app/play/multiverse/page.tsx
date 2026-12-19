@@ -3,6 +3,7 @@ import { Game } from '@/toys/multiverse/game'
 import './game.css'
 import './hud.css'
 import './book.css'
+import './work.css'
 import './atlas.css'
 
 export const metadata: Metadata = {

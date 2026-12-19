@@ -20,6 +20,19 @@ const supplies: Record<string, [string, string]> = {
     'fire',
   ],
   'Order slip': ['Something sweet. A guest. Ask them to stay.', 'tutor'],
+  'Double receipt': [
+    'Two arrivals. One paper boat. One job number.',
+    'dispatch',
+  ],
+  'Seventh file': ['Sealed at the hiring desk.', 'seal'],
+  'Land survey': ['There is a blank in the register.', 'clerk'],
+  'Blank form': ['The banks take turns making a seal.', 'belts'],
+  'Three seals': ['Waiting for the stamp of the red office.', 'stamp'],
+  'One gold': ['Twelve seconds of spring tension.', 'toll'],
+  'Common form': ['Every clerk can read this sign.', 'mint'],
+  'Match ball': ['One kick left. Try the ghost first.', 'editor'],
+  'Boot hook': ['This one reaches the high seats.', 'net'],
+  'Brass whistle': ['The clapper came loose when the lamps woke up.', ''],
   Dictionary: ['The last entry is “stay”. The same hand wrote it twice.', ''],
   'Rug thread': ['A gold strand, just long enough to mend a cord.', 'lamp'],
 }
@@ -81,6 +94,7 @@ function Route({ run }: Props) {
           .map((o) => (
             <button
               key={o.id}
+              data-target={o.id}
               className="mv-action"
               onClick={() => run.seek(o.id)}
               data-active={task.targets.includes(o.id)}

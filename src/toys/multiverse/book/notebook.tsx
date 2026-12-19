@@ -1,5 +1,8 @@
 import { useRef, useEffect, useState } from 'react'
 import { Check, ChevronRight, X, Volume2 } from 'lucide-react'
+import { Audit } from './audit'
+import { Belts } from './belts'
+import { Kick } from './kick'
 import { chapters } from '../story'
 import { number } from '../story/types'
 import { words } from '../story/cafe'
@@ -145,10 +148,12 @@ function Sketch({ picture }: { picture: string }) {
     </svg>
   )
 }
+const tests = [ImageTest, ImageTest, Kick, Belts, Audit]
 export function Notebook({ run }: Props) {
   const { panel, save } = run.view
   const writing = panel === 'book'
   const c = run.area
+  const Test = tests[save.chapter]
   return (
     <section className="mv-book">
       <div className="mv-leaf mv-left">
@@ -193,7 +198,7 @@ export function Notebook({ run }: Props) {
           <X size={19} />
         </button>
         {writing ? (
-          <ImageTest run={run} />
+          <Test run={run} />
         ) : (
           <>
             <div className="mv-label">What holds</div>

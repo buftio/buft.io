@@ -1,3 +1,5 @@
+import type { Kind } from '../../lib/customs.ts'
+export type { Kind }
 export type Cell = [number, number]
 export type Dir = 0 | 1 | 2 | 3
 
@@ -11,20 +13,6 @@ export const DIRS: Cell[] = [
   [-1, 0],
   [0, -1],
 ]
-
-export type Kind =
-  | 'potato'
-  | 'tomato'
-  | 'bear'
-  | 'van'
-  | 'monkey'
-  | 'banana'
-  | 'grapes'
-  | 'car'
-  | 'paper'
-  | 'gray'
-  | 'gold'
-  | 'diamond'
 
 export const native: Kind[] = ['potato', 'tomato', 'bear', 'van']
 export const foreign: Kind[] = ['banana', 'grapes', 'monkey', 'car']

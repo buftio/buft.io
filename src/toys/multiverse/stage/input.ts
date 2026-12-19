@@ -8,7 +8,7 @@ export function input(run: Run, canvas: HTMLCanvasElement, camera: T.Camera) {
   const points = new Map<number, T.Vector2>()
   let moved = false
   let travelled = 0
-  const on = () => run.view.mode === 'play' && !run.view.panel
+  const on = () => run.view.mode === 'play' && !run.view.panel && !run.view.beat
   const down = (e: PointerEvent) => {
     if (!on()) return
     canvas.setPointerCapture(e.pointerId)

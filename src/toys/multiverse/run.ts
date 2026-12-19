@@ -1,8 +1,10 @@
+import { scenes, type Scene } from './story/beats.ts'
 import { chapter, chapters } from './story/index.ts'
 import {
   add,
   change,
   has,
+  number,
   owns,
   type Choice,
   type Ending,
@@ -30,6 +32,7 @@ type View = {
   selected?: Spot
   near?: string
   note?: Message
+  beat?: Scene
   shot: number
   failedSave: boolean
 }
@@ -52,6 +55,8 @@ export class Run {
   t = 0
   elapsed = 0
   since = 0
+  private gate = 0
+  beatTime = 0
   age = 0
   private noteUntil = 0
   private lastSaved = 0
@@ -136,12 +141,15 @@ export class Run {
   enter(save: Save) {
     this.since = 0
     this.age = 0
+    this.gate = number(save, 'toll')
     this.area = chapter(save)
     this.hero.enter(this.area, save.position)
     this.update({
       save,
       canResume: true,
       mode: 'play',
+      beat: undefined,
+      shot: 0,
       near: undefined,
       selected: undefined,
       panel: undefined,
@@ -149,7 +157,21 @@ export class Run {
     })
     this.save()
   }
+  scene(beat: Scene) {
+    this.hero.stop()
+    this.beatTime = 0
+    this.update({
+      beat,
+      panel: undefined,
+      selected: undefined,
+      note: undefined,
+    })
+  }
   skip() {
+    if (this.view.beat) {
+      this.update({ beat: undefined })
+      return
+    }
     if (this.view.mode === 'intro') this.enter(fresh())
     else if (this.view.mode === 'travel') {
       const s = this.view.save
@@ -243,11 +265,14 @@ export class Run {
   }
   act(choice: Choice) {
     this.apply(choice)
+    if (typeof choice.work?.toll === 'number')
+      this.gate = this.age + choice.work.toll
     if (choice.take || choice.flag) this.music.bell(choice.take ? 6 : 4, 1.45)
     if (choice.cross) {
       this.cross()
       return
     }
+    if (choice.beat) return this.scene(choice.beat)
     if (choice.open) this.open(choice.open)
     else this.close()
     if (choice.line) this.notice(choice.line, choice.speaker)
@@ -302,7 +327,25 @@ export class Run {
     )
       this.skip()
     else if (mode === 'play' && !panel) {
+      const beat = this.view.beat
+      if (beat) {
+        const before = this.beatTime
+        this.beatTime += dt
+        if (beat === 'kick' && before < 2.6 && this.beatTime >= 2.6)
+          this.music.bell(8, 4)
+        if (this.beatTime >= scenes[beat].length) this.skip()
+        return
+      }
       this.age += dt
+      if (save.chapter === 3 && number(save, 'toll') > 0) {
+        const toll = Math.max(0, Math.ceil(this.gate - this.age))
+        if (toll !== number(save, 'toll')) {
+          this.apply({ work: { toll } })
+          this.music.tone(toll ? 340 : 110, 0.071, 0.146)
+          if (!toll)
+            this.notice('The bar fell. Your gold rolled back to the mint.')
+        }
+      }
       const target = this.hero.step(
         Math.min(dt, 0.067),
         this.area,
@@ -325,11 +368,12 @@ export class Run {
       { mode, panel } = this.view
     if (k === 'escape') {
       if (panel) this.close()
-      else if (mode === 'intro' || mode === 'travel') this.skip()
+      else if (this.view.beat || mode === 'intro' || mode === 'travel')
+        this.skip()
       else this.open('settings')
       return
     }
-    if (mode !== 'play' || panel) return
+    if (mode !== 'play' || panel || this.view.beat) return
     if (
       [
         'w',

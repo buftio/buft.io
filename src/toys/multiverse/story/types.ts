@@ -40,6 +40,7 @@ export type Choice = Patch & {
   open?: WindowName
   line?: string
   speaker?: string
+  beat?: import('./beats.ts').Scene
   cross?: boolean
 }
 export type Spot = {

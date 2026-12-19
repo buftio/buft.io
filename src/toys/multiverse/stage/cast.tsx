@@ -265,7 +265,7 @@ function worker(m: Model, cap: string, tone: string, coat: string) {
 }
 const aiko = (m: Model) => worker(m, '#252238', '#e6a571', '#a73735')
 const samuel = (m: Model) => worker(m, '#724132', '#935537', '#277485')
-function Ginger({ run }: StageProps) {
+export function Ginger({ run }: StageProps) {
   const { root, tick } = useMemo(() => {
     const root = new T.Group()
     return { root, tick: gingerCat(finishClay, root) }

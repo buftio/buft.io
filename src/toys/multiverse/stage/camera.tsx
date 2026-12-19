@@ -10,6 +10,21 @@ import { input } from './input'
 const target = new T.Vector3(),
   eye = new T.Vector3()
 const p = new T.Vector3()
+const portraits: Record<string, number> = {
+  table: 0.96,
+  clerk: 1.13,
+  stamp: -0.74,
+  gate: -0.42,
+  mint: -0.66,
+  net: -0.51,
+  kit: 0.32,
+  rail: 0.27,
+  wire: -0.41,
+  ship: -0.59,
+  signal: -0.69,
+  hollow: -0.64,
+  clock: -0.78,
+}
 function compose(run: Run, aspect: number) {
   const { mode, shot, settings, save, panel, selected } = run.view
   const small = aspect < 1
@@ -76,13 +91,30 @@ function compose(run: Run, aspect: number) {
         fov = 44
       }
     }
+  } else if (run.view.beat === 'stripe' && !settings.reduced) {
+    const k = ease(run.beatTime, 0, 4.65)
+    eye.set(2.19 - 0.84 * k, 1.96, 1.48 - k * 1.73)
+    target.set(1.63, 1.43, -2.76)
+    fov = small ? 62 : 45
+  } else if (run.view.beat === 'beacon' && !settings.reduced) {
+    const k = ease(run.beatTime, 0, 5.84)
+    eye.set(-9.14 + 11.85 * k, 2.45 + 3.87 * k, 2.87 + 4.81 * k)
+    target.set(-1.04, 3.6, -3.82)
+    fov = small ? 62 : 45
+  } else if (run.view.beat === 'kick' && !settings.reduced) {
+    const k = ease(run.beatTime, 0.35, 2.65)
+    const r = ease(run.beatTime, 2.6, 5)
+    const v = 4.5 - 10 * k
+    eye.set(-4.8 - 3.1 * r, 1.45 + 1.1 * k + 2.5 * r, v + 2.8 + 3 * r)
+    target.set(0, 1.2 + 1.3 * k + 2 * Math.sin(k * Math.PI), v)
+    fov = small ? 64 : 48
   } else {
     const h = run.hero
     const z = small ? 1.14 : 1
     const focus = !!selected && panel === 'inspect' && !settings.reduced
     const from = h.at
     const at = focus ? selected.at : from
-    const angle = h.yaw + (focus && selected.id === 'table' ? 1.28 : 0)
+    const angle = focus ? (portraits[selected.id] ?? h.yaw) : h.yaw
     const inspect = focus ? 0.65 : 0
     const pitch = focus ? Math.min(0.49, h.pitch) : h.pitch
     const distance =

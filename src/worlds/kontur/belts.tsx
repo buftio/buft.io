@@ -12,7 +12,7 @@ import {
 } from 'three'
 import { geo } from '../../three/clay/primitives'
 import { itemMaterial } from './models/kit'
-import { itemGeometry, itemHeight } from './models/goods'
+import { itemGeometry, itemHeight } from '@/cameos/market/goods'
 import { nextRoute, linkCost } from './routes'
 import { SPEED, isOpen, type Game, type Item } from './factory'
 import { DIRS, key, cellOf, sites, toWorld, type Dir, type Kind } from './map'
