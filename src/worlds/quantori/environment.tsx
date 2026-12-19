@@ -64,10 +64,13 @@ export function Researchers({
   // Bake one figure at a time during the final bind, before the camera pulls back.
   useEffect(() => {
     if (!waiting || prepared === crew.length) return
-    const id = window.requestIdleCallback?.(() => setPrepared(prepared + 1))
-    return () => {
-      if (id !== undefined) window.cancelIdleCallback(id)
+    const next = () => setPrepared(prepared + 1)
+    if (typeof requestIdleCallback !== 'function') {
+      const timer = window.setTimeout(next, 50)
+      return () => window.clearTimeout(timer)
     }
+    const id = requestIdleCallback(next)
+    return () => cancelIdleCallback(id)
   }, [waiting, prepared])
   const figures = waiting ? crew.slice(0, prepared) : crew
   return (
