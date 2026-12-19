@@ -11,7 +11,7 @@ import { Score } from '../src/components/carving/score.ts'
 import { Pose, point, sweep, cos } from '../src/components/carving/pose.ts'
 import { Surface } from '../src/components/carving/surface.ts'
 import { remember, loadCarving } from '../src/components/carving/keepsake.ts'
-import { stoneMark } from '../public/play/carving/memory.js'
+import { stoneMark } from '../src/lib/stone-mark.ts'
 
 const top = { x: 0, y: 100, z: 0 }
 const down = { x: 0, y: -1, z: 0 }

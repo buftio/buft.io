@@ -1,4 +1,4 @@
-const referrals = [
+const referrals: [string, string, ...string[]][] = [
   ['Three.js', 'threejs', 'threejs.org'],
   ['Codrops', 'codrops', 'tympanus.net', 'codrops.com'],
   ['Awwwards', 'awwwards', 'awwwards.com'],
@@ -18,7 +18,10 @@ export const sources = new Set([
   ...referrals.map(([name]) => name),
 ])
 
-export function visitSource(referrer, location) {
+export function visitSource(
+  referrer: string,
+  location: { search: string; hostname: string },
+) {
   const tag = new URLSearchParams(location.search)
     .get('utm_source')
     ?.toLowerCase()

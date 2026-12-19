@@ -5,37 +5,6 @@ const base = process.argv[2] || 'http://localhost:8771'
 
 const { observeLake } = require('./lake-observer.cjs')
 
-async function sweep(page, touch, rows) {
-  const surface = page.locator('#surface')
-  const box = await surface.boundingBox()
-  const client = touch ? await page.context().newCDPSession(page) : null
-  const point = async (type, x, y) => {
-    if (client)
-      await client.send('Input.dispatchTouchEvent', {
-        type,
-        touchPoints: type === 'touchEnd' ? [] : [{ x, y }],
-      })
-    else if (type === 'touchEnd') await page.mouse.up()
-    else {
-      await page.mouse.move(x, y)
-      if (type === 'touchStart') await page.mouse.down()
-    }
-  }
-  for (let row = 0; row < rows; row++) {
-    const t = 1 - Math.abs((row % 44) / 22 - 1)
-    const x = box.x + box.width * (row % 2 ? 0.15 : 0.85)
-    const y = box.y + box.height * (0.114 + 0.79 * t)
-    await point(row ? 'touchMove' : 'touchStart', x, y)
-    if (
-      row % 10 === 9 &&
-      (await page.locator('#progress').evaluate((p) => p.value >= 93))
-    )
-      break
-  }
-  await point('touchEnd')
-  await client?.detach()
-}
-
 async function check(browser, width, height, touch) {
   const page = await browser.newPage({
     viewport: { width, height },
@@ -59,7 +28,6 @@ async function check(browser, width, height, touch) {
     if (touch) await target.tap()
     else await target.click()
   }
-  const progress = () => page.locator('#progress').evaluate((p) => p.value)
   const live = () => page.waitForSelector('.garden-canvas.is-live')
   try {
     await page.goto(base)
@@ -143,42 +111,13 @@ async function check(browser, width, height, touch) {
     await fill()
     assert.equal(await carving(), river)
     await click('#reset')
-    await page.goto(base + '/play/carving/relief.html')
-    await page.waitForSelector('#surface')
-    await sweep(page, touch, 14)
-    await page.waitForFunction(
-      () => document.querySelector('#progress').value > 0,
-    )
-    const amount = await progress()
-    assert(amount < 100)
-    if (!touch) assert(await page.locator('#chisel').isVisible())
-    await click('.toolbar a')
-    await live()
-    await page.goto(base + '/play/carving/relief.html')
-    await page.waitForSelector('#surface')
-    await page.waitForFunction(
-      () => document.querySelector('#progress').value > 0,
-    )
-    assert(
-      Math.abs((await progress()) - amount) <= 1,
-      'cut depth should survive the return trip',
-    )
-    await sweep(page, touch, 155)
-    await page.waitForSelector('.game[data-complete]')
-    assert.equal(await progress(), 100)
-    assert(await page.locator('#chisel').isHidden())
-    await page.reload()
-    await page.waitForSelector('.game[data-complete]')
-    await click('#reset')
-    assert.equal(await progress(), 0)
     assert.equal(await engraving(), cut)
     assert.deepEqual(errors, [])
     console.log(
       width,
       height,
       touch ? 'touch' : 'mouse',
-      'resumed at',
-      amount + '%, revealed, reloaded, reset',
+      'cube and Water garden saves survived the lake trip and a reset',
     )
   } finally {
     await page.close()

@@ -39,7 +39,7 @@ With Playwright and Chrome available, run `node scripts/check-worlds.cjs http://
 
 At `/play/carving`, drag the mat to turn the block. Select Turn and tap a face to square it up. Cut makes a narrow groove. Draw straight across two edges to split off a piece. Shape takes out a larger scoop each time you retrace a hollow. After carving, choose Turn to download a 3D model as a GLB file.
 
-The Water garden is at `/play/carving#water`. The [original relief](docs/stone-relief.md) is still playable. All three keep their own progress in the browser. With Playwright and Chrome available, run `node scripts/check-carving.cjs http://localhost:8771` to exercise carving, recovery and the exported geometry.
+The Water garden is at `/play/carving#water`. Both keep their own progress in the browser. With Playwright and Chrome available, run `node scripts/check-carving.cjs http://localhost:8771` to exercise carving, recovery and the exported geometry.
 
 ## Traffic
 

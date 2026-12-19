@@ -18,7 +18,7 @@ Signal the tug in MarketData and return home. A boat carrying the mill’s patte
 
 In Quantori, turn each molecule and release it with the shadow inside the gold outline. Passing through a match during a drag leaves it loose. The agent previews the matching angle. All three fitted fragments appear on the Lumiprobe clipboard in the order you solved them.
 
-The carving bench saves the altered parts of the solid block and its rotation. The lake reads a small impression of the carving from the same angle. Reset removes the saved cube and its impression. Water garden and the original relief have separate saves. These details use local browser storage and fall back to the original scenes when it's unavailable.
+The carving bench saves the altered parts of the solid block and its rotation. The lake reads a small impression of the carving from the same angle. Reset removes the saved cube and its impression. Water garden has a separate save. The lake still shows a carving saved by the retired 2D relief until a newer one replaces it. These details use local browser storage and fall back to the original scenes when it's unavailable.
 
 ## Following the river
 
@@ -139,9 +139,9 @@ for scene in controls lake worlds paths waterfront workshop miniatures port-town
 done
 ```
 
-The controls check swipes across the water and slides along the project marks with mouse and touch. A quick phone swipe moves one stop. The strip lets you cross multiple projects and lift your finger to stay on a preview. The check also follows focus into and out of full screen, plays the original relief with the keyboard and verifies that undo restores the exact stone pixels.
+The controls check swipes across the water and slides along the project marks with mouse and touch. A quick phone swipe moves one stop. The strip lets you cross multiple projects and lift your finger to stay on a preview. The check also follows focus into and out of full screen.
 
-The lake check reads the ripple uniforms sent to WebGL and checks the separate saves for the cube, Water garden and relief with mouse and touch. The worlds check covers direct links before JavaScript, keyboard navigation, browser history and the trip home. The paths check orders a new rug, follows it through the worlds, retraces the route, checks the shortcuts across the bay, and goes by river with JavaScript disabled. The other checks play through the individual stories. Run the performance scripts separately so the other Chrome instances do not compete for frames.
+The lake check reads the ripple uniforms sent to WebGL and checks the separate saves for the cube and Water garden with mouse and touch. The worlds check covers direct links before JavaScript, keyboard navigation, browser history and the trip home. The paths check orders a new rug, follows it through the worlds, retraces the route, checks the shortcuts across the bay, and goes by river with JavaScript disabled. The other checks play through the individual stories. Run the performance scripts separately so the other Chrome instances do not compete for frames.
 
 In Quantori, assemble the paper after binding all three fragments. Selecting a piece leaves the frame blank. A wrong drag should return the piece to the tray. Try a tap on a piece followed by a tap in the frame. With a keyboard, pick up a piece with Enter or Space, use the arrows to choose a position, then confirm with Enter or Space. Escape cancels the choice. Only a matching piece should stay in the frame.
 

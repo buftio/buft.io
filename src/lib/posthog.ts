@@ -1,4 +1,4 @@
-import { sources } from '../../public/referrals.js'
+import { sources } from './referrals.ts'
 import { projects } from './projects.ts'
 import { siteUrl, shrinePath } from './site.ts'
 

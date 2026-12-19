@@ -1,10 +1,18 @@
-import { visitSource } from './referrals.js'
+import { visitSource } from './referrals.ts'
 
 const key = 'buft.visit'
 const idle = 30 * 60_000
-let current
 
-function session(now) {
+declare global {
+  interface Navigator {
+    globalPrivacyControl?: boolean
+  }
+}
+
+type Visit = { id: string; source: string; last: number }
+let current: Visit | undefined
+
+function session(now: number) {
   try {
     const saved = JSON.parse(sessionStorage.getItem(key) || 'null')
     if (saved && typeof saved.id === 'string' && Number.isFinite(saved.last))
@@ -16,6 +24,7 @@ function session(now) {
     current = {
       id: crypto.randomUUID(),
       source: visitSource(document.referrer, location),
+      last: now,
     }
   }
   current.last = now
@@ -38,12 +47,15 @@ function visitor() {
   return session(Date.now())
 }
 
-export function track(action, page, target = '') {
+export function track(action: string, page: string, target = '') {
   const visit = visitor()
   if (visit) send(visit, { action, page, target })
 }
 
-function send({ id, source }, details) {
+function send(
+  { id, source }: Visit,
+  details: { action: string; page: string; target: string; elapsed?: number },
+) {
   const device =
     innerWidth < 640 ? 'Mobile' : innerWidth < 1024 ? 'Tablet' : 'Desktop'
   void fetch('/api/visit', {
@@ -56,14 +68,15 @@ function send({ id, source }, details) {
   }).catch(() => {})
 }
 
-export function measurePage(page) {
-  let started = null
-  let visit
+export function measurePage(page: string) {
+  let started: number | null = null
+  let visit: Visit | undefined
   function pause() {
     if (started === null) return
     const elapsed = Math.min(idle, Math.round(performance.now() - started))
     started = null
     if (
+      visit &&
       elapsed > 0 &&
       !navigator.globalPrivacyControl &&
       navigator.doNotTrack !== '1'

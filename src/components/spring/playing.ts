@@ -1,5 +1,5 @@
 import { hasShortcutModifier } from '@/lib/keyboard'
-import { measurePage, track } from '../../../public/visit.js'
+import { measurePage, track } from '@/lib/visit'
 import {
   between,
   Channels,

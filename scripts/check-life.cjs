@@ -180,44 +180,6 @@ async function check(browser, width, height, reduced) {
     }
     await hit(stone)
     await at('#surface[data-ready]').waitFor()
-    await page.goto(site + '/play/carving/relief.html')
-    await at('.game[data-guide]').waitFor()
-    const bird = at('#redstart')
-    const perch = await bird.boundingBox()
-    await hit(bird)
-    if (!reduced) {
-      await at('#redstart[data-flying]').waitFor()
-      await wait(470)
-      await snap('flying')
-    }
-    await at('#redstart[data-left]').waitFor()
-    assert((await bird.boundingBox()).x < perch.x - 80)
-    const pct = () => at('#progress').evaluate((p) => p.value)
-    assert.equal(await pct(), 0)
-    const slab = at('#surface')
-    const b = await slab.boundingBox()
-    const cx = b.x + b.width * 0.45,
-      cy = b.y + b.height * 0.63
-    await (phone ? page.touchscreen.tap(cx, cy) : page.mouse.click(cx, cy))
-    const dust = () =>
-      at('#chips').evaluate((el) => {
-        const rgba = el
-          .getContext('2d')
-          .getImageData(0, el.height * 0.88, el.width, el.height * 0.04).data
-        return rgba.some((value, i) => i % 4 === 3 && value > 0)
-      })
-    if (reduced) {
-      await wait(320)
-      assert.equal(await dust(), false)
-      assert.equal(await bird.getAttribute('data-left'), '')
-    } else {
-      await at('#redstart:not([data-left]):not([data-flying])').waitFor()
-      assert(await dust(), 'No chips on the sill')
-      await snap('perched')
-      await wait(1850)
-      assert.equal(await dust(), false)
-    }
-    console.log(id, 'redstart changed perches, carving and chips passed')
     await page.goto(site + '/thanks')
     for (const plate of await at('.thanks [data-plate]').all()) {
       await plate.hover()

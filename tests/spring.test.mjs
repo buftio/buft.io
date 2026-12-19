@@ -7,7 +7,7 @@ import {
   spring,
 } from '../src/components/spring/channels.ts'
 import { readCuts, storeCuts } from '../src/components/spring/save.ts'
-import { stoneRelief } from '../public/play/carving/memory.js'
+import { stoneMark } from '../src/lib/stone-mark.ts'
 
 const [bath, mill, lotus] = pools
 function stroke(net, t, ...points) {
@@ -75,11 +75,11 @@ test('a lake visit preserves the exact river. Old engravings survive reset and b
     },
   })
   data.set('buft.stone.v1', JSON.stringify({ relief: btoa('a'.repeat(6400)) }))
-  assert.equal(stoneRelief()[0], 97)
+  assert.equal(stoneMark().relief[0], 97)
   const net = new Channels()
   stroke(net, 0, mouth, { x: -1.23, z: 0.8 }, lotus)
   assert(storeCuts(net))
-  const relief = stoneRelief()
+  const relief = stoneMark().relief
   assert(relief.some(Boolean))
   assert.equal(relief[0], 0)
   const broughtBack = new Channels(readCuts())
@@ -87,10 +87,10 @@ test('a lake visit preserves the exact river. Old engravings survive reset and b
   assert(broughtBack.wet(lotus, 0))
   broughtBack.reset()
   assert(storeCuts(broughtBack))
-  assert.equal(stoneRelief()[0], 97)
+  assert.equal(stoneMark().relief[0], 97)
   data.set('buft.spring.v1', '{')
   assert.equal(readCuts(), null)
-  assert.equal(stoneRelief()[0], 97)
+  assert.equal(stoneMark().relief[0], 97)
   Object.defineProperty(globalThis, 'localStorage', {
     get() {
       throw new Error('blocked')

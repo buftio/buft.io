@@ -3,15 +3,13 @@
   "entry": [
     "scripts/*.{cjs,mjs,ts}",
     "tests/*.test.mjs",
-    "public/play/carving/game.js",
     "open-next.config.ts",
     "src/components/epam/war/cells.ts"
   ],
   "project": [
     "src/**/*.{ts,tsx}",
     "scripts/**/*.{cjs,mjs,ts}",
-    "tests/**/*.mjs",
-    "public/**/*.js"
+    "tests/**/*.mjs"
   ],
   "ignoreExportsUsedInFile": false
 }
