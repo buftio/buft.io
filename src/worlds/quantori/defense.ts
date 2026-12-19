@@ -1,5 +1,5 @@
-export const DURATION = 45
-export const LIVES = 3
+import { DURATION, LIVES } from '../../lib/ward/timeline.ts'
+export { DURATION, LIVES }
 export const RISE = 0.6
 export const TOUGH = 3
 const FLIGHT = 0.65

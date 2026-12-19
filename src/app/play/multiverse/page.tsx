@@ -4,6 +4,7 @@ import './game.css'
 import './hud.css'
 import './book.css'
 import './work.css'
+import './night.css'
 import './atlas.css'
 
 export const metadata: Metadata = {

@@ -12,7 +12,22 @@ const target = new T.Vector3(),
 const p = new T.Vector3()
 const portraits: Record<string, number> = {
   table: 0.96,
+  dock: 0.14,
+  piglet: 0.57,
+  bed: -0.77,
+  researcher: -0.43,
+  juggler: 0.62,
+  beads: 0.22,
+  amber: 0.45,
+  indigo: 0.14,
+  rose: -0.15,
+  lens: -0.54,
   clerk: 1.13,
+  seal: 0.66,
+  files: 0.58,
+  structure: -0.56,
+  route: 0.59,
+  register: -0.79,
   stamp: -0.74,
   gate: -0.42,
   mint: -0.66,
@@ -91,6 +106,20 @@ function compose(run: Run, aspect: number) {
         fov = 44
       }
     }
+  } else if (panel === 'encounter' && save.chapter === 6) {
+    eye.set(0, small ? 20.7 : 16.45, small ? 14.2 : 11.25)
+    target.set(0, 0.35, -0.53)
+    fov = small ? 52 : 44
+  } else if (run.view.beat === 'bird' && !settings.reduced) {
+    const k = ease(run.beatTime, 0, 5.52)
+    eye.set(4.26 - 0.91 * k, 1.29 + 0.53 * k, 0.05 - 1.09 * k)
+    target.set(3.49, 1.09, -2.48)
+    fov = 40
+  } else if (run.view.beat === 'glass' && !settings.reduced) {
+    const k = ease(run.beatTime, 0, 5.61)
+    eye.set(3.27 + 1.38 * k, 3.24 - 0.94 * k, 2.71 - 2.62 * k)
+    target.set(4.15, 1.78, -1.95)
+    fov = small ? 58 : 42
   } else if (run.view.beat === 'stripe' && !settings.reduced) {
     const k = ease(run.beatTime, 0, 4.65)
     eye.set(2.19 - 0.84 * k, 1.96, 1.48 - k * 1.73)

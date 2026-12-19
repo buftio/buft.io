@@ -1,4 +1,4 @@
-import type { Element, Molecule } from './molecule'
+import type { Element, Molecule } from '../../lib/lab/molecule.ts'
 
 /*
  * One fixed orthographic camera, shared by the WebGL bench and the DOM overlay.

@@ -7,6 +7,9 @@ import { Blink } from './blink'
 import { Crossing } from './crossing'
 import { Director } from './camera'
 import { Party } from './cast'
+import { Glasshouse } from './lens'
+import { Ward } from './ward'
+import { Desk } from './desk'
 import { Port } from './port'
 import { Customs } from './customs'
 import { Pitch } from './pitch'
@@ -36,7 +39,7 @@ function Destination({ run }: StageProps) {
     </mesh>
   )
 }
-const worlds = [Shore, Cafe, Pitch, Customs, Port]
+const worlds = [Shore, Cafe, Pitch, Customs, Port, Desk, Ward, Glasshouse]
 function World({ run, low }: StageProps & { low: boolean }) {
   const { mode, save } = run.view
   if (mode === 'travel')
@@ -50,7 +53,10 @@ function World({ run, low }: StageProps & { low: boolean }) {
   const Scene = worlds[save.chapter]
   const night =
     (mode === 'intro' && run.view.shot >= 4) ||
-    (playing && ((!save.flame && save.chapter > 0) || save.chapter === 2))
+    (playing &&
+      ((!save.flame && save.chapter > 0) ||
+        save.chapter === 2 ||
+        (save.chapter === 6 && !save.flags.includes('morning'))))
   return (
     <>
       <Director run={run} low={low} />
@@ -87,7 +93,7 @@ function World({ run, low }: StageProps & { low: boolean }) {
       />
       <Scene run={run} low={low} />
       {mode === 'intro' && run.view.shot === 3 && <Blink run={run} />}
-      {playing && (
+      {playing && run.view.panel !== 'encounter' && (
         <>
           <Party run={run} />
           <Destination run={run} />

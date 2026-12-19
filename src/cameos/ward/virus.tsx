@@ -2,7 +2,7 @@
 
 import { useMemo } from 'react'
 import { Clay, palette } from '../../three/clay/primitives'
-import type { V3 } from './layout'
+import type { XYZ as V3 } from '../../three/clay/shaded/model'
 
 export const virusColors = ['#9bd16b', '#b48ad8', '#f08a6c', '#6cc4c0']
 

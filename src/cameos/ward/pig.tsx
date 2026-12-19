@@ -3,9 +3,9 @@
 import { useFrame } from '@react-three/fiber'
 import { useRef, type RefObject } from 'react'
 import { MathUtils, MeshStandardMaterial, type Group } from 'three'
-import { timeline } from '../layout'
-import { Bake, Slim } from '../../../three/clay/bake'
-import { Clay, palette, type GroupProps } from '../../../three/clay/primitives'
+import { timeline } from '../../lib/ward/timeline'
+import { Bake, Slim } from '../../three/clay/bake'
+import { Clay, palette, type GroupProps } from '../../three/clay/primitives'
 
 export type PigProps = GroupProps & {
   since?: RefObject<number>

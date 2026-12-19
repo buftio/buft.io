@@ -11,7 +11,7 @@ import {
 } from 'lucide-react'
 import { FieldSketch } from './field-sketch'
 import { challenges } from './challenges'
-import type { Element, Molecule } from './molecule'
+import type { Element, Molecule } from '../../lib/lab/molecule.ts'
 import { DISH_HEIGHT, TRASH, standingBox, type View } from './projection'
 import { keyStyle, panelStyle, propPoses } from './prop-placement'
 import type { Lab } from './use-lab'

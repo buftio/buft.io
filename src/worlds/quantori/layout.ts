@@ -34,10 +34,7 @@ export const stations: Record<Phase, { position: V3; target: V3 }> = {
   lost: { position: at([0, 6, 6]), target: at([0, 0.6, 0]) },
 }
 
-export const timeline = {
-  grail: 2.8,
-  flight: { hit: 2.02, leap: 2.31, land: 2.84, rise: 2.94, done: 3.87 },
-}
+export { timeline } from '../../lib/ward/timeline.ts'
 
 export function station(phase: Phase, aspect: number, full = false) {
   const narrow = aspect < 1.15

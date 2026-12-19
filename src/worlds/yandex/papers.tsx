@@ -16,7 +16,7 @@ import {
   vacancy,
   type Check,
   type Evidence,
-} from './candidates'
+} from '@/lib/hiring/candidates'
 import {
   canCheck,
   canOffer,
@@ -24,7 +24,7 @@ import {
   offerRange,
   type Action,
   type Game,
-} from './game'
+} from '@/lib/hiring/game'
 
 import { Portrait } from './inbox'
 

@@ -3,7 +3,7 @@
 import { useFrame } from '@react-three/fiber'
 import { useRef, type RefObject } from 'react'
 import type { Group } from 'three'
-import { Clay, palette, type GroupProps } from '../../../three/clay/primitives'
+import { Clay, palette, type GroupProps } from '../../three/clay/primitives'
 
 export type ScientistProps = GroupProps & {
   variant?: number | 'aiko'

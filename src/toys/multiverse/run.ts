@@ -17,6 +17,7 @@ import {
 import { fresh, defaults, readSave, writeSave } from './save.ts'
 import { filmLength, shots } from './prologue'
 import { Music } from './sound'
+import { Watch } from './watch'
 import { Walker, terrain } from './walk'
 
 type Mode = 'title' | 'intro' | 'play' | 'travel' | 'end'
@@ -52,6 +53,7 @@ export class Run {
   area = chapter(this.view.save)
   hero = new Walker(this.area)
   music = new Music()
+  watch = new Watch(0)
   t = 0
   elapsed = 0
   since = 0
@@ -142,6 +144,7 @@ export class Run {
     this.since = 0
     this.age = 0
     this.gate = number(save, 'toll')
+    this.watch = new Watch(save.doors.filter(Boolean).length)
     this.area = chapter(save)
     this.hero.enter(this.area, save.position)
     this.update({
@@ -160,6 +163,10 @@ export class Run {
   scene(beat: Scene) {
     this.hero.stop()
     this.beatTime = 0
+    if (beat === 'bird') {
+      const trill = [1174, 1450, 1773, 1297, 1380, 1834, 1620, 2110]
+      trill.forEach((f, i) => this.music.tone(f, 0.086, 0.2, 1.45 + i * 0.104))
+    }
     this.update({
       beat,
       panel: undefined,
@@ -245,7 +252,18 @@ export class Run {
     this.music.rustle()
     this.update({ panel, note: undefined })
   }
+  defend(lane: number) {
+    if (lane === 3) {
+      if (this.watch.hide()) this.music.rustle(256, 0.7, 0.72)
+    } else if (this.watch.lightLane(lane)) this.music.bell(4 + lane, 0.94)
+  }
+  retry() {
+    this.watch = new Watch(this.view.save.doors.filter(Boolean).length)
+    this.update({})
+  }
   close() {
+    if (this.view.panel === 'encounter' && this.watch.mode === 'running')
+      this.watch.toggle()
     this.update({ panel: undefined, selected: undefined })
   }
   seek(id: string) {
@@ -298,6 +316,13 @@ export class Run {
   tick(dt: number) {
     const { mode, panel, save, settings, note } = this.view
     this.t += dt
+    if (panel === 'encounter') {
+      const { lives, time } = this.watch
+      this.watch.step(dt)
+      if (lives > this.watch.lives) this.music.tone(76, 0.24, 0.96)
+      if (time < this.watch.time && this.watch.mode === 'safe')
+        this.music.bell(8, 5)
+    }
     if (note && this.t > this.noteUntil) this.update({ note: undefined })
     if (mode !== 'title') this.elapsed += dt
     if (!panel) this.since += dt
@@ -371,6 +396,14 @@ export class Run {
       else if (this.view.beat || mode === 'intro' || mode === 'travel')
         this.skip()
       else this.open('settings')
+      return
+    }
+    if (panel === 'encounter' && this.watch.playable && !e.repeat) {
+      if (k === ' ') {
+        e.preventDefault()
+        this.watch.toggle()
+      }
+      if (/^[1-4]$/.test(k)) this.defend(Number(k) - 1)
       return
     }
     if (mode !== 'play' || panel || this.view.beat) return

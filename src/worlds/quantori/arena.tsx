@@ -28,7 +28,7 @@ import {
 } from './defense'
 import { ARENA, gunAt } from './layout'
 import { Drop } from './syringe'
-import { Virus } from './virus'
+import { Virus } from '@/cameos/ward/virus'
 
 const hidden = new MeshBasicMaterial({
   transparent: true,

@@ -1,8 +1,8 @@
 'use client'
 
 import { ArrowRight, RotateCcw } from 'lucide-react'
-import { candidates, evidenceNames, vacancy } from './candidates'
-import { results, type Action, type Game } from './game'
+import { candidates, evidenceNames, vacancy } from '@/lib/hiring/candidates'
+import { results, type Action, type Game } from '@/lib/hiring/game'
 import type { Dispatch } from 'react'
 import { Portrait } from './inbox'
 

@@ -1,5 +1,8 @@
 import { useRef, useEffect, useState } from 'react'
 import { Check, ChevronRight, X, Volume2 } from 'lucide-react'
+import { Lens } from './lens'
+import { Docking } from './docking'
+import { Hiring } from './hiring'
 import { Audit } from './audit'
 import { Belts } from './belts'
 import { Kick } from './kick'
@@ -148,7 +151,7 @@ function Sketch({ picture }: { picture: string }) {
     </svg>
   )
 }
-const tests = [ImageTest, ImageTest, Kick, Belts, Audit]
+const tests = [ImageTest, ImageTest, Kick, Belts, Audit, Hiring, Docking, Lens]
 export function Notebook({ run }: Props) {
   const { panel, save } = run.view
   const writing = panel === 'book'

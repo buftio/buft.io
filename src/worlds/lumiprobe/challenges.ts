@@ -1,4 +1,4 @@
-import { structureKey, type Molecule } from './molecule.ts'
+import { structureKey, type Molecule } from '../../lib/lab/molecule.ts'
 
 function structure(elements: string, bonds: [number, number][]): Molecule {
   return {

@@ -246,7 +246,7 @@ export function Game() {
       <div className="mv-overlay" inert={!!panel}>
         {mode === 'title' && <Opening run={run} />}
         {mode === 'intro' && <Film run={run} />}
-        {mode === 'play' && <Hud run={run} />}
+        {mode === 'play' && panel !== 'encounter' && <Hud run={run} />}
         {mode === 'travel' && (
           <>
             <div className="mv-passage">

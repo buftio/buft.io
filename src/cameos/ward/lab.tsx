@@ -3,7 +3,7 @@
 import { useFrame } from '@react-three/fiber'
 import { useLayoutEffect, useRef } from 'react'
 import { Color, Matrix4, type InstancedMesh } from 'three'
-import { Clay, type GroupProps } from '../../../three/clay/primitives'
+import { Clay, type GroupProps } from '../../three/clay/primitives'
 
 const ivory = '#faf6ee'
 const blue = '#99afc8'

@@ -59,3 +59,75 @@ test('the noon whistle reveals a cause hidden by local timestamps', () => {
   )
   assert.equal(clock(-4), '11:56')
 })
+
+import { Watch, sunrise } from '../src/toys/multiverse/watch.ts'
+import { change, safe } from '../src/toys/multiverse/story/types.ts'
+import { checkProof, remaining } from '../src/toys/multiverse/story/desk.ts'
+import { examine } from '../src/toys/multiverse/story/ward.ts'
+
+test('doubt protects Samuel and the employer record excludes Denis', () => {
+  assert.notEqual(checkProof(3, 3, 'security', false), '')
+  assert.notEqual(checkProof(3, 3, 'security', true), '')
+  assert.equal(checkProof(3, 4, 'clarify', true), '')
+  assert.equal(checkProof(1, 3, 'security', false), '')
+  assert.notEqual(checkProof(1, 3, 'security', true), '')
+  assert.equal(
+    remaining(
+      change(fresh(), { work: { 'pay-aiko': 110, 'pay-samuel': 105 } }),
+    ),
+    5,
+  )
+})
+test('Aiko gives directions without changing the fit of the three pieces', () => {
+  for (const hired of [false, true]) {
+    assert.equal(examine(0, 4, 2, hired), '')
+    assert.equal(examine(1, 2, -3, hired), '')
+    assert.equal(examine(2, 5, 4, hired), '')
+    assert.notEqual(examine(2, 5, 3, hired), '')
+    assert.notEqual(examine(2, 0, 4, hired), '')
+  }
+})
+test('a shortcut costs one life, permanently, including after another patch', () => {
+  const s = change(fresh(), { flag: 'pig' })
+  assert.equal(safe(s), safe(fresh()) - 1)
+  assert.equal(safe(change(s, { flag: 'morning' })), safe(s))
+  assert.equal(safe(change(fresh(), { flag: 'patient' })), safe(fresh()))
+})
+test('pausing freezes the approach while Wick can still take an order', () => {
+  const w = new Watch(5)
+  w.toggle()
+  for (let i = 0; i < 30; i++) w.step(0.04)
+  const time = w.time
+  assert.equal(w.active().length, 1)
+  w.toggle()
+  w.step(10)
+  assert.equal(w.time, time)
+  assert.ok(w.lightLane(1))
+  assert.equal(w.active().length, 0)
+  assert.equal(w.lightLane(0), false)
+  w.toggle()
+  for (let i = 0; i < 500; i++) w.step(0.1)
+  assert.equal(w.mode, 'lost')
+})
+test('Pip shields the bed and open doors each cost one extra wave', () => {
+  const w = new Watch(0)
+  w.toggle()
+  for (let i = 0; i < 40; i++) w.step(0.1)
+  assert.ok(w.hide())
+  assert.ok(!w.hide())
+  for (let i = 0; i < 26; i++) w.step(0.1)
+  assert.equal(w.lives, 3)
+  for (let doors = 0; doors <= 5; doors++) {
+    const v = new Watch(doors)
+    assert.equal(v.threats.length, w.threats.length + doors)
+    v.toggle()
+    for (let i = 0; i < 460; i++) {
+      const threat = v.active()[0]
+      if (threat) v.lightLane(threat.lane)
+      v.step(0.1)
+    }
+    assert.equal(v.time, sunrise)
+    assert.equal(v.mode, 'safe')
+    assert.equal(v.lives, 3)
+  }
+})

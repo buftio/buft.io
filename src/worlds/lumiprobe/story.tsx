@@ -36,7 +36,7 @@ import {
   removeAtom,
   canRemoveAtom,
   type Element,
-} from './molecule'
+} from '../../lib/lab/molecule.ts'
 import { ATOM_HELP_ID, Overlay } from './overlay'
 import {
   atomWorld,

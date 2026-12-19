@@ -3,10 +3,10 @@
 import { useFrame } from '@react-three/fiber'
 import { useRef, type RefObject } from 'react'
 import { MathUtils, type Group, type Vector3 } from 'three'
-import { timeline } from '../layout'
-import { Bake, Slim } from '../../../three/clay/bake'
+import { timeline } from '../../lib/ward/timeline'
+import { Bake, Slim } from '../../three/clay/bake'
 import { tinted } from './pig'
-import { Clay, palette, type GroupProps } from '../../../three/clay/primitives'
+import { Clay, palette, type GroupProps } from '../../three/clay/primitives'
 
 export type PatientProps = GroupProps & {
   pose: 'stand' | 'dance' | 'recline' | 'scared'

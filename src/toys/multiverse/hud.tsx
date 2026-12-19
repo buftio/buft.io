@@ -16,6 +16,7 @@ import { has, number, owns, safe } from './story/types'
 import type { Props } from './game'
 import { scenes } from './story/beats'
 import { Atlas } from './atlas'
+import { Night } from './night'
 import { Panels } from './panels'
 import { Notebook } from './book/notebook'
 
@@ -36,7 +37,9 @@ function Clock({ run }: Props) {
   const s = run.view.save
   const off = Math.min(
     9,
-    s.chapter + (has(s, 'shore') && s.chapter === 0 ? 1 : 0),
+    s.chapter +
+      (has(s, 'patient') ? 1 : 0) +
+      (has(s, 'shore') && s.chapter === 0 ? 1 : 0),
   )
   return (
     <div
@@ -277,7 +280,9 @@ export function Windows({ run }: Props) {
           tabIndex={-1}
         />
       </form>
-      {panel === 'inspect' && selected ? (
+      {panel === 'encounter' ? (
+        <Night run={run} />
+      ) : panel === 'inspect' && selected ? (
         <section className="mv-sheet mv-dialogue">
           <div className="mv-label">
             <Compass size={15} />

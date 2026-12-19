@@ -22,7 +22,12 @@ import {
 import { SceneBoundary } from '../../kit/scene-boundary'
 import { Passage } from '../../travel/passage'
 import { bringCatToOffice, remember } from '../../kit/memory'
-import { candidates, evidenceNames, vacancy, type Evidence } from './candidates'
+import {
+  candidates,
+  evidenceNames,
+  vacancy,
+  type Evidence,
+} from '@/lib/hiring/candidates'
 import {
   gameReducer,
   hiringStep,
@@ -32,7 +37,7 @@ import {
   results,
   salaryUsed,
   type Action,
-} from './game'
+} from '@/lib/hiring/game'
 import { VacancyBrief } from './inbox'
 import { CandidateFile, DeskTools, Vacancy } from './papers'
 import { DayReview, Receipt } from './review'

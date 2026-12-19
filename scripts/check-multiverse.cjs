@@ -164,9 +164,126 @@ async function play(browser, options = {}) {
     await choose('Skip scene')
     await visit('hollow', 'Offer the warm lantern', '05-ginger')
     await visit('parcel', 'Take the file and cross')
-    assert.equal(await game.getAttribute('data-chapter'), '4')
+    await cross(5)
+    await shot('06-desk', 960)
+    await visit('seal', 'No.', '06-denial')
+    await visit('files', 'Open the notebook')
+    const proofs = [
+      'Project',
+      'Record',
+      'Record',
+      'Register',
+      'Stack',
+      'Project',
+    ]
+    for (const [index, proof] of proofs.entries()) {
+      await choose('Interview')
+      await choose('Ask about the project')
+      await choose('Run the check')
+      if (index === 3) {
+        await choose('Cite Record')
+        await choose('Pass')
+        await choose('Test decision')
+        await page.getByText(/reason to ask/).waitFor()
+        await choose('Ask for documents')
+      }
+      await choose('Cite ' + proof)
+      await choose(index === 2 || index === 3 ? 'Shortlist' : 'Pass')
+      if (index === 3) await shot('06-samuel')
+      await choose('Test decision')
+      if (index === 2) await shot('06-aiko')
+      await choose(index === 5 ? 'Return to the chairs' : 'Next file')
+    }
+    await shot('06-chairs', 780)
+    await visit('structure', 'Discuss an offer', '06-structure')
+    await choose('100')
+    await choose('Make an offer')
+    await choose('110')
+    await choose('Make an offer')
+    await choose('Hire Aiko')
+    await visit('route', 'Discuss an offer', '06-route')
+    await choose('105')
+    await choose('Make an offer')
+    await choose('Hire Samuel')
+    await shot('06-party', 810)
+    await visit('lift', 'Choose the crossing')
+    await cross(6)
+    await shot('07-ward', 850)
+    const dock = async (name, n) => {
+      await choose('Pick ' + name)
+      await choose('Test the fit')
+      for (let i = 0; i < Math.abs(n); i++)
+        await choose(n > 0 ? 'Turn right' : 'Turn left')
+      await choose('Test the fit')
+      if (name === 'sky') await shot('07-outline')
+      await choose('Bind the piece')
+    }
+    await visit('dock', 'Open the notebook')
+    await dock('lilac', 2)
+    await visit('piglet', 'Fit both shadows · lose a lotus', '07-pig')
+    await visit('dock', 'Open the notebook')
+    await dock('sky', -3)
+    await dock('amber', 4)
+    await visit('bed', 'Take the night shift', '07-bed')
+    await choose('Start the watch')
+    await page.locator('[data-danger="true"]').first().waitFor()
+    await choose('Pause')
+    await shot('07-pause')
+    await choose('Light Middle')
+    await choose('Resume')
+    const start = Date.now()
+    let watchShot = false
+    while (!(await button('Open the curtains').isVisible())) {
+      if (
+        Date.now() - start > 68000 ||
+        (await button('Try the watch again').isVisible())
+      )
+        throw Error('Night watch failed')
+      const target = page.locator('[data-danger=true]:enabled').first()
+      if (await target.isVisible()) {
+        if (!watchShot && Date.now() - start > 4800) {
+          watchShot = true
+          await shot('07-watch', 820)
+        }
+        if (await target.isVisible()) await target.click()
+      }
+      await page.waitForTimeout(190)
+    }
+    await shot('07-sunrise')
+    await choose('Open the curtains')
+    await visit('researcher', 'No.')
+    await shot('07-bird', 3400)
+    await choose('Skip scene')
+    await visit('wardgate', 'Choose the crossing')
+    await cross(7)
+    await shot('08-glasshouse', 830)
+    await visit('juggler', 'Catch the beads', '08-juggler')
+    await visit('beads', 'Open the notebook')
+    await choose('Add carbon')
+    await choose('Add carbon')
+    await choose('Carbon 3')
+    await shot('08-end')
+    await choose('Test the name')
+    await choose('Carbon 2')
+    await shot('08-centre')
+    await choose('Test the name')
+    await visit('amber', 'Check this label')
+    await visit('indigo', 'Check this label', '08-bottle')
+    await choose('propan-2-ol')
+    await choose('Seal the bottle')
+    await visit('lens', 'Open the notebook')
+    await choose('West')
+    await choose('East')
+    await page.getByText('He made a third mark').waitFor()
+    await shot('08-loupe')
+    await choose('Shoal')
+    await choose('Copy the warning')
+    await shot('08-visitor', 4740)
+    await choose('Skip scene')
+    await visit('ladder', 'Choose the crossing')
+    assert.equal(await game.getAttribute('data-chapter'), '7')
     assert.deepEqual(errors, [])
-    console.log('ok · lake through harbor')
+    console.log('ok · lake through the loupe')
   } catch (e) {
     await shot('error')
     console.error(

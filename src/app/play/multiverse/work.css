@@ -245,3 +245,213 @@
     font-size: 13px;
   }
 }
+.mv-portrait {
+  width: 84px;
+  aspect-ratio: 4/5;
+  border: 4px solid #f8eed5;
+  background: #ddaa78 url('/interviews.webp') no-repeat;
+  background-size: 600% 100%;
+  box-shadow: 1px 3px 9px #48201852;
+  transform: rotate(-3deg);
+  flex: none;
+}
+.mv-profile {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  margin: 15px 0;
+}
+.mv-profile h3 {
+  margin: 5px 0;
+}
+.mv-book .mv-profile p {
+  line-height: 1.25;
+  margin: 4px 0;
+}
+.mv-profile strong {
+  font-size: 15px;
+}
+.mv-dossier .mv-criteria {
+  font-size: 14px;
+  border-block: 1px solid #99552755;
+  padding: 9px 0;
+  color: #8b4931;
+}
+.mv-seal {
+  display: inline-block;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #923c2b;
+  border: 4px double currentColor;
+  padding: 7px 15px;
+  font-size: 27px;
+  font-weight: 800;
+  transform: rotate(-7deg);
+  margin: 24px auto;
+  animation: mv-stamp 0.35s;
+}
+.mv-seal[data-kept='true'] {
+  color: #2c6054;
+}
+@keyframes mv-stamp {
+  from {
+    transform: rotate(-18deg) scale(2);
+    opacity: 0.2;
+  }
+}
+.mv-evidence {
+  display: grid;
+  gap: 5px;
+  margin: 11px 0;
+}
+.mv-evidence button {
+  color: inherit;
+  padding: 7px 9px;
+  border-radius: 5px;
+  border: 1px solid #86432b5c;
+  text-align: left;
+  font:
+    15px/1.35 Georgia,
+    serif;
+}
+.mv-evidence button:disabled {
+  opacity: 1;
+  cursor: default;
+}
+.mv-evidence button:is(:enabled:hover, [data-picked='true']) {
+  background: #764330;
+  color: #fff2cc;
+}
+.mv-evidence span {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.035em;
+  font-weight: bold;
+  margin-right: 8px;
+}
+.mv-dossier .mv-rub {
+  padding: 5px;
+}
+@media (max-width: 720px) {
+  .mv-portrait {
+    width: 68px;
+  }
+  .mv-profile {
+    gap: 13px;
+  }
+  .mv-profile strong,
+  .mv-book .mv-profile p {
+    font-size: 13px;
+  }
+  .mv-evidence button {
+    font-size: 14px;
+  }
+  .mv-row .mv-picks {
+    margin: 0;
+  }
+}
+.mv-string {
+  display: flex;
+  justify-content: center;
+  gap: 28px;
+  align-items: center;
+  padding: 15px 0 94px;
+  border-block: 1px solid #9b764c6b;
+  margin: 12px 0;
+}
+.mv-string :is(button, div),
+.mv-string span {
+  display: grid;
+  place-items: center;
+  position: relative;
+  border-radius: 50%;
+  width: 53px;
+  height: 53px;
+  background: radial-gradient(circle at 35% 23%, #73748c, #262032 62%, #130f1c);
+  box-shadow:
+    1px 6px 9px #280c183f,
+    inset 0 0 0 2px #fed28847;
+  color: #f7e9bd;
+  font-weight: 600;
+}
+.mv-string button:hover {
+  outline: 3px dotted #944d2e;
+  outline-offset: 5px;
+}
+.mv-string :is(button, div) + :is(button, div)::before,
+.mv-string [data-oh='true']::after {
+  content: '';
+  position: absolute;
+  top: 22px;
+  left: -28px;
+  width: 28px;
+  height: 8px;
+  background: linear-gradient(#944928, #cb7c41, #6d3826);
+}
+.mv-string [data-oh='true']::after {
+  top: 63px;
+  left: 13px;
+  transform: rotate(90deg);
+}
+.mv-string span {
+  position: absolute;
+  top: 81px;
+  background: radial-gradient(circle at 40% 25%, #e98d51, #bb302e 58%, #491125);
+  animation: mv-in 0.28s;
+}
+.mv-result {
+  font:
+    19px Georgia,
+    serif;
+  color: #713828;
+  text-align: center;
+}
+.mv-smallboard {
+  width: 100%;
+  display: block;
+  max-height: clamp(170px, 34vh, 320px);
+  margin-bottom: 15px;
+}
+.mv-litdot {
+  animation: mv-in 0.37s ease-out;
+}
+.mv-paperhero {
+  transition: transform 0.62s ease-in-out;
+}
+.mv-visitor-blink {
+  animation: mv-lid 4s infinite;
+}
+@keyframes mv-lid {
+  0%,
+  89%,
+  97%,
+  100% {
+    opacity: 0;
+  }
+  93% {
+    opacity: 1;
+  }
+}
+.mv-signals button {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  justify-content: center;
+}
+.mv-signals button:disabled[data-picked='true'] {
+  opacity: 1;
+  background: #32635c;
+}
+@media (max-width: 720px) {
+  .mv-string :is(button, div),
+  .mv-string span {
+    width: 49px;
+    height: 49px;
+  }
+  .mv-string {
+    padding-bottom: 90px;
+  }
+  .mv-smallboard {
+    max-height: 27vh;
+  }
+}

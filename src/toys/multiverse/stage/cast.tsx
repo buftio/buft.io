@@ -10,12 +10,12 @@ import {
   pipGeometry,
   wandGeometry,
 } from '@/cameos/lamplighters/models'
+import { WindowWorker } from '@/cameos/hiring/worker'
 import { gingerCat } from '@/travel/flight/ginger'
 import {
   type Model,
   type XYZ,
   ink,
-  ivory,
   gold,
   half,
 } from '@/three/clay/shaded/model'
@@ -30,7 +30,6 @@ import {
   SetPiece,
   Shade,
   tau,
-  up,
   useModel,
   type StageProps,
 } from './craft'
@@ -135,12 +134,14 @@ export function Lantern({ on, panes = 0 }: { on: boolean; panes?: number }) {
 type ActorProps = StageProps & {
   other?: boolean
   seated?: boolean
+  tiny?: boolean
   stride?: number
 }
 export function Traveller({
   run,
   other = false,
   seated = false,
+  tiny = false,
   stride,
 }: ActorProps) {
   const source = useModel(sittingModel)
@@ -221,7 +222,7 @@ export function Traveller({
           <Lantern on={save.flame} panes={save.doors.length} />
           <pointLight
             color="#ff8326"
-            intensity={save.flame ? 5.5 : 0.1}
+            intensity={tiny ? 0.032 : save.flame ? 5.5 : 0.1}
             distance={4.2}
             position={[0.12, -0.26, 0.15]}
           />
@@ -247,24 +248,6 @@ export function Wick({ run }: StageProps) {
     </group>
   )
 }
-function worker(m: Model, cap: string, tone: string, coat: string) {
-  m.drum(coat, [0, 0.56, 0], 0.31, 0.68, undefined, 0.025, 0.25)
-  m.oval(tone, [0, 1.07, 0], [0.38, 0.386, 0.341])
-  m.oval(cap, [0, 1.267, -0.05], [0.407, 0.286, 0.356])
-  m.drum(gold, [0, 1.228, 0], 0.39, 0.037)
-  m.drum('#462235', [0, 0.533, 0], 0.318, 0.077)
-  for (const s of [-1, 1]) {
-    m.oval(ink, [s * 0.147, 1.065, 0.315], [0.047, 0.065, 0.029])
-    m.oval(ivory, [s * 0.147 + 0.01, 1.09, 0.343], [0.013, 0.015, 0.01])
-    m.oval(ink, [s * 0.16, 0.115, 0.043], [0.121, 0.155, 0.166])
-    m.rod(coat, [0.248 * s, 0.82, 0], [0.345 * s, 0.501, 0.101], 0.102)
-    m.oval(tone, [s * 0.34, 0.465, 0.11], [0.092, 0.096, 0.098])
-  }
-  m.ring(gold, [0, 0.823, 0], 0.225, up)
-  m.ring(gold, [0.01, 0.493, 0.325], 0.069, [0, 0, half])
-}
-const aiko = (m: Model) => worker(m, '#252238', '#e6a571', '#a73735')
-const samuel = (m: Model) => worker(m, '#724132', '#935537', '#277485')
 export function Ginger({ run }: StageProps) {
   const { root, tick } = useMemo(() => {
     const root = new T.Group()
@@ -311,7 +294,7 @@ function Companion({
   return (
     <group ref={ref}>
       <Shade r={0.49} d={0.36} />
-      <group scale={person ? 0.79 : id === 'cat' ? 0.59 : 0.49}>
+      <group scale={person ? 1.15 : id === 'cat' ? 0.59 : 0.49}>
         {id === 'wick' ? (
           <Wick run={run} />
         ) : id === 'pip' ? (
@@ -321,7 +304,11 @@ function Companion({
         ) : id === 'cat' ? (
           <Ginger run={run} />
         ) : (
-          <SetPiece build={id === 'aiko' ? aiko : samuel} />
+          <WindowWorker
+            standing
+            aiko={id === 'aiko'}
+            reduced={run.view.settings.reduced}
+          />
         )}
       </group>
     </group>
@@ -344,7 +331,11 @@ export function Party({ run }: StageProps) {
     ? [
         'wick',
         'pip',
-        ...['cat', 'aiko', 'samuel'].filter((id) => has(save, id)),
+        ...['cat', 'aiko', 'samuel'].filter(
+          (id) =>
+            has(save, id) &&
+            !(id === 'cat' && save.chapter === 5 && !has(save, 'denial2')),
+        ),
       ]
     : []
   return (

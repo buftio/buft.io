@@ -1,7 +1,7 @@
 const { chromium } = require('playwright')
 const sharp = require('sharp')
 const { strict: assert } = require('node:assert')
-const { candidates } = require('../src/worlds/yandex/candidates.ts')
+const { candidates } = require('../src/lib/hiring/candidates.ts')
 
 const site = process.argv[2] || 'http://localhost:8771'
 

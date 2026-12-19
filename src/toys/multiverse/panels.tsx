@@ -20,6 +20,15 @@ const supplies: Record<string, [string, string]> = {
     'fire',
   ],
   'Order slip': ['Something sweet. A guest. Ask them to stay.', 'tutor'],
+  'Four beads': [
+    'The juggler gave you three carbon beads and one red OH.',
+    'beads',
+  ],
+  'Glass pin': ['A little red mount for the loupe.', 'lens'],
+  'Marked slide': [
+    'A warning someone drew from the other side of the lens.',
+    'slide',
+  ],
   'Double receipt': [
     'Two arrivals. One paper boat. One job number.',
     'dispatch',

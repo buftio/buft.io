@@ -11,7 +11,7 @@ import { painted, light } from '../../three/clay/painted'
 import { Handoff } from '../../travel/flight/handoff'
 import { Pin, type PathPin } from '../../kit/pin'
 import { Practicals } from '../../three/props/practicals'
-import { PaintedMesh } from './painted-mesh'
+import { PaintedMesh } from '@/cameos/hiring/painted-mesh'
 
 const ink = '#172744'
 const enamel = '#3878a0'

@@ -13,7 +13,7 @@ import {
   neighbors,
   type Element,
   type Molecule,
-} from './molecule'
+} from '../../lib/lab/molecule.ts'
 import {
   atomWorld,
   project,
