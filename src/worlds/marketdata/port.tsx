@@ -1,11 +1,11 @@
 'use client'
 import { SetPiece } from '../../three/arrival'
 import { hasShortcutModifier } from '@/lib/keyboard'
-import { useFirstFrame } from '../../three/canvas/first-frame'
+import { FirstFrame } from '../../three/canvas/first-frame'
 
 import { OrbitControls } from '@react-three/drei'
 import { useFrame, useThree } from '@react-three/fiber'
-import { SceneCanvas as Canvas } from '@/three/canvas/scene-canvas'
+import { SceneCanvas } from '@/three/canvas/scene-canvas'
 import { useEffect, useRef, useMemo, type ComponentRef } from 'react'
 import * as THREE from 'three'
 import { remembers, useMemory } from '../../kit/memory'
@@ -17,7 +17,7 @@ import { useHarborView } from './harbor-view'
 import { target, start, setback } from './framing'
 import { City } from './city'
 import { Sea } from './sea'
-import { AmbientFrames } from '../../three/canvas/ambient-frames'
+import { Frames } from '../../three/canvas/frames'
 
 type Props = {
   office: PathPin
@@ -225,9 +225,9 @@ function Camera({
       canvas.removeEventListener('pointercancel', cancel)
     }
   }, [get, manual, route, step, onHover, onSelect, onTurn])
-  useFirstFrame(onReady)
   return (
     <>
+      <FirstFrame onReady={onReady} />
       <OrbitControls
         ref={ref}
         target={target}
@@ -247,13 +247,10 @@ export default function Port(props: Props) {
   const trading = useMemory('trading')
   const samuel = useMemory('samuel')
   return (
-    <Canvas
+    <SceneCanvas
       film="port"
       orthographic
       camera={{ position: start, near: 0.1, far: 80 + setback }}
-      dpr={[1, 1.5]}
-      frameloop="demand"
-      resize={{ scroll: false, offsetSize: true }}
     >
       <color attach="background" args={['#11263e']} />
       <fog attach="fog" args={['#10243d', 13 + setback, 24 + setback]} />
@@ -268,8 +265,8 @@ export default function Port(props: Props) {
           samuel={samuel}
         />
       </SetPiece>
-      <AmbientFrames paused={props.reduced} />
+      <Frames paused={props.reduced} />
       <Camera {...props} route={route} />
-    </Canvas>
+    </SceneCanvas>
   )
 }

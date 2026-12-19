@@ -1,6 +1,6 @@
 'use client'
 
-import { SceneCanvas as Canvas } from '@/three/canvas/scene-canvas'
+import { SceneCanvas } from '@/three/canvas/scene-canvas'
 import {
   startTransition,
   useCallback,
@@ -115,10 +115,9 @@ export default function World({
   const onClose = useCallback(() => setHold(null), [])
 
   return (
-    <Canvas
+    <SceneCanvas
       orthographic
       frameloop={playing ? 'always' : 'demand'}
-      resize={{ scroll: false, offsetSize: true, debounce: 0 }}
       camera={{ position: [0, 0, EYE], zoom: 0.01, near: 1, far: 2 * EYE }}
       dpr={[1, playing ? 1.5 : 2]}
       onCreated={({ gl }) => gl.setClearColor(GLASS)}
@@ -175,6 +174,6 @@ export default function World({
           />
         </MillStop.Provider>
       )}
-    </Canvas>
+    </SceneCanvas>
   )
 }

@@ -1,8 +1,8 @@
 'use client'
 
 import { useFrame } from '@react-three/fiber'
-import { SceneCanvas as Canvas } from '@/three/canvas/scene-canvas'
-import { DisplayFrames } from '@/three/canvas/ambient-frames'
+import { SceneCanvas } from '@/three/canvas/scene-canvas'
+import { Frames } from '@/three/canvas/frames'
 import { X } from 'lucide-react'
 import { useEffect, useRef, type RefObject } from 'react'
 import { Box3, Vector3, type Group, type PerspectiveCamera } from 'three'
@@ -227,11 +227,8 @@ export default function Inspect({
       />
       <dialog open aria-label={title}>
         <div className="k-inspect-view">
-          <Canvas
+          <SceneCanvas
             shadows="percentage"
-            frameloop="demand"
-            dpr={[1, 1.5]}
-            resize={{ scroll: false, offsetSize: true, debounce: 0 }}
             camera={{ fov: 30, position: [3, 2.6, 4] }}
           >
             <hemisphereLight args={['#fff7ec', '#b9c4d8', 1.8]} />
@@ -239,8 +236,8 @@ export default function Inspect({
             <Turntable reduced={reduced} margin={'item' in look ? 1.3 : 1.05}>
               <Model game={game} look={look} stage={stage} />
             </Turntable>
-            <DisplayFrames paused={reduced} />
-          </Canvas>
+            <Frames sync="display" fps={60} paused={reduced} />
+          </SceneCanvas>
         </div>
         <div className="k-inspect-text">
           <h3>{title}</h3>

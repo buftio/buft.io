@@ -1,5 +1,5 @@
 'use client'
-import { useFirstFrame } from '../../three/canvas/first-frame'
+import { FirstFrame } from '../../three/canvas/first-frame'
 
 import { useFrame, useThree } from '@react-three/fiber'
 import { useLayoutEffect, useMemo, useRef, type RefObject } from 'react'
@@ -62,7 +62,6 @@ export default function Journey({
   }, [])
   const invoiceClock = useRef({ progress: 0, time: 0 })
   const v = useMemo(() => new Vector3(), [])
-  useFirstFrame(onReady)
   useFrame(() => {
     const mill = factory.current
     const current =
@@ -90,6 +89,7 @@ export default function Journey({
   }, -1)
   return (
     <>
+      <FirstFrame onReady={onReady} />
       <Road curve={layout.roads.truck} />
       <group
         position={layout.mill}

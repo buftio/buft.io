@@ -1,10 +1,10 @@
 'use client'
 import { SetPiece } from '../../three/arrival'
-import { useFirstFrame } from '../../three/canvas/first-frame'
+import { FirstFrame } from '../../three/canvas/first-frame'
 import type { PathPin } from '../../kit/pin'
 
 import { PreparedCanvas } from '../../three/canvas/prepared-canvas'
-import { DisplayFrames } from '../../three/canvas/ambient-frames'
+import { Frames } from '../../three/canvas/frames'
 import { useTravel } from '../../travel/world-travel'
 import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
@@ -114,7 +114,6 @@ function Scene({
   const [layout, setLayout] = useState(() => layoutOf(game.current))
   const tick = useRef(0)
   const rabbit = useRef(rabbitState())
-  useFirstFrame(onReady)
   useEffect(() => releaseUnbaked, [])
   useFrame((_, dt) => {
     if (inspecting) return
@@ -130,6 +129,7 @@ function Scene({
   }, -1)
   return (
     <>
+      <FirstFrame onReady={onReady} />
       <Rig game={game} reduced={reduced} />
       <Pace stamped={stamped} paused={inspecting} />
       <DeliveryGuide game={game} guide={guide} reduced={reduced} />
@@ -168,13 +168,10 @@ export default function World(props: Props) {
     <PreparedCanvas
       film="town"
       shadows="percentage"
-      frameloop="demand"
-      dpr={[1, 1.5]}
-      resize={{ scroll: false, offsetSize: true, debounce: 0 }}
       camera={{ fov: 40, near: 0.1, far: 80, position: [0, 14, 10] }}
     >
       <Scene {...props} />
-      <DisplayFrames paused={paused} />
+      <Frames sync="display" fps={60} paused={paused} />
     </PreparedCanvas>
   )
 }

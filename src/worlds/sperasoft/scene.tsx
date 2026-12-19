@@ -1,13 +1,13 @@
 'use client'
 import { SetPiece } from '../../three/arrival'
+import { FirstFrame } from '../../three/canvas/first-frame'
 import {
-  useFirstFrame,
   DioramaResolution,
   useDioramaResolution,
-} from '../../three/canvas/first-frame'
+} from '../../three/canvas/diorama-resolution'
 
 import { useThree } from '@react-three/fiber'
-import { PreparedCanvas as Canvas } from '@/three/canvas/prepared-canvas'
+import { PreparedCanvas } from '@/three/canvas/prepared-canvas'
 import { useEffect, useLayoutEffect, useMemo } from 'react'
 import { Workshop } from './workshop'
 import { SkiJump } from './ski-jump'
@@ -32,11 +32,6 @@ function Rig() {
     camera.updateProjectionMatrix()
     invalidate()
   }, [get, size.width, size.height, invalidate])
-  return null
-}
-
-function Ready({ onReady }: { onReady: () => void }) {
-  useFirstFrame(onReady)
   return null
 }
 
@@ -173,21 +168,19 @@ export default function Scene({
 }: View & { onReady: () => void }) {
   const { gl, dpr, setDpr, measure } = useDioramaResolution()
   return (
-    <Canvas
+    <PreparedCanvas
       gl={gl}
       orthographic
       shadows="percentage"
-      frameloop="demand"
-      resize={{ offsetSize: true, scroll: false }}
       camera={{ position: [0, 0, 300], zoom: 8, near: 1, far: 600 }}
       ref={measure}
       dpr={dpr}
     >
       <DioramaResolution set={setDpr} />
       <Rig />
-      <Ready onReady={onReady} />
+      <FirstFrame onReady={onReady} />
       <Lights />
       <World {...view} />
-    </Canvas>
+    </PreparedCanvas>
   )
 }

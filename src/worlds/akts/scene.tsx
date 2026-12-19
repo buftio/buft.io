@@ -10,8 +10,8 @@ import { initialDesign } from '../../carpet/design'
 import {
   DioramaResolution,
   useDioramaResolution,
-} from '../../three/canvas/first-frame'
-import { AmbientFrames } from '../../three/canvas/ambient-frames'
+} from '../../three/canvas/diorama-resolution'
+import { Frames } from '../../three/canvas/frames'
 import { useThree } from '@react-three/fiber'
 import { PreparedCanvas } from '../../three/canvas/prepared-canvas'
 import { useLayoutEffect, useMemo, useState, type RefObject } from 'react'
@@ -137,7 +137,7 @@ function Environment(props: Props) {
   if (!regions.route) return null
   return (
     <>
-      <AmbientFrames paused={props.reduced || busy} fps={24} />
+      <Frames paused={props.reduced || busy} fps={24} />
       <ambientLight color="#f0dfef" intensity={0.29} />
       <hemisphereLight args={['#e3edff', '#ad7195', 1.27]} />
       <directionalLight position={[8, 6, -9]} color="#ffd099" intensity={1.8} />
@@ -250,7 +250,6 @@ export default function WorkshopScene(props: Props) {
       gl={gl}
       frameloop={props.queue.length && !props.reduced ? 'always' : 'demand'}
       shadows="percentage"
-      resize={{ offsetSize: true, debounce: 0, scroll: false }}
       orthographic
       camera={{ position: [0, 100, 150], zoom: 70, near: 0.1, far: 2000 }}
       ref={measure}

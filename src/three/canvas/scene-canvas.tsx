@@ -54,16 +54,29 @@ function Assemble({ children }: { children: ReactNode }) {
   return waiting ? null : children
 }
 
+// Offset sizes ignore the CSS zoom of a crossing. A zero debounce answers the
+// first measurement at once; Fiber's default holds it back 50 ms.
+const fitted = { offsetSize: true, scroll: false, debounce: 0 }
+
 export function SceneCanvas({
   children,
   film,
   sun,
   gl,
+  frameloop = 'demand',
+  dpr = [1, 1.5],
+  resize = fitted,
   ...props
 }: ComponentProps<typeof Canvas> & Options) {
   // The finishing pass antialiases the view in its own target.
   return (
-    <Canvas {...props} gl={film ? { ...gl, antialias: false } : gl}>
+    <Canvas
+      {...props}
+      frameloop={frameloop}
+      dpr={dpr}
+      resize={resize}
+      gl={film ? { ...gl, antialias: false } : gl}
+    >
       <Lifetime film={film} sun={sun}>
         <Assemble>{children}</Assemble>
       </Lifetime>

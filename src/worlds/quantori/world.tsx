@@ -1,6 +1,6 @@
 'use client'
 import { SetPiece } from '../../three/arrival'
-import { useFirstFrame } from '../../three/canvas/first-frame'
+import { FirstFrame } from '../../three/canvas/first-frame'
 import { useTravelCamera } from '../../three/travel-camera'
 import { useTravel } from '../../travel/world-travel'
 
@@ -15,7 +15,7 @@ import {
   type PerspectiveCamera,
 } from 'three'
 import { Sparkles } from '@react-three/drei'
-import { AmbientFrames } from '../../three/canvas/ambient-frames'
+import { Frames } from '../../three/canvas/frames'
 import { LabFloor } from './lab-floor'
 import { Observatory } from './observatory'
 import { Arena } from './arena'
@@ -175,11 +175,6 @@ function usePhaseClock(phase: Phase) {
   return { since, escape }
 }
 
-function Ready({ onReady }: { onReady: () => void }) {
-  useFirstFrame(onReady)
-  return null
-}
-
 function Scene({
   controls,
   lamp,
@@ -241,13 +236,13 @@ function Scene({
   return (
     <>
       <CameraRig since={since} full={full} phase={phase} reduced={reduced} />
-      <Ready onReady={onReady} />
+      <FirstFrame onReady={onReady} />
       <color attach="background" args={['#11213e']} />
       <Observatory reduced={reduced} game={game} />
       {phase === 'dock' && !full && (
         <Pin link={harbor} position={[3.94, 2.08, -11]} />
       )}
-      <AmbientFrames
+      <Frames
         paused={
           reduced || phase === 'play' || phase === 'flight' || phase === 'grail'
         }
@@ -401,9 +396,6 @@ export default function World(props: Props) {
     <PreparedCanvas
       film="lab"
       shadows="percentage"
-      frameloop="demand"
-      dpr={[1, 1.5]}
-      resize={{ offsetSize: true, debounce: 0, scroll: false }}
       camera={{ fov: 40, near: 0.1, far: 80, position: stations.dock.position }}
     >
       <Scene {...props} />

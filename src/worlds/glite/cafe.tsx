@@ -3,12 +3,12 @@ import { openCafe } from './opening'
 import { cafeFrame } from './framing'
 import { Handoff } from '../../travel/flight/handoff'
 import { SetPiece, useArrival } from '../../three/arrival'
-import { useFirstFrame } from '../../three/canvas/first-frame'
+import { FirstFrame } from '../../three/canvas/first-frame'
 import { useTravelCamera } from '../../three/travel-camera'
 import { useTravel } from '../../travel/world-travel'
 
 import { BaseShadow } from '../../three/props/base-shadow'
-import { AmbientFrames } from '../../three/canvas/ambient-frames'
+import { Frames } from '../../three/canvas/frames'
 import { Steam } from '../../three/props/steam'
 import { PreparedCanvas } from '../../three/canvas/prepared-canvas'
 import { createPortal, useFrame, useLoader, useThree } from '@react-three/fiber'
@@ -237,9 +237,9 @@ function Characters({
     if (actions.Conversation) actions.Conversation.paused = paused
   }, [actions, paused])
   const { berry, greet } = useTableTalk(rig, corrected, paused, phase)
-  useFirstFrame(onReady)
   return (
     <>
+      <FirstFrame onReady={onReady} />
       {createPortal(
         <>
           <group ref={high}>
@@ -413,13 +413,10 @@ export default function Cafe(props: Props) {
   return (
     <PreparedCanvas
       film="cafe"
-      frameloop="demand"
-      resize={{ offsetSize: true, debounce: 0, scroll: false }}
       orthographic
       camera={{ position: [4.2, 4.4, 6], zoom: 85 }}
-      dpr={[1, 1.5]}
     >
-      <AmbientFrames paused={props.paused} minVisible={0.3} />
+      <Frames paused={props.paused} minVisible={0.3} />
       <Camera corrected={props.corrected} paused={props.paused} />
       <Lighting
         corrected={props.corrected}

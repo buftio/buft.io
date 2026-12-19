@@ -1,5 +1,5 @@
 'use client'
-import { useFirstFrame } from '../../three/canvas/first-frame'
+import { FirstFrame } from '../../three/canvas/first-frame'
 
 import { PreparedCanvas } from '../../three/canvas/prepared-canvas'
 import { useFrame, useThree } from '@react-three/fiber'
@@ -57,11 +57,6 @@ function Camera({ view }: { view: View }) {
     camera.updateProjectionMatrix()
     setDpr(Math.min(window.devicePixelRatio, 1.5))
   }, [get, size.width, size.height, view.unit])
-  return null
-}
-
-function Ready({ onReady }: { onReady: () => void }) {
-  useFirstFrame(onReady)
   return null
 }
 
@@ -269,7 +264,7 @@ function Stage(props: Props) {
         celebration={props.celebration}
         reduced={props.reduced}
       />
-      <Ready onReady={props.onReady} />
+      <FirstFrame onReady={props.onReady} />
     </>
   )
 }
@@ -280,10 +275,7 @@ export default function Bench(props: Props) {
       film="bench"
       orthographic
       shadows="percentage"
-      frameloop="demand"
-      resize={{ offsetSize: true, scroll: false }}
       camera={{ position: [0, 40, 40], zoom: 60, near: 0.1, far: 200 }}
-      dpr={[1, 1.5]}
     >
       <Stage {...props} />
     </PreparedCanvas>

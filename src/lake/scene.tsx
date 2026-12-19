@@ -3,7 +3,7 @@ import { useTravel } from '@/travel/world-travel'
 import { tuning } from '@/travel/worlds'
 
 import { useFrame } from '@react-three/fiber'
-import { SceneCanvas as Canvas } from '@/three/canvas/scene-canvas'
+import { SceneCanvas } from '@/three/canvas/scene-canvas'
 import {
   Suspense,
   useCallback,
@@ -220,12 +220,13 @@ export function Scene(
   }, [])
 
   return (
-    <Canvas
+    <SceneCanvas
       film="lake"
       sun={sky.sun.value}
       className={`garden-canvas${live ? ' is-live' : ''}`}
       style={{ position: 'absolute', pointerEvents: live ? 'auto' : 'none' }}
       frameloop={visible ? 'demand' : 'never'}
+      resize={{ scroll: true }}
       dpr={[1, dprLimit]}
       camera={{ position: [-6.5, 2.5, 10], fov: 43 }}
       gl={{
@@ -297,6 +298,6 @@ export function Scene(
         behind={behind}
         lowerDpr={lowerDpr}
       />
-    </Canvas>
+    </SceneCanvas>
   )
 }

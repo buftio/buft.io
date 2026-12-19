@@ -1,9 +1,9 @@
 'use client'
 import { SetPiece } from '../../three/arrival'
-import { useFirstFrame } from '../../three/canvas/first-frame'
+import { FirstFrame } from '../../three/canvas/first-frame'
 
 import { useFrame, useThree } from '@react-three/fiber'
-import { PreparedCanvas as Canvas } from '@/three/canvas/prepared-canvas'
+import { PreparedCanvas } from '@/three/canvas/prepared-canvas'
 import { useCallback, useLayoutEffect, useRef, type RefObject } from 'react'
 import { type Object3D, Group, MathUtils, Vector3 } from 'three'
 import { Clay } from '../../three/clay/primitives'
@@ -171,7 +171,6 @@ function Office({
     arrival.current = 0
     announced.current = false
   }, [arrived, candidate])
-  useFirstFrame(onReady)
   useFrame((_, delta) => {
     const step = Math.min(delta, 0.05)
     actionAge.current += step
@@ -273,6 +272,7 @@ function Office({
   }, -1)
   return (
     <>
+      <FirstFrame onReady={onReady} />
       <ambientLight color="#dedaff" intensity={0.37 - hour * 0.05} />
       <hemisphereLight args={['#d1dbff', '#855275', 1.13]} />
       <directionalLight
@@ -360,16 +360,13 @@ function Office({
 
 export default function HiringOffice(props: Props) {
   return (
-    <Canvas
+    <PreparedCanvas
       film="desk"
       orthographic
-      frameloop="demand"
       shadows="percentage"
-      resize={{ offsetSize: true, scroll: false }}
       camera={{ position: [0, 3.5, 9], zoom: 70, near: 0.1, far: 60 }}
-      dpr={[1, 1.5]}
     >
       <Office {...props} />
-    </Canvas>
+    </PreparedCanvas>
   )
 }
