@@ -1,0 +1,217 @@
+/* Match frameSky's crop and the tree line at .457 in the painting. */
+.lake-dawn {
+  --x: 66%;
+  --y: 31.75%;
+  --shore: 54.3%;
+  --gold: #ffca74;
+  --fire: 255 116 37;
+  --haze: 166 58 42;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background:
+    radial-gradient(
+      ellipse 40% 1.8% at var(--x) var(--shore),
+      rgb(var(--fire) / 0.58),
+      transparent
+    ),
+    radial-gradient(
+      ellipse 70vh 29vh at var(--x) var(--shore),
+      rgb(var(--haze) / 0.8),
+      transparent
+    ),
+    radial-gradient(
+      ellipse 93vh 76vh at var(--x) var(--y),
+      #442137,
+      transparent
+    ),
+    #100d1c;
+}
+.lake-dawn[data-night] {
+  --gold: #c3eaff;
+  --fire: 106 151 255;
+  --haze: 42 73 131;
+  background-color: #090f26;
+}
+@media (min-height: 501px) and ((max-width: 699px) or (max-aspect-ratio: 94/100)) {
+  .lake-dawn {
+    --x: 54%;
+    --lift: clamp(0px, (800px - 100vh) * 0.28, 8.7vh);
+    --y: calc(20.35% - var(--lift));
+    --shore: calc(42.9% - var(--lift));
+  }
+}
+@media (aspect-ratio > 2) {
+  .lake-dawn {
+    --shore: calc(31% + 11.65vw);
+  }
+}
+.dawn-sun {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: max(25.6vh, 12.8vw);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  scale: 0.075;
+  border-radius: 50%;
+  background: linear-gradient(#fff6bc, var(--gold) 58%, rgb(var(--fire) / 0.3));
+  box-shadow:
+    0 0 3vh var(--gold),
+    0 0 12vh 6vh rgb(var(--fire) / 0.63);
+  transition: scale 0.78s cubic-bezier(0.24, 0.58, 0.28, 1);
+}
+.dawn-sun::before {
+  content: '';
+  position: absolute;
+  inset: -105%;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    #fffbd8,
+    var(--gold) 12%,
+    rgb(var(--fire) / 0.42) 24%,
+    transparent 75%
+  );
+  scale: 5;
+  transition:
+    scale 0.78s ease-out,
+    opacity 0.78s;
+}
+[data-kindled] .dawn-sun {
+  scale: 1;
+}
+[data-kindled] .dawn-sun::before {
+  scale: 1;
+  opacity: 0;
+}
+.dawn-motes {
+  position: absolute;
+  top: var(--y);
+  left: var(--x);
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  color: var(--gold);
+  box-shadow:
+    -12vh 11vh 1px,
+    8vh 9vh,
+    9vh 9.4vh 1px,
+    19vh -8vh 1px,
+    -32vh 4vh,
+    -4vh -12vh 1px,
+    11vh -9vh 2px 1px,
+    -7vh 13vh,
+    -19vh -3vh 2px 1px,
+    22vh 17vh,
+    16vh 3vh 1px,
+    -16vh 15vh 1px,
+    -9vh -7vh,
+    6vh 17vh 1px;
+}
+.dawn-water {
+  position: absolute;
+  inset: var(--shore) 0 0;
+  background:
+    radial-gradient(
+      ellipse 37% 3px at var(--x) 0,
+      #fffbd8,
+      var(--gold) 22%,
+      transparent
+    ),
+    radial-gradient(
+      ellipse 12vh 37vh at var(--x) 0,
+      rgb(var(--fire) / 0.68),
+      transparent 64%
+    ),
+    radial-gradient(
+      ellipse 31vh 41vh at var(--x) 0,
+      rgb(var(--fire) / 0.58),
+      rgb(var(--haze) / 0.26) 58%,
+      transparent
+    ),
+    radial-gradient(
+      ellipse 90vh 53vh at var(--x) 0,
+      rgb(var(--haze) / 0.66),
+      transparent
+    ),
+    #110e1d;
+}
+.dawn-water svg {
+  position: absolute;
+  left: var(--x);
+  translate: -50%;
+  width: 40vh;
+  height: 90%;
+  mask-image: linear-gradient(#000 10%, transparent);
+  fill: var(--gold);
+}
+.dawn-water path:first-child {
+  fill: #fff4ca;
+}
+.dawn-water::after {
+  content: '';
+  position: absolute;
+  width: 48vh;
+  height: 7vh;
+  left: var(--x);
+  top: 11vh;
+  translate: -50% -50%;
+  border: 1px solid transparent;
+  border-block-color: var(--gold);
+  border-radius: 50%;
+  opacity: 0.28;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dawn-water::after {
+    animation: dawn-ripple 2.6s ease-out infinite;
+  }
+  .dawn-motes {
+    animation: dawn-drift 4s ease-in-out infinite alternate;
+  }
+  .dawn-water path {
+    animation: dawn-glimmer 1.55s ease-in-out infinite alternate;
+  }
+  .dawn-water path:first-child {
+    animation-direction: alternate-reverse;
+  }
+  @keyframes dawn-drift {
+    from {
+      opacity: 0.42;
+      transform: translateY(2vh);
+    }
+    to {
+      opacity: 0.94;
+      transform: translateY(-2vh);
+    }
+  }
+  @keyframes dawn-ripple {
+    from {
+      scale: 0.12;
+      opacity: 0.75;
+    }
+    to {
+      scale: 1.65;
+      opacity: 0;
+    }
+  }
+  @keyframes dawn-glimmer {
+    from {
+      opacity: 0.25;
+      transform: translateX(-2px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(3px);
+    }
+  }
+}
+.lake-dawn:has(~ .has-water) {
+  visibility: hidden;
+  transition: visibility 0s 0.14s;
+}
+.lake-dawn:has(~ .has-water) *,
+.lake-dawn:has(~ .has-water) .dawn-water::after {
+  animation-play-state: paused;
+}

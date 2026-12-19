@@ -3,6 +3,46 @@ const sharp = require('sharp')
 const { cafeFrame, cafePlate } = require('../src/worlds/glite/framing.ts')
 const { site, withBrowser, device, phone } = require('./lib/browser.cjs')
 
+async function firstLight(browser, reduced) {
+  const page = await browser.newPage(
+    device({ width: reduced ? 390 : 1440, reduced }),
+  )
+  const { promise, resolve } = Promise.withResolvers()
+  const posters = []
+  page.setDefaultTimeout(8500)
+  try {
+    page.on('request', (request) => {
+      if (new URL(request.url()).pathname.startsWith('/garden-'))
+        posters.push(request.url())
+    })
+    await page.route('**/sitting.glb*', async (route) => {
+      await promise
+      await route.continue()
+    })
+    await page.goto(site, { waitUntil: 'domcontentloaded' })
+    await page.locator('.garden-canvas.has-water').waitFor()
+    await page.locator('.lake-dawn').waitFor({ state: 'hidden' })
+    const live = page.locator('.garden-canvas.is-live')
+    assert.equal(await live.count(), 0, 'The traveler is still downloading')
+    assert.equal(
+      await page
+        .locator('.garden-canvas')
+        .evaluate((el) => getComputedStyle(el).opacity),
+      '1',
+    )
+    resolve()
+    await live.waitFor()
+    assert.deepEqual(posters, [], 'A working lake should skip the poster')
+    console.log(
+      reduced ? 'Reduced' : 'Animated',
+      'lake drew before the traveler',
+    )
+  } finally {
+    resolve()
+    await page.close()
+  }
+}
+
 async function retry(browser, name) {
   const page = await browser.newPage(phone)
   try {
@@ -21,6 +61,7 @@ async function retry(browser, name) {
     await page.goto(site + '/')
     const retry = page.getByRole('button', { name: 'Retry 3D scene' })
     await retry.waitFor()
+    await page.locator('.garden-poster img').evaluate((img) => img.decode())
     offline = false
     await retry.tap()
     await page.locator('.garden-canvas.is-live').waitFor()
@@ -386,6 +427,7 @@ async function controls(browser, reducedMotion) {
 }
 
 withBrowser(async (browser) => {
+  for (const reduced of [false, true]) await firstLight(browser, reduced)
   await progressiveLens(browser)
   await solidFrames(browser)
   for (const slug of ['quantori2024', 'epam2021'])

@@ -6,6 +6,7 @@ import { preload } from 'react-dom'
 import { shrinePath } from '@/lib/site'
 import type { SceneProps } from './scene'
 import { warmModels } from './lake-models'
+import { Dawn } from './dawn'
 import { GardenPoster } from './poster'
 import { SceneBoundary } from '../kit/scene-boundary'
 
@@ -55,7 +56,16 @@ export function GardenStart({
 
   return (
     <>
-      <GardenPoster night={flat && scene.night} full={showScene} />
+      {flat || !showScene ? (
+        <GardenPoster night={flat && scene.night} full={showScene} />
+      ) : (
+        <>
+          <Dawn night={scene.night} />
+          <noscript>
+            <GardenPoster night={false} full />
+          </noscript>
+        </>
+      )}
       {flat && scene.paperBoat && scene.active === -1 && <PaperBoat />}
       {showScene && (
         <SceneBoundary

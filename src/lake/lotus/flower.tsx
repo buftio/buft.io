@@ -142,9 +142,10 @@ export function Flower({
     const spread = ease((approach - 0.39) / 0.61)
     const recede =
       !launch && travel.current.bloom ? travel.current.bloom.approach : 0
+    const growth = THREE.MathUtils.smoothstep(sky.dawn.value, 0.14, 0.66)
     blooms[base + bloomAt.scale] =
-      state.scale * (1 + 0.28 * spread - 0.32 * recede)
-    blooms[base + bloomAt.opening] = state.bloom
+      growth * state.scale * (1 + 0.28 * spread - 0.32 * recede)
+    blooms[base + bloomAt.opening] = growth * state.bloom
     const raised = Math.fround(
       follow(
         blooms[base + bloomAt.raised],
@@ -187,7 +188,7 @@ export function Flower({
     const pose = index * poseStride
     const a = state.attention
     plinth.position.y = motion[pose + poseAt.lift]
-    plinth.scale.setScalar(raised * (1 + 0.085 * a))
+    plinth.scale.setScalar(growth * raised * (1 + 0.085 * a))
     plinth.rotation.set(
       motion[pose + poseAt.pitch],
       projectAngle(index) -

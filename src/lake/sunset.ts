@@ -1,6 +1,7 @@
 import { Vector4, type MeshStandardMaterial } from 'three'
 
 export const lakeSky = () => ({
+  dawn: { value: 0 },
   moon: { value: 0 },
   sun: { value: new Vector4(0, 0, 0, 0) },
   crop: { value: new Vector4() },
@@ -49,6 +50,7 @@ export function backlight(
         )
     shader.fragmentShader = `
       ${stone ? 'varying vec3 mineral;' : ''}
+      uniform float dawn;
       uniform float daylight;
       uniform float moon;
       ${shader.fragmentShader}
@@ -81,6 +83,11 @@ export function backlight(
         outgoingLight += light*.084*pow(grazing,5.)*daylight;
         outgoingLight += vec3(.02,.025,.044)*thread*(1.-up);
       `
+      }
+      if (dawn < 1.) {
+        float lit = smoothstep(.48,.99,dawn);
+        outgoingLight *= .1 + .9*lit;
+        outgoingLight += light * pow(grazing, 5.) * (1.-lit) * up * .52;
       }
       #include <opaque_fragment>
       `,
@@ -127,7 +134,8 @@ export const atmosphere = `
     float side = dot(across,fromRock);
     float swell = .17*wave + wind.y + tilt.y;
     float fine = capillary(surface.xz,wind,time);
-    float path = 1.-smoothstep(.0,.125,abs(uv.x-.657+.019*wind.x+.004*wave));
+    float spread = mix(.125, .028 + .29 * max(0.,.457-uv.y), .34);
+    float path = 1.-smoothstep(.0,spread,abs(uv.x-.657+.019*wind.x+.004*wave));
     float crest = smoothstep(.28,1.15,swell+.52*fine);
     float flash = crest*path;
     vec3 sky = mix(vec3(1.,.68,.34),vec3(.49,.74,1.), moon);
@@ -135,7 +143,7 @@ export const atmosphere = `
     color += sky * (flash*(.1+.37*daylight)+sparkle);
     color *= 1.+.085*clamp(swell,-1.,1.);
 
-    if (depth > -3. && depth < 8.5 && abs(side) < 4.) {
+    if (island > 0. && depth > -3. && depth < 8.5 && abs(side) < 4.) {
       vec3 ray = normalize((surface-cameraPosition)*vec3(1.,-1.,1.));
       ray.xz += across*(.022*wave+.109*wind.x+.12*tilt.x);
       ray.y += .122*swell+.04*tilt.y;
