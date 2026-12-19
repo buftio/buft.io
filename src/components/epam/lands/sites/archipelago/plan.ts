@@ -9,7 +9,17 @@ export const WAIT = 19
 export const QUAY = 36
 export const HAMMOCK = 2
 export const CASTLE = 3
-export const SPECIAL = new Set([LIGHT, STOP, BEACH, FISHER, WORKS, WAIT, QUAY, HAMMOCK, CASTLE])
+export const SPECIAL = new Set([
+  LIGHT,
+  STOP,
+  BEACH,
+  FISHER,
+  WORKS,
+  WAIT,
+  QUAY,
+  HAMMOCK,
+  CASTLE,
+])
 
 export const BRIDGES: [number, number][] = [
   [0, 4],
@@ -38,11 +48,19 @@ export function rng(seed: number) {
   }
 }
 
-export function span(a: number, b: number, inset = 10): [[number, number], [number, number]] {
+export function span(
+  a: number,
+  b: number,
+  inset = 10,
+): [[number, number], [number, number]] {
   const A = ISLES[a]
   const B = ISLES[b]
   const t = Math.atan2(B[1] - A[1], B[0] - A[0])
   return [shore(A, t, -inset), shore(B, t + Math.PI, -inset)]
 }
 
-export const lift = (h: number) => [h * Math.sin((40 * Math.PI) / 180), h * Math.cos((40 * Math.PI) / 180)] as const
+export const lift = (h: number) =>
+  [
+    h * Math.sin((40 * Math.PI) / 180),
+    h * Math.cos((40 * Math.PI) / 180),
+  ] as const

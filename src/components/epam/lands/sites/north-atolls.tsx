@@ -15,20 +15,43 @@ import { harbourGeometry } from './north-atolls/props'
 
 const LIFT = 7
 
-function shallows(at: P, r: number, wide: number, pts: [number, number][], cols: [number, number, number, number][]) {
+function shallows(
+  at: P,
+  r: number,
+  wide: number,
+  pts: [number, number][],
+  cols: [number, number, number, number][],
+) {
   const n = 48
   const inner = rgba('#3fd9c0', 0.55)
   const outer = rgba(C.mint, 0)
   for (let k = 0; k < n; k++) {
     const a0 = (k / n) * Math.PI * 2
     const a1 = ((k + 1) / n) * Math.PI * 2
-    const p = (a: number, rr: number): [number, number] => [at[0] + Math.cos(a) * rr, at[1] + Math.sin(a) * rr]
-    pts.push(p(a0, r), p(a0, r + wide), p(a1, r + wide), p(a0, r), p(a1, r + wide), p(a1, r))
+    const p = (a: number, rr: number): [number, number] => [
+      at[0] + Math.cos(a) * rr,
+      at[1] + Math.sin(a) * rr,
+    ]
+    pts.push(
+      p(a0, r),
+      p(a0, r + wide),
+      p(a1, r + wide),
+      p(a0, r),
+      p(a1, r + wide),
+      p(a1, r),
+    )
     cols.push(inner, outer, outer, inner, outer, inner)
   }
 }
 
-function ribbon(path: P[], w: number, color: string, a: number, pts: [number, number][], cols: [number, number, number, number][]) {
+function ribbon(
+  path: P[],
+  w: number,
+  color: string,
+  a: number,
+  pts: [number, number][],
+  cols: [number, number, number, number][],
+) {
   const c = rgba(color, a)
   for (let k = 0; k < path.length - 1; k++) {
     const [x0, y0] = path[k]
@@ -36,7 +59,14 @@ function ribbon(path: P[], w: number, color: string, a: number, pts: [number, nu
     const d = Math.hypot(x1 - x0, y1 - y0)
     const nx = (-(y1 - y0) / d) * w
     const ny = ((x1 - x0) / d) * w
-    pts.push([x0 + nx, y0 + ny], [x0 - nx, y0 - ny], [x1 - nx, y1 - ny], [x0 + nx, y0 + ny], [x1 - nx, y1 - ny], [x1 + nx, y1 + ny])
+    pts.push(
+      [x0 + nx, y0 + ny],
+      [x0 - nx, y0 - ny],
+      [x1 - nx, y1 - ny],
+      [x0 + nx, y0 + ny],
+      [x1 - nx, y1 - ny],
+      [x1 + nx, y1 + ny],
+    )
     for (let j = 0; j < 6; j++) cols.push(c)
   }
 }
@@ -57,7 +87,10 @@ function decals() {
 export default function Scene({ land, reduced }: SceneProps) {
   const harbour = useMemo(() => harbourGeometry(), [])
   const sea = useMemo(() => decals(), [])
-  useEffect(() => () => [harbour, sea].forEach((g) => g.dispose()), [harbour, sea])
+  useEffect(
+    () => () => [harbour, sea].forEach((g) => g.dispose()),
+    [harbour, sea],
+  )
   const clock = useRef(0)
   const alarm = useRef(0)
   const calm = useRef(1)
@@ -78,10 +111,20 @@ export default function Scene({ land, reduced }: SceneProps) {
   return (
     <group position={[0, 0, LIFT]}>
       <mesh geometry={sea} renderOrder={40}>
-        <meshBasicMaterial vertexColors transparent depthWrite={false} side={THREE.DoubleSide} />
+        <meshBasicMaterial
+          vertexColors
+          transparent
+          depthWrite={false}
+          side={THREE.DoubleSide}
+        />
       </mesh>
       <mesh geometry={harbour}>
-        <meshStandardMaterial vertexColors flatShading roughness={0.75} side={THREE.DoubleSide} />
+        <meshStandardMaterial
+          vertexColors
+          flatShading
+          roughness={0.75}
+          side={THREE.DoubleSide}
+        />
       </mesh>
       <Fleet reduced={reduced} calm={calm} />
       <Beads reduced={reduced} clock={clock} />

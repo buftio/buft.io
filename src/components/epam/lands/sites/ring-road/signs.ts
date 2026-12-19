@@ -12,7 +12,12 @@ const ROWS: [string, 'board' | 'left' | 'right', string, string][] = [
   ['FREE PASSAGE · GO GO GO', 'board', '#ffffff', '#16a34a'],
 ]
 
-function shape(x: CanvasRenderingContext2D, kind: string, y: number, h: number) {
+function shape(
+  x: CanvasRenderingContext2D,
+  kind: string,
+  y: number,
+  h: number,
+) {
   const tip = 22
   x.beginPath()
   if (kind === 'right') {
@@ -52,7 +57,11 @@ export function signTexture() {
     let px = k === 0 ? 34 : 21
     do x.font = `bold ${px--}px Georgia, serif`
     while (x.measureText(text).width > 200)
-    x.fillText(text, kind === 'left' ? 140 : kind === 'right' ? 116 : 128, y + h / 2 + 1)
+    x.fillText(
+      text,
+      kind === 'left' ? 140 : kind === 'right' ? 116 : 128,
+      y + h / 2 + 1,
+    )
   })
   const tex = new THREE.CanvasTexture(cv)
   tex.colorSpace = THREE.SRGBColorSpace
@@ -64,7 +73,8 @@ export function signQuad(row: number, w: number, rows = 1) {
   const h = (w / 8) * rows
   const g = new THREE.PlaneGeometry(w, h)
   const uv = g.getAttribute('uv')
-  for (let i = 0; i < uv.count; i++) uv.setY(i, 1 - (row + (1 - uv.getY(i)) * rows) / 8)
+  for (let i = 0; i < uv.count; i++)
+    uv.setY(i, 1 - (row + (1 - uv.getY(i)) * rows) / 8)
   return g
 }
 
@@ -74,9 +84,19 @@ const e = new THREE.Euler()
 const v = new THREE.Vector3()
 const one = new THREE.Vector3(1, 1, 1)
 
-export function board(row: number, w: number, dx: number, dy: number, h: number, turn = 0, tilt = 0) {
+export function board(
+  row: number,
+  w: number,
+  dx: number,
+  dy: number,
+  h: number,
+  turn = 0,
+  tilt = 0,
+) {
   const g = signQuad(row, w)
   q.setFromEuler(e.set(0, turn, tilt)).premultiply(TILT)
   v.set(0, h, 0).applyQuaternion(TILT)
-  return g.applyMatrix4(m4.compose(v.add(new THREE.Vector3(dx, -dy, 0)), q, one))
+  return g.applyMatrix4(
+    m4.compose(v.add(new THREE.Vector3(dx, -dy, 0)), q, one),
+  )
 }

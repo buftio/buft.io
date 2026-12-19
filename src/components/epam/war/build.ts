@@ -79,8 +79,7 @@ export function relink(war: War) {
   shine(war)
 }
 
-const linked = (war: War, p: Point) =>
-  hubs(war).some((h) => within(h, p, LINK))
+const linked = (war: War, p: Point) => hubs(war).some((h) => within(h, p, LINK))
 
 export function build(war: War, x: number, y: number, grab: number) {
   const tap = { x, y }

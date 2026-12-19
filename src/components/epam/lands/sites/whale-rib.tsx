@@ -6,11 +6,29 @@ import * as THREE from 'three'
 import type { SceneProps } from '../registry'
 import { Stand } from '../stand'
 import { threat } from '../threat'
-import { diggerGeometry, pilgrimGeometry, puffGeometry, touristGeometry, whaleGeometry, workerGeometry } from './whale-rib/folk'
-import { glowTexture, groundGeometry, ribbonGeometry, signGeometry, signTexture } from './whale-rib/ground'
+import {
+  diggerGeometry,
+  pilgrimGeometry,
+  puffGeometry,
+  touristGeometry,
+  whaleGeometry,
+  workerGeometry,
+} from './whale-rib/folk'
+import {
+  glowTexture,
+  groundGeometry,
+  ribbonGeometry,
+  signGeometry,
+  signTexture,
+} from './whale-rib/ground'
 import { animate, COUNT, type Rig } from './whale-rib/life'
 import { DERRICK } from './whale-rib/plan'
-import { boomGeometry, loadGeometry, ropeGeometry, staticGeometry } from './whale-rib/props'
+import {
+  boomGeometry,
+  loadGeometry,
+  ropeGeometry,
+  staticGeometry,
+} from './whale-rib/props'
 
 function build() {
   return {
@@ -61,9 +79,43 @@ export default function Scene({ land, reduced }: SceneProps) {
 
   const ready = () => {
     if (rig.current) return rig.current
-    const [d, w, p, t, f, g] = [digger, worker, pilgrim, tourist, puff, glow].map((x) => x.current)
-    if (!d || !w || !p || !t || !f || !g || !boom.current || !rope.current || !load.current || !tug.current || !whale.current || !ribbon.current) return null
-    rig.current = { digger: d, worker: w, pilgrim: p, tourist: t, puff: f, glow: g, boom: boom.current, rope: rope.current, load: load.current, tug: tug.current, whale: whale.current, ribbon: ribbon.current }
+    const [d, w, p, t, f, g] = [
+      digger,
+      worker,
+      pilgrim,
+      tourist,
+      puff,
+      glow,
+    ].map((x) => x.current)
+    if (
+      !d ||
+      !w ||
+      !p ||
+      !t ||
+      !f ||
+      !g ||
+      !boom.current ||
+      !rope.current ||
+      !load.current ||
+      !tug.current ||
+      !whale.current ||
+      !ribbon.current
+    )
+      return null
+    rig.current = {
+      digger: d,
+      worker: w,
+      pilgrim: p,
+      tourist: t,
+      puff: f,
+      glow: g,
+      boom: boom.current,
+      rope: rope.current,
+      load: load.current,
+      tug: tug.current,
+      whale: whale.current,
+      ribbon: ribbon.current,
+    }
     return rig.current
   }
 
@@ -89,13 +141,25 @@ export default function Scene({ land, reduced }: SceneProps) {
   return (
     <group>
       <mesh ref={whale} geometry={geo.whale} renderOrder={40}>
-        <meshBasicMaterial vertexColors transparent opacity={0.3} depthWrite={false} />
+        <meshBasicMaterial
+          vertexColors
+          transparent
+          opacity={0.3}
+          depthWrite={false}
+        />
       </mesh>
       <mesh geometry={geo.ground} renderOrder={41}>
         <meshBasicMaterial vertexColors depthWrite={false} />
       </mesh>
       <mesh ref={ribbon} geometry={geo.ribbon} renderOrder={42} visible={false}>
-        <meshBasicMaterial vertexColors transparent opacity={0} blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} />
+        <meshBasicMaterial
+          vertexColors
+          transparent
+          opacity={0}
+          blending={THREE.AdditiveBlending}
+          depthWrite={false}
+          toneMapped={false}
+        />
       </mesh>
       <mesh ref={tug} geometry={geo.plane} renderOrder={43}>
         <meshBasicMaterial color="#5a3620" />
@@ -115,23 +179,53 @@ export default function Scene({ land, reduced }: SceneProps) {
           </mesh>
         </group>
       </Stand>
-      <instancedMesh ref={digger} args={[geo.digger, undefined, COUNT.digger]} frustumCulled={false}>
+      <instancedMesh
+        ref={digger}
+        args={[geo.digger, undefined, COUNT.digger]}
+        frustumCulled={false}
+      >
         {lit}
       </instancedMesh>
-      <instancedMesh ref={worker} args={[geo.worker, undefined, COUNT.worker]} frustumCulled={false}>
+      <instancedMesh
+        ref={worker}
+        args={[geo.worker, undefined, COUNT.worker]}
+        frustumCulled={false}
+      >
         {lit}
       </instancedMesh>
-      <instancedMesh ref={pilgrim} args={[geo.pilgrim, undefined, COUNT.pilgrim]} frustumCulled={false}>
+      <instancedMesh
+        ref={pilgrim}
+        args={[geo.pilgrim, undefined, COUNT.pilgrim]}
+        frustumCulled={false}
+      >
         {lit}
       </instancedMesh>
-      <instancedMesh ref={tourist} args={[geo.tourist, undefined, COUNT.tourist]} frustumCulled={false}>
+      <instancedMesh
+        ref={tourist}
+        args={[geo.tourist, undefined, COUNT.tourist]}
+        frustumCulled={false}
+      >
         {lit}
       </instancedMesh>
-      <instancedMesh ref={puff} args={[geo.puff, undefined, COUNT.puff]} frustumCulled={false}>
+      <instancedMesh
+        ref={puff}
+        args={[geo.puff, undefined, COUNT.puff]}
+        frustumCulled={false}
+      >
         <meshStandardMaterial flatShading roughness={0.9} />
       </instancedMesh>
-      <instancedMesh ref={glow} args={[geo.plane, undefined, COUNT.glow]} frustumCulled={false} renderOrder={47}>
-        <meshBasicMaterial map={tex.glow} transparent depthWrite={false} toneMapped={false} />
+      <instancedMesh
+        ref={glow}
+        args={[geo.plane, undefined, COUNT.glow]}
+        frustumCulled={false}
+        renderOrder={47}
+      >
+        <meshBasicMaterial
+          map={tex.glow}
+          transparent
+          depthWrite={false}
+          toneMapped={false}
+        />
       </instancedMesh>
     </group>
   )

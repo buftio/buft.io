@@ -2,7 +2,13 @@
 
 import { Line } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
-import { useMemo, useRef, useEffect, type ComponentRef, type RefObject } from 'react'
+import {
+  useMemo,
+  useRef,
+  useEffect,
+  type ComponentRef,
+  type RefObject,
+} from 'react'
 import * as THREE from 'three'
 import { SWEEP } from './journey'
 import { field } from './lands/threat'

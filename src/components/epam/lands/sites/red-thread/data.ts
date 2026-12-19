@@ -61,7 +61,14 @@ export const hash = (i: number) => {
   return x - Math.floor(x)
 }
 
-function world(out: { x: number; y: number; z: number }, gx: number, gy: number, mx: number, my: number, mz: number) {
+function world(
+  out: { x: number; y: number; z: number },
+  gx: number,
+  gy: number,
+  mx: number,
+  my: number,
+  mz: number,
+) {
   out.x = gx + mx
   out.y = -gy + my * C - mz * S
   out.z = my * S + mz * C
@@ -87,7 +94,12 @@ function span(out: Node[], a: Node, b: Node, sag: number) {
 
 const SAG = [0.05, 0.07, 0.42, 0.07, 0.07, 0.05]
 
-const EYE: Node = { gx: NEEDLE[0] + EYE_AT * Math.sin(LEAN), gy: NEEDLE[1], h: EYE_AT * Math.cos(LEAN), mz: 0 }
+const EYE: Node = {
+  gx: NEEDLE[0] + EYE_AT * Math.sin(LEAN),
+  gy: NEEDLE[1],
+  h: EYE_AT * Math.cos(LEAN),
+  mz: 0,
+}
 
 function nodes() {
   const t0 = Math.asin(GAP / WRAP)
@@ -116,7 +128,12 @@ function nodes() {
   const n = Math.ceil((arc * WRAP) / STEP)
   for (let i = 1; i < n; i++) {
     const a = t0 + (arc * i) / n
-    out.push({ gx: SPOOL[0] + WRAP * Math.cos(a), gy: SPOOL[1], h: SPOOL_H, mz: WRAP * Math.sin(a) })
+    out.push({
+      gx: SPOOL[0] + WRAP * Math.cos(a),
+      gy: SPOOL[1],
+      h: SPOOL_H,
+      mz: WRAP * Math.sin(a),
+    })
   }
   return { out, stops }
 }
@@ -186,7 +203,11 @@ export function buildPath(): Path {
     const slope = (p.h[(i + 2) % n] - p.h[(i - 2 + n) % n]) / (step * 4)
     p.speed[i] = Math.min(2.8, Math.max(0.32, 1 - 2.4 * slope))
   }
-  p.stops = [Math.round((fix[0] / len) * n) + 7, Math.round((fix[1] / len) * n) - 2, Math.round((fix[2] / len) * n) - 6]
+  p.stops = [
+    Math.round((fix[0] / len) * n) + 7,
+    Math.round((fix[1] / len) * n) - 2,
+    Math.round((fix[2] / len) * n) - 6,
+  ]
   p.east = [p.stops[0], Math.round((fix[1] / len) * n)]
   return p
 }

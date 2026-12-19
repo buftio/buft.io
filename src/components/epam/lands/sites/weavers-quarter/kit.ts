@@ -21,12 +21,18 @@ export const C = {
 
 const SIN = Math.sin((50 * Math.PI) / 180)
 const COS = Math.cos((50 * Math.PI) / 180)
-export const TILT = new THREE.Quaternion().setFromEuler(new THREE.Euler((50 * Math.PI) / 180, 0, 0))
+export const TILT = new THREE.Quaternion().setFromEuler(
+  new THREE.Euler((50 * Math.PI) / 180, 0, 0),
+)
 const Y = new THREE.Vector3(0, 1, 0)
 const spin = new THREE.Quaternion()
 
-export const air = (dx: number, dy: number, h: number, out = new THREE.Vector3()) =>
-  out.set(dx, -dy + h * COS, h * SIN)
+export const air = (
+  dx: number,
+  dy: number,
+  h: number,
+  out = new THREE.Vector3(),
+) => out.set(dx, -dy + h * COS, h * SIN)
 
 export function orient(turn: number, out: THREE.Quaternion) {
   return out.copy(TILT).multiply(spin.setFromAxisAngle(Y, turn))
@@ -36,7 +42,13 @@ function tint(g: THREE.BufferGeometry, color: string) {
   const c = new THREE.Color(color)
   const rgb = [c.r, c.g, c.b]
   const n = g.getAttribute('position').count
-  g.setAttribute('color', new THREE.BufferAttribute(Float32Array.from({ length: n * 3 }, (_, i) => rgb[i % 3]), 3))
+  g.setAttribute(
+    'color',
+    new THREE.BufferAttribute(
+      Float32Array.from({ length: n * 3 }, (_, i) => rgb[i % 3]),
+      3,
+    ),
+  )
   return g
 }
 
@@ -46,7 +58,15 @@ const mat = new THREE.Matrix4()
 export class Kit {
   parts: THREE.BufferGeometry[] = []
 
-  add(shape: THREE.BufferGeometry, color: string, x = 0, y = 0, z = 0, turn = 0, tiltX = 0) {
+  add(
+    shape: THREE.BufferGeometry,
+    color: string,
+    x = 0,
+    y = 0,
+    z = 0,
+    turn = 0,
+    tiltX = 0,
+  ) {
     const g = shape.index ? shape.toNonIndexed() : shape
     if (shape !== g) shape.dispose()
     if (tiltX) g.rotateX(tiltX)
@@ -59,8 +79,24 @@ export class Kit {
 
   eyes(y: number, z: number, gap: number, r: number, up = 0) {
     for (const side of [-1, 1]) {
-      this.add(new THREE.CircleGeometry(r, 10), C.white, side * gap, y, z, 0, -up)
-      this.add(new THREE.CircleGeometry(r * 0.5, 8), C.ink, side * gap * 0.9, y - r * 0.3 * Math.cos(up), z + r * 0.3 * Math.sin(up) + r * 0.04, 0, -up)
+      this.add(
+        new THREE.CircleGeometry(r, 10),
+        C.white,
+        side * gap,
+        y,
+        z,
+        0,
+        -up,
+      )
+      this.add(
+        new THREE.CircleGeometry(r * 0.5, 8),
+        C.ink,
+        side * gap * 0.9,
+        y - r * 0.3 * Math.cos(up),
+        z + r * 0.3 * Math.sin(up) + r * 0.04,
+        0,
+        -up,
+      )
     }
     return this
   }
@@ -93,7 +129,15 @@ export function folkGeometry() {
   const body = new THREE.SphereGeometry(0.5, 10, 8)
   body.scale(1, 1.05, 0.9)
   k.add(body, C.folk, 0, 0.55, 0)
-  k.add(new THREE.TorusGeometry(0.36, 0.1, 4, 10), C.magenta, 0, 0.3, 0, 0, Math.PI / 2)
+  k.add(
+    new THREE.TorusGeometry(0.36, 0.1, 4, 10),
+    C.magenta,
+    0,
+    0.3,
+    0,
+    0,
+    Math.PI / 2,
+  )
   k.add(new THREE.BoxGeometry(0.18, 0.1, 0.28), C.ink, -0.17, 0.05, 0.08)
   k.add(new THREE.BoxGeometry(0.18, 0.1, 0.28), C.ink, 0.17, 0.05, 0.08)
   k.eyes(0.86, 0.36, 0.17, 0.15, 0.75)
@@ -108,7 +152,10 @@ export function netTexture() {
   const g = c.getContext('2d')!
   g.fillStyle = 'rgba(255,63,174,0.3)'
   g.fillRect(0, 0, 128, 128)
-  for (const [w, col] of [[10, 'rgba(255,40,160,0.6)'], [4, 'rgba(255,190,232,1)']] as const) {
+  for (const [w, col] of [
+    [10, 'rgba(255,40,160,0.6)'],
+    [4, 'rgba(255,190,232,1)'],
+  ] as const) {
     g.strokeStyle = col
     g.lineWidth = w
     g.beginPath()
@@ -121,7 +168,13 @@ export function netTexture() {
     g.stroke()
   }
   g.fillStyle = '#fff4c2'
-  for (const [x, y] of [[0, 0], [128, 0], [0, 128], [128, 128], [64, 64]]) {
+  for (const [x, y] of [
+    [0, 0],
+    [128, 0],
+    [0, 128],
+    [128, 128],
+    [64, 64],
+  ]) {
     g.beginPath()
     g.arc(x, y, 6, 0, Math.PI * 2)
     g.fill()

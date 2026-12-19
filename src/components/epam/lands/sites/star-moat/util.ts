@@ -9,12 +9,30 @@ const q = new THREE.Quaternion()
 const s = new THREE.Vector3()
 const e = new THREE.Euler()
 
-export function stand(mesh: THREE.InstancedMesh, i: number, x: number, y: number, size: number, yaw = 0, roll = 0, z = 0) {
+export function stand(
+  mesh: THREE.InstancedMesh,
+  i: number,
+  x: number,
+  y: number,
+  size: number,
+  yaw = 0,
+  roll = 0,
+  z = 0,
+) {
   q.setFromEuler(e.set(TILT, yaw, roll, 'XYZ'))
   mesh.setMatrixAt(i, m.compose(p.set(x, -y, z), q, s.set(size, size, size)))
 }
 
-export function flat(mesh: THREE.InstancedMesh, i: number, x: number, y: number, z: number, sx: number, sy = sx, rot = 0) {
+export function flat(
+  mesh: THREE.InstancedMesh,
+  i: number,
+  x: number,
+  y: number,
+  z: number,
+  sx: number,
+  sy = sx,
+  rot = 0,
+) {
   q.setFromEuler(e.set(0, 0, rot))
   mesh.setMatrixAt(i, m.compose(p.set(x, -y, z), q, s.set(sx, sy, 1)))
 }
@@ -25,7 +43,15 @@ export function hide(mesh: THREE.InstancedMesh, i: number) {
 
 const lifted = { x: 0, y: 0, z: 0 }
 
-export function lift(x: number, y: number, hx: number, hy: number, hz: number, size: number, yaw = 0) {
+export function lift(
+  x: number,
+  y: number,
+  hx: number,
+  hy: number,
+  hz: number,
+  size: number,
+  yaw = 0,
+) {
   const c = Math.cos(yaw)
   const sn = Math.sin(yaw)
   const mx = (hx * c + hz * sn) * size

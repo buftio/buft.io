@@ -1,22 +1,78 @@
 import { LANDING, type P, ROUTES, SLING } from './maze'
 
 type Kind = 'run' | 'wait' | 'fly'
-type Leg = { kind: Kind; pts: P[]; cum: number[]; dur: number; carry: boolean; ask: boolean; start: number }
-export type Runner = { legs: Leg[]; total: number; offset: number; fade: boolean; size: number; tint: number }
-type Spec = { run?: P[]; wait?: number; fly?: [P, P, number]; carry?: boolean; ask?: boolean }
+type Leg = {
+  kind: Kind
+  pts: P[]
+  cum: number[]
+  dur: number
+  carry: boolean
+  ask: boolean
+  start: number
+}
+export type Runner = {
+  legs: Leg[]
+  total: number
+  offset: number
+  fade: boolean
+  size: number
+  tint: number
+}
+type Spec = {
+  run?: P[]
+  wait?: number
+  fly?: [P, P, number]
+  carry?: boolean
+  ask?: boolean
+}
 
-const state = { x: 0, y: 0, lift: 0, carry: false, ask: false, dir: 0, leg: 0, u: 0, scale: 1, moving: false }
+const state = {
+  x: 0,
+  y: 0,
+  lift: 0,
+  carry: false,
+  ask: false,
+  dir: 0,
+  leg: 0,
+  u: 0,
+  scale: 1,
+  moving: false,
+}
 
-function make(specs: Spec[], speed: number, offset: number, fade: boolean, size = 40, tint = 0): Runner {
+function make(
+  specs: Spec[],
+  speed: number,
+  offset: number,
+  fade: boolean,
+  size = 40,
+  tint = 0,
+): Runner {
   let start = 0
   let last: P = specs.find((s) => s.run)?.run?.[0] ?? [0, 0]
   const legs = specs.map((s) => {
     const pts: P[] = s.run ?? (s.fly ? [s.fly[0], s.fly[1]] : [last])
     const cum = [0]
-    for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]))
+    for (let i = 1; i < pts.length; i++)
+      cum.push(
+        cum[i - 1] +
+          Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]),
+      )
     const kind: Kind = s.run ? 'run' : s.fly ? 'fly' : 'wait'
-    const dur = kind === 'run' ? cum[cum.length - 1] / speed : kind === 'fly' ? s.fly![2] : s.wait!
-    const leg = { kind, pts, cum, dur, carry: s.carry ?? true, ask: s.ask ?? false, start }
+    const dur =
+      kind === 'run'
+        ? cum[cum.length - 1] / speed
+        : kind === 'fly'
+          ? s.fly![2]
+          : s.wait!
+    const leg = {
+      kind,
+      pts,
+      cum,
+      dur,
+      carry: s.carry ?? true,
+      ask: s.ask ?? false,
+      start,
+    }
     start += dur
     last = pts[pts.length - 1]
     return leg
@@ -33,7 +89,19 @@ export const RUNNERS: Runner[] = [
   make([{ run: back(ROUTES.north) }], 150, 9, true, 38, 2),
   make([{ run: ROUTES.east }], 185, 2, true),
   make([{ run: back(ROUTES.east) }], 160, 7, true, 39, 1),
-  make([{ wait: 1.2 }, { run: ROUTES.dead }, { wait: 2.2, ask: true }, { run: back(ROUTES.dead) }], 150, 1, false, 40, 2),
+  make(
+    [
+      { wait: 1.2 },
+      { run: ROUTES.dead },
+      { wait: 2.2, ask: true },
+      { run: back(ROUTES.dead) },
+    ],
+    150,
+    1,
+    false,
+    40,
+    2,
+  ),
   make(
     [
       { run: ROUTES.column },
@@ -50,7 +118,17 @@ export const RUNNERS: Runner[] = [
   ),
   make([{ run: ROUTES.lost, ask: true }], 95, 0, false, 39, 3),
   make([{ run: ROUTES.ne }], 160, 5, true, 39, 1),
-  make([{ run: ROUTES.post }, { wait: 0.9, carry: false }, { run: back(ROUTES.post), carry: false }, { wait: 1.5 }], 150, 4, false),
+  make(
+    [
+      { run: ROUTES.post },
+      { wait: 0.9, carry: false },
+      { run: back(ROUTES.post), carry: false },
+      { wait: 1.5 },
+    ],
+    150,
+    4,
+    false,
+  ),
 ]
 
 export const SLINGER = 7

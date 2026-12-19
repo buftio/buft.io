@@ -2,16 +2,22 @@ import * as THREE from 'three'
 
 export const SIN = Math.sin((50 * Math.PI) / 180)
 export const COS = Math.cos((50 * Math.PI) / 180)
-export const PITCH_Q = new THREE.Quaternion().setFromEuler(new THREE.Euler((50 * Math.PI) / 180, 0, 0))
+export const PITCH_Q = new THREE.Quaternion().setFromEuler(
+  new THREE.Euler((50 * Math.PI) / 180, 0, 0),
+)
 
 const C = [140, -74]
 const D = [-0.712, 0.702]
 const N = [-0.702, -0.712]
 
-export const spot = (t: number, n: number): [number, number] => [C[0] + D[0] * t + N[0] * n, C[1] + D[1] * t + N[1] * n]
+export const spot = (t: number, n: number): [number, number] => [
+  C[0] + D[0] * t + N[0] * n,
+  C[1] + D[1] * t + N[1] * n,
+]
 
 const turnOf = (ix: number, iy: number) => Math.atan2(-iy / SIN, ix)
-const stretch = (turn: number) => Math.hypot(Math.cos(turn), SIN * Math.sin(turn))
+const stretch = (turn: number) =>
+  Math.hypot(Math.cos(turn), SIN * Math.sin(turn))
 
 export const ALONG = turnOf(-D[0], -D[1])
 export const ACROSS = turnOf(-N[0], -N[1])
@@ -20,7 +26,7 @@ export const ARC_N = 320
 export const ARC_T0 = -700
 export const ARC_T1 = 860
 export const SEGS = 9
-export const SEG = ((ARC_T1 - ARC_T0) / SEGS) / stretch(ALONG)
+export const SEG = (ARC_T1 - ARC_T0) / SEGS / stretch(ALONG)
 export const H1 = 195
 export const H2 = 285
 export const WALK = 50
@@ -54,7 +60,12 @@ export function river(t: number): [number, number] {
   return [c0 + (c1 - c0) * f, h0 + (h1 - h0) * f]
 }
 
-export function offset(at: [number, number], turn: number, x: number, z: number): [number, number] {
+export function offset(
+  at: [number, number],
+  turn: number,
+  x: number,
+  z: number,
+): [number, number] {
   const c = Math.cos(turn)
   const s = Math.sin(turn)
   return [at[0] + x * c + z * s, at[1] + SIN * (-x * s + z * c)]
@@ -65,13 +76,25 @@ const yAxis = new THREE.Vector3(0, 1, 0)
 const tv = new THREE.Vector3()
 const ts = new THREE.Vector3()
 
-export function lift(at: [number, number], turn: number, x: number, y: number, z: number, out: THREE.Vector3) {
+export function lift(
+  at: [number, number],
+  turn: number,
+  x: number,
+  y: number,
+  z: number,
+  out: THREE.Vector3,
+) {
   tq.setFromAxisAngle(yAxis, turn)
   tv.set(x, y, z).applyQuaternion(tq).applyQuaternion(PITCH_Q)
   return out.set(at[0] + tv.x, -at[1] + tv.y, tv.z)
 }
 
-export function standMatrix(at: [number, number], turn: number, s: number, out: THREE.Matrix4) {
+export function standMatrix(
+  at: [number, number],
+  turn: number,
+  s: number,
+  out: THREE.Matrix4,
+) {
   tq.setFromAxisAngle(yAxis, turn).premultiply(PITCH_Q)
   return out.compose(tv.set(at[0], -at[1], 0), tq, ts.set(s, s, s))
 }
@@ -89,8 +112,15 @@ export const GATE_X = (DAM_N + 60) / stretch(ACROSS)
 export const craneAt = () => spot(ARC_T1 + 15, ARC_N)
 export const loadAt = () => offset(spot(ARC_T0 + 40, ARC_N), ALONG, 0, 130)
 
-const ROAD: [number, number][] = [loadAt(), spot(-860, 330), [700, -1150], [1150, -1260]]
-const LEGS = ROAD.slice(1).map((p, k) => Math.hypot(p[0] - ROAD[k][0], p[1] - ROAD[k][1]))
+const ROAD: [number, number][] = [
+  loadAt(),
+  spot(-860, 330),
+  [700, -1150],
+  [1150, -1260],
+]
+const LEGS = ROAD.slice(1).map((p, k) =>
+  Math.hypot(p[0] - ROAD[k][0], p[1] - ROAD[k][1]),
+)
 const TOTAL = LEGS.reduce((a, b) => a + b, 0)
 
 export function road(f: number): [number, number] {
@@ -98,5 +128,8 @@ export function road(f: number): [number, number] {
   let k = 0
   while (k < LEGS.length - 1 && d > LEGS[k]) d -= LEGS[k++]
   const g = Math.min(1, d / LEGS[k])
-  return [ROAD[k][0] + (ROAD[k + 1][0] - ROAD[k][0]) * g, ROAD[k][1] + (ROAD[k + 1][1] - ROAD[k][1]) * g]
+  return [
+    ROAD[k][0] + (ROAD[k + 1][0] - ROAD[k][0]) * g,
+    ROAD[k][1] + (ROAD[k + 1][1] - ROAD[k][1]) * g,
+  ]
 }

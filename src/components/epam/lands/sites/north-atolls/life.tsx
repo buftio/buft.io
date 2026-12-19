@@ -3,7 +3,17 @@
 import { useFrame } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
-import { C, eyes, folkParts, lift, merged, part, standQ, UP_Y, UP_Z } from './kit'
+import {
+  C,
+  eyes,
+  folkParts,
+  lift,
+  merged,
+  part,
+  standQ,
+  UP_Y,
+  UP_Z,
+} from './kit'
 import { ATOLL, DESK, HAWSER, LAMP_H, PIER, polyline, ROAD, TOWER } from './map'
 
 const FOLK = 30
@@ -13,7 +23,14 @@ const BUOYS = polyline(HAWSER, 430)
 const LIT = new THREE.Color('#ffcf4a')
 const DIM = new THREE.Color('#8a6a7a')
 
-type Pose = { x: number; y: number; h: number; turn: number; roll: number; s: number }
+type Pose = {
+  x: number
+  y: number
+  h: number
+  turn: number
+  roll: number
+  s: number
+}
 type Actor = (t: number, o: Pose) => void
 
 const [LX, LY] = ATOLL.light.at
@@ -31,31 +48,37 @@ const keeper: Actor = (t, o) => {
   o.s = FOLK * 0.9
 }
 
-const kid = (k: number): Actor => (t, o) => {
-  o.x = LX - 30 + k * 34
-  o.y = LY + 170 + (k % 2) * 14
-  o.h = Math.max(0, Math.sin(t * 4.4 + k * 1.9)) * 16
-  o.turn = Math.sin(t * 0.8 + k) * 0.5
-  o.s = FOLK * 0.75
-}
+const kid =
+  (k: number): Actor =>
+  (t, o) => {
+    o.x = LX - 30 + k * 34
+    o.y = LY + 170 + (k % 2) * 14
+    o.h = Math.max(0, Math.sin(t * 4.4 + k * 1.9)) * 16
+    o.turn = Math.sin(t * 0.8 + k) * 0.5
+    o.s = FOLK * 0.75
+  }
 
-const chaser = (k: number): Actor => (t, o) => {
-  const ang = t * 0.42 + Math.sin(t * 0.31) * 0.9 - 0.32 - k * 0.2
-  o.x = CX + Math.cos(ang) * 235
-  o.y = CY + Math.sin(ang) * 215
-  o.h = Math.abs(Math.sin(t * 9 + k)) * 9
-  o.turn = Math.atan2(-Math.sin(ang), Math.cos(ang))
-  o.s = FOLK
-}
+const chaser =
+  (k: number): Actor =>
+  (t, o) => {
+    const ang = t * 0.42 + Math.sin(t * 0.31) * 0.9 - 0.32 - k * 0.2
+    o.x = CX + Math.cos(ang) * 235
+    o.y = CY + Math.sin(ang) * 215
+    o.h = Math.abs(Math.sin(t * 9 + k)) * 9
+    o.turn = Math.atan2(-Math.sin(ang), Math.cos(ang))
+    o.s = FOLK
+  }
 
-const docker = (k: number): Actor => (t, o) => {
-  const f = ((t * 0.09 + k / 3) % 1) * 2
-  o.x = PIER[0] - 240 + (f < 1 ? f : 2 - f) * 480
-  o.y = PIER[1] + 4
-  o.h = 14 + Math.abs(Math.sin(t * 7 + k)) * 4
-  o.turn = f < 1 ? Math.PI / 2 : -Math.PI / 2
-  o.s = FOLK
-}
+const docker =
+  (k: number): Actor =>
+  (t, o) => {
+    const f = ((t * 0.09 + k / 3) % 1) * 2
+    o.x = PIER[0] - 240 + (f < 1 ? f : 2 - f) * 480
+    o.y = PIER[1] + 4
+    o.h = 14 + Math.abs(Math.sin(t * 7 + k)) * 4
+    o.turn = f < 1 ? Math.PI / 2 : -Math.PI / 2
+    o.s = FOLK
+  }
 
 const clerk: Actor = (t, o) => {
   o.x = DESK[0] + 12
@@ -91,7 +114,21 @@ const fisher: Actor = (t, o) => {
   o.s = FOLK
 }
 
-const ACTORS: Actor[] = [keeper, kid(0), kid(1), kid(2), chaser(0), chaser(1), docker(0), docker(1), docker(2), clerk, guard, lock, fisher]
+const ACTORS: Actor[] = [
+  keeper,
+  kid(0),
+  kid(1),
+  kid(2),
+  chaser(0),
+  chaser(1),
+  docker(0),
+  docker(1),
+  docker(2),
+  clerk,
+  guard,
+  lock,
+  fisher,
+]
 
 function folkShape() {
   const p: THREE.BufferGeometry[] = []
@@ -101,9 +138,14 @@ function folkShape() {
 
 function gullShape() {
   const g = new THREE.BufferGeometry()
-  const pos = [0, 0.5, 0, -0.18, -0.4, 0, 0.18, -0.4, 0, 0, 0.1, 0, -1, 0.3, 0, -0.45, -0.05, 0, 0, 0.1, 0, 0.45, -0.05, 0, 1, 0.3, 0, -1, 0.3, 0, -1.15, 0.38, 0, -0.85, 0.2, 0, 1, 0.3, 0, 0.85, 0.2, 0, 1.15, 0.38, 0]
+  const pos = [
+    0, 0.5, 0, -0.18, -0.4, 0, 0.18, -0.4, 0, 0, 0.1, 0, -1, 0.3, 0, -0.45,
+    -0.05, 0, 0, 0.1, 0, 0.45, -0.05, 0, 1, 0.3, 0, -1, 0.3, 0, -1.15, 0.38, 0,
+    -0.85, 0.2, 0, 1, 0.3, 0, 0.85, 0.2, 0, 1.15, 0.38, 0,
+  ]
   const col: number[] = []
-  for (let k = 0; k < pos.length / 3; k++) col.push(...(k >= 9 ? [0.16, 0.09, 0.19] : [1, 1, 1]))
+  for (let k = 0; k < pos.length / 3; k++)
+    col.push(...(k >= 9 ? [0.16, 0.09, 0.19] : [1, 1, 1]))
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
   g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3))
   return g
@@ -119,7 +161,10 @@ function buoyShape() {
 }
 
 function squareShape() {
-  const p = [part(new THREE.BoxGeometry(1.6, 1.6, 0.7), C.red, 0, 0.8, 0), part(new THREE.BoxGeometry(0.8, 0.8, 0.74), C.deep, 0, 0.8, 0)]
+  const p = [
+    part(new THREE.BoxGeometry(1.6, 1.6, 0.7), C.red, 0, 0.8, 0),
+    part(new THREE.BoxGeometry(0.8, 0.8, 0.74), C.deep, 0, 0.8, 0),
+  ]
   eyes(p, 1.0, 0.42, 0.3, 0.2)
   return merged(p)
 }
@@ -130,11 +175,31 @@ const v = new THREE.Vector3()
 const s3 = new THREE.Vector3()
 const col = new THREE.Color()
 const pose: Pose = { x: 0, y: 0, h: 0, turn: 0, roll: 0, s: 0 }
-const RINGS = [ATOLL.light, ATOLL.count, ATOLL.pen].flatMap((a) => [0, 0.5].map((p) => ({ ...a, p })))
+const RINGS = [ATOLL.light, ATOLL.count, ATOLL.pen].flatMap((a) =>
+  [0, 0.5].map((p) => ({ ...a, p })),
+)
 
-export function Life({ clock, alarm }: { clock: { current: number }; alarm: { current: number } }) {
-  const shapes = useMemo(() => ({ folk: folkShape(), gull: gullShape(), buoy: buoyShape(), square: squareShape(), ring: new THREE.RingGeometry(0.975, 1, 56) }), [])
-  useEffect(() => () => Object.values(shapes).forEach((g) => g.dispose()), [shapes])
+export function Life({
+  clock,
+  alarm,
+}: {
+  clock: { current: number }
+  alarm: { current: number }
+}) {
+  const shapes = useMemo(
+    () => ({
+      folk: folkShape(),
+      gull: gullShape(),
+      buoy: buoyShape(),
+      square: squareShape(),
+      ring: new THREE.RingGeometry(0.975, 1, 56),
+    }),
+    [],
+  )
+  useEffect(
+    () => () => Object.values(shapes).forEach((g) => g.dispose()),
+    [shapes],
+  )
   const folk = useRef<THREE.InstancedMesh>(null)
   const gulls = useRef<THREE.InstancedMesh>(null)
   const buoys = useRef<THREE.InstancedMesh>(null)
@@ -144,7 +209,8 @@ export function Life({ clock, alarm }: { clock: { current: number }; alarm: { cu
   useEffect(() => {
     const g = gulls.current
     if (!g) return
-    for (let k = 0; k < 10; k++) g.setColorAt(k, col.set(k < 5 ? '#ffffff' : '#9a8fa6'))
+    for (let k = 0; k < 10; k++)
+      g.setColorAt(k, col.set(k < 5 ? '#ffffff' : '#9a8fa6'))
     if (g.instanceColor) g.instanceColor.needsUpdate = true
   }, [])
 
@@ -190,9 +256,23 @@ export function Life({ clock, alarm }: { clock: { current: number }; alarm: { cu
       const p = BUOYS[k]
       const tip = Math.sin(t * 1.6 + k * 1.7) * 0.14
       const bob = Math.sin(t * 2 + k) * 3
-      b.setMatrixAt(k, m.compose(lift(v, p.x, p.y, bob), standQ(q, p.a, tip), s3.setScalar(26)))
+      b.setMatrixAt(
+        k,
+        m.compose(
+          lift(v, p.x, p.y, bob),
+          standQ(q, p.a, tip),
+          s3.setScalar(26),
+        ),
+      )
       const on = Math.sin(t * 3 + p.home / 140) > 0.6
-      li.setMatrixAt(k, m.compose(lift(v, p.x, p.y, bob + 44), q.identity(), s3.setScalar(on ? 12 : 7)))
+      li.setMatrixAt(
+        k,
+        m.compose(
+          lift(v, p.x, p.y, bob + 44),
+          q.identity(),
+          s3.setScalar(on ? 12 : 7),
+        ),
+      )
       li.setColorAt(k, on ? LIT : DIM)
     }
     b.instanceMatrix.needsUpdate = true
@@ -201,7 +281,14 @@ export function Life({ clock, alarm }: { clock: { current: number }; alarm: { cu
     for (let k = 0; k < RINGS.length; k++) {
       const a = RINGS[k]
       const ph = (t / 5 + a.p + k * 0.13) % 1
-      r.setMatrixAt(k, m.compose(v.set(a.at[0], -a.at[1], 1), q.identity(), s3.setScalar(a.r * (1.02 + ph * 0.45))))
+      r.setMatrixAt(
+        k,
+        m.compose(
+          v.set(a.at[0], -a.at[1], 1),
+          q.identity(),
+          s3.setScalar(a.r * (1.02 + ph * 0.45)),
+        ),
+      )
       r.setColorAt(k, col.setScalar(0.22 * (1 - ph) * Math.min(1, ph * 6)))
     }
     r.instanceMatrix.needsUpdate = true
@@ -213,21 +300,52 @@ export function Life({ clock, alarm }: { clock: { current: number }; alarm: { cu
 
   return (
     <group>
-      <instancedMesh ref={surf} args={[shapes.ring, undefined, RINGS.length]} frustumCulled={false} renderOrder={41}>
-        <meshBasicMaterial transparent blending={THREE.AdditiveBlending} depthWrite={false} />
+      <instancedMesh
+        ref={surf}
+        args={[shapes.ring, undefined, RINGS.length]}
+        frustumCulled={false}
+        renderOrder={41}
+      >
+        <meshBasicMaterial
+          transparent
+          blending={THREE.AdditiveBlending}
+          depthWrite={false}
+        />
       </instancedMesh>
-      <instancedMesh ref={folk} args={[shapes.folk, undefined, ACTORS.length]} frustumCulled={false}>
+      <instancedMesh
+        ref={folk}
+        args={[shapes.folk, undefined, ACTORS.length]}
+        frustumCulled={false}
+      >
         <meshStandardMaterial vertexColors roughness={0.6} />
       </instancedMesh>
-      <instancedMesh ref={buoys} args={[shapes.buoy, undefined, BUOYS.length]} frustumCulled={false}>
+      <instancedMesh
+        ref={buoys}
+        args={[shapes.buoy, undefined, BUOYS.length]}
+        frustumCulled={false}
+      >
         <meshStandardMaterial vertexColors flatShading roughness={0.6} />
       </instancedMesh>
-      <instancedMesh ref={lights} args={[undefined, undefined, BUOYS.length]} frustumCulled={false} renderOrder={47}>
+      <instancedMesh
+        ref={lights}
+        args={[undefined, undefined, BUOYS.length]}
+        frustumCulled={false}
+        renderOrder={47}
+      >
         <sphereGeometry args={[1, 8, 6]} />
         <meshBasicMaterial />
       </instancedMesh>
-      <instancedMesh ref={gulls} args={[shapes.gull, undefined, 10]} frustumCulled={false} renderOrder={49}>
-        <meshBasicMaterial vertexColors side={THREE.DoubleSide} depthWrite={false} />
+      <instancedMesh
+        ref={gulls}
+        args={[shapes.gull, undefined, 10]}
+        frustumCulled={false}
+        renderOrder={49}
+      >
+        <meshBasicMaterial
+          vertexColors
+          side={THREE.DoubleSide}
+          depthWrite={false}
+        />
       </instancedMesh>
       <mesh ref={square} geometry={shapes.square} scale={26}>
         <meshStandardMaterial vertexColors flatShading roughness={0.5} />

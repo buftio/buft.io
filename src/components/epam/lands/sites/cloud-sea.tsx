@@ -19,7 +19,11 @@ export default function Scene({ land, reduced }: SceneProps) {
   const alarm = useRef(0)
   const fear = useRef(0)
   const polled = useRef(-9)
-  const drift = useRef<Drift>({ x: new Float32Array(CLOUDS.length), y: new Float32Array(CLOUDS.length), h: new Float32Array(CLOUDS.length) })
+  const drift = useRef<Drift>({
+    x: new Float32Array(CLOUDS.length),
+    y: new Float32Array(CLOUDS.length),
+    h: new Float32Array(CLOUDS.length),
+  })
 
   useFrame((state, dt) => {
     const step = Math.min(dt, 0.1)
@@ -27,7 +31,8 @@ export default function Scene({ land, reduced }: SceneProps) {
       polled.current = state.clock.elapsedTime
       fear.current = threat(land.x, land.y, land.radius)
     }
-    alarm.current += (Math.min(1, fear.current * 5) - alarm.current) * step * 0.6
+    alarm.current +=
+      (Math.min(1, fear.current * 5) - alarm.current) * step * 0.6
     clock.current += step * (reduced ? 0.08 : 1)
   })
 

@@ -5,8 +5,17 @@ import { useEffect, useMemo, useRef, type RefObject } from 'react'
 import * as THREE from 'three'
 import { glow, LAMPS } from './moat'
 import {
-  barrelsGeometry, boatmanGeometry, hullGeometry, jarsGeometry, keeperGeometry, LAMP_H, pipGeometry, postGeometry,
-  starGeometry, WAND, wandGeometry,
+  barrelsGeometry,
+  boatmanGeometry,
+  hullGeometry,
+  jarsGeometry,
+  keeperGeometry,
+  LAMP_H,
+  pipGeometry,
+  postGeometry,
+  starGeometry,
+  WAND,
+  wandGeometry,
 } from './models'
 import { bank, LEN, yawOf } from './path'
 import { done, ease, flat, hide, lift, stand } from './util'
@@ -41,7 +50,14 @@ const tint = new THREE.Color()
 const hull = new THREE.Matrix4()
 const v3 = new THREE.Vector3()
 
-type Walk = { pos: number; lamp: number; dir: number; pausing: boolean; f: number; lap: number }
+type Walk = {
+  pos: number
+  lamp: number
+  dir: number
+  pausing: boolean
+  f: number
+  lap: number
+}
 
 function walk(t: number, out: Walk) {
   const c = t / SEG
@@ -60,11 +76,20 @@ function walk(t: number, out: Walk) {
 }
 
 const sOf = (pos: number) => S0 + pos * DS
-const snuffs = (lamp: number, dir: number) => (lamp * 5 + (dir > 0 ? 1 : 2)) % 3 === 0 && lamp > 0 && lamp < TRIP
+const snuffs = (lamp: number, dir: number) =>
+  (lamp * 5 + (dir > 0 ? 1 : 2)) % 3 === 0 && lamp > 0 && lamp < TRIP
 
-export type Shared = { hope: RefObject<number>; moon: { x: number; y: number; z: number; size: number } }
+export type Shared = {
+  hope: RefObject<number>
+  moon: { x: number; y: number; z: number; size: number }
+}
 
-export function Life({ hope, moon, reduced, tex }: Shared & { reduced: boolean; tex: THREE.Texture }) {
+export function Life({
+  hope,
+  moon,
+  reduced,
+  tex,
+}: Shared & { reduced: boolean; tex: THREE.Texture }) {
   const geo = useMemo(
     () => ({
       post: postGeometry(),
@@ -98,7 +123,9 @@ export function Life({ hope, moon, reduced, tex }: Shared & { reduced: boolean; 
   const puffsRef = useRef<THREE.InstancedMesh>(null)
   const state = useRef({
     lit: Float32Array.from({ length: LAMPS }, (_, k) => (snuffs(k, 1) ? 0 : 1)),
-    want: Float32Array.from({ length: LAMPS }, (_, k) => (snuffs(k, 1) ? 0 : 1)),
+    want: Float32Array.from({ length: LAMPS }, (_, k) =>
+      snuffs(k, 1) ? 0 : 1,
+    ),
     key: -1,
     lightKey: -1,
     puffAt: new Float32Array(PUFFS).fill(-99),
@@ -137,7 +164,20 @@ export function Life({ hope, moon, reduced, tex }: Shared & { reduced: boolean; 
     const wand = wandRef.current
     const pip = pipRef.current
     const puffs = puffsRef.current
-    if (!flames || !halos || !hulls || !men || !jars || !barrels || !stars || !folk || !wand || !pip || !puffs) return
+    if (
+      !flames ||
+      !halos ||
+      !hulls ||
+      !men ||
+      !jars ||
+      !barrels ||
+      !stars ||
+      !folk ||
+      !wand ||
+      !pip ||
+      !puffs
+    )
+      return
 
     const a = walk(t, st.a)
     const b = walk(t - LAG, st.b)
@@ -167,7 +207,8 @@ export function Life({ hope, moon, reduced, tex }: Shared & { reduced: boolean; 
       const s = S0 + k * DS
       const dark = s > 1 - (1 - h) * 1.6
       const goal = dark ? 0 : st.want[k]
-      st.lit[k] += (goal - st.lit[k]) * Math.min(1, dt * (goal > st.lit[k] ? 3 : 6))
+      st.lit[k] +=
+        (goal - st.lit[k]) * Math.min(1, dt * (goal > st.lit[k] ? 3 : 6))
       const lit = st.lit[k]
       const p = bank(s, BANK)
       const l = lift(p.x, p.y, 0, LAMP_H, 0, POST)
@@ -186,20 +227,60 @@ export function Life({ hope, moon, reduced, tex }: Shared & { reduced: boolean; 
     const meet = Math.abs(a.pos - b.pos) < 0.35 && a.dir !== b.dir
     const step = a.pausing ? 0 : Math.abs(Math.sin(a.f * Math.PI * 9))
     if (gone) hide(folk, 0)
-    else stand(folk, 0, kx, ky, KEEPER, 0, meet ? Math.sin(t * 30) * 0.15 : Math.sin(a.f * Math.PI * 9) * 0.07 * (a.pausing ? 0 : 1), step * 7)
+    else
+      stand(
+        folk,
+        0,
+        kx,
+        ky,
+        KEEPER,
+        0,
+        meet
+          ? Math.sin(t * 30) * 0.15
+          : Math.sin(a.f * Math.PI * 9) * 0.07 * (a.pausing ? 0 : 1),
+        step * 7,
+      )
     const reach = a.pausing ? Math.sin(Math.min(1, a.f * 1.6) * Math.PI) : 0
     const tilt = -(-0.28 + 0.6 * reach)
     const hand = lift(kx, ky, 0.42, 0.35, 0.2, KEEPER)
     if (gone) hide(wand, 0)
     else stand(wand, 0, hand.x, hand.y, KEEPER, 0, tilt, hand.z + step * 7)
-    const tip = lift(hand.x, hand.y, -Math.sin(tilt) * WAND, Math.cos(tilt) * WAND, 0, KEEPER)
-    flat(halos, LAMPS, tip.x, tip.y, tip.z + hand.z + 30, gone ? 0 : 70 + 20 * Math.sin(t * 11))
+    const tip = lift(
+      hand.x,
+      hand.y,
+      -Math.sin(tilt) * WAND,
+      Math.cos(tilt) * WAND,
+      0,
+      KEEPER,
+    )
+    flat(
+      halos,
+      LAMPS,
+      tip.x,
+      tip.y,
+      tip.z + hand.z + 30,
+      gone ? 0 : 70 + 20 * Math.sin(t * 11),
+    )
     halos.setColorAt(LAMPS, WARM)
 
     const pp = bank(sOf(b.pos), -185)
-    const hop = meet ? Math.abs(Math.sin(t * 9)) * 60 : b.pausing ? Math.abs(Math.sin(b.f * Math.PI * 2)) * 10 : Math.abs(Math.sin(b.f * Math.PI * 12)) * 6
+    const hop = meet
+      ? Math.abs(Math.sin(t * 9)) * 60
+      : b.pausing
+        ? Math.abs(Math.sin(b.f * Math.PI * 2)) * 10
+        : Math.abs(Math.sin(b.f * Math.PI * 12)) * 6
     if (gone) hide(pip, 0)
-    else stand(pip, 0, pp.x - (meet ? 40 : 0), pp.y, PIP, 0, b.pausing ? -0.2 * Math.sin(b.f * Math.PI) : 0, hop)
+    else
+      stand(
+        pip,
+        0,
+        pp.x - (meet ? 40 : 0),
+        pp.y,
+        PIP,
+        0,
+        b.pausing ? -0.2 * Math.sin(b.f * Math.PI) : 0,
+        hop,
+      )
 
     for (let n = 0; n < PUFFS; n++) {
       const age = (t - st.puffAt[n]) / 1.8
@@ -208,13 +289,22 @@ export function Life({ hope, moon, reduced, tex }: Shared & { reduced: boolean; 
         continue
       }
       const k = n * 3
-      stand(puffs, n, st.puffX[n] + Math.sin(age * 6 + k) * 10, st.puffY[n] - age * 70, (14 + 30 * age) * (1 - age * age), 0, 0, st.puffZ[n] + 10)
+      stand(
+        puffs,
+        n,
+        st.puffX[n] + Math.sin(age * 6 + k) * 10,
+        st.puffY[n] - age * 70,
+        (14 + 30 * age) * (1 - age * age),
+        0,
+        0,
+        st.puffZ[n] + 10,
+      )
     }
 
     BOATS.forEach((o, k) => {
       const run = ((DOCK_S - DOCK_N) * LEN) / o.speed
       const cyc = 2 * (run + DOCK)
-      let c = ((t + o.at * cyc) % cyc + cyc) % cyc
+      let c = (((t + o.at * cyc) % cyc) + cyc) % cyc
       let s: number
       let dir: number
       let jarsOn: boolean
@@ -256,57 +346,157 @@ export function Life({ hope, moon, reduced, tex }: Shared & { reduced: boolean; 
       const sway = Math.sin(t * 2.2 + k * 1.7)
       stand(men, k, v3.x, -v3.y, o.size, 0, sway * 0.12, v3.z)
       v3.set(-0.36, 1.55, 0).applyMatrix4(hull)
-      stand(stars, k, v3.x, -v3.y, o.size * 0.32, Math.sin(t * 0.8 + k) * 0.6, 0, v3.z)
+      stand(
+        stars,
+        k,
+        v3.x,
+        -v3.y,
+        o.size * 0.32,
+        Math.sin(t * 0.8 + k) * 0.6,
+        0,
+        v3.z,
+      )
       const tw = 0.85 + 0.15 * Math.sin(t * 5 + k * 3)
-      flat(halos, LAMPS + 1 + k, v3.x, -v3.y, v3.z + 20, o.size * 1.4 * tw * (0.5 + 0.5 * h))
+      flat(
+        halos,
+        LAMPS + 1 + k,
+        v3.x,
+        -v3.y,
+        v3.z + 20,
+        o.size * 1.4 * tw * (0.5 + 0.5 * h),
+      )
       halos.setColorAt(LAMPS + 1 + k, PALE)
     })
 
-    const pulse = 1 + 0.12 * Math.sin(t * 1.4) + (1 - h) * (0.8 + 0.5 * Math.sin(t * 6))
+    const pulse =
+      1 + 0.12 * Math.sin(t * 1.4) + (1 - h) * (0.8 + 0.5 * Math.sin(t * 6))
     flat(halos, HALOS - 1, moon.x, moon.y, moon.z + 30, moon.size * pulse)
-    halos.setColorAt(HALOS - 1, tint.copy(BEACON).multiplyScalar(0.32 + (1 - h) * 0.7))
+    halos.setColorAt(
+      HALOS - 1,
+      tint.copy(BEACON).multiplyScalar(0.32 + (1 - h) * 0.7),
+    )
 
-    done(flames, halos, hulls, men, jars, barrels, stars, folk, wand, pip, puffs)
+    done(
+      flames,
+      halos,
+      hulls,
+      men,
+      jars,
+      barrels,
+      stars,
+      folk,
+      wand,
+      pip,
+      puffs,
+    )
   })
 
-  const solid = <meshStandardMaterial vertexColors flatShading roughness={0.75} />
+  const solid = (
+    <meshStandardMaterial vertexColors flatShading roughness={0.75} />
+  )
   return (
     <group>
-      <instancedMesh ref={postsRef} args={[geo.post, undefined, LAMPS]} frustumCulled={false}>
+      <instancedMesh
+        ref={postsRef}
+        args={[geo.post, undefined, LAMPS]}
+        frustumCulled={false}
+      >
         {solid}
       </instancedMesh>
-      <instancedMesh ref={flamesRef} args={[geo.flame, undefined, LAMPS]} frustumCulled={false} renderOrder={46}>
+      <instancedMesh
+        ref={flamesRef}
+        args={[geo.flame, undefined, LAMPS]}
+        frustumCulled={false}
+        renderOrder={46}
+      >
         <meshBasicMaterial />
       </instancedMesh>
-      <instancedMesh ref={hullsRef} args={[geo.hull, undefined, BOATS.length]} frustumCulled={false}>
-        <meshStandardMaterial vertexColors flatShading roughness={0.5} emissive="#4a3d10" />
+      <instancedMesh
+        ref={hullsRef}
+        args={[geo.hull, undefined, BOATS.length]}
+        frustumCulled={false}
+      >
+        <meshStandardMaterial
+          vertexColors
+          flatShading
+          roughness={0.5}
+          emissive="#4a3d10"
+        />
       </instancedMesh>
-      <instancedMesh ref={jarsRef} args={[geo.jars, undefined, BOATS.length]} frustumCulled={false}>
+      <instancedMesh
+        ref={jarsRef}
+        args={[geo.jars, undefined, BOATS.length]}
+        frustumCulled={false}
+      >
         <meshBasicMaterial vertexColors />
       </instancedMesh>
-      <instancedMesh ref={barrelsRef} args={[geo.barrels, undefined, BOATS.length]} frustumCulled={false}>
+      <instancedMesh
+        ref={barrelsRef}
+        args={[geo.barrels, undefined, BOATS.length]}
+        frustumCulled={false}
+      >
         {solid}
       </instancedMesh>
-      <instancedMesh ref={menRef} args={[geo.man, undefined, BOATS.length]} frustumCulled={false}>
+      <instancedMesh
+        ref={menRef}
+        args={[geo.man, undefined, BOATS.length]}
+        frustumCulled={false}
+      >
         {solid}
       </instancedMesh>
-      <instancedMesh ref={starsRef} args={[geo.star, undefined, BOATS.length]} frustumCulled={false}>
+      <instancedMesh
+        ref={starsRef}
+        args={[geo.star, undefined, BOATS.length]}
+        frustumCulled={false}
+      >
         <meshBasicMaterial color="#ffe58f" />
       </instancedMesh>
-      <instancedMesh ref={folkRef} args={[geo.keeper, undefined, 1]} frustumCulled={false}>
+      <instancedMesh
+        ref={folkRef}
+        args={[geo.keeper, undefined, 1]}
+        frustumCulled={false}
+      >
         {solid}
       </instancedMesh>
-      <instancedMesh ref={wandRef} args={[geo.wand, undefined, 1]} frustumCulled={false}>
+      <instancedMesh
+        ref={wandRef}
+        args={[geo.wand, undefined, 1]}
+        frustumCulled={false}
+      >
         {solid}
       </instancedMesh>
-      <instancedMesh ref={pipRef} args={[geo.pip, undefined, 1]} frustumCulled={false}>
+      <instancedMesh
+        ref={pipRef}
+        args={[geo.pip, undefined, 1]}
+        frustumCulled={false}
+      >
         {solid}
       </instancedMesh>
-      <instancedMesh ref={puffsRef} args={[geo.puff, undefined, PUFFS]} frustumCulled={false}>
-        <meshStandardMaterial color="#c9c0d8" flatShading transparent opacity={0.8} />
+      <instancedMesh
+        ref={puffsRef}
+        args={[geo.puff, undefined, PUFFS]}
+        frustumCulled={false}
+      >
+        <meshStandardMaterial
+          color="#c9c0d8"
+          flatShading
+          transparent
+          opacity={0.8}
+        />
       </instancedMesh>
-      <instancedMesh ref={halosRef} args={[geo.halo, undefined, HALOS]} frustumCulled={false} renderOrder={48}>
-        <meshBasicMaterial map={tex} transparent depthWrite={false} depthTest={false} blending={THREE.AdditiveBlending} />
+      <instancedMesh
+        ref={halosRef}
+        args={[geo.halo, undefined, HALOS]}
+        frustumCulled={false}
+        renderOrder={48}
+      >
+        <meshBasicMaterial
+          map={tex}
+          transparent
+          depthWrite={false}
+          depthTest={false}
+          blending={THREE.AdditiveBlending}
+        />
       </instancedMesh>
     </group>
   )

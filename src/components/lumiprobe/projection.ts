@@ -327,10 +327,7 @@ export function capHeight(index: number) {
   return height + radius * 0.55 + 0.32
 }
 
-function bottleWorld(
-  index: number,
-  view: View,
-): [number, number, number] {
+function bottleWorld(index: number, view: View): [number, number, number] {
   return [bottleX(index, view), SHELF_Y, view.layout.shelfZ]
 }
 

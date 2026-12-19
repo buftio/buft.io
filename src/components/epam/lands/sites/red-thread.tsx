@@ -6,7 +6,14 @@ import * as THREE from 'three'
 import type { SceneProps } from '../registry'
 import { Stand } from '../stand'
 import { threat } from '../threat'
-import { BEACH, buildPath, NEEDLE, PINS, SAG_POST, SPOOL } from './red-thread/data'
+import {
+  BEACH,
+  buildPath,
+  NEEDLE,
+  PINS,
+  SAG_POST,
+  SPOOL,
+} from './red-thread/data'
 import {
   barrelGeometry,
   beachGeometry,
@@ -23,8 +30,21 @@ import {
   thimbleGeometry,
   workerGeometry,
 } from './red-thread/geo'
-import { animate, CARTS, COUNT, makeState, placePins, type Rig, type State } from './red-thread/motion'
-import { decalGeometry, signGeometry, signTexture, threadGeometry } from './red-thread/thread'
+import {
+  animate,
+  CARTS,
+  COUNT,
+  makeState,
+  placePins,
+  type Rig,
+  type State,
+} from './red-thread/motion'
+import {
+  decalGeometry,
+  signGeometry,
+  signTexture,
+  threadGeometry,
+} from './red-thread/thread'
 
 function build() {
   const path = buildPath()
@@ -86,10 +106,33 @@ export default function Scene({ land, reduced }: SceneProps) {
 
   const ready = () => {
     if (rig.current) return rig.current
-    const list = [carts, riders, workers, pots, heads, beads, rings, shadows] as const
-    if (list.some((x) => !x.current) || !rope.current || !barrel.current) return null
-    const [c, r, w, p, h, b, g, s] = list.map((x) => x.current as THREE.InstancedMesh)
-    rig.current = { carts: c, riders: r, workers: w, pots: p, heads: h, beads: b, rings: g, shadows: s, rope: rope.current, barrel: barrel.current }
+    const list = [
+      carts,
+      riders,
+      workers,
+      pots,
+      heads,
+      beads,
+      rings,
+      shadows,
+    ] as const
+    if (list.some((x) => !x.current) || !rope.current || !barrel.current)
+      return null
+    const [c, r, w, p, h, b, g, s] = list.map(
+      (x) => x.current as THREE.InstancedMesh,
+    )
+    rig.current = {
+      carts: c,
+      riders: r,
+      workers: w,
+      pots: p,
+      heads: h,
+      beads: b,
+      rings: g,
+      shadows: s,
+      rope: rope.current,
+      barrel: barrel.current,
+    }
     return rig.current
   }
 
@@ -126,15 +169,40 @@ export default function Scene({ land, reduced }: SceneProps) {
   return (
     <group>
       <mesh geometry={g.decal} renderOrder={41}>
-        <meshBasicMaterial vertexColors transparent opacity={0.16} depthWrite={false} />
+        <meshBasicMaterial
+          vertexColors
+          transparent
+          opacity={0.16}
+          depthWrite={false}
+        />
       </mesh>
-      <instancedMesh ref={shadows} args={[g.disc, undefined, COUNT.shadows]} frustumCulled={false} renderOrder={41}>
-        <meshBasicMaterial color="#3a1840" transparent opacity={0.16} depthWrite={false} />
+      <instancedMesh
+        ref={shadows}
+        args={[g.disc, undefined, COUNT.shadows]}
+        frustumCulled={false}
+        renderOrder={41}
+      >
+        <meshBasicMaterial
+          color="#3a1840"
+          transparent
+          opacity={0.16}
+          depthWrite={false}
+        />
       </instancedMesh>
-      <instancedMesh ref={rings} args={[g.ring, undefined, COUNT.rings]} frustumCulled={false} renderOrder={42}>
+      <instancedMesh
+        ref={rings}
+        args={[g.ring, undefined, COUNT.rings]}
+        frustumCulled={false}
+        renderOrder={42}
+      >
         <meshBasicMaterial transparent depthWrite={false} toneMapped={false} />
       </instancedMesh>
-      <instancedMesh ref={beads} args={[g.bead, undefined, COUNT.beads]} frustumCulled={false} renderOrder={43}>
+      <instancedMesh
+        ref={beads}
+        args={[g.bead, undefined, COUNT.beads]}
+        frustumCulled={false}
+        renderOrder={43}
+      >
         <meshBasicMaterial vertexColors toneMapped={false} />
       </instancedMesh>
       <mesh ref={thin} geometry={g.thread}>
@@ -143,22 +211,57 @@ export default function Scene({ land, reduced }: SceneProps) {
       <mesh ref={bold} geometry={g.bold} visible={false}>
         <meshStandardMaterial vertexColors roughness={0.55} />
       </mesh>
-      <instancedMesh ref={pins} args={[g.pin, undefined, PINS.length]} frustumCulled={false}>
-        <meshStandardMaterial vertexColors flatShading roughness={0.45} metalness={0.2} />
+      <instancedMesh
+        ref={pins}
+        args={[g.pin, undefined, PINS.length]}
+        frustumCulled={false}
+      >
+        <meshStandardMaterial
+          vertexColors
+          flatShading
+          roughness={0.45}
+          metalness={0.2}
+        />
       </instancedMesh>
-      <instancedMesh ref={heads} args={[g.head, undefined, PINS.length]} frustumCulled={false}>
+      <instancedMesh
+        ref={heads}
+        args={[g.head, undefined, PINS.length]}
+        frustumCulled={false}
+      >
         <meshStandardMaterial roughness={0.3} />
       </instancedMesh>
-      <instancedMesh ref={carts} args={[g.thimble, undefined, CARTS]} frustumCulled={false}>
-        <meshStandardMaterial vertexColors flatShading roughness={0.4} metalness={0.25} side={THREE.DoubleSide} />
+      <instancedMesh
+        ref={carts}
+        args={[g.thimble, undefined, CARTS]}
+        frustumCulled={false}
+      >
+        <meshStandardMaterial
+          vertexColors
+          flatShading
+          roughness={0.4}
+          metalness={0.25}
+          side={THREE.DoubleSide}
+        />
       </instancedMesh>
-      <instancedMesh ref={pots} args={[g.pot, undefined, COUNT.pots]} frustumCulled={false}>
+      <instancedMesh
+        ref={pots}
+        args={[g.pot, undefined, COUNT.pots]}
+        frustumCulled={false}
+      >
         <meshStandardMaterial vertexColors flatShading roughness={0.5} />
       </instancedMesh>
-      <instancedMesh ref={riders} args={[g.rider, undefined, COUNT.riders]} frustumCulled={false}>
+      <instancedMesh
+        ref={riders}
+        args={[g.rider, undefined, COUNT.riders]}
+        frustumCulled={false}
+      >
         <meshStandardMaterial vertexColors flatShading roughness={0.6} />
       </instancedMesh>
-      <instancedMesh ref={workers} args={[g.worker, undefined, COUNT.workers]} frustumCulled={false}>
+      <instancedMesh
+        ref={workers}
+        args={[g.worker, undefined, COUNT.workers]}
+        frustumCulled={false}
+      >
         <meshStandardMaterial vertexColors flatShading roughness={0.6} />
       </instancedMesh>
       <mesh ref={rope} geometry={g.rope}>
@@ -177,12 +280,22 @@ export default function Scene({ land, reduced }: SceneProps) {
       </Stand>
       <Stand at={BEACH} size={1}>
         <mesh geometry={g.beach}>
-          <meshStandardMaterial vertexColors flatShading roughness={0.7} side={THREE.DoubleSide} />
+          <meshStandardMaterial
+            vertexColors
+            flatShading
+            roughness={0.7}
+            side={THREE.DoubleSide}
+          />
         </mesh>
       </Stand>
       <Stand at={NEEDLE} size={1}>
         <mesh geometry={g.needle}>
-          <meshStandardMaterial vertexColors flatShading roughness={0.4} metalness={0.2} />
+          <meshStandardMaterial
+            vertexColors
+            flatShading
+            roughness={0.4}
+            metalness={0.2}
+          />
         </mesh>
       </Stand>
       <Stand at={SAG_POST} size={1}>

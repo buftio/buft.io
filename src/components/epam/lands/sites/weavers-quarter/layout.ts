@@ -10,11 +10,12 @@ export const WARPS = 30
 export const LONG = WIDTH * 0.42
 export const ROLL = 32
 
-export const VATS: { at: P; r: number; h: number; dye: string; rim: string }[] = [
-  { at: [-900, -700], r: 190, h: 110, dye: C.indigo, rim: C.wood },
-  { at: [1010, 1270], r: 150, h: 70, dye: C.madder, rim: C.stone },
-  { at: [170, 1230], r: 120, h: 130, dye: C.gold, rim: C.oak },
-]
+export const VATS: { at: P; r: number; h: number; dye: string; rim: string }[] =
+  [
+    { at: [-900, -700], r: 190, h: 110, dye: C.indigo, rim: C.wood },
+    { at: [1010, 1270], r: 150, h: 70, dye: C.madder, rim: C.stone },
+    { at: [170, 1230], r: 120, h: 130, dye: C.gold, rim: C.oak },
+  ]
 
 export const LINES: { color: string; pts: [number, number, number][] }[] = [
   {
@@ -78,11 +79,35 @@ export const FENCE: P[] = Array.from({ length: 12 }, (_, i) => {
   return [Math.round(Math.cos(a) * R), Math.round(Math.sin(a) * R)]
 })
 
-export const CLOTHS: { from: P; to: P; w: number; color: string; edge: string }[] = [
-  { from: [-260, 600], to: [760, 540], w: 100, color: C.indigo, edge: C.saffron },
-  { from: [-220, 740], to: [740, 700], w: 100, color: C.saffron, edge: C.madder },
+export const CLOTHS: {
+  from: P
+  to: P
+  w: number
+  color: string
+  edge: string
+}[] = [
+  {
+    from: [-260, 600],
+    to: [760, 540],
+    w: 100,
+    color: C.indigo,
+    edge: C.saffron,
+  },
+  {
+    from: [-220, 740],
+    to: [740, 700],
+    w: 100,
+    color: C.saffron,
+    edge: C.madder,
+  },
   { from: [-280, 880], to: [700, 860], w: 100, color: C.madder, edge: C.stone },
-  { from: [-200, 1020], to: [660, 1030], w: 100, color: C.magenta, edge: C.indigo },
+  {
+    from: [-200, 1020],
+    to: [660, 1030],
+    w: 100,
+    color: C.magenta,
+    edge: C.indigo,
+  },
   { from: [-420, 1080], to: [-120, 1380], w: 90, color: C.teal, edge: C.gold },
 ]
 

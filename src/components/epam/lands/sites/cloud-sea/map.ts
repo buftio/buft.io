@@ -30,20 +30,45 @@ export const SHOAL: P = [500, -650]
 export type Route = { pts: P[]; h: number; speed: number; phase: number }
 
 export const TRAWLER: Route = {
-  pts: [[-300, 440], [300, 150], [1200, -150], [2000, -700], [1900, -1500], [1000, -2000], [0, -1700], [-700, -1100], [-900, -300], [-700, 300]],
+  pts: [
+    [-300, 440],
+    [300, 150],
+    [1200, -150],
+    [2000, -700],
+    [1900, -1500],
+    [1000, -2000],
+    [0, -1700],
+    [-700, -1100],
+    [-900, -300],
+    [-700, 300],
+  ],
   h: 640,
   speed: 105,
   phase: 0,
 }
 
 export const LOOKOUT: Route = {
-  pts: [[-1900, -400], [-1300, -1900], [200, -2500], [1800, -2000], [2500, -700], [2200, 700], [1100, 1300], [-200, 1300], [-1400, 700]],
+  pts: [
+    [-1900, -400],
+    [-1300, -1900],
+    [200, -2500],
+    [1800, -2000],
+    [2500, -700],
+    [2200, 700],
+    [1100, 1300],
+    [-200, 1300],
+    [-1400, 700],
+  ],
   h: 760,
   speed: 150,
   phase: 0.35,
 }
 
 export function loop(r: Route) {
-  const curve = new THREE.CatmullRomCurve3(r.pts.map(([x, y]) => new THREE.Vector3(x, y, 0)), true, 'centripetal')
+  const curve = new THREE.CatmullRomCurve3(
+    r.pts.map(([x, y]) => new THREE.Vector3(x, y, 0)),
+    true,
+    'centripetal',
+  )
   return { curve, len: curve.getLength(), r }
 }

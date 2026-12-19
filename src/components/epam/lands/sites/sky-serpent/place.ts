@@ -24,7 +24,13 @@ export type Rig = {
   buckets: THREE.InstancedMesh
 }
 
-export type Mood = { time: number; breath: number; wake: number; zoom: number; pegs: [number, number][] }
+export type Mood = {
+  time: number
+  breath: number
+  wake: number
+  zoom: number
+  pegs: [number, number][]
+}
 
 export const FOLK = 34
 const v = new THREE.Vector3()
@@ -62,7 +68,11 @@ export function beat(time: number, wake: number): Beat {
   const go = SNEEZE - 7.5
   const pre = s < go ? smooth((s - go + 3.5) / 3.5) : 0
   const age = s - go
-  return { pre, blast: age >= 0 ? Math.exp(-age * 2.2) : 0, age: age >= 0 ? age : -1 }
+  return {
+    pre,
+    blast: age >= 0 ? Math.exp(-age * 2.2) : 0,
+    age: age >= 0 ? age : -1,
+  }
 }
 
 export function hop(b: Beat, k: number) {
@@ -70,4 +80,3 @@ export function hop(b: Beat, k: number) {
   const u = (b.age - k * 0.05) / 0.7
   return u > 0 && u < 1 ? Math.sin(Math.PI * u) : 0
 }
-

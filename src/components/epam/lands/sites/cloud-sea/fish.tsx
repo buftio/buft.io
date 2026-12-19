@@ -18,19 +18,48 @@ const ALL = SCHOOLS.reduce((a, s) => a + s.n, 0)
 function minnow() {
   const p: THREE.BufferGeometry[] = []
   const body = new THREE.SphereGeometry(0.5, 10, 6).scale(1.15, 0.72, 0.5)
-  p.push(paint(body, (x, y, _z, out) => {
-    fade(C.gold, C.coral, (-x + 0.2) / 0.7, out)
-    if (y < -0.12) out.lerp(CREAM, 0.6)
-  }))
-  const fin = new THREE.Shape([new THREE.Vector2(0, 0), new THREE.Vector2(-0.45, 0.32), new THREE.Vector2(-0.36, 0), new THREE.Vector2(-0.45, -0.32)])
+  p.push(
+    paint(body, (x, y, _z, out) => {
+      fade(C.gold, C.coral, (-x + 0.2) / 0.7, out)
+      if (y < -0.12) out.lerp(CREAM, 0.6)
+    }),
+  )
+  const fin = new THREE.Shape([
+    new THREE.Vector2(0, 0),
+    new THREE.Vector2(-0.45, 0.32),
+    new THREE.Vector2(-0.36, 0),
+    new THREE.Vector2(-0.45, -0.32),
+  ])
   p.push(part(new THREE.ShapeGeometry(fin), C.coral, -0.5, 0, 0))
-  p.push(part(new THREE.ShapeGeometry(new THREE.Shape([new THREE.Vector2(-0.2, 0), new THREE.Vector2(0.15, 0), new THREE.Vector2(-0.25, 0.28)])), C.teal, 0, 0.3, 0))
+  p.push(
+    part(
+      new THREE.ShapeGeometry(
+        new THREE.Shape([
+          new THREE.Vector2(-0.2, 0),
+          new THREE.Vector2(0.15, 0),
+          new THREE.Vector2(-0.25, 0.28),
+        ]),
+      ),
+      C.teal,
+      0,
+      0.3,
+      0,
+    ),
+  )
   eye(p, 0.3, 0.08, 0.2, 0.13, 0.4, 5)
   eye(p, 0.3, 0.08, -0.2, 0.13, Math.PI - 0.4, 5)
   return merged(p)
 }
 
-export function Fish({ clock, alarm, drift }: { clock: RefObject<number>; alarm: RefObject<number>; drift: RefObject<Drift> }) {
+export function Fish({
+  clock,
+  alarm,
+  drift,
+}: {
+  clock: RefObject<number>
+  alarm: RefObject<number>
+  drift: RefObject<Drift>
+}) {
   const shape = useMemo(() => minnow(), [])
   useEffect(() => () => shape.dispose(), [shape])
   const fish = useRef<THREE.InstancedMesh>(null)
@@ -54,19 +83,40 @@ export function Fish({ clock, alarm, drift }: { clock: RefObject<number>; alarm:
         const r = (s.r + wob + (w - 0.5) * 90) * hide
         const x = cx + Math.cos(a) * r
         const y = cy + Math.sin(a) * r * 0.55
-        const h = ch + s.h * hide + Math.sin(a * 2 + w * 5) * 70 + (w - 0.5) * 60
+        const h =
+          ch + s.h * hide + Math.sin(a * 2 + w * 5) * 70 + (w - 0.5) * 60
         const dir = Math.sign(s.speed)
         const turn = heading(-Math.sin(a) * dir, Math.cos(a) * 0.55 * dir)
         const wig = Math.sin(t * 9 + w * 20) * 0.25
-        mesh.setMatrixAt(i++, pose(x, y, h, SIZE * (0.8 + w * 0.4), turn + wig, 0, Math.sin(a * 2 + w * 5) * 0.3))
+        mesh.setMatrixAt(
+          i++,
+          pose(
+            x,
+            y,
+            h,
+            SIZE * (0.8 + w * 0.4),
+            turn + wig,
+            0,
+            Math.sin(a * 2 + w * 5) * 0.3,
+          ),
+        )
       }
     })
     mesh.instanceMatrix.needsUpdate = true
   })
 
   return (
-    <instancedMesh ref={fish} args={[shape, undefined, ALL]} frustumCulled={false} renderOrder={47}>
-      <meshStandardMaterial vertexColors roughness={0.5} side={THREE.DoubleSide} />
+    <instancedMesh
+      ref={fish}
+      args={[shape, undefined, ALL]}
+      frustumCulled={false}
+      renderOrder={47}
+    >
+      <meshStandardMaterial
+        vertexColors
+        roughness={0.5}
+        side={THREE.DoubleSide}
+      />
     </instancedMesh>
   )
 }

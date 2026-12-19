@@ -15,7 +15,10 @@ import { Tower } from './southern-watch/tower'
 export default function Scene({ land, reduced }: SceneProps) {
   const solid = useMemo(() => structures(), [])
   const paint = useMemo(() => groundPaint(), [])
-  useEffect(() => () => [solid, paint].forEach((g) => g.dispose()), [solid, paint])
+  useEffect(
+    () => () => [solid, paint].forEach((g) => g.dispose()),
+    [solid, paint],
+  )
   const mood = useRef<Mood>({ alarm: 0, stand: 0, q: 0, next: 0 })
 
   useFrame((state, dt) => {
@@ -33,7 +36,12 @@ export default function Scene({ land, reduced }: SceneProps) {
   return (
     <group>
       <mesh geometry={paint} renderOrder={41}>
-        <meshBasicMaterial vertexColors transparent depthWrite={false} side={THREE.DoubleSide} />
+        <meshBasicMaterial
+          vertexColors
+          transparent
+          depthWrite={false}
+          side={THREE.DoubleSide}
+        />
       </mesh>
       <mesh geometry={solid} renderOrder={45}>
         <meshStandardMaterial vertexColors flatShading roughness={0.85} />

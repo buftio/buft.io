@@ -37,5 +37,9 @@ export const CREWS: P[] = [
 export const NAPPER: P = [520, 120]
 
 export function pipeCurve() {
-  return new THREE.CatmullRomCurve3(PIPE.map(([x, y]) => new THREE.Vector3(x, -y, PIPE_R * 0.8)), false, 'centripetal')
+  return new THREE.CatmullRomCurve3(
+    PIPE.map(([x, y]) => new THREE.Vector3(x, -y, PIPE_R * 0.8)),
+    false,
+    'centripetal',
+  )
 }

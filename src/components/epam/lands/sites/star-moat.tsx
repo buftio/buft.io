@@ -8,7 +8,11 @@ import { Stand } from '../stand'
 import { threat } from '../threat'
 import { DOCK_N, DOCK_S, Life } from './star-moat/life'
 import { Moat } from './star-moat/moat'
-import { moonGeometry, moonhouseGeometry, wharfGeometry } from './star-moat/models'
+import {
+  moonGeometry,
+  moonhouseGeometry,
+  wharfGeometry,
+} from './star-moat/models'
 import { bank, yawOf } from './star-moat/path'
 import { Sky } from './star-moat/sky'
 import { haloTexture, lift } from './star-moat/util'
@@ -29,12 +33,22 @@ export default function Scene({ land, reduced }: SceneProps) {
   const hope = useRef(1)
   const seen = useRef({ at: -9, raw: 0 })
   const moon = useRef<THREE.Mesh>(null)
-  const geo = useMemo(() => ({ house: moonhouseGeometry(), wharf: wharfGeometry(), moon: moonGeometry(0.22) }), [])
+  const geo = useMemo(
+    () => ({
+      house: moonhouseGeometry(),
+      wharf: wharfGeometry(),
+      moon: moonGeometry(0.22),
+    }),
+    [],
+  )
   const tex = useMemo(() => haloTexture(), [])
-  useEffect(() => () => {
-    Object.values(geo).forEach((g) => g.dispose())
-    tex.dispose()
-  }, [geo, tex])
+  useEffect(
+    () => () => {
+      Object.values(geo).forEach((g) => g.dispose())
+      tex.dispose()
+    },
+    [geo, tex],
+  )
 
   useFrame((state, dt) => {
     const t = state.clock.elapsedTime
@@ -56,7 +70,12 @@ export default function Scene({ land, reduced }: SceneProps) {
         <mesh geometry={geo.house}>
           <meshStandardMaterial vertexColors flatShading roughness={0.8} />
         </mesh>
-        <mesh ref={moon} geometry={geo.moon} position={[0, MOON_Y, 0]} scale={0.5}>
+        <mesh
+          ref={moon}
+          geometry={geo.moon}
+          position={[0, MOON_Y, 0]}
+          scale={0.5}
+        >
           <meshBasicMaterial color="#fff1b8" />
         </mesh>
       </Stand>

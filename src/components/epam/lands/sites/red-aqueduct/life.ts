@@ -1,7 +1,27 @@
 import * as THREE from 'three'
 import {
-  ACROSS, ALONG, ARC_T0, ARC_T1, H2, MILLS, PITCH_Q, RIVER_T0, RIVER_T1, WALK, WHEEL_R, WHEEL_Z,
-  GATE_X, craneAt, damAt, deckAt, hash, lift, millAt, river, road, spot,
+  ACROSS,
+  ALONG,
+  ARC_T0,
+  ARC_T1,
+  H2,
+  MILLS,
+  PITCH_Q,
+  RIVER_T0,
+  RIVER_T1,
+  WALK,
+  WHEEL_R,
+  WHEEL_Z,
+  GATE_X,
+  craneAt,
+  damAt,
+  deckAt,
+  hash,
+  lift,
+  millAt,
+  river,
+  road,
+  spot,
 } from './layout'
 
 export const RIVER_BEADS = 110
@@ -13,8 +33,22 @@ export const PUFFS = 22
 const SPEED = 520
 const WHEEL_T = MILLS.map((t) => t - 23)
 
-type Walker = { kind: 'deck'; a: number; b: number; period: number; phase: number; load: number }
-type Ground = { kind: 'ground'; a: [number, number]; b: [number, number]; period: number; phase: number; load: number }
+type Walker = {
+  kind: 'deck'
+  a: number
+  b: number
+  period: number
+  phase: number
+  load: number
+}
+type Ground = {
+  kind: 'ground'
+  a: [number, number]
+  b: [number, number]
+  period: number
+  phase: number
+  load: number
+}
 type Spec =
   | Walker
   | Ground
@@ -31,18 +65,64 @@ const FLOUR = 1
 
 export const FOLK: Spec[] = [
   { kind: 'warden' },
-  { kind: 'deck', a: ARC_T1 - 20, b: MILLS[2] + 40, period: 9, phase: 0, load: LARD },
-  { kind: 'deck', a: MILLS[2] - 40, b: MILLS[1] + 40, period: 11, phase: 0.4, load: FLOUR },
-  { kind: 'deck', a: MILLS[1] - 40, b: ARC_T0 + 45, period: 16, phase: 0.1, load: FLOUR },
-  { kind: 'deck', a: MILLS[0] - 40, b: ARC_T0 + 45, period: 10, phase: 0.65, load: FLOUR },
-  { kind: 'ground', a: [-1380, 180], b: [-790, 330], period: 14, phase: 0, load: LARD },
-  { kind: 'ground', a: [-1300, 420], b: [-770, 360], period: 17, phase: 0.55, load: LARD },
+  {
+    kind: 'deck',
+    a: ARC_T1 - 20,
+    b: MILLS[2] + 40,
+    period: 9,
+    phase: 0,
+    load: LARD,
+  },
+  {
+    kind: 'deck',
+    a: MILLS[2] - 40,
+    b: MILLS[1] + 40,
+    period: 11,
+    phase: 0.4,
+    load: FLOUR,
+  },
+  {
+    kind: 'deck',
+    a: MILLS[1] - 40,
+    b: ARC_T0 + 45,
+    period: 16,
+    phase: 0.1,
+    load: FLOUR,
+  },
+  {
+    kind: 'deck',
+    a: MILLS[0] - 40,
+    b: ARC_T0 + 45,
+    period: 10,
+    phase: 0.65,
+    load: FLOUR,
+  },
+  {
+    kind: 'ground',
+    a: [-1380, 180],
+    b: [-790, 330],
+    period: 14,
+    phase: 0,
+    load: LARD,
+  },
+  {
+    kind: 'ground',
+    a: [-1300, 420],
+    b: [-770, 360],
+    period: 17,
+    phase: 0.55,
+    load: LARD,
+  },
   { kind: 'surfer' },
   { kind: 'sneezer' },
   { kind: 'winch' },
   { kind: 'hauler', phase: 0 },
   { kind: 'hauler', phase: 0.5 },
-  ...[0, 1, 2, 3, 4].map((k) => ({ kind: 'cheer' as const, at: spot(-410 + k * 40, -258 - (k % 2) * 14), t: -330 })),
+  ...[0, 1, 2, 3, 4].map((k) => ({
+    kind: 'cheer' as const,
+    at: spot(-410 + k * 40, -258 - (k % 2) * 14),
+    t: -330,
+  })),
   { kind: 'boat', at: spot(-60, 40), r: 70, period: 23 },
   { kind: 'boat', at: spot(380, 40), r: 55, period: -17 },
 ]
@@ -72,16 +152,34 @@ export function newLife(): Life {
   const r = new Float32Array(RIVER_BEADS)
   for (let i = 0; i < RIVER_BEADS; i++) {
     const g = Math.floor(i / TRAIN)
-    const t = RIVER_T0 + ((g + 0.4 * hash(g + 40)) / (RIVER_BEADS / TRAIN)) * SPAN - (i % TRAIN) * GAP * (0.75 + 0.6 * hash(i + 3))
+    const t =
+      RIVER_T0 +
+      ((g + 0.4 * hash(g + 40)) / (RIVER_BEADS / TRAIN)) * SPAN -
+      (i % TRAIN) * GAP * (0.75 + 0.6 * hash(i + 3))
     r[i] = t < RIVER_T0 - 80 ? t + SPAN : t
   }
   const c = new Float32Array(CHANNEL_BEADS)
-  for (let i = 0; i < CHANNEL_BEADS; i++) c[i] = hash(i + 500) * (chanLen(i % 3) + 140)
+  for (let i = 0; i < CHANNEL_BEADS; i++)
+    c[i] = hash(i + 500) * (chanLen(i % 3) + 140)
   const p = new Float32Array(PUFFS)
   for (let i = 0; i < PUFFS; i++) p[i] = hash(i + 900)
   return {
-    time: 0, next: 2.5, start: -100, count: 0, gate: 0, spin: [0, 0, 0, 0], kick: [0, 0, 0], alarm: 0, check: 0,
-    river: r, chan: c, flee: new Float32Array(FOLK.length), puff: p, surf: { mode: 2, t: RIVER_T0 + 20 }, sneeze: 4, danger: 0,
+    time: 0,
+    next: 2.5,
+    start: -100,
+    count: 0,
+    gate: 0,
+    spin: [0, 0, 0, 0],
+    kick: [0, 0, 0],
+    alarm: 0,
+    check: 0,
+    river: r,
+    chan: c,
+    flee: new Float32Array(FOLK.length),
+    puff: p,
+    surf: { mode: 2, t: RIVER_T0 + 20 },
+    sneeze: 4,
+    danger: 0,
   }
 }
 
@@ -111,7 +209,8 @@ export function step(s: Life, dt: number, threat: number) {
     }
   }
   const tau = s.time - s.start
-  const open = tau < 0.8 ? tau / 0.8 : tau < 3.6 ? 1 : Math.max(0, 1 - (tau - 3.6) / 0.9)
+  const open =
+    tau < 0.8 ? tau / 0.8 : tau < 3.6 ? 1 : Math.max(0, 1 - (tau - 3.6) / 0.9)
   s.gate = open * (1 - s.alarm)
   const f = front(s)
   for (let k = 0; k < 3; k++) {
@@ -122,13 +221,17 @@ export function step(s: Life, dt: number, threat: number) {
   s.spin[3] += (tau < 4.4 ? 3 : 0.15) * dt * (1 - s.alarm)
   for (let i = 0; i < RIVER_BEADS; i++) {
     const t = s.river[i]
-    s.river[i] = t + ((24 + 22 * hash(Math.floor(i / TRAIN) + 77)) * (1 - 0.7 * s.alarm) + 170 * wave(s, t)) * dt
+    s.river[i] =
+      t +
+      ((24 + 22 * hash(Math.floor(i / TRAIN) + 77)) * (1 - 0.7 * s.alarm) +
+        170 * wave(s, t)) *
+        dt
     if (s.river[i] > RIVER_T1) s.river[i] -= SPAN
   }
   for (let i = 0; i < CHANNEL_BEADS; i++) {
     const L = chanLen(i % 3)
     const c = s.chan[i]
-    const v = c < L ? (60 + 40 * hash(i)) + 480 * wave(s, ARC_T0 + 20 + c) : 230
+    const v = c < L ? 60 + 40 * hash(i) + 480 * wave(s, ARC_T0 + 20 + c) : 230
     s.chan[i] = c + v * (1 - s.alarm) * dt
     if (s.chan[i] > L + 140) s.chan[i] = 0
   }
@@ -140,10 +243,20 @@ export function step(s: Life, dt: number, threat: number) {
     s.surf.t -= (tau < 6 && s.time > 6 ? 240 : 95) * dt
     if (s.surf.t < RIVER_T0 + 30) s.surf.mode = 2
   }
-  for (let i = 0; i < FOLK.length; i++) s.flee[i] = Math.min(1, Math.max(0, s.flee[i] + (s.alarm > 0.5 ? dt / (2 + hash(i) * 2) : -dt / 3)))
+  for (let i = 0; i < FOLK.length; i++)
+    s.flee[i] = Math.min(
+      1,
+      Math.max(
+        0,
+        s.flee[i] + (s.alarm > 0.5 ? dt / (2 + hash(i) * 2) : -dt / 3),
+      ),
+    )
   for (let i = 0; i < PUFFS; i++) {
     const m = i % 3
-    s.puff[i] = (s.puff[i] + dt * (i < 15 ? (0.22 + 0.5 * s.kick[m]) * (1 - s.alarm) : 0.7)) % 1
+    s.puff[i] =
+      (s.puff[i] +
+        dt * (i < 15 ? (0.22 + 0.5 * s.kick[m]) * (1 - s.alarm) : 0.7)) %
+      1
   }
   if (s.time > s.sneeze + 9 + 5 * hash(Math.floor(s.sneeze))) s.sneeze = s.time
 }
@@ -158,21 +271,31 @@ const exitTo = new THREE.Vector3()
 export const folkAt = p
 export const folkSize = { value: 30 }
 
-export function pose(m: THREE.Matrix4, pos: THREE.Vector3, size: number, tilt = 0) {
+export function pose(
+  m: THREE.Matrix4,
+  pos: THREE.Vector3,
+  size: number,
+  tilt = 0,
+) {
   lean.setFromAxisAngle(zAxis, tilt)
   q.copy(PITCH_Q).multiply(lean)
   return m.compose(pos, q, sc.set(size, size, size))
 }
 
 function shuttle(time: number, period: number, phase: number) {
-  const u = ((time / period + phase) % 1 + 1) % 1
+  const u = (((time / period + phase) % 1) + 1) % 1
   const go = u < 0.5
   const g = go ? u * 2 : (1 - u) * 2
   const e = Math.min(1, Math.max(0, (g - 0.08) / 0.84))
   return { e: e * e * (3 - 2 * e), go, moving: g > 0.08 && g < 0.92 }
 }
 
-export function folkFrame(s: Life, i: number, m: THREE.Matrix4, cart: THREE.Matrix4 | null) {
+export function folkFrame(
+  s: Life,
+  i: number,
+  m: THREE.Matrix4,
+  cart: THREE.Matrix4 | null,
+) {
   const spec = FOLK[i]
   const t = s.time + hash(i) * 10
   let size = 30
@@ -182,14 +305,28 @@ export function folkFrame(s: Life, i: number, m: THREE.Matrix4, cart: THREE.Matr
   switch (spec.kind) {
     case 'warden': {
       const crank = s.time - s.start < 4.4 && s.alarm < 0.5
-      lift(damAt(), ACROSS, GATE_X + 20, 182 + (crank ? Math.abs(Math.sin(t * 6)) * 6 : 0), -26, p)
+      lift(
+        damAt(),
+        ACROSS,
+        GATE_X + 20,
+        182 + (crank ? Math.abs(Math.sin(t * 6)) * 6 : 0),
+        -26,
+        p,
+      )
       tilt = crank ? Math.sin(t * 6) * 0.35 : Math.sin(t) * 0.05
       size = 34
       break
     }
     case 'deck': {
       const r = shuttle(s.time, spec.period, spec.phase)
-      lift(deckAt(spec.a + (spec.b - spec.a) * r.e), ALONG, 0, H2 + 4 + (r.moving ? Math.abs(Math.sin(t * 9)) * 4 : 0), WALK, p)
+      lift(
+        deckAt(spec.a + (spec.b - spec.a) * r.e),
+        ALONG,
+        0,
+        H2 + 4 + (r.moving ? Math.abs(Math.sin(t * 9)) * 4 : 0),
+        WALK,
+        p,
+      )
       tilt = r.moving ? Math.sin(t * 9) * 0.12 : 0
       if (r.go) carry = 1
       break
@@ -205,7 +342,10 @@ export function folkFrame(s: Life, i: number, m: THREE.Matrix4, cart: THREE.Matr
     }
     case 'cheer': {
       const w = wave(s, spec.t)
-      hop = w > 0.3 ? Math.abs(Math.sin(t * 7)) * 18 * w : Math.abs(Math.sin(t * 1.3)) * 1.5
+      hop =
+        w > 0.3
+          ? Math.abs(Math.sin(t * 7)) * 18 * w
+          : Math.abs(Math.sin(t * 1.3)) * 1.5
       lift(spec.at, 0, 0, hop, 0, p)
       size = 28
       tilt = w > 0.3 ? Math.sin(t * 5) * 0.3 : 0
@@ -216,7 +356,16 @@ export function folkFrame(s: Life, i: number, m: THREE.Matrix4, cart: THREE.Matr
       const tt = mode === 0 ? Math.max(RIVER_T0 + 30, front(s)) : s.surf.t
       const [c, h] = river(tt)
       const n = mode === 0 ? c + Math.sin(t * 2) * h * 0.3 : c - h - 55
-      lift(spot(tt, n), 0, 0, mode === 0 ? 14 + Math.sin(t * 9) * 4 : Math.abs(Math.sin(t * (mode === 1 ? 8 : 1))) * 4, 0, p)
+      lift(
+        spot(tt, n),
+        0,
+        0,
+        mode === 0
+          ? 14 + Math.sin(t * 9) * 4
+          : Math.abs(Math.sin(t * (mode === 1 ? 8 : 1))) * 4,
+        0,
+        p,
+      )
       tilt = mode === 0 ? Math.sin(t * 3) * 0.3 : 0
       carry = mode === 0 ? 2 : 3
       break
@@ -225,7 +374,12 @@ export function folkFrame(s: Life, i: number, m: THREE.Matrix4, cart: THREE.Matr
       const a = Math.max(0, s.time - s.sneeze)
       hop = a < 0.5 ? Math.sin((a / 0.5) * Math.PI) * 14 : 0
       lift(deckAt(MILLS[1] + 30), ALONG, 0, H2 + 4 + hop, WALK, p)
-      tilt = a < 0.6 ? -0.4 * Math.sin((a / 0.6) * Math.PI) : a < 1.6 ? 0 : Math.sin(t * 0.7) * 0.05
+      tilt =
+        a < 0.6
+          ? -0.4 * Math.sin((a / 0.6) * Math.PI)
+          : a < 1.6
+            ? 0
+            : Math.sin(t * 0.7) * 0.05
       break
     }
     case 'winch': {
@@ -234,7 +388,7 @@ export function folkFrame(s: Life, i: number, m: THREE.Matrix4, cart: THREE.Matr
       break
     }
     case 'hauler': {
-      const f = ((s.time / 34 + spec.phase) % 1 + 1) % 1
+      const f = (((s.time / 34 + spec.phase) % 1) + 1) % 1
       const [x, y] = road(f)
       lift([x, y], 0, 0, Math.abs(Math.sin(t * 7)) * 3, 0, p)
       const fade = Math.min(1, f * 12, (1 - f) * 12)
@@ -263,7 +417,11 @@ export function folkFrame(s: Life, i: number, m: THREE.Matrix4, cart: THREE.Matr
   if (f > 0) {
     exitTo.set(-1500 + hash(i + 3) * 200, -(-200 + hash(i + 4) * 600), 4)
     const e = f * f * (3 - 2 * f)
-    if (spec.kind === 'deck' || spec.kind === 'sneezer' || spec.kind === 'warden') {
+    if (
+      spec.kind === 'deck' ||
+      spec.kind === 'sneezer' ||
+      spec.kind === 'warden'
+    ) {
       p.z += Math.sin(e * Math.PI) * 30
       size *= 1 - e
     } else {
@@ -279,14 +437,22 @@ export function folkFrame(s: Life, i: number, m: THREE.Matrix4, cart: THREE.Matr
   return carry
 }
 
-export const beadFade = (t: number) => Math.min(1, Math.max(0, (t - RIVER_T0) / 60), Math.max(0, (RIVER_T1 - t) / 80))
+export const beadFade = (t: number) =>
+  Math.min(
+    1,
+    Math.max(0, (t - RIVER_T0) / 60),
+    Math.max(0, (RIVER_T1 - t) / 80),
+  )
 
 export function beadPos(s: Life, i: number, out: THREE.Vector3) {
   if (i < RIVER_BEADS) {
     const g = Math.floor(i / TRAIN)
     const t = Math.max(RIVER_T0, s.river[i])
     const [c, h] = river(t)
-    const lane = (hash(g + 31) * 2 - 1) * 0.6 + Math.sin(t / 130 + g * 1.7) * 0.22 + (hash(i + 9) - 0.5) * 0.3
+    const lane =
+      (hash(g + 31) * 2 - 1) * 0.6 +
+      Math.sin(t / 130 + g * 1.7) * 0.22 +
+      (hash(i + 9) - 0.5) * 0.3
     return lift(spot(t, c + lane * h), 0, 0, 0, 0, out).setZ(5)
   }
   const j = i - RIVER_BEADS
@@ -294,12 +460,27 @@ export function beadPos(s: Life, i: number, out: THREE.Vector3) {
   const c = s.chan[j]
   const L = chanLen(k)
   const jit = (hash(j + 61) * 2 - 1) * 16
-  if (c < L) return lift(deckAt(ARC_T0 + 20 + c), ALONG, jit * 0.6, H2 + 13, jit, out)
+  if (c < L)
+    return lift(deckAt(ARC_T0 + 20 + c), ALONG, jit * 0.6, H2 + 13, jit, out)
   const ph = (c - L) / 140
   if (ph < 0.3) {
     const g = ph / 0.3
-    return lift(millAt(k), ALONG, jit * 0.5, H2 + 14 - (H2 - 30) * g * 0.13, 12 + (WHEEL_Z - 18) * g, out)
+    return lift(
+      millAt(k),
+      ALONG,
+      jit * 0.5,
+      H2 + 14 - (H2 - 30) * g * 0.13,
+      12 + (WHEEL_Z - 18) * g,
+      out,
+    )
   }
   const g = (ph - 0.3) / 0.7
-  return lift(millAt(k), ALONG, jit + 20, (2 * WHEEL_R + 8) * (1 - g * g), WHEEL_Z + 26, out)
+  return lift(
+    millAt(k),
+    ALONG,
+    jit + 20,
+    (2 * WHEEL_R + 8) * (1 - g * g),
+    WHEEL_Z + 26,
+    out,
+  )
 }

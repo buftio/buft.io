@@ -5,7 +5,12 @@ export const LIFT = 320
 export const TURN = 0.6
 export const QUARRY = stand(-430, -60, 1, TURN, LIFT)
 export const BACK = -330
-export const STEPS = [0, 1, 2, 3].map((k) => ({ h: 120 * (k + 1), front: 240 - k * 150, w: 520 - k * 60, c: k * 25 }))
+export const STEPS = [0, 1, 2, 3].map((k) => ({
+  h: 120 * (k + 1),
+  front: 240 - k * 150,
+  w: 520 - k * 60,
+  c: k * 25,
+}))
 export const BEACON_AT = { x: -250, y: 690, z: -400 }
 export const BEACON = at(QUARRY, BEACON_AT.x, BEACON_AT.y, BEACON_AT.z)
 export const HOIST = { x: 330, z: -260, tx: 470, ty: 620, tz: 290 }
@@ -37,7 +42,12 @@ function lane(side: number) {
     const sag = a.distanceTo(b) * 0.06
     for (let k = 0; k < SEG; k++) {
       const t = k / SEG
-      pts.push(a.clone().lerp(b, t).addScaledVector(DOWN, sag * 4 * t * (1 - t)))
+      pts.push(
+        a
+          .clone()
+          .lerp(b, t)
+          .addScaledVector(DOWN, sag * 4 * t * (1 - t)),
+      )
     }
     if (i === TOWERS.length - 2) pts.push(b)
   }
@@ -46,7 +56,10 @@ function lane(side: number) {
 
 export const LANES = [lane(1), lane(-1)]
 const LOOP = [...LANES[0], ...[...LANES[1]].reverse(), LANES[0][0]]
-const DIST = LOOP.reduce<number[]>((d, p, i) => [...d, i ? d[i - 1] + p.distanceTo(LOOP[i - 1]) : 0], [])
+const DIST = LOOP.reduce<number[]>(
+  (d, p, i) => [...d, i ? d[i - 1] + p.distanceTo(LOOP[i - 1]) : 0],
+  [],
+)
 export const LOOP_LEN = DIST[DIST.length - 1]
 export const OUT_LEN = DIST[LANES[0].length - 1]
 
@@ -58,13 +71,24 @@ export function ride(d: number, out: THREE.Vector3) {
   return out.lerpVectors(LOOP[i - 1], LOOP[i], t)
 }
 
-export const WALK = [at(QUARRY, 560, 8, 330), at(QUARRY, 640, 0, 240), at(QUARRY, 700, 0, 120), at(TOWERS[0].m, -80, 30, 40)]
-const WALK_D = WALK.reduce<number[]>((d, p, i) => [...d, i ? d[i - 1] + p.distanceTo(WALK[i - 1]) : 0], [])
+export const WALK = [
+  at(QUARRY, 560, 8, 330),
+  at(QUARRY, 640, 0, 240),
+  at(QUARRY, 700, 0, 120),
+  at(TOWERS[0].m, -80, 30, 40),
+]
+const WALK_D = WALK.reduce<number[]>(
+  (d, p, i) => [...d, i ? d[i - 1] + p.distanceTo(WALK[i - 1]) : 0],
+  [],
+)
 export const WALK_LEN = WALK_D[WALK_D.length - 1]
 
 export function walk(d: number, out: THREE.Vector3) {
   let i = 1
   while (i < WALK_D.length - 1 && WALK_D[i] < d) i++
-  const t = Math.min(1, Math.max(0, (d - WALK_D[i - 1]) / (WALK_D[i] - WALK_D[i - 1])))
+  const t = Math.min(
+    1,
+    Math.max(0, (d - WALK_D[i - 1]) / (WALK_D[i] - WALK_D[i - 1])),
+  )
   return out.lerpVectors(WALK[i - 1], WALK[i], t)
 }

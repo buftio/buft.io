@@ -28,21 +28,45 @@ const local = new THREE.Matrix4()
 const out = new THREE.Matrix4()
 const ID = new THREE.Quaternion()
 
-type Ferry = { from: number; to: number; x0: number; y0: number; x1: number; y1: number; t: number; dur: number; wait: number; hx: number; hy: number; x: number; y: number; puff: number }
+type Ferry = {
+  from: number
+  to: number
+  x0: number
+  y0: number
+  x1: number
+  y1: number
+  t: number
+  dur: number
+  wait: number
+  hx: number
+  hy: number
+  x: number
+  y: number
+  puff: number
+}
 type Foam = { x: number; y: number; vx: number; vy: number; born: number }
 
 function links() {
   const near: number[][] = ISLES.map(() => [])
   ISLES.forEach((A, a) =>
     ISLES.forEach((B, b) => {
-      if (b <= a || a === WAIT || b === WAIT || Math.hypot(A[0], A[1]) > 1400 || Math.hypot(B[0], B[1]) > 1400) return
+      if (
+        b <= a ||
+        a === WAIT ||
+        b === WAIT ||
+        Math.hypot(A[0], A[1]) > 1400 ||
+        Math.hypot(B[0], B[1]) > 1400
+      )
+        return
       const t = Math.atan2(B[1] - A[1], B[0] - A[0])
       const d = Math.hypot(B[0] - A[0], B[1] - A[1])
       const gap = d - rim(A, t) - rim(B, t + Math.PI)
       if (gap < 70 || gap > 650) return
       const [x0, y0] = shore(A, t, 20)
       const [x1, y1] = shore(B, t + Math.PI, 20)
-      for (let i = 1; i < 12; i++) if (onLand(x0 + ((x1 - x0) * i) / 12, y0 + ((y1 - y0) * i) / 12, 14)) return
+      for (let i = 1; i < 12; i++)
+        if (onLand(x0 + ((x1 - x0) * i) / 12, y0 + ((y1 - y0) * i) / 12, 14))
+          return
       near[a].push(b)
       near[b].push(a)
     }),
@@ -83,20 +107,39 @@ function sail(f: Ferry, near: number[][], danger: number, roll: () => number) {
   f.from = f.to
   f.to = next
   f.t = 0
-  f.dur = Math.hypot(f.x1 - f.x0, f.y1 - f.y0) / (danger > 0.05 ? 150 : 80 + roll() * 30)
+  f.dur =
+    Math.hypot(f.x1 - f.x0, f.y1 - f.y0) /
+    (danger > 0.05 ? 150 : 80 + roll() * 30)
   f.wait = danger > 0.05 ? 0.3 : 0.8 + roll() * roll() * 7
 }
 
-export function Fleet({ danger, reduced }: { danger: RefObject<number>; reduced: boolean }) {
+export function Fleet({
+  danger,
+  reduced,
+}: {
+  danger: RefObject<number>
+  reduced: boolean
+}) {
   const shapes = useMemo(() => {
     const hull = boat()
     hull.translate(0, 16, 0)
-    return { hull, crew: hands(true), mitts: hands(false), foam: new THREE.CircleGeometry(1, 10) }
+    return {
+      hull,
+      crew: hands(true),
+      mitts: hands(false),
+      foam: new THREE.CircleGeometry(1, 10),
+    }
   }, [])
-  useEffect(() => () => Object.values(shapes).forEach((g) => g.dispose()), [shapes])
+  useEffect(
+    () => () => Object.values(shapes).forEach((g) => g.dispose()),
+    [shapes],
+  )
   const near = useMemo(() => links(), [])
   const swell = useMemo(() => sea(), [])
-  const ports = useMemo(() => near.map((n, k) => (n.length ? k : -1)).filter((k) => k >= 0), [near])
+  const ports = useMemo(
+    () => near.map((n, k) => (n.length ? k : -1)).filter((k) => k >= 0),
+    [near],
+  )
   const boats = useRef<THREE.InstancedMesh>(null)
   const crew = useRef<THREE.InstancedMesh>(null)
   const foam = useRef<THREE.InstancedMesh>(null)
@@ -115,13 +158,34 @@ export function Fleet({ danger, reduced }: { danger: RefObject<number>; reduced:
     const roll = (dice.current ??= rng(23))
     if (!fleet.current) {
       fleet.current = Array.from({ length: FERRIES }, (_, i) => {
-        const f: Ferry = { from: 0, to: ports[(i * 7) % ports.length], x0: 0, y0: 0, x1: 0, y1: 0, t: 0, dur: 1, wait: 0, hx: 1, hy: 0, x: 0, y: 0, puff: 0 }
+        const f: Ferry = {
+          from: 0,
+          to: ports[(i * 7) % ports.length],
+          x0: 0,
+          y0: 0,
+          x1: 0,
+          y1: 0,
+          t: 0,
+          dur: 1,
+          wait: 0,
+          hx: 1,
+          hy: 0,
+          x: 0,
+          y: 0,
+          puff: 0,
+        }
         sail(f, near, 0, roll)
         f.t = roll()
         f.wait = 0
         return f
       })
-      wakes.current = Array.from({ length: WAKE }, () => ({ x: 0, y: 0, vx: 0, vy: 0, born: -99 }))
+      wakes.current = Array.from({ length: WAKE }, () => ({
+        x: 0,
+        y: 0,
+        vx: 0,
+        vy: 0,
+        born: -99,
+      }))
     }
     const fl = fleet.current
     const wk = wakes.current ?? []
@@ -157,13 +221,21 @@ export function Fleet({ danger, reduced }: { danger: RefObject<number>; reduced:
       }
       const tw = reduced ? 0 : time
       qTurn.setFromAxisAngle(Y, Math.atan2(-f.hy / SIN50, f.hx))
-      qRoll.setFromAxisAngle(X, Math.sin(tw * 2.2 + i * 1.7) * (moving ? 0.07 : 0.03))
+      qRoll.setFromAxisAngle(
+        X,
+        Math.sin(tw * 2.2 + i * 1.7) * (moving ? 0.07 : 0.03),
+      )
       q.copy(qPitch).multiply(qTurn).multiply(qRoll)
       m.compose(at.set(f.x, -f.y, 6), q, sc.set(k, k, k))
       B.setMatrixAt(i, m)
       for (let j = 0; j < CREW; j++) {
-        const bob = Math.sin(tw * (moving ? 9 : 2.5) + j * 1.3 + i) * (moving ? 3 : 1)
-        local.compose(at.set(-60 + j * 30, bob, j % 2 ? 8 : 15), ID, sc.set(1, 1, 1))
+        const bob =
+          Math.sin(tw * (moving ? 9 : 2.5) + j * 1.3 + i) * (moving ? 3 : 1)
+        local.compose(
+          at.set(-60 + j * 30, bob, j % 2 ? 8 : 15),
+          ID,
+          sc.set(1, 1, 1),
+        )
         Cr.setMatrixAt(i * CREW + j, out.multiplyMatrices(m, local))
       }
     })
@@ -171,7 +243,14 @@ export function Fleet({ danger, reduced }: { danger: RefObject<number>; reduced:
       const age = time - w.born
       const life = age < LIFE ? age / LIFE : 1
       const s = life >= 1 ? 0 : (5 + age * 5) * (1 - life) * Math.sqrt(k)
-      F.setMatrixAt(i, m.compose(at.set(w.x + w.vx * age, -(w.y + w.vy * age), 3), ID, sc.set(s, s, 1)))
+      F.setMatrixAt(
+        i,
+        m.compose(
+          at.set(w.x + w.vx * age, -(w.y + w.vy * age), 3),
+          ID,
+          sc.set(s, s, 1),
+        ),
+      )
     })
     const tw = reduced ? 0 : time
     const fast = d > 0.05
@@ -196,17 +275,47 @@ export function Fleet({ danger, reduced }: { danger: RefObject<number>; reduced:
 
   return (
     <group>
-      <instancedMesh ref={foam} args={[shapes.foam, undefined, WAKE]} frustumCulled={false} renderOrder={43}>
-        <meshBasicMaterial color="#ffffff" transparent opacity={0.85} depthWrite={false} />
+      <instancedMesh
+        ref={foam}
+        args={[shapes.foam, undefined, WAKE]}
+        frustumCulled={false}
+        renderOrder={43}
+      >
+        <meshBasicMaterial
+          color="#ffffff"
+          transparent
+          opacity={0.85}
+          depthWrite={false}
+        />
       </instancedMesh>
-      <instancedMesh ref={raise} args={[shapes.mitts, undefined, SWELL]} frustumCulled={false} renderOrder={44}>
+      <instancedMesh
+        ref={raise}
+        args={[shapes.mitts, undefined, SWELL]}
+        frustumCulled={false}
+        renderOrder={44}
+      >
         <meshStandardMaterial vertexColors flatShading roughness={0.7} />
       </instancedMesh>
-      <instancedMesh ref={crew} args={[shapes.crew, undefined, FERRIES * CREW]} frustumCulled={false} renderOrder={46}>
+      <instancedMesh
+        ref={crew}
+        args={[shapes.crew, undefined, FERRIES * CREW]}
+        frustumCulled={false}
+        renderOrder={46}
+      >
         <meshStandardMaterial vertexColors flatShading roughness={0.7} />
       </instancedMesh>
-      <instancedMesh ref={boats} args={[shapes.hull, undefined, FERRIES]} frustumCulled={false} renderOrder={47}>
-        <meshStandardMaterial vertexColors flatShading roughness={0.6} side={THREE.DoubleSide} />
+      <instancedMesh
+        ref={boats}
+        args={[shapes.hull, undefined, FERRIES]}
+        frustumCulled={false}
+        renderOrder={47}
+      >
+        <meshStandardMaterial
+          vertexColors
+          flatShading
+          roughness={0.6}
+          side={THREE.DoubleSide}
+        />
       </instancedMesh>
     </group>
   )

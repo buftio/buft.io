@@ -29,6 +29,13 @@ export const TENTS: [number, number, string][] = [
   [880, -600, '#b7f0e2'],
 ]
 export const FIRE = { x: 560, y: -640 }
-export const PASTEL = ['#ffb3c7', '#b7f0e2', '#ffe08a', '#d9c2ff', '#ffc9a3', '#9fe7ff']
+export const PASTEL = [
+  '#ffb3c7',
+  '#b7f0e2',
+  '#ffe08a',
+  '#d9c2ff',
+  '#ffc9a3',
+  '#9fe7ff',
+]
 export const CART = { x: -60, y: -60 }
 export const POST = { x: 210, y: -300 }

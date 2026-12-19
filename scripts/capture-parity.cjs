@@ -24,25 +24,37 @@ async function settle(page, selector) {
 }
 
 async function capture(base, out) {
-  if (existsSync(out)) throw new Error(`${out} exists; capture into a fresh folder`)
+  if (existsSync(out))
+    throw new Error(`${out} exists; capture into a fresh folder`)
   mkdirSync(out, { recursive: true })
   let failed = 0
   const browser = await chromium.launch({ channel: 'chrome' })
   for (const [name, viewport, scale] of LAYOUTS) {
-    const page = await browser.newPage({ viewport, deviceScaleFactor: scale, reducedMotion: 'no-preference' })
+    const page = await browser.newPage({
+      viewport,
+      deviceScaleFactor: scale,
+      reducedMotion: 'no-preference',
+    })
     const errors = []
     page.on('pageerror', (e) => errors.push(e.message))
     await page.route('**/api/visit*', (r) => r.fulfill({ status: 204 }))
     await page.clock.install({ time: TIME })
     await page.clock.pauseAt(TIME)
     const shots = [['lake', '/', '.garden-canvas.is-live']]
-    for (const p of projects) shots.push([p.id, '/p/' + p.slug, '.project-window-bar:not([data-loading])'])
+    for (const p of projects)
+      shots.push([
+        p.id,
+        '/p/' + p.slug,
+        '.project-window-bar:not([data-loading])',
+      ])
     shots.push(['cv', '/cv', 'main'])
     for (const [id, url, ready] of shots) {
       try {
         errors.length = 0
         await page.goto(base + url)
-        await page.addStyleTag({ content: 'nextjs-portal{display:none!important}' })
+        await page.addStyleTag({
+          content: 'nextjs-portal{display:none!important}',
+        })
         await settle(page, ready)
         if (errors.length) throw new Error(`page error: ${errors[0]}`)
         await page.screenshot({ path: join(out, `${name}-${id}.png`) })
@@ -61,10 +73,18 @@ async function capture(base, out) {
 async function diff(a, b) {
   const rows = []
   const shots = (d) => readdirSync(d).filter((f) => f.endsWith('.png'))
-  for (const file of shots(b).filter((f) => !shots(a).includes(f))) rows.push([file, 'missing in A'])
+  for (const file of shots(b).filter((f) => !shots(a).includes(f)))
+    rows.push([file, 'missing in A'])
   for (const file of shots(a)) {
     try {
-      const [x, y] = await Promise.all([a, b].map((d) => sharp(join(d, file)).raw().ensureAlpha().toBuffer({ resolveWithObject: true })))
+      const [x, y] = await Promise.all(
+        [a, b].map((d) =>
+          sharp(join(d, file))
+            .raw()
+            .ensureAlpha()
+            .toBuffer({ resolveWithObject: true }),
+        ),
+      )
       if (x.info.width !== y.info.width || x.info.height !== y.info.height) {
         rows.push([file, 'size differs'])
         continue
@@ -72,7 +92,10 @@ async function diff(a, b) {
       let changed = 0
       const px = x.data.length / 4
       for (let i = 0; i < x.data.length; i += 4) {
-        const d = Math.abs(x.data[i] - y.data[i]) + Math.abs(x.data[i + 1] - y.data[i + 1]) + Math.abs(x.data[i + 2] - y.data[i + 2])
+        const d =
+          Math.abs(x.data[i] - y.data[i]) +
+          Math.abs(x.data[i + 1] - y.data[i + 1]) +
+          Math.abs(x.data[i + 2] - y.data[i + 2])
         if (d > 48) changed++
       }
       rows.push([file, ((changed / px) * 100).toFixed(2) + '%'])

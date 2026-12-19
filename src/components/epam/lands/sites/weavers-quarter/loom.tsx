@@ -19,14 +19,28 @@ const Z = new THREE.Vector3(0, 0, 1)
 const ZERO = new THREE.Matrix4().makeScale(0, 0, 0)
 const SEGS = WIRES.reduce((n, w) => n + w.pts.length - 1, 0)
 const N = WARPS + SEGS + 1
-const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v))
+const clamp = (v: number, lo: number, hi: number) =>
+  Math.max(lo, Math.min(hi, v))
 
 export const fellY = (pr: number) => -FIELD.south + pr * LENGTH
 
-function seg(mesh: THREE.InstancedMesh, i: number, from: THREE.Vector3, to: THREE.Vector3, w: number) {
+function seg(
+  mesh: THREE.InstancedMesh,
+  i: number,
+  from: THREE.Vector3,
+  to: THREE.Vector3,
+  w: number,
+) {
   p.lerpVectors(from, to, 0.5)
   q.setFromAxisAngle(Z, Math.atan2(to.y - from.y, to.x - from.x))
-  mesh.setMatrixAt(i, m.compose(p, q, s.set(Math.hypot(to.x - from.x, to.y - from.y) + w * 0.4, w, 1)))
+  mesh.setMatrixAt(
+    i,
+    m.compose(
+      p,
+      q,
+      s.set(Math.hypot(to.x - from.x, to.y - from.y) + w * 0.4, w, 1),
+    ),
+  )
 }
 
 function gantryGeometry() {
@@ -53,10 +67,25 @@ function gantryGeometry() {
   for (let i = 0; i < 9; i++) {
     const f = new THREE.BoxGeometry(46, 90, 4)
     k.add(f, flags[i % 4], -WIDTH / 2 + 20 + (i * (WIDTH - 40)) / 8, 190, 26)
-    k.add(new THREE.ConeGeometry(23, 22, 3), flags[i % 4], -WIDTH / 2 + 20 + (i * (WIDTH - 40)) / 8, 136, 26, 0, Math.PI)
+    k.add(
+      new THREE.ConeGeometry(23, 22, 3),
+      flags[i % 4],
+      -WIDTH / 2 + 20 + (i * (WIDTH - 40)) / 8,
+      136,
+      26,
+      0,
+      Math.PI,
+    )
   }
   k.add(new THREE.BoxGeometry(WIDTH + 40, 14, 12), C.mint, 0, 96, -8)
-  for (let i = 0; i <= 24; i++) k.add(new THREE.BoxGeometry(3, 70, 3), C.stone, -WIDTH / 2 + (i * WIDTH) / 24, 60, -8)
+  for (let i = 0; i <= 24; i++)
+    k.add(
+      new THREE.BoxGeometry(3, 70, 3),
+      C.stone,
+      -WIDTH / 2 + (i * WIDTH) / 24,
+      60,
+      -8,
+    )
   return k.geo()
 }
 
@@ -98,7 +127,8 @@ export function Loom({ life }: { life: RefObject<Life> }) {
   const gantry = useRef<THREE.Group>(null)
   const shuttle = useRef<THREE.Mesh>(null)
   const reel = useRef<THREE.Mesh>(null)
-  const net = useRef<THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>>(null)
+  const net =
+    useRef<THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>>(null)
   const capstan = useRef<THREE.Group>(null)
   const sparks = useRef<THREE.InstancedMesh>(null)
   const colored = useRef(false)
@@ -121,7 +151,8 @@ export function Loom({ life }: { life: RefObject<Life> }) {
       const warp = new THREE.Color(C.rose)
       let i = 0
       for (; i < WARPS; i++) st.setColorAt(i, warp)
-      for (const w of WIRES) for (let j = 1; j < w.pts.length; j++) st.setColorAt(i++, w.color)
+      for (const w of WIRES)
+        for (let j = 1; j < w.pts.length; j++) st.setColorAt(i++, w.color)
       st.setColorAt(i, new THREE.Color(C.stone))
       if (st.instanceColor) st.instanceColor.needsUpdate = true
     }
@@ -132,7 +163,9 @@ export function Loom({ life }: { life: RefObject<Life> }) {
       const x = FIELD.x0 + (i + 0.5) * (WIDTH / WARPS)
       seg(st, i, a.set(x, -FIELD.south, 1.5), b.set(x, -FIELD.north, 1.5), ww)
     }
-    for (const w of WIRES) for (let j = 1; j < w.pts.length; j++) seg(st, i++, w.pts[j - 1], w.pts[j], lw)
+    for (const w of WIRES)
+      for (let j = 1; j < w.pts.length; j++)
+        seg(st, i++, w.pts[j - 1], w.pts[j], lw)
     const fy = fellY(ph.p)
     air(CAPSTAN[0], CAPSTAN[1], 100, a)
     air(MID, -fy, 60, b)
@@ -154,8 +187,17 @@ export function Loom({ life }: { life: RefObject<Life> }) {
     n.position.set(MID, -FIELD.south, 3)
     n.material.map!.repeat.set(WIDTH / TILE, len / TILE)
     const far = clamp((0.17 - z) / 0.08, 0, 1)
-    n.material.opacity = Math.min(1, 0.75 + 0.25 * Math.max(L.alarm, far) + (ph.back ? 0.1 * Math.sin(t * 8) : 0))
-    n.material.color.setRGB(1, 1 - Math.max(far * 0.6, L.alarm * 0.45), 1 - far * 0.25 - L.alarm * 0.3)
+    n.material.opacity = Math.min(
+      1,
+      0.75 +
+        0.25 * Math.max(L.alarm, far) +
+        (ph.back ? 0.1 * Math.sin(t * 8) : 0),
+    )
+    n.material.color.setRGB(
+      1,
+      1 - Math.max(far * 0.6, L.alarm * 0.45),
+      1 - far * 0.25 - L.alarm * 0.3,
+    )
 
     cp.rotation.y = ph.back ? -ph.wind * Math.PI * 6 : 0
 
@@ -170,7 +212,11 @@ export function Loom({ life }: { life: RefObject<Life> }) {
         const hx = h - Math.floor(h)
         const hy = (hx * 7.31) % 1
         const sz = Math.sin(f * Math.PI) * (14 + 10 * L.alarm)
-        p.set(FIELD.x0 + 30 + hx * (WIDTH - 60), -FIELD.south + 20 + hy * Math.max(0, len - 40), 5)
+        p.set(
+          FIELD.x0 + 30 + hx * (WIDTH - 60),
+          -FIELD.south + 20 + hy * Math.max(0, len - 40),
+          5,
+        )
         q.setFromAxisAngle(Z, f * 2)
         sp.setMatrixAt(k, m.compose(p, q, s.set(sz, sz * 1.6, 1)))
       }
@@ -180,13 +226,23 @@ export function Loom({ life }: { life: RefObject<Life> }) {
 
   return (
     <group>
-      <instancedMesh ref={strands} args={[geos.quad, undefined, N]} frustumCulled={false} renderOrder={46}>
+      <instancedMesh
+        ref={strands}
+        args={[geos.quad, undefined, N]}
+        frustumCulled={false}
+        renderOrder={46}
+      >
         <meshBasicMaterial transparent opacity={0.9} depthWrite={false} />
       </instancedMesh>
       <mesh ref={net} geometry={geos.net} renderOrder={45}>
         <meshBasicMaterial map={tex} transparent depthWrite={false} />
       </mesh>
-      <instancedMesh ref={sparks} args={[geos.spark, undefined, 10]} frustumCulled={false} renderOrder={47}>
+      <instancedMesh
+        ref={sparks}
+        args={[geos.spark, undefined, 10]}
+        frustumCulled={false}
+        renderOrder={47}
+      >
         <meshBasicMaterial color="#fff6cf" transparent depthWrite={false} />
       </instancedMesh>
       <group ref={gantry}>
@@ -198,7 +254,12 @@ export function Loom({ life }: { life: RefObject<Life> }) {
             <meshBasicMaterial color={C.gold} />
           </mesh>
           <mesh ref={reel} geometry={geos.reel}>
-            <meshStandardMaterial color={C.magenta} emissive={C.magenta} emissiveIntensity={0.35} roughness={0.6} />
+            <meshStandardMaterial
+              color={C.magenta}
+              emissive={C.magenta}
+              emissiveIntensity={0.35}
+              roughness={0.6}
+            />
           </mesh>
         </group>
       </group>

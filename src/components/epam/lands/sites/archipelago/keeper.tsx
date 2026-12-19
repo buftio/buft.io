@@ -18,7 +18,17 @@ function beamGeometry() {
   const L = 950
   const w = 0.13
   for (const s of [0, Math.PI]) {
-    pos.push(0, 0, 0, Math.cos(s - w) * L, Math.sin(s - w) * L, 0, Math.cos(s + w) * L, Math.sin(s + w) * L, 0)
+    pos.push(
+      0,
+      0,
+      0,
+      Math.cos(s - w) * L,
+      Math.sin(s - w) * L,
+      0,
+      Math.cos(s + w) * L,
+      Math.sin(s + w) * L,
+      0,
+    )
     col.push(1, 1, 1, 0.5, 1, 1, 1, 0, 1, 1, 1, 0)
   }
   const g = new THREE.BufferGeometry()
@@ -41,8 +51,30 @@ function captain() {
 function watchArm() {
   const p: THREE.BufferGeometry[] = []
   p.push(part(new THREE.CylinderGeometry(3, 3, 18, 5), C.folk, 0, 9, 0))
-  p.push(part(new THREE.CylinderGeometry(6, 6, 2.5, 10), C.gold, 0, 20, 3, 0, 0, Math.PI / 2))
-  p.push(part(new THREE.CylinderGeometry(4.6, 4.6, 2.5, 10), C.white, 0, 20, 3.6, 0, 0, Math.PI / 2))
+  p.push(
+    part(
+      new THREE.CylinderGeometry(6, 6, 2.5, 10),
+      C.gold,
+      0,
+      20,
+      3,
+      0,
+      0,
+      Math.PI / 2,
+    ),
+  )
+  p.push(
+    part(
+      new THREE.CylinderGeometry(4.6, 4.6, 2.5, 10),
+      C.white,
+      0,
+      20,
+      3.6,
+      0,
+      0,
+      Math.PI / 2,
+    ),
+  )
   return merged(p)
 }
 
@@ -54,12 +86,27 @@ function angler() {
   return merged(p)
 }
 
-export function Keeper({ danger, reduced }: { danger: RefObject<number>; reduced: boolean }) {
+export function Keeper({
+  danger,
+  reduced,
+}: {
+  danger: RefObject<number>
+  reduced: boolean
+}) {
   const shapes = useMemo(
-    () => ({ beam: beamGeometry(), captain: captain(), arm: watchArm(), angler: angler(), grab: hands(false) }),
+    () => ({
+      beam: beamGeometry(),
+      captain: captain(),
+      arm: watchArm(),
+      angler: angler(),
+      grab: hands(false),
+    }),
     [],
   )
-  useEffect(() => () => Object.values(shapes).forEach((g) => g.dispose()), [shapes])
+  useEffect(
+    () => () => Object.values(shapes).forEach((g) => g.dispose()),
+    [shapes],
+  )
   const beam = useRef<THREE.Mesh>(null)
   const lamp = useRef<THREE.Mesh>(null)
   const big = useRef<THREE.Mesh>(null)
@@ -88,12 +135,17 @@ export function Keeper({ danger, reduced }: { danger: RefObject<number>; reduced
       m.color.copy(tint)
       m.opacity = 0.14 + alarm * 0.5 + Math.sin(t * 9) * 0.12 * alarm
     }
-    if (lamp.current) (lamp.current.material as THREE.MeshBasicMaterial).color.copy(tint)
+    if (lamp.current)
+      (lamp.current.material as THREE.MeshBasicMaterial).color.copy(tint)
     if (big.current) big.current.rotation.z = -t * 2.3
-    if (small.current) small.current.rotation.z = -t * 0.41 + Math.sin(t * 3) * 0.6
+    if (small.current)
+      small.current.rotation.z = -t * 0.41 + Math.sin(t * 3) * 0.6
     const cycle = (t + 1.3) % 7
-    const look = THREE.MathUtils.smoothstep(cycle, 0.5, 1.2) * (1 - THREE.MathUtils.smoothstep(cycle, 3.4, 3.9))
-    const shrug = cycle > 4 && cycle < 5.4 ? Math.sin(((cycle - 4) / 1.4) * Math.PI) : 0
+    const look =
+      THREE.MathUtils.smoothstep(cycle, 0.5, 1.2) *
+      (1 - THREE.MathUtils.smoothstep(cycle, 3.4, 3.9))
+    const shrug =
+      cycle > 4 && cycle < 5.4 ? Math.sin(((cycle - 4) / 1.4) * Math.PI) : 0
     if (arm.current) arm.current.rotation.z = 0.6 + look * 1.9
     if (man.current) {
       man.current.position.y = shrug * 7 + Math.abs(Math.sin(t * 9)) * 2 * alarm
@@ -101,15 +153,29 @@ export function Keeper({ danger, reduced }: { danger: RefObject<number>; reduced
     }
     const fish = (t + 2) % 11
     const strike = fish > 8 ? Math.sin(((fish - 8) / 3) * Math.PI) : 0
-    if (rod.current) rod.current.rotation.x = -0.25 - Math.sin(t * 1.3) * 0.05 - strike * 0.45
-    if (bob.current) bob.current.position.y = 2 + Math.sin(t * 2.4) * 1.5 - strike * 4
-    if (grab.current) grab.current.scale.setScalar(Math.max(0.001, strike * 1.15))
+    if (rod.current)
+      rod.current.rotation.x = -0.25 - Math.sin(t * 1.3) * 0.05 - strike * 0.45
+    if (bob.current)
+      bob.current.position.y = 2 + Math.sin(t * 2.4) * 1.5 - strike * 4
+    if (grab.current)
+      grab.current.scale.setScalar(Math.max(0.001, strike * 1.15))
   })
 
   return (
     <group>
-      <mesh ref={beam} geometry={shapes.beam} position={[lx, -(ly + 30) + up, 3]} renderOrder={47}>
-        <meshBasicMaterial vertexColors transparent depthTest={false} depthWrite={false} blending={THREE.AdditiveBlending} />
+      <mesh
+        ref={beam}
+        geometry={shapes.beam}
+        position={[lx, -(ly + 30) + up, 3]}
+        renderOrder={47}
+      >
+        <meshBasicMaterial
+          vertexColors
+          transparent
+          depthTest={false}
+          depthWrite={false}
+          blending={THREE.AdditiveBlending}
+        />
       </mesh>
       <Stand at={[lx, ly + 30]} size={1}>
         <mesh ref={lamp} position={[0, LAMP, 0]} renderOrder={48}>
@@ -157,7 +223,12 @@ export function Keeper({ danger, reduced }: { danger: RefObject<number>; reduced
           <sphereGeometry args={[4, 6, 4]} />
           <meshBasicMaterial color={C.coral} />
         </mesh>
-        <mesh ref={grab} geometry={shapes.grab} position={[10, 0, 98]} scale={0.001}>
+        <mesh
+          ref={grab}
+          geometry={shapes.grab}
+          position={[10, 0, 98]}
+          scale={0.001}
+        >
           <meshStandardMaterial vertexColors flatShading roughness={0.7} />
         </mesh>
       </Stand>

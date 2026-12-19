@@ -26,7 +26,15 @@ const pt: Pt = { x: 0, y: 0, dx: 0, dy: 0 }
 function walker() {
   const p: THREE.BufferGeometry[] = []
   folk(p, 0, 0, 0, 14)
-  p.push(part(new THREE.CylinderGeometry(1.5, 1.5, 44, 4).rotateZ(0.6), C.wood, -10, 40, -6))
+  p.push(
+    part(
+      new THREE.CylinderGeometry(1.5, 1.5, 44, 4).rotateZ(0.6),
+      C.wood,
+      -10,
+      40,
+      -6,
+    ),
+  )
   p.push(part(new THREE.SphereGeometry(8, 6, 5), C.teal, -22, 58, -6))
   return merged(p)
 }
@@ -42,15 +50,40 @@ function reader() {
 }
 
 function wheel() {
-  const p: THREE.BufferGeometry[] = [part(new THREE.TorusGeometry(15, 3, 5, 14), '#5a3424', 0, 0, 0)]
-  for (let k = 0; k < 3; k++) p.push(part(new THREE.BoxGeometry(30, 2.5, 2.5).rotateZ((k * Math.PI) / 3), C.wood, 0, 0, 0))
-  p.push(part(new THREE.CylinderGeometry(5, 5, 6, 6).rotateX(Math.PI / 2), C.band, 0, 0, 0))
+  const p: THREE.BufferGeometry[] = [
+    part(new THREE.TorusGeometry(15, 3, 5, 14), '#5a3424', 0, 0, 0),
+  ]
+  for (let k = 0; k < 3; k++)
+    p.push(
+      part(
+        new THREE.BoxGeometry(30, 2.5, 2.5).rotateZ((k * Math.PI) / 3),
+        C.wood,
+        0,
+        0,
+        0,
+      ),
+    )
+  p.push(
+    part(
+      new THREE.CylinderGeometry(5, 5, 6, 6).rotateX(Math.PI / 2),
+      C.band,
+      0,
+      0,
+      0,
+    ),
+  )
   return merged(p)
 }
 
 function seeds() {
   const r = rand(77)
-  return Array.from({ length: WALK }, (_, i) => ({ s: r() * ROAD.length, v: (18 + r() * 22) * (i % 3 ? -1 : 1), side: i % 2 ? 1 : -1, ph: r() * 9, k: 0.85 + r() * 0.3 }))
+  return Array.from({ length: WALK }, (_, i) => ({
+    s: r() * ROAD.length,
+    v: (18 + r() * 22) * (i % 3 ? -1 : 1),
+    side: i % 2 ? 1 : -1,
+    ph: r() * 9,
+    k: 0.85 + r() * 0.3,
+  }))
 }
 
 function chase(t: number, P: THREE.InstancedMesh, wheel: THREE.Mesh | null) {
@@ -65,38 +98,82 @@ function chase(t: number, P: THREE.InstancedMesh, wheel: THREE.Mesh | null) {
     if (back > 0) {
       const cs = ws - back * 620
       ROAD.at(cs, pt)
-      place(wheel, pt.x + pt.dy * 70, pt.y - pt.dx * 70, 1, heading(-pt.dx, -pt.dy), 52)
+      place(
+        wheel,
+        pt.x + pt.dy * 70,
+        pt.y - pt.dx * 70,
+        1,
+        heading(-pt.dx, -pt.dy),
+        52,
+      )
       wheel.rotateX(1.2)
     } else {
-      place(wheel, pt.x + pt.dy * 70, pt.y - pt.dx * 70, 1, heading(pt.dx, pt.dy), 15 * (1 - tip))
+      place(
+        wheel,
+        pt.x + pt.dy * 70,
+        pt.y - pt.dx * 70,
+        1,
+        heading(pt.dx, pt.dy),
+        15 * (1 - tip),
+      )
       wheel.rotateZ(-ease * 40)
       wheel.rotateX(tip * 1.45 + Math.sin(t * 9) * 0.12 * (1 - tip) * roll)
     }
   }
   const lag = Math.max(0, Math.min(1, (cyc - 0.04) / 0.42))
-  const run = cyc > 0.45 ? ws - back * 620 : S_WRECK + (1 - (1 - lag) ** 1.4) * 600
+  const run =
+    cyc > 0.45 ? ws - back * 620 : S_WRECK + (1 - (1 - lag) ** 1.4) * 600
   ROAD.at(run, pt)
   const dir = cyc > 0.45 ? -1 : 1
-  place(o, pt.x + pt.dy * 70, pt.y - pt.dx * 70, 1, heading(pt.dx * dir, pt.dy * dir), Math.abs(Math.sin(t * (cyc > 0.45 ? 6 : 13))) * 7)
+  place(
+    o,
+    pt.x + pt.dy * 70,
+    pt.y - pt.dx * 70,
+    1,
+    heading(pt.dx * dir, pt.dy * dir),
+    Math.abs(Math.sin(t * (cyc > 0.45 ? 6 : 13))) * 7,
+  )
   P.setMatrixAt(CHASE, o.matrix)
 }
 
-export function Folk({ clock, fear, reduced }: { clock: RefObject<number>; fear: RefObject<number>; reduced: boolean }) {
+export function Folk({
+  clock,
+  fear,
+  reduced,
+}: {
+  clock: RefObject<number>
+  fear: RefObject<number>
+  reduced: boolean
+}) {
   const geos = useMemo(() => {
     const k: THREE.BufferGeometry[] = []
     barrelParts(k, 0, -13, 0, 13, true)
-    return { walker: walker(), reader: reader(), wheel: wheel(), barrel: merged(k).rotateY(Math.PI / 2) }
+    return {
+      walker: walker(),
+      reader: reader(),
+      wheel: wheel(),
+      barrel: merged(k).rotateY(Math.PI / 2),
+    }
   }, [])
   useEffect(() => () => Object.values(geos).forEach((g) => g.dispose()), [geos])
   const seed = useMemo(() => seeds(), [])
-  const st = useRef<{ walk: { s: number; v: number }[]; port: number[]; rs: number } | null>(null)
+  const st = useRef<{
+    walk: { s: number; v: number }[]
+    port: number[]
+    rs: number
+  } | null>(null)
   const people = useRef<THREE.InstancedMesh>(null)
   const barrels = useRef<THREE.InstancedMesh>(null)
   const map = useRef<THREE.Mesh>(null)
   const rim = useRef<THREE.Mesh>(null)
 
   useFrame((_, dt) => {
-    if (!st.current) st.current = { walk: seed.map((w) => ({ s: w.s, v: w.v })), port: [0, 0.33, 0.66], rs: 0 }
+    if (!st.current)
+      st.current = {
+        walk: seed.map((w) => ({ s: w.s, v: w.v })),
+        port: [0, 0.33, 0.66],
+        rs: 0,
+      }
     const S = st.current
     const f = fear.current
     const step = Math.min(dt, 0.1) * (reduced ? 0.08 : 1)
@@ -113,7 +190,14 @@ export function Folk({ clock, fear, reduced }: { clock: RefObject<number>; fear:
       const off = d.side * (HALF_OFF + Math.sin(t * 0.7 + d.ph) * 6)
       const grow = Math.min(1, Math.min(w.s, L - w.s) / 150)
       const dir = v > 0 ? 1 : -1
-      place(o, pt.x - pt.dy * off, pt.y + pt.dx * off, grow * d.k, heading(pt.dx * dir, pt.dy * dir), Math.abs(Math.sin(t * 7 * d.k + d.ph)) * 5)
+      place(
+        o,
+        pt.x - pt.dy * off,
+        pt.y + pt.dx * off,
+        grow * d.k,
+        heading(pt.dx * dir, pt.dy * dir),
+        Math.abs(Math.sin(t * 7 * d.k + d.ph)) * 5,
+      )
       P.setMatrixAt(i, o.matrix)
     }
     for (let j = 0; j < PORT; j++) {
@@ -127,11 +211,21 @@ export function Folk({ clock, fear, reduced }: { clock: RefObject<number>; fear:
       o.updateMatrix()
       barrels.current?.setMatrixAt(j, o.matrix)
       LANE.at(Math.min(LANE.length, s + 42), pt)
-      place(o, pt.x, pt.y, grow, heading(-pt.dx, -pt.dy), Math.abs(Math.sin(t * 6 + j)) * 4)
+      place(
+        o,
+        pt.x,
+        pt.y,
+        grow,
+        heading(-pt.dx, -pt.dy),
+        Math.abs(Math.sin(t * 6 + j)) * 4,
+      )
       P.setMatrixAt(WALK + j, o.matrix)
     }
     IDLE.forEach(([x, y, turn], k) => {
-      const hop = k === 4 ? Math.abs(Math.sin(t * 2.2)) * 10 : Math.max(0, Math.sin(t * 1.3 + k * 2)) * 5
+      const hop =
+        k === 4
+          ? Math.abs(Math.sin(t * 2.2)) * 10
+          : Math.max(0, Math.sin(t * 1.3 + k * 2)) * 5
       place(o, x, y, 1, turn + Math.sin(t * 0.9 + k) * 0.25, hop)
       if (f > 0.5 && k < 3) o.scale.setScalar(0.001)
       o.updateMatrix()
@@ -145,20 +239,39 @@ export function Folk({ clock, fear, reduced }: { clock: RefObject<number>; fear:
       ROAD.at(S.rs, pt)
       const grow = Math.min(1, Math.min(S.rs, L - S.rs) / 150)
       const stop = Math.sin(t * 0.5) > 0.7 ? 1 : 0
-      place(map.current, pt.x + pt.dy * 40, pt.y - pt.dx * 40, grow, heading(pt.dx, pt.dy) + stop * Math.sin(t * 5) * 0.5, (1 - stop) * Math.abs(Math.sin(t * 6)) * 4)
+      place(
+        map.current,
+        pt.x + pt.dy * 40,
+        pt.y - pt.dx * 40,
+        grow,
+        heading(pt.dx, pt.dy) + stop * Math.sin(t * 5) * 0.5,
+        (1 - stop) * Math.abs(Math.sin(t * 6)) * 4,
+      )
     }
   })
 
   return (
     <group>
-      <instancedMesh ref={people} args={[geos.walker, undefined, ALL]} frustumCulled={false}>
+      <instancedMesh
+        ref={people}
+        args={[geos.walker, undefined, ALL]}
+        frustumCulled={false}
+      >
         <meshStandardMaterial vertexColors roughness={0.6} />
       </instancedMesh>
-      <instancedMesh ref={barrels} args={[geos.barrel, undefined, PORT]} frustumCulled={false}>
+      <instancedMesh
+        ref={barrels}
+        args={[geos.barrel, undefined, PORT]}
+        frustumCulled={false}
+      >
         <meshStandardMaterial vertexColors roughness={0.5} />
       </instancedMesh>
       <mesh ref={map} geometry={geos.reader}>
-        <meshStandardMaterial vertexColors roughness={0.6} side={THREE.DoubleSide} />
+        <meshStandardMaterial
+          vertexColors
+          roughness={0.6}
+          side={THREE.DoubleSide}
+        />
       </mesh>
       <mesh ref={rim} geometry={geos.wheel}>
         <meshStandardMaterial vertexColors roughness={0.7} />

@@ -2,7 +2,16 @@ import * as THREE from 'three'
 import { type Agent, agent, angle, BUCKET, LADLE, NONE, PADDLE } from './agents'
 import { type Bee, bee, swarm } from './bees'
 import { BOWL, HAND } from './kit'
-import { BEE_SIZE, CREWS, FOLK_SIZE, NAPPER, PIPE_R, PRESS, SKEP, type P } from './layout'
+import {
+  BEE_SIZE,
+  CREWS,
+  FOLK_SIZE,
+  NAPPER,
+  PIPE_R,
+  PRESS,
+  SKEP,
+  type P,
+} from './layout'
 import { along, blob, flier, held, model, point, stand, stream } from './pose'
 import { Queen, type QueenRig } from './queen'
 import { type Comb, rng } from './state'
@@ -22,9 +31,20 @@ export type Rig = {
   wheel: THREE.Object3D
   screw: THREE.Object3D
 } & QueenRig
-export type Pipe = { pts: THREE.Vector3[]; tan: THREE.Vector3[]; length: number }
+export type Pipe = {
+  pts: THREE.Vector3[]
+  tan: THREE.Vector3[]
+  length: number
+}
 
-type Crew = { home: P; a: Agent; b: Agent; cell: number; phase: number; t: number }
+type Crew = {
+  home: P
+  a: Agent
+  b: Agent
+  cell: number
+  phase: number
+  t: number
+}
 
 const BEES = 36
 const QUEUE = 8
@@ -40,7 +60,13 @@ const ZERO = new THREE.Matrix4().makeScale(0, 0, 0)
 const SMOKE = new THREE.Color('#fff3d6')
 const SIGNAL = new THREE.Color('#ff7a3a')
 
-function toWorld(at: P, size: number, x: number, y: number, z: number): [number, number, number] {
+function toWorld(
+  at: P,
+  size: number,
+  x: number,
+  y: number,
+  z: number,
+): [number, number, number] {
   v.set(x, y, z).applyMatrix4(model(mt, at, size))
   return [v.x, -v.y, v.z]
 }
@@ -82,13 +108,23 @@ export class Hive {
       this.folk.push(a, b)
       return { home, a, b, cell: -1, phase: 0, t: this.rnd() * 2 }
     })
-    this.queue = Array.from({ length: QUEUE }, (_, k) => this.add(agent(this.slot(k)[0], this.slot(k)[1], BUCKET)))
-    this.capstan = Array.from({ length: 4 }, () => this.add(agent(PRESS.at[0], PRESS.at[1], NONE)))
+    this.queue = Array.from({ length: QUEUE }, (_, k) =>
+      this.add(agent(this.slot(k)[0], this.slot(k)[1], BUCKET)),
+    )
+    this.capstan = Array.from({ length: 4 }, () =>
+      this.add(agent(PRESS.at[0], PRESS.at[1], NONE)),
+    )
     const top = toWorld(SKEP.at, SKEP.size, 0, 1.76, 0)
     this.foreman = this.add({ ...agent(top[0], top[1], LADLE, 66), z: top[2] })
     this.inspector = this.add(agent(0, 0, PADDLE))
     this.queen = new Queen(this.folk)
-    this.nap = comb.near(NAPPER[0], NAPPER[1], 600, (i) => comb.free(i), () => 0)
+    this.nap = comb.near(
+      NAPPER[0],
+      NAPPER[1],
+      600,
+      (i) => comb.free(i),
+      () => 0,
+    )
     if (this.nap >= 0) {
       comb.busy[this.nap] = 1
       comb.setLevel(this.nap, 1, -100)
@@ -132,20 +168,31 @@ export class Hive {
   }
 
   flee(a: Agent, dt: number) {
-    if (this.goto(a, this.door[0], this.door[1], 300, dt)) a.show = Math.max(0, a.show - dt * 3)
+    if (this.goto(a, this.door[0], this.door[1], 300, dt))
+      a.show = Math.max(0, a.show - dt * 3)
   }
 
   face(a: Agent, x: number, y: number, dt: number) {
     a.turn = angle(a.turn, Math.atan2(x - a.x, y - a.y), Math.min(1, dt * 5))
   }
 
-  step(t: number, dt: number, rig: Rig, zoom: number, threat: number, open: boolean, centre: P | null) {
+  step(
+    t: number,
+    dt: number,
+    rig: Rig,
+    zoom: number,
+    threat: number,
+    open: boolean,
+    centre: P | null,
+  ) {
     if (centre) this.centre = centre
     this.alarm += ((threat > 0.12 ? 1 : 0) - this.alarm) * Math.min(1, dt * 1.5)
     const comb = this.comb
     if (this.alarm > 0.5 && !this.sealed) {
       this.sealed = true
-      for (let i = 0; i < comb.n; i++) if (comb.ct[i] === 0 && comb.lt[i] > 0 && !comb.mother[i]) comb.setLid(i, 1, t + this.rnd() * 2)
+      for (let i = 0; i < comb.n; i++)
+        if (comb.ct[i] === 0 && comb.lt[i] > 0 && !comb.mother[i])
+          comb.setLid(i, 1, t + this.rnd() * 2)
     }
     if (this.alarm < 0.3) this.sealed = false
     if (t > this.nextDrain && !this.sealed) {
@@ -169,7 +216,8 @@ export class Hive {
     rig.wheel.rotation.z = -t * 1.4
     rig.screw.rotation.y = -t * 0.32
     const small = zoom >= HIDE
-    for (const k of this.dyn(rig)) if (k !== rig.gold && k !== rig.smoke) k.visible = small
+    for (const k of this.dyn(rig))
+      if (k !== rig.gold && k !== rig.smoke) k.visible = small
     this.draw(t, rig)
   }
 
@@ -188,7 +236,16 @@ export class Hive {
     a.show = b.show = Math.min(1, a.show + dt * 2)
     const cell = c.cell >= 0 ? comb.list[c.cell] : null
     if (c.phase === 0) {
-      const i = comb.near(a.x, a.y, 650, (k) => comb.empty(k) && Math.hypot(comb.list[k].x - c.home[0], comb.list[k].y - c.home[1]) < 900, this.rnd)
+      const i = comb.near(
+        a.x,
+        a.y,
+        650,
+        (k) =>
+          comb.empty(k) &&
+          Math.hypot(comb.list[k].x - c.home[0], comb.list[k].y - c.home[1]) <
+            900,
+        this.rnd,
+      )
       if (i < 0) {
         c.phase = 4
         c.t = t + 2 + this.rnd() * 2
@@ -201,7 +258,13 @@ export class Hive {
       a.full = true
       a.ax = 0.5
       const ok = this.goto(a, cell.x, cell.y - cell.mean * 0.95, 115, dt)
-      const ok2 = this.goto(b, cell.x - cell.mean * 0.85, cell.y - cell.mean * 0.2, 105, dt)
+      const ok2 = this.goto(
+        b,
+        cell.x - cell.mean * 0.85,
+        cell.y - cell.mean * 0.2,
+        105,
+        dt,
+      )
       if (ok && ok2) {
         c.phase = 2
         c.t = t
@@ -273,7 +336,8 @@ export class Hive {
     if (h.phase === 0) {
       a.show = Math.min(1, a.show + dt * 3)
       a.full = false
-      if (this.goto(a, cx + ux * 330, cy + uy * 330, 125 + k * 6, dt)) Object.assign(h, { phase: 1, t: t + 0.6 + this.rnd() })
+      if (this.goto(a, cx + ux * 330, cy + uy * 330, 125 + k * 6, dt))
+        Object.assign(h, { phase: 1, t: t + 0.6 + this.rnd() })
     } else if (h.phase === 1) {
       this.face(a, cx, cy, dt)
       a.lean = Math.sin(t * 8) * 0.25
@@ -281,7 +345,10 @@ export class Hive {
       if (t > h.t) Object.assign(h, { phase: 2, t })
       a.full = t > h.t - 0.3
     } else if (h.phase === 2) {
-      if (this.goto(a, this.door[0] + spread * 60, this.door[1], 105 + k * 5, dt)) Object.assign(h, { phase: 3, t: t + 0.8 + this.rnd() })
+      if (
+        this.goto(a, this.door[0] + spread * 60, this.door[1], 105 + k * 5, dt)
+      )
+        Object.assign(h, { phase: 3, t: t + 0.8 + this.rnd() })
     } else {
       a.show = Math.max(0, a.show - dt * 4)
       if (t > h.t) h.phase = 0
@@ -291,7 +358,13 @@ export class Hive {
   press(t: number) {
     this.capstan.forEach((a, k) => {
       const ang = (k / 4) * Math.PI * 2 + t * 0.32 - 0.3
-      const [x, y, z] = toWorld(PRESS.at, PRESS.size, Math.cos(ang) * 1.32, 0, Math.sin(ang) * 1.32)
+      const [x, y, z] = toWorld(
+        PRESS.at,
+        PRESS.size,
+        Math.cos(ang) * 1.32,
+        0,
+        Math.sin(ang) * 1.32,
+      )
       a.x = x
       a.y = y
       a.z = z
@@ -333,7 +406,11 @@ export class Hive {
       if (state === 1) this.comb.setLid(this.nap, 0.45, t)
       if (state === 2) this.comb.setLid(this.nap, 1, t + 0.4)
     }
-    const up = Math.min(1, Math.max(0, (f - 7.6) * 3), Math.max(0, (10.6 - f) * 3))
+    const up = Math.min(
+      1,
+      Math.max(0, (f - 7.6) * 3),
+      Math.max(0, (10.6 - f) * 3),
+    )
     a.show = up
     a.turn = Math.sin((f - 7.6) * 2.2) * 0.9
     a.lean = Math.sin(f * 1.7) * 0.1
@@ -347,7 +424,16 @@ export class Hive {
     const gold = rig.gold
     this.folk.forEach((a, k) => {
       const s = a.size * a.show
-      stand(m, a.x, a.y, a.z, Math.atan2(Math.sin(a.turn), Math.cos(a.turn)) * 0.55, s, a.hop, a.lean)
+      stand(
+        m,
+        a.x,
+        a.y,
+        a.z,
+        Math.atan2(Math.sin(a.turn), Math.cos(a.turn)) * 0.55,
+        s,
+        a.hop,
+        a.lean,
+      )
       rig.folk.setMatrixAt(k, s > 0.5 ? m : ZERO)
       if (s < 0.5) return
       if (a.tool === LADLE) {
@@ -357,36 +443,87 @@ export class Hive {
         if (a.full) gold.setMatrixAt(ng++, point(m, v, a.size * 0.11))
         if (a.ax > 1.3 && a.size === FOLK_SIZE) {
           const cell = a.cell >= 0 ? this.comb.list[a.cell] : null
-          if (cell) gold.setMatrixAt(ng++, stream(m, v, w.set(cell.x, -cell.y, 4), 4 + Math.sin(t * 20) * 0.8))
+          if (cell)
+            gold.setMatrixAt(
+              ng++,
+              stream(
+                m,
+                v,
+                w.set(cell.x, -cell.y, 4),
+                4 + Math.sin(t * 20) * 0.8,
+              ),
+            )
         }
-      } else if (a.tool === PADDLE) rig.paddle.setMatrixAt(np++, held(mt, m, HAND, a.ax, a.az).scale(v.setScalar(a.grip)))
+      } else if (a.tool === PADDLE)
+        rig.paddle.setMatrixAt(
+          np++,
+          held(mt, m, HAND, a.ax, a.az).scale(v.setScalar(a.grip)),
+        )
       else if (a.tool === BUCKET) {
-        rig.bucket.setMatrixAt(nb++, held(mt, m, HAND, 0.15, Math.sin(t * 2 + k) * 0.15))
-        if (a.full) gold.setMatrixAt(ng++, point(m, v.set(0, -0.01, 0).applyMatrix4(mt), a.size * 0.15))
+        rig.bucket.setMatrixAt(
+          nb++,
+          held(mt, m, HAND, 0.15, Math.sin(t * 2 + k) * 0.15),
+        )
+        if (a.full)
+          gold.setMatrixAt(
+            ng++,
+            point(m, v.set(0, -0.01, 0).applyMatrix4(mt), a.size * 0.15),
+          )
       }
     })
     const { pts } = this.pipe
     const speed = this.alarm > 0.5 ? 0.04 : 0.016
     for (let k = 0; k < BEADS; k++) {
-      const u = (((k / BEADS + t * speed + 0.006 * Math.sin(k * 1.7 + t * 0.8)) % 1) + 1) % 1
+      const u =
+        (((k / BEADS + t * speed + 0.006 * Math.sin(k * 1.7 + t * 0.8)) % 1) +
+          1) %
+        1
       const p = pts[Math.round(u * (pts.length - 1))]
       gold.setMatrixAt(ng++, point(m, p, 22 + 5 * Math.sin(k * 2.3)))
     }
     this.bees.forEach((b, k) => {
       const z = 70 + Math.sin(t * 3 + b.seed * 30) * 14
       const near = Math.hypot(b.x - this.door[0], b.y - this.door[1])
-      const s = b.phase === 4 ? 0 : BEE_SIZE * Math.min(1, near / 60 + (b.phase === 0 ? 1 : 0))
+      const s =
+        b.phase === 4
+          ? 0
+          : BEE_SIZE * Math.min(1, near / 60 + (b.phase === 0 ? 1 : 0))
       rig.bee.setMatrixAt(k, flier(m, b.x, b.y, z, b.yaw, s))
-      rig.wing.setMatrixAt(k, flier(m, b.x, b.y, z + 2, b.yaw, s, 0.3 + 0.7 * Math.abs(Math.sin(t * 50 + b.seed * 40))))
-      if (b.cargo && s > 1) gold.setMatrixAt(ng++, blob(m, b.x, b.y + 6, z - 4, 5))
+      rig.wing.setMatrixAt(
+        k,
+        flier(
+          m,
+          b.x,
+          b.y,
+          z + 2,
+          b.yaw,
+          s,
+          0.3 + 0.7 * Math.abs(Math.sin(t * 50 + b.seed * 40)),
+        ),
+      )
+      if (b.cargo && s > 1)
+        gold.setMatrixAt(ng++, blob(m, b.x, b.y + 6, z - 4, 5))
     })
     const [cx, cy, cz] = this.chimney
     for (let k = 0; k < PUFFS; k++) {
       const age = (t / 5 + k / PUFFS) % 1
       const s = (20 + age * 80) * (1 - age ** 4)
-      rig.smoke.setMatrixAt(k, blob(m, cx + age * 90 + Math.sin(age * 7 + k) * 20, cy - age * 320, cz + age * 200, s))
+      rig.smoke.setMatrixAt(
+        k,
+        blob(
+          m,
+          cx + age * 90 + Math.sin(age * 7 + k) * 20,
+          cy - age * 320,
+          cz + age * 200,
+          s,
+        ),
+      )
     }
-    ;(rig.smoke.material as THREE.MeshStandardMaterial).color.lerpColors(SMOKE, SIGNAL, this.alarm)
+    ;(rig.smoke.material as THREE.MeshStandardMaterial).color.lerpColors(
+      SMOKE,
+      SIGNAL,
+      this.alarm,
+    )
     if (!this.clamped) this.clamps(rig.clamp)
     rig.ladle.count = nl
     rig.paddle.count = np
@@ -396,7 +533,16 @@ export class Hive {
   }
 
   dyn(rig: Rig) {
-    this.meshes ??= [rig.folk, rig.ladle, rig.paddle, rig.bucket, rig.gold, rig.bee, rig.wing, rig.smoke]
+    this.meshes ??= [
+      rig.folk,
+      rig.ladle,
+      rig.paddle,
+      rig.bucket,
+      rig.gold,
+      rig.bee,
+      rig.wing,
+      rig.smoke,
+    ]
     return this.meshes
   }
 

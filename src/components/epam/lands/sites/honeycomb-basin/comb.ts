@@ -104,7 +104,11 @@ export function combMaterial() {
   })
 }
 
-export function combGeometry(list: Cell[], mother: (c: Cell) => boolean, fade: (c: Cell) => number) {
+export function combGeometry(
+  list: Cell[],
+  mother: (c: Cell) => boolean,
+  fade: (c: Cell) => number,
+) {
   const n = list.length
   const pos = new Float32Array(n * V * 3)
   const uv = new Float32Array(n * V * 2)
@@ -115,13 +119,22 @@ export function combGeometry(list: Cell[], mother: (c: Cell) => boolean, fade: (
     const set = (k: number, x: number, y: number, u: number, v: number) => {
       pos.set([x, y, 3], (o + k) * 3)
       uv.set([u, v], (o + k) * 2)
-      info.set([((i * 0.618) % 1) + 0.01, mother(c) ? 1 : 0, fade(c)], (o + k) * 3)
+      info.set(
+        [((i * 0.618) % 1) + 0.01, mother(c) ? 1 : 0, fade(c)],
+        (o + k) * 3,
+      )
     }
     set(0, c.x, -c.y, 0, 0)
     for (let k = 0; k < RIM; k++) {
       const a = (k / RIM) * Math.PI * 2
       const r = c.r[k] * 0.97
-      set(k + 1, c.x + Math.cos(a) * r, -(c.y + Math.sin(a) * r), Math.cos(a), -Math.sin(a))
+      set(
+        k + 1,
+        c.x + Math.cos(a) * r,
+        -(c.y + Math.sin(a) * r),
+        Math.cos(a),
+        -Math.sin(a),
+      )
       index.push(o, o + 1 + k, o + 1 + ((k + 1) % RIM))
     }
   })
@@ -129,14 +142,25 @@ export function combGeometry(list: Cell[], mother: (c: Cell) => boolean, fade: (
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3))
   g.setAttribute('aUv', new THREE.BufferAttribute(uv, 2))
   g.setAttribute('aInfo', new THREE.BufferAttribute(info, 3))
-  g.setAttribute('aLevel', new THREE.BufferAttribute(new Float32Array(n * V * 3), 3))
-  g.setAttribute('aLid', new THREE.BufferAttribute(new Float32Array(n * V * 3), 3))
+  g.setAttribute(
+    'aLevel',
+    new THREE.BufferAttribute(new Float32Array(n * V * 3), 3),
+  )
+  g.setAttribute(
+    'aLid',
+    new THREE.BufferAttribute(new Float32Array(n * V * 3), 3),
+  )
   g.setIndex(index)
   g.computeBoundingSphere()
   return g
 }
 
-export function writeCell(g: THREE.BufferGeometry, i: number, level: [number, number, number], lid: [number, number, number]) {
+export function writeCell(
+  g: THREE.BufferGeometry,
+  i: number,
+  level: [number, number, number],
+  lid: [number, number, number],
+) {
   const l = g.getAttribute('aLevel') as THREE.BufferAttribute
   const c = g.getAttribute('aLid') as THREE.BufferAttribute
   for (let k = 0; k < V; k++) {

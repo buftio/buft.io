@@ -26,7 +26,14 @@ export function rand(seed: number) {
   }
 }
 
-export function part(shape: THREE.BufferGeometry, color: string, x = 0, y = 0, z = 0, turn = 0) {
+export function part(
+  shape: THREE.BufferGeometry,
+  color: string,
+  x = 0,
+  y = 0,
+  z = 0,
+  turn = 0,
+) {
   const g = shape.index ? shape.toNonIndexed() : shape
   g.rotateY(turn)
   g.translate(x, y, z)
@@ -51,7 +58,13 @@ const yAxis = new THREE.Vector3(0, 1, 0)
 const v = new THREE.Vector3()
 const s3 = new THREE.Vector3()
 
-export function stand(g: THREE.BufferGeometry, dx: number, dy: number, s = 1, turn = 0) {
+export function stand(
+  g: THREE.BufferGeometry,
+  dx: number,
+  dy: number,
+  s = 1,
+  turn = 0,
+) {
   q.setFromAxisAngle(yAxis, turn).premultiply(TILT)
   return g.applyMatrix4(m4.compose(v.set(dx, -dy, 0), q, s3.set(s, s, s)))
 }
@@ -60,17 +73,47 @@ export function top(dx: number, dy: number, h: number): THREE.Vector3 {
   return new THREE.Vector3(dx, -dy, 0).addScaledVector(UP, h)
 }
 
-export function rod(a: THREE.Vector3, b: THREE.Vector3, r: number, color: string) {
+export function rod(
+  a: THREE.Vector3,
+  b: THREE.Vector3,
+  r: number,
+  color: string,
+) {
   const d = v.subVectors(b, a)
-  const g = part(new THREE.CylinderGeometry(r, r, d.length(), 5, 1, true), color)
+  const g = part(
+    new THREE.CylinderGeometry(r, r, d.length(), 5, 1, true),
+    color,
+  )
   q.setFromUnitVectors(yAxis, d.normalize())
-  return g.applyMatrix4(m4.compose(s3.addVectors(a, b).multiplyScalar(0.5), q, new THREE.Vector3(1, 1, 1)))
+  return g.applyMatrix4(
+    m4.compose(
+      s3.addVectors(a, b).multiplyScalar(0.5),
+      q,
+      new THREE.Vector3(1, 1, 1),
+    ),
+  )
 }
 
-export function eyes(parts: THREE.BufferGeometry[], y: number, z: number, gap: number, r: number) {
+export function eyes(
+  parts: THREE.BufferGeometry[],
+  y: number,
+  z: number,
+  gap: number,
+  r: number,
+) {
   for (const side of [-1, 1]) {
-    parts.push(part(new THREE.SphereGeometry(r, 7, 5), C.white, side * gap, y, z))
-    parts.push(part(new THREE.SphereGeometry(r * 0.5, 5, 3), C.ink, side * gap * 0.93, y - r * 0.3, z + r * 0.8))
+    parts.push(
+      part(new THREE.SphereGeometry(r, 7, 5), C.white, side * gap, y, z),
+    )
+    parts.push(
+      part(
+        new THREE.SphereGeometry(r * 0.5, 5, 3),
+        C.ink,
+        side * gap * 0.93,
+        y - r * 0.3,
+        z + r * 0.8,
+      ),
+    )
   }
 }
 
@@ -91,12 +134,18 @@ export function path(points: [number, number][]) {
     segs.push(segs[i - 1] + Math.hypot(bx - ax, by - ay))
   }
   const length = segs[segs.length - 1]
-  const at = (s: number, out: { x: number; y: number; dx: number; dy: number }) => {
+  const at = (
+    s: number,
+    out: { x: number; y: number; dx: number; dy: number },
+  ) => {
     let i = 1
     while (i < segs.length - 1 && segs[i] < s) i++
     const [ax, ay] = points[i - 1]
     const [bx, by] = points[i]
-    const k = Math.min(1, Math.max(0, (s - segs[i - 1]) / (segs[i] - segs[i - 1] || 1)))
+    const k = Math.min(
+      1,
+      Math.max(0, (s - segs[i - 1]) / (segs[i] - segs[i - 1] || 1)),
+    )
     out.x = ax + (bx - ax) * k
     out.y = ay + (by - ay) * k
     out.dx = bx - ax
@@ -112,7 +161,12 @@ export function glowRing(inner: number, outer: number) {
   const rgba = new Float32Array(pos.count * 4)
   const mid = (inner + outer) / 2
   for (let i = 0; i < pos.count; i++) {
-    const k = Math.max(0, 1 - Math.abs(Math.hypot(pos.getX(i), pos.getY(i)) - mid) / ((outer - inner) / 2 - 1e-3))
+    const k = Math.max(
+      0,
+      1 -
+        Math.abs(Math.hypot(pos.getX(i), pos.getY(i)) - mid) /
+          ((outer - inner) / 2 - 1e-3),
+    )
     rgba.set([1, 1, 1, Math.min(1, k * 1.6)], i * 4)
   }
   g.setAttribute('color', new THREE.BufferAttribute(rgba, 4))

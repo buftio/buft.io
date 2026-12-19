@@ -38,7 +38,14 @@ const LANE_X: Stop[] = [
 const col = new THREE.Color()
 const tint = new THREE.Color()
 
-function ribbon(pts: [number, number][], half: number, stops: Stop[], fade: number, stripe: number, seed: number) {
+function ribbon(
+  pts: [number, number][],
+  half: number,
+  stops: Stop[],
+  fade: number,
+  stripe: number,
+  seed: number,
+) {
   const r = rand(seed)
   const pos: number[] = []
   const rgba: number[] = []
@@ -55,7 +62,11 @@ function ribbon(pts: [number, number][], half: number, stops: Stop[], fade: numb
     const nx = -(by - ay) / l
     const ny = (bx - ax) / l
     const end = Math.min(1, run / fade, (totalLen(pts) - run) / fade)
-    const shade = stripe ? (Math.floor(run / stripe) % 2 ? 0.86 : 1) : 0.93 + r() * 0.1
+    const shade = stripe
+      ? Math.floor(run / stripe) % 2
+        ? 0.86
+        : 1
+      : 0.93 + r() * 0.1
     const sway = stripe ? 0 : (r() - 0.5) * 6
     for (const [k, c, a] of stops) {
       const wob = stripe ? 0 : sway + (Math.abs(k) > 1 ? (r() - 0.5) * 14 : 0)
@@ -82,7 +93,8 @@ function totalLen(pts: [number, number][]) {
   const hit = lens.get(pts)
   if (hit !== undefined) return hit
   let s = 0
-  for (let i = 1; i < pts.length; i++) s += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1])
+  for (let i = 1; i < pts.length; i++)
+    s += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1])
   lens.set(pts, s)
   return s
 }
@@ -93,7 +105,8 @@ function dense(pts: [number, number][], step: number): [number, number][] {
     const [ax, ay] = pts[i - 1]
     const [bx, by] = pts[i]
     const k = Math.max(1, Math.round(Math.hypot(bx - ax, by - ay) / step))
-    for (let j = 1; j <= k; j++) out.push([ax + ((bx - ax) * j) / k, ay + ((by - ay) * j) / k])
+    for (let j = 1; j <= k; j++)
+      out.push([ax + ((bx - ax) * j) / k, ay + ((by - ay) * j) / k])
   }
   return out
 }
@@ -102,10 +115,19 @@ export function roads() {
   const a = ribbon(ROAD_PTS, HALF, ROAD_X, 380, 0, 3)
   const b = ribbon(dense(LANE_PTS, 12), 36, LANE_X, 140, 22, 5)
   const g = new THREE.BufferGeometry()
-  const pos = new Float32Array([...a.getAttribute('position').array, ...b.getAttribute('position').array])
-  const rgba = new Float32Array([...a.getAttribute('color').array, ...b.getAttribute('color').array])
+  const pos = new Float32Array([
+    ...a.getAttribute('position').array,
+    ...b.getAttribute('position').array,
+  ])
+  const rgba = new Float32Array([
+    ...a.getAttribute('color').array,
+    ...b.getAttribute('color').array,
+  ])
   const off = a.getAttribute('position').count
-  const idx = [...Array.from(a.index!.array), ...Array.from(b.index!.array, (i) => i + off)]
+  const idx = [
+    ...Array.from(a.index!.array),
+    ...Array.from(b.index!.array, (i) => i + off),
+  ]
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3))
   g.setAttribute('color', new THREE.BufferAttribute(rgba, 4))
   g.setIndex(idx)

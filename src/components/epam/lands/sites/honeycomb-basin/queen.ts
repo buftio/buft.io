@@ -4,7 +4,13 @@ import { QUEEN_MOUTH } from './kit'
 import type { P } from './layout'
 import { flier, model } from './pose'
 
-export type QueenRig = { queen: THREE.Object3D; body: THREE.Object3D; asleep: THREE.Object3D; awake: THREE.Object3D; zz: THREE.InstancedMesh }
+export type QueenRig = {
+  queen: THREE.Object3D
+  body: THREE.Object3D
+  asleep: THREE.Object3D
+  awake: THREE.Object3D
+  zz: THREE.InstancedMesh
+}
 
 const QUEEN = 150
 const ZS = 3
@@ -42,8 +48,20 @@ export class Queen {
     mouth.set(...QUEEN_MOUTH).applyMatrix4(model(m, centre, QUEEN))
     for (let k = 0; k < ZS; k++) {
       const age = (t / 3.2 + k / ZS) % 1
-      const s = awake ? 0 : (16 + age * 30) * Math.min(1, age * 6) * (1 - age ** 5)
-      rig.zz.setMatrixAt(k, flier(m, mouth.x + 30 + age * 110 + Math.sin(age * 9) * 18, -mouth.y - 40 - age * 230, mouth.z + 60 + age * 100, Math.sin(age * 5 + k) * 0.35, s))
+      const s = awake
+        ? 0
+        : (16 + age * 30) * Math.min(1, age * 6) * (1 - age ** 5)
+      rig.zz.setMatrixAt(
+        k,
+        flier(
+          m,
+          mouth.x + 30 + age * 110 + Math.sin(age * 9) * 18,
+          -mouth.y - 40 - age * 230,
+          mouth.z + 60 + age * 100,
+          Math.sin(age * 5 + k) * 0.35,
+          s,
+        ),
+      )
     }
     rig.zz.instanceMatrix.needsUpdate = true
   }

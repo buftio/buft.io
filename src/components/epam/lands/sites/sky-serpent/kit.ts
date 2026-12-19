@@ -33,7 +33,16 @@ const up = new THREE.Vector3(0, 1, 0)
 const q = new THREE.Quaternion()
 const v = new THREE.Vector3()
 
-export function part(shape: G, color: string, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) {
+export function part(
+  shape: G,
+  color: string,
+  x = 0,
+  y = 0,
+  z = 0,
+  rx = 0,
+  ry = 0,
+  rz = 0,
+) {
   const g = shape.index ? shape.toNonIndexed() : shape
   if (rx) g.rotateX(rx)
   if (ry) g.rotateY(ry)
@@ -49,13 +58,31 @@ export function part(shape: G, color: string, x = 0, y = 0, z = 0, rx = 0, ry = 
   return g
 }
 
-export function blob(color: string, sx: number, sy: number, sz: number, x = 0, y = 0, z = 0, w = 12, h = 9) {
+export function blob(
+  color: string,
+  sx: number,
+  sy: number,
+  sz: number,
+  x = 0,
+  y = 0,
+  z = 0,
+  w = 12,
+  h = 9,
+) {
   const g = new THREE.SphereGeometry(1, w, h)
   g.scale(sx, sy, sz)
   return part(g, color, x, y, z)
 }
 
-export function rod(color: string, from: [number, number, number], dir: [number, number, number], len: number, r0: number, r1 = 0, n = 7) {
+export function rod(
+  color: string,
+  from: [number, number, number],
+  dir: [number, number, number],
+  len: number,
+  r0: number,
+  r1 = 0,
+  n = 7,
+) {
   const g = new THREE.CylinderGeometry(r1, r0, len, n)
   g.translate(0, len / 2, 0)
   g.applyQuaternion(q.setFromUnitVectors(up, v.set(...dir).normalize()))
@@ -70,8 +97,18 @@ export function merged(parts: G[]) {
 
 export function eyes(parts: G[], y: number, z: number, gap: number, r: number) {
   for (const side of [-1, 1]) {
-    parts.push(part(new THREE.SphereGeometry(r, 12, 9), C.white, side * gap, y, z))
-    parts.push(part(new THREE.SphereGeometry(r * 0.5, 8, 6), C.ink, side * gap * 0.92, y - r * 0.25, z + r * 0.75))
+    parts.push(
+      part(new THREE.SphereGeometry(r, 12, 9), C.white, side * gap, y, z),
+    )
+    parts.push(
+      part(
+        new THREE.SphereGeometry(r * 0.5, 8, 6),
+        C.ink,
+        side * gap * 0.92,
+        y - r * 0.25,
+        z + r * 0.75,
+      ),
+    )
   }
 }
 
@@ -83,12 +120,32 @@ const p = new THREE.Vector3()
 const s = new THREE.Vector3()
 const e = new THREE.Euler()
 
-export function stand(mesh: THREE.InstancedMesh, i: number, x: number, y: number, z: number, size: number, yaw = 0, roll = 0) {
+export function stand(
+  mesh: THREE.InstancedMesh,
+  i: number,
+  x: number,
+  y: number,
+  z: number,
+  size: number,
+  yaw = 0,
+  roll = 0,
+) {
   q.setFromEuler(e.set(TILT, yaw, roll, 'XYZ'))
   mesh.setMatrixAt(i, m.compose(p.set(x, y, z), q, s.set(size, size, size)))
 }
 
-export function lay(mesh: THREE.InstancedMesh, i: number, x: number, y: number, z: number, sx: number, sy: number, sz: number, rz = 0, rx = 0) {
+export function lay(
+  mesh: THREE.InstancedMesh,
+  i: number,
+  x: number,
+  y: number,
+  z: number,
+  sx: number,
+  sy: number,
+  sz: number,
+  rz = 0,
+  rx = 0,
+) {
   q.setFromEuler(e.set(rx, 0, rz, 'ZXY'))
   mesh.setMatrixAt(i, m.compose(p.set(x, y, z), q, s.set(sx, sy, sz)))
 }
@@ -96,20 +153,34 @@ export function lay(mesh: THREE.InstancedMesh, i: number, x: number, y: number, 
 const a = new THREE.Vector3()
 const b = new THREE.Vector3()
 
-export function span(mesh: THREE.InstancedMesh, i: number, x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, w: number) {
+export function span(
+  mesh: THREE.InstancedMesh,
+  i: number,
+  x0: number,
+  y0: number,
+  z0: number,
+  x1: number,
+  y1: number,
+  z1: number,
+  w: number,
+) {
   a.set(x0, y0, z0)
   b.set(x1, y1, z1)
   v.subVectors(b, a)
   const len = v.length()
   q.setFromUnitVectors(up, len > 0 ? v.divideScalar(len) : up)
-  mesh.setMatrixAt(i, m.compose(p.addVectors(a, b).multiplyScalar(0.5), q, s.set(w, len, w)))
+  mesh.setMatrixAt(
+    i,
+    m.compose(p.addVectors(a, b).multiplyScalar(0.5), q, s.set(w, len, w)),
+  )
 }
 
 export function hide(mesh: THREE.InstancedMesh, i: number) {
   mesh.setMatrixAt(i, m.makeScale(0, 0, 0))
 }
 
-export const clamp = (x: number, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, x))
+export const clamp = (x: number, lo = 0, hi = 1) =>
+  Math.min(hi, Math.max(lo, x))
 export const smooth = (x: number) => {
   const t = clamp(x)
   return t * t * (3 - 2 * t)

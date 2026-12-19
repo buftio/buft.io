@@ -7,10 +7,22 @@ import { ISLES, rim, size, type Isle } from './isles'
 
 type Edge = [number, string, number, number]
 const STRIPS: [Edge, Edge][] = [
-  [[-22, '#f8e0a6', 0.6, 0], [3, '#e9bd6c', 0.95, 0]],
-  [[3, '#35d9c4', 0.55, 0], [52, '#35d9c4', 0, 0]],
-  [[4, '#ffffff', 0, 1], [12, '#ffffff', 0.95, 1]],
-  [[12, '#ffffff', 0.95, 1], [24, '#ffffff', 0, 1]],
+  [
+    [-22, '#f8e0a6', 0.6, 0],
+    [3, '#e9bd6c', 0.95, 0],
+  ],
+  [
+    [3, '#35d9c4', 0.55, 0],
+    [52, '#35d9c4', 0, 0],
+  ],
+  [
+    [4, '#ffffff', 0, 1],
+    [12, '#ffffff', 0.95, 1],
+  ],
+  [
+    [12, '#ffffff', 0.95, 1],
+    [24, '#ffffff', 0, 1],
+  ],
 ]
 const M = 24
 
@@ -37,7 +49,14 @@ const shader = {
     void main() { gl_FragColor = vTint; }`,
 }
 
-type Bufs = { pos: number[]; tint: number[]; dir: number[]; band: number[]; fill: number[]; index: number[] }
+type Bufs = {
+  pos: number[]
+  tint: number[]
+  dir: number[]
+  band: number[]
+  fill: number[]
+  index: number[]
+}
 
 const DUNE = new THREE.Color('#f7e2a8')
 const HEART = new THREE.Color('#fff4d2')
@@ -63,7 +82,8 @@ function fill(isle: Isle, b: Bufs, fade: number, small: number) {
 
 function ring(isle: Isle, k: number, b: Bufs) {
   const small = size(isle)
-  const fade = 1 - THREE.MathUtils.smoothstep(Math.hypot(isle[0], isle[1]), 1250, 1700)
+  const fade =
+    1 - THREE.MathUtils.smoothstep(Math.hypot(isle[0], isle[1]), 1250, 1700)
   fill(isle, b, fade, small)
   const c = new THREE.Color()
   for (const [inner, outer] of STRIPS) {
@@ -75,7 +95,12 @@ function ring(isle: Isle, k: number, b: Bufs) {
         c.set(hex)
         b.pos.push(isle[0] + Math.cos(t) * r, -(isle[1] + Math.sin(t) * r), 2)
         b.dir.push(Math.cos(t), -Math.sin(t))
-        b.band.push(Math.max(off, small * 0.25 - r), move, k * 1.7 + t * 2, fade)
+        b.band.push(
+          Math.max(off, small * 0.25 - r),
+          move,
+          k * 1.7 + t * 2,
+          fade,
+        )
         b.tint.push(c.r, c.g, c.b, alpha)
         b.fill.push(0)
       }
@@ -88,7 +113,14 @@ function ring(isle: Isle, k: number, b: Bufs) {
 
 export function Shore({ reduced }: { reduced: boolean }) {
   const geometry = useMemo(() => {
-    const b: Bufs = { pos: [], tint: [], dir: [], band: [], fill: [], index: [] }
+    const b: Bufs = {
+      pos: [],
+      tint: [],
+      dir: [],
+      band: [],
+      fill: [],
+      index: [],
+    }
     ISLES.forEach((isle, k) => ring(isle, k, b))
     const g = new THREE.BufferGeometry()
     g.setAttribute('position', new THREE.Float32BufferAttribute(b.pos, 3))
@@ -103,7 +135,11 @@ export function Shore({ reduced }: { reduced: boolean }) {
     () =>
       new THREE.ShaderMaterial({
         ...shader,
-        uniforms: { uTime: { value: 0 }, uThin: { value: 1 }, uFill: { value: 0.5 } },
+        uniforms: {
+          uTime: { value: 0 },
+          uThin: { value: 1 },
+          uFill: { value: 0.5 },
+        },
         transparent: true,
         depthWrite: false,
         depthTest: false,
@@ -111,7 +147,10 @@ export function Shore({ reduced }: { reduced: boolean }) {
       }),
     [],
   )
-  useEffect(() => () => [geometry, material].forEach((o) => o.dispose()), [geometry, material])
+  useEffect(
+    () => () => [geometry, material].forEach((o) => o.dispose()),
+    [geometry, material],
+  )
   const mesh = useRef<THREE.Mesh>(null)
   useFrame((state) => {
     const m = mesh.current
@@ -119,7 +158,25 @@ export function Shore({ reduced }: { reduced: boolean }) {
     const u = (m.material as THREE.ShaderMaterial).uniforms
     if (!reduced) u.uTime.value = state.clock.elapsedTime
     u.uThin.value = THREE.MathUtils.clamp(0.2 / state.camera.zoom, 0.45, 1.6)
-    u.uFill.value = THREE.MathUtils.mapLinear(THREE.MathUtils.clamp(Math.log(state.camera.zoom), Math.log(0.08), Math.log(0.9)), Math.log(0.08), Math.log(0.9), 0.85, 0.22)
+    u.uFill.value = THREE.MathUtils.mapLinear(
+      THREE.MathUtils.clamp(
+        Math.log(state.camera.zoom),
+        Math.log(0.08),
+        Math.log(0.9),
+      ),
+      Math.log(0.08),
+      Math.log(0.9),
+      0.85,
+      0.22,
+    )
   })
-  return <mesh ref={mesh} geometry={geometry} material={material} renderOrder={41} frustumCulled={false} />
+  return (
+    <mesh
+      ref={mesh}
+      geometry={geometry}
+      material={material}
+      renderOrder={41}
+      frustumCulled={false}
+    />
+  )
 }

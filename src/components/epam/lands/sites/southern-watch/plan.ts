@@ -20,7 +20,9 @@ export const PYRES: P[] = [
   [-200, 1560],
 ]
 
-export const BRAZIERS: P[] = [-2.35, -1.75, -1.15, -0.55, 0.55, 0.9].map((a) => arcAt(a, ARC.r - 150))
+export const BRAZIERS: P[] = [-2.35, -1.75, -1.15, -0.55, 0.55, 0.9].map((a) =>
+  arcAt(a, ARC.r - 150),
+)
 
 export const TENTS: [number, number, number, number][] = [
   [-1000, 520, 0.3, 1],
@@ -63,12 +65,19 @@ function arcAt(a: number, r = ARC.r): P {
   return [Math.cos(a) * r, Math.sin(a) * r]
 }
 
-const curve = new THREE.CatmullRomCurve3(ROAD_PTS.map(([x, y]) => new THREE.Vector3(x, y, 0)), false, 'centripetal')
+const curve = new THREE.CatmullRomCurve3(
+  ROAD_PTS.map(([x, y]) => new THREE.Vector3(x, y, 0)),
+  false,
+  'centripetal',
+)
 const ROAD_N = 160
 export const ROAD: P[] = curve.getSpacedPoints(ROAD_N).map((v) => [v.x, v.y])
 const tmp = new THREE.Vector3()
 
-export function road(u: number, out: { x: number; y: number; dx: number; dy: number }) {
+export function road(
+  u: number,
+  out: { x: number; y: number; dx: number; dy: number },
+) {
   const t = Math.min(1, Math.max(0, u))
   curve.getPointAt(t, tmp)
   out.x = tmp.x

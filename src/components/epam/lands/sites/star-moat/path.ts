@@ -1,13 +1,31 @@
 import * as THREE from 'three'
 
 const EDGE: [number, number][] = [
-  [-1560, -1950], [-1290, -1650], [-1050, -1400], [-800, -1180], [-560, -960], [-370, -740], [-220, -500],
-  [-90, -250], [50, 0], [195, 250], [330, 500], [440, 750], [535, 1000], [650, 1250], [725, 1500], [800, 1720],
+  [-1560, -1950],
+  [-1290, -1650],
+  [-1050, -1400],
+  [-800, -1180],
+  [-560, -960],
+  [-370, -740],
+  [-220, -500],
+  [-90, -250],
+  [50, 0],
+  [195, 250],
+  [330, 500],
+  [440, 750],
+  [535, 1000],
+  [650, 1250],
+  [725, 1500],
+  [800, 1720],
   [900, 1950],
 ]
 
 const N = 360
-const curve = new THREE.CatmullRomCurve3(EDGE.map(([x, y]) => new THREE.Vector3(x, y, 0)), false, 'centripetal')
+const curve = new THREE.CatmullRomCurve3(
+  EDGE.map(([x, y]) => new THREE.Vector3(x, y, 0)),
+  false,
+  'centripetal',
+)
 const px = new Float32Array(N + 1)
 const py = new Float32Array(N + 1)
 const tx = new Float32Array(N + 1)
@@ -41,4 +59,5 @@ export function bank(s: number, v: number) {
   return pt
 }
 
-export const yawOf = (dx: number, dy: number) => Math.atan2(-dy / Math.sin((50 * Math.PI) / 180), dx)
+export const yawOf = (dx: number, dy: number) =>
+  Math.atan2(-dy / Math.sin((50 * Math.PI) / 180), dx)

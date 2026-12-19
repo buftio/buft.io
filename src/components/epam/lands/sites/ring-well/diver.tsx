@@ -19,10 +19,14 @@ const yAxis = new THREE.Vector3(0, 1, 0)
 const xAxis = new THREE.Vector3(1, 0, 0)
 const o = new THREE.Object3D()
 
-const model = (out: THREE.Vector3, x: number, y: number, z: number) => out.set(x, y, z).applyQuaternion(TILT).add(BASE)
+const model = (out: THREE.Vector3, x: number, y: number, z: number) =>
+  out.set(x, y, z).applyQuaternion(TILT).add(BASE)
 const ease = (u: number) => u * u * (3 - 2 * u)
 
-function pose(t: number, out: { p: THREE.Vector3; turn: number; flip: number; size: number }) {
+function pose(
+  t: number,
+  out: { p: THREE.Vector3; turn: number; flip: number; size: number },
+) {
   const { h, board } = TOWER
   out.flip = 0
   out.size = SIZE
@@ -30,13 +34,23 @@ function pose(t: number, out: { p: THREE.Vector3; turn: number; flip: number; si
     model(out.p, 0, h * (t / 4) + Math.abs(Math.sin(t * 8)) * 4, 22)
     out.turn = Math.PI
   } else if (t < 5.5) {
-    model(out.p, 0, h + 6 + Math.abs(Math.sin(t * 9)) * 3, -14 - (board - 6) * ((t - 4) / 1.5))
+    model(
+      out.p,
+      0,
+      h + 6 + Math.abs(Math.sin(t * 9)) * 3,
+      -14 - (board - 6) * ((t - 4) / 1.5),
+    )
     out.turn = Math.PI
   } else if (t < 6) {
     model(out.p, 0, h + 6, -board - 6)
     out.turn = Math.PI * (1 - ease((t - 5.5) * 2))
   } else if (t < 7.5) {
-    model(out.p, 0, h + 6 + Math.abs(Math.sin((t - 6) * Math.PI * 2)) * (14 + (t - 6) * 16), -board - 6)
+    model(
+      out.p,
+      0,
+      h + 6 + Math.abs(Math.sin((t - 6) * Math.PI * 2)) * (14 + (t - 6) * 16),
+      -board - 6,
+    )
     out.turn = 0
   } else if (t < 8.6) {
     const u = (t - 7.5) / 1.1
@@ -54,18 +68,26 @@ function pose(t: number, out: { p: THREE.Vector3; turn: number; flip: number; si
   } else {
     const u = (t - 11.2) / (CYCLE - 11.2)
     model(v, 0, 0, 22)
-    out.p.lerpVectors(LAND, v, ease(u)).addScaledVector(UP, Math.abs(Math.sin(t * 8)) * 4)
+    out.p
+      .lerpVectors(LAND, v, ease(u))
+      .addScaledVector(UP, Math.abs(Math.sin(t * 8)) * 4)
     out.turn = Math.atan2(v.x - LAND.x, -(v.y - LAND.y))
   }
   return out
 }
 
 export function Diver({ clock }: { clock: RefObject<number> }) {
-  const geos = useMemo(() => ({ body: folk('cap'), ball: new THREE.SphereGeometry(15, 8, 6) }), [])
+  const geos = useMemo(
+    () => ({ body: folk('cap'), ball: new THREE.SphereGeometry(15, 8, 6) }),
+    [],
+  )
   useEffect(() => () => Object.values(geos).forEach((g) => g.dispose()), [geos])
   const kicks = useMemo(() => {
     const r = rand(3)
-    return Array.from({ length: BALLS }, () => [r() * Math.PI * 2, 90 + r() * 160, 90 + r() * 160] as const)
+    return Array.from(
+      { length: BALLS },
+      () => [r() * Math.PI * 2, 90 + r() * 160, 90 + r() * 160] as const,
+    )
   }, [])
   const me = useRef<THREE.Group>(null)
   const balls = useRef<THREE.InstancedMesh>(null)
@@ -78,12 +100,21 @@ export function Diver({ clock }: { clock: RefObject<number> }) {
     if (!g || !m) return
     const p = pose(t, out.current)
     g.position.copy(p.p)
-    g.quaternion.copy(TILT).multiply(q.setFromAxisAngle(yAxis, p.turn)).multiply(q.setFromAxisAngle(xAxis, p.flip))
+    g.quaternion
+      .copy(TILT)
+      .multiply(q.setFromAxisAngle(yAxis, p.turn))
+      .multiply(q.setFromAxisAngle(xAxis, p.flip))
     g.scale.setScalar(p.size)
     const u = (t - 8.6) / 1.2
     kicks.forEach(([a, sp, up], i) => {
       const live = u > 0 && u < 1
-      o.position.set(LAND.x + Math.cos(a) * sp * u, LAND.y + Math.sin(a) * sp * u * 0.8, LAND.z).addScaledVector(UP, up * 4 * u * (1 - u))
+      o.position
+        .set(
+          LAND.x + Math.cos(a) * sp * u,
+          LAND.y + Math.sin(a) * sp * u * 0.8,
+          LAND.z,
+        )
+        .addScaledVector(UP, up * 4 * u * (1 - u))
       o.scale.setScalar(live ? 1 : 0)
       o.updateMatrix()
       m.setMatrixAt(i, o.matrix)
@@ -98,7 +129,12 @@ export function Diver({ clock }: { clock: RefObject<number> }) {
           <meshStandardMaterial vertexColors flatShading roughness={0.6} />
         </mesh>
       </group>
-      <instancedMesh ref={balls} args={[geos.ball, undefined, BALLS]} frustumCulled={false} renderOrder={47}>
+      <instancedMesh
+        ref={balls}
+        args={[geos.ball, undefined, BALLS]}
+        frustumCulled={false}
+        renderOrder={47}
+      >
         <meshStandardMaterial color="#e83a5e" roughness={0.35} />
       </instancedMesh>
     </group>

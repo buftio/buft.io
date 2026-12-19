@@ -57,14 +57,22 @@ export function near(x: number, y: number) {
   return Math.sqrt(best)
 }
 
-function seg(x: number, y: number, [ax, ay, bx, by]: [number, number, number, number]) {
+function seg(
+  x: number,
+  y: number,
+  [ax, ay, bx, by]: [number, number, number, number],
+) {
   const vx = bx - ax
   const vy = by - ay
-  const t = Math.max(0, Math.min(1, ((x - ax) * vx + (y - ay) * vy) / (vx * vx + vy * vy)))
+  const t = Math.max(
+    0,
+    Math.min(1, ((x - ax) * vx + (y - ay) * vy) / (vx * vx + vy * vy)),
+  )
   return Math.hypot(x - ax - vx * t, y - ay - vy * t)
 }
 
-const GRID = '579999988899765431000002776579988998886553000014543468999888885235300013445688999888887435400002666777788887788755520014664456677777776656654345664334666777775555556663776534677778888875346674877655766788899998535666877545656788999999755667666445677889999999876566456556788898999998876556356457889998899888777556356567899998888765666435346677899999987643355301456545777898877543345300565323555666666543245420565325777764335532244553555226889996312544322245555436899998601566410014223577899999810466432124000377899999940256666556320047899999851024566534751025799999620001466200'
+const GRID =
+  '579999988899765431000002776579988998886553000014543468999888885235300013445688999888887435400002666777788887788755520014664456677777776656654345664334666777775555556663776534677778888875346674877655766788899998535666877545656788999999755667666445677889999999876566456556788898999998876556356457889998899888777556356567899998888765666435346677899999987643355301456545777898877543345300565323555666666543245420565325777764335532244553555226889996312544322245555436899998601566410014223577899999810466432124000377899999940256666556320047899999851024566534751025799999620001466200'
 const CELLS = 24
 
 const crowd = (x: number, y: number) => {
@@ -96,7 +104,8 @@ function clear(x: number, y: number, top: number) {
   if (seg(x, y, BATH) < 190) return false
   if (Math.hypot(x - SPRING[0], y - SPRING[1]) < 200) return false
   if (near(x, y) < HALF + 62) return false
-  for (let k = 1; k <= 3; k++) if (near(x, y - (top * k) / 3) < HALF + 14) return false
+  for (let k = 1; k <= 3; k++)
+    if (near(x, y - (top * k) / 3) < HALF + 14) return false
   return true
 }
 
@@ -116,7 +125,8 @@ function plan() {
       if (far > 1450) keep *= 0.6
       const roll = r()
       const w = 70 + r() * 42
-      const h = ((dense ? 105 : 80) + r() * (dense ? 95 : 45)) * (r() < 0.08 ? 1.6 : 1)
+      const h =
+        ((dense ? 105 : 80) + r() * (dense ? 95 : 45)) * (r() < 0.08 ? 1.6 : 1)
       const rh = w * (0.45 + r() * 0.3)
       const hip = r() < 0.24
       const lean = (r() - 0.5) * 0.14
@@ -125,7 +135,19 @@ function plan() {
       const roof = Math.floor(r() * 9)
       if (roll > keep) continue
       if (!clear(x, y, (h + rh) * UP_Y)) continue
-      out.push({ x, y, w, h, d: 58 + r() * 30, rh, lean, turn, hip, wall, roof })
+      out.push({
+        x,
+        y,
+        w,
+        h,
+        d: 58 + r() * 30,
+        rh,
+        lean,
+        turn,
+        hip,
+        wall,
+        roof,
+      })
     }
   return out.sort((a, b) => a.y - b.y)
 }
@@ -168,12 +190,30 @@ function marchers() {
   const out: Marcher[] = [{ o: 0, lat: 0, kind: 'drum', s: 36, phase: 0 }]
   for (let row = 0; row < 3; row++)
     for (let col = -1; col <= 1; col++)
-      out.push({ o: 80 + row * 46, lat: col * 38, kind: 'band', s: 32, phase: r() * 6 })
+      out.push({
+        o: 80 + row * 46,
+        lat: col * 38,
+        kind: 'band',
+        s: 32,
+        phase: r() * 6,
+      })
   for (let row = 0; row < 9; row++)
     for (let col = -1; col <= 1; col++)
-      out.push({ o: GIANT_AT[3] + 260 + row * 42, lat: col * 34, kind: 'recruit', s: 31, phase: row * 0.5 })
+      out.push({
+        o: GIANT_AT[3] + 260 + row * 42,
+        lat: col * 34,
+        kind: 'recruit',
+        s: 31,
+        phase: row * 0.5,
+      })
   for (let k = 0; k < 6; k++)
-    out.push({ o: GIANT_AT[k % 4] + 40, lat: (k % 2 ? 1 : -1) * 60, kind: 'kid', s: 20, phase: r() * 6 })
+    out.push({
+      o: GIANT_AT[k % 4] + 40,
+      lat: (k % 2 ? 1 : -1) * 60,
+      kind: 'kid',
+      s: 20,
+      phase: r() * 6,
+    })
   return out
 }
 

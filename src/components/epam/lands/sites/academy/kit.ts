@@ -30,7 +30,15 @@ export const hash = (n: number) => {
   return s - Math.floor(s)
 }
 
-export function part(shape: THREE.BufferGeometry, color: string, x = 0, y = 0, z = 0, turn = 0, tilt = 0) {
+export function part(
+  shape: THREE.BufferGeometry,
+  color: string,
+  x = 0,
+  y = 0,
+  z = 0,
+  turn = 0,
+  tilt = 0,
+) {
   const g = shape.index ? shape.toNonIndexed() : shape
   if (shape.index) shape.dispose()
   if (tilt) g.rotateX(tilt)
@@ -51,10 +59,33 @@ export function merged(parts: THREE.BufferGeometry[]) {
   return g
 }
 
-export function eyes(parts: THREE.BufferGeometry[], y: number, z: number, gap = 0.14, r = 0.12, seg = 8) {
+export function eyes(
+  parts: THREE.BufferGeometry[],
+  y: number,
+  z: number,
+  gap = 0.14,
+  r = 0.12,
+  seg = 8,
+) {
   for (const side of [-1, 1]) {
-    parts.push(part(new THREE.SphereGeometry(r, seg, seg - 2), C.white, side * gap, y, z))
-    parts.push(part(new THREE.SphereGeometry(r * 0.5, seg - 2, seg - 4), C.ink, side * gap * 0.93, y - r * 0.3, z + r * 0.8))
+    parts.push(
+      part(
+        new THREE.SphereGeometry(r, seg, seg - 2),
+        C.white,
+        side * gap,
+        y,
+        z,
+      ),
+    )
+    parts.push(
+      part(
+        new THREE.SphereGeometry(r * 0.5, seg - 2, seg - 4),
+        C.ink,
+        side * gap * 0.93,
+        y - r * 0.3,
+        z + r * 0.8,
+      ),
+    )
   }
 }
 
@@ -64,9 +95,19 @@ const scale = new THREE.Matrix4()
 const tip = new THREE.Matrix4()
 export const UPRIGHT = (28 * Math.PI) / 180
 
-export function stood(g: THREE.BufferGeometry, dx: number, dy: number, size: number, turn = 0, tilt = PITCH.x) {
-  stand.makeTranslation(dx, -dy, 0).multiply(tip.makeRotationX(tilt)).multiply(scale.makeScale(size, size, size)).multiply(spin.makeRotationY(turn))
+export function stood(
+  g: THREE.BufferGeometry,
+  dx: number,
+  dy: number,
+  size: number,
+  turn = 0,
+  tilt = PITCH.x,
+) {
+  stand
+    .makeTranslation(dx, -dy, 0)
+    .multiply(tip.makeRotationX(tilt))
+    .multiply(scale.makeScale(size, size, size))
+    .multiply(spin.makeRotationY(turn))
   g.applyMatrix4(stand)
   return g
 }
-
