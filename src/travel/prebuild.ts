@@ -1,6 +1,8 @@
+import type { ProjectId } from '../lib/projects'
+
 type Shelf = { shelf: (() => unknown)[] }
 
-const shelves: Record<string, () => Promise<Shelf>> = {
+const shelves: Partial<Record<ProjectId, () => Promise<Shelf>>> = {
   glite: () => import('../worlds/glite/shelf'),
   akts: () => import('../worlds/akts/shelf'),
   quantori: () => import('../worlds/quantori/shelf'),
@@ -14,7 +16,7 @@ const idle = (run: () => void) =>
 
 // Builds a world's procedural models ahead of the trip, one model per idle
 // slice, so the arrival frame finds them ready.
-export function prebuild(id: string, story: Promise<unknown>) {
+export function prebuild(id: ProjectId, story: Promise<unknown>) {
   const open = shelves[id]
   if (!open || started.has(id)) return
   started.add(id)

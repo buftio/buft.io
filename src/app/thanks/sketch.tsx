@@ -1,3 +1,6 @@
+import type { ReactNode } from 'react'
+import type { ProjectId } from '@/lib/projects'
+
 const sketches = {
   kontur: (
     <>
@@ -89,7 +92,7 @@ const sketches = {
       </g>
     </>
   ),
-}
+} satisfies Partial<Record<ProjectId, ReactNode>>
 
 export type SketchId = keyof typeof sketches
 export function Sketch({ id }: { id: SketchId }) {

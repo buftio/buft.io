@@ -346,6 +346,22 @@
       }
     },
     {
+      "files": ["src/worlds/*/travel.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["**", "!../../travel/tuning.ts"],
+                "message": "A world's travel.ts is plain data the lake shell loads on every page, so it imports nothing but the Tuning type."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "files": ["src/three/**"],
       "rules": {
         "no-restricted-imports": [

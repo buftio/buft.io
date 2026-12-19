@@ -2,7 +2,9 @@ import { sources } from './referrals.ts'
 import { projects } from './projects.ts'
 import { siteUrl, shrinePath } from './site.ts'
 
-const pages = new Map(projects.map((p) => [p.id, '/p/' + p.slug]))
+const pages = new Map<string, string>(
+  projects.map((p) => [p.id, '/p/' + p.slug]),
+)
 pages.set('home', '/')
 pages.set('cv', '/cv')
 pages.set('thanks', '/thanks')

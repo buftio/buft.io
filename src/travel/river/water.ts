@@ -6,9 +6,10 @@ import {
   Vector3,
   type Texture,
 } from 'three'
+import type { ProjectId } from '../../lib/projects'
 import type { Tide } from './island'
 
-const weather = {
+const weather: Record<ProjectId, [warmth: number, plum: number]> = {
   glite: [0.89, 0],
   akts: [1, 0],
   sperasoft: [0.69, 0.12],

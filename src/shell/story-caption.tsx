@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { ArrowRight, ArrowUpRight, List } from 'lucide-react'
-import { projects } from '@/lib/projects'
+import { projects, type ProjectId } from '@/lib/projects'
 import { role, wabi } from '@/lib/site'
 import { enhance, projectPath } from '../kit/project-link'
 
@@ -13,7 +13,7 @@ export function StoryCaption({
   index: number
   onEnter: (choice: number) => void
 }) {
-  const shortcut = (id: string, title: string) => {
+  const shortcut = (id: ProjectId, title: string) => {
     const choice = projects.findIndex((p) => p.id === id)
     return (
       <a

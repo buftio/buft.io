@@ -1,5 +1,6 @@
 'use client'
 import { useTravel } from '@/travel/world-travel'
+import { tuning } from '@/travel/worlds'
 
 import { useFrame } from '@react-three/fiber'
 import { SceneCanvas as Canvas } from '@/three/canvas/scene-canvas'
@@ -156,8 +157,7 @@ function CameraRail(
           depth,
         )
       } else {
-        // Match the port's beacon above the center of the miniature tower.
-        flower.y += projects[passage.lotus].id === 'marketdata' ? 1.16 : 0.873
+        flower.y += tuning[projects[passage.lotus].id].lakeFocus ?? 0.873
         eye.copy(flower).setY(waterLevel + 1.13)
         eye.x += Math.sin(angle) * 0.88
         eye.z += Math.cos(angle) * 0.88

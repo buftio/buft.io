@@ -1,13 +1,13 @@
 'use client'
 
 import { memo, useEffect, useRef, useState } from 'react'
-import { projects } from '@/lib/projects'
+import { projects, type ProjectId } from '@/lib/projects'
 import { useMemory, useOfficeCat } from '../../kit/memory'
-import { Passage, type PlaceId } from '../passage'
+import { Passage } from '../passage'
 import { banks } from '../banks'
 import './river.css'
 
-const places: Record<PlaceId, string> = {
+const places: Record<ProjectId, string> = {
   akts: 'the carpet mill at AKTS',
   glite: 'the Glite café',
   sperasoft: 'the football pitch at Sperasoft',
@@ -23,7 +23,7 @@ function Neighbour({
   to,
   downstream = false,
 }: {
-  to: PlaceId
+  to: ProjectId
   downstream?: boolean
 }) {
   return (

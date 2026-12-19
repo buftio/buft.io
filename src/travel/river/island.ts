@@ -1,6 +1,6 @@
 import { IcosahedronGeometry } from 'three'
 import type { RugDesign } from '../../carpet/design'
-import type { PlaceId } from '../passage'
+import type { ProjectId } from '../../lib/projects'
 import {
   Model,
   gold,
@@ -28,9 +28,9 @@ import { castle, lighthouse, stadium } from './landmarks'
 import { silkmoth } from './moth'
 
 export type Tide = {
-  from: PlaceId
-  left: PlaceId
-  right: PlaceId
+  from: ProjectId
+  left: ProjectId
+  right: ProjectId
   design: RugDesign
   beacon: boolean
   dawn: boolean
@@ -159,6 +159,8 @@ export function island(m: Model, side: number, state: Tide) {
     case 'epam':
       castle(m)
       break
+    default:
+      id satisfies never
   }
   const root = m.group()
   const moth = id === 'lumiprobe' ? silkmoth(m.finish) : undefined

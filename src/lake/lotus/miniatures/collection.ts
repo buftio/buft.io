@@ -10,8 +10,9 @@ import { teacup } from './teacup.ts'
 import { seedHead } from './seed-head.ts'
 import { parts } from '../../../three/clay/joints.ts'
 import { landing, opening } from './opening.ts'
+import type { ProjectId } from '../../../lib/projects.ts'
 
-const builds: Record<string, Sculptor> = {
+const builds: Record<ProjectId, Sculptor> = {
   glite: teacup,
   quantori: observatory,
   yandex: desk,
@@ -23,11 +24,10 @@ const builds: Record<string, Sculptor> = {
   lumiprobe: prism,
 }
 
-export function miniature(id: string, color: string) {
+export function miniature(id: ProjectId, color: string) {
   const still = clay(true),
     moving = clay(true)
   const sculpt = builds[id]
-  if (!sculpt) return null
   const seams = [{ start: 0, panel: 0 }]
   const pose = sculpt(still, moving, (name) => {
     seams.push({ start: still.vertexCount, panel: parts.indexOf(name) })

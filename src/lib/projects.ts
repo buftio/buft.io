@@ -1,4 +1,4 @@
-export type Project = {
+type Fields = {
   id: string
   slug: string
   name: string
@@ -9,14 +9,14 @@ export type Project = {
   action: string
   summary: string
   story: string
-  details: string[]
+  details: readonly string[]
   color: string
   logo?: string
   mark?: string
   url?: string
 }
 
-export const projects: Project[] = [
+const list = [
   {
     id: 'glite',
     slug: 'glite2025',
@@ -199,7 +199,11 @@ export const projects: Project[] = [
     mark: '/logos/lumiprobe-mark.svg',
     url: 'https://github.com/buftio/buftinom/blob/main/buftinom/README.md',
   },
-]
+] as const satisfies readonly Fields[]
+
+export type ProjectId = (typeof list)[number]['id']
+export type Project = Omit<Fields, 'id'> & { id: ProjectId }
+export const projects: readonly Project[] = list
 
 export const monogram = (project: Project) =>
   project.id === 'yandex'
