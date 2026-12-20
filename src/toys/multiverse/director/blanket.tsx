@@ -6,7 +6,7 @@ import { SetPiece } from '../stage/craft'
 import type { Model } from '@/three/clay/shaded/model'
 import { ease, type Cue, type V } from './take'
 
-function pillow(m: Model) {
+export function pillow(m: Model) {
   m.oval('#185066', [-0.881, 0.175, -0.35], [0.886, 0.481, 0.764])
   m.oval('#255b70', [-0.61, 0.071, -0.21], [0.973, 0.446, 0.851])
   m.oval('#da9254', [-0.143, -0.108, -0.017], [1.421, 0.32, 1.027])
@@ -22,8 +22,8 @@ function pillow(m: Model) {
   }
 }
 
-function eiderdown() {
-  const surface = new T.PlaneGeometry(1, 1, 132, 192)
+export function eiderdown(columns = 132, rows = 192) {
+  const surface = new T.PlaneGeometry(1, 1, columns, rows)
   const pts = surface.getAttribute('position')
   const color = new T.Color(),
     rgb: number[] = []

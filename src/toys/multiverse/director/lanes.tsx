@@ -11,7 +11,7 @@ import { Figurine, Halo, SetPiece, tau } from '../stage/craft'
 import { Motes } from './effects'
 import { ease, type Cue, type V } from './take'
 
-function burr(m: Model) {
+export function burr(m: Model) {
   const dark = '#271330',
     rnd = random(612)
   m.oval(dark, [0, 0, 0], [0.462, 0.434, 0.447])
