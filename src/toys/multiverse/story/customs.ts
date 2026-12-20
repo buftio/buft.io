@@ -77,6 +77,8 @@ export function customs(s: Save): Chapter {
       [9.64, 5.7, 1.09],
       [-10.64, 1.02, 1.39],
       [10.54, -1.58, 1.28],
+      [9.59, -4.09, 0.48],
+      [7.79, 2.04, 0.49],
     ],
     wrong: 'Skip the form.',
     finding: 'One form every office accepts. It has to travel with the coin.',
@@ -177,8 +179,8 @@ export function customs(s: Save): Chapter {
         'belts',
         'Belt table',
         0,
-        0.17,
-        1.31,
+        0.5,
+        2.32,
         1.02,
         belt
           ? 'One gold passes from bank to bank. All three seals shine.'
@@ -216,7 +218,7 @@ export function customs(s: Save): Chapter {
         'Mint',
         2.37,
         -3.2,
-        1.5,
+        2.35,
         0.73,
         filed && !coin && !open
           ? 'There is your coin. The same weight as the three seals together.'
