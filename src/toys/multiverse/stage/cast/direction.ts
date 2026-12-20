@@ -55,7 +55,7 @@ export function direct(
   run: Run,
   eye: T.Vector3,
   target: T.Vector3,
-  small: boolean,
+  aspect: number,
 ) {
   const cue = active.get(run)
   if (!cue) return
@@ -81,7 +81,9 @@ export function direct(
     T.MathUtils.smoothstep(part, 0, 0.26) *
     (1 - T.MathUtils.smoothstep(part, 0.56, 1))
   eye.lerp(cue.from, k)
-  if (small)
-    eye.addScaledVector(cue.from, 0.14 * k).addScaledVector(cue.at, -0.14 * k)
+  if (aspect < 1) {
+    const room = T.MathUtils.clamp(0.65 / aspect - 1, 0.14, 0.55) * k
+    eye.addScaledVector(cue.from, room).addScaledVector(cue.at, -room)
+  }
   target.lerp(cue.at, k)
 }

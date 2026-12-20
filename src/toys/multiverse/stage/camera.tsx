@@ -380,8 +380,9 @@ export function Director({ run, low }: StageProps & { low: boolean }) {
   useFrame(({ size, camera }, dt) => {
     if (!(camera instanceof T.PerspectiveCamera)) return
     const { mode, settings, shot } = run.view
-    const fov = compose(run, size.width / size.height)
-    direct(run, eye, target, size.width < size.height)
+    const aspect = size.width / size.height
+    const fov = compose(run, aspect)
+    direct(run, eye, target, aspect)
     const key = mode + c + '-' + shot + '-' + (run.view.beat ?? '')
     const amount =
       last.current !== key || settings.reduced || mode !== 'play'
