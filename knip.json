@@ -4,6 +4,7 @@
     "scripts/*.{cjs,mjs,ts}",
     "tests/*.test.mjs",
     "open-next.config.ts",
+    "src/toys/multiverse/director/studio.tsx",
     "src/worlds/epam/war/cells.ts"
   ],
   "project": [

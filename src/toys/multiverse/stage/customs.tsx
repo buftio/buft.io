@@ -131,7 +131,7 @@ function booths(m: Model) {
   }
   cable(m, [-11.91, 6, -1.53], [-4.4, 5.1, -7.95], 14, 1.16)
 }
-function barrier(m: Model) {
+export function barrier(m: Model) {
   for (let i = 0; i < 8; i++)
     m.box(i % 2 ? ivory : red, [i * 0.39 + 0.195, 0, 0], [0.39, 0.185, 0.23])
   m.drum(gold, [0, 0, 0], 0.229, 0.41, [half, 0, 0])

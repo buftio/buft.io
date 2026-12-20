@@ -29,7 +29,7 @@ import { cable, Floor, Gate, Horizon } from './ground'
 
 const kitA = '#2287b1',
   kitB = '#bd3747'
-function grandstand(m: Model) {
+export function grandstand(m: Model, full = true, festive = true) {
   const rnd = random(94)
   for (let row = 0; row < 6; row++) {
     const z = -10 - row * 1.12,
@@ -42,7 +42,7 @@ function grandstand(m: Model) {
         shirt = j < 0 ? kitA : kitB
       m.box(shirt, [x, y + 0.88, z - 0.15], [0.8, 0.84, 0.29])
       m.box(shirt, [x, y + 0.55, z + 0.16], [0.8, 0.23, 0.78])
-      if (rnd() < 0.26) continue
+      if (!full || rnd() < 0.26) continue
       const skin = ['#c38260', '#925037', '#ffc892', '#f9a462'][
         Math.floor(rnd() * 4)
       ]
@@ -62,10 +62,11 @@ function grandstand(m: Model) {
     m.box(x < 0 ? kitA : kitB, [x + 0.77, 7.35, -16], [1.53, 0.94, 0.068])
     m.box(ivory, [x + 0.77, 7.35, -15.96], [1.53, 0.12, 0.02])
   }
+  if (!festive) return
   cable(m, [-13, 7, -12], [0, 7, -12], 15, 1.2)
   cable(m, [0, 7, -12], [13, 7, -12], 15, 1.2)
 }
-function ground(m: Model) {
+export function ground(m: Model, netDepth = 0) {
   for (const d of [-1, 1]) {
     m.box(ivory, [d * 8, 0.012, 0], [0.066, 0.028, 16])
     m.box(ivory, [0, 0.012, d * 8], [16, 0.028, 0.066])
@@ -108,15 +109,28 @@ function ground(m: Model) {
     }
   }
   for (let j = -4; j <= 4; j++)
-    m.rod('#ccd5bb', [j * 0.432, 0, -7.5], [j * 0.432, 3.87, -6.4], 0.021)
+    m.rod(
+      '#ccd5bb',
+      [j * 0.432, 0, -7.5 - netDepth],
+      [j * 0.432, 3.87, -6.4 - netDepth],
+      0.021,
+    )
+  if (netDepth)
+    for (const d of [-1, 1])
+      m.rod(
+        ink,
+        [d * 1.86, 3.87, -6.4],
+        [d * 1.86, 3.87, -6.4 - netDepth],
+        0.058,
+      )
   for (let j = 0; j < 9; j++)
     m.rod(
       ivory,
-      [-1.88, j * 0.43, -7.5 + j * 0.123],
-      [1.88, j * 0.43, -7.5 + j * 0.123],
+      [-1.88, j * 0.43, -7.5 + j * 0.123 - netDepth],
+      [1.88, j * 0.43, -7.5 + j * 0.123 - netDepth],
       0.016,
     )
-  m.box(ivory, [0, 3.93, -6.36], [4.22, 0.22, 0.27])
+  if (!netDepth) m.box(ivory, [0, 3.93, -6.36], [4.22, 0.22, 0.27])
   m.box(ivory, [0, 0.012, 0], [15.96, 0.028, 0.066])
   m.drum(ivory, [0, 0.025, 5.5], 0.231, 0.045)
   m.put(
@@ -195,7 +209,7 @@ function bell(m: Model) {
   m.oval(ink, [0, -1.76, 0], [0.27, 0.251, 0.24])
   m.rod(ink, [0, -0.62, 0], [0, 0, 0], 0.065)
 }
-function flares(m: Model) {
+export function flares(m: Model) {
   for (const x of [-7, 6.6]) {
     const z = x < 0 ? -1 : -2
     for (let i = -2; i <= 2; i++)
@@ -208,7 +222,7 @@ function flares(m: Model) {
         )
   }
 }
-function matchBall() {
+export function matchBall() {
   return stitchedBall(0.24)
 }
 function redKid() {

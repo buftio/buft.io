@@ -3,6 +3,12 @@ import { useMemo, useRef } from 'react'
 import type { ShaderMaterial } from 'three'
 import type { StageProps } from './craft'
 
+export const lid = `
+    float upper=.29-.46*x*x+.015*sin(x*4.+1.)-.035*x+breath;
+    float lower=-.233+.316*x*x-.035*x+.009*sin(x*8.);
+    upper=mix(upper,lower-.015,shut);
+    float rim=min(upper-p.y,p.y-lower);
+`
 const eye = `
   varying vec2 coord;
   uniform float t, aspect;
@@ -23,10 +29,7 @@ const eye = `
     float shut=smoothstep(4.86,5.28,t);
     float breath=.008*sin(t*.96);
     float x=p.x;
-    float upper=.29-.46*x*x+.015*sin(x*4.+1.)-.035*x+breath;
-    float lower=-.233+.316*x*x-.035*x+.009*sin(x*8.);
-    upper=mix(upper,lower-.015,shut);
-    float rim=min(upper-p.y,p.y-lower);
+    ${lid}
     vec2 iris=p-vec2(-.048+.015*sin(.78*t),.062-.01*cos(t));
     float rad=length(iris);
     float angle=atan(iris.y,iris.x);

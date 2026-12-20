@@ -100,7 +100,11 @@ const surfaceFrag = `
     gl_FragColor=vec4(c,1.);
   }`
 
-export function LakeWater({ run, low }: StageProps & { low: boolean }) {
+export function LakeWater({
+  run,
+  low,
+  resolution = 1,
+}: StageProps & { low: boolean; resolution?: number }) {
   const painting = useLoader(T.TextureLoader, '/valley.webp')
   const uniforms = useMemo(
     () => ({
@@ -121,8 +125,8 @@ export function LakeWater({ run, low }: StageProps & { low: boolean }) {
   const lake = useMemo(() => {
     const shape = new T.PlaneGeometry(270, 270)
     const mesh = new Reflector(shape, {
-      textureWidth: low ? 4 : 864,
-      textureHeight: low ? 4 : 512,
+      textureWidth: low ? 4 : 864 * resolution,
+      textureHeight: low ? 4 : 512 * resolution,
       multisample: 0,
     })
     const mat = mesh.material as T.ShaderMaterial
@@ -133,7 +137,7 @@ export function LakeWater({ run, low }: StageProps & { low: boolean }) {
     mesh.position.y = lakeLevel
     if (low) mesh.onBeforeRender = () => {}
     return mesh
-  }, [low, uniforms])
+  }, [low, resolution, uniforms])
   const sky = useRef<T.ShaderMaterial>(null)
   const surface = useRef<Reflector>(null)
   useEffect(
@@ -267,7 +271,13 @@ function fireLevel(run: Run, i: number, reflected: boolean) {
   if (mode === 'play' && i === 0 && has(save, 'shore')) return 0
   return 1
 }
-export function Flowers({ run, wide }: StageProps & { wide: boolean }) {
+type Bloom = (index: number, mirror: boolean) => number
+export function Flowers({
+  run,
+  wide,
+  layout,
+  brightness,
+}: StageProps & { wide: boolean; layout?: number[][]; brightness?: Bloom }) {
   const petals = useRef<T.InstancedMesh>(null)
   const flames = useRef<T.InstancedMesh>(null)
   const [motion, blooms, lantern] = useMemo(
@@ -281,13 +291,14 @@ export function Flowers({ run, wide }: StageProps & { wide: boolean }) {
   const geometry = useMemo(() => petalGeometry(), [])
   useEffect(() => () => geometry.dispose(), [geometry])
   const centers =
-    run.view.save.ending === 'turns'
+    layout ??
+    (run.view.save.ending === 'turns'
       ? returning
       : wide
         ? run.view.save.chapter === 10
           ? mooring
           : starts
-        : title
+        : title)
   useLayoutEffect(() => {
     const pivot = new T.Object3D()
     for (const [i, [x, z]] of centers.entries()) {
@@ -311,7 +322,7 @@ export function Flowers({ run, wide }: StageProps & { wide: boolean }) {
     flames.current!.instanceMatrix.needsUpdate = true
   }, [centers])
   const set = (reflected: boolean) =>
-    lightFlowers(run, reflected, wide, motion, blooms)
+    lightFlowers(run, reflected, wide, motion, blooms, brightness)
   useFrame(() => set(false))
   return (
     <>
@@ -320,7 +331,7 @@ export function Flowers({ run, wide }: StageProps & { wide: boolean }) {
         level={lakeLevel}
         wide={wide}
         centers={centers}
-        brightness={(i) => fireLevel(run, i, true)}
+        brightness={(i) => brightness?.(i, true) ?? fireLevel(run, i, true)}
       />
       <instancedMesh
         ref={petals}
@@ -365,10 +376,11 @@ function lightFlowers(
   wide: boolean,
   motion: { value: Float32Array },
   blooms: { value: Float32Array },
+  brightness?: Bloom,
 ) {
   const t = run.view.settings.reduced ? 0 : run.t
   for (let i = 0; i < 9; i++) {
-    const power = fireLevel(run, i, reflected)
+    const power = brightness?.(i, reflected) ?? fireLevel(run, i, reflected)
     const size = (wide ? 0.88 : 0.54) * (0.89 + 0.14 * Math.cos(i * 12.2))
     blooms.value[4 * i] = size * (0.57 + 0.39 * power)
     blooms.value[4 * i + 1] = power * 0.85

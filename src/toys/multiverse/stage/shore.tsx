@@ -360,7 +360,7 @@ function ledge(m: Model) {
     )
   }
 }
-function Camp({ run }: StageProps) {
+export function Camp({ run }: StageProps) {
   const { shot, mode } = run.view
   const title = mode === 'title'
   return (

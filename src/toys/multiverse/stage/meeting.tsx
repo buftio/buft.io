@@ -44,7 +44,7 @@ function taper(m: Model) {
   m.drum(ivory, [0, 0.148, 0], 0.064, 0.185)
   m.rod(ink, [0, 0.235, 0], [0.01, 0.287, 0], 0.009)
 }
-function Guests({ run }: StageProps) {
+export function Guests({ run }: StageProps) {
   const pip = useRef<T.Group>(null)
   const wand = useRef<T.Group>(null)
   const fire = useRef<T.Group>(null)
