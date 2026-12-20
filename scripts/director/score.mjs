@@ -109,14 +109,17 @@ function square(o, fx) {
   rustle(13.857, 680, 0.106, 0.479, 0.152, 0.012, { to: 133 })
   payoff(o, fx)
 }
-export async function music(root, edit) {
-  const o = score(root, edit),
-    fx = foley(o)
+export function conduct(o, edit) {
+  const fx = foley(o)
   if (edit === 'main') {
     climb(o, fx)
     siege(o, fx)
     resolve(o, fx)
   } else square(o, fx)
+}
+export async function music(root, edit) {
+  const o = score(root, edit)
+  conduct(o, edit)
   const { sheet, pcm } = o.mix()
   const work = path.join(root, 'work')
   await mkdir(work, { recursive: true })

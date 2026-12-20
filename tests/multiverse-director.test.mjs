@@ -110,3 +110,91 @@ test('a closing lid holds the previous image, an opening lid uses the next one',
       assert.equal(layer(edit, f + 4).id, cut(edit, f + 4).id)
     }
 })
+
+import { selections } from '../scripts/director/stills.mjs'
+import { conduct } from '../scripts/director/score.mjs'
+import { gaps } from '../scripts/director/ensemble.mjs'
+import { hz, samples } from '../scripts/director/players.mjs'
+
+test('contact sheets select at least one clean film frame from every take', () => {
+  for (const [edit, frames] of Object.entries(duration)) {
+    const shots = selections(edit)
+    const order = new Set(
+      Array.from({ length: frames }, (_, f) => cut(edit, f).id),
+    )
+    assert.deepEqual([...new Set(shots.map((s) => s.id))], [...order])
+    for (const [i, s] of shots.entries()) {
+      assert.ok(!i || shots[i - 1].frame < s.frame)
+      const frame = layer(edit, s.frame)
+      assert.equal(frame.source, s.source)
+      assert.equal(frame.id, s.id)
+      assert.ok(!frame.mask && !frame.black)
+    }
+  }
+})
+
+function cues(edit) {
+  const items = []
+  const mark = (at, event, part) => items.push({ at, event, part })
+  const play = (event) => (at, part) => mark(at, event, part)
+  conduct(
+    {
+      mark,
+      bell: play('bell'),
+      choke: play('choke'),
+      blow: play('drum'),
+      note: (_part, t, note) => mark(t, 'pitched', note),
+      hit: (name, t) => mark(t, 'hit', name),
+      rustle: play('rustle'),
+      wave: play('wave'),
+      bird: play('bird'),
+      drone: play('drone'),
+      random: () => 0.5,
+    },
+    edit,
+  )
+  return items.sort((a, b) => a.at - b.at)
+}
+test('the withheld note, the tenth bell and the minor-to-major turn land on picture', () => {
+  for (const edit of ['main', 'x']) {
+    const score = cues(edit)
+    const drop = edit === 'main' ? 70 : 14.5
+    const title = edit === 'main' ? 84.1 : 15.5
+    const at = (event, part) =>
+      score.find(
+        (v) => v.event === event && (part === undefined || v.part === part),
+      )?.at
+    assert.equal(at('bronze contact'), drop)
+    assert.equal(at('bell', 'F'), drop)
+    assert.equal(at('bell', 9), title)
+    assert.equal(at('D major'), title)
+    const firstF = score.find(
+      (s) => s.event === 'pitched' && s.part % 12 === 5,
+    )?.at
+    assert.equal(Math.floor(firstF * rate), roundFrame(drop))
+    assert.equal(layer(edit, roundFrame(drop)).id, 'bell')
+    assert.equal(layer(edit, roundFrame(title)).id, 'title')
+    for (const [from, to] of gaps[edit]) {
+      assert.ok(score.every((s) => s.at < from || s.at >= to))
+      assert.equal(samples(to) - samples(from), Math.round((to - from) * hz))
+    }
+  }
+})
+test('the second trail arrives five frames after the first on the third step', () => {
+  const score = cues('main')
+  const steps = score.filter((s) => s.event === 'footstep')
+  assert.deepEqual(
+    steps.slice(0, 4).map((s) => [roundFrame(s.at), s.part]),
+    [
+      [3960, 1],
+      [3990, 1],
+      [4020, 1],
+      [4025, 2],
+    ],
+  )
+  assert.equal(steps.length, 12)
+  assert.deepEqual(
+    score.filter((v) => v.event === 'world').map((v) => v.part),
+    [1, 2, 3, 4, 5, 6, 7, 8, 9],
+  )
+})

@@ -112,7 +112,7 @@ async function open(id: Id, w: number, h: number, notes: Notes = {}) {
       camera.rotateZ(view.roll)
       camera.updateProjectionMatrix()
       camera.updateMatrixWorld()
-      take.capture = tick >= target * count
+      take.capture = tick < count || tick >= target * count
       state.advance(rehearsal / rate + (tick + 1) / (rate * count), false)
       if (take.capture) {
         context.globalAlpha = 1 / (part + 1)
