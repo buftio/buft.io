@@ -1,5 +1,6 @@
 import type { Chapter, Point, Spot } from './story/types.ts'
 
+export const stepLength = 1.03
 const length = (a: Point, b: Point) => Math.hypot(a[0] - b[0], a[1] - b[1])
 const reach = (s: Spot) => s.radius + 1.04
 
@@ -129,7 +130,10 @@ export class Walker {
       const side = i % 2 ? 1 : -1
       const row = 1 + Math.floor(i / 2) * 0.91
       const bearing =
-        this.yaw + 0.44 * Math.sin(this.face) + side * Math.atan2(0.78, row)
+        (this.walking
+          ? this.face + Math.PI
+          : this.yaw + 0.44 * Math.sin(this.face)) +
+        side * Math.atan2(0.78, row)
       let best: Point = this.at
       let cost = Infinity
       const radii = [Math.hypot(row, 0.78), 1.09, 1.82, 2.53]
@@ -217,7 +221,7 @@ export class Walker {
     this.walking = !!(dx || dz)
     if (this.walking) {
       this.at = [this.at[0] + dx, this.at[1] + dz]
-      this.stride += Math.hypot(dx, dz) * 3.75
+      this.stride += (Math.hypot(dx, dz) * Math.PI) / stepLength
       this.face = Math.atan2(dx, dz)
     }
     this.near = chapter.spots

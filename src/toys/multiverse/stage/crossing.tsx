@@ -3,6 +3,7 @@
 import { useMemo, useEffect, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as T from 'three'
+import { keeperGeometry, pipGeometry } from '@/cameos/lamplighters/models'
 import { Origami } from '@/cameos/boat/skiff'
 import { lighting } from '@/three/clay/shaded/light'
 import { freight } from '@/travel/flight/rail'
@@ -13,7 +14,7 @@ import { piglet, lanternMoth } from '@/travel/flight/visitors'
 import { loupe } from '@/travel/flight/optics'
 import { delivery } from '@/travel/flight/channel'
 import { shortcake } from '@/travel/flight/pastry'
-import { ease, release, type StageProps } from './craft'
+import { Figurine, ease, release, type StageProps } from './craft'
 
 const finish = lighting()
 finish.morning.value = 0.64
@@ -30,7 +31,7 @@ const actors = [
   shortcake,
 ]
 
-const tunnel = `varying vec2 coord;uniform float t,aspect;
+const tunnel = `varying vec2 coord;uniform float t,aspect,doors[9],chapter;
   float hash(float u){return fract(sin(u*94.4)*47482.737);}
   void main(){
     vec2 p=coord*vec2(aspect,1.);
@@ -51,6 +52,25 @@ const tunnel = `varying vec2 coord;uniform float t,aspect;
     vec3 c=mix(vec3(.043,.038,.101),vec3(.51,.16,.113),exp(-r*1.67));
     c+=vec3(.24,.22,.29)*smoothstep(.4,1.,.4+.48*sin(9.*a+3.*r-6.*t))*exp(-abs(r-.65)*3.);
     c+=vec3(1.,.57,.21)*(.61*exp(-abs(iris+wave)*14.)+.44*streaks);
+    vec2 dial=(p-vec2(0.,.115))/min(1.,aspect*1.15);
+    float spin=atan(dial.y,dial.x)+t*.46;
+    float d=length(dial);
+    float petal=.5+.5*cos(spin*9.);
+    float ring=.69+.053*petal+.098*sin(3.14159*t);
+    float appear=smoothstep(.05,.35,t)*(1.-smoothstep(.67,.96,t));
+    float u=spin*1.43239449;
+    float id=mod(floor(u+.5)+9.,9.);
+    float open=doors[int(id)];
+    float road=abs(d-ring);
+    float seal=abs(fract(u+.5)-.5)*.49;
+    float jewel=road+.98*seal;
+    float live=step(id,chapter);
+    vec3 dye=mix(vec3(1.,.54,.16),vec3(.25,.84,1.),live);
+    float line=.11*exp(-abs(road-.019)*280.)+.34*exp(-road*293.);
+    float fire=exp(-jewel*12.)*.68+2.2*exp(-jewel*69.);
+    float stitch=pow(.5+.5*cos(spin*135.),8.)*exp(-abs(d-ring+.067)*198.);
+    c+=appear*dye*(line+.48*stitch+fire*(.23+.77*open));
+    c+=appear*open*vec3(.68,.35,.19)*exp(-abs(d-ring-.127)*62.-seal*140.);
     c+=vec3(1.,.65,.38)*smoothstep(.88,1.01,t);
     gl_FragColor=vec4(c*(.28+.72*smoothstep(-.61,.01,iris+wave)),1.);
   }`
@@ -59,8 +79,17 @@ export function Crossing({ run }: StageProps) {
   const prop = useMemo(() => actors[c]?.(finish), [c])
   const pivot = useRef<T.Group>(null)
   const uniforms = useMemo(
-    () => ({ t: { value: 0 }, aspect: { value: 1 } }),
-    [],
+    () => ({
+      t: { value: 0 },
+      aspect: { value: 1 },
+      chapter: { value: c - 1 },
+      doors: {
+        value: Array.from({ length: 9 }, (_, i) =>
+          run.view.save.doors[i] === false ? 0 : 1,
+        ),
+      },
+    }),
+    [run, c],
   )
   const mat = useRef<T.ShaderMaterial>(null)
   useEffect(
@@ -75,10 +104,10 @@ export function Crossing({ run }: StageProps) {
   const local = useMemo(() => new T.Vector3(), [])
   useFrame(({ camera, size }) => {
     if (!pivot.current || !mat.current) return
-    const t = Math.min(1, run.since / 4.1)
+    const t = run.view.settings.reduced ? 0.48 : Math.min(1, run.since / 4.1)
     mat.current.uniforms.t.value = t
     mat.current.uniforms.aspect.value = size.width / size.height
-    prop?.pose(t, run.since)
+    prop?.pose(t, t * 4.1)
     const g = pivot.current
     const rise = ease(t, 0.03, 0.4),
       fall = ease(t, 0.64, 1)
@@ -92,7 +121,10 @@ export function Crossing({ run }: StageProps) {
       Math.max(0.001, (rise - fall) * (prop ? (prop.size ?? 1) * 0.54 : 1.96)) *
         (size.width < size.height ? 0.74 : 1),
     )
-    if (!prop) g.rotateX(0.31).rotateY(Math.sin(t * 5.7) * 0.6)
+    if (!prop)
+      g.rotateX(0.31)
+        .rotateY(Math.sin(t * 5.7) * 0.6)
+        .rotateZ(0.095 * Math.sin(t * 9.8))
   })
   return (
     <>
@@ -108,7 +140,35 @@ export function Crossing({ run }: StageProps) {
         />
       </mesh>
       <group ref={pivot} renderOrder={60}>
-        {prop ? <primitive object={prop.body} /> : <Origami />}
+        {prop ? (
+          <primitive object={prop.body} />
+        ) : (
+          <>
+            <Origami />
+            <hemisphereLight
+              color="#ffe8d7"
+              groundColor="#74314c"
+              intensity={1.28}
+            />
+            <directionalLight
+              color="#ffbf84"
+              position={[3, 4, 6]}
+              intensity={2.7}
+            />
+            <Figurine
+              build={keeperGeometry}
+              scale={0.132}
+              position={[-0.21, 0.094, 0.061]}
+              rotation-y={0.54}
+            />
+            <Figurine
+              build={pipGeometry}
+              scale={0.13}
+              position={[0.184, 0.124, 0.057]}
+              rotation-y={-0.47}
+            />
+          </>
+        )}
       </group>
     </>
   )

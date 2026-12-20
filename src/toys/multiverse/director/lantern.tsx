@@ -2,6 +2,7 @@ import { useFrame } from '@react-three/fiber'
 import { useRef } from 'react'
 import * as T from 'three'
 import { type Model, random } from '@/three/clay/shaded/model'
+import { paneAngle } from '../stage/cast/lantern'
 import { cage } from '../stage/cast'
 import { SetPiece, tau, up } from '../stage/craft'
 import { Grip } from './gauntlet'
@@ -73,7 +74,7 @@ function bokeh(m: Model) {
     )
   }
 }
-export function Panes({ take: t }: Cue) {
+export function Panes({ take: t, count = 9 }: Cue & { count?: number }) {
   return (
     <>
       {t.id === 'snuff' ? (
@@ -116,8 +117,8 @@ export function Panes({ take: t }: Cue) {
         </group>
       )}
       <group>
-        {Array.from({ length: 9 }, (_, i) => {
-          const a = (tau * (i + 0.5)) / 9
+        {Array.from({ length: count }, (_, i) => {
+          const a = paneAngle(i)
           return (
             <mesh
               key={i}
@@ -200,7 +201,11 @@ export function Flame({ take: t }: Cue) {
     </>
   )
 }
-export function LastLamp({ take: t }: Cue) {
+export function LastLamp({
+  take: t,
+  count,
+  backdrop,
+}: Cue & { count?: number; backdrop?: React.ReactNode }) {
   const rig = useRef<T.Group>(null)
   const shut = t.id === 'snuff'
   useFrame(() => {
@@ -213,7 +218,7 @@ export function LastLamp({ take: t }: Cue) {
     <>
       <color attach="background" args={[shut ? '#000000' : '#0d0d1f']} />
       <group ref={rig}>
-        <Panes take={t} />
+        <Panes take={t} count={count} />
         {!shut && (
           <>
             <SetPiece build={cage} />
@@ -226,7 +231,7 @@ export function LastLamp({ take: t }: Cue) {
       {!shut && (
         <>
           <Grip take={t} />
-          <SetPiece build={bokeh} />
+          {backdrop ?? <SetPiece build={bokeh} />}
           <pointLight
             position={[-0.131, 0.154, 0.34]}
             color="#ffb867"

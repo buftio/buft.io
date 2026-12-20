@@ -369,7 +369,7 @@ export class Run {
     if (!panel) this.since += dt
     this.music.tick(
       save.chapter,
-      this.hero.walking,
+      this.hero.walking ? this.hero.stride : undefined,
       mode === 'intro' || save.ending === 'watch' ? this.since : -1,
       this.view.beat === 'twin' && this.view.shot === 2,
     )

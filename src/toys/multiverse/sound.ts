@@ -23,7 +23,7 @@ export class Music {
   private room?: GainNode
   private next = 0
   private pulse = 0
-  private lastStep = 0
+  private lastStep = -1
   private hush = false
   private airAt = 0
   private emberAt = 0
@@ -179,7 +179,12 @@ export class Music {
       this.tone(1763, 0.023, 2.27, 0.241)
     }
   }
-  tick(chapter: number, walk: boolean, intro: number, silent = false) {
+  tick(
+    chapter: number,
+    stride: number | undefined,
+    intro: number,
+    silent = false,
+  ) {
     const c = this.ctx
     if (!c || !this.bed || c.state !== 'running') return
     const t = c.currentTime
@@ -191,11 +196,14 @@ export class Music {
     }
     if (quiet) return
     this.landscape(chapter, t, intro)
-    if (walk && t > this.lastStep + 0.31) {
-      this.rustle(320, 0.34, 0.16)
-      this.rustle(1410, 0.075, 0.13)
-      this.lastStep = t
+    const step = stride === undefined ? -1 : Math.floor(stride / Math.PI)
+    if (step >= 0 && step !== this.lastStep) {
+      const side = step % 2 ? -1 : 1
+      this.rustle(295 + side * 27, 0.29, 0.14, 0.006, side * 0.12)
+      this.rustle(1490 + side * 91, 0.062, 0.11, 0.017, side * 0.14)
+      this.tone(94 + side * 6, 0.043, 0.094, 0, 'sine', 0.012)
     }
+    this.lastStep = step
     if (
       t < this.next ||
       (intro >= 0 && intro < 7) ||

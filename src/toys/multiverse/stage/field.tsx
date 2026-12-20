@@ -1,3 +1,4 @@
+import { Gaze } from './gaze'
 import { useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as T from 'three'
@@ -93,7 +94,11 @@ export function Field({ run }: StageProps) {
     const v = lit ? Math.max(0.002, k * (1 - r)) : 0
     thorns.current.scale.set(v, 1, v)
     eye.current.visible = beat === 'maw'
-    eye.current.position.set(k * 3.6, 2.731 + 0.214 * Math.sin(t), -k * 0.49)
+    eye.current.position.set(
+      k * 3.6,
+      2.731 + (settings.reduced ? 0 : 0.214 * Math.sin(t)),
+      -k * 0.49,
+    )
     last.current.visible = mark ? r > 0.51 : beat === 'maw' && k < 0.59
     if (settings.reduced) thorns.current.visible = v > 0.5
   })
@@ -140,22 +145,7 @@ export function Field({ run }: StageProps) {
         )
       })}
       <group ref={eye} visible={false}>
-        <pointLight color="#ffb947" intensity={3.7} distance={3.34} />
-        <mesh position-y={-0.845}>
-          <coneGeometry args={[0.87, 1.69, 36]} />
-          <meshBasicMaterial
-            color="#ffed99"
-            transparent
-            opacity={0.146}
-            depthWrite={false}
-            blending={T.AdditiveBlending}
-          />
-        </mesh>
-        <Halo at={[0, 0, 0]} size={1.56} />
-        <mesh>
-          <octahedronGeometry args={[0.195]} />
-          <meshBasicMaterial color="#fffdd4" />
-        </mesh>
+        <Gaze run={run} />
       </group>
     </group>
   )

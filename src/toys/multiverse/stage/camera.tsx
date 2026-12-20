@@ -1,4 +1,19 @@
 'use client'
+
+/**
+ * Import cameraBeat from './camera' in a chapter stage. Call once on the
+ * change that earns the shot, after closing the panel (never during render).
+ *
+ * cameraBeat(run, { at: [x, 1, z], distance: 5 })  // push in along the player's view
+ * cameraBeat(run, { at: [2, 1, 0], from: [5, 3, 4], seconds: 3 })  // reveal
+ *
+ * Positions are world coordinates. The camera eases in, holds and returns
+ * over two seconds by default. Portrait screens get extra room. A new cue
+ * replaces the old one. Moving, turning, zooming, a panel or a story scene
+ * cancels it. Reduced motion skips it. Puzzle and input clocks keep running.
+ */
+export { cameraBeat } from './cast/direction'
+import { direct } from './cast/direction'
 import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useRef } from 'react'
 import * as T from 'three'
@@ -181,7 +196,16 @@ function compose(run: Run, aspect: number) {
     target.set(-6.41, 0.85, -3.64)
     fov = small ? 55 : 37
   } else if (run.view.beat === 'twin') {
-    fov = revealShot(eye, target, run, small)
+    if (shot < 3) {
+      const k = settings.reduced ? 1 : ease(run.beatTime, 0, 1.32)
+      eye.set(
+        0.34 + 0.084 * k,
+        0.047 - 0.11 * k,
+        (small ? 1.65 : 1.34) - 0.11 * k,
+      )
+      target.set(0.066, -0.238, 0.025)
+      fov = small ? 54 : 36
+    } else fov = revealShot(eye, target, run, small)
   } else if (run.view.beat === 'embrace') {
     const k = settings.reduced ? 0.63 : ease(run.beatTime, 0, 6.5)
     eye.set(1.42 - 2.68 * k, 1.72 - 0.34 * k, (small ? 6.72 : 5.8) - 1.32 * k)
@@ -357,6 +381,7 @@ export function Director({ run, low }: StageProps & { low: boolean }) {
     if (!(camera instanceof T.PerspectiveCamera)) return
     const { mode, settings, shot } = run.view
     const fov = compose(run, size.width / size.height)
+    direct(run, eye, target, size.width < size.height)
     const key = mode + c + '-' + shot + '-' + (run.view.beat ?? '')
     const amount =
       last.current !== key || settings.reduced || mode !== 'play'
