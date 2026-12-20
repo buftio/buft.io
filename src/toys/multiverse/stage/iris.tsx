@@ -10,7 +10,7 @@ const lid = `
 
 const ocular = `
 varying vec2 uv0;
-uniform float t, zoom, shut, many, dark, aspect;
+uniform float t, zoom, shut, many, dark, aspect, fireCount;
 float n(vec2 p) {
  vec3 k=fract(vec3(p.xyx)*.1031);
  k+=dot(k,k.yzx+33.33);
@@ -64,7 +64,8 @@ void main(){
    color+=vec3(.96,.63,.37)*exp(-80.*length((lens+vec2(.118,-.067))*vec2(.64,2.)));
  }else{
    for(int i=0;i<9;i++){
-     float id=float(i)-4.;
+     if(float(i)>=fireCount)break;
+     float id=float(i)-(fireCount-1.)*.5;
      vec2 center=vec2(id*.056,.018-.003*id*id+.025*cos(2.1*id));
      vec2 fire=(lens-center)*5.63;
      color+=spark(fire,float(i)*3.);
@@ -112,6 +113,7 @@ function iris() {
     dark: { value: 0 },
     aspect: { value: 16 / 9 },
     many: { value: 0 },
+    fireCount: { value: 9 },
   }
 }
 

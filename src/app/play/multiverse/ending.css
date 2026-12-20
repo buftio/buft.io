@@ -112,3 +112,22 @@
     margin: 12px 3px 0;
   }
 }
+.mv-decide .mv-choice button:enabled:is(:hover, :focus-visible) {
+  background: radial-gradient(ellipse at 15% 0%, #ffb44b3d, #b5804417);
+  border-color: #ffcf84;
+}
+.mv-decide .mv-choice button:enabled:is(:hover, :focus-visible) svg {
+  color: #fff0c7;
+  filter: drop-shadow(0 0 6px #ffa430bc);
+}
+.mv:not([data-reduced]) .mv-decide .mv-choice button:enabled {
+  transition:
+    transform 180ms,
+    border-color 180ms;
+  &:is(:hover, :focus-visible) {
+    transform: translateY(-3px);
+  }
+  &:active {
+    transform: scale(0.98);
+  }
+}
