@@ -3,10 +3,11 @@ import { useRef } from 'react'
 import * as T from 'three'
 import { hullGeometry } from '@/cameos/lamplighters/models'
 import { Flowers, LakeWater } from '../stage/lake-water'
-import { Camp } from '../stage/shore'
-import { Drift, Figurine } from '../stage/craft'
+import { Rock, hearth, ledge, reeds } from '../stage/shore'
+import { Drift, Figurine, SetPiece } from '../stage/craft'
 import { Guests } from '../stage/meeting'
 import { Traveller } from '../stage/cast'
+import { Penumbra } from './penumbra'
 import { Waterline } from './waterline'
 import { Motes, Plume } from './effects'
 import { ease, move, arc, mix, see, type Cue, type Take, type V } from './take'
@@ -21,6 +22,17 @@ const fireBed = [
   [3.4, -3.84],
   [-1.81, 4.05],
   [1.76, 3.98],
+]
+const closeRing = [
+  [-2.129, 3.624],
+  [-3.507, 1.176],
+  [-3.456, -1.662],
+  [-2.188, -4.208],
+  [0.019, -5.68],
+  [2.688, -4.1],
+  [3.714, -1.713],
+  [3.433, 1.269],
+  [0.791, 4.31],
 ]
 const candles = Array.from({ length: 9 }, (_, i) => [
   (i - 4) * 2.13,
@@ -90,7 +102,17 @@ export function lakeCamera(t: Take) {
     )
     return
   }
-  if (id === 'four' || id === 'one' || id === 'fall') {
+  if (id === 'fall') {
+    t.look(
+      move(
+        see([-1.59, 8.112, 12.2], [0.12, -0.161, 0.722], 37.18, 4, 0, 0.084),
+        see([0.815, 10.04, 11.46], [0, -0.273, 0.393], 37.68, 5, 0, -0.039),
+        k,
+      ),
+    )
+    return
+  }
+  if (id === 'four' || id === 'one') {
     const distant = id === 'one'
     t.look(
       distant
@@ -256,7 +278,14 @@ function Candle({ take: t }: Cue) {
 }
 export function Lake({ take: t }: Cue) {
   const { id, run } = t
-  const layout = id === 'step' ? crossing : id === 'rise' ? candles : fireBed
+  const layout =
+    id === 'step'
+      ? crossing
+      : id === 'rise'
+        ? candles
+        : id === 'fall'
+          ? closeRing
+          : fireBed
   const fire = (i: number, r: boolean) => power(t, i, r)
   return (
     <>
@@ -278,6 +307,27 @@ export function Lake({ take: t }: Cue) {
             gravity={0.51}
           />
         ))}
+      {id === 'rise' && (
+        <>
+          <Penumbra take={t} />
+          <Motes
+            take={t}
+            at={[0.06, 0.452, 1.81]}
+            spread={[8.671, 0.618, 1.32]}
+            span={3.358}
+            size={0.03}
+            flow={[-0.797, 1.09, 0.27]}
+            speed={0.788}
+            tint="#ffbc4f"
+            power={4.621}
+            start={1.13}
+            wind={-0.11}
+            gravity={0.13}
+            density={509}
+            seed={838}
+          />
+        </>
+      )}
       <LakeWater run={run} low={false} resolution={2} />
       <group position-y={-0.055}>
         <Flowers run={run} wide layout={layout} brightness={fire} />
@@ -292,7 +342,31 @@ export function Lake({ take: t }: Cue) {
       ) : id === 'wick' ? (
         <Candle take={t} />
       ) : id !== 'lotus' ? (
-        <Camp run={run} />
+        <>
+          <Rock />
+          <SetPiece build={ledge} />
+          <SetPiece build={reeds} />
+          <SetPiece
+            build={hearth}
+            position={[-0.91, 0.47, 0.57]}
+            scale={0.57}
+          />
+          <group position={[0.12, 0.298, 0.76]} rotation-y={-1.16} scale={1.43}>
+            <Traveller run={run} seated />
+          </group>
+          <pointLight
+            position={[-1.13, 1.18, 2.109]}
+            color={id === 'rise' || id === 'loss' ? '#ffa141' : '#85baff'}
+            intensity={18.38}
+            distance={4.299}
+          />
+          <pointLight
+            position={[0.93, 2.311, -0.674]}
+            color="#4b9cff"
+            intensity={24.15}
+            distance={5.678}
+          />
+        </>
       ) : null}
       {id !== 'step' && (
         <Motes

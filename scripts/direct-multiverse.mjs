@@ -21,7 +21,7 @@ const {
 })
 if (!dir)
   throw Error(
-    'Usage: node scripts/direct-multiverse.mjs review|render OUTPUT [slates…]',
+    'Usage: node scripts/direct-multiverse.mjs review|render|art OUTPUT [slates…]',
   )
 const root = path.resolve(dir)
 const pool = ids.length ? ids.map(slate) : slates
@@ -31,7 +31,7 @@ const notes = values.notes
 const render = op === 'render'
 const width = Number(values.width ?? (render ? 1920 : 768))
 const count = Number(values.samples ?? (render ? 3 : 1))
-const ext = values.png ? 'png' : 'jpg'
+const ext = render || values.png ? 'png' : 'jpg'
 if (
   !Number.isInteger(width) ||
   width % 16 ||
@@ -142,7 +142,17 @@ async function record() {
   const base = path.join(root, render ? 'plates' : 'review')
   const { pageFor, browser } = await browserUnit()
   try {
+    if (op === 'art') {
+      const { page, check } = await pageFor(path.join(root, 'art'))
+      console.log(
+        await page.evaluate(() => window.studio.art()),
+        'pieces of artwork',
+      )
+      check()
+      return
+    }
     for (const s of pool) {
+      if (s.id === 'title' || s.id === 'shut') continue
       const out = path.join(base, s.id)
       const want = frames(s)
       if (want.some((i) => i < 0 || i >= s.frames || !Number.isInteger(i)))
@@ -177,7 +187,11 @@ async function record() {
       for (let i = 0; i < want.length; i += 18) {
         scene = await page.evaluate(
           ([frames, count, ext]) => window.studio.capture(frames, count, ext),
-          [want.slice(i, i + 18), count, ext],
+          [
+            want.slice(i, i + 18),
+            !values.samples && render && s.id === 'shuttle' ? 5 : count,
+            ext,
+          ],
         )
         check()
       }
@@ -195,5 +209,5 @@ async function record() {
     await browser.close()
   }
 }
-if (op === 'review' || op === 'render') await record()
+if (op === 'review' || op === 'render' || op === 'art') await record()
 else throw Error('Unknown operation ' + op)

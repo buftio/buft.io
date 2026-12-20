@@ -66,3 +66,47 @@ test('kick, snuff, drop and coda share one clock', () => {
     assert.equal(cue.source, 0)
   }
 })
+
+import { artwork, layer } from '../src/toys/multiverse/director/cards.ts'
+test('the strike takes four frames, and the full-size title follows the blink', () => {
+  for (const [when, key] of [
+    [19, 'louder'],
+    [32.5, 'watch'],
+    [58, 'burn'],
+  ]) {
+    for (let n = -1; n <= 4; n++) {
+      assert.equal(
+        layer('main', when * rate + n).card,
+        'main-' + key + Math.min(n + 1, 4),
+      )
+    }
+  }
+  for (const [n, name] of [
+    [5046, 'title'],
+    [5159, 'title'],
+    [5160, 'play'],
+    [5286, 'closed'],
+  ]) {
+    const frame = layer('main', n)
+    assert.equal(frame.card, 'main-' + name)
+    assert.ok(!frame.black && !frame.mask)
+  }
+  for (let n = 5042; n < 5046; n++) assert.ok(layer('main', n).black)
+  assert.equal(layer('x', 59).card, 'x-safe')
+  assert.equal(layer('x', 60).card, 'x-safe')
+  assert.equal(layer('x', 65).card, 'x-lost')
+  assert.equal(layer('x', 930).card, 'x-play')
+  assert.equal(layer('x', 1056).card, 'x-closed')
+  assert.equal(layer('main', 3840).card, '')
+  assert.equal(layer('x', 840).card, '')
+})
+test('a closing lid holds the previous image, an opening lid uses the next one', () => {
+  const assets = artwork()
+  for (const [edit, starts] of Object.entries(blinks))
+    for (const f of starts) {
+      assert.equal(layer(edit, f).id, cut(edit, f - 1).id)
+      assert.equal(layer(edit, f).source, cut(edit, f - 1).source)
+      assert.ok(assets.includes(layer(edit, f).mask))
+      assert.equal(layer(edit, f + 4).id, cut(edit, f + 4).id)
+    }
+})

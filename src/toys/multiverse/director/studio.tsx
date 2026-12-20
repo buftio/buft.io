@@ -8,6 +8,7 @@ import {
 import * as T from 'three'
 import { type Id, rate } from './edit'
 import { Take, type Notes } from './take'
+import { art } from './art'
 import { lens } from './glass'
 import { Company, block, frame } from './sets'
 
@@ -143,4 +144,4 @@ async function capture(frames: number[], count: number, ext: string) {
   }
   return measure()
 }
-Object.assign(window, { studio: { open, capture } })
+Object.assign(window, { studio: { open, capture, art: () => art(send) } })

@@ -34,7 +34,7 @@ import { Tally } from './tally'
 import { patina } from './ground'
 import { Flowers, LakeWater } from './lake-water'
 
-function hearth(m: Model) {
+export function hearth(m: Model) {
   const rnd = random(85)
   for (let i = 0; i < 14; i++) {
     const a = (i * tau) / 14,
@@ -309,7 +309,7 @@ export function Rock({ play = false }: { play?: boolean }) {
     </mesh>
   )
 }
-function reeds(m: Model) {
+export function reeds(m: Model) {
   const rnd = random(897)
   for (let i = 0; i < 31; i++) {
     const a = (tau * i) / 31,
@@ -324,7 +324,7 @@ function reeds(m: Model) {
       reed(m, rnd, x * 1.1, z * 1.14, 0.22 + rnd() * 0.32)
   }
 }
-function ledge(m: Model) {
+export function ledge(m: Model) {
   const rnd = random(551)
   m.box(
     '#736274',
@@ -360,7 +360,7 @@ function ledge(m: Model) {
     )
   }
 }
-export function Camp({ run }: StageProps) {
+function Camp({ run }: StageProps) {
   const { shot, mode } = run.view
   const title = mode === 'title'
   return (

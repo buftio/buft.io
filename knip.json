@@ -12,5 +12,6 @@
     "scripts/**/*.{cjs,mjs,ts}",
     "tests/**/*.mjs"
   ],
+  "ignoreBinaries": ["ffmpeg"],
   "ignoreExportsUsedInFile": false
 }
