@@ -57,13 +57,13 @@ function sound(file, drum) {
   const level = drum ? 0.619 / peak : Math.min(0.154 / loud, 0.691 / peak)
   return { pcm, begin, level, n }
 }
-export function orchestraPit(root, render) {
+export function orchestraPit(root, render, seconds = []) {
   const desks = new Map()
   for (const entry of orchestra(root)) {
     if (!desks.has(entry.part)) desks.set(entry.part, [])
     desks.get(entry.part).push(entry)
   }
-  const turns = new Map()
+  const turns = new Map(seconds.map((key) => [key, 1]))
   function choose(part, note) {
     const list = desks.get(part)
     if (!list) throw Error('Unknown instrument ' + part)

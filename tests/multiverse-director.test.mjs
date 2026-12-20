@@ -1,3 +1,4 @@
+import { extra, joinAt } from '../src/toys/multiverse/director/joins.ts'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
@@ -22,26 +23,59 @@ test('both edits are continuous and every shutter sample has a source plate', ()
       const { frames, start } = slate(id)
       assert.ok(Number.isInteger(source) && source >= 0 && source < frames)
       if (edit === 'main') assert.equal(start + source, f)
-      if (lid > 0) assert.ok(blinks[edit].some((b) => b <= f && b + 6 > f))
+      if (lid > 0) assert.ok(blinks[edit].some((b) => b <= f && b + 7 > f))
       if (previous) assert.ok(f > 0 && lid < 1)
     }
     assert.throws(() => cut(edit, length), /out of range/)
   }
-  assert.ok(main.every((s) => s.start % 15 === 0 && s.frames > 0))
+  assert.ok(main.every((s) => s.frames > 0))
+  assert.deepEqual(
+    [...new Set(main.map((s) => s.chapter))].sort((a, b) => a - b),
+    Array.from({ length: 11 }, (_, i) => i),
+  )
+  assert.ok(slate('dawn').frames > 4 * rate)
+  assert.ok(slate('kick').frames > slate('maw').frames * 2)
 })
 
-test('the lid crosses two black frames with a clean plate on either side', () => {
+test('scares leave an aperture open, the only full blinks are on the titles', () => {
+  assert.deepEqual(
+    blinks.main.filter((f) => f < 64 * rate).map((f) => cut('main', f).id),
+    ['stands', 'two'],
+  )
   for (const [edit, starts] of Object.entries(blinks)) {
+    const title = edit === 'main' ? 5040 : 930
+    for (let f = 0; f < title; f++) assert.ok(!layer(edit, f).black)
     for (const start of starts) {
-      const length = edit === 'x' && start > 60 && start < 1050 ? 4 : 6
-      const values = Array.from({ length }, (_, j) => cut(edit, start + j).lid)
-      assert.deepEqual(
-        values.filter((l) => l === 1),
-        [1, 1],
-      )
+      const partial = start < title
+      const length = partial ? 7 : 6
+      const lids = Array.from({ length }, (_, i) => cut(edit, start + i).lid)
+      assert.equal(lids.filter((l) => l === 1).length, partial ? 0 : 2)
       assert.equal(cut(edit, start - 1).lid, 0)
       assert.equal(cut(edit, start + length).lid, 0)
-      assert.ok(values.every((l) => l > 0 && l <= 1))
+      assert.ok(lids.every((x) => x > 0 && x <= 1))
+    }
+  }
+})
+
+test('each optical transition uses moving footage past the cut', () => {
+  for (const [edit, total] of Object.entries(duration)) {
+    for (let f = 0; f < total; f++) {
+      const visible = layer(edit, f)
+      const outside = joinAt(edit, f)
+      for (const part of [visible, outside].filter(Boolean)) {
+        assert.ok(
+          part.source >= 0 &&
+            part.source < slate(part.id).frames + extra(part.id),
+        )
+      }
+      if (!outside) continue
+      assert.ok(f < (edit === 'main' ? 64 : 14) * rate)
+      assert.ok(!visible.mask && !visible.black)
+      assert.notEqual(outside.id, visible.id)
+      const prior = joinAt(edit, f - 1) ?? layer(edit, f - 1)
+      assert.equal(prior.id, outside.id)
+      assert.equal(prior.source + 1, outside.source)
+      assert.ok(outside.progress > 0 && outside.progress < 1)
     }
   }
 })
@@ -51,7 +85,7 @@ test('kick, snuff, drop and coda share one clock', () => {
   assert.equal(kickTime('kick', last / rate), impact.interrupted)
   assert.equal(kickTime('bell', 0), impact.hit)
   assert.ok(Math.abs(impact.hit - impact.interrupted - 0.05) < 1e-9)
-  assert.equal(cut('x', 419).source, last)
+  assert.equal(cut('x', 536).source, last)
   for (const [edit, at, id] of [
     ['main', 64, 'snuff'],
     ['main', 70, 'bell'],
@@ -67,20 +101,46 @@ test('kick, snuff, drop and coda share one clock', () => {
   }
 })
 
-import { artwork, layer } from '../src/toys/multiverse/director/cards.ts'
-test('the strike takes four frames, and the full-size title follows the blink', () => {
-  for (const [when, key] of [
-    [19, 'louder'],
-    [32.5, 'watch'],
-    [58, 'burn'],
+import {
+  artwork,
+  layer,
+  questions,
+} from '../src/toys/multiverse/director/cards.ts'
+test('three questions appear once in order, and only the request follows', () => {
+  assert.deepEqual(Object.values(questions), [
+    'What is this world?',
+    'Who blinks?',
+    'Why should I care?',
+  ])
+  for (const [edit, end, expected] of [
+    ['main', 3840, ['world', 'blink', 'care', 'out']],
+    ['x', 840, ['safe', 'lost', 'blink', 'out']],
   ]) {
-    for (let n = -1; n <= 4; n++) {
-      assert.equal(
-        layer('main', when * rate + n).card,
-        'main-' + key + Math.min(n + 1, 4),
-      )
+    const entries = []
+    let previous = ''
+    for (let f = 0; f < end; f++) {
+      const { card, opacity } = layer(edit, f)
+      if (card && card !== previous) entries.push(card)
+      if (card) assert.ok(opacity > 0 && opacity <= 1)
+      previous = card
     }
+    assert.deepEqual(
+      entries,
+      expected.map((s) => edit + '-' + s),
+    )
   }
+  for (const [frame, id] of [
+    [192, 'dawn'],
+    [1561, 'lotus'],
+    [2421, 'one'],
+  ]) {
+    const shot = layer('main', frame)
+    assert.equal(shot.id, id)
+    assert.equal(shot.opacity, 1)
+  }
+})
+
+test('the full-size title follows the blink', () => {
   for (const [n, name] of [
     [5046, 'title'],
     [5159, 'title'],
@@ -105,7 +165,11 @@ test('a closing lid holds the previous image, an opening lid uses the next one',
   for (const [edit, starts] of Object.entries(blinks))
     for (const f of starts) {
       assert.equal(layer(edit, f).id, cut(edit, f - 1).id)
-      assert.equal(layer(edit, f).source, cut(edit, f - 1).source)
+      const before = cut(edit, f - 1)
+      assert.equal(
+        layer(edit, f).source,
+        before.source + Math.min(1, extra(before.id)),
+      )
       assert.ok(assets.includes(layer(edit, f).mask))
       assert.equal(layer(edit, f + 4).id, cut(edit, f + 4).id)
     }
@@ -140,6 +204,7 @@ function cues(edit) {
   conduct(
     {
       mark,
+      finale: () => {},
       bell: play('bell'),
       choke: play('choke'),
       blow: play('drum'),
@@ -193,8 +258,28 @@ test('the second trail arrives five frames after the first on the third step', (
     ],
   )
   assert.equal(steps.length, 12)
-  assert.deepEqual(
-    score.filter((v) => v.event === 'world').map((v) => v.part),
-    [1, 2, 3, 4, 5, 6, 7, 8, 9],
-  )
+})
+test('the first percussion waits for Dawnhold, and only the snuff stops the score', () => {
+  assert.deepEqual(gaps, { main: [[64, 66]], x: [[14, 14.5]] })
+  for (const edit of ['main', 'x']) {
+    const [snuff] = gaps[edit][0]
+    const start =
+      edit === 'main' ? slate('castle').start : slate('outposts').start
+    const before = cues(edit).filter((v) => v.at < snuff)
+    const hits = before.filter((v) => v.event === 'hit' || v.event === 'drum')
+    assert.ok(hits.length > 0 && hits.every((v) => v.at * rate >= start))
+    assert.ok(hits.every((v, i) => !i || v.at - hits[i - 1].at > 0.05))
+    assert.ok(before.every((v) => !['choke', 'bell', 'drum'].includes(v.event)))
+    assert.deepEqual(
+      before.filter((v) => v.event === 'damped bell').map((v) => v.at),
+      edit === 'main' ? [27.443] : [],
+    )
+    assert.deepEqual(
+      before
+        .filter((v) => v.event === 'pitched' && v.part >= 62)
+        .slice(0, 2)
+        .map((v) => v.part),
+      [62, 69],
+    )
+  }
 })

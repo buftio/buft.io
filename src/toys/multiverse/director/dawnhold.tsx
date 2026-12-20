@@ -9,7 +9,8 @@ import { greatWall, whaleRib, village, relief } from '../stage/citadel'
 import { hand, queen } from '../stage/kingdom'
 import { Floor, cable } from '../stage/ground'
 import { SetPiece, Shade, Halo, tau } from '../stage/craft'
-import { Traveller } from '../stage/cast'
+import { Carrier } from './carried'
+import { local } from '../stage/shops'
 import { Motes } from './effects'
 import { Pilgrim } from './pilgrim'
 import { Sky } from './horizon'
@@ -17,14 +18,14 @@ import { ease, move, orbit, see, type Cue, type Take } from './take'
 
 export function ford(t: Take) {
   if (['castle', 'place', 'two', 'grip', 'wait', 'snuff'].includes(t.id))
-    t.block({ save: { pack: ['Paper lantern'], flame: t.id !== 'two' } })
+    t.block({ save: { pack: ['Paper lantern'], flame: true } })
 }
 export function royalCamera(t: Take) {
   const { id, dolly: p, s } = t
   t.dark = true
   t.grade({ glow: 0.97, sat: 1.05, exposure: 1.03, warmth: 0.048 })
   if (id === 'castle') {
-    const rise = ease(s, 0.238, 1.881)
+    const rise = ease(s, 0.343, 2.134)
     t.grade({
       glow: 0.729,
       exposure: 0.927,
@@ -41,8 +42,8 @@ export function royalCamera(t: Take) {
         ],
         [
           -0.77,
-          1.98 + 1.46 * ease(s, 0.16, 1.61),
-          3.92 - 10.89 * ease(s, 0, 1.91),
+          1.593 + 1.847 * ease(s, 0.22, 1.91),
+          4.461 - 11.431 * ease(s, 0.184, 2.187),
         ],
         44 + 7.34 * p,
         13 - 9 * rise,
@@ -74,11 +75,19 @@ export function royalCamera(t: Take) {
     )
   }
   if (id === 'place' || id === 'two') {
-    t.run.t = 3.9
+    t.run.t = 3.9 + (id === 'two' ? s : s - 1.11) * 0.263
     if (id === 'two')
       t.grade({ glow: 0.51, exposure: 0.49, sat: 0.48, warmth: -0.39 })
+    const push = id === 'two' ? ease(s, 0.294, 1.969) : 0
     return t.look(
-      see([-0.596, 2.41, -4.939], [-0.565, 0.907, 1.92], 23.5, 14, 6.77, 0.037),
+      see(
+        [-0.596, 2.41 - 0.496 * push, -4.939 + 1.47 * push],
+        [-0.565, 0.907 + 0.162 * push, 1.92],
+        23.5,
+        14,
+        6.77 - 1.473 * push,
+        0.037 - 0.044 * push,
+      ),
     )
   }
   if (id === 'child')
@@ -178,11 +187,11 @@ function Balcony({ take: t }: Cue) {
     wave = useRef<T.Group>(null)
   useFrame(() => {
     const again = t.id === 'again'
-    const phase = again ? t.s + 0.934 : t.s
+    const phase = again ? t.s + 2.55 : t.s
     crown.current!.rotation.y =
       0.178 - (again ? 0.486 * ease(t.s, -0.088, 0.362) : 0)
     crown.current!.rotation.x = 0.084 + 0.048 * Math.cos(phase * 6.89)
-    wave.current!.rotation.z = -0.914 + 0.572 * Math.sin(phase * 10.73 - 0.947)
+    wave.current!.rotation.z = -0.914 + 0.561 * Math.sin(phase * 6.433 - 0.947)
   })
   return (
     <group position={[-0.72, -0.17, -8.03]}>
@@ -290,6 +299,51 @@ function plaza(m: Model) {
   }
 }
 
+function Citizens({ take }: Cue) {
+  const square = useRef<T.Group>(null)
+  useFrame(() => {
+    square.current!.children.forEach((villager, i) => {
+      const d = i % 2 === 0 ? -1 : 1
+      const watch = ease(take.s, 0.179 + 0.052 * i, 0.782 + 0.071 * i)
+      villager.rotation.y = d * (-0.42 - 1.513 * watch)
+      villager.rotation.z = 0.041 * Math.sin(take.s * 3.6 + i * 3.12)
+    })
+  })
+  return (
+    <group ref={square}>
+      {Array.from({ length: 18 }, (_, i) => {
+        const d = i % 2 === 0 ? -1 : 1
+        const coat = [
+          '#27aba1',
+          '#b1463f',
+          '#3759ba',
+          '#d58827',
+          '#793bc4',
+          '#d36445',
+          '#246381',
+        ][i % 7]
+        const skin = ['#ffa774', '#a75838', '#f9cc7d', '#693327'][i % 4]
+        const scale = i % 4 === 1 ? 0.73 : 1.06 + 0.11 * Math.sin(i * 4.73)
+        return (
+          <group
+            key={i}
+            position={[
+              -0.71 + d * (1.801 + 0.23 * Math.cos(i)),
+              0.054,
+              5.74 - Math.floor(i / 2) * 1.12 + 0.27 * Math.sin(i * 2.37),
+            ]}
+          >
+            <SetPiece
+              build={(m) => local(m, [0, 0, 0], scale, coat, ink, skin)}
+            />
+            <Shade r={0.43 * scale} />
+          </group>
+        )
+      })}
+    </group>
+  )
+}
+
 function Square({ take: t }: Cue) {
   const reverse = t.id === 'place' || t.id === 'two'
   const dark = t.id === 'two'
@@ -300,6 +354,7 @@ function Square({ take: t }: Cue) {
       {!reverse && <Balcony take={t} />}
       {t.id === 'castle' && (
         <>
+          <Citizens take={t} />
           <SetPiece build={summit} />
           <SetPiece build={village} />
           <SetPiece build={relief} />
@@ -334,7 +389,7 @@ function Square({ take: t }: Cue) {
       {(reverse || t.id === 'castle') && (
         <>
           <group position={[-0.078, 0.079, 1.99]} rotation-y={-2.943}>
-            <Traveller run={t.run} />
+            <Carrier take={t} power={dark ? 0.062 : 1.9} />
             <Shade r={0.443} />
           </group>
           {dark ? (

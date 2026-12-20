@@ -96,11 +96,16 @@ function Stripe({ take: t }: Cue) {
     lamp = useRef<T.PointLight>(null)
   const moth = useRef<T.Group>(null)
   useFrame(() => {
-    const open = ease(t.s, 0.65, 1.25)
+    const open = ease(t.s, 0.61, 1.48)
+    const lift = ease(t.s, 1.94, 2.73)
     mat.current!.uniforms.both.value = 1 - open
     lamp.current!.intensity = 0.62 + open * 2.88
-    moth.current!.rotation.z = 0.06 * Math.cos(t.s * 3.77)
-    moth.current!.position.y = 0.022 * Math.sin(t.s * 5)
+    moth.current!.rotation.z = 0.06 * Math.cos(t.s * 3.77) + 0.14 * lift
+    moth.current!.position.set(
+      -0.174 * lift,
+      0.022 * Math.sin(t.s * 5) + 0.122 * lift,
+      0.36 * lift,
+    )
   })
   return (
     <>

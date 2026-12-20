@@ -13,8 +13,9 @@ import { ease, move, orbit, see, type Take, type Cue, type V } from './take'
 
 export const battle = ['maw', 'ring', 'sweep', 'breach', 'outposts']
 
+const lighting = [54.31, 54.63, 54.885, 55.074, 55.23]
 function ignition(t: Take, i: number) {
-  const when = t.id === 'outposts' ? 0.025 + i * 0.125 : 54 + 0.25 * i
+  const when = t.id === 'outposts' ? 0.025 + i * 0.125 : lighting[i]
   const now = t.id === 'outposts' ? t.s : t.screen
   const gutter = t.id === 'outposts' ? 0.914 : 57
   const loss =
@@ -53,7 +54,7 @@ export function siegeCamera(t: Take) {
     )
   }
   if (id === 'ring') {
-    const k = ease(s, 0.63, 1.95)
+    const k = ease(s, 0.233, 1.48)
     return t.look(
       orbit(
         [0, 1.347, 0],
@@ -67,7 +68,7 @@ export function siegeCamera(t: Take) {
     )
   }
   if (id === 'sweep') {
-    const flash = Math.exp(-(((s - 0.836) / 0.138) ** 2))
+    const flash = Math.exp(-(((s - 0.693) / 0.129) ** 2))
     t.grade({ flare: [0.53, 0.56, flash * 1.331], glow: 0.739 })
     return t.look(
       move(
@@ -118,7 +119,7 @@ function LightHouse({ take: t, i }: Cue & { i: number }) {
   const lamp = useRef<T.PointLight>(null)
   const shaft = useRef<T.MeshBasicMaterial>(null)
   const on =
-    t.id === 'outposts' ? 0.024 + i * 0.125 : 54 + i * 0.25 - t.shot.start / 60
+    t.id === 'outposts' ? 0.024 + i * 0.125 : lighting[i] - t.shot.start / 60
   useFrame(() => {
     const k = ignition(t, i)
     const pulse = k * Math.exp(-Math.abs(t.s - on - 0.032) * 12)
@@ -201,7 +202,7 @@ function Sentinel({ take: t }: Cue) {
     const depart = onward ? ease(t.s, -0.14, 1.89) : 0
     const x = onward
       ? 0.264 + 3.613 * depart
-      : -0.937 + 1.23 * ease(t.s, 0, 1.53)
+      : -0.709 + 0.997 * ease(t.s, 0, 0.99)
     g.position.set(
       x,
       2.393 + 0.121 * Math.sin(t.screen * 4),

@@ -7,6 +7,8 @@ import { Rock, hearth, ledge, reeds } from '../stage/shore'
 import { Drift, Figurine, SetPiece } from '../stage/craft'
 import { Guests } from '../stage/meeting'
 import { Traveller } from '../stage/cast'
+import { Glove } from './gauntlet'
+import { Carrier, Kindle, Lamplight } from './carried'
 import { Penumbra } from './penumbra'
 import { Waterline } from './waterline'
 import { Motes, Plume } from './effects'
@@ -42,8 +44,12 @@ const crossing = [[-1.09, -0.85], [1.18, -0.69], ...fireBed.slice(2)]
 function power(t: Take, i: number, reflection: boolean) {
   const { s, id } = t
   const time = s + (reflection ? 0.57 : 0)
+  if (id === 'dawn') {
+    const ignite = Math.abs(4 - i) * 0.173 - 0.155
+    return 0.19 + 0.81 * ease(s, ignite - 0.13, ignite + 0.13)
+  }
   if (id === 'step') return 0
-  if (id === 'lotus') return i ? 1 : 1 - ease(time, 0.88, 1.06)
+  if (id === 'lotus') return i ? 1 : 1 - ease(time, 2.423, 2.72)
   if (id === 'rise') {
     const flash = 0.35 + i * 0.125
     const u = s - flash
@@ -64,10 +70,10 @@ function power(t: Take, i: number, reflection: boolean) {
       : 1 - ease(time, i === 3 ? 0.69 : 0.85, i === 3 ? 0.76 : 0.94)
   }
   if (id === 'one') {
-    if (i < 5) return 0
+    if (i < 3) return 0
     return i > 7
       ? 1
-      : 1 - ease(time, 0.62 + 0.13 * (i - 5), 0.71 + 0.13 * (i - 5))
+      : 1 - ease(time, 0.52 + 0.387 * (i - 3), 0.74 + 0.387 * (i - 3))
   }
   return i < 3 ? 0 : 1
 }
@@ -82,11 +88,39 @@ export function lakeCamera(t: Take) {
     warmth: -0.19,
     vignette: 0.78,
   })
+  if (id === 'dawn') {
+    const reveal = 1 - (1 - k) ** 2.5
+    const crane = ease(k, 0.02, 0.91)
+    const x = -1.62 * Math.sin(k * 3.38)
+    run.since = 35.8 + 0.88 * k
+    t.look(
+      see(
+        [x, 0.16 + 2.34 * crane, 6.49 + 8.16 * reveal],
+        [
+          x * 0.26,
+          -0.096 + 2.9 * ease(k, 0, 0.425) - 2.11 * ease(k, 0.445, 1),
+          3.82 * (1 - reveal),
+        ],
+        33.7 + 5.7 * reveal,
+        15.1 - 12 * reveal,
+        2.67 + 8.94 * reveal + 2.73 * crane,
+        0.011 - 0.062 * Math.sin(k * 3.63),
+      ),
+    )
+    t.grade({
+      exposure: 0.695,
+      warmth: 0.19,
+      glow: 1.214,
+      sat: 1.094,
+      vignette: 0.581,
+    })
+    return
+  }
   if (id === 'lotus') {
     t.look(
       move(
-        see([-0.34, 0.66, -2.48], [0.0, -0.37, -6.9], 35, 16, 4.27),
-        see([0.21, 0.45, -2.93], [0, -0.37, -6.9], 34, 13, 3.99),
+        see([-0.44, 0.48, -2.36], [0, 0.63, -6.9], 35, 16, 4.54),
+        see([0.31, 0.79, -2.99], [0, -0.247, -6.9], 34, 13, 3.99),
         k,
       ),
     )
@@ -164,42 +198,55 @@ export function lakeCamera(t: Take) {
     return
   }
   if (id === 'wick') {
-    run.beatTime = s < 3 ? 1.41 + s * 0.97 : 4.46 + (s - 3) * 2.7
+    run.since = 37.427 + 0.16 * k
+    run.beatTime = 3.357 + s * 0.951
     t.look(
       move(
-        see([0.315, 0.874, 1.864], [0.092, 0.637, 0.1], 28, 35, 1.574, 0.021),
-        see([-0.169, 0.787, 1.83], [-0.024, 0.67, 0.17], 26, 32, 1.536, -0.033),
+        see([-0.069, 0.872, 2.39], [0.279, 0.687, 0.245], 28, 23, 1.64, 0.023),
+        see(
+          [-0.281, 0.796, 1.93],
+          [0.019, 0.672, 0.17],
+          27.6,
+          23,
+          1.685,
+          -0.027,
+        ),
         k,
         ease(s, 0.49, 1.23),
       ),
     )
     t.grade({
-      exposure: 0.94 - 0.72 * ease(s, 0.56, 0.7) + 0.72 * ease(s, 2.97, 3.054),
+      exposure: 0.52 + 0.475 * ease(s, 1.02, 1.4),
       glow: 1.12,
       vignette: 0.89,
       warmth: -0.12,
-      flare: [0.51, 0.495, 1.6 * ease(s, 2.998, 3.09)],
+      flare: [
+        0.51,
+        0.495,
+        0.42 * ease(s, 1.063, 1.39) * (1 - ease(s, 1.42, 1.98)),
+      ],
     })
     return
   }
   if (id === 'cloak') {
-    const up = ease(s, 0.3, 2.03)
-    const past = ease(s, 2.16, 3.28)
+    run.since = 36.72 + 0.74 * k
+    const up = ease(s, 0.49, 2.31)
+    const past = ease(s, 2.12, 3.91)
     const aim: V = [
       0.636 - 0.787 * up - 0.53 * past,
-      0.81 + 0.796 * up - 0.227 * past,
+      0.852 + 0.754 * up - 0.227 * past,
       0.413 - 0.28 * up + 1.28 * past,
     ]
     const from = arc(
-      [1.34, 0.866, 1.36],
+      [1.326, 0.72, 1.428],
       [-0.867, 1.25, 1.83],
-      ease(s, 0, 2.16),
+      ease(s, -0.23, 3.35),
     )
     t.look(see(from, aim, 31 + up * 2.78, 27, 0, 0.052 - 0.138 * up))
     t.grade({
       exposure: 0.74,
       glow: 0.53,
-      gain: 1 - 0.94 * ease(s, 2.82, 2.981),
+      warmth: 0.17,
     })
     run.hero.walking = s > 1.29
     run.hero.stride = (s - 1.29) * 4.44
@@ -211,12 +258,9 @@ function Cloak({ take: t }: Cue) {
   const head = new T.Vector3()
   useFrame(() => {
     const k = ease(t.s, 0.23, 2.035)
-    const go = ease(t.s, 1.3, 3.62)
+    const go = ease(t.s, 1.384, 4.117)
     const actor3d = actor.current!
     actor3d.position.set(0.096 - 1.01 * go, -0.027, -0.14 + 1.9 * go)
-    actor3d.traverse((o) => {
-      if (o instanceof T.PointLight) o.intensity = 1.45
-    })
     actor.current!.rotation.y = 0.46 - 1.03 * k
   })
   useFrame(({ camera }) => {
@@ -235,7 +279,7 @@ function Cloak({ take: t }: Cue) {
   return (
     <>
       <group ref={actor}>
-        <Traveller run={t.run} />
+        <Carrier take={t} power={0.839} />
       </group>
       <pointLight
         position={[-0.26, 2.44, -0.72]}
@@ -256,12 +300,35 @@ function Cloak({ take: t }: Cue) {
 }
 function Candle({ take: t }: Cue) {
   const shadow = useRef<T.PointLight>(null)
+  const lamp = useRef<T.Group>(null)
   useFrame(() => {
-    const k = ease(t.s, 0.56, 0.72) - ease(t.s, 2.91, 3)
+    const k = 1 - ease(t.s, 1.03, 1.39)
+    const lift = ease(t.s, 0.98, 2.151)
+    lamp.current!.position.set(0.773 + 0.5 * lift, 1.027 + 0.43 * lift, 0.761)
+    lamp.current!.rotation.set(
+      -0.098,
+      -0.38,
+      -0.049 + 0.069 * Math.cos(t.s * 3.765),
+    )
     shadow.current!.intensity = 0.3 - 0.266 * k
   })
   return (
     <group position={[0, 0.011, 0]}>
+      <group ref={lamp}>
+        <Lamplight take={t} power={0.151} />
+        <group scale-x={-1}>
+          <Glove take={t} />
+        </group>
+      </group>
+      <Kindle
+        take={t}
+        lamp={lamp}
+        start={0.283}
+        end={1.126}
+        to={[0.022, 0.714, 0.273]}
+        bow={[-0.033, 0.205, -0.04]}
+        size={0.729}
+      />
       <Drift run={t.run} strength={0.022}>
         <Figurine build={hullGeometry} />
         <Guests run={t.run} />
@@ -271,7 +338,6 @@ function Candle({ take: t }: Cue) {
           position={[0, 0.76, 0.498]}
           distance={0.92}
         />
-        <Plume take={t} at={[0.013, 0.665, 0.265]} size={0.57} start={0.55} />
       </Drift>
     </group>
   )
@@ -281,7 +347,7 @@ export function Lake({ take: t }: Cue) {
   const layout =
     id === 'step'
       ? crossing
-      : id === 'rise'
+      : id === 'rise' || id === 'dawn'
         ? candles
         : id === 'fall'
           ? closeRing
@@ -333,7 +399,7 @@ export function Lake({ take: t }: Cue) {
         <Flowers run={run} wide layout={layout} brightness={fire} />
       </group>
       {id === 'lotus' && (
-        <Plume take={t} at={[0.02, -0.02, -6.9]} size={1.71} start={0.994} />
+        <Plume take={t} at={[0.02, -0.02, -6.9]} size={1.71} start={2.611} />
       )}
       {id === 'step' ? (
         <Waterline take={t} />
@@ -356,7 +422,11 @@ export function Lake({ take: t }: Cue) {
           </group>
           <pointLight
             position={[-1.13, 1.18, 2.109]}
-            color={id === 'rise' || id === 'loss' ? '#ffa141' : '#85baff'}
+            color={
+              id === 'rise' || id === 'loss' || id === 'dawn'
+                ? '#ffa141'
+                : '#85baff'
+            }
             intensity={18.38}
             distance={4.299}
           />

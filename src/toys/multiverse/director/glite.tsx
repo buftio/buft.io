@@ -2,7 +2,7 @@ import { useFrame } from '@react-three/fiber'
 import { useRef } from 'react'
 import * as T from 'three'
 import { Cafe } from '../stage/cafe'
-import { Traveller } from '../stage/cast'
+import { Carrier, Kindle } from './carried'
 import { SetPiece } from '../stage/craft'
 import { dessert, silverware } from './tea'
 import { Motes } from './effects'
@@ -12,7 +12,12 @@ import { ease, move, see, type Cue, type Take } from './take'
 
 export function salon(t: Take) {
   t.preRoll = 238
-  t.block({ save: { work: { words: t.id === 'sand' ? 2 : 3 } } })
+  t.block({
+    save: {
+      pack: t.id === 'cord' ? ['Paper lantern'] : [],
+      work: { words: t.id === 'sand' ? 2 : 3 },
+    },
+  })
 }
 export function salonCamera(t: Take) {
   const { id, s, dolly: p } = t
@@ -34,24 +39,34 @@ export function salonCamera(t: Take) {
     )
   }
   if (id === 'cord') {
-    const k = ease(s, 0.27, 1.82) * 0.837 + 0.163 * p
+    const higher = ease(s, 0.281, 1.193)
+    const sweep = ease(s, 1.046, 3.334)
+    const heat = ease(s, 0.93, 1.55)
     t.grade({
-      flare: [0.36, 0.7, 0.91 * Math.exp(-(((s - 0.33) / 0.066) ** 2))],
+      flare: [
+        0.5 + 0.171 * sweep,
+        0.622,
+        0.63 * Math.exp(-(((s - 1.198) / 0.183) ** 2)),
+      ],
+      warmth: -0.42 + 0.69 * heat,
+      exposure: 0.574 + 0.43 * heat,
+      glow: 0.657 + 0.14 * heat,
     })
-    return t.look(
-      move(
-        see(
-          [2.16, 2.28, -1.05],
-          [3.32, 2.415 - 0.18 * ease(s, 0, 0.33), -3.14],
-          38,
-          19,
-          2.29,
-          -0.104,
-        ),
-        see([1.37, 2.25, 4.4], [-0.05, 1.94, -0.54], 32, 11, 4.99, 0.029),
-        k,
-      ),
+    const hand = move(
+      see([1.52, 1.399, 0.238], [2.886, 1.491, -0.957], 38, 24, 1.894, -0.061),
+      see([1.83, 1.947, -0.211], [3.189, 2.932, -3.213], 37, 17, 3.338, -0.116),
+      higher,
+      ease(s, 0.53, 1.169),
     )
+    const lens = move(
+      hand,
+      see([0.953, 1.77, 5.78], [0.862, 2.011, -0.689], 34.7, 9, 5.89, 0.019),
+      sweep,
+      ease(s, 1.32, 2.91),
+    )
+    lens.from[0] += 0.548 * Math.sin(Math.PI * sweep)
+    lens.from[2] += 0.326 * p
+    return t.look(lens)
   }
   if (id === 'fork')
     return t.look(
@@ -75,14 +90,13 @@ export function Glite({ take: t }: Cue) {
   const lamp = useRef<T.PointLight>(null),
     key = useRef<T.PointLight>(null),
     dawn = useRef<T.DirectionalLight>(null)
-  const hand = useRef<T.Group>(null)
+  const lantern = useRef<T.Group>(null)
+  const bearer = useRef<T.Group>(null)
   const mouth = useRef<T.Group>(null)
-  const tip = new T.Vector3(),
-    grip = new T.Vector3()
   const cord = useRef<T.Object3D | undefined>(undefined)
   useFrame(() => {
     const s = t.s
-    const k = t.id === 'sand' ? 0 : t.id === 'cord' ? ease(s, 0.295, 0.454) : 1
+    const k = t.id === 'sand' ? 0 : t.id === 'cord' ? ease(s, 1.069, 1.377) : 1
     if (!cord.current)
       cafe.current!.traverse((o) => {
         if (o.position.y === 0.79 && o.position.z === 0.05) o.visible = false
@@ -90,21 +104,15 @@ export function Glite({ take: t }: Cue) {
       })
     if (cord.current) {
       const swing =
-        t.id === 'cord' ? ease(s, 0, 0.28) - ease(s, 0.31, 0.567) : 0
+        t.id === 'cord'
+          ? 0.25 * (ease(s, 0.786, 1.087) - ease(s, 1.18, 1.53))
+          : 0
       cord.current.scale.y = 1 + swing * 0.44
       cord.current.rotation.z =
-        -0.128 * Math.sin(10 * s) * Math.exp(-Math.max(0, s - 0.29) * 1.63)
-      if (hand.current) {
-        const h = hand.current
-        h.position.set(0, 0, 0)
-        h.getObjectByName('RightHand')!.getWorldPosition(grip)
-        grip.sub(h.getWorldPosition(tip))
-        cord.current.localToWorld(tip.set(0, -0.46, 0))
-        const exit = ease(s, 0.31, 0.84)
-        h.position
-          .copy(tip.sub(grip))
-          .add(new T.Vector3(0.022 + 1.65 * exit, -0.182 - exit * 1.09, 0.096))
-        h.visible = s < 0.82
+        -0.128 * Math.sin(7 * s) * k * Math.exp(-Math.max(0, s - 1.249) * 1.22)
+      if (bearer.current) {
+        const turn = ease(s, 1.54, 3.39)
+        bearer.current.rotation.y = -2.034 + 0.853 * turn
       }
     }
     const room = cafe.current!
@@ -138,7 +146,8 @@ export function Glite({ take: t }: Cue) {
       mouth.current.visible = laugh > 0.066
     }
     lamp.current!.intensity = 22 * k
-    key.current!.intensity = 8.34 * k
+    key.current!.intensity =
+      t.id === 'cord' ? 9.512 * ease(s, 1.201, 1.946) : 8.34 * k
     dawn.current!.intensity = t.id === 'sand' ? 3.63 : 0.43
   }, 3)
   return (
@@ -171,9 +180,20 @@ export function Glite({ take: t }: Cue) {
         </group>
       )}
       {t.id === 'cord' && (
-        <group ref={hand} rotation={[-0.68, -1.56, 0.36]} scale={1.35}>
-          <Traveller run={t.run} />
-        </group>
+        <>
+          <group ref={bearer} position={[3.896, 0, -0.953]} scale={1.773}>
+            <Carrier take={t} power={0.698} light={lantern} />
+          </group>
+          <Kindle
+            take={t}
+            lamp={lantern}
+            start={0.329}
+            end={1.147}
+            to={[3.17, 3.208, -3.183]}
+            bow={[-0.204, 0.232, 0.123]}
+            size={1.412}
+          />
+        </>
       )}
       {t.id === 'laugh' && (
         <group ref={mouth} position={[0, 0.163, 0.311]}>

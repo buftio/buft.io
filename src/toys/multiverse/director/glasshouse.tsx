@@ -6,7 +6,7 @@ import { apprentice, flask } from '@/travel/river/cargo'
 import { glass } from '../story/lens'
 import { bottles, arcade, lensBody } from '../stage/lens'
 import { Floor } from '../stage/ground'
-import { Traveller } from '../stage/cast'
+import { Carrier } from './carried'
 import { SetPiece, tau } from '../stage/craft'
 import { Marble } from './glassbead'
 import { Sky } from './horizon'
@@ -62,8 +62,8 @@ export function optics(t: Take) {
     return
   }
   const guest = id === 'stranger'
-  const push = guest ? 1 : ease(s, 0.032, 0.315)
-  const retreat = guest ? 1 : ease(s, 0.273, 0.948)
+  const push = guest ? 1 : ease(s, 0.061, 0.723)
+  const retreat = guest ? 1 : ease(s, 0.734, 2.456)
   if (guest) t.grade({ glow: 0.42, exposure: 0.48, sat: 0.61, warmth: -0.24 })
   t.look(
     move(
@@ -177,7 +177,7 @@ function Slide({ take: t }: Cue) {
   const guest = t.id === 'stranger'
   useFrame(() => {
     if (!token.current) return
-    const k = ease(t.s, -0.078, 0.286)
+    const k = ease(t.s, -0.188, 0.736)
     token.current.position.set(
       ...arc([-0.354, 1.46, 0.068], [0.023, 1.46, 0.019], k),
     )
@@ -207,7 +207,7 @@ function Slide({ take: t }: Cue) {
         <>
           <SetPiece build={giant} />
           <group ref={token} scale={0.238}>
-            <Traveller run={t.run} tiny />
+            <Carrier take={t} power={0.018} />
           </group>
           <pointLight
             position={[0.27, 1.987, 0.238]}

@@ -2,7 +2,7 @@
 
 The director is a local entry point. Run it from the repository root. The script bundles the stage, opens an isolated Chrome page and serves the bundle and local assets through Playwright request interception. The visitor app has no director route, query parameter, capture hook or trailer download.
 
-Use Node 26, `npm ci`, Chrome with WebGL 2, and FFmpeg with libx264, AAC, the ebur128 filter and ffprobe. Allow about 22 GB outside the repository for both cuts. Keep the same browser, graphics driver and fonts when comparing individual pixels. The title uses the site's Fraunces and Manrope alongside Georgia. The three crossed-out lines use pen paths in `lettering.ts`.
+Use Node 26, `npm ci`, Chrome with WebGL 2, and FFmpeg with libx264, AAC, the ebur128 filter and ffprobe. Allow about 22 GB outside the repository for both cuts. Keep the same browser, graphics driver and fonts when comparing individual pixels. The title uses the site's Fraunces and Manrope alongside Georgia. The three questions use Fraunces. Their timing lives in [cards.ts](../src/toys/multiverse/director/cards.ts).
 
 ## Rehearse a shot
 
@@ -71,8 +71,21 @@ done
 
 Only `prepare` needs a network connection. It caches individual CC0 instrument samples from [Versilian Studios Chamber Orchestra 2 Community Edition](https://versilian-studios.com/vsco-community/) at a pinned [source revision](https://github.com/sgossner/VSCO-2-CE/tree/440300901dfe9275fd84e0b7763af1f8443ae62e). The score, synthesis, sound effects and spatial mix are in [scripts/director](../scripts/director). The score borrows the game's bell partials, rustle filter, trill and detuning. It generates stereo at 48 kHz, exactly 800 samples per picture frame. The cue list and floating-point mix are in `work/`. The mastering pass measures the decoded AAC and rejects incorrect durations, format, loudness, peak or nonzero samples in a silent interval.
 
-The deliverables are `main.mp4`, `x.mp4`, their contact sheets and measurement reports, and full-resolution PNGs under `stills/`. Each still comes from the encoded film. Its manifest records the film frame, source plate and time in minutes, seconds and frames.
+The deliverables are `main.mp4`, `x.mp4`, 24-bit stereo WAVs, contact sheets, measurement reports and full-resolution PNGs under `stills/`. Each still comes from the encoded film. Its manifest records the film frame, source plate and time in minutes, seconds and frames.
+
+## Keep the approved ending
+
+The revised edit gives the first 64 seconds one continuous score. The opening harp leaves out F. The first percussion waits until Dawnhold. The snuff at 64 seconds is the only break before the footsteps and the F on the bell. The mix keeps a fixed trim so that changing the introduction leaves the ending at the same level. `finale()` restores the random seed and instrument variations of the approved take. The mastering report measures each movement separately, checks that loudness rises to the bell and rejects an extra silence.
+
+A fresh encode can still change the compressed sound and picture. For a revision where the ending has to match an existing film exactly, give the mastering command a fourth argument pointing to a separate copy of that approved film.
+
+```sh
+node scripts/finish-multiverse.mjs master "$out" main "$previous/main.mp4"
+node scripts/finish-multiverse.mjs master "$out" x "$previous/x.mp4"
+```
+
+Both sources need matching H.264 settings and a keyframe on the same shot. The landscape cut copies the original picture from the keyframe at 62.5 s, while Pip is on the rim. The sound joins at 64 s. The square cut copies picture from 14 s and audio from a complete AAC packet inside the pause at 14.08 s. The command checks the decoded audio against the reference from the start of the snuff. Run `stills` again after mastering.
 
 ## Revise a take
 
-Rerender the named shots without `--resume` after changing their set, lens or effects. Resume skips whole takes that already have every requested plate. Rerun `art` after changing type or eyelids. Use `node scripts/finish-multiverse.mjs proof "$out" main 1101 1144` to check specific finished frames before encoding. Rerun `picture` after visual changes, `score` after music changes, then `master` and `stills` for each affected cut.
+Rerender the named shots without `--resume` after changing their set, lens or effects. Resume fills missing plates. Some takes continue a few frames past the cut. These extra frames, called handles, keep the outgoing subject moving through each optical transition. [joins.ts](../src/toys/multiverse/director/joins.ts) sets their lengths and the type of transition. Re-render the outgoing take as well if you extend the overlap. Rerun `art` after changing type or eyelids. Use `node scripts/finish-multiverse.mjs proof "$out" main 1101 1144` to check specific finished frames before encoding. Rerun `picture` after visual changes, `score` after music changes, then `master` and `stills` for each affected cut.

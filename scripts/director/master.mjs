@@ -1,7 +1,12 @@
 import { spawnSync } from 'node:child_process'
-import { readFile, writeFile } from 'node:fs/promises'
+import { readFile, writeFile, rename } from 'node:fs/promises'
+import { spliceAudio, spliceVideo } from './splice.mjs'
 import path from 'node:path'
-import { duration, rate } from '../../src/toys/multiverse/director/edit.ts'
+import {
+  duration,
+  rate,
+  slate,
+} from '../../src/toys/multiverse/director/edit.ts'
 import { gaps } from './ensemble.mjs'
 import { hz, samples } from './players.mjs'
 
@@ -137,39 +142,96 @@ function streams(file, edit) {
   return streams
 }
 
-export async function master(root, edit) {
+function movements(decoded, edit) {
+  const [pause, resume] = gaps[edit][0]
+  const ranges =
+    edit === 'main'
+      ? [
+          ['wonder', 0, slate('lotus').start / rate],
+          ['unease', slate('lotus').start / rate, slate('castle').start / rate],
+          ['stakes', slate('castle').start / rate, pause],
+          ['footprints', resume, 70],
+          ['return', 70, 84],
+          ['title', 84, 90],
+        ]
+      : [
+          ['hook', 0, 145 / rate],
+          ['journey', 145 / rate, 537 / rate],
+          ['danger', 537 / rate, pause],
+          ['return', resume, 18],
+        ]
+  const sections = ranges.map(([name, from, to]) => ({
+    name,
+    from,
+    to,
+    ...meter(decoded.subarray(samples(from) * 8, samples(to) * 8)),
+  }))
+  const peak = sections.find((s) => s.name === 'return')
+  const first = sections.slice(0, 3)
+  if (
+    first.some(
+      (s, i) =>
+        s.truePeakDBTP >= peak.truePeakDBTP ||
+        s.integratedLUFS >= (first[i + 1] ?? peak).integratedLUFS,
+    )
+  )
+    throw Error('The build must crest at the bell ' + JSON.stringify(sections))
+  const pcm = asFloat(decoded)
+  let quiet = 0
+  for (let i = samples(0.05); i < samples(pause - 0.05); i++) {
+    quiet = pcm[2 * i] || pcm[2 * i + 1] ? 0 : quiet + 1
+    if (quiet >= samples(0.025)) throw Error('Unplanned silence at ' + i / hz)
+  }
+  return sections
+}
+
+export async function master(root, edit, reference) {
   const file = (ext) => path.join(root, 'work', edit + '-' + ext)
   const mix = await readFile(file('mix.f32'))
   if (mix.length !== ((duration[edit] * hz) / rate) * 8)
     throw Error('Wrong sample count for ' + edit)
   const pre = meter(mix)
-  const target = -14
-  let gainDB = target - pre.integratedLUFS
-  let ceilingDB = -2.1
+  const gainDB = edit === 'main' ? -1 : -0.7
+  const ceilingDB = -2.1
   const audio = file('audio.m4a')
-  for (let attempt = 0; attempt < 5; attempt++) {
-    run(
-      [
-        '-v',
-        'error',
-        '-y',
-        ...raw,
-        '-i',
-        'pipe:0',
-        '-c:a',
-        'aac',
-        '-b:a',
-        '320k',
-        audio,
-      ],
-      limit(mix, gainDB, ceilingDB),
+  const pcm = limit(mix, gainDB, ceilingDB)
+  run(
+    [
+      '-v',
+      'error',
+      '-y',
+      ...raw,
+      '-i',
+      'pipe:0',
+      '-c:a',
+      'aac',
+      '-b:a',
+      '320k',
+      audio,
+      '-c:a',
+      'pcm_s24le',
+      '-metadata',
+      'title=Someone Always Blinks',
+      path.join(root, edit + '-score.wav'),
+    ],
+    pcm,
+  )
+  const picture = file('picture.mp4')
+  if (reference) {
+    const old = decode(reference)
+    const original = old.subarray(samples(gaps[edit][0][0]) * 8)
+    const locked = file('locked.m4a')
+    await spliceAudio(audio, reference, edit, locked)
+    if (
+      !decode(locked)
+        .subarray(old.length - original.length)
+        .equals(original)
     )
-    const check = meter(decode(audio))
-    console.log('Pass', attempt + 1, check)
-    const delta = target - check.integratedLUFS
-    if (check.truePeakDBTP <= -1.3 && Math.abs(delta) <= 0.051) break
-    gainDB += delta
-    if (check.truePeakDBTP > -1.3) ceilingDB -= 1.6 + check.truePeakDBTP
+      throw Error('Decoded reference audio changed')
+    await rename(locked, audio)
+    const print = file('locked.mp4')
+    await spliceVideo(picture, reference, edit, print)
+    await rename(print, picture)
   }
   const movie = path.join(root, edit + '.mp4')
   run([
@@ -177,7 +239,7 @@ export async function master(root, edit) {
     'error',
     '-y',
     '-i',
-    file('picture.mp4'),
+    picture,
     '-i',
     audio,
     '-map',
@@ -197,7 +259,8 @@ export async function master(root, edit) {
   const result = meter(decoded)
   if (
     decoded.length < mix.length ||
-    Math.abs(result.integratedLUFS - target) > 0.151 ||
+    result.integratedLUFS < -19 ||
+    result.integratedLUFS > -13 ||
     result.truePeakDBTP >= -1
   )
     throw Error('Master out of range ' + JSON.stringify(result))
@@ -209,6 +272,7 @@ export async function master(root, edit) {
     gainDB,
     ceilingDB,
     decoded: result,
+    movements: movements(decoded, edit),
     silence: holds,
   }
   await writeFile(

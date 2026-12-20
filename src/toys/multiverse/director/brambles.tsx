@@ -54,7 +54,7 @@ function reach(t: Take, i: number) {
   if (t.id === 'maw')
     return 0.189 + 0.76 * ramp(t.s + 0.063 * Math.sin(i * 2.5), 0, 0.938)
   if (t.id === 'ring') return 0.95
-  if (t.id === 'sweep') return 0.95 - 0.818 * ease(t.s, 0.014 + phase, 0.964)
+  if (t.id === 'sweep') return 0.95 - 0.818 * ease(t.s, -0.12 + phase, 0.886)
   return 0.132 + ease(t.s, 0.593 + phase, 1.951) * (gap ? 0.86 : 0.149)
 }
 

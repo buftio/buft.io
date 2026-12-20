@@ -58,6 +58,8 @@ export function block(t: Take) {
   if (t.shot.chapter === 1) salon(t)
   if (t.shot.chapter === 3) crossing(t)
   if (t.shot.chapter === 5) nightWatch(t)
+  if (t.id === 'gaze' || t.id === 'bird')
+    t.block({ save: { pack: ['Paper lantern'] } })
   if (t.shot.chapter === 8) ford(t)
   t.block(t.notes.state ?? {})
 }

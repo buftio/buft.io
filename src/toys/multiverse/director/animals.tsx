@@ -11,11 +11,11 @@ export function Silk({ take: t }: Cue) {
   useEffect(() => () => release(moth.root), [moth])
   useFrame(() => {
     if (t.id === 'wings') {
-      const k = ease(t.s, 0.64, 1.49)
+      const k = ease(t.s, 0.48, 1.64)
       const wave = Math.sin(t.s * 12.3)
       moth.fold(
-        mix(1.31, 0.091, k) + 0.038 * wave + 0.18 * ease(t.s, 1.67, 1.94),
-        mix(1.19, 0.21, ease(t.s, 0.7, 1.61)) - 0.039 * wave,
+        mix(1.31, 0.091, k) + 0.038 * wave + 0.32 * ease(t.s, 1.94, 2.52),
+        mix(1.19, 0.21, ease(t.s, 0.59, 1.73)) - 0.039 * wave,
       )
     } else moth.fold(0.53 + 0.43 * Math.cos(t.s * 39))
   })

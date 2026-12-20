@@ -140,17 +140,39 @@ export function Grip({ take: t }: Cue) {
         <Traveller run={t.run} />
       </group>
       <group ref={hand}>
-        <SetPiece build={palm} />
-        {[0, 1, 2, 3].map((n) => (
-          <Finger key={n} take={t} n={n} />
-        ))}
-        <SetPiece
-          build={digit}
-          position={[-0.071, 0.022, -0.016]}
-          rotation={[1.047, -0.11, 1.19]}
-          scale={1.25}
-        />
+        <Glove take={t} />
       </group>
+    </>
+  )
+}
+
+function mitten(m: Model) {
+  m.oval(hide, [0, 0.046, -0.017], [0.092, 0.058, 0.079], [0.19, 0.04, -0.13])
+  m.oval(
+    edge,
+    [-0.006, 0.087, -0.019],
+    [0.086, 0.019, 0.048],
+    [0.12, 0.02, -0.087],
+  )
+  for (let i = -1; i <= 1; i++)
+    m.rod(gilt, [0.029 * i, 0.105, -0.039], [0.032 * i, 0.095, 0.006], 0.003)
+}
+export function Glove({
+  take: t,
+  compact = false,
+}: Cue & { compact?: boolean }) {
+  return (
+    <>
+      <SetPiece build={compact ? mitten : palm} />
+      {[0, 1, 2, 3].map((n) => (
+        <Finger key={n} take={t} n={n} />
+      ))}
+      <SetPiece
+        build={digit}
+        position={[-0.071, 0.022, -0.016]}
+        rotation={[1.047, -0.11, 1.19]}
+        scale={1.25}
+      />
     </>
   )
 }

@@ -11,6 +11,8 @@ import { files, hall } from '../stage/desk'
 import { Seal } from '../stage/seal'
 import { skyTown } from '../stage/shops'
 import { Sky } from './horizon'
+import { Glove } from './gauntlet'
+import { Lamplight } from './carried'
 import { Motes } from './effects'
 import { Silk, Tabby } from './animals'
 import { move, ease, see, arc, type Take, type Cue, type V } from './take'
@@ -53,14 +55,37 @@ export function officeCamera(t: Take) {
       ),
     )
   }
-  if (id === 'aiko')
-    return t.look(
-      move(
-        see([3.7, 2.054, -1.85], [4.54, 1.817, -3.4], 34, 18, 1.535, -0.056),
-        see([4.37, 1.78, -2.17], [4.55, 1.875, -3.47], 32, 19, 1.066, 0.009),
-        p,
+  if (id === 'aiko') {
+    const lift = ease(s, 0.382, 1.978)
+    t.grade({
+      glow: 0.78,
+      warmth: -0.283 + 0.391 * lift,
+      exposure: 0.58 + 0.378 * lift,
+    })
+    const view = move(
+      see(
+        [3.897, 1.844, -1.614],
+        [4.218, 1.799, -3.065],
+        34,
+        24,
+        1.089,
+        -0.044,
       ),
+      see([4.243, 1.803, -2.26], [4.513, 1.875, -3.459], 28, 21, 1.071, 0.014),
+      p * 0.74 + lift * 0.26,
     )
+    view.focus += 0.437 * Math.sin(ease(s, 0.24, 2.563) * Math.PI)
+    const lens = see(
+      [4.279, 1.834, -2.553],
+      [4.361, 1.897, -3.33],
+      6.791,
+      12,
+      0,
+      -0.053,
+    )
+    const approach = ease(s, 1.671, 2.873)
+    return t.look(move(view, lens, approach, ease(s, 1.922, 2.59)))
+  }
   if (id === 'moth')
     return t.look(
       move(
@@ -106,7 +131,7 @@ function Applicant({ take: t }: Cue) {
     base.getObjectByName(shopperParts.head)!.add(specs.current!)
   }, [])
   useFrame(() => {
-    const look = ease(t.s, 0.085, 0.751)
+    const look = ease(t.s, 0.453, 1.486)
     const head = aide.current!.getObjectByName(shopperParts.head)!
     head.rotation.x = 0.21 - 0.386 * look
     head.rotation.y = -0.17 + 0.23 * look
@@ -270,6 +295,24 @@ function Ink({ take: t }: Cue) {
     </>
   )
 }
+function Visitor({ take: t }: Cue) {
+  const hand = useRef<T.Group>(null)
+  useFrame(() => {
+    const lift = ease(t.s, -0.273, 1.591)
+    hand.current!.position.set(
+      3.937 - 0.33 * lift,
+      1.927 + 0.26 * lift,
+      -2.792 - 0.043 * lift,
+    )
+    hand.current!.rotation.set(0.059, 0.124, -0.081 + 0.164 * lift)
+  })
+  return (
+    <group ref={hand} scale={0.796}>
+      <Glove take={t} />
+      <Lamplight take={t} power={0.31} />
+    </group>
+  )
+}
 export function Registry({ take: t }: Cue) {
   const dusk = t.id === 'leap'
   return (
@@ -318,7 +361,12 @@ export function Registry({ take: t }: Cue) {
         intensity={1.47}
       />
       {t.id === 'stamp' && <Ink take={t} />}
-      {t.id === 'aiko' && <Applicant take={t} />}
+      {t.id === 'aiko' && (
+        <>
+          <Visitor take={t} />
+          <Applicant take={t} />
+        </>
+      )}
       <Flight take={t} />
       <Motes
         take={t}

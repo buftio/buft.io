@@ -105,10 +105,12 @@ export function Eye({ take }: Cue) {
     const uniforms = shader.current!.uniforms
     const last = take.id === 'nine'
     uniforms.t.value = take.s
-    uniforms.zoom.value = (last ? 0.424 : 0.497) * (1 - 0.03 * take.p)
+    uniforms.zoom.value = last
+      ? 0.424 * (1 - 0.03 * take.p)
+      : 0.52 - 0.095 * take.p - 0.235 * ease(take.s, 1.16, 2.02)
     uniforms.shut.value = last
       ? 0.6 * ease(take.s, 0.83, 1.08)
-      : 0.66 * ease(take.s, 2.2, 2.6)
+      : 0.88 * (1 - ease(take.s, -0.03, 0.435))
   })
   return (
     <mesh frustumCulled={false}>

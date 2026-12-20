@@ -4,6 +4,7 @@ import { mkdir, readFile, writeFile, stat } from 'node:fs/promises'
 import path from 'node:path'
 import { parseArgs } from 'node:util'
 import { slates, slate } from '../src/toys/multiverse/director/edit.ts'
+import { extra } from '../src/toys/multiverse/director/joins.ts'
 
 const {
   positionals: [op = 'review', dir, ...ids],
@@ -56,7 +57,7 @@ function frames(s) {
     ].sort((a, b) => a - b)
   }
   return render
-    ? range(s.frames)
+    ? range(s.frames + extra(s.id))
     : [0.05, 0.5, 0.95].map((p) => Math.round((s.frames - 1) * p))
 }
 
@@ -157,8 +158,12 @@ async function record() {
     for (const s of pool) {
       if (s.id === 'title' || s.id === 'shut') continue
       const out = path.join(base, s.id)
-      const want = frames(s)
-      if (want.some((i) => i < 0 || i >= s.frames || !Number.isInteger(i)))
+      let want = frames(s)
+      if (
+        want.some(
+          (i) => i < 0 || i >= s.frames + extra(s.id) || !Number.isInteger(i),
+        )
+      )
         throw Error('Invalid frame for ' + s.id)
       if (values.resume) {
         const exists = await Promise.all(
@@ -169,7 +174,8 @@ async function record() {
             ),
           ),
         )
-        if (exists.every(Boolean)) continue
+        want = want.filter((_, i) => !exists[i])
+        if (!want.length) continue
       }
       const start = performance.now()
       const { page, check } = await pageFor(out)

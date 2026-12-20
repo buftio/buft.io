@@ -11,6 +11,7 @@ import { skyTown } from '../stage/shops'
 import { Cot } from './blanket'
 import { Sky } from './horizon'
 import { Pilgrim } from './pilgrim'
+import { Carrier } from './carried'
 import { NightLanes } from './lanes'
 import { Motes } from './effects'
 import { ease, move, see, arc, type Cue, type Take, type V } from './take'
@@ -77,11 +78,11 @@ export function wardCamera(t: Take) {
     )
   }
   if (id === 'bird') {
-    const k = ease(s, 0.48, 1.207)
+    const k = ease(s, 0.331, 1.442)
     return t.look(
       move(
         see([5.28, 1.18, 6.28], [5.761, 1.168, 4.39], 31, 28, 1.54, -0.036),
-        see([5.55, 1.254, 5.93], [6.06, 1.184, 4.041], 34, 28, 1.83, 0.034),
+        see([5.71, 1.281, 6.438], [6.207, 1.197, 4.143], 32, 21, 2.266, 0.034),
         0.69 * k + 0.31 * p,
         k,
       ),
@@ -133,6 +134,24 @@ function Robin({ take: t }: Cue) {
   )
 }
 
+function NightLight({ take: t }: Cue) {
+  const lamp = useRef<T.Group>(null)
+  const keeper = useRef<T.Group>(null)
+  const pivot = new T.Vector3()
+  useFrame(() => {
+    const k = ease(t.s, -0.17, 1.39)
+    const body = keeper.current!
+    body.position.set(0, 0, 0)
+    body.rotation.y = -1.37 + 0.09 * k
+    lamp.current!.getWorldPosition(pivot)
+    body.position.set(7.253 - 0.301 * k, 2.059 - 0.224 * k, 4.269).sub(pivot)
+  }, 5)
+  return (
+    <group ref={keeper} scale={1.514}>
+      <Carrier take={t} light={lamp} power={0.849} />
+    </group>
+  )
+}
 export function Nursery({ take: t }: Cue) {
   const visitor = t.id === 'visitor'
   const lanes = t.id === 'lanes' || t.id === 'blast'
@@ -174,6 +193,7 @@ export function Nursery({ take: t }: Cue) {
       />
       {lanes ? <NightLanes take={t} /> : <Cot take={t} />}
       {bird && <Robin take={t} />}
+      {t.id === 'bird' && <NightLight take={t} />}
       {visitor && (
         <>
           <Pilgrim at={[7.267, 0.013, 2.593]} size={1.184} bow={0.31} />

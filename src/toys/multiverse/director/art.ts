@@ -1,6 +1,4 @@
-import { handwritten } from './lettering'
-import { artwork } from './cards'
-import { star } from './crest'
+import { artwork, questions } from './cards'
 import { engrave, title } from './titles'
 
 type Ink = CanvasRenderingContext2D
@@ -40,32 +38,6 @@ function type(
   c.shadowOffsetY = 0
   return c.measureText(words).width
 }
-function scratch(c: Ink, value: string, progress: number) {
-  shade(c, 642, 0.72)
-  c.translate(960, 903)
-  c.rotate(-0.026)
-  const w = handwritten(c, value) + 99
-  if (!progress) return
-  c.save()
-  c.beginPath()
-  c.rect(-w / 2, -118, w * progress * 0.25 + 5, 159)
-  c.clip()
-  c.scale(w / 830, 1)
-  const line = new Path2D(
-    'M-414 -25Q-390 -38 -262 -33Q112 -32 231 -47L402 -55Q423 -52 410 -47Q357 -45 310 -39L54 -34Q-46 -24 -284 -25Q-374 -25 -414 -21Z',
-  )
-  c.fillStyle = '#ff743b'
-  c.shadowColor = '#60091c'
-  c.shadowBlur = 11
-  c.fill(line)
-  c.shadowBlur = 0
-  c.lineWidth = 2.394
-  c.strokeStyle = '#ffb755'
-  c.stroke(
-    new Path2D('M-393 -21 Q-111 -36 79 -37L397 -53M-266 -38Q48 -16 351 -33'),
-  )
-  c.restore()
-}
 function tally(c: Ink, safe: boolean) {
   shade(c, 610, 0.78)
   const x = 540
@@ -88,18 +60,6 @@ function tally(c: Ink, safe: boolean) {
 }
 function names(c: Ink, key: string, square: boolean) {
   const x = c.canvas.width / 2
-  const guess = key.slice(0, -1)
-  if (guess === 'burn' || guess === 'watch' || guess === 'louder') {
-    return scratch(
-      c,
-      {
-        burn: 'Burn it out.',
-        watch: 'Watch it myself.',
-        louder: 'Say it louder.',
-      }[guess],
-      Number(key.at(-1)),
-    )
-  }
   if (key === 'safe' || key === 'lost') return tally(c, key === 'safe')
   if (key === 'out' && !square) {
     c.save()
@@ -116,38 +76,35 @@ function names(c: Ink, key: string, square: boolean) {
     type(c, 'Just once.”', 1507, 824, 84)
     return
   }
-  if (key === 'nights') {
-    shade(c, 774, 0.451)
-    type(c, '3,653 nights.', x, 922, 61, 'Fraunces,serif', cream, 0.034)
-    return
-  }
   if (key === 'out') {
     shade(c, 607, 0.856)
     type(c, '“Put it out. Just once.”', x, 922, 84)
     return
   }
-  if (key === 'worlds') {
-    shade(c, 694, 0.781)
-    type(c, 'Nine worlds are going dark.', x, 946, 69)
-    return
-  }
-  if (key === 'blink') {
-    shade(c, 684, 0.67)
-    type(c, 'Don’t blink.', x, 932, 111)
-    return
-  }
-  const story: Record<string, [string, number]> = {
-    once: ['He blinked once.', 86],
-    water: ['Something crossed the water.', 84],
-    great: ['“Great Eye. The lamps won’t stay lit.”', 72],
-    castle: ['The last lit castle.', 89],
-  }
-  const [text, size] = story[key]
-  shade(c, 686, 0.737)
-  const span = type(c, text, x, 937, size)
-  if (key !== 'great')
-    for (const q of [-1, 1])
-      star(c, x + q * (span / 2 + 53), 909, 9, 0.752, brass)
+  const question = questions[key as keyof typeof questions]
+  if (!question) throw Error('Unknown card ' + key)
+  const size = square ? 134 : key === 'blink' ? 156 : 138
+  c.save()
+  c.translate(x, 514)
+  c.scale(square ? 1.36 : 2.15, 1)
+  const sky = c.createRadialGradient(0, 0, 10, 0, 0, 538)
+  sky.addColorStop(0, '#10091ebe')
+  sky.addColorStop(0.42, '#130d22a6')
+  sky.addColorStop(0.78, '#0d082440')
+  sky.addColorStop(1, '#10081f00')
+  c.fillStyle = sky
+  c.fillRect(-544, -544, 1088, 1088)
+  c.restore()
+  type(
+    c,
+    question,
+    x - 2,
+    532 + size * 0.34,
+    size,
+    'Fraunces,serif',
+    '#fff1cd',
+    -0.044,
+  )
 }
 function mask(c: Ink, amount: number) {
   const width = c.canvas.width

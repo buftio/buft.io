@@ -38,7 +38,7 @@ export function watchCamera(t: Take) {
     ),
   )
 }
-function ornaments(m: Model) {
+export function ornaments(m: Model) {
   for (const y of [-0.225, -0.467]) {
     m.ring('#df8e41', [0, y, 0], 0.178, up)
     for (let i = 0; i < 27; i++) {
@@ -73,7 +73,7 @@ function bokeh(m: Model) {
     )
   }
 }
-function Panes({ take: t }: Cue) {
+export function Panes({ take: t }: Cue) {
   return (
     <>
       {t.id === 'snuff' ? (
@@ -134,19 +134,20 @@ function Panes({ take: t }: Cue) {
     </>
   )
 }
-function Flame({ take: t }: Cue) {
+export function Flame({ take: t }: Cue) {
   const flame = useRef<T.Group>(null)
   const point = useRef<T.PointLight>(null)
   useFrame(() => {
-    const s = elapsed(t)
+    const s = pause.includes(t.id) ? elapsed(t) : t.s - 8
     const flutter =
       1 +
       0.093 * Math.sin(19.118 * s) +
       0.11 * Math.sin(28.34 * s) +
       0.045 * Math.sin(47.09 * s)
-    const height =
-      (1.31 - 0.62 * ease(s, -1.43, -0.091)) *
-      (1 - 0.77 * ease(s, 3.799, 4.084))
+    const height = !pause.includes(t.id)
+      ? 0.691
+      : (1.31 - 0.62 * ease(s, -1.43, -0.091)) *
+        (1 - 0.77 * ease(s, 3.799, 4.084))
     flame.current!.scale.set(1, flutter * height, 1)
     flame.current!.rotation.z =
       0.13 * Math.sin(9 * s) + 0.059 * Math.cos(23 * s)

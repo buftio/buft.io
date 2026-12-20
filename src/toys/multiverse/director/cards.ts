@@ -1,45 +1,62 @@
 import { cut, duration } from './edit.ts'
+import { extra } from './joins.ts'
 
 type Edit = keyof typeof duration
 
+export const questions = {
+  world: 'What is this world?',
+  blink: 'Who blinks?',
+  care: 'Why should I care?',
+}
+
+const moments: Record<
+  Edit,
+  [keyof typeof questions, number, number, number][]
+> = {
+  main: [
+    ['world', 139, 298, 27],
+    ['blink', 1514, 1630, 17],
+    ['care', 2364, 2488, 21],
+  ],
+  x: [['blink', 150, 232, 12]],
+}
+
 function words(edit: Edit, f: number) {
-  const say = (name: string, beat: number) =>
-    name + Math.max(0, Math.min(4, f - beat + 1))
   if (edit === 'x') {
     if (f < 60) return 'safe'
-    if (f < 150) return 'lost'
-    if (f < 240) return 'blink'
-    if (f >= 330 && f < 660) return 'worlds'
-    if (f >= 750 && f < 840) return 'out'
+    if (f < 145) return 'lost'
+    if (f >= 756 && f < 840) return 'out'
     if (f >= 930) return f >= 1050 ? 'closed' : 'play'
   } else {
-    if (f < 134) return 'nights'
-    if (f >= 360 && f < 480) return 'once'
-    if (f >= 487 && f < 647) return 'water'
-    if (f >= 699 && f < 833) return 'great'
-    if (f >= 1080 && f < 1200) return say('louder', 1140)
-    if (f >= 1890 && f < 2010) return say('watch', 1950)
-    if (f >= 2700 && f < 2820) return 'castle'
-    if (f >= 3300 && f < 3510) return say('burn', 3480)
     if (f >= 3660 && f < 3840) return 'out'
     if (f >= 5046) return f >= 5280 ? 'closed' : f >= 5160 ? 'play' : 'title'
   }
   return ''
 }
 export function layer(edit: Edit, f: number) {
-  let { id, source, lid, previous } = cut(edit, f)
+  const current = cut(edit, f)
+  let { id, source } = current
+  const { lid, previous, local } = current
   if (previous) {
-    do {
-      f--
-    } while (cut(edit, f).lid)
-    ;({ id, source } = cut(edit, f))
+    f -= local + 1
+    const prior = cut(edit, f)
+    id = prior.id
+    source = prior.source + Math.min(extra(id), local + 1)
   }
   const black = lid === 1 || (id === 'title' && edit === 'main' && f < 5046)
-  const key = black ? '' : words(edit, f)
+  const moment = moments[edit].find(([, start, end]) => f >= start && f < end)
+  const key = black ? '' : (moment?.[0] ?? words(edit, f))
+  let opacity = key === 'out' && edit === 'x' ? Math.min(1, (f - 755) / 6) : 1
+  if (moment) {
+    const [, start, end, fade] = moment
+    const u = Math.min(1, (f - start + 1) / fade, (end - f) / fade)
+    opacity = u * u * (3 - 2 * u)
+  }
   return {
     black,
     id,
     source,
+    opacity,
     card: key ? edit + '-' + key : '',
     mask: !black && lid ? edit + '-lid' + Math.round(lid * 100) : '',
   }

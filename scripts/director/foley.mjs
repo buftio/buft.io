@@ -72,41 +72,6 @@ export function foley(o) {
       slide: 0.241,
     })
   }
-  function splash(t, v = 1) {
-    mark(t, 'sole on water')
-    hit('rim', t, 0.384 * v, -0.22, 0.532, 0.41)
-    wave(t, 172, 0.72, 0.287 * v, 0, { to: 55, slide: 0.094, send: 0.493 })
-    rustle(t, 442, 0.93, 0.831 * v, -0.163, 0.032, { to: 318, send: 0.6 })
-    for (let i = 0; i < 18; i++) {
-      const u = random(),
-        p = (random() - 0.5) * 1.31
-      const a = t + 0.017 + u * 0.271,
-        g = v * (1.15 - u * 0.673)
-      const f = 531 + 1711 * random()
-      wave(a, f, 0.07, g * 0.026, p, {
-        to: f * 1.53,
-        slide: 0.039,
-        decay: 3.251,
-        send: 0.488,
-      })
-      rustle(a, 1248 + 1826 * u, 0.247, g * 0.108, p, 0.01)
-    }
-  }
-  function pen(t) {
-    mark(t, 'ink')
-    hit('crack', t, 0.544, 0, 0.812, 0.341, { send: 0.327 })
-    rustle(t, 3424, 0.179, 0.689, -0.157, 0.002, { to: 628 })
-    rustle(t + 0.024, 4253, 0.196, 0.277, 0.413, 0.008)
-    wave(t, 638, 0.167, 0.138, -0.032, { kind: 'tri', to: 211, slide: 0.052 })
-  }
-  function hire(t) {
-    mark(t, 'HIRED')
-    hit('click', t, 0.91, 0.164, 0.39, 0.252, { send: 0.318 })
-    hit('rim', t, 0.863, -0.088, 1.245, 0.214)
-    hit('stick', t + 0.004, 0.313, 0.119, 0.489, 0.259)
-    wave(t, 261, 0.276, 0.286, 0, { to: 123, slide: 0.057 })
-    rustle(t + 0.131, 2675, 0.336, 0.431, 0.294, 0.028)
-  }
   function breath(t, len, gain) {
     mark(t, 'inward breath')
     for (const pan of [-0.284, 0.284]) {
@@ -246,9 +211,6 @@ export function foley(o) {
   return {
     embers,
     wing,
-    splash,
-    pen,
-    hire,
     breath,
     whistle,
     blink,

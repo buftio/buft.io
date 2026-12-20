@@ -9,6 +9,7 @@ import { hide, stitches } from './leather'
 import { Pilgrim } from './pilgrim'
 import { Sky } from './horizon'
 import { Motes } from './effects'
+import { PitchLights } from './garland'
 import { Arena } from './arena'
 import { impact } from './edit'
 import { arc, ease, move, ramp, see, type V, type Cue, type Take } from './take'
@@ -48,11 +49,21 @@ export function pitchCamera(t: Take) {
   t.dark = true
   t.grade({ glow: 0.62, vignette: 0.62, sat: 0.72, exposure: 0.75 })
   if (t.id === 'turf') {
+    const rake = ease(s, 0.058, 1.923)
+    const throwToBall = ease(s, 0.283, 1.681)
     t.look(
       move(
-        see([0.45, 0.136, 6.8], [0.102, 0.25, 5.46], 30, 21, 1.17, -0.056),
-        see([0.17, 0.08, 6.47], [0.009, 0.27, 5.51], 37, 20, 0.78, 0.012),
-        p,
+        see(
+          [2.741, 0.442, 8.762],
+          [0.117, 1.018, 3.933],
+          37,
+          15,
+          12.96,
+          -0.059,
+        ),
+        see([0.172, 0.124, 6.596], [0.166, 0.26, 5.542], 36, 19, 0.964, -0.083),
+        0.44 * p + 0.56 * rake,
+        1 - (1 - throwToBall) ** 6,
       ),
     )
     return
@@ -119,7 +130,18 @@ export function pitchCamera(t: Take) {
     return
   }
   t.grade({ exposure: 0.68, vignette: 0.72, glow: 0.77, sat: 0.64 })
-  t.look(see([1.63, 2.78, -3.47], [5.05, 5.22, -15.47], 30, 8, 13))
+  const pull = t.id === 'empty' ? 0 : ease(s, 0.328, 2.426)
+  const time = t.screen - 1715 / 60
+  t.run.t = 2.14 + time
+  t.look(
+    see(
+      [1.63 + 0.769 * pull, 2.78 + 0.59 * pull, -3.47 - 2.856 * pull],
+      [5.05 + 0.236 * pull, 5.22 + 0.49 * pull, -15.47],
+      30 - 3.1 * pull,
+      8,
+      13 - 3.2 * pull,
+    ),
+  )
 }
 
 function field(m: Model) {
@@ -244,10 +266,10 @@ function Turf() {
     const rnd = random(771),
       pts: number[] = [],
       colors: number[] = []
-    for (let i = 0; i < 28000; i++) {
-      const x = (rnd() - 0.5) * 4,
-        z = 4.9 + 3 * rnd()
-      const y = 0.026 + rnd() * 0.053
+    for (let i = 0; i < 63000; i++) {
+      const x = (rnd() - 0.5) * 7.16,
+        z = 3.521 + 5.69 * rnd()
+      const y = (0.026 + rnd() * 0.053) * ease(z, 3.56, 5.4)
       const w = 0.0027 + 0.006 * rnd(),
         tilt = (rnd() - 0.48) * 0.041
       pts.push(x - w, 0, z, x + w, 0, z, x + tilt, y, z - 0.019)
@@ -353,6 +375,7 @@ export function Stadium({ take: t }: Cue) {
         <meshStandardMaterial color="#276850" />
       </mesh>
       <SetPiece build={field} />
+      {!win && !stands && <PitchLights take={t} />}
       <SetPiece build={win ? grandstand : terraces} />
       <SetPiece build={win ? grandstand : terraces} rotation-y={Math.PI} />
       <Bronze take={t} />
@@ -375,7 +398,7 @@ export function Stadium({ take: t }: Cue) {
             intensity={0.63}
             distance={2.1}
           />
-          <Shade z={5.5} r={0.288} y={0.055} />
+          <Shade z={5.5} r={0.412} y={0.051} />
           <pointLight
             position={[-0.31, 0.53, 5.27]}
             intensity={1.8}
