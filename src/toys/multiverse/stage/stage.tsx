@@ -1,11 +1,13 @@
 'use client'
 
 import { Canvas, useFrame, useLoader, useThree } from '@react-three/fiber'
-import { Suspense, useEffect, useRef } from 'react'
+import { Suspense, useEffect, useMemo, useRef } from 'react'
 import * as T from 'three'
+import { LastLight } from './cast/last-light'
 import { Blink } from './blink'
 import { Crossing } from './crossing'
-import { Director } from './camera'
+import { Acting, touch } from './cast/acting'
+import { Director, cameraBeat } from './camera'
 import { Party } from './cast'
 import { Shut } from './wall'
 import { Weavers } from './mill'
@@ -20,9 +22,44 @@ import { Pitch } from './pitch'
 import { Cafe } from './cafe'
 import { Shore } from './shore'
 import { rockModel, sittingModel } from '@/lib/models'
-import { warmModel, type StageProps } from './craft'
+import { ease, mix, warmModel, type StageProps } from './craft'
 import { Gaze } from './gaze'
 
+const daySky = new T.Color('#ffe7d0'),
+  nightSky = new T.Color('#9bbaff')
+const daySun = new T.Color('#ffb567'),
+  nightSun = new T.Color('#8cbfff')
+function useActing(run: StageProps['run'], night: boolean, variable: boolean) {
+  const acting = useMemo(() => new Acting(run), [run])
+  const sky = useRef<T.HemisphereLight>(null)
+  const sun = useRef<T.DirectionalLight>(null)
+  const fill = useRef<T.DirectionalLight>(null)
+  useFrame(() => {
+    const cue = acting.step(run)
+    if (run.view.mode !== 'play') return
+    if (cue) {
+      const lamp = cue === 'lamp'
+      const [x, z] = run.hero.at
+      cameraBeat(run, {
+        at: [x, 1.04, z],
+        distance: lamp
+          ? Math.min(4.45, run.hero.distance * 0.78)
+          : Math.min(7.9, run.hero.distance),
+        seconds: lamp ? 1.87 : 1.54,
+      })
+    }
+    const fade = variable ? ease(acting.spark, touch - 0.08, touch + 0.2) : 1
+    const k = night ? fade : 1 - fade
+    if (sky.current && sun.current && fill.current) {
+      sky.current.color.lerpColors(daySky, nightSky, k)
+      sky.current.intensity = mix(1.18, 0.65, k)
+      sun.current.color.lerpColors(daySun, nightSun, k)
+      sun.current.intensity = mix(3.64, 2.3, k)
+      fill.current.intensity = mix(0.91, 0.54, k)
+    }
+  }, -6)
+  return { acting, sky, sun, fill }
+}
 function Destination({ run }: StageProps) {
   const ref = useRef<T.Mesh>(null)
   useFrame(() => {
@@ -60,20 +97,12 @@ const worlds = [
 ]
 function World({ run, low }: StageProps & { low: boolean }) {
   const { mode, save } = run.view
-  if (mode === 'travel')
-    return (
-      <>
-        <Director run={run} low={low} />
-        <Crossing run={run} />
-      </>
-    )
   const playing = mode === 'play'
-  const Scene =
-    save.ending === 'wall' && run.view.shot > 0
-      ? run.view.shot === 1
-        ? Cafe
-        : Shut
-      : worlds[save.chapter]
+  const variable =
+    save.chapter > 0 &&
+    save.chapter !== 9 &&
+    save.chapter !== 2 &&
+    (save.chapter !== 6 || save.flags.includes('morning'))
   const night =
     ((mode === 'intro' || save.ending === 'watch') && run.view.shot >= 4) ||
     (save.ending === 'turns' && run.view.shot < 5) ||
@@ -82,6 +111,27 @@ function World({ run, low }: StageProps & { low: boolean }) {
       ((!save.flame && save.chapter > 0 && save.chapter !== 9) ||
         save.chapter === 2 ||
         (save.chapter === 6 && !save.flags.includes('morning'))))
+  const { acting, sky, sun, fill } = useActing(run, night, variable)
+  if (mode === 'travel')
+    return (
+      <>
+        <Director run={run} low={low} />
+        <Crossing run={run} />
+      </>
+    )
+  if (run.view.beat === 'twin' && run.view.shot < 3)
+    return (
+      <>
+        <Director run={run} low={low} />
+        <LastLight run={run} />
+      </>
+    )
+  const Scene =
+    save.ending === 'wall' && run.view.shot > 0
+      ? run.view.shot === 1
+        ? Cafe
+        : Shut
+      : worlds[save.chapter]
   return (
     <>
       <Director run={run} low={low} />
@@ -91,12 +141,14 @@ function World({ run, low }: StageProps & { low: boolean }) {
         args={[night ? '#233762' : '#aa5450', playing ? 0.034 : 0.022]}
       />
       <hemisphereLight
-        color={night ? '#9bbaff' : '#ffe7d0'}
+        ref={sky}
+        color={night ? nightSky : daySky}
         groundColor="#9b5e79"
         intensity={night ? 0.65 : 1.18}
       />
       <directionalLight
-        color={night ? '#8cbfff' : '#ffb567'}
+        ref={sun}
+        color={night ? nightSun : daySun}
         position={[6, 9, -8]}
         intensity={night ? 2.3 : 3.64}
         castShadow={!low}
@@ -112,6 +164,7 @@ function World({ run, low }: StageProps & { low: boolean }) {
         shadow-camera-bottom={-14}
       />
       <directionalLight
+        ref={fill}
         color="#9abbff"
         position={[-5, 4, 3]}
         intensity={night ? 0.54 : 0.91}
@@ -135,7 +188,7 @@ function World({ run, low }: StageProps & { low: boolean }) {
           'return',
         ].includes(run.view.beat ?? '') && (
           <>
-            <Party run={run} />
+            <Party run={run} acting={acting} />
             <Imprints run={run} />
             <Destination run={run} />
           </>

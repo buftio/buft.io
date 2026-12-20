@@ -1,6 +1,12 @@
 import { useMemo, type RefObject } from 'react'
 import type { ShaderMaterial } from 'three'
-import { lid } from './blink'
+
+const lid = `
+    float upper=.29-.46*x*x+.015*sin(x*4.+1.)-.035*x+breath;
+    float lower=-.233+.316*x*x-.035*x+.009*sin(x*8.);
+    upper=mix(upper,lower-.015,shut);
+    float rim=min(upper-p.y,p.y-lower);
+`
 
 const ocular = `
 varying vec2 uv0;
@@ -118,12 +124,13 @@ export function Iris({
 }) {
   const uniforms = useMemo(() => iris(), [])
   return (
-    <mesh frustumCulled={false}>
+    <mesh frustumCulled={false} renderOrder={999}>
       <planeGeometry args={[2, 2]} />
       <shaderMaterial
         ref={shader}
         defines={live ? { LIVE_EYE: 1 } : undefined}
         uniforms={uniforms}
+        transparent
         depthTest={false}
         depthWrite={false}
         vertexShader={`varying vec2 uv0;void main(){uv0=position.xy;gl_Position=vec4(uv0,0.,1.);}`}
