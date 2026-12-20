@@ -1,7 +1,7 @@
 import { useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import type * as T from 'three'
-import { Origami } from '@/cameos/boat/skiff'
+import { Crescent, Landing, Relay } from './stone/launch'
 import {
   hullGeometry,
   keeperGeometry,
@@ -22,7 +22,6 @@ import {
 
 const x = 8.22,
   z = 2.12,
-  scale = 1.26,
   angle = -0.88
 
 export function meetingShot(
@@ -32,11 +31,16 @@ export function meetingShot(
   small: boolean,
 ) {
   const k = ease(t, 0.28, 6.48)
-  const a = angle + 0.219 - 0.422 * k
-  const d = small ? 3.22 - 0.176 * k : 2.674 - 0.563 * k
-  eye.set(x + Math.sin(a) * d, 1.251 - 0.53 * k, z + Math.cos(a) * d)
-  target.set(x - 0.173, 0.339 + 0.069 * k, z + 0.165)
-  return small ? 64 : 34
+  const a = angle + 0.149 - 0.296 * k
+  const d = small ? 3.74 - 0.21 * k : 2.99 - 0.54 * k
+  eye.set(x + Math.sin(a) * d, 0.86 - 0.29 * k, z + Math.cos(a) * d)
+  const spark = ease(t, 2.33, 3.54) - ease(t, 4.07, 5.36)
+  target.set(
+    x - 0.135 + 0.109 * spark,
+    0.411 + 0.068 * spark,
+    z + 0.243 + 0.122 * spark,
+  )
+  return small ? 64 : 31
 }
 function taper(m: Model) {
   m.drum(gold, [0, 0.046, 0], 0.135, 0.042)
@@ -45,6 +49,7 @@ function taper(m: Model) {
   m.rod(ink, [0, 0.235, 0], [0.01, 0.287, 0], 0.009)
 }
 export function Guests({ run }: StageProps) {
+  const keeper = useRef<T.Group>(null)
   const pip = useRef<T.Group>(null)
   const wand = useRef<T.Group>(null)
   const fire = useRef<T.Group>(null)
@@ -56,17 +61,30 @@ export function Guests({ run }: StageProps) {
     const snuff = ease(t, 1.48, 2.21) - ease(t, 2.83, 3.54)
     const light = ease(t, 3.34, 4.46) - ease(t, 4.91, 5.88)
     const k = 1 - ease(t, 1.911, 2.13) + ease(t, 4.33, 4.65)
-    pip.current.rotation.z = 0.331 * snuff + 0.078 * Math.sin(t * 2.23)
+    const s = run.view.settings.reduced ? 0 : run.t
+    const startle = ease(t, 2.04, 2.31) - ease(t, 2.42, 3.13)
+    const hop = ease(t, 4.39, 4.63) - ease(t, 4.63, 4.98)
+    if (keeper.current) {
+      keeper.current.rotation.z =
+        -0.12 * light + 0.144 * startle + 0.025 * Math.cos(s * 2.51)
+      keeper.current.rotation.y =
+        0.31 * startle + 0.17 * light + 0.093 * Math.sin(s * 1.56)
+    }
+    pip.current.position.y = 0.38 + 0.057 * hop
+    pip.current.rotation.x = -0.23 * hop
+    pip.current.rotation.z =
+      -0.128 * hop + 0.331 * snuff + 0.078 * Math.sin(s * 2.23)
     pip.current.rotation.y = -0.384 * (1 - snuff) + 0.32 * ease(t, 5.56, 6.36)
-    wand.current.rotation.z = -0.153 - 0.626 * light
+    wand.current.rotation.z = -0.153 - 0.626 * light + 0.11 * Math.sin(s * 2.08)
     fire.current.scale
       .set(1, 0.96 + 0.11 * Math.cos(t * 31), 1)
       .multiplyScalar(Math.max(0.0001, k))
-    glow.current.intensity = 0.11 + k * (0.433 + 0.044 * Math.cos(t * 31))
+    glow.current.intensity =
+      0.029 + k * (0.49 + 0.054 * Math.cos(s * 31) + 0.52 * hop)
   })
   return (
     <>
-      <group position={[-0.389, 0.38, 0.194]} scale={0.337}>
+      <group ref={keeper} position={[-0.389, 0.38, 0.194]} scale={0.337}>
         <Figurine build={keeperGeometry} rotation-y={0.26} />
         <group ref={wand} position={[0.501, 0.251, 0.22]} scale={0.328}>
           <Figurine build={wandGeometry} />
@@ -89,7 +107,7 @@ export function Guests({ run }: StageProps) {
             <sphereGeometry args={[1, 12, 10]} />
             <meshBasicMaterial color="#fff7ab" />
           </mesh>
-          <Halo at={[0, 0.067, 0]} size={0.64} strength={1.22} />
+          <Halo at={[0, 0.067, 0]} size={0.9} strength={1.34} />
         </group>
         <pointLight
           ref={glow}
@@ -101,25 +119,19 @@ export function Guests({ run }: StageProps) {
     </>
   )
 }
-export function Moonboat({ run }: StageProps) {
+export function Moonboat({
+  run,
+  elapsed,
+}: StageProps & { elapsed: () => number }) {
   const meet = run.view.beat === 'meet'
   return (
-    <group
-      position={meet ? [x, -0.4, z] : [6.85, -0.4, 1.16]}
-      scale={scale}
-      rotation-y={angle}
-    >
-      <Drift run={run} strength={meet ? 0.027 : 0.065}>
+    <Landing run={run} elapsed={elapsed} berth={[x, z]} angle={angle}>
+      <Drift run={run} strength={meet ? 0.021 : 0.054}>
         <Figurine build={hullGeometry} />
-        <Halo at={[-0.28, 1.31, 0]} size={meet ? 0.78 : 1.8} />
-        {meet || !has(run.view.save, 'joined') ? (
-          <Guests run={run} />
-        ) : (
-          <group position={[0, 0.462, 0]} scale={0.8}>
-            <Origami />
-          </group>
-        )}
+        <Crescent run={run} />
+        {meet && <Relay run={run} />}
+        {(meet || !has(run.view.save, 'joined')) && <Guests run={run} />}
       </Drift>
-    </group>
+    </Landing>
   )
 }

@@ -17,14 +17,17 @@ import {
   mint,
   half,
 } from '@/three/clay/shaded/model'
-import { MillBoat } from './mill'
+import { Rise } from './lake/rise'
+import { LastLook } from './lake/eye'
+import { HandOff } from './lake/embers'
+import { WestBank } from './lake/thread'
+import { Landing } from './lake/landing'
 import { Ginger, Lantern, Traveller, Wick } from './cast'
 import { Bird } from './ward'
 import { Gate } from './ground'
 import {
   ease,
   Figurine,
-  Halo,
   SetPiece,
   Shade,
   tau,
@@ -32,78 +35,6 @@ import {
   type StageProps,
 } from './craft'
 
-function Landing({ run }: StageProps) {
-  const ref = useRef<T.Group>(null)
-  const wake = useRef<T.InstancedMesh>(null)
-  const fleck = useRef(new T.Object3D())
-  useFrame(() => {
-    if (!ref.current) return
-    const k =
-      run.view.beat === 'return' && !run.view.settings.reduced
-        ? ease(run.beatTime, 0.22, 8.69)
-        : 1
-    const angle = -1.61 + k * 1.91
-    ref.current.position.set(
-      7.26 * Math.cos(angle),
-      -0.43,
-      5.85 * Math.sin(angle),
-    )
-    ref.current.rotation.y = -Math.atan2(
-      5.85 * Math.cos(angle),
-      -7.26 * Math.sin(angle),
-    )
-    if (!wake.current) return
-    const foam = fleck.current
-    const phase = run.beatTime * 3.6
-    wake.current.visible = k < 0.999
-    if (!wake.current.visible) return
-    const strength = Math.min(1, (1 - k) * 10)
-    for (let i = 0; i < 84; i++) {
-      const f = (((i % 42) + phase) % 42) / 42
-      const d =
-        (i < 42 ? -1 : 1) * (0.67 + f * 0.77 + 0.073 * Math.sin(i * 17 + phase))
-      const a = angle - 0.03 - 0.69 * f
-      const size = (1 - f) * strength * (0.85 + 0.15 * Math.cos(phase + i * 4))
-      foam.position.set(
-        (7.26 + d) * Math.cos(a),
-        -0.428,
-        (5.85 + d) * Math.sin(a),
-      )
-      foam.rotation.y = half - a + 0.15 * Math.cos(i)
-      foam.scale.set(0.093 * size, 0.012 * size, 0.023 * size)
-      foam.updateMatrix()
-      wake.current.setMatrixAt(i, foam.matrix)
-    }
-    wake.current.instanceMatrix.needsUpdate = true
-  })
-  return (
-    <>
-      <group ref={ref} scale={0.86}>
-        <MillBoat run={run} />
-        <Halo at={[0.2, 2.72, 0]} color="#ffc771" size={1.94} />
-        <pointLight
-          color="#ffb45a"
-          intensity={3.9}
-          distance={3.2}
-          position={[1.34, 2.28, -1.43]}
-        />
-      </group>
-      <instancedMesh
-        ref={wake}
-        args={[undefined, undefined, 84]}
-        frustumCulled={false}
-      >
-        <sphereGeometry args={[1, 7, 4]} />
-        <meshBasicMaterial
-          color="#a3d9ed"
-          transparent
-          opacity={0.49}
-          depthWrite={false}
-        />
-      </instancedMesh>
-    </>
-  )
-}
 function pillow(m: Model) {
   m.oval(
     '#907c80',
@@ -168,8 +99,10 @@ function Fish({ run }: StageProps) {
       5.82 - 0.12 * k,
     )
     fish.current.rotation.z = Math.atan2(6.82 * (1 - 2 * k), 2.69)
-    fish.current.rotation.y = 0.03 + 0.112 * Math.sin(run.t * 16)
-    const wave = ease(run.since, 37.71, 39.84)
+    fish.current.rotation.y = run.view.settings.reduced
+      ? 0.03
+      : 0.03 + 0.112 * Math.sin(run.t * 16)
+    const wave = run.view.settings.reduced ? 0 : ease(run.since, 37.71, 39.84)
     ripple.current.scale.setScalar(wave * 1.89)
     ripple.current.visible = wave > 0
     ripple.current.position.y = -0.446 - 0.013 * wave
@@ -220,7 +153,9 @@ function Meal({ run }: StageProps) {
       0.061 + 3.01 * (1 - n) * (1 - n),
       1.621 + 0.66 * (1 - n),
     )
-    bird.current.rotation.z = -0.057 * Math.sin(s * 5)
+    bird.current.rotation.z = run.view.settings.reduced
+      ? 0
+      : -0.057 * Math.sin(s * 5)
   })
   const sleep = run.view.shot >= 7
   return (
@@ -338,6 +273,9 @@ function Friend({
           />
         )}
       </group>
+      <group position={[0.18, 0.749, 0.291]}>
+        <HandOff run={run} at={handoff} />
+      </group>
       <group ref={light} position={[0.18, 0.792, 0.291]} scale={0.78}>
         <Lantern on />
       </group>
@@ -383,6 +321,9 @@ function Relay({ run }: StageProps) {
       )}
       <group ref={other} scale={1.14}>
         <Traveller run={run} other stride={shot === 2 ? 6.23 : undefined} />
+        <group position={[0.338, 0.724, 0.271]}>
+          <HandOff run={run} at={7.13} />
+        </group>
         <group ref={lamp} position={[0.338, 1.073, 0.271]}>
           <Lantern on />
           <pointLight
@@ -405,23 +346,14 @@ export function Home({ run }: StageProps) {
       {mode === 'play' && (
         <>
           <Landing run={run} />
-          <group
-            position={[-3.37, 0.019, 1.59]}
-            rotation-y={1.37}
-            scale={1.106}
-          >
-            <Traveller run={run} other />
-            <Shade r={0.62} />
-          </group>
-          <pointLight
-            position={[-3.5, 2.71, 0.77]}
-            color="#a3c5ff"
-            intensity={3.352}
-            distance={4.6}
-          />
+          <WestBank run={run} />
         </>
       )}
       {turns && shot < 5 && <Relay run={run} />}
+      {turns && shot === 4 && <Rise run={run} />}
+      {turns && shot === 6 && !run.view.settings.reduced && (
+        <LastLook run={run} />
+      )}
       {turns && shot >= 5 && <Meal run={run} />}
     </>
   )

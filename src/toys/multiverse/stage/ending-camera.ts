@@ -1,6 +1,8 @@
 import type * as T from 'three'
 import type { Run } from '../run'
-import { ease } from './craft'
+import { returning } from './lake/lights'
+import { voyage, mast } from './lake/voyage'
+import { ease, mix } from './craft'
 export function finalCamera(
   run: Run,
   small: boolean,
@@ -11,19 +13,28 @@ export function finalCamera(
   const k = (a: number, b: number) =>
     settings.reduced ? 0.58 : ease(run.since, a, b)
   if (beat === 'return') {
-    const p = settings.reduced ? 1 : ease(run.beatTime, 0.2, 8.86),
-      a = -1.61 + p * 1.91
-    const x = 7.26 * Math.cos(a),
-      z = 5.85 * Math.sin(a)
-    const lead = a + 0.64 - 0.23 * p
-    const distance = small ? 6.97 : 5.79
-    eye.set(
-      x + Math.cos(lead) * distance,
-      1.52 + 3.51 * p,
-      z + Math.sin(lead) * distance,
+    const { x, z, yaw, k } = voyage(run)
+    const reveal = settings.reduced ? 1 : ease(run.beatTime, 0.34, 4.2)
+    const harbour = ease(k, 0.51, 1)
+    const sin = Math.sin(yaw),
+      cos = Math.cos(yaw)
+    const across = 0.86 * mast * (1 - reveal)
+    const away = mix(0.19, 0, reveal)
+    target.set(
+      x + cos * across - sin * away,
+      mix(1.84, 1.06, reveal) - 0.13 * harbour,
+      z - sin * across - cos * away,
     )
-    target.set(x * (0.97 - 0.23 * p), 0.83 - 0.21 * p, z * (0.95 - 0.2 * p))
-    return small ? 58 : 40
+    const distance =
+      mix(small ? 1.57 : 1.08, small ? 8.87 : 6.35, reveal) + harbour * 1.63
+    const lead = yaw - reveal * (0.24 + 0.39 * harbour)
+    eye.set(
+      target.x - Math.sin(lead) * distance,
+      1.84 - reveal * 0.71 + 2.6 * harbour,
+      target.z - Math.cos(lead) * distance,
+    )
+    target.x -= harbour * (small ? 0.97 : 1.48)
+    return small ? 55 : 33 + reveal * 6
   }
   if (save.ending === 'wall') {
     switch (shot) {
@@ -36,14 +47,14 @@ export function finalCamera(
         target.set(0.13, 0.36, -0.43)
         break
       case 2:
-        eye.set(1.032, 0.971 + 1.24 * k(12, 17), 2.059)
+        eye.set(1.032, 1.05 + 1.04 * k(12, 17), small ? 3.52 : 2.12)
         target.set(0.026, 2.039, 0.288)
         break
       default:
         eye.set(
           -0.71 + 0.71 * k(17, 24),
           1.52 + k(17, 24) * 0.37,
-          (small ? 9.13 : 6.81) - 1.81 * k(17, 24),
+          (small ? 11.46 : 7.35) - 1.81 * k(17, 24),
         )
         target.set(0, 1.91, 1.27)
     }
@@ -58,9 +69,13 @@ export function finalCamera(
     }
     case 1: {
       const q = k(5.7, 12.6)
-      eye.set(-0.428 + 1.621 * q, 3.722 + 1.41 * q, small ? 14.69 : 10.87)
-      target.set(-0.318, 1.251, -0.14)
-      return small ? 64 : 39
+      eye.set(
+        -0.428 + 1.621 * q,
+        (small ? 6.6 : 3.722) + 1.41 * q,
+        small ? 12.8 : 10.87,
+      )
+      target.set(small ? 0 : -0.318, 1.251, -0.14)
+      return small ? 84 : 39
     }
     case 2: {
       const q = k(12.6, 19.3)
@@ -75,13 +90,17 @@ export function finalCamera(
       return small ? 57 : 42
     }
     case 4: {
-      const q = k(24.6, 35.3)
+      const first = returning[save.doors.indexOf(true)]
+      const q = settings.reduced ? 1 : ease(run.since, 24.66, 33.68)
+      const lead = 1 - (1 - q) ** 2
+      const x = first[0] * (1 - lead)
+      const z = mix(first[1], -9.1, lead)
       eye.set(
-        1.72 - 1.72 * q,
-        1.51 + 3.09 * q,
-        (small ? -37.76 : -21.94) - 0.75 * q,
+        x - 1.06 * (1 - q),
+        0.34 + (small ? 6.4 : 3.26) * q,
+        z - mix(4.98, small ? 34.8 : 16.8, q),
       )
-      target.set(0, 0.41 - q * 0.69, -6.93)
+      target.set(x, 0.12 + 0.2 * q, z)
       return small ? 66 : 41
     }
     case 5: {

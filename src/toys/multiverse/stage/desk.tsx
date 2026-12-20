@@ -1,6 +1,11 @@
 import * as T from 'three'
 import { DeskLamp } from '@/cameos/hiring/lamp'
-import { WindowWorker } from '@/cameos/hiring/worker'
+import { candidates } from '@/lib/hiring/candidates'
+import { Applicant } from '../desk/applicant'
+import { DeskCat } from '../desk/ginger'
+import { Portraits } from '../desk/portraits'
+import { appointments, ClockHand } from '../desk/study'
+import { fileIndex, paperStacks } from '../story/desk'
 import {
   type Model,
   type XYZ,
@@ -20,7 +25,6 @@ import { has, number } from '../story/types'
 import { Dust, Halo, SetPiece, Shade, up, type StageProps } from './craft'
 import { Floor, Gate, Horizon } from './ground'
 import { skyTown } from './shops'
-import { Ginger } from './cast'
 import { Seal } from './seal'
 import { Moth } from './visits'
 
@@ -183,62 +187,82 @@ export function hall(m: Model, open = false) {
       )
   }
 }
+
+function registry(m: Model) {
+  hall(m, true)
+  appointments(m)
+  files(m, [1.76, 1.565, -1.14], 938, 9)
+  for (const [x, z, seed, count] of paperStacks)
+    files(m, [x, 0.062, z], seed, count)
+  files(m, [5.56, 1.28, 2.57], 77, 4)
+  files(m, [7.53, 1.28, 2.68], 349, 11)
+}
 export function Desk({ run }: StageProps) {
   const s = run.view.save
-  const ready = number(s, 'file') === 6,
-    cat = !has(s, 'denial2')
+  const ready = number(s, 'file') >= candidates.length
+  const reviewing = run.view.panel === 'book'
   return (
     <>
       <Floor type="wood" color="#79473d" />
-      <Horizon air="#cf6866" top="#332139" sun="#f88a49" />
-      <SetPiece build={hall} />
+      <Horizon air="#ff974b" top="#652445" sun="#ffdd91" offset={0.53} />
+      <SetPiece build={registry} />
+      <Portraits run={run} />
+      <ClockHand run={run} />
+      {has(s, 'denial2') && !ready && (
+        <Applicant run={run} index={fileIndex(s)} key={fileIndex(s)} />
+      )}
       {run.view.beat === 'hire' && <Seal run={run} />}
-      <SetPiece build={skyTown} position={[2, -1, -8]} scale={1.24} />
+      <SetPiece build={skyTown} position={[2, -2.49, 1.77]} scale={1.02} />
       <Gate at={[0, 0, -5.51]} open={has(s, 'samuel') || has(s, 'aiko')} />
-      {[-1, 1].map((d) => (
-        <group key={d}>
-          <SetPiece
-            build={shelves}
-            position={[d * 9.18, 0, -5.11]}
-            rotation-y={-d * 1.26}
-          />
-          <SetPiece
-            build={shelves}
-            position={[d * 9.69, 0, -0.62]}
-            rotation-y={-d * half}
-          />
-          <SetPiece
-            build={shelves}
-            position={[d * 10.09, 0, 3.83]}
-            rotation-y={-d * half}
-          />
-          <Shade x={4.52 * d} z={-3.5} r={1.61} />
-          <Halo
-            at={[4.52 * d, 4.05, -6.52]}
-            color="#ff9a51"
-            size={5.57}
-            strength={0.76}
-          />
-          {ready && !has(s, d === 1 ? 'aiko' : 'samuel') && (
-            <group scale={1.29} position={[d * 4.54, 0.78, -3.5]}>
-              <WindowWorker
-                aiko={d === 1}
-                reduced={run.view.settings.reduced}
-              />
-            </group>
-          )}
-        </group>
+      {paperStacks.map(([x, z]) => (
+        <Shade key={x} x={x} z={z} r={0.76} />
       ))}
+      {[-1, 1].map((d) => {
+        const id = d === 1 ? 'aiko' : 'samuel'
+        return (
+          <group key={d}>
+            <SetPiece
+              build={shelves}
+              position={[d * 9.18, 0, -5.11]}
+              rotation-y={-d * 1.26}
+            />
+            <SetPiece
+              build={shelves}
+              position={[d * 9.69, 0, -0.62]}
+              rotation-y={-d * half}
+            />
+            <SetPiece
+              build={shelves}
+              position={[d * 10.09, 0, 3.83]}
+              rotation-y={-d * half}
+            />
+            <Shade x={4.52 * d} z={-3.5} r={1.61} />
+            <Halo
+              at={[4.52 * d, 3.31, -6.52]}
+              color="#ffab56"
+              size={5.57}
+              strength={0.86}
+            />
+            {ready && (!has(s, id) || (reviewing && s.work.hire === id)) && (
+              <Applicant
+                seat={d}
+                index={candidates.findIndex((c) => c.id === id)}
+                run={run}
+              />
+            )}
+          </group>
+        )
+      })}
       <group position={[-6.08, 0.19, -2]} scale={1.22}>
         <DeskLamp lit={s.flame} toggle={() => run.seek('lampdesk')} />
       </group>
       {s.flame && (
         <>
-          <Halo at={[-2.44, 2.23, -0.31]} size={2.68} />
+          <Halo at={[-2.44, 2.23, -0.31]} size={2.08} strength={0.71} />
           <pointLight
             position={[-1.45, 2.57, 0]}
             color="#ffad47"
-            intensity={18}
+            intensity={10}
             distance={6.7}
           />
         </>
@@ -248,20 +272,11 @@ export function Desk({ run }: StageProps) {
           <Moth run={run} free />
         </group>
       )}
-      {cat && (
-        <group position={[-5.24, 1.26, 2.31]} scale={0.65}>
-          <Ginger run={run} />
-        </group>
-      )}
-      {!cat && s.flame && (
-        <group position={[-1.81, 1.31, -0.97]} rotation-y={0.77} scale={0.56}>
-          <Ginger run={run} />
-        </group>
-      )}
+      <DeskCat run={run} />
       <Shade x={0} z={-0.85} r={3.61} d={1.74} />
       <Shade x={-4.85} z={2.67} r={1.99} d={1.26} />
       <Shade x={6.39} z={2.86} r={2.23} d={1.22} />
-      <Dust run={run} high={7} count={430} color="#ffe191" />
+      <Dust run={run} high={7} span={21} count={510} color="#ffe191" />
     </>
   )
 }

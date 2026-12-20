@@ -1,7 +1,7 @@
 import { useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as T from 'three'
-import { Figurine as Weaver } from '@/cameos/weavers/figurine'
+import { Figurine as Weaver, joints } from '@/cameos/weavers/figurine'
 import { costumeGeometry } from '@/cameos/academy/folk'
 import { TeaTray } from '@/cameos/weavers/party-props'
 import { shortcake } from '@/cameos/shortcake/shortcake'
@@ -36,12 +36,37 @@ function spread(m: Model) {
   m.drum(wood, [0, 0.73, 0], 1.978, 0.19)
   m.drum('#813845', [0, 0.823, 0], 1.97, 0.061)
   for (const r of [0.68, 1.916]) m.ring(gold, [0, 0.819, 0], r, up)
+  for (let i = 0; i < 64; i++) {
+    const angle = (tau * i) / 64
+    m.box(
+      i % 4 ? ivory : mint,
+      [0.82 * Math.sin(angle), 0.856, 0.82 * Math.cos(angle)],
+      [0.048, 0.009, 0.048],
+      [0, angle + 0.785, 0],
+    )
+  }
   for (let i = 0; i < 8; i++) {
     const a = (tau * i) / 8
     const x = Math.sin(a) * 1.418,
       z = Math.cos(a) * 1.418
     m.drum(ivory, [x, 0.878, z], 0.319, 0.051)
     m.ring(gold, [x, 0.922, z], 0.322, up)
+    m.ring(i % 2 ? '#a7383f' : '#237178', [x, 0.904, z], 0.268, up)
+    for (const d of [-1, 1]) {
+      const dx = x + d * 0.059 * Math.cos(a) + 0.181 * Math.sin(a)
+      const dz = z - d * 0.059 * Math.sin(a) + 0.181 * Math.cos(a)
+      m.oval(
+        d < 0 ? '#a31e39' : '#e4362c',
+        [dx, 0.962, dz],
+        [0.058, 0.062, 0.058],
+      )
+      m.rod(
+        '#425c38',
+        [dx, 1.012, dz],
+        [x + 0.234 * Math.sin(a), 1.118, z + 0.234 * Math.cos(a)],
+        0.008,
+      )
+    }
     m.rod(
       ivory,
       [x + 0.362 * Math.cos(a), 0.893, z - 0.362 * Math.sin(a)],
@@ -102,8 +127,7 @@ function Cut({ run }: StageProps) {
         : has(run.view.save, 'party')
           ? 9
           : 0
-    const k = ease(p, 2.54, 5.29),
-      cut = ease(p, 0.39, 2.32),
+    const cut = ease(p, 0.39, 2.32),
       up = ease(p, 2.36, 3.44)
     whole.current.visible = p < 2.48
     knives.current.visible = p > 0 && p < 3.44
@@ -112,14 +136,15 @@ function Cut({ run }: StageProps) {
     knives.current.rotation.y = 0.119 + 0.25 * cut
     slices.current.visible = p >= 2.48
     slices.current.children.forEach((o, i) => {
+      const k = ease(p, 2.54 + i * 0.075, 4.51 + i * 0.075)
       const a = (tau * i) / 8,
         d = 1.044 * k
       o.position.set(
         Math.sin(a) * d,
-        0.057 * k + 0.094 * Math.sin(k * Math.PI),
+        0.057 * k + 0.167 * Math.sin(k * Math.PI),
         Math.cos(a) * d,
       )
-      o.rotation.y = a
+      o.rotation.y = a + 0.102 * Math.sin(k * Math.PI)
     })
   })
   return (
@@ -151,6 +176,34 @@ function Cut({ run }: StageProps) {
 }
 export function Feast({ run }: StageProps) {
   const beat = run.view.beat === 'cake'
+  const guests = useRef<T.Group>(null)
+  const chimes = useRef(0)
+  useFrame(() => {
+    const reduced = run.view.settings.reduced
+    const time = reduced ? 0 : run.t
+    const t = beat && !reduced ? run.beatTime : 0
+    const filled = Math.min(8, Math.floor((t - 4.51) / 0.075) + 1)
+    if (filled > chimes.current) {
+      chimes.current = filled
+      run.music.tone(
+        [392, 440, 523, 587, 659, 784, 880, 1046][filled - 1],
+        0.058,
+        0.48,
+      )
+    }
+    guests.current!.children.forEach((seat, i) => {
+      const torso = seat.getObjectByName(joints.upper)!
+      const head = torso.children.at(-1)!
+      const reach = ease(t, 1.48, 2.58) - ease(t, 3.73, 4.86)
+      const pulse = 2.35 * time + 1.81 * i
+      torso.rotation.x = 0.032 * Math.sin(pulse) + 0.157 * reach
+      head.rotation.x =
+        0.08 +
+        0.091 * Math.sin(pulse) -
+        0.46 * ease(t, 4.17 + i * 0.13, 5.33 + i * 0.13)
+      head.rotation.z = 0.107 * Math.sin(1.4 * pulse)
+    })
+  })
   return (
     <group position={[5.31, 0.021, 1.51]}>
       <group position-y={0.034}>
@@ -160,19 +213,26 @@ export function Feast({ run }: StageProps) {
       <Shade r={2.23} d={2.08} />
       <Cut run={run} />
       <TeaTray position={[2.97, 0, 0.446]} scale={1.43} />
-      {[1, 2, 6, 7].map((i) => (
-        <group
-          key={i}
-          position={[
-            Math.sin((tau * i) / 8) * 2.469,
-            0.238,
-            Math.cos((tau * i) / 8) * 2.469,
-          ]}
-          rotation-y={Math.PI + (tau * i) / 8}
-        >
-          <Weaver color={lanterns[i % 4]} variant={i} pose="sit" scale={1.59} />
-        </group>
-      ))}
+      <group ref={guests}>
+        {[1, 2, 6, 7].map((i) => (
+          <group
+            key={i}
+            position={[
+              Math.sin((tau * i) / 8) * 2.469,
+              0.238,
+              Math.cos((tau * i) / 8) * 2.469,
+            ]}
+            rotation-y={Math.PI + (tau * i) / 8}
+          >
+            <Weaver
+              color={lanterns[i % 4]}
+              variant={i}
+              pose="sit"
+              scale={1.59}
+            />
+          </group>
+        ))}
+      </group>
       {run.view.save.doors[7] && (
         <group position={[-1.692, 0.152, -1.584]} rotation-y={0.642}>
           <Shade r={0.59} />

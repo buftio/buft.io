@@ -1,27 +1,12 @@
-import { useState } from 'react'
+import { useState, type KeyboardEvent } from 'react'
 import { RotateCcw, RotateCw } from 'lucide-react'
 import { candidates } from '@/lib/fragments'
-import { examine, sampleAngle, shape, specimen, trays } from '../story/ward'
+import { examine, trays } from '../story/ward'
 import { has, number } from '../story/types'
 import type { Props } from '../game'
+import { Dial, Sample } from './ward/dial'
+import './ward/dial.css'
 
-function Piece({ id, angle = 0 }: { id: number; angle?: number }) {
-  return (
-    <g transform={'rotate(' + angle + ')'}>
-      {shape(id, 0).map(([x, z]) => (
-        <rect
-          key={x + ',' + z}
-          x={x - 0.46}
-          y={z - 0.46}
-          width=".92"
-          height=".92"
-          rx=".155"
-        />
-      ))}
-      <circle r=".163" fill="#f8d079" stroke="none" />
-    </g>
-  )
-}
 export function Docking({ run }: Props) {
   const s = run.view.save,
     n = number(s, 'fit'),
@@ -30,9 +15,9 @@ export function Docking({ run }: Props) {
   const [turns, turn] = useState(0)
   const [reply, say] = useState('')
   const [good, set] = useState(false)
-  const target = specimen(n)
   const move = (by: number) => {
-    turn(turns + by)
+    run.music.tone(by < 0 ? 686 : 839, 0.052, 0.09)
+    turn((t) => t + by)
     say('')
   }
   const test = () => {
@@ -43,6 +28,8 @@ export function Docking({ run }: Props) {
     else run.music.bell(n + 4)
   }
   const record = () => {
+    run.music.tone(784, 0.072, 0.64)
+    run.music.tone(1174, 0.052, 0.63, 0.08)
     run.apply({ work: { fit: n + 1 }, flag: n === 2 ? 'patient' : undefined })
     if (n === 1) {
       turn(0)
@@ -58,48 +45,28 @@ export function Docking({ run }: Props) {
         : 'The last piece settles. A lotus folds on the far bank.',
     )
   }
+  const rotate = (e: KeyboardEvent<HTMLButtonElement>) => {
+    if (good || id < 0 || e.altKey || e.metaKey || e.ctrlKey) return
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      e.preventDefault()
+      move(e.key === 'ArrowLeft' ? -1 : 1)
+    }
+  }
   return (
-    <>
+    <div className="mv-dock">
       <div className="mv-label">
         Shadow {n + 1} of 3 · {aiko ? 'Aiko assisting' : 'Docking'}
       </div>
       <h3>Fill the outline</h3>
       <p>
-        Pick a piece, turn it around the gold pin and test the fit. You can turn
-        it either way.
+        Pick a piece. Turn it around the gold pin with the arrows, then test the
+        fit.
       </p>
       <div className="mv-boxlight">
-        <svg
-          viewBox="-4 -3.26 8 6.52"
-          className="mv-shadow"
-          aria-label="Gold outline and rotating shadow"
-        >
-          {[1, 2, 3].map((r) => (
-            <circle
-              key={r}
-              r={r}
-              stroke="#e9cb8c"
-              opacity=".17"
-              strokeWidth=".022"
-              fill="none"
-            />
-          ))}
-          <g fill="#f7be3f55" stroke="#ffcc57" strokeWidth=".083">
-            <Piece id={candidates.indexOf(target)} />
-          </g>
-          {id >= 0 && (
-            <g
-              fill={good ? '#7fffe1' : '#150e20'}
-              stroke={candidates[id].color}
-              strokeWidth=".051"
-              opacity=".94"
-            >
-              <Piece id={id} angle={sampleAngle(n, turns)} />
-            </g>
-          )}
-        </svg>
+        <Dial id={id} n={n} turns={turns} good={good} miss={!!reply && !good} />
         <button
           disabled={id < 0 || good}
+          onKeyDown={rotate}
           aria-label="Turn left"
           onClick={() => move(-1)}
         >
@@ -107,6 +74,7 @@ export function Docking({ run }: Props) {
         </button>
         <button
           disabled={id < 0 || good}
+          onKeyDown={rotate}
           aria-label="Turn right"
           onClick={() => move(1)}
         >
@@ -118,22 +86,18 @@ export function Docking({ run }: Props) {
           <button
             key={i}
             disabled={good}
+            onKeyDown={rotate}
             aria-label={'Pick ' + candidates[i].name}
             data-picked={id === i}
+            aria-pressed={id === i}
             onClick={() => {
+              run.music.tone(394 + i * 48, 0.073, 0.22)
               select(i)
               turn(0)
               say('')
             }}
           >
-            <svg
-              viewBox="-2.21 -1.88 6.17 5.19"
-              stroke="#31162c"
-              strokeWidth=".05"
-              fill={candidates[i].color}
-            >
-              <Piece id={i} />
-            </svg>
+            <Sample id={i} />
           </button>
         ))}
       </div>
@@ -148,10 +112,15 @@ export function Docking({ run }: Props) {
           Bind the piece
         </button>
       ) : (
-        <button className="mv-ink" disabled={id < 0} onClick={test}>
+        <button
+          className="mv-ink"
+          onKeyDown={rotate}
+          disabled={id < 0}
+          onClick={test}
+        >
           Test the fit
         </button>
       )}
-    </>
+    </div>
   )
 }

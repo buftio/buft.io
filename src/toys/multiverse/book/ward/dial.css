@@ -1,0 +1,70 @@
+.mv-dock .mv-boxlight {
+  background:
+    radial-gradient(circle, #49535d75, transparent 61%),
+    repeating-linear-gradient(0deg, transparent 0 7px, #96aece0a 7px 8px),
+    repeating-linear-gradient(90deg, transparent 0 7px, #96aece0a 7px 8px),
+    linear-gradient(155deg, #29364a, #1a1529 72%);
+  border: 2px solid #714630;
+  box-shadow:
+    inset 0 0 0 2px #f6c98170,
+    inset 0 0 25px #0b0617;
+}
+.mv-dock .mv-boxlight button:enabled {
+  color: #ffe2a6;
+  background: linear-gradient(#544253, #231829);
+  border-color: #f4c173;
+  box-shadow:
+    0 3px 0 #100818,
+    inset 0 0 0 3px #27182d;
+}
+.mv-dock .mv-shadow {
+  height: clamp(174px, 26vh, 253px);
+}
+.mv-dock .mv-tray button {
+  box-shadow: inset 0 2px 6px #6c402b4d;
+}
+.mv-dock .mv-tray button[data-picked='true'] {
+  background: #292136;
+  box-shadow:
+    inset 0 0 0 2px #edb962,
+    0 2px 4px #51293d55;
+}
+.mv-dock .mv-tray svg {
+  height: clamp(48px, 7.7vh, 68px);
+}
+.mv-dock .mv-tray button:enabled:is(:hover, :focus-visible) svg {
+  transform: translateY(-2px);
+}
+.mv-dock button:enabled:active {
+  transform: translateY(2px);
+}
+.mv-fragment {
+  transition: transform 0.19s cubic-bezier(0.2, 0.81, 0.36, 1.22);
+}
+.mv-fit {
+  animation: mv-bind 0.51s ease-out both;
+}
+.mv-miss {
+  animation: mv-tap 0.29s;
+}
+@keyframes mv-bind {
+  from {
+    filter: drop-shadow(0 0 0 #bffff4);
+  }
+  42% {
+    filter: drop-shadow(0 0 6px #bffff4) brightness(1.8);
+  }
+  to {
+    filter: drop-shadow(0 0 2px #7bffe180);
+  }
+}
+@keyframes mv-tap {
+  24%,
+  74% {
+    transform: rotate(4deg);
+    stroke: #ff7769;
+  }
+  48% {
+    transform: rotate(-4deg);
+  }
+}

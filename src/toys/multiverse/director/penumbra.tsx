@@ -1,7 +1,7 @@
 import { useFrame } from '@react-three/fiber'
 import * as T from 'three'
 import { useRef } from 'react'
-import { ease, type Cue } from './take'
+import { ease, type Take } from './take'
 
 const moon = `
   varying vec2 p;
@@ -40,7 +40,7 @@ const moon = `
    c*=(1.-.73*opacity)*smoothstep(-.92,-.061,q.y)*(1.-smoothstep(2.61,3.793,d));
    gl_FragColor=vec4(c*gain,1.);
   }`
-export function Penumbra({ take: t }: Cue) {
+export function Penumbra({ take: t }: { take: Pick<Take, 's'> }) {
   const face = useRef<T.ShaderMaterial>(null)
   useFrame(() => {
     const u = face.current!.uniforms

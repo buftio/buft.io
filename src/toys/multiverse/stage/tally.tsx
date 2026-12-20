@@ -4,6 +4,7 @@ import { useFrame } from '@react-three/fiber'
 import { useMemo, useEffect, useRef } from 'react'
 import { random } from '@/three/clay/shaded/model'
 import { patina } from './ground'
+import { Shavings } from './lake/embers'
 import { firstCut } from '../prologue'
 import { ease, Halo, type StageProps } from './craft'
 
@@ -94,7 +95,8 @@ export function Tally({ run }: StageProps) {
             <sphereGeometry args={[0.012, 10, 8]} />
             <meshBasicMaterial color="#fff8ad" />
           </mesh>
-          <Halo at={[0, 0, 0]} size={0.15} strength={0.83} />
+          <Halo at={[0, 0, 0]} size={0.24} strength={0.91} />
+          <Shavings run={run} />
         </group>
       )}
       <mesh ref={face} position-z={0.265}>

@@ -1,6 +1,3 @@
-import { useMemo, useRef } from 'react'
-import { useFrame } from '@react-three/fiber'
-import type { Group } from 'three'
 import { itemGeometry } from '@/cameos/market/goods'
 import { banner, gable, lantern } from '@/travel/river/buildings'
 import {
@@ -9,24 +6,17 @@ import {
   ink,
   ivory,
   red,
-  pine,
   wood,
   half,
   random,
 } from '@/three/clay/shaded/model'
-import { has, number, owns } from '../story/types'
-import {
-  Dust,
-  Figurine,
-  Halo,
-  SetPiece,
-  Shade,
-  up,
-  type StageProps,
-} from './craft'
-import { cable, Floor, Gate, Horizon, rubble } from './ground'
-import { skyTown, crate, grocer, registry, local } from './shops'
-
+import { has } from '../story/types'
+import { Dust, SetPiece, Shade, up, type StageProps } from './craft'
+import { cable, Floor, Horizon, rubble } from './ground'
+import { skyTown, crate, grocer, registry } from './shops'
+import { Conveyor, Tray, banks } from './customs/banks'
+import { Crossing, street } from './customs/gate'
+import { Office, paperwork } from './customs/office'
 import { StrayBall } from './visits'
 function booths(m: Model) {
   const rnd = random(705)
@@ -39,35 +29,24 @@ function booths(m: Model) {
       m.rod(ivory, [x, 0.71, z], [x, 0.71, z === 2.39 ? 4.21 : 2.39], 0.022)
     }
   m.box('#50353a', [-2.4, 0.1, 3.3], [0.86, 0.181, 0.64])
-  m.put(itemGeometry('paper'), ivory, [-2.4, 0.22, 3.3], [1.36, 1.15, 1.15])
-  m.box(wood, [-8.46, 0.76, 4.65], [0.92, 1.5, 0.86])
-  m.box(gold, [-8.46, 1.51, 4.65], [1.11, 0.22, 1.02])
-  m.box(ink, [-8.46, 1.627, 4.65], [0.5, 0.023, 0.14])
-  m.ring(gold, [-8.46, 0.93, 5.1], 0.264)
-  m.drum(ink, [-8.46, 0.93, 5.1], 0.226, 0.083, up)
-  for (let i = 0; i < 20; i++) {
-    const x = -8.46 + i * 0.86,
-      z = 4.65 - i * 0.513
-    m.box('#6e4c46', [x, 0.018, z], [0.827, 0.045, 0.327], [0, 0.539, 0])
-    m.box('#fabe65', [x, 0.048, z], [0.589, 0.012, 0.082], [0, 0.539, 0])
-  }
-  for (let i = -3; i <= 3; i++) {
-    const x = i * 0.724
-    m.box(pine, [x, 0.55, 0], [0.722, 1.1, 1.18])
-    for (const k of [-1, 1]) {
-      m.drum(gold, [x, 0.91, k * 0.605], 0.22, 0.056, up)
-      m.drum(ink, [x, 0.91, k * 0.645], 0.162, 0.072, up)
+
+  for (const x of [-4.1, -0.7])
+    for (const z of [2.39, 4.21]) {
+      m.drum('#ac5f3c', [x, 0.071, z], 0.154, 0.122)
+      m.drum(gold, [x, 0.659, z], 0.102, 0.066)
     }
-    m.box('#2a2b42', [x, 1.11, 0], [0.706, 0.093, 1.22])
-    for (let k = -2; k <= 2; k++)
-      m.box('#9e6854', [x + k * 0.141, 1.176, 0], [0.079, 0.06, 1.213])
-  }
-  for (const i of [-1, 0, 1]) {
-    const x = i * 1.71
-    m.box(i === 0 ? red : pine, [x, 1.44, -0.55], [0.72, 0.57, 0.32])
-    m.ring(gold, [x, 1.47, -0.387], 0.208)
-    m.bulb([x, 1.48, -0.34], 0.068, 0.61)
-  }
+  m.rod(wood, [-3.82, 0.094, 3.81], [-3.14, 0.094, 3.557], 0.044)
+  m.rod(ink, [-3.887, 0.107, 3.673], [-3.749, 0.107, 3.948], 0.095)
+  for (let i = 0; i < 4; i++)
+    m.drum(
+      gold,
+      [-3.453 + i * 0.118, 0.039, 3.32 + 0.197 * rnd()],
+      0.042,
+      0.071,
+    )
+  street(m)
+  banks(m)
+  paperwork(m)
   for (const d of [-1, 1]) {
     const x = 8.28 + d * 1.64
     m.box(wood, [x, 0.44, -5.43], [0.68, 0.84, 0.74])
@@ -95,24 +74,26 @@ function booths(m: Model) {
   }
   m.box('#ba4545', [6.83, 0.74, 3.21], [2.39, 1.47, 1.6])
   m.box('#fed38a', [6.83, 1.482, 3.21], [2.68, 0.17, 1.87])
-  m.box('#b42e3d', [6.83, 1.608, 3.21], [0.74, 0.127, 0.57])
-  m.drum(ink, [6.83, 1.812, 3.21], 0.089, 0.43)
-  m.oval(wood, [6.83, 2.017, 3.21], [0.201, 0.187, 0.203])
-  local(m, [5.83, 0, 2.15], 1.46, red)
-  local(m, [-6.44, 0, -2.68], 1.43, pine)
+  lantern(m, [7.989, 2.73, 3.91], 0.71)
   m.box('#2a6d77', [2.37, 0.64, -3.2], [1.78, 1.28, 1.42])
-  gable(m, [2.37, 2.18, -3.5], 2.26, 1.76, 0.64, '#218079', gold)
+  gable(m, [2.37, 2.56, -3.5], 2.26, 1.76, 0.64, '#218079', gold)
   for (const d of [-1, 1])
     m.rod(
       wood,
       [2.37 + d * 0.81, 0, -3.44],
-      [2.37 + d * 0.81, 2.29, -3.44],
+      [2.37 + d * 0.81, 2.67, -3.44],
       0.093,
     )
   m.box(gold, [2.37, 1.33, -3.2], [1.99, 0.15, 1.68])
+  m.box('#673534', [2.328, 1.474, -2.779], [1.03, 0.165, 0.816])
+  m.box(gold, [2.328, 1.613, -2.779], [0.78, 0.143, 0.669])
+  m.drum(ink, [2.328, 1.741, -2.779], 0.374, 0.164)
+  m.ring(gold, [2.328, 1.827, -2.779], 0.341, up)
+  m.ring(gold, [2.37, 0.848, -2.48], 0.299)
+  m.drum(ink, [2.37, 0.848, -2.476], 0.244, 0.044, up)
   for (let i = 0; i < 12; i++)
     m.put(itemGeometry('gray'), ivory, [1.8, 1.43 + i * 0.065, -3.39])
-  lantern(m, [2.37, 2.04, -2.62], 0.68)
+  lantern(m, [2.787, 2.383, -2.62], 0.68)
   for (let i = 0; i < 27; i++) {
     const a = i * 2.4,
       s = 1 + rnd() * 0.52,
@@ -129,6 +110,9 @@ function booths(m: Model) {
     m.rod(ink, [x, 0, -1.53], [x, 6, -1.53], 0.09)
     for (let j = 0; j < 10; j++) crate(m, [x, 0, j * 1.24 - 5.2], 1.07)
   }
+  m.rod(wood, [-4.4, 0, -7.95], [-4.4, 5.4, -7.95], 0.088)
+  cable(m, [-4.4, 5.1, -7.95], [0, 6.7, -10], 9, 1.07)
+  cable(m, [-11.91, 5.86, -1.53], [-6.68, 4.09, -4.81], 10, 0.9)
   cable(m, [-11.91, 6, -1.53], [-4.4, 5.1, -7.95], 14, 1.16)
 }
 export function barrier(m: Model) {
@@ -136,37 +120,10 @@ export function barrier(m: Model) {
     m.box(i % 2 ? ivory : red, [i * 0.39 + 0.195, 0, 0], [0.39, 0.185, 0.23])
   m.drum(gold, [0, 0, 0], 0.229, 0.41, [half, 0, 0])
 }
-function goldCoin() {
-  return itemGeometry('gold')
-}
-function Conveyor({ run }: StageProps) {
-  const g = useRef<Group>(null),
-    post = useRef<Group>(null)
-  const s = run.view.save
-  const route = useMemo(
-    () =>
-      String(s.work.belt ?? '')
-        .split(',')
-        .map(Number),
-    [s.work.belt],
-  )
-  useFrame(() => {
-    if (!g.current || !post.current) return
-    const x = run.view.settings.reduced ? 0.45 : (run.age * 0.21) % 1
-    g.current.position.set(-2.36 + 4.72 * x, 1.244, -0.045)
-    g.current.rotation.y = x * route.length
-    post.current.rotation.z = number(s, 'toll') > 0 ? 1.46 : 0
-  })
-  return (
-    <>
-      <group ref={post} position={[6.7, 1.28, -5.12]}>
-        <SetPiece build={barrier} />
-      </group>
-      <group ref={g} visible={has(s, 'belt')}>
-        <Figurine build={goldCoin} scale={1.55} />
-      </group>
-    </>
-  )
+function survey(m: Model) {
+  m.put(itemGeometry('paper'), ivory, [-2.4, 0.22, 3.3], [1.36, 1.15, 1.15])
+  m.drum(red, [-2.15, 0.277, 3.44], 0.097, 0.037)
+  m.ring(gold, [-2.15, 0.3, 3.44], 0.064, up)
 }
 export function Customs({ run }: StageProps) {
   const s = run.view.save
@@ -194,22 +151,17 @@ export function Customs({ run }: StageProps) {
       />
       <Conveyor run={run} />
       {s.doors[1] && <StrayBall run={run} />}
-      <Gate at={[8.28, 0, -5.62]} open={number(s, 'toll') > 0} />
+      <Crossing run={run} barrier={barrier} />
+      <Office run={run} />
+      <Tray run={run} />
+      {!has(s, 'lot') && <SetPiece build={survey} />}
+      <Shade x={-8.46} z={4.65} r={1.24} />
+      <Shade x={-2.4} z={3.3} r={0.832} d={0.634} />
       <Shade x={-7} z={-4.32} r={3.54} d={2.31} />
       <Shade r={3.32} d={1.12} />
       <Shade x={6.84} z={3.2} r={2.41} d={1.33} />
       <Shade x={2.37} z={-3.2} r={1.7} />
       <Shade x={-2.98} z={-5.32} r={1.65} />
-      {has(s, 'filed') && !owns(s, 'One gold') && !number(s, 'toll') && (
-        <>
-          <Figurine
-            build={goldCoin}
-            position={[2.5, 1.43, -2.83]}
-            scale={1.52}
-          />
-          <Halo at={[2.5, 1.57, -2.83]} size={1.91} />
-        </>
-      )}
       <Dust run={run} />
     </>
   )

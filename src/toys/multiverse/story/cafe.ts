@@ -129,7 +129,7 @@ export function cafe(s: Save): Chapter {
           'The tutor',
           0.92,
           -2.25,
-          2.3,
+          3.43,
           0.69,
           learned
             ? '“I heard: cake for two.”'

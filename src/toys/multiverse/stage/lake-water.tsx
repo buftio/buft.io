@@ -8,6 +8,7 @@ import { landscapeLayers, ridges } from '@/lake/ridges'
 import { petalCount, petalGeometry } from '@/three/props/lotus-geometry'
 import { etchPetal } from '@/lake/lotus/petal-shader'
 import { FlameMaterial } from '@/lake/fire'
+import { returning, kindled } from './lake/lights'
 import { FireTrails } from './fire-trails'
 import { has } from '../story/types'
 import { ease, tau, type StageProps } from './craft'
@@ -104,7 +105,8 @@ export function LakeWater({
   run,
   low,
   resolution = 1,
-}: StageProps & { low: boolean; resolution?: number }) {
+  twilight = 0.045,
+}: StageProps & { low: boolean; resolution?: number; twilight?: number }) {
   const painting = useLoader(T.TextureLoader, '/valley.webp')
   const uniforms = useMemo(
     () => ({
@@ -160,16 +162,16 @@ export function LakeWater({
       ? ease(s, 36, 38)
       : mode === 'end'
         ? save.ending === 'turns'
-          ? 1 - ease(s, 31, 39)
+          ? 1 - ease(s, 33.7, 37)
           : 0.97
         : save.chapter === 10
           ? 0.93
           : night
             ? 0.9
-            : 0.045
+            : twilight
     u.dawn.value = intro ? ease(s, 6.2, 16.3) : 1
     u.discScale.value = intro ? ease(s, 6.7, 10) : 1
-    u.tide.value = save.chapter === 10 && mode === 'play' ? 0.38 : 1
+    u.tide.value = save.chapter === 10 && mode === 'play' ? 0.82 : 1
     u.portalHome.value = save.ending === 'turns' ? 1 : 0
     u.portal.value = intro
       ? ease(s, 52, 58) * (1 - ease(s, 65, 67))
@@ -221,17 +223,6 @@ const mooring = [
   [-7.3, -1.61],
   [9.37, -1.44],
 ]
-const returning = [
-  [-8.12, -6.04],
-  [-5.69, -7.07],
-  [-3.87, -6.34],
-  [-1.78, -8.37],
-  [0, -7.38],
-  [1.78, -8.37],
-  [3.87, -6.34],
-  [5.69, -7.07],
-  [8.12, -6.04],
-]
 const title = [
   [-4.89, -1.6],
   [-2.1, 0.74],
@@ -261,11 +252,7 @@ function fireLevel(run: Run, i: number, reflected: boolean) {
     return save.ending === 'wall'
       ? 0.44
       : save.doors[i]
-        ? ease(
-            s,
-            24.81 + i * 0.91 + (reflected ? 0.41 : 0),
-            25.72 + i * 0.91 + (reflected ? 0.41 : 0),
-          )
+        ? kindled(run, i, reflected)
         : 0
   if (mode === 'play' && save.chapter === 10) return 0
   if (mode === 'play' && i === 0 && has(save, 'shore')) return 0

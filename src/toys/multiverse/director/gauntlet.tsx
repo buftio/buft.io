@@ -133,7 +133,7 @@ export function Grip({ take: t }: Cue) {
     wrist.getWorldPosition(point)
     bias.set(-0.157, 0.079 - 0.009 * hold, -0.124)
     root.position.copy(bias.sub(point))
-  }, 4)
+  }, -1)
   return (
     <>
       <group ref={arm} rotation-y={0.31} scale={1.213}>

@@ -37,9 +37,9 @@ export function dawning(s: Save): Chapter {
     title: 'The Last Lit Castle',
     start: [-1.12, 7.73],
     bounds: [13.25, 10.47],
-    yaw: -0.37,
+    yaw: 0.026,
     distance: 16.62,
-    pitch: 0.47,
+    pitch: 0.317,
     blocks: [
       [-10.25, 2.91, 1.16],
       [-7.95, 0.17, 1.16],
