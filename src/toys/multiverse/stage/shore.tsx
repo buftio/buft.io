@@ -4,7 +4,6 @@ import { useMemo, useRef } from 'react'
 import * as T from 'three'
 import { useFrame } from '@react-three/fiber'
 import { rockModel } from '@/lib/models'
-import { Origami } from '@/cameos/boat/skiff'
 import { Morning, Pendant, Watch } from './stone/watch'
 import { Dawn, FirstLights } from './stone/lights'
 import { Pilgrim } from './pilgrim'
@@ -18,7 +17,6 @@ import {
 } from '@/three/clay/shaded/model'
 import { owns } from '../story/types'
 import {
-  Drift,
   Dust,
   Fire,
   SetPiece,
@@ -369,18 +367,17 @@ export function ledge(m: Model) {
   }
 }
 function Camp({ run }: StageProps) {
-  const { shot, mode } = run.view
-  const title = mode === 'title'
+  const { shot } = run.view
   return (
     <>
-      {(title || mode === 'intro') && <Morning run={run} />}
+      {run.view.mode === 'intro' && <Morning run={run} />}
       <Rock />
       <SetPiece build={reeds} />
       <SetPiece build={ledge} />
       <group position={[0.12, 0.999, 0.21]}>
         <Shade r={0.85} d={0.56} />
       </group>
-      {(title || shot !== 5) && (
+      {shot !== 5 && (
         <group position={[0.12, 0.298, 0.76]} rotation-y={-1.16} scale={1.43}>
           <Traveller run={run} seated />
         </group>
@@ -388,17 +385,10 @@ function Camp({ run }: StageProps) {
       <group position={[-0.91, 0.47, 0.57]} scale={0.57}>
         <WatchFire run={run} />
       </group>
-      {!title && <Tally run={run} />}
-      {shot === 5 && !title && (
+      <Tally run={run} />
+      {shot === 5 && (
         <group position={[0.593, 0.654, 0.987]} scale={1.23}>
           <Traveller run={run} />
-        </group>
-      )}
-      {title && (
-        <group position={[1.28, -0.385, 1.64]} rotation-y={-0.47} scale={1.18}>
-          <Drift run={run}>
-            <Origami />
-          </Drift>
         </group>
       )}
     </>
@@ -472,7 +462,7 @@ export function Shore({ run, low }: StageProps & { low: boolean }) {
   const { mode, shot, save } = run.view
   const intro = mode === 'intro' || (mode === 'end' && save.ending === 'watch')
   const play = mode === 'play' && save.chapter === 0
-  const dawn = mode === 'intro' && (shot <= 1 || shot === 4)
+  const dawn = mode === 'intro' && (shot === 1 || shot === 4)
   const wide =
     mode === 'play' || mode === 'travel' || (mode === 'end' && !intro)
   return (

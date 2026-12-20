@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 import { preload } from 'react-dom'
 import { shrinePath } from '@/lib/site'
 import type { SceneProps } from './scene'
+import type { Echo } from './reflection-material'
 import { warmModels } from './lake-models'
 import { Dawn } from './dawn'
 import { GardenPoster } from './poster'
@@ -14,17 +15,20 @@ const Scene = dynamic(() => import('./scene').then((module) => module.Scene), {
   loading: () => null,
 })
 
+const OtherShore = dynamic(() => import('./other-shore'), { ssr: false })
 const PaperBoat = dynamic(() => import('./paper-boat').then((m) => m.PaperBoat))
 
 export function GardenStart({
   landing,
   flat,
   onUnavailable,
+  onFollow,
   ...scene
 }: SceneProps & {
   landing: boolean
   flat: boolean
   onUnavailable: (value: boolean) => void
+  onFollow: () => void
 }) {
   if (landing) {
     for (const font of [
@@ -69,6 +73,8 @@ export function GardenStart({
       for (const type of events) window.removeEventListener(type, skip, true)
     }
   }, [done])
+  const [echo, setEcho] = useState<Echo>()
+  const home = scene.selected === null && scene.active === -1
   const [showScene, setShowScene] = useState(landing)
   useEffect(() => {
     if (landing) warmModels()
@@ -100,6 +106,7 @@ export function GardenStart({
         >
           <Scene
             {...scene}
+            echo={home ? echo : undefined}
             skip={done || !landing}
             finish={finish}
             stoneLink={stoneLink}
@@ -124,6 +131,15 @@ export function GardenStart({
             draggable={false}
           />
         </SceneBoundary>
+      )}
+      {home && (done || flat) && (
+        <OtherShore
+          key={flat ? 'poster' : 'water'}
+          flat={flat}
+          reduced={scene.reduced}
+          onFollow={onFollow}
+          setEcho={setEcho}
+        />
       )}
     </>
   )

@@ -16,7 +16,7 @@ export function useStoneShot(run: Run) {
       camera.id = ''
       return
     }
-    if (mode === 'intro' && shot <= 1) {
+    if (mode === 'intro' && shot === 1) {
       const k = ease(run.since, 6.8, 17.9)
       const crane = ease(k, 0.04, 0.96)
       const pan = -1.38 * Math.sin(Math.PI * k)

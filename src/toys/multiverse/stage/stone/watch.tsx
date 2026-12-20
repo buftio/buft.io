@@ -179,7 +179,7 @@ export function Watch({ run }: StageProps) {
 }
 
 export function Morning({ run }: StageProps) {
-  const { mode, shot } = run.view
+  const { shot } = run.view
   return (
     <>
       <pointLight
@@ -188,7 +188,7 @@ export function Morning({ run }: StageProps) {
         intensity={13.4}
         distance={4.79}
       />
-      {(mode === 'title' || shot === 1 || shot === 4) && <Wind run={run} />}
+      {(shot === 1 || shot === 4) && <Wind run={run} />}
     </>
   )
 }
