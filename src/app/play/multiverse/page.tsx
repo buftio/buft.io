@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { Game } from '@/toys/multiverse/game'
 import './game.css'
+import './waking-eye.css'
 import './hud.css'
 import './windows.css'
 import './book.css'

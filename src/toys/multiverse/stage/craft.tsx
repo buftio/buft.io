@@ -17,6 +17,9 @@ export type StageProps = { run: Run }
 export const tau = Math.PI * 2
 export const up: XYZ = [Math.PI / 2, 0, 0]
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
+export function warmModel(url: string) {
+  useLoader.preload(loader, url)
+}
 export function useModel(url: string) {
   return useLoader(loader, url)
 }

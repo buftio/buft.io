@@ -3,7 +3,7 @@
 // perching on a lamp never wakes a sleeping WebGL scene.
 const { chromium } = require('playwright')
 const { build } = require('esbuild')
-const { mkdir, writeFile } = require('node:fs/promises')
+const { mkdir, readFile, writeFile } = require('node:fs/promises')
 const path = require('node:path')
 const sharp = require('sharp')
 
@@ -28,6 +28,14 @@ async function cast() {
       if (m.type() === 'error') console.error(m.text())
     })
     await page.addScriptTag({ content: outputFiles[0].text })
+    const man = await readFile('public/sitting.glb', 'base64')
+    const pilgrim = await page.evaluate((data) => models.pilgrim(data), man)
+    const rim = await sharp(Buffer.from(pilgrim.split(',')[1], 'base64'))
+      .resize(134, 201)
+      .webp({ quality: 87, alphaQuality: 94 })
+      .toBuffer()
+    await writeFile(path.join(dir, 'pilgrim.webp'), rim)
+    console.log('pilgrim', rim.length + ' bytes')
     const rivers = await page.evaluate(() => models.river())
     for (const [id, src] of Object.entries(rivers)) {
       const image = await sharp(Buffer.from(src.split(',')[1], 'base64'))

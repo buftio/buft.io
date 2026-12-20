@@ -4,6 +4,14 @@ The director is a local entry point. Run it from the repository root. The script
 
 Use Node 26, `npm ci`, Chrome with WebGL 2, and FFmpeg with libx264, AAC, the ebur128 filter and ffprobe. Allow about 25 GB outside the repository for both cuts. Keep the same browser, graphics driver and fonts when comparing individual pixels. The title uses the site's Fraunces and Manrope alongside Georgia. The three questions use Fraunces. Their timing lives in [cards.ts](../src/toys/multiverse/director/cards.ts).
 
+## The eye on the start screen
+
+The title uses the same shader as the `eye` and `nine` takes. It lives in `src/toys/multiverse/stage/iris.tsx`. The live version applies the exposure curve in a single pass. The director still does its own compositing.
+
+Frame 36 of `eye` supplies the first paint while the game loads. `src/cameos/eye/plate.css` embeds a small WebP. `public/stills/multiverse/wake.avif` supplies the detail. To refresh them, render `eye` with the production settings and `--frames 36`, then use Sharp on `plates/eye/0036.png`. For the AVIF, resize to 1440 pixels wide and encode at quality 59, effort 6. For the CSS background, resize the original frame to 112 pixels wide, encode as WebP at quality 55 and base64 encode the result. If the camera changes, match the upper and lower arcs in `src/cameos/eye/lid.ts` to the new frame.
+
+The eye opens in stages as the game hydrates, the renderer starts and the first frame draws. The player can start on that frame. The lid closes over the flame when the player starts, just before the first point of light in the film. With WebGL unavailable, the same eye leads into the illustrated game. Set `SHORE_SHOTS` to a directory when running `node scripts/check-other-shore.cjs "$site"` to keep the screenshots.
+
 ## Rehearse a shot
 
 ```sh
