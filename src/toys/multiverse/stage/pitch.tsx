@@ -1,7 +1,7 @@
 import { useFrame } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
 import * as T from 'three'
-import { kid, shoe } from '@/cameos/kickabout/kickabout'
+import { shoe } from '@/cameos/kickabout/kickabout'
 import { stitchedBall } from '@/cameos/kickabout/ball'
 import { ball } from '@/travel/river/cargo'
 import {
@@ -13,11 +13,14 @@ import {
   red,
   type Model,
 } from '@/three/clay/shaded/model'
-import { has, number, owns } from '../story/types'
-import { trajectory } from '../story/pitch'
+import { has, owns } from '../story/types'
+import { Bronze, crossbar } from './pitch/bronze'
+import { kickPath, launch, sinceBell, strike } from './pitch/flight'
+import { Leather, Turf } from './pitch/turf'
+import { Relay } from './pitch/relay'
+import { dress, Mascot, Supporters } from './pitch/stands'
 import {
   Dust,
-  ease,
   Figurine,
   Halo,
   SetPiece,
@@ -201,14 +204,6 @@ export function ground(m: Model, netDepth = 0) {
       [0.156, 0.145, 0.151],
     )
 }
-function bell(m: Model) {
-  m.drum(gold, [0, -1.09, 0], 0.67, 1, undefined, 0.45, 0.386)
-  m.oval(gold, [0, -0.64, 0], [0.41, 0.372, 0.41])
-  m.ring('#e98b22', [0, -1.58, 0], 0.69, up)
-  m.ring(ink, [0, -1.38, 0], 0.606, up)
-  m.oval(ink, [0, -1.76, 0], [0.27, 0.251, 0.24])
-  m.rod(ink, [0, -0.62, 0], [0, 0, 0], 0.065)
-}
 export function flares(m: Model) {
   for (const x of [-7, 6.6]) {
     const z = x < 0 ? -1 : -2
@@ -225,99 +220,127 @@ export function flares(m: Model) {
 export function matchBall() {
   return stitchedBall(0.24)
 }
-function redKid() {
-  return kid(-1, true)
-}
-function blueKid() {
-  return kid(1, false)
-}
 function spare(m: Model) {
   ball(m, [6.68, 3.128, -4.75], 0.25)
 }
+function field(m: Model) {
+  ground(m, 1.87)
+  crossbar(m)
+  dress(m)
+  for (const z of [-10, 0, 10])
+    m.rod(ink, [-11.2, 0, z], [-11.2, 5.92, z], 0.066)
+  for (const z of [-10, 0])
+    cable(m, [-11.2, 5.92, z], [-11.2, 5.92, z + 10], 13, 1.12)
+}
+function seats(m: Model) {
+  grandstand(m, false, false)
+  for (const d of [-1, 1])
+    cable(m, [0, 7, -12], [d * 13, 7, -12], 15, 1.2, false)
+}
+
+function Chalk({ run }: StageProps) {
+  const path = kickPath(run)
+  const points = useMemo(() => {
+    const xyz = []
+    for (let i = 1; i < 39; i++) {
+      const p = path((i / 39 - 1) * (strike - launch))
+      xyz.push(p.x, p.y, p.z)
+    }
+    return new Float32Array(xyz)
+  }, [path])
+  return (
+    <points>
+      <bufferGeometry>
+        <bufferAttribute attach="attributes-position" args={[points, 3]} />
+      </bufferGeometry>
+      <pointsMaterial
+        size={0.081}
+        transparent
+        opacity={0.68}
+        color="#ffefd2"
+        depthWrite={false}
+      />
+    </points>
+  )
+}
+
 function Shot({ run }: StageProps) {
-  const s = run.view.save
-  const a = number(s, 'tilt', 50),
-    v = number(s, 'power', 12)
-  const kick = useMemo(() => trajectory(a, v, 1), [a, v])
-  const ball = useRef<T.Group>(null),
-    post = useRef<T.Group>(null),
-    lights = useRef<T.Group>(null)
+  const ball = useRef<T.Group>(null)
+  const shadow = useRef<T.Group>(null)
+  const spot = useRef<T.Group>(null)
+  const shine = useRef<T.PointLight>(null)
   useFrame(() => {
-    if (!ball.current || !post.current || !lights.current) return
-    const t = run.view.beat === 'kick' ? run.beatTime : 7
-    const x = 11.5 * T.MathUtils.clamp((t - 0.38) / 2.22, 0, 1),
-      r = Math.max(0, t - 2.6)
-    ball.current.position.set(
-      0,
-      r ? Math.max(0.23, kick.y(x) - 3.43 * r * r) : kick.y(x),
-      5.5 - x + 0.83 * r,
+    const { beat, settings, save } = run.view
+    const t = sinceBell(run)
+    const visible = has(save, 'editor')
+    const { x, y, z, spin } = kickPath(run)(
+      settings.reduced ? (t < 0 ? -strike : strike) : t,
     )
-    ball.current.rotation.x = -x * 3.5
-    ball.current.visible = has(s, 'editor') && !run.view.settings.reduced
-    post.current.rotation.x = run.view.settings.reduced
+    ball.current!.visible = shadow.current!.visible = visible
+    ball.current!.position.set(x, y, z)
+    ball.current!.rotation.set(spin, 0.5 + 0.27 * spin, -0.7)
+    shadow.current!.position.set(x, 0, z)
+    shadow.current!.scale.setScalar(1 + 0.17 * y)
+    spot.current!.visible = visible && !has(save, 'bell')
+    spot.current!.scale.setScalar(
+      settings.reduced ? 1 : 1 + 0.079 * Math.sin(run.t * 4),
+    )
+    shine.current!.position.set(x + 0.56, y + 0.48, z + 0.49)
+    shine.current!.intensity = !visible
       ? 0
-      : Math.sin(8 * r) * 0.8 * Math.exp(-1.53 * r)
-    lights.current.visible = has(s, 'bell') && r > 0
-    if (lights.current.visible)
-      lights.current.scale.y = 0.994 + 0.006 * ease(r, 0, 0.12)
+      : beat === 'kick' && !settings.reduced
+        ? 0.42
+        : 0.56
   })
   return (
     <>
       <group ref={ball}>
-        <Figurine build={matchBall} />
+        <Leather />
       </group>
-      <group ref={post} position={[0, 3.91, -6]}>
-        <SetPiece build={bell} />
+      <group ref={shadow}>
+        <Shade r={0.34} y={0.055} />
       </group>
-      <group ref={lights}>
-        <SetPiece build={flares} />
-        <pointLight
-          position={[-5, 5.2, 0]}
-          color="#ffe9b7"
-          distance={17}
-          intensity={104}
-        />
-        <pointLight
-          position={[4.62, 5.2, -2]}
-          color="#c2f4ff"
-          distance={16}
-          intensity={115}
-        />
-        <Halo at={[0, 2.51, -6]} size={4} strength={1} />
+      <group position-z={5.5} ref={spot}>
+        <Halo at={[0, 0.13, 0]} color="#ffcf69" size={1.08} strength={0.63} />
+        <mesh rotation-x={Math.PI / 2} position-y={0.039}>
+          <ringGeometry args={[0.48, 0.52, 60]} />
+          <meshBasicMaterial color="#ffdc8b" side={T.DoubleSide} />
+        </mesh>
       </group>
+      <pointLight ref={shine} distance={2.4} color="#ffd395" />
     </>
   )
 }
 export function Pitch({ run }: StageProps) {
   const s = run.view.save
+  const kick = run.view.beat === 'kick'
   return (
     <>
-      <Horizon air="#3a5f87" top="#101539" sun="#ffc889" />
-      <Floor type="moss" color="#2d7c5c" />
-      <SetPiece build={ground} />
-      <SetPiece build={grandstand} />
-      <Shot run={run} />
-      <Gate at={[-7.75, 0, -6.3]} open={has(s, 'bell')} />
-      <Figurine build={shoe} position={[-6.26, 0.78, 2]} scale={1.8} />
-      <Figurine
-        build={redKid}
-        position={[7.28, 0.74, 2.8]}
-        rotation-y={-1.07}
-        scale={1.28}
+      <Horizon air="#415987" top="#101539" sun="#c6d9ff" />
+      <Floor type="moss" color="#308569" />
+      <SetPiece build={field} />
+      <SetPiece build={seats} />
+      <SetPiece
+        build={seats}
+        rotation-y={Math.PI}
+        visible={kick && !run.view.settings.reduced}
       />
-      {s.doors[0] && (
-        <Figurine
-          build={blueKid}
-          position={[7.28, 0.74, 3.62]}
-          rotation-y={-1.34}
-          scale={1.11}
-        />
-      )}
+      <Supporters run={run} home />
+      <Supporters run={run} />
+      <Shot run={run} />
+      {has(s, 'editor') && !has(s, 'bell') && <Chalk run={run} />}
+      <Turf visible={kick && !run.view.settings.reduced} />
+      <Bronze run={run} />
+      <Relay run={run} />
+      <Gate at={[-7.75, 0, -6.3]} open={has(s, 'bell') && !kick} />
+      <Figurine build={shoe} position={[-6.26, 0.78, 2]} scale={1.8} />
+      <Mascot run={run} />
+      {s.doors[0] && <Mascot run={run} guest />}
       {!owns(s, 'Match ball') && !has(s, 'bell') && <SetPiece build={spare} />}
       <Shade x={-6.8} z={2} r={1.18} />
       <Shade x={-4.8} z={-2} r={1.64} />
       <Shade r={2.1} d={0.61} />
-      <Dust run={run} color="#74c8f9" count={268} />
+      <Dust run={run} color="#94caff" count={420} />
     </>
   )
 }

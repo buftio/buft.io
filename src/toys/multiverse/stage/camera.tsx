@@ -10,6 +10,7 @@ import { ease, mix, type StageProps } from './craft'
 import { finalCamera } from './ending-camera'
 import { input } from './input'
 import { meetingShot } from './meeting'
+import { pitchShot } from './pitch/flight'
 import { revealShot } from './reveal'
 
 const target = new T.Vector3(),
@@ -216,13 +217,8 @@ function compose(run: Run, aspect: number) {
     eye.set(-5.38 + 8.81 * k, 3.68 + 2.83 * k, 1.73 + 5.61 * k)
     target.set(-0.88, 4.39 - 1.18 * k, -3.93)
     fov = small ? 62 : 45
-  } else if (run.view.beat === 'kick' && !settings.reduced) {
-    const k = ease(run.beatTime, 0.35, 2.65)
-    const r = ease(run.beatTime, 2.6, 5)
-    const v = 4.5 - 10 * k
-    eye.set(-4.8 - 0.75 * r, 1.45 + 1.1 * k + 1.97 * r, v + 2.8 + 3 * r)
-    target.set(0, 1.2 + 1.3 * k + 2 * Math.sin(k * Math.PI), v)
-    fov = small ? 64 : 48
+  } else if (run.view.beat === 'kick') {
+    fov = pitchShot(eye, target, run, aspect)
   } else {
     const h = run.hero
     const z = small ? 1.14 : 1
@@ -359,7 +355,10 @@ export function Director({ run, low }: StageProps & { low: boolean }) {
     const fov = compose(run, size.width / size.height)
     const key = mode + c + '-' + shot + '-' + (run.view.beat ?? '')
     const amount =
-      last.current !== key || settings.reduced || mode !== 'play'
+      last.current !== key ||
+      settings.reduced ||
+      mode !== 'play' ||
+      run.view.beat === 'kick'
         ? 1
         : 1 - Math.exp(-dt * 8)
     camera.fov = mix(camera.fov, fov, amount)
