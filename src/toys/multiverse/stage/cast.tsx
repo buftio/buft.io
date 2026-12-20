@@ -30,6 +30,7 @@ import {
   type StageProps,
 } from './craft'
 
+import { atWater } from './stone/wave'
 import { joints } from './pose'
 const hand = new T.Vector3()
 export function cage(m: Model) {
@@ -252,6 +253,7 @@ function Companion({
     const g = ref.current
     if (!g) return
     const { hero } = run
+    if (run.view.save.chapter === 0 && atWater(run, id, g, dt)) return
     const [x, z] = places.current[index] ?? hero.at
     const v = Math.hypot(x - g.position.x, z - g.position.z)
     const step = v > 4 ? 1 : 1 - Math.exp(-dt * (4.6 - index * 0.25))

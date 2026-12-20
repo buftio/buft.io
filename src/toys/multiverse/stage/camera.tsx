@@ -10,6 +10,7 @@ import { ease, mix, type StageProps } from './craft'
 import { finalCamera } from './ending-camera'
 import { input } from './input'
 import { meetingShot } from './meeting'
+import { useStoneShot } from './stone/shots'
 import { revealShot } from './reveal'
 
 const target = new T.Vector3(),
@@ -332,6 +333,7 @@ export function Director({ run, low }: StageProps & { low: boolean }) {
   const last = useRef('')
   const look = useRef(new T.Vector3())
   const c = run.view.save.chapter
+  const stoneShot = useStoneShot(run)
   useEffect(() => input(run, gl.domElement, camera), [camera, gl, run])
   useEffect(
     () =>
@@ -356,7 +358,8 @@ export function Director({ run, low }: StageProps & { low: boolean }) {
   useFrame(({ size, camera }, dt) => {
     if (!(camera instanceof T.PerspectiveCamera)) return
     const { mode, settings, shot } = run.view
-    const fov = compose(run, size.width / size.height)
+    const aspect = size.width / size.height
+    const fov = stoneShot(eye, target, aspect) ?? compose(run, aspect)
     const key = mode + c + '-' + shot + '-' + (run.view.beat ?? '')
     const amount =
       last.current !== key || settings.reduced || mode !== 'play'

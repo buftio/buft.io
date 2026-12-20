@@ -5,7 +5,8 @@ import * as T from 'three'
 import { useFrame } from '@react-three/fiber'
 import { rockModel } from '@/lib/models'
 import { Origami } from '@/cameos/boat/skiff'
-import { Moonboat } from './meeting'
+import { Morning, Pendant, Watch } from './stone/watch'
+import { Dawn, FirstLights } from './stone/lights'
 import { Pilgrim } from './pilgrim'
 import {
   random,
@@ -15,7 +16,7 @@ import {
   ink,
   half,
 } from '@/three/clay/shaded/model'
-import { has, owns } from '../story/types'
+import { owns } from '../story/types'
 import {
   Drift,
   Dust,
@@ -117,7 +118,10 @@ function reed(
     }
   }
 }
-function island(m: Model) {
+function landing(m: Model) {
+  island(m, true)
+}
+function island(m: Model, clear = false) {
   const rnd = random(1674)
 
   for (let i = 0; i < 76; i++) {
@@ -130,7 +134,11 @@ function island(m: Model) {
       [0.78, 0.67 + rnd() * 0.2, 0.88],
       [rnd() * 0.26, -a, rnd() * 0.21],
     )
-    if (i % 3 !== 0) reed(m, rnd, x * 1.07, z * 1.08, 0.36 + rnd() * 0.77)
+    if (i % 3 !== 0) {
+      const height = 0.36 + rnd() * 0.77
+      const pier = clear && x > 5.2 && z > 0 && z < 2.72
+      reed(m, rnd, x * 1.07, z * 1.08, pier ? 0.13 : height)
+    }
     if (i % 3 === 0)
       m.oval('#5d5845', [x * 0.98, 0.035, z * 0.98], [0.4, 0.11, 0.37])
   }
@@ -365,6 +373,7 @@ function Camp({ run }: StageProps) {
   const title = mode === 'title'
   return (
     <>
+      {(title || mode === 'intro') && <Morning run={run} />}
       <Rock />
       <SetPiece build={reeds} />
       <SetPiece build={ledge} />
@@ -401,9 +410,13 @@ function Stone({ run }: StageProps) {
     <>
       <mesh position-y={-0.354} scale={[6.36, 1, 4.95]} receiveShadow>
         <cylinderGeometry args={[1, 1.05, 0.7, 74]} />
-        <meshStandardMaterial color="#867790" onBeforeCompile={granite} />
+        <meshStandardMaterial
+          color={s.chapter === 0 ? '#5a506a' : '#867790'}
+          onBeforeCompile={granite}
+        />
       </mesh>
-      <SetPiece build={island} />
+      <SetPiece build={s.chapter === 0 ? landing : island} />
+      {s.chapter === 0 && <Watch run={run} />}
       <group position={[-0.9, 0, -2.85]}>
         <Shade r={2.06} />
         <Rock play />
@@ -417,18 +430,20 @@ function Stone({ run }: StageProps) {
       <group position={[5, 0, -1.42]}>
         <SetPiece build={bough} />
         <Shade r={1.76} />
-        {!owns(s, 'Paper lantern') && (
-          <group position={[-1.56, 2.14, 0.24]} scale={1.41}>
-            <Lantern on={false} />
-          </group>
-        )}
+        {!owns(s, 'Paper lantern') &&
+          (s.chapter === 0 ? (
+            <Pendant run={run} />
+          ) : (
+            <group position={[-1.56, 2.14, 0.24]} scale={1.41}>
+              <Lantern on={false} />
+            </group>
+          ))}
       </group>
       <group position={[-5.52, 0, -2.16]} scale={0.74} rotation-y={2.92}>
         <SetPiece build={bough} />
       </group>
       {s.chapter === 10 && <Home run={run} />}
       {s.ending === 'wall' && <Jar run={run} />}
-      {s.chapter === 0 && has(s, 'wick') && <Moonboat run={run} />}
       {s.chapter === 0 && !s.flame && (
         <group position={[1.25, -0.446, -10.7]} scale={1.49}>
           <Traveller run={run} other />
@@ -456,15 +471,27 @@ function carving(m: Model) {
 export function Shore({ run, low }: StageProps & { low: boolean }) {
   const { mode, shot, save } = run.view
   const intro = mode === 'intro' || (mode === 'end' && save.ending === 'watch')
+  const play = mode === 'play' && save.chapter === 0
+  const dawn = mode === 'intro' && (shot <= 1 || shot === 4)
   const wide =
     mode === 'play' || mode === 'travel' || (mode === 'end' && !intro)
   return (
     <>
-      <LakeWater run={run} low={low} />
-      <Flowers run={run} wide={wide} />
+      <LakeWater
+        run={run}
+        low={low}
+        twilight={play ? (run.view.beat === 'meet' ? 0.86 : 0.77) : undefined}
+      />
+      {play ? (
+        <FirstLights run={run} />
+      ) : dawn ? (
+        <Dawn run={run} />
+      ) : (
+        <Flowers run={run} wide={wide} />
+      )}
       {(!intro || shot !== 0) && (
         <>
-          {wide && <SetPiece build={grove} />}
+          {wide && !play && <SetPiece build={grove} />}
           <Dust run={run} count={low ? 150 : 380} />
           {wide ? (
             <Stone run={run} />
