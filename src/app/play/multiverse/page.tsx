@@ -12,11 +12,16 @@ import './dawnhold.css'
 import './atlas.css'
 import './plates.css'
 
+const title = 'Someone Always Blinks'
+const description =
+  'Stand perfectly still when the great eye passes overhead. Nine fires have burned on a lake for ten years, and tonight they are going out.'
+
 export const metadata: Metadata = {
-  title: 'Someone Always Blinks',
-  description:
-    'Nine fires are going out on the lake. Follow a stranger through nine clay worlds in a single-player adventure.',
+  title,
+  description,
   alternates: { canonical: '/play/multiverse' },
+  openGraph: { title, description, url: '/play/multiverse', type: 'website' },
+  twitter: { card: 'summary_large_image', title, description },
 }
 
 export default function Page() {
