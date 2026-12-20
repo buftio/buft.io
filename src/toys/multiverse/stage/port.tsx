@@ -5,13 +5,12 @@ import { train } from '@/cameos/harbor/rail'
 import { freighter } from '@/cameos/harbor/freighter'
 import { Practicals } from '@/three/props/practicals'
 import { lighthouse } from '@/travel/river/landmarks'
-import { Moth, wetForm } from './visits'
+import { wetForm } from './visits'
 import { tug } from '@/travel/river/boat'
 import { lantern, banner } from '@/travel/river/buildings'
 import {
   type Model,
   gold,
-  half,
   ink,
   ivory,
   mint,
@@ -20,14 +19,16 @@ import {
   wood,
   random,
 } from '@/three/clay/shaded/model'
-import { has, number } from '../story/types'
-import { Dust, Halo, SetPiece, Shade, ease, up, type StageProps } from './craft'
+import { number } from '../story/types'
+import { Dust, SetPiece, Shade, damp, up, type StageProps } from './craft'
 import { cable } from './ground'
 import { registry, crate, local, skyTown } from './shops'
-import { Ginger } from './cast'
+import { dress, WetBoards } from './port/wharf'
+import { cargo, Signals, ShipSignal } from './port/signals'
+import { Lighthouse, Wall } from './port/light'
 import { LakeWater } from './lake-water'
 
-export function pier(m: Model) {
+export function pier(m: Model, playable = false) {
   const rnd = random(102)
   for (let j = -16; j <= 16; j++) {
     const z = j * 0.397
@@ -75,17 +76,20 @@ export function pier(m: Model) {
   m.box('#d7763d', [5.38, 0.94, 3.56], [1.07, 1.88, 0.81])
   m.box(ink, [5.38, 1.9, 3.56], [1.31, 0.197, 0.95])
   m.box(ink, [5.38, 1.05, 3.974], [0.928, 1.13, 0.041])
-  for (const d of [-1, 1])
-    m.rod(
-      d === 1 ? mint : red,
-      [5.38 + d * 0.26, 0.56, 4.06],
-      [5.38 - d * 0.26, 1.38, 4.06],
-      0.048,
-    )
+  if (!playable)
+    for (const d of [-1, 1])
+      m.rod(
+        d === 1 ? mint : red,
+        [5.38 + d * 0.26, 0.56, 4.06],
+        [5.38 - d * 0.26, 1.38, 4.06],
+        0.048,
+      )
   m.drum(ivory, [5.38, 2.3, 3.56], 0.41, 0.16, up)
   m.ring(ink, [5.38, 2.3, 3.644], 0.401)
-  m.rod(ink, [5.38, 2.3, 3.649], [5.54, 2.46, 3.649], 0.033)
-  m.rod(ink, [5.38, 2.3, 3.649], [5.36, 2.64, 3.649], 0.022)
+  if (!playable) {
+    m.rod(ink, [5.38, 2.3, 3.649], [5.54, 2.46, 3.649], 0.033)
+    m.rod(ink, [5.38, 2.3, 3.649], [5.36, 2.64, 3.649], 0.022)
+  }
   const x = 9.04,
     z = -2.05
   m.box(ink, [x, 0.26, z], [2.3, 0.54, 1.84])
@@ -107,8 +111,10 @@ export function pier(m: Model) {
   m.rod(ink, [x, 4.17, z - 5], [x, 1.48, z - 5], 0.042)
   m.ring(gold, [x, 1.31, z - 5], 0.231)
   m.bulb([x, 5.75, z], 0.11, 1.73, '#ff7a32')
-  banner(m, [6.57, 0, -5.17], 2.46, red)
-  local(m, [5.67, 0, -5.64], 1.1, pine)
+  if (!playable) {
+    banner(m, [6.57, 0, -5.17], 2.46, red)
+    local(m, [5.67, 0, -5.64], 1.1, pine)
+  }
   for (let j = 0; j < 3; j++) {
     crate(m, [9.75, 0, 3.3 + j * 1.01], 1)
     crate(m, [-10.33, 0, 1.34 + j * 1.01], 1)
@@ -124,28 +130,57 @@ export function pier(m: Model) {
     m.box('#e6c19a', [1.63, 0.415 + j * 0.674, -2.94], [4.08, 0.655, 0.16])
   cable(m, [9, 5.5, -2.1], [-0.85, 5.19, -3.89], 11, 1.22)
 }
+function dock(m: Model) {
+  pier(m, true)
+  dress(m)
+}
 export function beacon(m: Model) {
   lighthouse(m, true)
 }
-export function Freight({ run }: StageProps) {
-  const rail = useMemo(() => train(true), [])
+export function Freight({
+  run,
+  playable = false,
+}: StageProps & { playable?: boolean }) {
+  const rail = useMemo(() => {
+    const model = train(true)
+    if (playable) {
+      const { color, position } = model.shell.attributes
+      for (let i = 0; i < color.count; i++) {
+        const r = color.getX(i),
+          g = color.getY(i),
+          b = color.getZ(i)
+        if (
+          position.getX(i) > -0.42 &&
+          b > r * 1.58 &&
+          g > r * 1.45 &&
+          b > 0.12
+        )
+          color.setXYZ(i, b * 1.27, g * 0.52, r * 0.35)
+      }
+    }
+    return model
+  }, [playable])
   const ship = useMemo(() => freighter(0), [])
   const coach = useRef<T.Group>(null),
     boat = useRef<T.Group>(null)
-  useFrame(() => {
+  useFrame((_, dt) => {
     if (!boat.current || !coach.current) return
     const t = run.view.settings.reduced ? 0 : run.t
     boat.current.position.y = 0.72 + 0.086 * Math.sin(t * 1.64)
     boat.current.rotation.x = -0.04 + Math.sin(t) * 0.052
-    coach.current.rotation.x =
-      number(run.view.save, 'repaired') > 1 ? -0.085 : 0.37
+    const stopped = number(run.view.save, 'repaired') > 1
+    const lean = stopped ? -0.042 : 0.238 + Math.sin(t * 3.35) * 0.021
+    coach.current.rotation.x = run.view.settings.reduced
+      ? lean
+      : damp(coach.current.rotation.x, lean, 5, dt)
+    if (playable) boat.current.rotation.z = 0.031 * Math.cos(t * 1.21)
   })
   return (
     <>
       <group
         ref={coach}
-        position={[-4.23, -0.16, -5.76]}
-        rotation-z={0.117}
+        position={[-4.23, 0.152, -5.92]}
+        rotation-z={-0.062}
         scale={3.5}
       >
         <mesh castShadow>
@@ -160,6 +195,11 @@ export function Freight({ run }: StageProps) {
         rotation-y={-1.2}
         scale={5.25}
       >
+        {playable && (
+          <SetPiece build={cargo}>
+            <ShipSignal run={run} />
+          </SetPiece>
+        )}
         <group position-z={-2.01}>
           <mesh castShadow>
             <bufferGeometry {...ship.hull} />
@@ -171,72 +211,12 @@ export function Freight({ run }: StageProps) {
     </>
   )
 }
-function Interference({ run }: StageProps) {
-  const u = useMemo(() => ({ both: { value: 1 }, level: { value: 0 } }), [])
-  const sweep = useRef<T.Group>(null),
-    wall = useRef<T.ShaderMaterial>(null)
-  useFrame(() => {
-    const { save, settings, beat } = run.view
-    const t = settings.reduced ? 0 : run.t
-    if (sweep.current)
-      sweep.current.rotation.y = has(save, 'turn')
-        ? beat === 'beacon' && !settings.reduced
-          ? -2.62 + run.beatTime * 1.11
-          : t * 0.72
-        : 0.41
-    if (wall.current) {
-      const u = wall.current.uniforms
-      u.level.value = number(save, 'repaired') === 3 ? 1 : 0.18
-      u.both.value =
-        beat === 'stripe' && !settings.reduced
-          ? 1 - ease(run.beatTime, 1.3, 2.09)
-          : save.flame
-            ? 1
-            : 0
-    }
-  })
-  return (
-    <>
-      <group position={[1.63, 1.57, -2.74]} scale={0.6}>
-        <Moth run={run} />
-      </group>
-      <mesh position={[1.63, 1.52, -2.845]}>
-        <planeGeometry args={[4.05, 2.64]} />
-        <shaderMaterial
-          uniforms={u}
-          ref={wall}
-          transparent
-          depthWrite={false}
-          vertexShader={`varying vec2 p;void main(){p=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`}
-          fragmentShader={`varying vec2 p;uniform float both,level; void main(){
-          float k=1.+both*both+2.*both*cos(31.416*p.x);
-          vec3 c=vec3(.06,.03,.13)+vec3(.942,.697,.32)*sqrt(max(k,0.)*.72);
-          gl_FragColor=vec4(c,level*(.78+.14*smoothstep(0.,.1,fract(4.*p.y))));
-        }`}
-        />
-      </mesh>
-      <group ref={sweep} position={[-0.88, 4.69, -3.93]}>
-        <Halo at={[0, 0, 0]} size={3.6} color="#ffc755" />
-        <mesh position-z={6.2} rotation-x={-half}>
-          <coneGeometry args={[1.37, 12.1, 32, 1, true]} />
-          <meshBasicMaterial
-            transparent
-            opacity={0.13}
-            blending={T.AdditiveBlending}
-            depthWrite={false}
-            color="#ffe79a"
-          />
-        </mesh>
-      </group>
-    </>
-  )
-}
-
 export function Port({ run, low }: StageProps & { low: boolean }) {
   return (
     <>
       <LakeWater run={run} low={low} />
-      <SetPiece build={pier} />
+      <SetPiece build={dock} />
+      <WetBoards run={run} />
       {run.view.save.doors[2] && (
         <SetPiece
           build={wetForm}
@@ -261,14 +241,11 @@ export function Port({ run, low }: StageProps & { low: boolean }) {
       <Shade x={-8.05} z={2.49} r={3.1} d={2.36} />
       <Shade x={-0.94} z={-3.63} r={2.36} d={1.75} />
       <Shade x={5.38} z={3.56} r={1.07} />
-      <Freight run={run} />
-      <Interference run={run} />
-      {!has(run.view.save, 'cat') && (
-        <group position={[-2.56, 0, -2.82]} scale={0.76}>
-          <Ginger run={run} />
-        </group>
-      )}
-      <Dust run={run} color="#f9d59c" />
+      <Freight run={run} playable />
+      <Signals run={run} />
+      <Wall run={run} />
+      <Lighthouse run={run} />
+      <Dust run={run} color={run.view.save.flame ? '#f9d59c' : '#68cfff'} />
     </>
   )
 }
