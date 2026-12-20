@@ -1,38 +1,93 @@
 import { useEffect, useState } from 'react'
-import { Coins, Stamp, Undo2 } from 'lucide-react'
+import { Stamp, Undo2 } from 'lucide-react'
 import { adjacent, banks, holes, mint, trialLine } from '../story/customs'
 import type { Props } from '../game'
+import './customs/belts.css'
+
+const arrows: Record<number, string> = { 1: '→', 6: '↓', '-1': '←', '-6': '↑' }
+const x = (cell: number) => cell % 6
+const y = (cell: number) => Math.floor(cell / 6)
+
+function Track({ cells, step }: { cells: number[]; step: number }) {
+  const at = cells[step] ?? (step < 0 ? mint : cells.at(-1)!)
+  const path = cells
+    .map((c) => x(c) * 60 + 30 + ',' + (y(c) * 50 + 25))
+    .join(' ')
+  return (
+    <>
+      <svg
+        aria-hidden
+        viewBox="0 0 360 250"
+        className="mv-belt-track"
+        fill="none"
+        strokeLinejoin="round"
+      >
+        <polyline points={path} stroke="#edb859" strokeWidth="24" />
+        <polyline points={path} stroke="#26343b" strokeWidth="20" />
+        <polyline
+          points={path}
+          stroke="#996047"
+          strokeWidth="16"
+          strokeDasharray="3 2"
+        />
+      </svg>
+      <div
+        aria-hidden
+        className="mv-tender"
+        data-running={step >= 0 && step < cells.length}
+        style={{
+          transform: 'translate(' + x(at) * 100 + '%,' + y(at) * 100 + '%)',
+        }}
+      >
+        <i />
+      </div>
+    </>
+  )
+}
 
 export function Belts({ run }: Props) {
   const [cells, set] = useState([mint])
   const [step, move] = useState(-1)
   const [note, say] = useState('')
   const at = cells.at(-1)!
-  const busy = step >= 0 && step < cells.length - 1
-  const complete = step >= 0 && !busy && !trialLine(cells)
+  const busy = step >= 0 && step < cells.length
+  const result = trialLine(cells)
+  const complete = step >= 0 && !busy && !result
+  const reached = cells
+    .slice(0, Math.max(0, step))
+    .filter((c) => banks.includes(c))
+  const wrong = reached.findIndex((c, i) => c !== banks[i])
+  const seals = wrong < 0 ? reached : reached.slice(0, wrong)
   const lay = (cell: number) => {
     if (busy) return
     move(-1)
     say('')
-    if (cells.includes(cell)) set(cells.slice(0, cells.indexOf(cell) + 1))
-    else if (!adjacent(at, cell))
-      say('Build from the striped end. Tap a neighbouring square.')
-    else if (cells.length > 16)
-      say('Out of brass. Tap the last good square to pull back the belt.')
-    else set([...cells, cell])
+    if (cells.includes(cell)) {
+      run.music.rustle(540, 0.18, 0.14)
+      set(cells.slice(0, cells.indexOf(cell) + 1))
+    } else if (!adjacent(at, cell) || cells.length > 16) {
+      run.music.tone(116, 0.095, 0.19)
+      say(
+        cells.length > 16
+          ? 'Out of brass. Tap the last good square to pull back the belt.'
+          : 'Build from the striped end. Tap a neighbouring square.',
+      )
+    } else {
+      run.music.rustle(1700, 0.1, 0.07)
+      run.music.tone(290 + cells.length * 9, 0.062, 0.105)
+      set([...cells, cell])
+    }
   }
   useEffect(() => {
     if (!busy) return
-    const id = window.setTimeout(
-      () => {
-        move(step + 1)
-        if (banks.includes(cells[step + 1]))
-          run.music.bell(3 + banks.indexOf(cells[step + 1]), 0.64)
-      },
-      run.view.settings.reduced ? 8 : 103,
-    )
+    const id = window.setTimeout(() => {
+      const bank = banks.indexOf(cells[step])
+      if (bank === seals.length && wrong < 0) run.music.bell(3 + bank, 0.64)
+      if (step === cells.length - 1 && result) run.music.tone(119, 0.14, 0.4)
+      move(step + 1)
+    }, 130)
     return () => clearTimeout(id)
-  }, [step, busy, cells, run])
+  }, [step, busy, cells, run, seals.length, wrong, result])
   return (
     <>
       <div className="mv-label">
@@ -44,7 +99,11 @@ export function Belts({ run }: Props) {
         From the coin to A, then B, then C. Tap adjacent tiles to lay a belt.
         Tap a used tile to wind it back.
       </p>
-      <div className="mv-tiles">
+      <div
+        className="mv-tiles mv-brass"
+        data-failed={!!note || (step >= 0 && !busy && !!result)}
+      >
+        <Track cells={cells} step={step} />
         {Array.from({ length: 30 }, (_, i) => {
           const bank = banks.indexOf(i),
             pos = cells.indexOf(i)
@@ -54,36 +113,35 @@ export function Belts({ run }: Props) {
             <button
               key={i}
               data-tile={i}
+              data-hole={holes.includes(i)}
               data-path={pos >= 0}
               data-next={adjacent(at, i) && pos < 0}
               data-end={i === at}
               data-seal={bank >= 0}
+              data-wax={seals.includes(i)}
+              data-wrong={reached[wrong] === i}
               disabled={holes.includes(i) || busy}
               aria-label={
                 (symbol || 'Link') +
                 ', row ' +
-                (1 + Math.floor(i / 6)) +
+                (1 + y(i)) +
                 ' column ' +
-                (1 + (i % 6))
+                (1 + x(i))
               }
               onClick={() => lay(i)}
             >
               {holes.includes(i) ? (
                 '×'
-              ) : (pos >= 0 && step === pos) || (i === mint && step < 0) ? (
-                <Coins size={20} />
+              ) : bank >= 0 ? (
+                <b>{symbol}</b>
+              ) : i === mint ? (
+                step >= 0 && <span>Mint</span>
+              ) : next !== undefined ? (
+                <span>{arrows[next - i]}</span>
+              ) : i === at ? (
+                '●'
               ) : (
-                symbol ||
-                (next !== undefined
-                  ? (
-                      { 1: '→', 6: '↓', '-1': '←', '-6': '↑' } as Record<
-                        number,
-                        string
-                      >
-                    )[next - i]
-                  : i === at
-                    ? '●'
-                    : '')
+                ''
               )}
             </button>
           )
@@ -96,7 +154,7 @@ export function Belts({ run }: Props) {
             : complete
               ? 'Three seals in the wax. Take them to the red office.'
               : step >= 0
-                ? trialLine(cells)
+                ? result
                 : 'Sixteen links. No crossings.')}
       </p>
       <div className="mv-row">
@@ -122,7 +180,11 @@ export function Belts({ run }: Props) {
             className="mv-ink"
             disabled={busy || cells.length === 1}
             onClick={() => {
-              move(0)
+              if (run.view.settings.reduced) {
+                move(cells.length)
+                if (result) run.music.tone(119, 0.14, 0.4)
+                else run.music.bell(5, 0.64)
+              } else move(0)
               say('')
             }}
           >
