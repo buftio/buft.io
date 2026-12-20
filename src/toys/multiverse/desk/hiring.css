@@ -1,0 +1,189 @@
+.mv[data-chapter='5'] .mv-window[data-panel='book'] {
+  & .mv-right {
+    padding: 32px clamp(20px, 3vw, 44px);
+  }
+  & .mv-close {
+    z-index: 1;
+  }
+  & .mv-right > .mv-picks {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+  }
+  & .mv-right > .mv-picks button {
+    padding-inline: 4px;
+    min-width: 0;
+  }
+  & .mv-profile {
+    margin-block: 12px;
+    animation: mv-file 0.38s ease-out;
+  }
+  & .mv-profile h3 {
+    margin: 2px 0;
+  }
+  & .mv-evidence button {
+    border-radius: 1px;
+    border-color: #ae7d4857;
+    background: #fff8de69;
+    box-shadow: 0 2px 3px #58252218;
+    animation: mv-file 0.27s ease-out;
+    transition:
+      transform 0.18s,
+      background-color 0.2s;
+  }
+  & .mv-evidence button:is(:enabled:hover, :focus-visible) {
+    background: #fff1c9;
+    color: #502a1c;
+    transform: translateX(4px);
+  }
+  & .mv-evidence button[data-picked='true'] {
+    background: #2e5954;
+    border-color: #2a4943;
+    box-shadow: inset 4px 0 #dda65d;
+    color: #fff0d1;
+  }
+  & .mv-evidence button:enabled:active,
+  & .mv-picks button:active,
+  & .mv-ink:enabled:active {
+    transform: translateY(2px);
+  }
+  & .mv-verdict:not(:empty) {
+    padding-left: 10px;
+    border-left: 3px solid #ac563e;
+    animation: mv-file 0.25s ease-out;
+  }
+  & .mv-row .mv-picks {
+    margin-block: 8px;
+  }
+}
+@keyframes mv-file {
+  from {
+    opacity: 0;
+    transform: translateY(8px) rotate(-1deg);
+  }
+}
+
+.mv[data-chapter='5']:not([data-flat]):has(.mv-window[data-panel='book']) {
+  & .mv-overlay {
+    visibility: hidden;
+  }
+  & .mv-window::backdrop {
+    background: linear-gradient(0deg, #100811ed, transparent 41%);
+    backdrop-filter: none;
+  }
+  & .mv-book {
+    width: 100%;
+    max-width: none;
+    grid-template-columns: 1fr min(54vw, 620px);
+    box-shadow: none;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    overflow: visible;
+    pointer-events: none;
+    height: calc(100dvh - 72px);
+  }
+  & .mv-left {
+    color: #ffedce;
+    background: none;
+    align-self: end;
+    min-height: 0;
+    padding: 0 min(3vw, 50px);
+    text-shadow: 0 2px 6px #120816;
+  }
+  & .mv-left :is(h2, h4, .mv-rule, p:last-child) {
+    display: none;
+  }
+  & .mv-left .mv-label {
+    color: var(--brass);
+  }
+  & .mv-left .mv-mistake {
+    color: var(--paper);
+    margin: 6px 0;
+    font-size: clamp(23px, 2vw, 32px);
+  }
+  & .mv-left s {
+    text-decoration-color: #ff8358;
+  }
+  & .mv-right {
+    pointer-events: auto;
+    align-self: center;
+    max-height: calc(100dvh - 72px);
+    min-height: min(550px, calc(100dvh - 72px));
+    border: 6px solid #66372a;
+    border-radius: 4px 9px 9px 4px;
+    box-shadow:
+      0 2px 0 2px #e2b977,
+      0 0 0 5px #532834,
+      0 26px 70px #0d0512a6;
+  }
+  @media (min-width: 721px) {
+    & .mv-window {
+      padding-right: clamp(22px, 3vw, 68px);
+    }
+  }
+  @media (max-width: 720px) {
+    & .mv-window {
+      align-items: end;
+      padding: 14px;
+    }
+    & .mv-book {
+      height: auto;
+      min-height: 56dvh;
+      max-height: 72dvh;
+      display: block;
+      overflow-y: auto;
+      pointer-events: auto;
+      border: 4px solid #66372a;
+      border-radius: 5px;
+      background: #f2d7a6;
+      box-shadow:
+        0 0 0 2px #dcac69,
+        0 12px 40px #1807197a;
+    }
+    & .mv-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #6d382b;
+      padding: 7px 12px;
+      padding-right: 42px;
+    }
+    & .mv-left .mv-label {
+      font-size: 9px;
+    }
+    & .mv-left .mv-mistake {
+      font-size: 16px;
+      margin: 0;
+    }
+    & .mv-right {
+      max-height: none;
+      min-height: auto;
+      padding: 16px;
+      border: 0;
+      box-shadow: none;
+    }
+    & .mv-right .mv-close {
+      top: 2px;
+      right: 4px;
+      border-color: transparent;
+      color: var(--paper);
+    }
+    & .mv-profile {
+      margin: 8px 0;
+    }
+    & .mv-dossier .mv-criteria {
+      font-size: 13px;
+      line-height: 1.35;
+    }
+    & .mv-row {
+      gap: 4px 8px;
+    }
+    & .mv-row button {
+      min-width: 0;
+      padding: 8px;
+      gap: 5px;
+      font-size: 13px;
+    }
+  }
+}

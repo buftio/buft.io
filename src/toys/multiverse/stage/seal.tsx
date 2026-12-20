@@ -101,7 +101,14 @@ export function Seal({ run }: StageProps) {
       <group position={[0, 0, 0.074]} rotation-y={0.21}>
         <mesh position={[0.02, 0.057, 0]} rotation-x={-Math.PI / 2} ref={press}>
           <planeGeometry args={[0.757, 0.306]} />
-          <meshBasicMaterial map={mark} transparent depthWrite={false} />
+          <meshStandardMaterial
+            map={mark}
+            metalness={0.16}
+            roughness={0.28}
+            alphaTest={0.18}
+            transparent
+            depthWrite={false}
+          />
         </mesh>
         <group ref={stamp}>
           <SetPiece build={handle} />
