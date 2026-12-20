@@ -1,5 +1,17 @@
 export const rate = 60
-export const duration = { main: 90 * rate, x: 18 * rate }
+const tracks = 66 * rate
+export const pickup = 9
+export const squareStart = tracks - pickup
+export const offset = { main: 0, x: squareStart }
+export const duration = { main: 90 * rate, x: 90 * rate - squareStart }
+
+export const mainTitle = {
+  lower: 5029,
+  black: 5052,
+  hit: 5092,
+  play: 5160,
+  end: 5280,
+}
 
 const sequence = [
   ['eye', 0, 0],
@@ -33,7 +45,7 @@ const sequence = [
   ['grip', 3510, 8],
   ['wait', 3600, 8],
   ['snuff', 3840, 8],
-  ['tracks', 3960, 8],
+  ['tracks', tracks, 8],
   ['bell', 4200, 2],
   ['shuttle', 4320, 9],
   ['rafters', 4380, 9],
@@ -49,17 +61,14 @@ const sequence = [
   ['sail', 4755, 10],
   ['rise', 4800, 0],
   ['nine', 4980, 0],
-  ['title', 5040, 0],
-  ['shut', 5280, 0],
-] as const
-
-const pickups = [
-  ['pig', 0, 6, 60],
-  ['gone', 60, 6, 90],
-  ['outposts', 665, 8, 90],
+  ['title', mainTitle.black, 0],
+  ['shut', mainTitle.end, 0],
 ] as const
 
 const alternates = [
+  ['pig', 0, 6, 60],
+  ['gone', 60, 6, 90],
+  ['outposts', 665, 8, 90],
   ['step', 0, 0, 90],
   ['iris', 0, 0, 45],
   ['sand', 0, 1, 60],
@@ -79,11 +88,7 @@ const alternates = [
   ['jar', 0, 8, 45],
 ] as const
 
-export type Id = (
-  | typeof sequence
-  | typeof pickups
-  | typeof alternates
-)[number][0]
+export type Id = (typeof sequence | typeof alternates)[number][0]
 export type Shot = {
   id: Id
   start: number
@@ -98,18 +103,16 @@ export const main: Shot[] = sequence.map(([id, start, chapter], i) => ({
   start,
   frames: (sequence[i + 1]?.[1] ?? duration.main) - start,
 }))
-export const slates = main.concat(
-  pickups.map(([id, start, chapter, frames], i) => ({
-    id,
-    start,
-    chapter,
-    number: 'x' + (i + 1),
-    frames,
-  })),
-)
+export const square = main
+  .filter((shot) => shot.start >= tracks)
+  .map((shot) => ({
+    ...shot,
+    start: shot.id === 'tracks' ? 0 : shot.start - squareStart,
+    frames: shot.frames + (shot.id === 'tracks' ? pickup : 0),
+  }))
 
-export function slate(id: string): Shot {
-  const found = slates.find((s) => s.id === id)
+export function slate(id: string, isSquare = false): Shot {
+  const found = (isSquare ? square : main).find((s) => s.id === id)
   if (found) return found
   const alt = alternates.find(([key]) => key === id)
   if (!alt) throw Error('Unknown slate ' + id)
@@ -117,51 +120,11 @@ export function slate(id: string): Shot {
   return { id: key, start, chapter, frames, number: 'alt' }
 }
 
-type Part = [Id, number, number?, number?]
-const pieces: Part[] = [
-  ['pig', 60],
-  ['gone', 85],
-  ['eye', 87, 0, 105],
-  ['cloak', 62, 5, 122],
-  ['cord', 75, 10, 185],
-  ['arch', 66, 33, 196],
-  ['wings', 44, 40, 148],
-  ['kick', 58, 44, 119],
-  ['stands', 57, 0, 96],
-  ['two', 71, 0, 85],
-  ['outposts', 83, 0, 89],
-  ['grip', 29, 0, 89],
-  ['wait', 63, 92, 239],
-  ['snuff', 30, 0, 34],
-  ['bell', 60, 0, 87],
-  ['title', 120],
-  ['shut', 30],
-]
 type Edit = keyof typeof duration
-type Interval = {
-  id: Id
-  start: number
-  frames: number
-  first: number
-  last: number
-}
-const schedule = (parts: Part[]) => {
-  let start = 0
-  return parts.map(
-    ([id, frames, first = 0, last = first + frames - 1]): Interval => {
-      const part = { id, start, frames, first, last }
-      start += frames
-      return part
-    },
-  )
-}
-const edits = {
-  main: schedule(main.map(({ id, frames }): Part => [id, frames])),
-  x: schedule(pieces),
-}
+const edits = { main, x: square }
 export const blinks = {
-  main: [1802, 2714, 5040, 5280],
-  x: [60, 537, 1050],
+  main: [1802, 2714, mainTitle.end],
+  x: [mainTitle.end - squareStart],
 }
 const shadow = [0.14, 0.41, 0.69, 0.81, 0.69, 0.41, 0.14]
 const shut = [0.23, 0.73, 1, 1, 0.72, 0.21]
@@ -170,16 +133,14 @@ export function cut(edit: Edit, frame: number) {
     (s) => frame >= s.start && frame < s.start + s.frames,
   )
   if (!segment) throw Error('Frame out of range ' + frame)
-  const { id, start, frames, first, last } = segment
+  const { id, start } = segment
   const local = frame - start
-  const source =
-    first + Math.round(((last - first) * local) / Math.max(1, frames - 1))
   const blink = blinks[edit].includes(start)
-  const partial = id === 'stands' || id === 'two' || id === 'gone'
+  const partial = id === 'stands' || id === 'two'
   const lid = blink ? ((partial ? shadow : shut)[local] ?? 0) : 0
   return {
     id,
-    source,
+    source: local,
     lid,
     local,
     previous: lid > 0 && local < (partial ? 3 : 2),

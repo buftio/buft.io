@@ -52,7 +52,7 @@ export function optics(t: Take) {
       orbit(
         [aim[0] + x, aim[1] + y - 0.13, aim[2] + z],
         1.429,
-        -0.62 + 0.971 * p,
+        t.notes.square ? -0.323 + 0.674 * p : -0.62 + 0.971 * p,
         2.568,
         32,
         39,

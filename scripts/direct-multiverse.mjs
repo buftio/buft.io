@@ -3,7 +3,7 @@ import { chromium } from 'playwright'
 import { mkdir, readFile, writeFile, stat } from 'node:fs/promises'
 import path from 'node:path'
 import { parseArgs } from 'node:util'
-import { slates, slate } from '../src/toys/multiverse/director/edit.ts'
+import { main, slate, square } from '../src/toys/multiverse/director/edit.ts'
 import { extra } from '../src/toys/multiverse/director/joins.ts'
 
 const {
@@ -16,26 +16,33 @@ const {
     samples: { type: 'string' },
     frames: { type: 'string' },
     notes: { type: 'string' },
+    square: { type: 'boolean' },
     resume: { type: 'boolean' },
     png: { type: 'boolean' },
   },
 })
 if (!dir)
   throw Error(
-    'Usage: node scripts/direct-multiverse.mjs review|render|art OUTPUT [slates…]',
+    'Usage: node scripts/direct-multiverse.mjs review|render|art OUTPUT [--square] [slates…]',
   )
 const root = path.resolve(dir)
-const pool = ids.length ? ids.map(slate) : slates
+const isSquare = values.square ?? false
+const pool = ids.length
+  ? ids.map((id) => slate(id, isSquare))
+  : isSquare
+    ? square
+    : main
 const notes = values.notes
   ? JSON.parse(await readFile(values.notes, 'utf8'))
   : {}
 const render = op === 'render'
-const width = Number(values.width ?? (render ? 1920 : 768))
+const width = Number(values.width ?? (render ? (isSquare ? 1080 : 1920) : 768))
+const height = isSquare ? width : (width * 9) / 16
 const count = Number(values.samples ?? (render ? 3 : 1))
 const ext = render || values.png ? 'png' : 'jpg'
 if (
   !Number.isInteger(width) ||
-  width % 16 ||
+  width % (isSquare ? 2 : 16) ||
   width < 160 ||
   !Number.isInteger(count) ||
   count < 1
@@ -93,7 +100,7 @@ async function browserUnit() {
   async function pageFor(out) {
     await mkdir(out, { recursive: true })
     const page = await browser.newPage({
-      viewport: { width, height: (width * 9) / 16 },
+      viewport: { width, height },
       serviceWorkers: 'block',
     })
     const errors = []
@@ -143,7 +150,10 @@ async function browserUnit() {
   return { browser, pageFor }
 }
 async function record() {
-  const base = path.join(root, render ? 'plates' : 'review')
+  const base = path.join(
+    root,
+    (render ? 'plates' : 'review') + (isSquare ? '-square' : ''),
+  )
   const { pageFor, browser } = await browserUnit()
   try {
     if (op === 'art') {
@@ -180,8 +190,8 @@ async function record() {
       const start = performance.now()
       const { page, check } = await pageFor(out)
       const opening = page.evaluate(
-        ([id, w, n]) => window.studio.open(id, w, (w * 9) / 16, n),
-        [s.id, width, notes[s.id] ?? {}],
+        ([id, w, h, n]) => window.studio.open(id, w, h, n),
+        [s.id, width, height, { ...notes[s.id], square: isSquare }],
       )
       const timer = setTimeout(() => {
         void page.close()

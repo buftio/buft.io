@@ -77,7 +77,7 @@ export function swell(o, start, end, v = 1) {
     }
   }
 }
-export function drum(o, time, gain, speed) {
+function drum(o, time, gain, speed) {
   o.hit('mallet', time, gain, 0.04, speed, 3.16, {
     attack: 0.011,
     edge: 0.237,

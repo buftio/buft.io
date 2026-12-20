@@ -4,6 +4,8 @@ import { spliceAudio, spliceVideo } from './splice.mjs'
 import path from 'node:path'
 import {
   duration,
+  mainTitle,
+  offset,
   rate,
   slate,
 } from '../../src/toys/multiverse/director/edit.ts'
@@ -143,23 +145,22 @@ function streams(file, edit) {
 }
 
 function movements(decoded, edit) {
-  const [pause, resume] = gaps[edit][0]
+  const [pause, resume] = gaps.main[0]
+  const drop = (slate('bell').start - offset[edit]) / rate
+  const title = (mainTitle.hit - offset[edit]) / rate
   const ranges =
     edit === 'main'
       ? [
           ['wonder', 0, slate('lotus').start / rate],
           ['unease', slate('lotus').start / rate, slate('castle').start / rate],
           ['stakes', slate('castle').start / rate, pause],
-          ['footprints', resume, 70],
-          ['return', 70, 84],
-          ['title', 84, 90],
         ]
-      : [
-          ['hook', 0, 145 / rate],
-          ['journey', 145 / rate, 537 / rate],
-          ['danger', 537 / rate, pause],
-          ['return', resume, 18],
-        ]
+      : []
+  ranges.push(
+    ['footprints', edit === 'main' ? resume : 0, drop],
+    ['return', drop, title],
+    ['title', title, duration[edit] / rate],
+  )
   const sections = ranges.map(([name, from, to]) => ({
     name,
     from,
@@ -167,7 +168,9 @@ function movements(decoded, edit) {
     ...meter(decoded.subarray(samples(from) * 8, samples(to) * 8)),
   }))
   const peak = sections.find((s) => s.name === 'return')
-  const first = sections.slice(0, 3)
+  const first = sections.filter(
+    ({ to }) => to <= (edit === 'main' ? pause : drop),
+  )
   if (
     first.some(
       (s, i) =>
@@ -177,11 +180,15 @@ function movements(decoded, edit) {
   )
     throw Error('The build must crest at the bell ' + JSON.stringify(sections))
   const pcm = asFloat(decoded)
-  let quiet = 0
-  for (let i = samples(0.05); i < samples(pause - 0.05); i++) {
-    quiet = pcm[2 * i] || pcm[2 * i + 1] ? 0 : quiet + 1
-    if (quiet >= samples(0.025)) throw Error('Unplanned silence at ' + i / hz)
+  const continuous = (from, to) => {
+    let quiet = 0
+    for (let i = samples(from); i < samples(to); i++) {
+      quiet = pcm[2 * i] || pcm[2 * i + 1] ? 0 : quiet + 1
+      if (quiet >= samples(0.025)) throw Error('Unplanned silence at ' + i / hz)
+    }
   }
+  if (edit === 'main') continuous(0.05, pause - 0.05)
+  continuous(drop, (mainTitle.end - offset[edit]) / rate - 0.05)
   return sections
 }
 
@@ -191,7 +198,7 @@ export async function master(root, edit, reference) {
   if (mix.length !== ((duration[edit] * hz) / rate) * 8)
     throw Error('Wrong sample count for ' + edit)
   const pre = meter(mix)
-  const gainDB = edit === 'main' ? -1 : -0.7
+  const gainDB = -1
   const ceilingDB = -2.1
   const audio = file('audio.m4a')
   const pcm = limit(mix, gainDB, ceilingDB)
@@ -218,19 +225,21 @@ export async function master(root, edit, reference) {
   )
   const picture = file('picture.mp4')
   if (reference) {
-    const old = decode(reference)
-    const original = old.subarray(samples(gaps[edit][0][0]) * 8)
+    const { original, range } = reference
+    const old = decode(original)
     const locked = file('locked.m4a')
-    await spliceAudio(audio, reference, edit, locked)
+    await spliceAudio(audio, original, locked)
+    const next = decode(locked)
     if (
-      !decode(locked)
-        .subarray(old.length - original.length)
-        .equals(original)
+      !next
+        .subarray(0, samples(82) * 8)
+        .equals(old.subarray(0, samples(82) * 8)) ||
+      !next.subarray(samples(88) * 8).equals(old.subarray(samples(88) * 8))
     )
       throw Error('Decoded reference audio changed')
     await rename(locked, audio)
     const print = file('locked.mp4')
-    await spliceVideo(picture, reference, edit, print)
+    await spliceVideo(picture, original, range, print)
     await rename(print, picture)
   }
   const movie = path.join(root, edit + '.mp4')
@@ -260,7 +269,7 @@ export async function master(root, edit, reference) {
   if (
     decoded.length < mix.length ||
     result.integratedLUFS < -19 ||
-    result.integratedLUFS > -13 ||
+    result.integratedLUFS > (edit === 'main' ? -13 : -11) ||
     result.truePeakDBTP >= -1
   )
     throw Error('Master out of range ' + JSON.stringify(result))

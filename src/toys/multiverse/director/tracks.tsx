@@ -11,6 +11,10 @@ export const steps = ['tracks']
 export function trackCamera(t: Take) {
   const s = t.s
   t.dark = true
+  if (t.notes.square) {
+    trail(t)
+    return
+  }
   const yaw = ease(s, 1.388, 3.033)
   const up = ease(s, 2.872, 3.69)
   const pull = ease(s, 0.22, 1.541)
@@ -37,6 +41,33 @@ export function trackCamera(t: Take) {
     vignette: 0.76,
   })
 }
+function trail(t: Take) {
+  const s = t.s
+  const swing = ease(s, -0.08, 2.94)
+  const up = ease(s, 2.81, 3.74)
+  const tilt = Math.sin(swing * Math.PI)
+  const z = -1.845 + 0.982 * Math.min(s, 2.32) + 0.878 * up
+  const open = ease(s, -0.15, 0.334)
+  t.look(
+    orbit(
+      [-0.012 * (1 - swing), 0.018 + 0.332 * up, z],
+      0.836 - 0.683 * tilt + 1.153 * up,
+      -2.986 - 0.278 * swing,
+      1.036 + 0.24 * open + 0.306 * tilt + 0.194 * swing - 1.226 * up,
+      52 + 0.86 * tilt - 10 * up,
+      9,
+      0.077 - 0.281 * tilt - 0.094 * swing,
+    ),
+  )
+  t.grade({
+    exposure: 1.024,
+    shadow: 0,
+    glow: 1.133,
+    warmth: -0.324,
+    sat: 1.09,
+    vignette: 0.963,
+  })
+}
 function Ground({ take: t }: Cue) {
   const floor = useRef<T.ShaderMaterial>(null)
   useFrame(() => {
@@ -47,6 +78,7 @@ function Ground({ take: t }: Cue) {
       <planeGeometry args={[160, 160]} />
       <shaderMaterial
         ref={floor}
+        defines={t.notes.square ? { TWO_TRAILS: 1 } : {}}
         uniforms={{ seconds: { value: 0 } }}
         vertexShader={`
      varying vec3 spot;

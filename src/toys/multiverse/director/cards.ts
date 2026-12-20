@@ -1,4 +1,4 @@
-import { cut, duration } from './edit.ts'
+import { cut, duration, mainTitle, offset } from './edit.ts'
 import { extra } from './joins.ts'
 
 type Edit = keyof typeof duration
@@ -9,28 +9,17 @@ export const questions = {
   care: 'Why should I care?',
 }
 
-const moments: Record<
-  Edit,
-  [keyof typeof questions, number, number, number][]
-> = {
-  main: [
-    ['world', 139, 298, 27],
-    ['blink', 1514, 1630, 17],
-    ['care', 2364, 2488, 21],
-  ],
-  x: [['blink', 150, 232, 12]],
-}
+const moments: [keyof typeof questions, number, number, number][] = [
+  ['world', 139, 298, 27],
+  ['blink', 1514, 1630, 17],
+  ['care', 2364, 2488, 21],
+]
 
-function words(edit: Edit, f: number) {
-  if (edit === 'x') {
-    if (f < 60) return 'safe'
-    if (f < 145) return 'lost'
-    if (f >= 756 && f < 840) return 'out'
-    if (f >= 930) return f >= 1050 ? 'closed' : 'play'
-  } else {
-    if (f >= 3660 && f < 3840) return 'out'
-    if (f >= 5046) return f >= 5280 ? 'closed' : f >= 5160 ? 'play' : 'title'
-  }
+function words(f: number) {
+  if (f >= 3660 && f < 3840) return 'out'
+  if (f >= mainTitle.end) return 'closed'
+  if (f >= mainTitle.play) return 'play'
+  if (f >= mainTitle.hit) return 'title'
   return ''
 }
 export function layer(edit: Edit, f: number) {
@@ -43,10 +32,11 @@ export function layer(edit: Edit, f: number) {
     id = prior.id
     source = prior.source + Math.min(extra(id), local + 1)
   }
-  const black = lid === 1 || (id === 'title' && edit === 'main' && f < 5046)
-  const moment = moments[edit].find(([, start, end]) => f >= start && f < end)
-  const key = black ? '' : (moment?.[0] ?? words(edit, f))
-  let opacity = key === 'out' && edit === 'x' ? Math.min(1, (f - 755) / 6) : 1
+  f += offset[edit]
+  const black = lid === 1 || (id === 'title' && f < mainTitle.hit)
+  const moment = moments.find(([, start, end]) => f >= start && f < end)
+  const key = black ? '' : (moment?.[0] ?? words(f))
+  let opacity = 1
   if (moment) {
     const [, start, end, fade] = moment
     const u = Math.min(1, (f - start + 1) / fade, (end - f) / fade)

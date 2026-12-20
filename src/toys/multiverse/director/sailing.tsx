@@ -52,11 +52,12 @@ export function tripCamera(t: Take) {
   const start = offset(a, mast, fall(t) + 2.361 + center, 0.134 + 0.075)
   const eye = offset(a, mast, start[1], 1.301 - 0.234 + 0.075)
   const target = arc(start, [0.334, 1.125, 2.892], k)
+  if (t.notes.square) target[0] += 1.475 * ease(k, 0.54, 1)
   t.look(
     see(
       arc(eye, [2.736, 1.682, 11.428], 1 - (1 - k) ** 1.864),
       target,
-      32 + 5.33 * k,
+      32 + (t.notes.square ? 18.3 : 5.33) * k,
       17 - 10 * k,
       0,
       -0.092 * Math.sin(Math.PI * k),

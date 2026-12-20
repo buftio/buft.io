@@ -1,5 +1,12 @@
 import { swell } from './siege.mjs'
+import { mainTitle, rate } from '../../src/toys/multiverse/director/edit.ts'
 
+const variations = {
+  drums: 371336053,
+  lake: 3921846005,
+  title: 3268781685,
+  embers: 1679385143,
+}
 const ending = [
   [70, 3, [38, 45, 50, 53, 57, 62, 65, 69]],
   [73, 1, [34, 41, 46, 50, 53, 58, 62, 65]],
@@ -175,8 +182,9 @@ function pulse(o, t, len, v) {
     }
   }
 }
-function slam(o, fx, t, compact) {
-  const len = compact ? 1.997 : 3.894
+function slam(o, fx, t) {
+  const shut = mainTitle.end / rate
+  const len = shut - t - 0.006
   o.mark(t, 'D major')
   o.bell(t, 9, 1.987, 0.014, 4.496)
   o.bell(t + 0.004, 2, 0.962, -0.259, 3.413)
@@ -194,23 +202,75 @@ function slam(o, fx, t, compact) {
     release: 0.279,
     attack: 0.371,
   })
-  o.blow(t, 1.971, len)
-  o.hit('crash', t, 1.245, -0.11, 0.813, len, { send: 0.638 })
+  o.blow(t + 0.007, 1.911, len - 0.007)
+  o.hit('crash', t, 1.187, -0.11, 0.813, len, {
+    send: 0.638,
+    attack: 0.021,
+    edge: 0.58,
+  })
   o.hit('gong', t, 1.012, 0.16, 0.767, len, { send: 0.734 })
-  o.hit('bronze', t, 0.671, 0.27, 0.535, len)
+  o.hit('bronze', t, 0.634, 0.27, 0.535, len, { attack: 0.016, edge: 0.77 })
   o.hit('kettle', t + 0.024, 0.837, -0.27, 0.751, len)
-  const shut = compact ? 17.5 : 88
+  o.noiseTake(variations.embers)
   o.choke(shut, 0, 1.841, 0.124)
-  fx.embers(shut + 0.019, compact ? 17.996 : 89.814, 0.513)
+  fx.embers(shut + 0.019, 89.814, 0.513)
+}
+function breathe(o, t) {
+  o.note('violin', 82.997, 74, 1.281, 0.387, -0.247, {
+    attack: 0.401,
+    release: 0.883,
+    send: 0.77,
+    edge: 0.328,
+  })
+  o.note('horn', 82.969, 62, 1.013, 0.298, 0.204, {
+    attack: 0.35,
+    release: 0.731,
+    send: 0.774,
+    edge: 0.312,
+  })
+  o.mark(t - 0.816, 'inhale')
+  o.rustle(t - 0.816, 321, 0.978, 0.231, -0.216, 0.808, {
+    to: 1291,
+    q: 1.188,
+    cut: 0.467,
+    send: 0.37,
+  })
+  o.rustle(t - 0.654, 522, 0.76, 0.199, 0.292, 0.627, {
+    to: 1610,
+    q: 2.127,
+    cut: 0.33,
+    send: 0.468,
+  })
+  o.hit('soft', t - 0.7, 0.222, 0.148, 0.68, 0.76, {
+    reverse: true,
+    attack: 0.734,
+    release: 0.049,
+    send: 0.52,
+    edge: 0.207,
+  })
+  o.note('viola', t - 0.554, 57, 0.825, 0.523, 0.139, {
+    attack: 0.476,
+    release: 0.301,
+    edge: 0.301,
+    send: 0.536,
+  })
+  o.note('cello', t - 0.442, 50, 0.814, 0.423, -0.121, {
+    attack: 0.414,
+    release: 0.37,
+    send: 0.511,
+    edge: 0.238,
+  })
 }
 export function resolve(o, fx) {
   fx.strike(70)
   for (const [t, seconds, chord] of ending) {
     harmony(o, t, seconds, chord)
-    rush(o, t, seconds, chord)
+    rush(o, t, Math.min(seconds, 82.875 - t), chord)
   }
   melody(o)
-  pulse(o, 70, 14, 1.191)
+  o.noiseTake(variations.drums)
+  pulse(o, 70, 13, 1.191)
+  o.noiseTake(variations.lake)
   for (let i = 0; i < 9; i++) {
     o.bell(70 + 0.125 * i, i, 0.65, i / 9 - 0.5, 1.479)
     const t = 80.35 + 0.125 * i
@@ -241,16 +301,9 @@ export function resolve(o, fx) {
   fx.boat(79.25)
   o.hit('splash', 80, 1.194, 0.211, 0.821, 2.923)
   swell(o, 80, 84, 1.143)
-  fx.blink(84, 1, 1.293)
-  slam(o, fx, 84.1, false)
-}
-export function payoff(o, fx) {
-  fx.strike(14.5, 0.956)
-  pulse(o, 14.5, 1, 1.25)
-  harmony(o, 14.5, 1, ending[0][2])
-  rush(o, 14.5, 1, ending[0][2])
-  o.note('trumpet', 14.5, 65, 0.946, 0.931, 0.322)
-  o.note('violin', 14.5, 77, 0.964, 0.913, -0.338)
-  swell(o, 15, 15.5, 0.756)
-  slam(o, fx, 15.5, true)
+  const title = mainTitle.hit / rate
+  o.release(82.74, 83.69)
+  breathe(o, title)
+  o.noiseTake(variations.title)
+  slam(o, fx, title)
 }

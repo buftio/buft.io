@@ -69,8 +69,8 @@ export function wardCamera(t: Take) {
     return t.look(
       see(
         arc([5.91, 1.131, 6.26], [7.15, 1.76, 5.29], p),
-        [bird[0] + 0.176, bird[1] + 0.213, bird[2]],
-        31,
+        [bird[0] + (t.notes.square ? -0.037 : 0.176), bird[1] + 0.213, bird[2]],
+        t.notes.square ? 43 - 7 * p : 31,
         19,
         0,
         0.166 - 0.242 * p,

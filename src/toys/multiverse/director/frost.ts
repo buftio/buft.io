@@ -35,10 +35,17 @@ void main(){
  c+=vec3(.14,.29,.63)*b*(1.-smoothstep(.3,3.,abs(p.x)));
  c+=vec3(.21,.54,.91)*pow(flake,35.)*water;
  c*=.21+moon*.693;
+ #ifdef TWO_TRAILS
+ c*=.621;
+ for(int i=-2;i<7;i++){
+ #else
  for(int i=0;i<7;i++){
+ #endif
    float j=float(i);
    for(int k=0;k<2;k++){
+     #ifndef TWO_TRAILS
      if(k==1&&i<2)continue;
+     #endif
      float side=k==0?-1.:1.;
      float stride=mod(j+float(k),2.)*2.-1.;
      float t=seconds-.5*j-float(k)*.083333;
@@ -53,11 +60,17 @@ void main(){
      float inner=1.-smoothstep(-.01,.004,sole);
      float ripple=length(q*vec2(1.,.812))-.131-t*.797;
      float flash=exp(-max(0.,t)*3.25);
+     #ifdef TWO_TRAILS
+     flash+=.27*exp(-max(0.,t)*1.08);
+     #endif
      float grit=smoothstep(.16,.71,n)*.49+.5*flake;
      vec3 tread=vec3(.005,.009,.036)+grit*(.003+.044*flash+.103*treadMark)*light;
      c=mix(c,tread,inner*strike);
      c+=light*strike*(rim*(.14+.89*flash)*(.23+.91*grit)
        +.18*flash*exp(-65.*abs(ripple))+.098*flash*exp(-6.*length(q)));
+     #ifdef TWO_TRAILS
+     c+=light*strike*(.08*exp(-16.*abs(sole))+.22*rim);
+     #endif
      c+=light*.417*pow(flake,14.)*strike*flash*exp(-6.*abs(sole));
    }
  }

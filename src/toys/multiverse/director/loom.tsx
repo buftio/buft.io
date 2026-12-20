@@ -255,12 +255,16 @@ export function loomCamera(t: Take) {
     0.023 - 0.048 * p,
     1.017 + 0.333 * Math.sin(p * 3.14),
   ]
-  const to: [number, number, number] = [0.888 * x, 0.012, 0.237]
+  const to: [number, number, number] = [
+    (t.notes.square ? 1.07 : 0.888) * x,
+    0.012,
+    0.237,
+  ]
   t.look(
     see(
       from,
       to,
-      38,
+      t.notes.square ? 45 : 38,
       12,
       Math.hypot(from[0] - 1.126 * x, from[2] - 0.29),
       0.167 - 0.273 * p,

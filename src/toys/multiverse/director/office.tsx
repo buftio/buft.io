@@ -25,6 +25,13 @@ function flight(p: number): V {
   v[1] += 1.5 * Math.sin(ease(p, 0.041, 0.944) * Math.PI)
   return v
 }
+function wings(v: number): V {
+  return [
+    -1.76 + 1.08 * Math.sin(v),
+    2.32 + 0.26 * Math.sin(2 * v),
+    -0.28 + 0.73 * Math.cos(v),
+  ]
+}
 export function officeCamera(t: Take) {
   const { id, dolly: p, s } = t
   t.dark = true
@@ -86,6 +93,20 @@ export function officeCamera(t: Take) {
     const approach = ease(s, 1.671, 2.873)
     return t.look(move(view, lens, approach, ease(s, 1.922, 2.59)))
   }
+  if (id === 'moth' && t.notes.square) {
+    const look = wings(t.p * 4.19 - 1.91)
+    const turn = ease(p, 0.52, 1)
+    return t.look(
+      see(
+        arc([-3.57, 2.67, 2.042], [-2.48, 2.17, 1.14], p),
+        arc(look, flight(0), turn),
+        38 - 6 * turn,
+        14,
+        0,
+        0.16 - 0.3 * p,
+      ),
+    )
+  }
   if (id === 'moth')
     return t.look(
       move(
@@ -100,7 +121,7 @@ export function officeCamera(t: Take) {
     see(
       arc([-1.32, 2.56, -0.9], [1.25, 3.26, -4.22], p),
       cat,
-      33,
+      t.notes.square ? 41 : 33,
       11,
       0,
       0.1 - 0.225 * p,
@@ -232,11 +253,7 @@ function Flight({ take: t }: Cue) {
   useFrame(() => {
     if (moth.current) {
       const v = t.p * 4.19 - 1.91
-      moth.current.position.set(
-        -1.76 + 1.08 * Math.sin(v),
-        2.32 + 0.26 * Math.sin(2 * v),
-        -0.28 + 0.73 * Math.cos(v),
-      )
+      moth.current.position.set(...wings(v))
       moth.current.rotation.set(-0.36, 0.3 * v, 0.58 * Math.sin(v))
     }
     cat.current!.position.set(...flight(t.id === 'leap' ? t.p : 0))

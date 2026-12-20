@@ -1,5 +1,5 @@
 export function foley(o) {
-  const { random, hit, note, mark, rustle, wave, choke } = o
+  const { random, hit, note, mark, rustle, wave } = o
   function embers(start, until, level, pan = 0) {
     mark(start, 'embers')
     for (let t = start; t < until - 0.02; t += 0.003 + 0.101 * random() ** 2) {
@@ -111,18 +111,6 @@ export function foley(o) {
     })
     hit('click', t + 0.03, 0.502 * v, pan, 0.84, 0.22)
   }
-  function blink(t, index, v = 1) {
-    choke(t + 0.013, index, 1.173 * v)
-    hit('rim', t, 0.872 * v, 0, 0.624, 0.159, { send: 0.03, release: 0.073 })
-    wave(t, 98, 0.395, 0.459 * v, 0, {
-      to: 39,
-      slide: 0.079,
-      send: 0.034,
-      release: 0.089,
-      decay: 3.47,
-    })
-    rustle(t, 238, 0.154, v * 0.784, 0, 0.00027, { send: 0.081 })
-  }
   function strike(t, v = 1) {
     mark(t, 'bronze contact')
     hit('bronze', t, 1.042 * v, 0, 0.46, 4.23)
@@ -213,7 +201,6 @@ export function foley(o) {
     wing,
     breath,
     whistle,
-    blink,
     strike,
     glass,
     walk,

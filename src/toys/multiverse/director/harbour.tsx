@@ -80,7 +80,7 @@ export function portCamera(t: Take) {
   })
   t.look(
     orbit(
-      [-0.34, 3.1, -3.32],
+      [t.notes.square ? -0.823 : -0.34, 3.1, -3.32],
       14.62 - 4.1 * p,
       -0.06 + 0.847 * p,
       7.28 - 2.62 * p,

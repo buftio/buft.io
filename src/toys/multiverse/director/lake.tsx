@@ -175,9 +175,19 @@ export function lakeCamera(t: Take) {
       mix(0.06, 3.5, go),
       mix(4.95, 15.53, go),
     ]
+    if (t.notes.square) {
+      const sweep = ease(s, 0.334, 1.437)
+      const lift = 0.721 * ease(s, 0.258, 1.828) + 0.279 * go
+      focus[0] = mix(-8.67, 0.193, sweep)
+      focus[1] = mix(-0.244, 1.31, lift)
+      focus[2] = mix(-0.134, 1.728, ease(s, 0.261, 1.041))
+      from[0] = mix(-6.021, 0.089, ease(s, 0.092, 1.786))
+      from[1] = mix(0.177, 5.71, lift)
+      from[2] = mix(3.921, 25.68, lift)
+    }
     t.look(see(from, focus, 37.5 + 3.5 * go, 12 - 9 * go, 0, -0.038 * (1 - go)))
     t.grade({
-      exposure: 0.19 + 0.32 * ease(s, 0.23, 1.63),
+      exposure: 0.19 + (t.notes.square ? 0.422 : 0.32) * ease(s, 0.23, 1.63),
       warmth: -0.22 + 0.63 * ease(s, 0.44, 1.94),
       glow: 2.12,
       gain: 0.24 + 0.76 * ease(s, 0, 0.57),

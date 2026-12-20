@@ -100,6 +100,7 @@ export function pitchCamera(t: Take) {
     from[0] -= Math.sin(lift * 3.3) * 2.6
     aim[2] -= 0.86 * state(t).swing * Math.exp(-s * 1.98)
     aim[1] += 0.39 * Math.sin(4.4 * s) * Math.exp(-s * 1.98)
+    if (t.notes.square) aim[2] += 0.188 * (1 - ease(s, 0.048, 0.233))
     from[1] += 3.04 * Math.sin(lift * 3.41) + 0.067 * hit * Math.sin(s * 98)
     from[1] += 1.48 * Math.exp(-Math.pow((s - 0.56) / 0.233, 2))
     from[0] += 0.58 * Math.exp(-Math.pow((s - 0.42) / 0.21, 2))
@@ -108,7 +109,7 @@ export function pitchCamera(t: Take) {
       see(
         from,
         aim,
-        31 + 12 * p,
+        t.notes.square ? 46 + 22 * ease(s, 0.31, 1.43) : 31 + 12 * p,
         13 - 9 * p,
         0,
         -0.14 + 0.23 * Math.sin(p * 3.54) + hit * 0.04 * Math.sin(72 * s),

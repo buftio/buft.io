@@ -3,29 +3,18 @@ import { mkdir } from 'node:fs/promises'
 import path from 'node:path'
 import { pipeline } from 'node:stream/promises'
 import sharp from 'sharp'
-import { keyframe } from './splice.mjs'
-import { duration, rate } from '../../src/toys/multiverse/director/edit.ts'
+import {
+  duration,
+  mainTitle,
+  offset,
+  rate,
+} from '../../src/toys/multiverse/director/edit.ts'
 import { layer } from '../../src/toys/multiverse/director/cards.ts'
 import { joinAt } from '../../src/toys/multiverse/director/joins.ts'
 
 const digits = (n) => String(n).padStart(4, '0')
 const size = (edit) => ({ width: edit === 'main' ? 1920 : 1080, height: 1080 })
 
-function crop(id, source) {
-  const pan = (start, end, a, b) => {
-    const p = Math.min(1, Math.max(0, (source - a) / (b - a)))
-    return Math.round(start + (end - start) * p * p * (3 - 2 * p))
-  }
-  if (id === 'bell') return pan(828, 420, 2, 21)
-  if (id === 'cloak') return pan(608, 356, 44, 114)
-  if (id === 'cord') return pan(505, 45, 107, 184)
-  if (id === 'wings') return pan(420, 351, 98, 151)
-  if (id === 'kick') return pan(205, 248, 83, 119)
-  if (id === 'stands') return pan(562, 584, 17, 88)
-  if (id === 'grip') return pan(311, 354, 6, 83)
-  if (id === 'wait') return pan(353, 451, 91, 157)
-  return 420
-}
 function overlap(width, height, from, to, { blend, progress }) {
   const curve = (v) => (v <= 0 ? 0 : v >= 1 ? 1 : v * v * (3 - 2 * v))
   for (let y = 0, i = 0; y < height; y++) {
@@ -87,10 +76,13 @@ function reader(root, edit) {
     }
   }
   async function plate(id, source) {
-    const file = path.join(root, 'plates', id, digits(source) + '.png')
+    const file = path.join(
+      root,
+      edit === 'x' ? 'plates-square' : 'plates',
+      id,
+      digits(source) + '.png',
+    )
     const input = sharp(file)
-    if (edit === 'x')
-      input.extract({ left: crop(id, source), top: 0, width, height })
     const rgb = await input.removeAlpha().raw().toBuffer()
     if (rgb.length !== empty.length) throw Error('Wrong plate size for ' + file)
     return rgb
@@ -125,7 +117,11 @@ export async function proof(root, edit, frames) {
       .toFile(path.join(dst, digits(n) + '.jpg'))
   }
 }
-export async function picture(root, edit) {
+export async function picture(
+  root,
+  edit,
+  { first = 0, end = duration[edit] } = {},
+) {
   const dir = path.join(root, 'work')
   await mkdir(dir, { recursive: true })
   const frame = reader(root, edit)
@@ -171,7 +167,7 @@ export async function picture(root, edit) {
     '-g',
     '120',
     '-force_key_frames',
-    String(keyframe[edit]),
+    String((mainTitle.hit - offset[edit] - first) / rate),
     '-movflags',
     '+faststart',
     file,
@@ -186,9 +182,9 @@ export async function picture(root, edit) {
   async function* frames() {
     const now = performance.now()
     const batch = 8
-    for (let i = 0; i < duration[edit]; i += batch) {
+    for (let i = first; i < end; i += batch) {
       const chunk = await Promise.all(
-        Array.from({ length: Math.min(batch, duration[edit] - i) }, (_, j) =>
+        Array.from({ length: Math.min(batch, end - i) }, (_, j) =>
           frame(i + j),
         ),
       )
@@ -198,7 +194,7 @@ export async function picture(root, edit) {
           edit,
           i,
           '/',
-          duration[edit],
+          end,
           Math.round((performance.now() - now) / 1000) + 's',
         )
     }

@@ -1,8 +1,10 @@
 import { spawnSync } from 'node:child_process'
 import { orchestra } from './orchestra.mjs'
+import { rate } from '../../src/toys/multiverse/director/edit.ts'
 
 export const hz = 48000
 export const samples = (time) => Math.round(time * hz)
+export const sampleFrame = (sample) => Math.floor(sample / (hz / rate))
 const ease = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x))
 
 function sound(file, drum) {

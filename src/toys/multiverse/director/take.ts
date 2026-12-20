@@ -2,7 +2,15 @@ import * as T from 'three'
 import { Run } from '../run'
 import { chapter } from '../story'
 import type { Save } from '../story/types'
-import { kickTime, rate, slate, type Id, type Shot } from './edit'
+import {
+  kickTime,
+  pickup,
+  rate,
+  slate,
+  squareStart,
+  type Id,
+  type Shot,
+} from './edit'
 
 export type V = [number, number, number]
 export const mix = T.MathUtils.lerp
@@ -103,6 +111,7 @@ export type Setup = {
 }
 type Key = Lens & { frame: number }
 export type Notes = {
+  square?: boolean
   camera?: Lens
   keys?: Key[]
   state?: Setup
@@ -143,7 +152,7 @@ export class Take {
   notes: Notes
   constructor(id: Id, notes: Notes = {}) {
     this.notes = notes
-    this.shot = slate(id)
+    this.shot = slate(id, notes.square)
     this.id = id
     this.block({
       save: {
@@ -164,8 +173,9 @@ export class Take {
   }
   set(frame: number) {
     this.frame = frame
-    this.s = frame / rate
-    this.screen = (this.shot.start + frame) / rate
+    const square = this.notes.square
+    this.s = (frame - (square && this.id === 'tracks' ? pickup : 0)) / rate
+    this.screen = (this.shot.start + frame + (square ? squareStart : 0)) / rate
     this.p = ramp(frame, 0, this.shot.frames - 1)
     this.dolly = drift(this.p)
     this.stock = film()

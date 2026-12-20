@@ -5,6 +5,7 @@ import sharp from 'sharp'
 import {
   cut,
   duration,
+  mainTitle,
   rate,
   slate,
 } from '../../src/toys/multiverse/director/edit.ts'
@@ -60,27 +61,17 @@ const picks = {
     sail: 31,
     rise: [56, 140],
     nine: 21,
-    title: [6, 162],
+    title: [
+      mainTitle.hit - mainTitle.black,
+      mainTitle.play + 42 - mainTitle.black,
+    ],
     shut: 43,
   },
   x: {
-    pig: 32,
-    gone: 38,
-    eye: 45,
-    cloak: [20, 49],
-    cord: [3, 18, 69],
-    arch: [13, 52],
-    wings: 31,
-    kick: [16, 57],
-    stands: 40,
-    two: 48,
-    outposts: [38, 77],
-    grip: 23,
-    wait: 49,
-    snuff: 13,
-    bell: [0, 54],
-    title: 17,
-    shut: 19,
+    tracks: [0, 74, 141, 226],
+    bell: [0, 31, 100],
+    rise: [26, 56, 148],
+    nine: [21, 59],
   },
 }
 const pad = (n, digits = 2) => String(n).padStart(digits, '0')
@@ -102,7 +93,7 @@ export function selections(edit) {
     start = f
     index++
     const shot = edit === 'main' ? slate(id).number : pad(index)
-    const points = [picks[edit][id]].flat()
+    const points = [picks[edit][id] ?? picks.main[id]].flat()
     for (const [n, offset] of points.entries()) {
       const frame = start + offset
       const { id: actual, black, mask, source } = layer(edit, frame)
@@ -123,7 +114,10 @@ export function selections(edit) {
   return shots
 }
 function header(edit, width, count) {
-  const text = edit === 'main' ? 'MAIN CUT   /   01:30' : 'X CUT   /   00:18'
+  const text =
+    edit === 'main'
+      ? 'MAIN CUT   /   01:30'
+      : 'X CUT   /   ' + timecode(duration.x)
   const shape = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="116" viewBox="0 0 ${width} 116">
     <g transform="translate(64,52)" fill="none" stroke="#eeba72" stroke-width="1.8">
       <path d="M-53,0 Q0,-48 53,0 Q0,48 -53,0 M-42,-17 Q0,-50 42,-17 M-30,23 Q0,36 30,23" />

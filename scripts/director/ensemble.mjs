@@ -5,8 +5,12 @@ import {
   trill,
   wrongRatio,
 } from '../../src/toys/multiverse/sound.ts'
-import { duration, rate } from '../../src/toys/multiverse/director/edit.ts'
-import { hz, samples, orchestraPit } from './players.mjs'
+import {
+  duration,
+  mainTitle,
+  rate,
+} from '../../src/toys/multiverse/director/edit.ts'
+import { hz, samples, sampleFrame, orchestraPit } from './players.mjs'
 import { surround, fadeToBlack } from './room.mjs'
 
 const tau = Math.PI * 2
@@ -14,17 +18,14 @@ const clamp = (n) => Math.max(0, Math.min(1, n))
 const pitch = (k) => 440 * 2 ** ((k - 69) / 12)
 export const gaps = {
   main: [[64, 66]],
-  x: [[14, 14.5]],
+  x: [],
 }
 
-export function score(root, edit) {
-  const frames = duration[edit]
-  const length = frames / rate
+export function score(root) {
+  const length = duration.main / rate
   const dry = new Float32Array(2 * samples(length)),
     wet = new Float32Array(dry.length)
-  const stops = (
-    edit === 'main' ? [64, 70, 84, 88, 90] : [14, 14.5, 15.5, 17.5, 18]
-  ).map(samples)
+  const stops = [64, 70, mainTitle.end / rate, length].map(samples)
   const pair = [0, 0],
     sheet = []
   let seed = 4199
@@ -33,16 +34,11 @@ export function score(root, edit) {
     return seed / 4294967296
   }
   function mark(time, event, part = '') {
-    sheet.push({
-      at: time,
-      sample: samples(time),
-      frame: Math.floor(time * rate),
-      event,
-      part,
-    })
+    const sample = samples(time)
+    sheet.push({ at: time, sample, frame: sampleFrame(sample), event, part })
   }
   function render(time, n, pan, send, play) {
-    const afterGap = gaps[edit].some(
+    const afterGap = gaps.main.some(
       ([, end]) => time >= end && time < end + 0.012,
     )
     const start = samples(time) + (afterGap ? 384 : 0)
@@ -63,25 +59,41 @@ export function score(root, edit) {
     }
   }
   let take = orchestraPit(root, render)
+  function noiseTake(value) {
+    seed = value
+  }
+  function release(from, to) {
+    mark(from, 'release')
+    const a = samples(from)
+    const b = samples(to)
+    const buses = [dry, wet]
+    for (let i = a; i < b; i++) {
+      const k = (i - a) / (b - a)
+      const level = 0.5 + 0.5 * Math.cos(Math.PI * k)
+      for (const mix of buses) {
+        mix[2 * i] *= level
+        mix[2 * i + 1] *= level
+      }
+    }
+    dry.fill(0, 2 * b)
+    wet.fill(0, 2 * b)
+  }
   function finale() {
-    const main = edit === 'main'
-    seed = main ? 489625663 : 4269795364
-    const alternates = main
-      ? [
-          'bow50',
-          'bow57',
-          'flick69',
-          'short48',
-          'short62',
-          'pluck57',
-          'flick76',
-          'call50',
-        ]
-      : ['call50', 'short62', 'bow36', 'bow43']
+    seed = 489625663
+    const alternates = [
+      'bow50',
+      'bow57',
+      'flick69',
+      'short48',
+      'short62',
+      'pluck57',
+      'flick76',
+      'call50',
+    ]
     take = orchestraPit(root, render, alternates)
   }
-  const drop = edit === 'main' ? 70 : 14.5
-  const title = edit === 'main' ? 84 : 15.5
+  const drop = 70
+  const title = mainTitle.hit / rate
   function note(part, time, key, seconds, gain, pan = 0, options) {
     if (time < drop && key % 12 === 5)
       throw Error('Premature F in ' + part + ' at ' + time)
@@ -319,21 +331,15 @@ export function score(root, edit) {
     })
   }
   function soften(pcm) {
-    const [end] = gaps[edit][0]
-    const breath =
-      edit === 'main'
-        ? [
-            [29.45, 30.06, 30.83, 0.29],
-            [44.63, 45.21, 45.97, 0.324],
-          ]
-        : [
-            [0.78, 1.05, 1.36, 0.61],
-            [8.72, 8.99, 9.47, 0.61],
-          ]
+    const [end] = gaps.main[0]
+    const breath = [
+      [29.45, 30.06, 30.83, 0.29],
+      [44.63, 45.21, 45.97, 0.324],
+    ]
     const low = [0, 0]
     for (let i = 0; i < samples(end); i++) {
       const t = i / hz
-      let gain = edit === 'main' ? 1.081 : 1.036
+      let gain = 1.081
       for (const [a, b, c, v] of breath) {
         if (t <= a || t >= c) continue
         const u = t < b ? (t - a) / (b - a) : (c - t) / (c - b)
@@ -357,24 +363,24 @@ export function score(root, edit) {
     }
     const pcm = dry
     soften(pcm)
-    const fall = samples(edit === 'main' ? 84.57 : 15.97)
-    const shut = samples(edit === 'main' ? 88 : 17.5)
+    const fall = samples(title + 0.47)
+    const shut = samples(mainTitle.end / rate)
     for (let i = fall; i < shut; i++) {
-      const trail = Math.exp(
-        (edit === 'main' ? -4.75 : -3.14) * ((i - fall) / (shut - fall)) ** 1.6,
-      )
+      const trail = Math.exp(-4.75 * ((i - fall) / (shut - fall)) ** 1.6)
       pcm[2 * i] *= trail
       pcm[2 * i + 1] *= trail
     }
     const gate = (t, until, fade = 0.007) => fadeToBlack(pcm, t, until, fade)
-    for (const [start, end] of gaps[edit]) gate(start - 0.036, end)
+    for (const [start, end] of gaps.main) gate(start - 0.036, end)
     gate(length - 0.02, length, 0.177)
-    if (!pcm.every(Number.isFinite)) throw Error('Non-finite sample in ' + edit)
+    if (!pcm.every(Number.isFinite)) throw Error('Non-finite sample')
     return { pcm, sheet: sheet.sort((a, b) => a.sample - b.sample) }
   }
   return {
     mark,
     finale,
+    noiseTake,
+    release,
     random,
     note,
     hit,

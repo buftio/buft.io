@@ -2,17 +2,7 @@ import { artwork, questions } from './cards'
 import { engrave, title } from './titles'
 
 type Ink = CanvasRenderingContext2D
-const brass = '#ffce86',
-  cream = '#fff4d9'
-function shade(c: Ink, y: number, opacity = 0.67, high = false) {
-  const end = high ? 0 : 1080
-  const g = c.createLinearGradient(0, y, 0, end)
-  g.addColorStop(0, 'rgba(10,4,16,0)')
-  g.addColorStop(0.83, 'rgba(10,4,16,' + opacity + ')')
-  g.addColorStop(1, 'rgba(5,1,10,' + (opacity + 0.08) + ')')
-  c.fillStyle = g
-  c.fillRect(0, Math.min(y, end), c.canvas.width, Math.abs(y - end))
-}
+const cream = '#fff4d9'
 function type(
   c: Ink,
   words: string,
@@ -38,30 +28,9 @@ function type(
   c.shadowOffsetY = 0
   return c.measureText(words).width
 }
-function tally(c: Ink, safe: boolean) {
-  shade(c, 610, 0.78)
-  const x = 540
-  const number = safe ? '499,632' : '499,631'
-  for (let j = 0; j < 7; j++) {
-    const offset = j > 3 ? -44 : 0
-    const pos = x + (j - 3) * 81 + offset + (j === 3 ? -22 : 22)
-    type(
-      c,
-      number[j],
-      pos,
-      848,
-      132,
-      'Fraunces,serif',
-      j === 6 ? brass : cream,
-      0,
-    )
-  }
-  type(c, 'villagers safe', 540, 936, 61, 'Fraunces,serif', cream, 0.012)
-}
-function names(c: Ink, key: string, square: boolean) {
+function names(c: Ink, key: string) {
   const x = c.canvas.width / 2
-  if (key === 'safe' || key === 'lost') return tally(c, key === 'safe')
-  if (key === 'out' && !square) {
+  if (key === 'out') {
     c.save()
     c.translate(1516, 737)
     c.scale(1.9, 1)
@@ -76,17 +45,12 @@ function names(c: Ink, key: string, square: boolean) {
     type(c, 'Just once.”', 1507, 824, 84)
     return
   }
-  if (key === 'out') {
-    shade(c, 607, 0.856)
-    type(c, '“Put it out. Just once.”', x, 922, 84)
-    return
-  }
   const question = questions[key as keyof typeof questions]
   if (!question) throw Error('Unknown card ' + key)
-  const size = square ? 134 : key === 'blink' ? 156 : 138
+  const size = key === 'blink' ? 156 : 138
   c.save()
   c.translate(x, 514)
-  c.scale(square ? 1.36 : 2.15, 1)
+  c.scale(2.15, 1)
   const sky = c.createRadialGradient(0, 0, 10, 0, 0, 538)
   sky.addColorStop(0, '#10091ebe')
   sky.addColorStop(0.42, '#130d22a6')
@@ -158,7 +122,7 @@ export async function art(
     else if (['title', 'closed', 'play'].includes(key)) {
       title(c, square, key)
       engrave(c)
-    } else names(c, key, square)
+    } else names(c, key)
     await send(layer + '.png', canvas)
   }
   return layers.length
