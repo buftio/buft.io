@@ -56,6 +56,7 @@ export const charges = [
     job: 'Loom 09 · 09:14',
   },
 ]
+export const invoiced = charges.reduce((sum, row) => sum + row.sum, 0)
 export const duplicate = (pair: number[]) =>
   pair.length === 2 &&
   pair[0] !== pair[1] &&

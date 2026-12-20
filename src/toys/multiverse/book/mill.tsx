@@ -1,28 +1,56 @@
 import { useState } from 'react'
 import { ArrowLeft, ArrowRight, Check, Combine } from 'lucide-react'
-import { COLS, ROWS, colorsFor } from '@/carpet/design'
+import { COLS } from '@/carpet/design'
 import { has, number } from '../story/types'
 import {
   charges,
   duplicate,
   holds,
-  net,
+  invoiced,
   price,
   seam,
-  shuttle,
   woven,
 } from '../story/mill'
 import type { Props } from '../game'
 
-const pigments = colorsFor(net)
+import { Weft } from './mill/weft'
+import './mill/threads.css'
+
+function Passage({ paid }: { paid: boolean }) {
+  return (
+    <svg viewBox="0 0 148 34" className="mv-boat-seats" aria-hidden="true">
+      {Array.from({ length: price.freight }, (_, i) => (
+        <g key={i} transform={'translate(' + (18 + i * 16) + ' 12)'}>
+          <g
+            className="mv-passenger"
+            style={{ animationDelay: i * 75 + 'ms' }}
+            fill={paid ? '#ffda86' : 'none'}
+            stroke="currentColor"
+            strokeWidth="1.3"
+          >
+            <circle r="3.9" cy="-4" />
+            <path d="M-6 7Q-6 1 0 1T6 7Z" />
+          </g>
+        </g>
+      ))}
+      <path d="M2 16Q74 25 146 16L136 27Q74 33 12 27Z" fill="currentColor" />
+      <path
+        d="M24 23Q74 29 124 23"
+        fill="none"
+        stroke={paid ? '#27514e' : '#913938'}
+        strokeWidth="1.6"
+        strokeDasharray="4 4"
+      />
+    </svg>
+  )
+}
+
 const fmt = (v: number) => v.toFixed(2)
 function Invoice({ run }: Props) {
   const [pair, select] = useState<number[]>([])
   const [notice, say] = useState('')
   const [merged, sign] = useState(false)
-  const total =
-    charges.reduce((sum, row) => sum + row.sum, 0) -
-    (merged ? charges[pair[1]].sum : 0)
+  const total = invoiced - (merged ? charges[pair[1]].sum : 0)
   return (
     <>
       <div className="mv-label">Two hands · One order</div>
@@ -31,15 +59,18 @@ function Invoice({ run }: Props) {
         Mill fund <b>{fmt(price.total)}</b> credits. Select any two entries to
         see the stamps on the back.
       </p>
-      <div className="mv-accounts">
+      <div className="mv-accounts" data-mismatch={!!notice && !merged}>
         {charges.map((row, i) => (
           <button
             key={row.hand}
             aria-label={row.name + ' · ' + row.hand}
             data-picked={pair.includes(i)}
+            aria-pressed={pair.includes(i)}
+            aria-describedby={pair.includes(i) ? 'mv-stamp-' + i : undefined}
             data-merged={merged && pair.includes(i)}
             disabled={merged}
             onClick={() => {
+              run.music.rustle(1390, 0.21, 0.18)
               say('')
               select(
                 pair.includes(i)
@@ -50,7 +81,9 @@ function Invoice({ run }: Props) {
           >
             <span>
               {row.name}
-              {pair.includes(i) && <small>{row.job}</small>}
+              {pair.includes(i) && (
+                <small id={'mv-stamp-' + i}>{row.job}</small>
+              )}
             </span>
             <i>{row.hand}</i>
             <b>{fmt(row.sum)}</b>
@@ -62,6 +95,7 @@ function Invoice({ run }: Props) {
         </div>
         <div data-lost={!merged}>
           <span>Villagers lost</span>
+          <Passage paid={merged} />
           <strong>{Math.round(total - price.total)}</strong>
         </div>
       </div>
@@ -92,10 +126,11 @@ function Invoice({ run }: Props) {
             if (duplicate(pair)) {
               sign(true)
               say(
-                'Job 09. Two copies of the same receipt. There is room for everyone.',
+                'Boat 09 made one trip. We paid twice. All eight seats are back.',
               )
               run.music.bell(5, 2.16)
             } else {
+              run.music.tone(116, 0.11, 0.33, 0, 'triangle')
               const [a, b] = pair.map((i) => charges[i])
               say(
                 a.sum === b.sum
@@ -113,131 +148,24 @@ function Invoice({ run }: Props) {
   )
 }
 
-function Weft({
-  top = 0,
-  bottom = 0,
-  hole = -1,
-  hook = -1,
-}: {
-  top?: number
-  bottom?: number
-  hole?: number
-  hook?: number
-}) {
-  const design = woven(top, bottom)
-  return (
-    <svg
-      className="mv-weft"
-      viewBox={'-6 -7 ' + (COLS * 14 + 12) + ' ' + (ROWS * 14 + 14)}
-      role="img"
-      aria-label={
-        hole < 0
-          ? 'A double diamond in gold, blue and cream'
-          : 'A loose strand of gold reaches the gap from the ' +
-            (shuttle[hole].left ? 'left' : 'right')
-      }
-    >
-      <rect
-        x="-6"
-        y="-7"
-        width={COLS * 14 + 12}
-        height={ROWS * 14 + 14}
-        fill="#6e2939"
-        rx="5"
-      />
-      {design.pixels.map((v, i) => {
-        const x = (i % COLS) * 14,
-          y = Math.floor(i / COLS) * 14
-        return (
-          <g key={i}>
-            <rect
-              x={x}
-              y={y}
-              width="13.5"
-              height="13.5"
-              rx="2"
-              fill={pigments[v]}
-            />
-            <path
-              d={'M' + (x + 2) + ' ' + (y + 10) + 'l8-8m-4 10 6-6'}
-              fill="none"
-              stroke="#ffedc83b"
-              strokeWidth="1.7"
-            />
-          </g>
-        )
-      })}
-      {[56, 126].map((y) => (
-        <path
-          key={y}
-          d={'M-5 ' + y + 'h136'}
-          stroke="#ffedc9"
-          strokeWidth="1.5"
-          strokeDasharray="2 2"
-        />
-      ))}
-      {hole > 0 &&
-        shuttle
-          .slice(0, hole)
-          .map(({ row, left }) => (
-            <path
-              key={row}
-              transform={
-                'translate(63 ' +
-                (row * 14 + 7) +
-                ') scale(' +
-                (left ? 1 : -1) +
-                ' 1)'
-              }
-              d="M2 -10V3A5 5 0 1 1 -8 3V-2"
-              fill="none"
-              stroke="#fae59c"
-              strokeLinecap="round"
-              strokeWidth="3"
-            />
-          ))}
-      {hole >= 0 && (
-        <g transform={'translate(63 ' + (shuttle[hole].row * 14 + 7) + ')'}>
-          <circle r="12" fill="#492332" stroke="#ffd184" strokeWidth="2" />
-          <path
-            d={shuttle[hole].left ? 'M-32 0Q-18 -9 -7 2' : 'M32 0Q18 -9 7 2'}
-            stroke="#ffe07a"
-            strokeWidth="4"
-            fill="none"
-            strokeLinecap="round"
-          />
-          {hook >= 0 && (
-            <path
-              d={hook === 1 ? 'M0 -15V13' : 'M1 -15V4A5 5 0 1 1 -9 4V-3'}
-              transform={hook === 2 ? 'scale(-1 1)' : undefined}
-              stroke="#ff87c4"
-              strokeWidth="3.5"
-              strokeLinecap="round"
-              fill="none"
-            />
-          )}
-        </g>
-      )}
-    </svg>
-  )
-}
-
 function Pattern({ run }: Props) {
   const s = run.view.save
   const top = number(s, 'top', 2),
     bottom = number(s, 'bottom', 6)
-  const [note, say] = useState('')
+  const [edge, show] = useState('')
+  const [slide, setSlide] = useState<{ part: string; step: number }>()
   const move = (part: string, v: number, step: number) => {
-    run.music.rustle(771, 0.26, 0.33)
+    run.music.rustle(771, 0.26, 0.33, 0, step * 0.4)
+    setSlide({ part, step })
     run.apply({ work: { [part]: (v + step + COLS) % COLS } })
-    say('')
+    show('')
   }
   return (
     <>
       <div className="mv-label">The loom · Repeat</div>
       <h3>Two unbroken diamonds</h3>
       <div className="mv-rollers">
-        <Weft top={top} bottom={bottom} />
+        <Weft top={top} bottom={bottom} move={slide} miss={edge} />
         {['top', 'bottom'].map((key, i) =>
           [-1, 1].map((d) => (
             <button
@@ -254,20 +182,20 @@ function Pattern({ run }: Props) {
         )}
       </div>
       <p aria-live="polite">
-        {note ||
-          'Slide the two loose strips along the dotted seams. The middle strip is pinned.'}
+        {edge
+          ? 'A gold thread breaks at the ' +
+            edge +
+            ' seam. Follow the diagonal to the next row.'
+          : 'Slide the two loose strips along the dotted seams. The middle strip is pinned.'}
       </p>
       <button
         className="mv-ink"
         onClick={() => {
-          const edge = seam(woven(top, bottom))
-          if (edge)
-            say(
-              'A gold thread breaks at the ' +
-                edge +
-                ' seam. Follow the diagonal to the next row.',
-            )
-          else {
+          const broken = seam(woven(top, bottom))
+          if (broken) {
+            show(broken)
+            run.music.tone(123, 0.12, 0.38, 0, 'triangle')
+          } else {
             run.apply({ flag: 'aligned' })
             run.music.bell(5)
           }
@@ -294,6 +222,7 @@ function Copies({ run }: Props) {
       run.music.tone(94, 0.17, 0.69)
       return
     }
+    run.music.rustle(941, 0.31, 0.22)
     if (pass === 2) {
       run.act({
         label: '',
@@ -314,16 +243,18 @@ function Copies({ run }: Props) {
       <div className="mv-label">Shuttle · Pass {pass + 1} of 3</div>
       <h3>One slipped loop</h3>
       <div className="mv-splice">
-        <Weft hole={pass} hook={choice} />
+        <Weft hole={pass} hook={choice} slipped={!!notice} />
         <div>
           {knots.map((name, i) => (
             <button
               key={name}
               onClick={() => {
+                run.music.rustle(1520, 0.18, 0.19, 0, (i - 1) * 0.38)
                 pick(i)
                 say('')
               }}
               data-picked={choice === i}
+              aria-pressed={choice === i}
             >
               <svg
                 viewBox="0 0 58 42"

@@ -18,13 +18,15 @@ import { winding, pig } from '@/travel/river/cargo'
 import { tug } from '@/travel/river/boat'
 import { Mill, Shop, Warehouse } from '@/cameos/weavers/buildings'
 import { Weaving } from '@/cameos/weavers/weaving'
-import { Figurine as Weaver } from '@/cameos/weavers/figurine'
-import { CostSheet } from '@/carpet/cost-sheet'
+import { Worker } from './mill/crew'
+import { CarpetSail } from './mill/canvas'
+import { Accounts } from './mill/accounts'
+import { FirstCarpet, outOfLoom } from './mill/first-carpet'
 import { Rug, useRugTexture } from '@/carpet/rug'
 import { LoomCloth } from '@/carpet/loom-cloth'
 import { loomPose, rollStart } from '@/carpet/loom-motion'
-import { net } from '../story/mill'
-import { has } from '../story/types'
+import { net, woven } from '../story/mill'
+import { has, number } from '../story/types'
 import {
   SetPiece,
   Drift,
@@ -42,9 +44,22 @@ import { Feast } from './feast'
 
 function terrace(m: Model) {
   deskTable(m, [-7.27, 1.09, 0.84], 3.82, 2.12)
-  for (let i = 0; i < 3; i++)
-    winding(m, [-8.8 + 0.41 * i, 1.27, 1.21], 0.46, i * 0.23)
-  lantern(m, [-5.69, 1.61, 0.24], 1.31)
+  winding(m, [-8.74, 1.46, 1.22], 0.399, 0.13)
+  for (let i = 0; i < 4; i++) {
+    m.box(
+      i % 2 ? ivory : '#dfa978',
+      [-6.66, 1.11 + 0.031 * i, 1.39],
+      [0.88, 0.03, 0.52],
+      [0, 0.21 * i - 0.27, 0],
+    )
+  }
+  m.drum('#9f3736', [-6.39, 1.228, 1.36], 0.108, 0.026)
+  m.ring(gold, [-6.39, 1.241, 1.36], 0.073, up)
+  m.drum(ink, [-5.88, 1.212, 1.32], 0.168, 0.233)
+  m.ring(gold, [-5.88, 1.333, 1.32], 0.134, up)
+  m.rod(gold, [-5.88, 1.31, 1.32], [-5.53, 2.05, 1.35], 0.018)
+  m.oval(ivory, [-5.59, 1.96, 1.35], [0.08, 0.33, 0.028], [0, 0, -0.52])
+  lantern(m, [-5.69, 1.373, 0.24], 1.31)
   for (const d of [-1, 1]) {
     for (let i = 0; i < 7; i++) {
       const z = -9.2 + i * 3.15
@@ -52,10 +67,16 @@ function terrace(m: Model) {
       m.box('#824337', [x, 2.78, z], [0.46, 5.56, 0.462])
       for (const h of [0.474, 4.65]) m.drum(gold, [x, h, z], 0.394, 0.33)
       if (i % 2 === 0) {
-        m.rod(wood, [x, 5.31, z], [x, 6.45, z], 0.083)
+        m.rod(wood, [x, 5.31, z], [x, i === 6 ? 7.02 : 6.45, z], 0.083)
         lantern(m, [x - 0.47 * d, 3.88, z], 1.37)
         if (d === 1 && i !== 4)
-          cable(m, [-13.37, 6.37, z], [13.37, 6.37, z], 32, 1.22)
+          cable(
+            m,
+            [-13.37, i === 6 ? 6.95 : 6.37, z],
+            [13.37, i === 6 ? 6.95 : 6.37, z],
+            32,
+            i === 6 ? 0.32 : 1.22,
+          )
       }
     }
     m.box('#662f43', [0, 0.019, d * 9.65], [27.84, 0.13, 2])
@@ -67,6 +88,19 @@ function terrace(m: Model) {
     }
     m.box(copper, [d * 13.62, 1.92, 0], [0.23, 0.15, 22.33])
     m.box(gold, [d * 13.62, 2.01, 0], [0.25, 0.037, 22.33])
+  }
+  cable(m, [-13.37, 6.37, -6.07], [13.37, 6.37, -2.92], 40, 1.36)
+  for (const x of [-5.69, 1.13]) {
+    for (const z of [1.65, 3.21, 4.77]) {
+      lantern(m, [x, 0.258, z], 1.21)
+    }
+  }
+  for (const x of [-11.54, 10.64]) {
+    for (let i = 0; i < 4; i++) {
+      const z = 3.8 + i * 1.15
+      crate(m, [x, 0, z], 0.93)
+      winding(m, [x, 1.24, z], 0.62, 0.43 * i)
+    }
   }
   m.oval('#295772', [8.94, 0.002, -4.37], [4.04, 0.141, 1.92], undefined, 0.65)
   for (let i = -1; i < 2; i++) {
@@ -92,7 +126,7 @@ function terrace(m: Model) {
   m.ring(gold, [-5.53, 1.06, -3.39], 0.47, up)
 }
 function piglet(m: Model) {
-  pig(m, [1.66, 0, 5.02], 0.69, false)
+  pig(m, [0, 0, 0], 0.86, false)
 }
 function thread(m: Model) {
   m.drum(gold, [0, 0, 0], 0.11, 1.08)
@@ -116,96 +150,116 @@ export function sail(m: Model) {
   m.rod(gold, [-0.839, 3.06, 0], [0.839, 3.06, 0], 0.061)
   m.ring(red, [0, 3.51, 0], 0.129)
 }
+function silverFish(m: Model) {
+  m.oval('#d4ebfa', [0, 3.5, 0], [0.21, 0.089, 0.043])
+  m.oval(ink, [0.11, 3.521, 0.04], [0.022, 0.022, 0.022])
+  for (const side of [-1, 1])
+    m.oval(
+      mint,
+      [-0.21, 3.5 + side * 0.053, 0],
+      [0.117, 0.043, 0.032],
+      [0, 0, side * -0.61],
+    )
+}
 export function MillBoat({ run }: StageProps) {
-  const cloth = useRugTexture(net)
   return (
     <Drift run={run} strength={0.031}>
       <SetPiece build={tug} />
-      <SetPiece build={sail} position={[0.389, 0, -0.234]}>
-        {run.view.save.doors[8] && <SetPiece build={pennant} />}
-        <mesh position={[0, 2.361, -0.068]} rotation-y={Math.PI}>
-          <planeGeometry args={[1.54, 1.41]} />
-          <meshStandardMaterial
-            map={cloth}
-            roughness={0.94}
-            emissiveMap={cloth}
-            emissive="#ffc097"
-            emissiveIntensity={0.58}
-          />
-        </mesh>
-        <group position={[0, 2.361, 0.069]} rotation-x={half}>
-          <Rug design={net} width={1.54} length={1.41} />
-        </group>
+      <SetPiece build={sail} position={[0.83, 0, 0.04]}>
+        <SetPiece build={silverFish} />
+        {run.view.save.doors[8] && (
+          <>
+            <SetPiece build={pennant} />
+            {[-1, 1].map((side) => (
+              <Halo
+                key={side}
+                at={[side * 1.16, 2.18, 0]}
+                size={1.24}
+                color="#ffb54b"
+                strength={0.69}
+              />
+            ))}
+          </>
+        )}
+        <CarpetSail run={run} />
       </SetPiece>
     </Drift>
   )
 }
+
+function strand(m: Model) {
+  let start: [number, number, number] = [-5.53, 1.69, -3.1]
+  for (let i = 1; i <= 22; i++) {
+    const p = i / 22
+    const end: [number, number, number] = [
+      -5.53 + 3.42 * p,
+      1.69 + 0.76 * Math.sin(Math.PI * p) + 0.54 * p,
+      -3.1 + 0.02 * p,
+    ]
+    m.rod('#ff3284', start, end, 0.018, 2)
+    start = end
+  }
+}
+
 function Workshop({ run }: StageProps) {
   const s = run.view.save
   const working = has(s, 'woven')
   const motion = useRef(loomPose(0.08, 0))
   const wheel = useRef<T.Group>(null)
-  const map = useRugTexture(net)
-  const clock = useRef({ progress: 0, time: 0 })
+  const top = number(s, 'top', 2),
+    bottom = number(s, 'bottom', 6)
+  const rug = useMemo(
+    () => (working ? net : woven(top, bottom)),
+    [working, top, bottom],
+  )
+  const map = useRugTexture(rug)
+  const loomLight = useRef<T.PointLight>(null)
+  const threaded = has(s, 'spool')
+  const sounded = useRef(0)
   useFrame(() => {
-    clock.current.progress = has(run.view.save, 'paid') ? 0.5 : 0
-    clock.current.time = run.t
-    const progress = run.view.settings.reduced
-      ? 0.97
-      : run.view.beat === 'loom'
-        ? ease(run.beatTime, 0, 6.31)
-        : working
-          ? 0.96
-          : (run.t * 0.074) % 1
+    const reduced = run.view.settings.reduced
+    const beat = run.view.beat === 'loom' && !reduced
+    const progress = beat ? ease(run.beatTime, 0.14, 5.82) : working ? 0.96 : 0
     motion.current = loomPose(rollStart * progress, 0)
-    if (wheel.current && !run.view.settings.reduced)
-      wheel.current.rotation.y = run.t * 1.86
+    if (beat && run.beatTime > outOfLoom) {
+      const row = Math.floor(motion.current.woven * 15)
+      if (row > sounded.current) {
+        run.music.rustle(617, 0.127, 0.113, 0, motion.current.sign * 0.62)
+        sounded.current = row
+      }
+    }
+    if (wheel.current && !reduced) wheel.current.rotation.y = run.t * 1.86
+    if (loomLight.current) {
+      loomLight.current.position.x = -0.61 + motion.current.shuttle * 1.7
+      loomLight.current.intensity = working
+        ? 12 + motion.current.packing * 4
+        : threaded
+          ? 8.4
+          : 4.3
+    }
   }, -1)
   return (
     <>
-      <group
-        position={[-7.16, 1.88, 0.406]}
-        rotation={[-0.41, 0.41, 0.02]}
-        scale={0.716}
-      >
-        <CostSheet
-          design={net}
-          clock={clock}
-          name="THE NET"
-          reduced={run.view.settings.reduced}
-        />
-      </group>
-      <Weaver
-        position={[-6.24, 0, -0.79]}
-        color="#75526a"
-        variant={3}
-        pose="wave"
-        scale={1.47}
-      />
+      <Accounts paid={has(s, 'paid')} />
+      <Worker run={run} post="ledger" />
       <group position={[-5.53, 1.699, -3.39]} ref={wheel}>
         <SetPiece build={thread} />
       </group>
-      <Weaver
-        position={[-6.33, 0, -3.49]}
-        color="#a83447"
-        weaver
-        variant={1}
-        pose="wave"
-        scale={1.44}
+      {threaded && <SetPiece build={strand} />}
+      <Halo
+        at={[-5.53, 1.69, -3.07]}
+        size={1.71}
+        color="#ff386e"
+        strength={0.44}
       />
+      <Worker run={run} post="spinner">
+        {!threaded && <SetPiece build={thread} scale={0.39} />}
+      </Worker>
+      <Worker run={run} post="loom" />
       <group position={[-0.61, 0, -4.45]} scale={1.979}>
         <Mill />
         <Weaving design={net} motion={motion} working={working} />
         <LoomCloth design={net} motion={motion} map={map} />
-        <Weaver
-          variant={1}
-          color={mint}
-          weaver
-          position={[-1.15, 0.147, 1.133]}
-          rotation-y={0.43}
-          scale={0.84}
-          pose="wave"
-        />
         <mesh
           position={[-0.048, 2.035, 0]}
           rotation={[-half, 0, Math.atan2(0.7, 1.2), 'ZXY']}
@@ -217,51 +271,92 @@ function Workshop({ run }: StageProps) {
         <Shade r={1.87} />
       </group>
       <pointLight
+        ref={loomLight}
         position={[-0.33, 2.13, -0.921]}
         intensity={6.32}
         distance={4.61}
         color="#ffc187"
       />
-      <Halo at={[-2.64, 2.36, -2.176]} size={1.33} color="#ffab4c" />
+      <Halo at={[-3.57, 2.32, -2.176]} size={1.06} color="#ffab4c" />
     </>
   )
 }
 export function Weavers({ run }: StageProps) {
+  const floor = useRef<T.Group>(null)
+  const showing = run.view.beat === 'loom' && !run.view.settings.reduced
+  const piggy = useRef<T.Group>(null)
+  useFrame(() => {
+    if (floor.current)
+      floor.current.visible = !showing || run.beatTime >= outOfLoom
+    if (!piggy.current || run.view.settings.reduced) return
+    piggy.current.rotation.y = 0.62 + 0.47 * Math.cos(1.71 * run.t)
+    piggy.current.rotation.x = 0.13 + 0.15 * Math.sin(4.37 * run.t)
+  })
   const rugs = useMemo(
     () =>
-      Array.from({ length: 7 }, (_, i) => ({
+      Array.from({ length: 12 }, (_, i) => ({
         ...net,
-        palette: (['apricot', 'ruby', 'forest', 'night'] as const)[i % 4],
+        palette: (['apricot', 'ruby', 'forest', 'night'] as const)[
+          (i + Math.floor(i / 4)) % 4
+        ],
       })),
     [],
   )
   return (
     <>
-      <Horizon air="#cb737c" top="#53304d" sun="#ffc17f" />
-      <Floor color="#955948" type="wood" />
-      <SetPiece build={skyTown} />
-      <SetPiece build={terrace} />
-      {!has(run.view.save, 'pig') && <SetPiece build={piglet} />}
-      <Workshop run={run} />
-      <Shop position={[-10.38, 0, -5.47]} rotation-y={0.659} scale={1.72} />
-      <Warehouse position={[4.12, 0, -7.81]} rotation-y={-0.211} scale={1.65} />
-      <group position={[8.51, 0.154, -4.08]} rotation-y={-0.32} scale={1.32}>
-        <MillBoat run={run} />
-      </group>
-      <Feast run={run} />
-      {rugs.map((design, i) => (
-        <group
-          key={i}
-          position={[-5.96 + i * 1.34, 0.047, 4.27]}
-          rotation-y={0.035 * Math.sin(i)}
-        >
-          <Rug design={design} width={1.245} length={1.856} />
+      <group ref={floor}>
+        <Horizon air="#cb737c" top="#53304d" sun="#ffc17f" />
+        <Floor color="#955948" type="wood" />
+        <SetPiece build={skyTown} />
+        <SetPiece build={terrace} />
+        {!has(run.view.save, 'pig') && (
+          <group position={[1.31, 0.047, 5.45]} ref={piggy}>
+            <SetPiece build={piglet} />
+            <Shade r={0.38} />
+          </group>
+        )}
+        <Workshop run={run} />
+        <Shop position={[-10.38, 0, -5.47]} rotation-y={0.659} scale={1.72} />
+        <Warehouse
+          position={[4.12, 0, -7.81]}
+          rotation-y={-0.211}
+          scale={1.65}
+        />
+        <group position={[8.51, 0.154, -4.08]} rotation-y={-0.32} scale={1.16}>
+          <MillBoat run={run} />
         </group>
-      ))}
-      <group position={[-8.46, 0.068, 6.19]} rotation-y={0.642}>
-        <Rug design={net} width={2.46} length={3.41} />
+        <Feast run={run} />
+        {rugs.map((design, i) => (
+          <group
+            key={i}
+            position={[
+              -4.65 + (i % 4) * 1.58,
+              0.052,
+              2.13 + Math.floor(i / 4) * 2.29,
+            ]}
+            rotation-y={0.035 * Math.sin(i)}
+          >
+            <Rug design={design} width={1.49} length={2.07} />
+          </group>
+        ))}
+        <group position={[-8.46, 0.068, 6.19]} rotation-y={0.642}>
+          <Rug design={net} width={2.46} length={3.41} />
+        </group>
+        <pointLight
+          position={[-2.85, 3.96, 3.86]}
+          intensity={23.8}
+          color="#ffd896"
+          distance={7.35}
+        />
+        <pointLight
+          position={[-6.78, 2.83, -1.72]}
+          intensity={9.2}
+          color="#ff6574"
+          distance={5.83}
+        />
+        <Dust run={run} color="#ffcb70" span={21} count={460} high={6} />
       </group>
-      <Dust run={run} color="#ffcb70" span={26} />
+      {showing && <FirstCarpet run={run} />}
     </>
   )
 }
