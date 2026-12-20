@@ -1,11 +1,17 @@
+import { master } from './director/master.mjs'
+import { music } from './director/score.mjs'
 import path from 'node:path'
+import { prepare } from './director/orchestra.mjs'
 import { picture, proof } from './director/picture.mjs'
 const [op, dir, edit, ...points] = process.argv.slice(2)
-if (!dir || !['main', 'x'].includes(edit))
+if (!dir || (op !== 'prepare' && !['main', 'x'].includes(edit)))
   throw Error(
-    'Usage: node scripts/finish-multiverse.mjs picture|proof OUTPUT main|x [frames…]',
+    'Usage: node scripts/finish-multiverse.mjs prepare|picture|proof|score|master OUTPUT main|x [frames…]',
   )
 const root = path.resolve(dir)
-if (op === 'picture') await picture(root, edit)
+if (op === 'prepare') await prepare(root)
+else if (op === 'master') await master(root, edit)
+else if (op === 'score') await music(root, edit)
+else if (op === 'picture') await picture(root, edit)
 else if (op === 'proof') await proof(root, edit, points.map(Number))
 else throw Error('Unknown operation ' + op)

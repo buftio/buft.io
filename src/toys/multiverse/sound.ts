@@ -1,6 +1,21 @@
-const notes = [
+export const notes = [
   146.83, 220, 293.66, 329.63, 392, 440, 523.25, 587.33, 659.26, 783.99,
 ]
+export const wrongRatio = 1.033
+export const trill = [1174, 1450, 1773, 1297, 1380, 1834, 1620, 2110]
+export const rustleFilter = { type: 'bandpass', q: 1, floor: 0.0001 } as const
+export function bellPartials(f: number, length: number) {
+  return [
+    [1, 0.19],
+    [2.01, 0.046],
+    [2.69, 0.048],
+    [4.15, 0.022],
+  ].map(([ratio, amp]) => ({
+    pitch: f * ratio,
+    amp,
+    seconds: length / (ratio * 0.4 + 0.6),
+  }))
+}
 export class Music {
   private ctx?: AudioContext
   private master?: GainNode
@@ -88,18 +103,12 @@ export class Music {
     osc.stop(t + seconds + 0.03)
   }
   songbird() {
-    const trill = [1174, 1450, 1773, 1297, 1380, 1834, 1620, 2110]
     trill.forEach((f, i) => this.tone(f, 0.086, 0.2, 1.45 + i * 0.104))
   }
   bell(i = 3, length = 2.9) {
     const f = notes[i % notes.length]
-    for (const [k, amp] of [
-      [1, 0.19],
-      [2.01, 0.046],
-      [2.69, 0.048],
-      [4.15, 0.022],
-    ])
-      this.tone(f * k, amp, length / (k * 0.4 + 0.6))
+    for (const { pitch, amp, seconds } of bellPartials(f, length))
+      this.tone(pitch, amp, seconds)
   }
   rustle(f = 820, volume = 0.1, duration = 0.16, attack = 0, pan = 0) {
     const c = this.ctx
@@ -108,11 +117,15 @@ export class Music {
       filter = c.createBiquadFilter(),
       g = c.createGain()
     src.buffer = this.noise
-    filter.type = 'bandpass'
+    filter.type = rustleFilter.type
+    filter.Q.value = rustleFilter.q
     filter.frequency.value = f
-    g.gain.setValueAtTime(attack ? 0.0001 : volume, c.currentTime)
+    g.gain.setValueAtTime(attack ? rustleFilter.floor : volume, c.currentTime)
     if (attack) g.gain.linearRampToValueAtTime(volume, c.currentTime + attack)
-    g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + duration)
+    g.gain.exponentialRampToValueAtTime(
+      rustleFilter.floor,
+      c.currentTime + duration,
+    )
     const panner = c.createStereoPanner()
     panner.pan.value = pan
     src.loop = true
@@ -202,7 +215,7 @@ export class Music {
     }
     this.tone(f, 0.072, 5.3, 0, 'sine', 0.58)
     this.tone(
-      f * (intro > 64 ? 1.033 : 1.003),
+      f * (intro > 64 ? wrongRatio : 1.003),
       0.035,
       3.7,
       0.12,
