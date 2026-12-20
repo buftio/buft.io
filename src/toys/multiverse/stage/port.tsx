@@ -27,7 +27,7 @@ import { registry, crate, local, skyTown } from './shops'
 import { Ginger } from './cast'
 import { LakeWater } from './lake-water'
 
-function pier(m: Model) {
+export function pier(m: Model) {
   const rnd = random(102)
   for (let j = -16; j <= 16; j++) {
     const z = j * 0.397
@@ -124,10 +124,10 @@ function pier(m: Model) {
     m.box('#e6c19a', [1.63, 0.415 + j * 0.674, -2.94], [4.08, 0.655, 0.16])
   cable(m, [9, 5.5, -2.1], [-0.85, 5.19, -3.89], 11, 1.22)
 }
-function beacon(m: Model) {
+export function beacon(m: Model) {
   lighthouse(m, true)
 }
-function Freight({ run }: StageProps) {
+export function Freight({ run }: StageProps) {
   const rail = useMemo(() => train(true), [])
   const ship = useMemo(() => freighter(0), [])
   const coach = useRef<T.Group>(null),

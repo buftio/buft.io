@@ -35,7 +35,7 @@ import { Traveller } from './cast'
 import { Bird } from './ward'
 
 const colors = ['#ff8946', '#524bc7', '#eb5076']
-function bottles(m: Model) {
+export function bottles(m: Model) {
   glass.forEach(({ x, position }, i) => {
     const y = 0.86,
       z = -3.01,
@@ -73,7 +73,7 @@ function bottles(m: Model) {
     m.glow([x, y + 0.88, z + 0.55], 1.78, c)
   })
 }
-function arcade(m: Model) {
+export function arcade(m: Model) {
   const rnd = random(593)
   for (let j = -2; j <= 2; j++) {
     const x = j * 4.32,

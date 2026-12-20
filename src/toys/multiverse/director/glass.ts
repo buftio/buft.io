@@ -234,7 +234,10 @@ export function lens(gl: T.WebGLRenderer, w: number, h: number) {
     const [fine, soft, wide, haze] = chain.map((r) => r.texture)
     draw(finish, focus, null, {
       ...take.stock,
-      seed: Math.floor(take.frame + 0.5),
+      seed:
+        take.id === 'pig' || take.id === 'gone'
+          ? 17
+          : Math.floor(take.frame + 0.5),
       fine,
       soft,
       wide,

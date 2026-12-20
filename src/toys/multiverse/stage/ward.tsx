@@ -75,7 +75,7 @@ export function Bird({
   )
 }
 
-function wardroom(m: Model) {
+export function wardroom(m: Model) {
   for (const d of [-1, 1]) {
     m.box('#243956', [d * 4.73, 0.73, -8.66], [9.54, 1.46, 0.51])
     m.box('#8fc8bf', [d * 4.73, 1.48, -8.66], [9.54, 0.12, 0.71])

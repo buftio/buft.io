@@ -36,7 +36,7 @@ export function deskTable(m: Model, [x, y, z]: XYZ, w: number, d: number) {
   m.box(copper, [x, y - 0.119, z], [w, 0.16, d])
   m.box('#934639', [x, y - 0.039, z], [w + 0.04, 0.085, d + 0.04])
 }
-function files(m: Model, [x, y, z]: XYZ, seed: number, n: number) {
+export function files(m: Model, [x, y, z]: XYZ, seed: number, n: number) {
   const rnd = random(seed)
   for (let j = 0; j < n; j++) {
     const turn = 0.27 * (rnd() - 0.5)
@@ -83,7 +83,7 @@ function shelves(m: Model) {
     m.box('#68313b', [d * 1.976, 2.63, 0.35], [0.22, 5.3, 0.94])
   m.box(copper, [0, 5.22, 0.1], [4.3, 0.118, 1.19])
 }
-function hall(m: Model) {
+export function hall(m: Model, open = false) {
   const rnd = random(75)
   for (const d of [-1, 1]) {
     const x = d * 4.54
@@ -113,6 +113,7 @@ function hall(m: Model) {
       -6.45,
     ])
     for (let j = -3; j <= 3; j++) {
+      if (open && d === 1 && Math.abs(j) < 2) continue
       const h = 4 + Math.sqrt(2.72 ** 2 - (j * 0.708) ** 2)
       m.rod(
         '#502d3e',
@@ -122,7 +123,8 @@ function hall(m: Model) {
       )
     }
     for (let j = 0; j < 3; j++)
-      m.box('#562939', [x, 2.37 + j * 0.8, -6.68], [5.5, 0.085, 0.16])
+      if (!open || d === -1)
+        m.box('#562939', [x, 2.37 + j * 0.8, -6.68], [5.5, 0.085, 0.16])
     for (const v of [-1, 1]) {
       m.box('#603440', [x + v * 2.78, 2.13, -6.7], [0.41, 4.26, 0.58])
       lantern(m, [x + v * 2.74, 3.06, -6.24], 1.12)
