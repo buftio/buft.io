@@ -25,7 +25,11 @@ import { Nursery, wardCamera } from './infirmary'
 import { Laboratory, optics } from './glasshouse'
 import { battle, Siege, siegeCamera } from './siege'
 import { pause, LastLamp, watchCamera } from './lantern'
+import { steps, Tracks, trackCamera } from './tracks'
+import { court, Revel, revelCamera } from './revel'
+import { returnTrip, Voyage, tripCamera } from './sailing'
 import { Dawnhold, royalCamera, ford } from './dawnhold'
+import { Shuttle, loomCamera } from './loom'
 import { Eye } from './eye'
 
 const sets = [
@@ -85,6 +89,10 @@ export function frame(t: Take) {
   if (t.shot.chapter === 7) return optics(t)
   if (battle.includes(t.id)) return siegeCamera(t)
   if (pause.includes(t.id)) return watchCamera(t)
+  if (steps.includes(t.id)) return trackCamera(t)
+  if (t.id === 'shuttle') return loomCamera(t)
+  if (court.includes(t.id)) return revelCamera(t)
+  if (returnTrip.includes(t.id)) return tripCamera(t)
   if (t.shot.chapter === 8) return royalCamera(t)
   t.look(see([2, 1.35, 8], [0, 1.1, 0], 32, 19))
 }
@@ -166,6 +174,10 @@ function Venue({ take }: Cue) {
   if (take.shot.chapter === 7) return <Laboratory take={take} />
   if (battle.includes(id)) return <Siege take={take} />
   if (pause.includes(id)) return <LastLamp take={take} />
+  if (steps.includes(id)) return <Tracks take={take} />
+  if (id === 'shuttle') return <Shuttle take={take} />
+  if (court.includes(id)) return <Revel take={take} />
+  if (returnTrip.includes(id)) return <Voyage take={take} />
   if (take.shot.chapter === 8) return <Dawnhold take={take} />
   return <Stage take={take} />
 }

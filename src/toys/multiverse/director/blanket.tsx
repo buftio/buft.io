@@ -72,7 +72,10 @@ function eiderdown() {
   return surface
 }
 
-function WardPig({ take: t, asleep = false }: Cue & { asleep?: boolean }) {
+export function WardPig({
+  take: t,
+  asleep = false,
+}: Cue & { asleep?: boolean }) {
   const animal = useRef<T.Group>(null)
   const lashes = useRef<T.Group>(null)
   useFrame(() => {

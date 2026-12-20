@@ -283,7 +283,7 @@ function grove(m: Model) {
   }
 }
 const granite = patina('stone')
-function Rock({ play = false }: { play?: boolean }) {
+export function Rock({ play = false }: { play?: boolean }) {
   const source = useModel(rockModel)
   const geometry = useMemo(() => {
     let g = new T.BufferGeometry()
