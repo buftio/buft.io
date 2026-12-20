@@ -1,5 +1,10 @@
-import { hubs, LINK } from './build'
-import { CELL, type Keep, type Point, type War } from './sim'
+import { hubs, LINK } from '../../../lib/dawnhold/build.ts'
+import {
+  CELL,
+  type Keep,
+  type Point,
+  type War,
+} from '../../../lib/dawnhold/sim.ts'
 
 const MARGIN = 8
 const GRAIN = 5

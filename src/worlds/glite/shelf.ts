@@ -1,7 +1,7 @@
 import { sand } from './dunes'
-import { dressFriends } from './friends'
+import { dressFriends } from '../../cameos/cafe/friends'
 import { details, still } from '../../three/clay/sculpture'
-import { pullCord, strawberry } from './patisserie'
+import { pullCord, strawberry } from '../../cameos/cafe/patisserie'
 import { shortcake } from '../../cameos/shortcake/shortcake'
 
 export const shelf = [

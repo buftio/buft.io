@@ -1,4 +1,4 @@
-import type { Molecule } from './molecule.ts'
+import type { Molecule } from '../../lib/lab/molecule.ts'
 import type { Fit, View } from './projection.ts'
 
 // The same three carbons stay put when the red bead moves to another socket.

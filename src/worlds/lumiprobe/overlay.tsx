@@ -3,7 +3,7 @@
 import type { CSSProperties, KeyboardEvent, PointerEvent } from 'react'
 import { Check, LockKeyhole } from 'lucide-react'
 import { challenges, isUnlocked } from './challenges'
-import type { Molecule } from './molecule'
+import type { Molecule } from '../../lib/lab/molecule.ts'
 import { recipes } from './palette'
 import {
   atomWorld,

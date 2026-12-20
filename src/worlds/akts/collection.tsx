@@ -3,7 +3,7 @@
 import { type RefObject } from 'react'
 import { ChevronsUp } from 'lucide-react'
 import { type Carpet } from '../../carpet/design'
-import { type PartyLayout } from './party-layout'
+import { type PartyLayout } from '../../carpet/party-layout'
 
 export default function Collection({
   carpets,

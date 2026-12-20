@@ -1,0 +1,129 @@
+import { artwork, questions } from './cards'
+import { engrave, title } from './titles'
+
+type Ink = CanvasRenderingContext2D
+const cream = '#fff4d9'
+function type(
+  c: Ink,
+  words: string,
+  x: number,
+  y: number,
+  size: number,
+  face = 'Fraunces,serif',
+  ink = cream,
+  tracking = -0.018,
+) {
+  c.font = size + 'px ' + face
+  c.letterSpacing = tracking * size + 'px'
+  c.fillStyle = ink
+  c.textAlign = 'center'
+  c.shadowColor = '#0c0412ec'
+  c.shadowBlur = 19
+  c.shadowOffsetY = 2
+  c.strokeStyle = '#24101b98'
+  c.lineWidth = 0.973
+  c.strokeText(words, x, y)
+  c.fillText(words, x, y)
+  c.shadowBlur = 0
+  c.shadowOffsetY = 0
+  return c.measureText(words).width
+}
+function names(c: Ink, key: string) {
+  const x = c.canvas.width / 2
+  if (key === 'out') {
+    c.save()
+    c.translate(1516, 737)
+    c.scale(1.9, 1)
+    const g = c.createRadialGradient(0, 0, 0, 0, 0, 328)
+    g.addColorStop(0, '#0a0311e9')
+    g.addColorStop(0.62, '#080411a6')
+    g.addColorStop(1, '#04031400')
+    c.fillStyle = g
+    c.fillRect(-350, -350, 700, 700)
+    c.restore()
+    type(c, '“Put it out.', 1507, 733, 84)
+    type(c, 'Just once.”', 1507, 824, 84)
+    return
+  }
+  const question = questions[key as keyof typeof questions]
+  if (!question) throw Error('Unknown card ' + key)
+  const size = key === 'blink' ? 156 : 138
+  c.save()
+  c.translate(x, 514)
+  c.scale(2.15, 1)
+  const sky = c.createRadialGradient(0, 0, 10, 0, 0, 538)
+  sky.addColorStop(0, '#10091ebe')
+  sky.addColorStop(0.42, '#130d22a6')
+  sky.addColorStop(0.78, '#0d082440')
+  sky.addColorStop(1, '#10081f00')
+  c.fillStyle = sky
+  c.fillRect(-544, -544, 1088, 1088)
+  c.restore()
+  type(
+    c,
+    question,
+    x - 2,
+    532 + size * 0.34,
+    size,
+    'Fraunces,serif',
+    '#fff1cd',
+    -0.044,
+  )
+}
+function mask(c: Ink, amount: number) {
+  const width = c.canvas.width
+  const h = 1080
+  const aperture = 1 - amount
+  function edge(u: number, up: boolean) {
+    const x = 0.692 * (2 * u - 1)
+    const top = 0.29 - 0.46 * x * x + 0.015 * Math.sin(x * 4 + 1) - 0.035 * x
+    const bottom = -0.233 + 0.316 * x * x - 0.035 * x + 0.009 * Math.sin(x * 8)
+    const shut = 0.394 - 0.038 * x * x
+    const rim = (up ? top : bottom) * 1.54
+    return h * (0.5 - shut * (1 - aperture) * 0.068 - aperture * rim)
+  }
+  c.fillStyle = '#000'
+  c.shadowColor = '#000'
+  c.shadowBlur = 13
+  for (const up of [true, false]) {
+    const y = up ? -30 : h + 30
+    c.beginPath()
+    c.moveTo(-2, y)
+    for (let i = -1; i <= 301; i++)
+      c.lineTo((width * i) / 300, edge(i / 300, up))
+    c.lineTo(width + 2, y)
+    c.closePath()
+    c.fill()
+  }
+}
+export async function art(
+  send: (name: string, canvas: HTMLCanvasElement) => Promise<void>,
+) {
+  await Promise.all(
+    ['Fraunces', 'Manrope'].map(async (name) => {
+      const path = name === 'Fraunces' ? 'fraunces-light' : 'manrope-regular'
+      const face = await new FontFace(
+        name,
+        'url(/fonts/' + path + '.woff2)',
+      ).load()
+      document.fonts.add(face)
+    }),
+  )
+  await document.fonts.ready
+  const canvas = document.createElement('canvas')
+  const c = canvas.getContext('2d', { willReadFrequently: true })!
+  const layers = artwork()
+  for (const layer of layers) {
+    const [edit, key] = layer.split('-'),
+      square = edit === 'x'
+    canvas.width = square ? 1080 : 1920
+    canvas.height = 1080
+    if (key.startsWith('lid')) mask(c, Number(key.slice(3)) * 0.01)
+    else if (['title', 'closed', 'play'].includes(key)) {
+      title(c, square, key)
+      engrave(c)
+    } else names(c, key)
+    await send(layer + '.png', canvas)
+  }
+  return layers.length
+}

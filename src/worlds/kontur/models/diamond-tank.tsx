@@ -4,7 +4,7 @@ import { useFrame } from '@react-three/fiber'
 import { useEffect, useRef } from 'react'
 import { InstancedMesh, Object3D, type Group } from 'three'
 import { ROCKET } from '../factory'
-import { itemGeometry } from './goods'
+import { itemGeometry } from '@/cameos/market/goods'
 import { Bake, Clay, itemMaterial, type ModelProps } from './kit'
 
 const capacity = ROCKET

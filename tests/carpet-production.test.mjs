@@ -1,9 +1,9 @@
 import { combineWorkshops, readWorkshop } from '../src/carpet/workshop-save.ts'
 import { initialDesign } from '../src/carpet/design.ts'
-import { workshopCosts } from '../src/worlds/akts/estimate.ts'
+import { workshopCosts } from '../src/carpet/estimate.ts'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { partyLayout } from '../src/worlds/akts/party-layout.ts'
+import { partyLayout } from '../src/carpet/party-layout.ts'
 import {
   moveRuns,
   nextStop,

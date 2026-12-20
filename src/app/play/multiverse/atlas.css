@@ -1,0 +1,145 @@
+.mv[data-flat] .mv-poster {
+  filter: brightness(0.55) saturate(0.93);
+}
+.mv[data-flat][data-mode='title'] .mv-poster {
+  filter: none;
+}
+.mv-atlas,
+.mv-chart {
+  display: grid;
+  align-items: center;
+  gap: clamp(14px, 2.1vw, 32px);
+  grid-template-columns: minmax(0, 1fr) minmax(232px, 34%);
+}
+.mv-atlas {
+  position: absolute;
+  inset: max(17%, 140px) 9% 17%;
+  padding: clamp(14px, 2vw, 28px);
+  pointer-events: auto;
+  background: linear-gradient(125deg, #170d1bcc, #2d1b29cf);
+  border: 1px solid #bd9566a8;
+  box-shadow:
+    0 10px 44px #0005,
+    inset 0 0 0 5px #150c1699,
+    inset 0 0 0 6px #f0bd6c38;
+  border-radius: 5px;
+  backdrop-filter: blur(9px);
+}
+.mv-window[data-panel='map'] .mv-sheet {
+  width: min(950px, 100%);
+}
+.mv-chart {
+  margin-block: 20px 10px;
+}
+.mv-terrain {
+  max-width: 100%;
+  max-height: 100%;
+  width: 100%;
+  margin-inline: auto;
+  cursor: crosshair;
+  filter: drop-shadow(0 6px 12px #12050e55);
+}
+.mv-terrain svg {
+  width: 100%;
+  height: 100%;
+  max-height: inherit;
+  display: block;
+}
+.mv-terrain [data-site] {
+  cursor: pointer;
+}
+.mv-pin {
+  fill: #271524;
+  stroke: #eabe76;
+  stroke-width: 1.6;
+}
+.mv-terrain [data-pin='read'] {
+  opacity: 0.77;
+}
+.mv-terrain [data-pin='next'] {
+  color: #351d21;
+}
+.mv-terrain [data-pin='next'] .mv-pin,
+.mv-terrain [data-pin='focus'] .mv-pin {
+  fill: #ffce7a;
+  stroke: #ffebc3;
+  filter: drop-shadow(0 0 6px #ffbb668a);
+}
+.mv-terrain [data-pin='focus'] {
+  color: #2f1a20;
+}
+.mv-terrain [data-pin='ink'] .mv-pin {
+  stroke: #6aebff;
+}
+.mv-terrain [data-pin='ink'] {
+  color: #abf5ff;
+}
+.mv :is(.mv-atlas, .mv-chart) .mv-roster {
+  grid-template-columns: 1fr;
+  max-height: 100%;
+  overflow-y: auto;
+  margin: 0;
+  padding: 5px;
+  scrollbar-width: thin;
+}
+.mv-chart .mv-roster {
+  max-height: min(48dvh, 425px);
+}
+.mv-roster .mv-action b {
+  font: 12px var(--font-data);
+  color: var(--brass);
+  width: 1.45em;
+  text-align: center;
+}
+.mv-roster [data-pin='ink'] {
+  border-color: #61bdc8;
+  color: #9decfa;
+}
+.mv-roster [data-pin='focus'] {
+  border-color: #f2ba73;
+}
+@media (max-width: 740px) {
+  .mv-atlas,
+  .mv-chart {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .mv-atlas {
+    inset: max(133px, 17%) 4% max(97px, 15%);
+    padding: 13px;
+    grid-template-rows: minmax(0, 1fr) minmax(39%, auto);
+  }
+  .mv-atlas .mv-terrain {
+    align-self: end;
+  }
+  .mv :is(.mv-atlas, .mv-chart) .mv-roster {
+    grid-template-columns: 1fr 1fr;
+    align-self: start;
+    gap: 6px;
+  }
+  .mv-atlas .mv-roster {
+    max-height: 32dvh;
+  }
+  .mv-chart .mv-terrain {
+    max-height: 30dvh;
+  }
+  .mv-roster .mv-action {
+    padding: 9px 6px;
+    gap: 4px;
+    min-height: 44px;
+  }
+}
+@media (max-height: 520px) {
+  .mv-atlas {
+    inset: 29% 5% 24%;
+    padding: 9px;
+    grid-template-columns: 1fr minmax(190px, 40%);
+    grid-template-rows: 1fr;
+  }
+  .mv-atlas .mv-roster {
+    align-self: center;
+  }
+  .mv-chart .mv-roster {
+    max-height: none;
+  }
+}

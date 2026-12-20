@@ -1,5 +1,5 @@
 import { ivory } from '../../three/clay/finishes'
-import { glaze, join, oval, turned } from './pottery'
+import { glaze, join, oval, turned } from '@/cameos/lampwork/pottery'
 import { SHELF_Y, type View } from './projection'
 
 function pencil(color: string, length: number, tilt: number, offset: number) {

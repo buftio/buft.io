@@ -4,7 +4,11 @@ import { useFrame } from '@react-three/fiber'
 import { useEffect, useMemo, useRef, type RefObject } from 'react'
 import * as THREE from 'three'
 import { makeMarket, step, type Market } from './actors'
-import { folkGeometry, hatGeometry, topHatGeometry } from './shapes'
+import {
+  folkGeometry,
+  hatGeometry,
+  topHatGeometry,
+} from '../../../../../cameos/bazaar/shapes'
 import { PEARLS } from './data'
 import {
   BUTTER,
@@ -15,7 +19,7 @@ import {
   pose,
   TEAL,
   type Mood,
-} from './kit'
+} from '../../../../../cameos/bazaar/kit'
 
 const HATS = [TEAL, CORAL, BUTTER, LILAC].map((c) => new THREE.Color(c))
 const BALLS = [CORAL, TEAL, BUTTER, LILAC, '#ff9ec2'].map(

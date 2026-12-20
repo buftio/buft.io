@@ -19,7 +19,7 @@ import { swatch } from '../../carpet/weave'
 import { colorsFor, initialDesign, type RugDesign } from '../../carpet/design'
 import { loomSlot } from '../../carpet/loom-motion'
 import { useWorkshop } from './workshop'
-import { partyLayout } from './party-layout'
+import { partyLayout } from '../../carpet/party-layout'
 import Collection from './collection'
 
 export default function CarpetFactoryStory({

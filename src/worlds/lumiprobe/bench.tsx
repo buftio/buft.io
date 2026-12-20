@@ -6,7 +6,7 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { memo, useLayoutEffect, useMemo, useRef } from 'react'
 import { Group, Quaternion, Vector3, MeshStandardMaterial } from 'three'
 import { Clay, clay, geo } from '../../three/clay/primitives'
-import type { Atom, Element, Molecule } from './molecule'
+import type { Atom, Element, Molecule } from '../../lib/lab/molecule.ts'
 import {
   BEAD_Y,
   CAMERA_DISTANCE,

@@ -8,7 +8,7 @@ import {
   ARRIVAL_END,
   type Run,
 } from '../../carpet/workshop-state'
-import { workshopCosts } from './estimate'
+import { workshopCosts } from '../../carpet/estimate'
 
 export function DeliveryStatus({
   active,

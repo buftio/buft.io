@@ -13,7 +13,7 @@ import {
   touristGeometry,
   whaleGeometry,
   workerGeometry,
-} from './whale-rib/folk'
+} from '../../../../cameos/whale/folk'
 import {
   glowTexture,
   groundGeometry,

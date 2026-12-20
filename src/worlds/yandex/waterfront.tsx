@@ -13,7 +13,7 @@ import { useMemory } from '../../kit/memory'
 import { Handoff } from '../../travel/flight/handoff'
 import { Pin, type PathPin } from '../../kit/pin'
 import { Practicals, type Glow } from '../../three/props/practicals'
-import { PaintedMesh } from './painted-mesh'
+import { PaintedMesh } from '@/cameos/hiring/painted-mesh'
 
 const iron = '#27344e'
 const cream = '#fff0ce'

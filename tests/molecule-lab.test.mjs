@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { challenges, isUnlocked } from '../src/worlds/lumiprobe/challenges.ts'
-import { nameMolecule } from '../src/worlds/lumiprobe/naming.ts'
+import { nameMolecule } from '../src/lib/lab/naming.ts'
 import {
   addAtom,
   attachmentError,
@@ -13,7 +13,7 @@ import {
   structureKey,
   toSmiles,
   validateMolecule,
-} from '../src/worlds/lumiprobe/molecule.ts'
+} from '../src/lib/lab/molecule.ts'
 
 import { example, transfer } from '../src/worlds/lumiprobe/sample.ts'
 

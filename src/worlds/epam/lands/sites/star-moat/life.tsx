@@ -16,7 +16,7 @@ import {
   starGeometry,
   WAND,
   wandGeometry,
-} from './models'
+} from '../../../../../cameos/lamplighters/models'
 import { bank, LEN, yawOf } from './path'
 import { done, ease, flat, hide, lift, stand } from './util'
 

@@ -12,7 +12,7 @@ const { outputFiles } = await build({
     contents: `
       export { terrain } from './src/worlds/epam/war/terrain'
       export { fatty, patchArea } from './src/worlds/epam/war/cells'
-      export { CELL } from './src/worlds/epam/war/sim'
+      export { CELL } from './src/lib/dawnhold/sim'
       export { SLIDE_URL, TERRAIN_LEVEL, tileExists, tileUrl } from './src/worlds/epam/slide-data'
     `,
     resolveDir: fileURLToPath(root),

@@ -2,7 +2,7 @@
 
 import { RotateCcw, RotateCw, Terminal } from 'lucide-react'
 import type { RefObject } from 'react'
-import { distance, guidance, isSolved, type Dock } from './dock'
+import { distance, guidance, isSolved, type Dock } from '../../lib/ward/dock.ts'
 
 export function Agent({ dock, onAsk }: { dock: Dock; onAsk: () => void }) {
   return (

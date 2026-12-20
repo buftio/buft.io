@@ -422,6 +422,29 @@
           }
         ]
       }
+    },
+    {
+      "files": ["src/toys/multiverse/**", "src/app/play/multiverse/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "**/worlds",
+                  "**/worlds/**",
+                  "**/shell",
+                  "**/shell/**",
+                  "**/toys/carving/**",
+                  "**/toys/water/**"
+                ],
+                "message": "Multiverse shares the engine and the cast. Move reusable world pieces to their shared home (see AGENTS.md)."
+              }
+            ]
+          }
+        ]
+      }
     }
   ]
 }

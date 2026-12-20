@@ -42,7 +42,7 @@ import {
   type SlideMeta,
   type View,
 } from './slide-data'
-import { MINE, POST, SCAN } from './war/build'
+import { MINE, POST, SCAN } from '../../lib/dawnhold/build.ts'
 import type { Status } from './war/war'
 import { Victory } from './victory'
 

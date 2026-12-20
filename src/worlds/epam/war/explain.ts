@@ -1,6 +1,11 @@
 import { field } from '../lands/threat'
-import type { Point } from './sim'
-import { CASTLES, DEPOSITS, siteAt, TUMORS } from './sites'
+import type { Point } from '../../../lib/dawnhold/sim.ts'
+import {
+  CASTLES,
+  DEPOSITS,
+  siteAt,
+  TUMORS,
+} from '../../../lib/dawnhold/sites.ts'
 
 const CASTLE_REACH = 1100
 const DEPOSIT_REACH = 900

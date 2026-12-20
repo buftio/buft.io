@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { C, merged, part } from './kit'
+import { C, merged, part } from '../../../../../cameos/academy/kit'
 import { PATHS, RANGE, TRACK } from './layout'
 
 function oval(

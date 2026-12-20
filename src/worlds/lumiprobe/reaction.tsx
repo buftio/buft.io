@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useId, useRef } from 'react'
-import type { Molecule } from './molecule'
+import type { Molecule } from '../../lib/lab/molecule.ts'
 import {
   atomWorld,
   BEAD_Y,

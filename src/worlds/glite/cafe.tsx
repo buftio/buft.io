@@ -26,9 +26,13 @@ import { clone } from 'three/addons/utils/SkeletonUtils.js'
 import { Group, MathUtils, Vector3, type Object3D } from 'three'
 import { Rug } from '../../carpet/rug'
 import { swatch } from '../../carpet/weave'
-import { dressFriends } from './friends'
+import { dressFriends } from '../../cameos/cafe/friends'
 import { details, mountDetails, StillLife } from '../../three/clay/sculpture'
-import { dressCafe, strawberry, teapotAndCoffee } from './patisserie'
+import {
+  dressCafe,
+  strawberry,
+  teapotAndCoffee,
+} from '../../cameos/cafe/patisserie'
 import { shortcake } from '../../cameos/shortcake/shortcake'
 import { tableRig, useTableTalk } from './table-talk'
 import { LampLight, CafeFloor, CafeShadows } from './lighting'

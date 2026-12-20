@@ -4,7 +4,7 @@ import { FirstFrame } from '../../three/canvas/first-frame'
 import { useFrame, useThree } from '@react-three/fiber'
 import { useLayoutEffect, useMemo, useRef, type RefObject } from 'react'
 import { Group, Vector3, type Object3D } from 'three'
-import { Warehouse, Shop } from './models/buildings'
+import { Warehouse, Shop } from '../../cameos/weavers/buildings'
 import { Cottage } from './models/cottage'
 import { MillDetails } from './models/mill-details'
 import {
@@ -15,7 +15,7 @@ import {
   rugLength,
   drumRadius,
 } from '../../carpet/loom-motion'
-import { CostSheet } from './cost-sheet'
+import { CostSheet } from '../../carpet/cost-sheet'
 import { type RugDesign } from '../../carpet/design'
 import { type Run, type WorkshopClock } from '../../carpet/workshop-state'
 import { type JourneyLayout } from './journey-layout'

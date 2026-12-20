@@ -1,4 +1,4 @@
-import { KINDS } from './kinds'
+import { KINDS } from '../../../lib/dawnhold/kinds.ts'
 import { WarriorCanvas } from './warrior-canvas'
 
 export function Garrison({ kind }: { kind: number }) {

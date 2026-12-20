@@ -3,12 +3,12 @@
 import { useFrame } from '@react-three/fiber'
 import { useEffect, useMemo, useRef, type RefObject } from 'react'
 import * as THREE from 'three'
-import { SPOT } from './build'
+import { SPOT } from '../../../lib/dawnhold/build.ts'
 import { fogged } from './fog'
 import { animated, seepMaterial, state, tick } from './fortress-shade'
 import { PROP } from './seeps'
-import type { War } from './sim'
-import { DEPOSITS, siteAt } from './sites'
+import type { War } from '../../../lib/dawnhold/sim.ts'
+import { DEPOSITS, siteAt } from '../../../lib/dawnhold/sites.ts'
 import { seepShape } from './warm'
 
 const PITCH = new THREE.Quaternion().setFromEuler(

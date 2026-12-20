@@ -12,7 +12,7 @@ import {
   moonGeometry,
   moonhouseGeometry,
   wharfGeometry,
-} from './star-moat/models'
+} from '../../../../cameos/lamplighters/models'
 import { bank, yawOf } from './star-moat/path'
 import { Sky } from './star-moat/sky'
 import { haloTexture, lift } from './star-moat/util'

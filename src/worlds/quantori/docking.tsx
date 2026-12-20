@@ -23,7 +23,7 @@ import {
 } from 'three'
 import { geo, Instanced, type Item } from '../../three/clay/primitives'
 import { Protein } from './models/specimen'
-import { aligned, distance, type Dock } from './dock'
+import { aligned, distance, type Dock } from '../../lib/ward/dock.ts'
 import { molecules, Projection } from './projection'
 import { Flash } from './fx'
 import { type Phase, type V3 } from './layout'

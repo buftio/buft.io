@@ -1,3 +1,4 @@
+import { GATE_TIME } from '../../lib/customs.ts'
 import {
   BORDER,
   DIRS,
@@ -28,7 +29,7 @@ const NATIVE_EVERY = 1.3
 const FOREIGN_EVERY = 0.16
 const PAPER_EVERY = 2
 const TAX_TIME = 1.5
-export const GATE_TIME = 12
+export { GATE_TIME }
 const GATE_MAX = 24
 const PILE: Partial<Record<Kind, number>> = {
   paper: 5,

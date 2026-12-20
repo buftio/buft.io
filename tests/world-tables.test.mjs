@@ -44,5 +44,10 @@ test('lint keeps every world from importing each of the others', () => {
 })
 
 test('node reaches every lib/ file without a bundler', async () => {
-  for (const file of readdirSync('src/lib')) await import(`../src/lib/${file}`)
+  for (const file of readdirSync('src/lib', {
+    recursive: true,
+    withFileTypes: true,
+  })) {
+    if (file.isFile()) await import(`../${file.parentPath}/${file.name}`)
+  }
 })

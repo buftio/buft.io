@@ -7,7 +7,7 @@ import {
   newDock,
   isSolved,
   starts,
-} from '../src/worlds/quantori/dock.ts'
+} from '../src/lib/ward/dock.ts'
 import {
   candidates,
   readDiscovery,

@@ -1,5 +1,13 @@
 import * as THREE from 'three'
-import { C, eyes, merge, part, placed, stripes, type V3 } from './kit'
+import {
+  C,
+  eyes,
+  merge,
+  part,
+  placed,
+  stripes,
+  type V3,
+} from '../../../../../cameos/whale/kit'
 import {
   BOOTH,
   cellAt,

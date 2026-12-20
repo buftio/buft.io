@@ -1,6 +1,6 @@
 import { glyph } from './atlas'
 import { BUBBLES, PEARLS, SHADY, SHADY_B, STAGE, STALLS } from './data'
-import { hash } from './kit'
+import { hash } from '../../../../../cameos/bazaar/kit'
 
 export type Pose = {
   x: number

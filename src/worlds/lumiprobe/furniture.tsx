@@ -16,8 +16,8 @@ import {
   Instanced,
   type Item,
 } from '../../three/clay/primitives'
-import { turned, glaze } from './pottery'
-import type { Element } from './molecule'
+import { turned, glaze } from '@/cameos/lampwork/pottery'
+import type { Element } from '../../lib/lab/molecule.ts'
 import { tones, glowMaterial } from './palette'
 import {
   BASE_HEIGHT,

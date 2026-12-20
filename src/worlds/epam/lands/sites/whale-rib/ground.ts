@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { C, hash, placed } from './kit'
+import { C, hash, placed } from '../../../../../cameos/whale/kit'
 import { SIGNS } from './props'
 import { CELL, DUG, GRID, RIB, SKULL, track, along } from './plan'
 

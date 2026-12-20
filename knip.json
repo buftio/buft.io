@@ -4,6 +4,7 @@
     "scripts/*.{cjs,mjs,ts}",
     "tests/*.test.mjs",
     "open-next.config.ts",
+    "src/toys/multiverse/director/studio.tsx",
     "src/worlds/epam/war/cells.ts"
   ],
   "project": [
@@ -11,5 +12,6 @@
     "scripts/**/*.{cjs,mjs,ts}",
     "tests/**/*.mjs"
   ],
+  "ignoreBinaries": ["ffmpeg", "ffprobe"],
   "ignoreExportsUsedInFile": false
 }

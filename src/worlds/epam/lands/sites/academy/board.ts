@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { C } from './kit'
+import { C } from '../../../../../cameos/academy/kit'
 
 const SHEET = 256
 export const BOARD_UV = [0, 124] as const

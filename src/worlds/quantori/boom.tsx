@@ -6,7 +6,7 @@ import { MeshBasicMaterial, type Group, type Mesh } from 'three'
 import { clay, geo, palette } from '../../three/clay/primitives'
 import type { Game, Pop } from './defense'
 import { Flash, seeded } from './fx'
-import { virusColors } from './virus'
+import { virusColors } from '@/cameos/ward/virus'
 
 const GRAVITY = 11
 const sick = new MeshBasicMaterial({ color: '#7fbf4d' })

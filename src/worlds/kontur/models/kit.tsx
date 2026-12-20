@@ -11,7 +11,7 @@ import {
 import { Bake as Merge, Slim } from '../../../three/clay/bake'
 import type { Game } from '../factory'
 import type { Kind } from '../map'
-import { itemGeometry } from './goods'
+import { itemGeometry } from '@/cameos/market/goods'
 
 export { Clay, palette, Slim }
 export type ModelProps = { game: RefObject<Game>; reduced?: boolean }

@@ -21,7 +21,7 @@ import {
   blightView,
   passage,
 } from './journey'
-import { TUMORS } from './war/sites'
+import { TUMORS } from '../../lib/dawnhold/sites.ts'
 import type { Land } from './lands/registry'
 import type * as THREE from 'three'
 import {

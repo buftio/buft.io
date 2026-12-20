@@ -17,7 +17,7 @@ import {
   TEAL,
   UP,
   type Mood,
-} from './kit'
+} from '../../../../../cameos/bazaar/kit'
 
 const COLORS = [CORAL, BUTTER, TEAL, CREAM, LILAC, MINT, BERRY].map(
   (c) => new THREE.Color(c),

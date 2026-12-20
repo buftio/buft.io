@@ -6,7 +6,7 @@ import * as THREE from 'three'
 import { gridTexture, noiseTexture, softTexture } from './goo-field'
 import { gooFragment, gooVertex } from './goo-shader'
 import { gooThread } from './goo-thread'
-import { CELL, type War } from './sim'
+import { CELL, type War } from '../../../lib/dawnhold/sim.ts'
 
 const FRONT_PX = 3
 

@@ -1,5 +1,13 @@
 import { Practicals, type Glow } from '../../../three/props/practicals'
-import { piece, studio, Studio, plum, honey, ivory, walnut } from './studio'
+import {
+  piece,
+  studio,
+  Studio,
+  plum,
+  honey,
+  ivory,
+  walnut,
+} from '../../../cameos/weavers/studio'
 import { Instanced, type Item } from '../../../three/clay/primitives'
 
 const home = studio()

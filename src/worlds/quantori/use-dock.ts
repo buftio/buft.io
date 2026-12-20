@@ -6,7 +6,13 @@ import {
   useState,
   type PointerEvent,
 } from 'react'
-import { isSolved, newDock, nextRound, step, turn } from './dock'
+import {
+  isSolved,
+  newDock,
+  nextRound,
+  step,
+  turn,
+} from '../../lib/ward/dock.ts'
 import { recordDiscovery } from '@/lib/fragments'
 import { tone } from '../../kit/audio/tones'
 import { isPoke } from './poke'

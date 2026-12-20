@@ -2,8 +2,8 @@
 
 import { useState } from 'react'
 import { DoorOpen, ListFilter } from 'lucide-react'
-import { candidates, vacancy } from './candidates'
-import { rankApplications } from './game'
+import { candidates, vacancy } from '@/lib/hiring/candidates'
+import { rankApplications } from '@/lib/hiring/game'
 
 export function Portrait({ index }: { index: number }) {
   return (

@@ -4,7 +4,7 @@ import { useEffect, useMemo } from 'react'
 import { Instanced, type Item } from '../../three/clay/primitives'
 import { embroidery } from './felt'
 import { BaseShadow } from '../../three/props/base-shadow'
-import { Beads } from './models/studio'
+import { Beads } from '../../cameos/weavers/studio'
 import { CatmullRomCurve3, TubeGeometry } from 'three'
 
 export function Road({

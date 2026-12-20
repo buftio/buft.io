@@ -1,6 +1,6 @@
-export { Scientist } from './scientist'
-export { Pig } from './pig'
-export { Patient } from './patient'
+export { Scientist } from '@/cameos/ward/scientist'
+export { Pig } from '@/cameos/ward/pig'
+export { Patient } from '@/cameos/ward/patient'
 export {
   Bench,
   Microscope,
@@ -10,4 +10,4 @@ export {
   Whiteboard,
   Plant,
   Stool,
-} from './lab'
+} from '@/cameos/ward/lab'

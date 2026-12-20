@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { hash } from './kit'
+import { hash } from '../../../../../cameos/whale/kit'
 import {
   along,
   BRUSH,

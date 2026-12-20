@@ -1,4 +1,4 @@
-import { CELL, type War } from '../war/sim'
+import { CELL, type War } from '../../../lib/dawnhold/sim.ts'
 
 export const field: {
   war: War | null

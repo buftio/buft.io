@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, type RefObject } from 'react'
 import * as THREE from 'three'
 import { tileExists, tileUrl, type SlideMeta } from '../slide-data'
 import { population, type Tile } from './population'
-import { CELL, type War } from './sim'
+import { CELL, type War } from '../../../lib/dawnhold/sim.ts'
 import { folkGeometry, folkShader } from './villager-body'
 import {
   feel,

@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import { remember } from '../../kit/memory'
 import { challenges, isUnlocked } from './challenges'
 import { example } from './sample'
-import { nameMolecule } from './naming'
+import { nameMolecule } from '../../lib/lab/naming.ts'
 import {
   addAtom,
   attachmentError,
@@ -19,7 +19,7 @@ import {
   toSmiles,
   type Element,
   type Molecule,
-} from './molecule'
+} from '../../lib/lab/molecule.ts'
 
 export type Celebration = { started: number; task: number } | null
 type Phase = 'intro' | 'building' | 'complete'
