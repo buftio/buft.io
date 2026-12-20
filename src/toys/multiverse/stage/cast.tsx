@@ -23,6 +23,7 @@ import {
   type StageProps,
 } from './craft'
 
+import { atWater } from './stone/wave'
 import { joints } from './pose'
 import { Lantern } from './cast/lantern'
 import type { Acting } from './cast/acting'
@@ -253,6 +254,7 @@ function Companion({
     const g = ref.current!,
       actor = motion.current!
     const { hero } = run
+    if (run.view.save.chapter === 0 && atWater(run, id, g, dt)) return
     const [x, z] = places.current[index] ?? hero.at
     const { save, settings } = run.view
     const first = !arrived.current

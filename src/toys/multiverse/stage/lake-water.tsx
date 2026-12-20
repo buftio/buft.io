@@ -105,7 +105,8 @@ export function LakeWater({
   run,
   low,
   resolution = 1,
-}: StageProps & { low: boolean; resolution?: number }) {
+  twilight = 0.045,
+}: StageProps & { low: boolean; resolution?: number; twilight?: number }) {
   const painting = useLoader(T.TextureLoader, '/valley.webp')
   const uniforms = useMemo(
     () => ({
@@ -167,7 +168,7 @@ export function LakeWater({
           ? 0.93
           : night
             ? 0.9
-            : 0.045
+            : twilight
     u.dawn.value = intro ? ease(s, 6.2, 16.3) : 1
     u.discScale.value = intro ? ease(s, 6.7, 10) : 1
     u.tide.value = save.chapter === 10 && mode === 'play' ? 0.82 : 1
