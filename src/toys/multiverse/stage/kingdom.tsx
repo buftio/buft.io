@@ -1,13 +1,11 @@
-import { useRef } from 'react'
-import { useFrame } from '@react-three/fiber'
+import { useLayoutEffect, useRef } from 'react'
+import { useFrame, useThree } from '@react-three/fiber'
 import * as T from 'three'
 import { castle } from '@/travel/river/landmarks'
 import { tug } from '@/travel/river/boat'
-import {
-  cadetGeometry,
-  costumeGeometry,
-  sergeantGeometry,
-} from '@/cameos/academy/folk'
+import { Drill } from './dawnhold/drill'
+import { Square } from './dawnhold/square'
+import { Notice } from './wall'
 import {
   shadyGeometry,
   stallGeometry,
@@ -19,6 +17,7 @@ import { diggerGeometry } from '@/cameos/whale/folk'
 import { type Model, ink, gold, mint, ivory } from '@/three/clay/shaded/model'
 import { has, owns } from '../story/types'
 import {
+  damp,
   Dust,
   Drift,
   ease,
@@ -34,7 +33,7 @@ import { Horizon, Floor, Gate } from './ground'
 import { Twins } from './reveal'
 import { lensBody } from './lens'
 import { Sign } from './sign'
-import { greatWall, whaleRib, academy, village, relief } from './citadel'
+import { whaleRib, village, relief } from './citadel'
 import { Field } from './field'
 import { glassBead } from './visits'
 
@@ -69,11 +68,23 @@ export function hand(m: Model) {
 function Crown({ run }: StageProps) {
   const ruler = useRef<T.Group>(null)
   const wave = useRef<T.Group>(null)
+  const start = useRef(0)
   useFrame(() => {
-    if (!ruler.current || !wave.current) return
-    const t = run.view.settings.reduced ? 0.31 : run.t
-    ruler.current.rotation.y = 0.341 * Math.tanh(6 * Math.sin(1.52 * t))
-    wave.current.rotation.z = -0.86 + Math.sin(t * 7.21) * 0.61
+    const { settings, selected, save } = run.view
+    const queen = ruler.current!
+    const looking = selected?.id === 'queen'
+    if (!looking) start.current = run.t
+    const t = settings.reduced ? 0 : looking ? run.t - start.current : run.t % 6
+    const watch = has(save, 'waved')
+    const turn = ease(t, 1.21, 1.94) * (looking ? 1 : 1 - ease(t, 4.3, 5.7))
+    const salute = (a: number) =>
+      ease(t, a, a + 0.32) * (1 - ease(t, a + 1, a + 1.38))
+    const lift = watch ? 0 : salute(0.07) + salute(1.73)
+    queen.rotation.y = watch ? -0.24 : 0.21 - 0.68 * turn
+    queen.rotation.x = watch ? 0.29 : 0.07 + 0.09 * Math.sin(Math.PI * turn)
+    wave.current!.rotation.z = settings.reduced
+      ? -0.87
+      : -2.55 + lift * (1.7 + 0.49 * Math.sin(t * 9.48))
   })
   return (
     <group position={[-0.72, -0.17, -8.03]}>
@@ -84,15 +95,21 @@ function Crown({ run }: StageProps) {
       </mesh>
       <group position={[0.112, 1.241, 2.494]} scale={1.48} ref={ruler}>
         <SetPiece build={queen} />
+        {[-1, 1].map((d) => (
+          <mesh key={d} position={[d * 0.139 - 0.019, 0.679, 0.485]}>
+            <sphereGeometry args={[0.015, 8, 6]} />
+            <meshBasicMaterial color="#fffcc3" />
+          </mesh>
+        ))}
         <group ref={wave} position={[0.35, 0.459, 0.031]}>
           <SetPiece build={hand} />
         </group>
       </group>
       <pointLight
-        position={[1, 2.87, 3.1]}
+        position={[0.25, 3.37, 4.1]}
         color="#ffad55"
-        intensity={8}
-        distance={5}
+        intensity={17}
+        distance={7.6}
       />
       <Halo at={[-0.08, 6.97, -0.78]} size={3.21} />
     </group>
@@ -106,6 +123,25 @@ function greenBooth() {
 }
 export function Bazaar({ run }: StageProps) {
   const bought = owns(run.view.save, 'Glass jar')
+  const merchant = useRef<T.Group>(null)
+  const jar = useRef<T.Group>(null)
+  const lift = useRef(0)
+  useFrame((_, dt) => {
+    if (!merchant.current || !jar.current) return
+    const { selected, settings } = run.view
+    const offer = selected?.id === 'bazaar' ? 1 : 0
+    const k = (lift.current = settings.reduced
+      ? offer
+      : damp(lift.current, offer, 4, dt))
+    merchant.current.rotation.set(-0.13 * k, 0.24 + 0.16 * k, -0.09 * k)
+    jar.current.position.set(
+      0.58 - 0.16 * k,
+      0.818 + 0.32 * k,
+      1.362 + 0.11 * k,
+    )
+    jar.current.rotation.z =
+      k * (-0.124 + (settings.reduced ? 0 : 0.043 * Math.sin(run.t * 6.5)))
+  })
   return (
     <group position={[8.78, 0, 2.21]} rotation-y={-0.57}>
       <Shade r={2.17} d={1.78} />
@@ -124,18 +160,22 @@ export function Bazaar({ run }: StageProps) {
       />
       {!bought && (
         <>
-          <group position={[-0.56, 0.56, 0.14]} scale={1.23}>
+          <group ref={merchant} position={[-0.56, 0.56, 0.14]} scale={1.23}>
             <Figurine build={folkGeometry} />
             <Figurine build={topHatGeometry} />
           </group>
-          <group position={[0.58, 0.818, 1.362]} scale={0.78}>
+          <group ref={jar} position={[0.58, 0.818, 1.362]} scale={0.78}>
+            <mesh position={[-0.24, -0.04, -0.15]} scale={[0.54, 0.165, 0.39]}>
+              <sphereGeometry args={[1, 14, 9]} />
+              <meshStandardMaterial color="#6751b4" />
+            </mesh>
             <mesh position-y={0.366}>
               <cylinderGeometry args={[0.411, 0.422, 0.78, 16]} />
               <meshStandardMaterial
                 color="#a6fbce"
                 transparent
                 depthWrite={false}
-                opacity={0.41}
+                opacity={0.27}
                 roughness={0.17}
               />
             </mesh>
@@ -180,63 +220,28 @@ export function Bazaar({ run }: StageProps) {
     </group>
   )
 }
-function Drill({ run }: StageProps) {
-  const child = useRef<T.Group>(null)
-  const guard = useRef<T.Group>(null)
-  useFrame(() => {
-    if (!child.current || !guard.current) return
-    const k =
-      run.view.beat === 'child' && !run.view.settings.reduced
-        ? ease(run.beatTime, 0.71, 2.71)
-        : has(run.view.save, 'turned')
-          ? 1
-          : 0
-    child.current.rotation.y = 0.281 + k * Math.PI
-    guard.current.rotation.y = 1.79 - k * 2.32
-    guard.current.position.z = 0.54 + ease(k, 0.73, 1) * 1.41
-  })
-  return (
-    <group position={[-6.34, 0, -3.63]} rotation-y={0.322}>
-      <SetPiece build={academy} position={[-0.95, 0, -2.77]} />
-      <Shade r={1} />
-      <group ref={child}>
-        <Figurine build={costumeGeometry} scale={1.32} />
-        <mesh position={[0, 0.733, -0.691]} rotation={[0.27, Math.PI, 0.484]}>
-          <planeGeometry args={[0.43, 0.326]} />
-          <meshStandardMaterial color="#ffc998" side={T.DoubleSide} />
-        </mesh>
-      </group>
-      <group position={[-1.49, 0, 0.4]} ref={guard}>
-        <Figurine build={sergeantGeometry} scale={1.26} />
-        <Shade r={0.63} />
-      </group>
-      <Figurine
-        build={cadetGeometry}
-        position={[1.327, 0, -0.513]}
-        rotation-y={-0.83}
-        scale={1.06}
-      />
-      <pointLight
-        position={[0.44, 2.61, 1.31]}
-        color="#ffc989"
-        intensity={6.4}
-        distance={4}
-      />
-    </group>
-  )
-}
-
 export function Kingdom({ run }: StageProps) {
   const s = run.view.save
   const dark = has(s, 'spent') || !s.flame
+  const get = useThree((state) => state.get)
+  useLayoutEffect(() => {
+    const { scene } = get()
+    const original = scene.fog
+    const mist = new T.FogExp2(dark ? '#192548' : '#263762', 0.026)
+    scene.fog = mist
+    return () => {
+      if (scene.fog === mist) scene.fog = original
+    }
+  }, [get, dark])
   return (
     <>
       <Horizon
-        sun={dark ? '#99b8ff' : '#ffce8d'}
-        air={dark ? '#223765' : '#b46a6f'}
-        top="#201735"
+        sun={dark ? '#99b8ff' : '#c7dafe'}
+        air={dark ? '#182c57' : '#405580'}
+        top="#0c1432"
       />
-      <Floor type="moss" color="#658179" />
+      <Floor type="moss" color="#30445c" />
+      <Square run={run} />
       <SetPiece build={relief} />
       <SetPiece build={village} />
       <SetPiece build={whaleRib} />
@@ -245,23 +250,7 @@ export function Kingdom({ run }: StageProps) {
         position={[-4.24, 0, 7.56]}
         rotation-y={1.37}
       />
-      <group position={[-10.55, 0, 2.59]} rotation-y={0.77}>
-        <SetPiece build={greatWall} />
-        <group position={[0, 1.91, 1.292]}>
-          <Sign
-            head="DAYS WITHOUT AN INVASION"
-            line="3,653"
-            width={3.28}
-            height={1.5}
-          />
-        </group>
-        <Figurine
-          build={cadetGeometry}
-          position={[-1.83, 0, 1.52]}
-          scale={1.17}
-          rotation-y={0.63}
-        />
-      </group>
+      <Notice run={run} />
       <Crown run={run} />
       <Field run={run} />
       <Drill run={run} />
@@ -298,7 +287,7 @@ export function Kingdom({ run }: StageProps) {
       </group>
       {has(s, 'spent') && <Twins run={run} />}
       <Gate at={[10.02, 0, -6.65]} open={has(s, 'mark')} turn={-0.66} />
-      <Dust run={run} color={dark ? '#aad6ff' : '#ffcb85'} />
+      <Dust run={run} count={795} color={dark ? '#aad6ff' : '#ffcb85'} />
     </>
   )
 }
