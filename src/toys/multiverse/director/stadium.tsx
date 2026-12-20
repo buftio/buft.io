@@ -9,17 +9,31 @@ import { hide, stitches } from './leather'
 import { Pilgrim } from './pilgrim'
 import { Sky } from './horizon'
 import { Motes } from './effects'
+import { Arena } from './arena'
 import { impact } from './edit'
 import { arc, ease, move, ramp, see, type V, type Cue, type Take } from './take'
 
 const arcOfBall = trajectory(50, 12, 1)
+function rebound(y: number, elapsed: number) {
+  const gravity = 8.4
+  let v = 1.21
+  while (v > 0.038) {
+    const down = Math.sqrt(v * v + 2 * gravity * (y - 0.25))
+    const contact = (v + down) / gravity
+    if (elapsed <= contact) return y + elapsed * (v - (gravity * elapsed) / 2)
+    elapsed -= contact
+    y = 0.25
+    v = down * 0.56
+  }
+  return 0.25
+}
 function state(t: Take) {
   const after = Math.max(0, t.run.beatTime - impact.hit)
   const x = t.id === 'turf' ? 0 : 11.5 * ramp(t.run.beatTime, 0.38, impact.hit)
   const y = arcOfBall.y(x)
   const ball: V = [
     1.9 * after,
-    y + 0.042 * ramp(1 - x) + 1.21 * after - 4.2 * after * after,
+    after > 0 ? rebound(y, after) : y + 0.042 * ramp(1 - x),
     5.5 - 0.945 * x + 4.1 * after,
   ]
   const swing = Math.sin(after * 5.52) * 1.04 * Math.exp(-after * 0.91)
@@ -307,13 +321,19 @@ function Flood({ take: t, side: d }: Cue & { side: number }) {
 export function Stadium({ take: t }: Cue) {
   const ball = useRef<T.Group>(null),
     shine = useRef<T.PointLight>(null),
-    lights = useRef<T.Group>(null)
+    lights = useRef<T.Group>(null),
+    shadow = useRef<T.Group>(null)
   const stands = t.id === 'empty' || t.id === 'stands'
   const win = t.id === 'bell'
   useFrame(() => {
     const { ball: b, spin } = state(t)
     ball.current!.position.set(...b)
     ball.current!.rotation.set(spin, 0.5 + 0.27 * spin, -0.7)
+    if (shadow.current) {
+      shadow.current.position.set(b[0], 0, b[2])
+      const size = 1 + 0.18 * b[1]
+      shadow.current.scale.set(size, 1, size)
+    }
     shine.current!.intensity = win
       ? 5.7 + 19 * Math.exp(-6 * t.s)
       : stands
@@ -374,6 +394,10 @@ export function Stadium({ take: t }: Cue) {
       )}
       {win && (
         <>
+          <Arena take={t} />
+          <group ref={shadow}>
+            <Shade y={0.043} r={0.295} />
+          </group>
           <group ref={lights}>
             <SetPiece build={flares} />
           </group>

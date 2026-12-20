@@ -82,6 +82,9 @@ async function browserUnit() {
       '--ignore-gpu-blocklist',
       '--enable-unsafe-swiftshader',
       '--mute-audio',
+      ...(op === 'art'
+        ? ['--disable-accelerated-2d-canvas', '--font-render-hinting=none']
+        : []),
     ],
   })
   const origin = 'http://studio.invalid'

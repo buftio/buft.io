@@ -8,6 +8,7 @@ import { bottles, arcade, lensBody } from '../stage/lens'
 import { Floor } from '../stage/ground'
 import { Traveller } from '../stage/cast'
 import { SetPiece, tau } from '../stage/craft'
+import { Marble } from './glassbead'
 import { Sky } from './horizon'
 import { Motes } from './effects'
 import { Pilgrim } from './pilgrim'
@@ -34,26 +35,27 @@ export function optics(t: Take) {
     t.grade({ exposure: 1, glow: 0.48, sat: 1.21, warmth: -0.026 })
     t.look(
       see(
-        [x, 1.37 + 0.53 * p, -0.437 - 0.382 * p],
-        [x - 0.84 + 1.54 * k, 1.64 + 0.33 * k, -3.08 - 1.73 * k],
-        37,
-        24,
-        2.18 - 0.37 * p + 1.73 * k,
+        [x, 1.276 + 0.53 * p, -0.164 - 0.248 * p],
+        [x - 0.84 + 1.54 * k, 1.601 + 0.279 * k, -3.08 - 1.73 * k],
+        38.5,
+        26,
+        2.411 - 0.25 * p + 1.751 * k,
         -0.079 + 0.16 * p,
       ),
     )
     return
   }
   if (id === 'beads') {
+    t.grade({ glow: 0.49, sat: 1.29, exposure: 0.84, warmth: -0.05 })
     const [x, y, z] = ball(0, throwTime(t))
     t.look(
       orbit(
-        [aim[0] + x, aim[1] + y - 0.09, aim[2] + z],
-        1.28,
-        -0.52 + 0.82 * p,
-        2.54,
+        [aim[0] + x, aim[1] + y - 0.13, aim[2] + z],
+        1.429,
+        -0.62 + 0.971 * p,
+        2.568,
         32,
-        22,
+        39,
         0.113 - 0.25 * p,
       ),
     )
@@ -148,25 +150,9 @@ function Juggle({ take: t }: Cue) {
       <group position={[...aim]}>
         <SetPiece build={juggler} />
         <group ref={beads}>
-          {['#fd1338', '#271e39', '#192541', '#241e39'].map((color, i) => (
-            <group key={color}>
-              <mesh castShadow>
-                <sphereGeometry args={[0.166, 40, 24]} />
-                <meshStandardMaterial
-                  color={color}
-                  emissive={color}
-                  emissiveIntensity={i === 0 ? 0.96 : 0.081}
-                  roughness={0.17}
-                  metalness={0.15}
-                />
-              </mesh>
-              <mesh position={[-0.069, 0.069, 0.138]}>
-                <sphereGeometry args={[0.026, 14, 8]} />
-                <meshBasicMaterial color="#fff3bf" />
-              </mesh>
-              {i === 0 && (
-                <pointLight intensity={0.59} color="#ff2643" distance={1.38} />
-              )}
+          {[0, 1, 2, 3].map((i) => (
+            <group key={i}>
+              <Marble take={t} red={i === 0} />
             </group>
           ))}
         </group>

@@ -6,12 +6,13 @@ import { Traveller } from '../stage/cast'
 import { SetPiece } from '../stage/craft'
 import { dessert, silverware } from './tea'
 import { Motes } from './effects'
+import { Buried } from './dunes'
 import { Sky } from './horizon'
 import { ease, move, see, type Cue, type Take } from './take'
 
 export function salon(t: Take) {
   t.preRoll = 238
-  t.block({ save: { work: { words: t.id === 'sand' ? 0 : 3 } } })
+  t.block({ save: { work: { words: t.id === 'sand' ? 2 : 3 } } })
 }
 export function salonCamera(t: Take) {
   const { id, s, dolly: p } = t
@@ -26,8 +27,8 @@ export function salonCamera(t: Take) {
     })
     return t.look(
       move(
-        see([4.6, 5.31, 11.85], [0, 1.17, -0.28], 37, 8, 12.4, -0.087),
-        see([1.59, 1.06, 8.93], [-0.42, 1.81, -0.58], 34, 15, 9.58, 0.018),
+        see([4.15, 4.78, 10.42], [-0.14, 1.57, -0.51], 36, 12, 11.38, -0.073),
+        see([1.76, 0.91, 8.86], [-0.137, 1.85, -0.923], 30.7, 23, 8.87, 0.018),
         p,
       ),
     )
@@ -125,7 +126,8 @@ export function Glite({ take: t }: Cue) {
       room.getObjectByName('Learner')!.visible = room.getObjectByName(
         'Tutor',
       )!.visible = false
-      room.getObjectByName('Room')!.children.at(-1)!.position.y = -1.31
+      room.getObjectByName('StoolA')!.visible = false
+      room.getObjectByName('Room')!.children.at(-1)!.position.y = -1.417
     }
     if (mouth.current) {
       const head = room.getObjectByName('TutorHead')!
@@ -152,6 +154,7 @@ export function Glite({ take: t }: Cue) {
       <group ref={cafe}>
         <Cafe run={t.run} />
       </group>
+      {t.id === 'sand' && <Buried take={t} />}
       {t.id !== 'sand' && (
         <group position={[0, 1.491, -0.64]}>
           <SetPiece build={dessert} position={[0, 0.022, 0.072]} />

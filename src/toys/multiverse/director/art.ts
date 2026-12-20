@@ -1,3 +1,4 @@
+import { handwritten } from './lettering'
 import { artwork } from './cards'
 import { star } from './crest'
 import { engrave, title } from './titles'
@@ -24,7 +25,7 @@ function type(
   ink = cream,
   tracking = -0.018,
 ) {
-  c.font = (face.startsWith('Georgia') ? 'italic ' : '') + size + 'px ' + face
+  c.font = size + 'px ' + face
   c.letterSpacing = tracking * size + 'px'
   c.fillStyle = ink
   c.textAlign = 'center'
@@ -42,8 +43,8 @@ function type(
 function scratch(c: Ink, value: string, progress: number) {
   shade(c, 642, 0.72)
   c.translate(960, 903)
-  c.rotate(-0.036)
-  const w = type(c, value, 0, 0, 109, 'Georgia,serif', '#fff1cf', -0.037) + 99
+  c.rotate(-0.026)
+  const w = handwritten(c, value) + 99
   if (!progress) return
   c.save()
   c.beginPath()
@@ -187,6 +188,7 @@ export async function art(
       document.fonts.add(face)
     }),
   )
+  await document.fonts.ready
   const canvas = document.createElement('canvas')
   const c = canvas.getContext('2d', { willReadFrequently: true })!
   const layers = artwork()

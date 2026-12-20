@@ -14,6 +14,7 @@ function crop(id, source) {
     const p = Math.min(1, Math.max(0, (source - a) / (b - a)))
     return Math.round(start + (end - start) * p * p * (3 - 2 * p))
   }
+  if (id === 'bell') return pan(828, 420, 2, 21)
   if (id === 'step') return pan(37, 296, 6, 47)
   if (id === 'kick') return pan(191, 319, 77, 119)
   return 420
