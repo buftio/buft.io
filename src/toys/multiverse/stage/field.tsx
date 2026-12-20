@@ -10,18 +10,9 @@ import {
   pine,
   mint,
 } from '@/three/clay/shaded/model'
-import { blobGeometry } from '@/cameos/bazaar/shapes'
+import { Maw } from './dawnhold/maw'
 import { has, number } from '../story/types'
-import {
-  ease,
-  Figurine,
-  SetPiece,
-  Halo,
-  Shade,
-  tau,
-  up,
-  type StageProps,
-} from './craft'
+import { ease, SetPiece, Halo, Shade, tau, up, type StageProps } from './craft'
 
 export function table(m: Model) {
   m.drum(ink, [0, 0.37, 0], 1.36, 0.74, undefined, 0.22, 0.84, 12)
@@ -56,90 +47,167 @@ export function post(m: Model) {
   m.oval('#ffce89', [0, 0.531, 0], [0.114, 0.134, 0.114])
   m.drum(red, [0, 0.68, 0], 0.165, 0.175, undefined, 0.16, 0.011)
 }
-function growth(m: Model) {
-  for (let i = 0; i < 9; i++) {
-    const a = (tau * i) / 9,
-      x = Math.cos(a),
-      z = Math.sin(a)
-    let px = 0,
-      pz = 0
-    for (let j = 0; j < 7; j++) {
-      const nx = x * (j + 1) * 0.199 + 0.121 * Math.sin(i + j * 0.96),
-        nz = z * (j + 1) * 0.199 + 0.162 * Math.sin(i * 42 + j * 0.78)
-      m.rod('#6a183d', [px, 1, pz], [nx, 1, nz], 0.053)
-      m.oval(
-        j % 2 ? '#d8305a' : '#72163e',
-        [nx, 1, nz],
-        [0.034 + j * 0.007, 0.064, 0.063],
-      )
-      px = nx
-      pz = nz
-    }
-  }
+
+function keeper(m: Model) {
+  m.drum(pine, [0, 0.13, 0], 0.202, 0.268, undefined, 0.6, 0.14)
+  m.oval('#fba46b', [0, 0.365, 0], [0.182, 0.182, 0.171])
+  m.oval(pine, [0, 0.471, 0], [0.201, 0.124, 0.207])
+  m.drum(gold, [0, 0.441, 0], 0.212, 0.042)
+  m.oval(red, [0, 0.612, -0.026], [0.051, 0.092, 0.068], [0.46, 0, 0])
+  for (const d of [-1, 1])
+    m.oval(ink, [0.063 * d, 0.372, 0.157], [0.024, 0.033, 0.022])
+  m.box(gold, [0, 0.162, 0.178], [0.121, 0.121, 0.036], [0, 0, Math.PI / 4], 2)
 }
+
+function pike(m: Model) {
+  m.drum(wood, [0, 0.181, 0], 0.019, 0.79)
+  m.put(
+    new T.OctahedronGeometry(0.061),
+    '#acfaff',
+    [0, 0.624, 0],
+    [1, 2, 1],
+    undefined,
+    2,
+  )
+  m.oval('#efa06b', [0, 0, 0], [0.061, 0.058, 0.061])
+}
+
+function Answer({ run }: StageProps) {
+  const guard = useRef<T.Group>(null)
+  const spear = useRef<T.Group>(null)
+  const ring = useRef<T.Mesh>(null)
+  const gap = number(run.view.save, 'breach')
+  useFrame(() => {
+    const t =
+      run.view.settings.reduced || run.view.beat !== 'ring' ? 8 : run.beatTime
+    const raised = ease(t, 2.85, 3.63)
+    guard.current!.scale.setScalar(raised + 0.112 * Math.sin(raised * Math.PI))
+    spear.current!.rotation.z = -1.42 * (1 - ease(t, 3.47, 4.41))
+    ring.current!.geometry.setDrawRange(
+      0,
+      Math.floor(100 * ease(t, 1.79, 3.12)) * 6,
+    )
+  })
+  return (
+    <>
+      <mesh
+        ref={ring}
+        position-y={1.015}
+        rotation={[-Math.PI / 2, 0, Math.PI / 2 - ((gap - 1) * tau) / 5]}
+      >
+        <ringGeometry args={[0.945, 1.016, 100]} />
+        <meshBasicMaterial color="#82ffff" />
+      </mesh>
+      <group ref={guard} position-y={1.025} rotation-x={-0.21}>
+        <SetPiece build={keeper} />
+        <group ref={spear} position={[0.226, 0.231, 0.039]}>
+          <SetPiece build={pike} />
+        </group>
+        <Halo
+          at={[0, 0.164, 0.194]}
+          color="#68feff"
+          size={0.625}
+          strength={0.54}
+        />
+      </group>
+    </>
+  )
+}
+
+function Beacon({ run, i }: StageProps & { i: number }) {
+  const { save, beat, settings } = run.view
+  const gap = number(save, 'breach')
+  const last = i === gap
+  const mark = has(save, 'mark')
+  const swept = has(save, 'swept')
+  const built = String(save.work.posts ?? '').includes(String(i + 1))
+  const glow = useRef<T.Group>(null)
+  const shaft = useRef<T.MeshBasicMaterial>(null)
+  const a = ((i - 1) * tau) / 5
+  const cyan = last && mark
+  useFrame(() => {
+    const t = settings.reduced ? 8 : run.beatTime
+    const strike =
+      beat === 'maw'
+        ? 0.17 + i * 0.134
+        : beat === 'ring'
+          ? 1.79 + ((gap - i + 5) % 5) * 0.266
+          : -1
+    let on = swept || built ? 1 : 0
+    if (last && swept) {
+      if (beat === 'maw') on = 1 - ease(t, 3.61, 3.91)
+      else if (beat === 'ring') on = ease(t, 1.69, 1.88)
+      else on = mark ? 1 : 0
+    }
+    const flare = strike < 0 ? 0 : Math.exp(-Math.abs(t - strike) * 5.92)
+    const lamp = glow.current!
+    lamp.visible = on > 0
+    lamp.scale.setScalar(on * (1 + 0.22 * flare))
+    shaft.current!.opacity = flare * 0.331
+  })
+  return (
+    <group position={[Math.sin(a) * 0.983, 0.979, -Math.cos(a) * 0.983]}>
+      <SetPiece build={post} />
+      <group ref={glow} position-y={0.53}>
+        <Halo
+          at={[0, 0, 0]}
+          size={0.94}
+          strength={0.86}
+          color={cyan ? '#79fffd' : '#ffa13c'}
+        />
+        <mesh>
+          <cylinderGeometry args={[0.124, 0.136, 0.192, 14]} />
+          <meshBasicMaterial color={cyan ? '#abffff' : '#fff8c3'} />
+        </mesh>
+        <mesh position-y={0.74}>
+          <cylinderGeometry args={[0.166, 0.037, 1.48, 12, 1, true]} />
+          <meshBasicMaterial
+            ref={shaft}
+            transparent
+            depthWrite={false}
+            color={mark ? '#69feff' : '#ffcd4d'}
+            blending={T.AdditiveBlending}
+          />
+        </mesh>
+      </group>
+    </group>
+  )
+}
+
 export function Field({ run }: StageProps) {
   const { save, beat, settings } = run.view
-  const mark = has(save, 'mark'),
-    lit = has(save, 'swept')
-  const thorns = useRef<T.Group>(null),
-    eye = useRef<T.Group>(null)
-  const last = useRef<T.Group>(null)
-  const dark = number(save, 'breach')
+  const mark = has(save, 'mark')
+  const eye = useRef<T.Group>(null)
+  const last = useRef(0)
   useFrame(() => {
-    if (!thorns.current || !eye.current || !last.current) return
     const t = run.beatTime
-    const k = beat === 'maw' ? ease(t, 2.32, 6.21) : 1
-    const r = beat === 'ring' ? ease(t, 2.16, 3.14) : mark ? 1 : 0
-    const v = lit ? Math.max(0.002, k * (1 - r)) : 0
-    thorns.current.scale.set(v, 1, v)
-    eye.current.visible = beat === 'maw'
-    eye.current.position.set(k * 3.6, 2.731 + 0.214 * Math.sin(t), -k * 0.49)
-    last.current.visible = mark ? r > 0.51 : beat === 'maw' && k < 0.59
-    if (settings.reduced) thorns.current.visible = v > 0.5
+    const k = settings.reduced ? 0.95 : ease(t, 2.93, 5.71)
+    eye.current!.position.set(
+      k * 3.6,
+      2.731 + (settings.reduced ? 0 : 0.104 * Math.sin(t)),
+      -k * 0.49,
+    )
+    const crossed = (n: number) => last.current < n && t >= n
+    if (beat === 'maw' && crossed(3.71)) {
+      run.music.rustle(291, 0.34, 0.81)
+      run.music.tone(78, 0.24, 1.57)
+    }
+    if (beat === 'ring') {
+      if (crossed(1.79)) run.music.bell(8, 3.6)
+      if (crossed(3.62)) run.music.bell(5, 2.7)
+    }
+    last.current = beat ? t : 0
   })
   return (
     <group position={[-1.65, 0, -0.39]}>
       <SetPiece build={table} />
       <Shade r={1.81} d={1.43} />
-      <group ref={thorns}>
-        <SetPiece build={growth} />
-      </group>
-      {!mark && (
-        <Figurine build={blobGeometry} scale={0.67} position-y={0.992} />
-      )}
-      {Array.from({ length: 5 }, (_, i) => {
-        const a = ((i - 1) * tau) / 5
-        return (
-          <group
-            key={i}
-            position={[Math.sin(a) * 0.983, 0.979, -Math.cos(a) * 0.983]}
-          >
-            <SetPiece build={post} />
-            {(lit ||
-              String(save.work.posts ?? '').includes(String(i + 1)) ||
-              i === dark) && (
-              <group
-                ref={i === dark ? last : undefined}
-                visible={i !== dark || mark}
-              >
-                <Halo
-                  at={[0, 0.53, 0]}
-                  size={1.091}
-                  strength={0.77}
-                  color={dark === i ? '#81fffd' : '#ffae49'}
-                />
-                <mesh position-y={0.53}>
-                  <sphereGeometry args={[0.128, 12, 8]} />
-                  <meshBasicMaterial
-                    color={dark === i ? '#abffff' : '#fffcd2'}
-                  />
-                </mesh>
-              </group>
-            )}
-          </group>
-        )
-      })}
-      <group ref={eye} visible={false}>
+      {(!mark || beat === 'ring') && <Maw run={run} />}
+      {[0, 1, 2, 3, 4].map((i) => (
+        <Beacon key={i} i={i} run={run} />
+      ))}
+      {mark && <Answer run={run} />}
+      <group ref={eye} visible={beat === 'maw'}>
         <pointLight color="#ffb947" intensity={3.7} distance={3.34} />
         <mesh position-y={-0.845}>
           <coneGeometry args={[0.87, 1.69, 36]} />

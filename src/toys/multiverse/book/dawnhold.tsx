@@ -289,6 +289,7 @@ function Share({ run }: Props) {
   }
   const call = () => {
     if (lit.includes(breach)) {
+      run.music.tone(92, 0.27, 0.42)
       say(
         'Two flames in the same place. Look at his warning again. Leave him the pink ring.',
       )
@@ -296,17 +297,24 @@ function Share({ run }: Props) {
     }
     end(true)
     run.music.bell(8, 4.2)
+    run.music.tone(987, 0.112, 1.87, 0.27)
     say('His lamp. The guard at the last post raises her spear.')
   }
   return (
     <>
       <div className="mv-label">The far side of the glass</div>
       <h3>{done ? 'Five lights' : 'Leave room for him'}</h3>
-      <SmallBoard
-        lit={done ? [...lit, breach] : lit}
-        mark={done ? undefined : breach}
-        traveller={breach}
-      />
+      <div
+        className="mv-reply"
+        data-answered={done}
+        data-miss={!!note && !done}
+      >
+        <SmallBoard
+          lit={done ? [...lit, breach] : lit}
+          mark={done ? undefined : breach}
+          traveller={breach}
+        />
+      </div>
       <p aria-live="polite">
         {note ||
           'Light four posts. Leave the place he marked at the glasshouse to him.'}
@@ -317,6 +325,7 @@ function Share({ run }: Props) {
             <button
               key={l}
               data-picked={lit.includes(i)}
+              aria-pressed={lit.includes(i)}
               disabled={lit.length === 4 && !lit.includes(i)}
               onClick={() => send(i)}
             >
