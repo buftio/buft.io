@@ -1,13 +1,9 @@
-import { useRef } from 'react'
 import * as T from 'three'
-import { useFrame } from '@react-three/fiber'
 import { turned } from '@/cameos/lampwork/pottery'
-import { pipGeometry } from '@/cameos/lamplighters/models'
 import { conservatory } from '@/travel/river/buildings'
 import { apprentice, flask } from '@/travel/river/cargo'
 import {
   type Model,
-  type XYZ,
   gold,
   ink,
   ivory,
@@ -17,22 +13,15 @@ import {
   random,
   half,
 } from '@/three/clay/shaded/model'
-import { has, number } from '../story/types'
+import { has } from '../story/types'
 import { glass } from '../story/lens'
-import {
-  Dust,
-  Figurine,
-  Halo,
-  SetPiece,
-  Shade,
-  tau,
-  up,
-  type StageProps,
-} from './craft'
+import { Dust, SetPiece, Shade, tau, up, type StageProps } from './craft'
 import { Floor, Gate, Horizon, cable } from './ground'
 import { deskTable } from './desk'
-import { Traveller } from './cast'
-import { Bird } from './ward'
+import { Bottles } from './lens/bottles'
+import { Juggler } from './lens/juggler'
+import { Loupe } from './lens/loupe'
+import { Workshop } from './lens/workshop'
 
 const colors = ['#ff8946', '#524bc7', '#eb5076']
 export function bottles(m: Model) {
@@ -73,7 +62,7 @@ export function bottles(m: Model) {
     m.glow([x, y + 0.88, z + 0.55], 1.78, c)
   })
 }
-export function arcade(m: Model) {
+function gallery(m: Model) {
   const rnd = random(593)
   for (let j = -2; j <= 2; j++) {
     const x = j * 4.32,
@@ -131,12 +120,15 @@ export function arcade(m: Model) {
   deskTable(m, [-4.62, 1.16, 1.52], 4.2, 1.81)
   for (let i = 0; i < 3; i++)
     flask(m, [-5.98 + i * 0.44, 1.2, 1.12], 0.65, colors[i])
+  m.drum(gold, [-8.12, 0.521, 4.31], 0.42, 1.08, undefined, 0.31, 0.71)
+  m.drum('#74cbd7', [-8.12, 1.061, 4.31], 0.613, 0.08)
+}
+export function arcade(m: Model) {
+  gallery(m)
   m.drum(ivory, [-4.38, 1.21, 1.93], 0.491, 0.072)
   for (let i = 0; i < 3; i++)
     m.oval(ink, [-4.66 + i * 0.266, 1.362, 1.94], [0.13, 0.13, 0.13])
   m.oval(red, [-4.42, 1.374, 1.6], [0.153, 0.153, 0.153])
-  m.drum(gold, [-8.12, 0.521, 4.31], 0.42, 1.08, undefined, 0.31, 0.71)
-  m.drum('#74cbd7', [-8.12, 1.061, 4.31], 0.613, 0.08)
   apprentice(m, [4.65, 0.05, 3.44], 1.19)
 }
 export function lensBody(m: Model) {
@@ -176,122 +168,40 @@ export function lensBody(m: Model) {
   for (let i = 0; i < 8; i++)
     m.box(gold, [-0.4 + i * 0.107, 1.452, 0], [0.012, 0.008, 0.622])
 }
-function Tiny({ run }: StageProps) {
-  const s = run.view.save
-  const a = ((number(s, 'breach') - 1) * tau) / 5
-  const scar: XYZ = [0.96 * Math.sin(a), 1.469, -0.84 * Math.cos(a)]
-  return (
-    <group position={[4.15, 0, -1.83]}>
-      <SetPiece build={lensBody} />
-      <group visible={has(s, 'label')}>
-        <Figurine
-          build={pipGeometry}
-          position={[0, 1.291, -0.55]}
-          scale={0.81}
-        />
-        <group position={[0.071, 1.46, 0.04]} rotation-y={-0.6} scale={0.223}>
-          <Traveller run={run} tiny />
-        </group>
-        {has(s, 'loupe') && (
-          <>
-            <mesh position={scar}>
-              <sphereGeometry args={[0.133, 14, 12]} />
-              <meshBasicMaterial color="#ff6c9e" />
-            </mesh>
-            <Halo at={scar} color="#ff5899" size={0.98} />
-          </>
-        )}
-        <pointLight
-          intensity={0.52}
-          distance={3.6}
-          color="#ffe1a4"
-          position={[0.3, 2.56, 0.79]}
-        />
-      </group>
-      <mesh position={[0, 2.45, 0]} rotation-x={0.22}>
-        <circleGeometry args={[1.33, 48]} />
-        <meshStandardMaterial
-          color="#5dfff2"
-          side={T.DoubleSide}
-          transparent
-          opacity={0.132}
-          depthWrite={false}
-          roughness={0.148}
-          metalness={0.22}
-        />
-      </mesh>
-      <Halo at={[0, 2.42, -0.92]} size={3.72} color="#87fff3" strength={0.55} />
-      <Shade r={2.43} />
-    </group>
-  )
-}
-function Throws({ run }: StageProps) {
-  const group = useRef<T.Group>(null)
-  useFrame(() => {
-    const t = run.view.settings.reduced ? 0 : run.t
-    group.current?.children.forEach((o, i) => {
-      const n = t * 2.9 + i * half
-      o.position.set(
-        0.766 * Math.cos(n),
-        1.13 + 1.27 * Math.sin(n) ** 2,
-        0.66 + 0.245 * Math.sin(n),
-      )
-    })
-  })
-  return (
-    <group ref={group} position={[4.65, 0, 3.44]}>
-      {[ink, ink, red, ink].map((tone, i) => (
-        <mesh key={i} castShadow>
-          <sphereGeometry args={[0.172, 18, 12]} />
-          <meshStandardMaterial
-            color={tone}
-            emissive={tone}
-            emissiveIntensity={0.31}
-            roughness={0.32}
-          />
-        </mesh>
-      ))}
-    </group>
-  )
-}
 export function Glasshouse({ run }: StageProps) {
   return (
     <>
-      <Horizon air="#efb881" top="#385b70" sun="#fffac2" />
-      <Floor color="#38645c" type="marble" />
-      <SetPiece build={bottles} />
-      {run.view.save.doors[5] && (
-        <group position={[-3.89, 2.47, -3.01]} scale={1.12}>
-          <Bird run={run} />
-        </group>
-      )}
-      <SetPiece build={arcade} />
-      <Tiny run={run} />
-      <Throws run={run} />
+      <Horizon air="#ed8463" top="#39264b" sun="#ffc775" offset={-0.36} />
+      <Floor color="#204457" type="marble" />
+      <SetPiece build={gallery} />
+      <Workshop run={run} />
+      <Bottles run={run} />
+      <group position={[4.15, 0, -1.83]}>
+        <SetPiece build={lensBody} />
+        <Loupe run={run} />
+        <Shade r={2.43} />
+      </group>
+      <Juggler run={run} />
       <SetPiece
         build={conservatory}
         position={[-4.67, -1.12, -14.24]}
         scale={2.99}
       />
       <Gate at={[6.64, 0, -5.53]} open={has(run.view.save, 'loupe')} />
-      <Shade x={4.65} z={3.44} r={1.08} />
       <Shade x={-4.5} z={1.48} r={2.7} d={1.39} />
-      {glass.map((b) => (
-        <Shade key={b.id} x={b.x} z={-3.01} r={1.16} />
-      ))}
       <pointLight
-        intensity={36}
+        intensity={21}
         distance={8}
         color="#57cec8"
         position={[-3, 2.46, -2.67]}
       />
       <pointLight
-        intensity={37}
+        intensity={22}
         distance={7}
         color="#ffb269"
-        position={[4.07, 3.61, 3.94]}
+        position={[4.07, 4.61, 4.94]}
       />
-      <Dust run={run} color={mint} count={467} />
+      <Dust run={run} color={mint} count={424} span={22} high={6} />
     </>
   )
 }

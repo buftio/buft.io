@@ -1,0 +1,190 @@
+.tray {
+  --bead: clamp(48px, 14vw, 62px);
+  --step: calc(var(--bead) + 26px);
+  background:
+    radial-gradient(ellipse at 50% 90%, #456962, transparent 68%),
+    linear-gradient(127deg, #21182e, #26384b 58%, #10222c);
+  padding: 24px 0 calc(var(--step) + 23px);
+  display: flex;
+  justify-content: center;
+  gap: 26px;
+  position: relative;
+  border-radius: 16px;
+  border: 2px solid #915331;
+  box-shadow:
+    inset 0 0 0 2px #e4b570,
+    inset 0 2px 25px #120f1ed4,
+    0 3px 5px #51282129;
+  margin-block: 14px;
+}
+.tray::before {
+  content: '';
+  position: absolute;
+  inset: 9px;
+  border-radius: 9px;
+  border: 1px solid #deb47968;
+  pointer-events: none;
+}
+.tray :is(button, div),
+.tray .pendant {
+  position: relative;
+  border-radius: 50%;
+  width: var(--bead);
+  height: var(--bead);
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(ellipse 14% 10% at 33% 16%, #fffdee, transparent),
+    radial-gradient(
+      circle at 61% 27%,
+      transparent 49%,
+      #bc8aff40 69%,
+      #c6defb99 76%,
+      #43336e
+    ),
+    linear-gradient(
+      172deg,
+      #837eb8 4%,
+      #48395f 31%,
+      #140d28 36%,
+      #272442 69%,
+      #777ab1
+    );
+  box-shadow:
+    inset 0 0 0 1px #ffedcc85,
+    inset -4px 2px 5px #85dfff6b,
+    0 6px 8px #070816b3;
+  font: 600 17px var(--font-text);
+  text-shadow: 0 1px 3px #201520;
+  color: #fff7e4;
+  animation: setGlass 0.29s ease-out;
+}
+.tray :is(button, div)::after,
+.pendant::after {
+  content: '';
+  position: absolute;
+  bottom: 16%;
+  width: 68%;
+  height: 7%;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffe699, transparent 71%) 0 0 / 11.111%
+    100%;
+  box-shadow: 0 0 7px #ffb5424a;
+}
+.tray .pendant {
+  position: absolute;
+  top: calc(24px + var(--step));
+  left: calc(50% - var(--bead) / 2);
+  background:
+    radial-gradient(ellipse 14% 10% at 33% 16%, #fffdee, transparent),
+    radial-gradient(circle at 54% 43%, transparent 49%, #ffa1819e 65%, #ffcedc),
+    linear-gradient(
+      174deg,
+      #ee6598 4%,
+      #c92652 30%,
+      #88072a 38%,
+      #eb270b 73%,
+      #fa702a
+    );
+  box-shadow:
+    inset -3px 2px 6px #ffdae492,
+    0 0 22px #fd6b4766,
+    0 7px 12px #190f2266;
+  transition: transform 0.38s cubic-bezier(0.3, 0.09, 0.2, 1.27);
+}
+.tray :is(button, div) + :is(button, div)::before,
+.pendant::before {
+  content: '';
+  position: absolute;
+  width: 26px;
+  height: 8px;
+  left: -26px;
+  background: linear-gradient(#bf7239, #fff4ad, #b37139, #763619);
+}
+.pendant::before {
+  rotate: 90deg;
+  left: calc(50% - 13px);
+  top: -17px;
+}
+.tray button:is(:hover, :focus-visible, [aria-pressed='true']) {
+  outline: 2px dashed #ffce7a;
+  outline-offset: 4px;
+}
+.tray button:hover {
+  translate: 0 -2px;
+}
+.tray button:active,
+.lab button:active {
+  scale: 0.95;
+}
+.fail {
+  display: block;
+  animation: knock 0.29s ease-out;
+}
+.imprint {
+  display: inline-block;
+  animation: setGlass 0.33s ease-out;
+}
+@keyframes setGlass {
+  from {
+    opacity: 0.1;
+    scale: 0.8;
+  }
+  74% {
+    scale: 1.06;
+  }
+}
+@keyframes knock {
+  22%,
+  65% {
+    translate: -4px;
+  }
+  46%,
+  82% {
+    translate: 4px;
+  }
+}
+.hand {
+  transition: transform 0.48s ease-in-out;
+}
+.echo {
+  animation: answer 0.75s ease-out both;
+}
+@keyframes answer {
+  from {
+    scale: 0.35;
+    opacity: 1;
+  }
+  to {
+    scale: 1.65;
+    opacity: 0;
+  }
+}
+.ink {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: stain 0.84s ease-out;
+}
+@keyframes stain {
+  0%,
+  42% {
+    scale: 0.04;
+    opacity: 0;
+  }
+  88% {
+    scale: 1.1;
+  }
+}
+.trace {
+  stroke-dasharray: 1;
+  animation: scratch 1s ease-out;
+}
+@keyframes scratch {
+  0%,
+  42% {
+    stroke-dashoffset: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
