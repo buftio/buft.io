@@ -1,0 +1,95 @@
+.mv-logs.mv-slips {
+  gap: 9px;
+  margin: 12px 0;
+}
+.mv-slips > div {
+  padding: 8px 11px 4px;
+  border: 1px solid #ad72478a;
+  border-left: 4px solid #ac542a;
+  border-radius: 3px;
+  background: #fff2c88c;
+  box-shadow: 1px 2px 2px #64351820;
+  transition:
+    background-color 170ms,
+    border-color 190ms,
+    box-shadow 190ms;
+}
+.mv-slips > div:is(:hover, :focus-within) {
+  background: #fff0bd;
+  box-shadow: 2px 3px 5px #6435183a;
+}
+.mv-slips > div[data-aligned='true'] {
+  border-left-color: #236155;
+  background: #ebedc2a6;
+  color: #204b42;
+}
+.mv-slips b,
+.mv-slips .mv-line span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.mv-slips input {
+  height: 22px;
+}
+.mv-slips input:active {
+  cursor: grabbing;
+}
+.mv-slips [data-missed='true'] {
+  animation: mv-rebound 0.26s ease-out;
+}
+@keyframes mv-rebound {
+  35% {
+    transform: translateX(4px);
+  }
+  70% {
+    transform: translateX(-3px);
+  }
+}
+.mv-logs.mv-slips .mv-aligned {
+  animation: mv-impress 0.32s both;
+  transform-origin: center;
+  transform-box: fill-box;
+}
+@keyframes mv-impress {
+  from {
+    transform: scale(1.45);
+  }
+  66% {
+    transform: scale(0.92);
+  }
+}
+.mv-stripes.mv-silk {
+  background: radial-gradient(ellipse, #fff7c0, #eba755 65%, #ab5338);
+}
+.mv-silk svg {
+  width: min(38%, 138px);
+  filter: drop-shadow(0 4px 6px #58243592);
+  transition:
+    transform 0.68s ease,
+    filter 0.54s;
+}
+.mv-silk[data-beam='true'] svg {
+  transform: scaleX(0.33);
+  filter: brightness(0.48);
+}
+.mv-silk[data-beam='false'] svg {
+  animation: mv-unfurl 0.81s ease-out;
+}
+@keyframes mv-unfurl {
+  from {
+    transform: scaleX(0.33);
+  }
+  70% {
+    transform: scaleX(1.06) translateY(-4px);
+  }
+}
+@media (max-width: 435px) {
+  .mv-slips > div {
+    padding-inline: 6px;
+  }
+  .mv-slips .mv-line {
+    font-size: 12px;
+    gap: 3px;
+  }
+}

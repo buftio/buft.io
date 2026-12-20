@@ -10,6 +10,8 @@ import {
   type Save,
 } from './types.ts'
 
+export const stalled = 'It fails again. The earlier fault is still there.'
+
 export const logs = [
   {
     id: 'rail',
@@ -207,7 +209,7 @@ export function port(s: Save): Chapter {
                       }
                     : {
                         label: l.fix,
-                        line: 'It fails again. The earlier fault is still there.',
+                        line: stalled,
                       },
                 ]
               : []),
