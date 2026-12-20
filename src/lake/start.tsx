@@ -74,13 +74,7 @@ export function GardenStart({
     }
   }, [done])
   const [echo, setEcho] = useState<Echo>()
-  const [late, reveal] = useState(false)
   const home = scene.selected === null && scene.active === -1
-  useEffect(() => {
-    if (!home || !(done || flat) || late) return
-    const wait = setTimeout(() => reveal(true), scene.reduced ? 900 : 6200)
-    return () => clearTimeout(wait)
-  }, [home, done, flat, late, scene.reduced])
   const [showScene, setShowScene] = useState(landing)
   useEffect(() => {
     if (landing) warmModels()
@@ -138,7 +132,7 @@ export function GardenStart({
           />
         </SceneBoundary>
       )}
-      {home && late && (
+      {home && (done || flat) && (
         <OtherShore
           key={flat ? 'poster' : 'water'}
           flat={flat}
