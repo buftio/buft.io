@@ -5,16 +5,68 @@ import { PropSprite } from '@/cameos/microscope/prop-sprite'
 import { label, lamps, breakAt } from '../story/lens'
 import { has } from '../story/types'
 import type { Props } from '../game'
+import styles from './lens/optics.module.css'
+
+function clink({ music }: Props['run']) {
+  music.tone(329, 0.095, 0.24)
+  music.tone(311, 0.09, 0.29, 0.09)
+}
+
+function Beads({
+  n,
+  oh,
+  move,
+}: {
+  n: number
+  oh: number
+  move?: (index: number) => void
+}) {
+  return (
+    <div className={styles.tray}>
+      {Array.from({ length: n }, (_, i) =>
+        move ? (
+          <button
+            key={i}
+            aria-label={'Carbon ' + (i + 1)}
+            data-oh={i === oh}
+            aria-pressed={i === oh}
+            onClick={() => move(i)}
+          >
+            C
+          </button>
+        ) : (
+          <div key={i} data-oh={i === oh}>
+            C
+          </div>
+        ),
+      )}
+      {oh >= 0 && (
+        <span
+          className={styles.pendant}
+          style={{
+            transform:
+              'translateX(calc(' + (oh - (n - 1) / 2) + ' * var(--step)))',
+          }}
+        >
+          OH
+        </span>
+      )}
+    </div>
+  )
+}
 
 function Chain({ run }: Props) {
   const [n, put] = useState(1)
   const [oh, move] = useState(-1)
   const [phase, set] = useState(0)
   const [note, say] = useState('')
+  const [attempt, tried] = useState(0)
   const result = label(n, oh),
     target = 'propan-' + (phase + 1) + '-ol'
   const test = () => {
     if (target !== result.name) {
+      clink(run)
+      tried(attempt + 1)
       say(
         n < 3
           ? 'Three black beads make the chain.'
@@ -26,6 +78,7 @@ function Chain({ run }: Props) {
       run.music.bell(5, 1.86)
       if (phase === 0) {
         set(1)
+        tried(0)
         say('Move only the red bead. Watch the number on the label.')
       } else
         run.act({
@@ -45,29 +98,28 @@ function Chain({ run }: Props) {
           ? 'Now move OH to the middle carbon. Choose its new socket.'
           : 'String three black carbon beads. Choose a carbon at either end for the red OH bead.'}
       </p>
-      <div className="mv-string">
-        {Array.from({ length: n }, (_, i) => (
-          <button
-            aria-label={'Carbon ' + (i + 1)}
-            key={i}
-            data-oh={i === oh}
-            onClick={() => {
-              move(i)
-              run.music.tone(438 + 64 * i, 0.11, 0.32)
-            }}
-          >
-            C{i === oh && <span>OH</span>}
-          </button>
-        ))}
-      </div>
-      <div className="mv-result">
-        <b>{result.name}</b> · {result.formula}
+      <Beads
+        n={n}
+        oh={oh}
+        move={(i) => {
+          move(i)
+          if (attempt) say('')
+          run.music.tone(438 + 64 * i, 0.11, 0.32)
+          run.music.tone(876 + 128 * i, 0.043, 0.42, 0.067)
+        }}
+      />
+      <div className="mv-result" aria-live="polite">
+        <b key={result.name} className={styles.imprint}>
+          {result.name}
+        </b>{' '}
+        · {result.formula}
       </div>
       <div className="mv-picks">
         {n < 3 ? (
           <button
             onClick={() => {
               put(n + 1)
+              say('')
               run.music.tone(504, 0.08, 0.31)
             }}
           >
@@ -78,7 +130,9 @@ function Chain({ run }: Props) {
         )}
       </div>
       <p className="mv-verdict" aria-live="polite">
-        {note}
+        <span key={attempt} className={attempt ? styles.fail : undefined}>
+          {note}
+        </span>
       </p>
       <button className="mv-ink" disabled={oh < 0} onClick={test}>
         Test the name
@@ -88,50 +142,53 @@ function Chain({ run }: Props) {
 }
 function Relabel({ run }: Props) {
   const [number, pick] = useState(0)
-  const [bad, miss] = useState(false)
+  const [bad, miss] = useState(0)
   return (
     <>
       <div className="mv-label">Proofreading · Ink bottle</div>
       <h3>Replace one label</h3>
       <p>The glassblower has put OH on the middle bead.</p>
-      <div className="mv-string">
-        {[1, 2, 3].map((i) => (
-          <div key={i} data-oh={i === 2}>
-            C{i === 2 && <span>OH</span>}
-          </div>
-        ))}
-      </div>
+      <Beads n={3} oh={1} />
       <div className="mv-picks">
         {[1, 2].map((i) => (
           <button
             key={i}
+            aria-pressed={number === i}
             data-picked={number === i}
             onClick={() => {
               pick(i)
-              miss(false)
+              miss(0)
+              run.music.tone(382 + i * 64, 0.082, 0.36)
             }}
           >
             propan-{i}-ol
           </button>
         ))}
       </div>
-      {bad && (
-        <p>That label is already on the bottle. Count in from either end.</p>
+      {bad > 0 && (
+        <p aria-live="polite" className={styles.fail} key={bad}>
+          That label is already on the bottle. Count in from either end.
+        </p>
       )}
       <button
         className="mv-ink"
         disabled={!number}
-        onClick={() =>
-          number !== 2
-            ? miss(true)
-            : run.act({
-                label: '',
-                flag: 'label',
-                use: 'Four beads',
-                take: 'Glass pin',
-                line: 'A red glint brings the loupe into focus.',
-              })
-        }
+        onClick={() => {
+          if (number !== 2) {
+            clink(run)
+            miss(bad + 1)
+          } else {
+            run.music.tone(784, 0.11, 0.58, 0.14)
+            run.music.tone(1174, 0.072, 0.91, 0.29)
+            run.act({
+              label: '',
+              flag: 'label',
+              use: 'Four beads',
+              take: 'Glass pin',
+              line: 'A red glint brings the loupe into focus.',
+            })
+          }
+        }}
       >
         Seal the bottle
       </button>
@@ -150,13 +207,16 @@ export function SmallBoard({
   mark,
   traveller = -1,
   chair = false,
+  signal,
 }: {
   lit: number[]
   mark?: number
   traveller?: number
   chair?: boolean
+  signal?: number
 }) {
   const [x, y] = points[traveller] ?? [146, 137]
+  const [aimX, aimY] = points[signal ?? -1] ?? [199, 129]
   return (
     <svg
       viewBox="0 0 300 246"
@@ -192,6 +252,26 @@ export function SmallBoard({
         strokeWidth="2"
         fill="none"
       />
+      {signal !== undefined && (
+        <>
+          <ellipse
+            cx="150"
+            cy="124"
+            rx="127"
+            ry="103"
+            fill="none"
+            stroke="#ffcb80"
+            strokeDasharray="1 6"
+            strokeWidth="3"
+            opacity=".57"
+          />
+          <path
+            d="M29 99Q47 41 115 25L55 181Q34 158 29 99M119 25L134 22L69 188L62 186"
+            fill="#95ffeb"
+            opacity=".084"
+          />
+        </>
+      )}
       <path
         d="M58 96L148 48 242 96 216 193 80 193Z"
         stroke="#f0c773"
@@ -219,11 +299,36 @@ export function SmallBoard({
           <path d="M-9 10V-10H9V10M-9 2H9" />
         </g>
       ))}
+      {signal !== undefined && (
+        <g
+          className={styles.hand}
+          style={{
+            transform:
+              'translate(' +
+              (150 + (aimX - 150) * 0.35) +
+              'px,' +
+              (109 + (aimY - 110) * 0.235) +
+              'px)',
+          }}
+        >
+          <path d="M0 8L7 -18" stroke="#ffcc7b" strokeWidth="3" />
+          <circle r="7" fill="#ae78ed" stroke="#572757" strokeWidth="1.8" />
+          <circle
+            cx="7"
+            cy="-18"
+            r="3.6"
+            fill="#ff3873"
+            stroke="#ffc487"
+            strokeWidth="1.5"
+          />
+        </g>
+      )}
       {points.map(([px, py], i) => (
         <g key={i} transform={'translate(' + px + ' ' + py + ')'}>
           {i === mark && (
             <>
               <path
+                className={signal !== undefined ? styles.ink : undefined}
                 d="M-10 6Q-33 1 -25-9Q-34-17 -21-23Q-10-39 3-18L12-21 22-4Z"
                 fill="#241129"
               />
@@ -233,8 +338,29 @@ export function SmallBoard({
                 stroke="#ff528e"
                 strokeWidth="3"
                 strokeDasharray="5 3"
+                opacity={signal === undefined ? 1 : 0}
               />
             </>
+          )}
+          {signal !== undefined && i === mark && (
+            <path
+              d="M-13 16A21 21 0 1 1 13 16"
+              pathLength="1"
+              stroke="#ff6396"
+              strokeLinecap="round"
+              strokeWidth="3"
+              className={styles.trace}
+              fill="none"
+            />
+          )}
+          {signal === i && !lit.includes(i) && mark === undefined && (
+            <circle
+              r="21"
+              fill="none"
+              stroke="#ffdc7b"
+              strokeWidth="2"
+              className={styles.echo}
+            />
           )}
           {lit.includes(i) && (
             <circle className="mv-litdot" r="39" fill="url(#mv-light)" />
@@ -292,14 +418,17 @@ function Loupe({ run }: Props) {
       return
     }
     if (i === mark) {
+      run.music.bell(7, 1.23)
       set(true)
       say(
         'He saw a stain beside the ' +
           lamps[mark] +
           '. A third light, in his hand alone.',
       )
-    } else
+    } else {
+      clink(run)
       say('His mark is the broken pink ring. Find the same place on your side.')
+    }
   }
   return (
     <>
@@ -309,6 +438,7 @@ function Loupe({ run }: Props) {
         lit={theirs}
         mark={done ? mark : undefined}
         traveller={theirs.at(-1)}
+        signal={done ? mark : (ours.at(-1) ?? -1)}
       />
       <p aria-live="polite">
         {miss ||
@@ -354,11 +484,15 @@ function Loupe({ run }: Props) {
 }
 export function Lens({ run }: Props) {
   const s = run.view.save
-  return has(s, 'label') ? (
-    <Loupe run={run} />
-  ) : has(s, 'isomer') ? (
-    <Relabel run={run} />
-  ) : (
-    <Chain run={run} />
+  return (
+    <div className={styles.lab}>
+      {has(s, 'label') ? (
+        <Loupe run={run} />
+      ) : has(s, 'isomer') ? (
+        <Relabel run={run} />
+      ) : (
+        <Chain run={run} />
+      )}
+    </div>
   )
 }
