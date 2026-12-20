@@ -1,7 +1,7 @@
 'use client'
 
 import * as T from 'three'
-import { useFrame } from '@react-three/fiber'
+import { createPortal, useFrame } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
 import { clone } from 'three/addons/utils/SkeletonUtils.js'
 import { cafeModel } from '@/lib/models'
@@ -34,10 +34,14 @@ import {
   type StageProps,
 } from './craft'
 import { cable, Floor, Gate, Horizon, rubble } from './ground'
+import { Dunes } from './cafe/dunes'
+import { awning, Lights, Shop } from './cafe/shop'
+import { Lesson } from './cafe/lesson'
+import { Fringe, Lamp, usePull, type Pull } from './cafe/lamp'
 
-function Salon({ run }: StageProps) {
+function Salon({ run, time }: StageProps & { time?: Pull }) {
   const source = useModel(cafeModel)
-  const { scene, mixer, shell } = useMemo(() => {
+  const { scene, mixer, shell, bulb } = useMemo(() => {
     const scene = clone(source.scene)
     const subtract =
       /^(Rug|Floor$|ArchBackdrop|ArchMoon|Skirting|ShelfBook|StackCup|LampLight|TableNotebook|Stool[AB](Seat|Leg|Foot)|Cup[AB])/
@@ -59,7 +63,7 @@ function Salon({ run }: StageProps) {
     room.add(shell)
     const mixer = new T.AnimationMixer(scene)
     mixer.clipAction(source.animations[0]).play()
-    return { scene, mixer, shell }
+    return { scene, mixer, shell, bulb: scene.getObjectByName('LampBulb')! }
   }, [source])
   useEffect(() => {
     const detach = mountDetails(scene, [
@@ -73,48 +77,64 @@ function Salon({ run }: StageProps) {
   }, [source, scene, mixer])
   const s = run.view.save
   const phase = number(s, 'words') / 3
-  const lit = has(s, 'cafe')
   const mount = useRef<T.Group>(null)
   useFrame((_, dt) => {
     const reduced = run.view.settings.reduced
-    if (!reduced && s.ending !== 'wall' && phase > 0) mixer.update(dt * 0.53)
+    if (!reduced && s.ending !== 'wall' && (time || phase > 0))
+      mixer.update(dt * 0.53)
     const group = mount.current
     if (!group) return
-    shell.position.setY(
-      damp(shell.position.y, (phase - 1) * 2.35, reduced ? 500 : 3, dt),
-    )
+    const sunk = (phase - 1) * (time ? 1.16 : 2.35)
+    shell.position.setY(reduced ? sunk : damp(shell.position.y, sunk, 3, dt))
     group.position.y = damp(
       group.position.y,
       -0.16 * (1 - phase),
       reduced ? 500 : 4,
       dt,
     )
-  })
+  }, -2)
   return (
     <group position={[0, 0, -0.64]} scale={1.92}>
       <group ref={mount}>
         <primitive object={scene} />
-        <Figurine build={pullCord} position={[1.83, 1.63, -1.3]} />
-        {phase === 1 && (
+        {time ? (
           <>
-            <Figurine
-              build={shortcake}
-              position={[0, 0.79, 0.05]}
-              scale={0.86}
-            />
-            <Steam vents={teapotAndCoffee} paused={run.view.settings.reduced} />
+            {createPortal(
+              <SetPiece
+                build={awning}
+                scale={1 / 1.92}
+                position-z={0.64 / 1.92}
+              />,
+              shell,
+            )}
+            <Lesson run={run} scene={scene} time={time} />
+            <Lamp run={run} time={time} bulb={bulb} />
+          </>
+        ) : (
+          <>
+            <Figurine build={pullCord} position={[1.83, 1.63, -1.3]} />
+            {has(s, 'cafe') && (
+              <>
+                <pointLight
+                  position={[1.58, 1.62, -1.09]}
+                  intensity={20}
+                  distance={8}
+                  color="#ffaf55"
+                />
+                <Halo at={[1.65, 1.71, -1.32]} size={1.37} strength={0.78} />
+              </>
+            )}
+            {phase === 1 && (
+              <Figurine
+                build={shortcake}
+                position={[0, 0.79, 0.05]}
+                scale={0.86}
+              />
+            )}
           </>
         )}
-        {lit && (
-          <>
-            <pointLight
-              position={[1.58, 1.62, -1.09]}
-              intensity={20}
-              distance={8}
-              color="#ffaf55"
-            />
-            <Halo at={[1.65, 1.71, -1.32]} size={1.37} strength={0.78} />
-          </>
+        {phase === 1 && (
+          <Steam vents={teapotAndCoffee} paused={run.view.settings.reduced} />
         )}
       </group>
       {s.ending !== 'wall' && (
@@ -190,7 +210,7 @@ function well(m: Model) {
   m.ring('#edbb6b', [0.18, 1.36, 0.337], 0.26, up)
   m.ring(gold, [-1.23, 1.89, 0], 0.374, [0, half, 0])
 }
-function hills(m: Model) {
+function hills(m: Model, staged = false) {
   const rnd = random(219)
   const colors = ['#b95e40', '#cc784b', '#b46146', '#d48653', '#e99d62']
   for (let i = 0; i < 95; i++) {
@@ -210,8 +230,10 @@ function hills(m: Model) {
   for (const s of [-1, 1]) {
     m.rod('#623636', [s * 7.47, -0.2, -6.55], [s * 7.47, 4.13, -6.55], 0.129)
     m.drum(gold, [s * 7.47, 4.27, -6.55], 0.237, 0.31, undefined, 0.24, 0.098)
-    cable(m, [s * 7.47, 4.1, -6.55], [s * 2.81, 5.26, -5.05], 8, 0.81)
-    cable(m, [s * 7.47, 4.1, -6.55], [s * 11.47, 3.57, 4.03], 11, 1.26)
+    if (staged) {
+      cable(m, [s * 7.47, 4.1, -6.55], [s * 2.81, 5.26, -5.05], 8, 0.81)
+      cable(m, [s * 7.47, 4.1, -6.55], [s * 11.47, 3.57, 4.03], 11, 1.26)
+    }
   }
   for (let i = 0; i < 32; i++) {
     const x = -8.45 + i * 0.547,
@@ -250,11 +272,8 @@ function cairn(m: Model, x: number, z: number, h: number) {
       7,
     )
 }
-function drift(m: Model) {
-  m.oval('#df9551', [-0.74, 0.2, 0.1], [2.5, 0.86, 2.4])
-  m.oval('#edaa62', [-0.37, 0.16, 0.46], [1.67, 1.31, 1.67])
-  m.oval('#cf7f45', [1.03, 0.09, -2.86], [3.31, 0.69, 2.64])
-  m.oval('#d88f53', [-3.14, 0.21, -0.86], [2.13, 0.55, 2.68])
+function backdrop(m: Model) {
+  hills(m, true)
 }
 function inkSlip(m: Model) {
   m.box(ivory, [0, 0, 0], [0.51, 0.61, 0.029], [0, 0, -0.12])
@@ -272,45 +291,73 @@ function Spoon(m: Model) {
   m.rod('#c6a26b', [0.08, 0.25, -0.43], [0, 0.34, 0.33], 0.051, 0.74)
   m.drum('#ac5a3b', [0, 0.125, 0], 0.53, 0.25, undefined, 0.2, 0.47)
 }
-function prints(m: Model) {
-  for (let i = 0; i < 12; i++) {
-    const t = i / 12
-    m.oval(
-      '#ffdb97',
-      [
-        1.55 + 4.27 * t,
-        0.042,
-        0.25 + 1.61 * t + Math.cos(4 * t) * 0.42 + (i % 2 ? 0.12 : -0.12),
-      ],
-      [0.13, 0.015, 0.062],
-      [0, -0.25, 0],
-      2,
-    )
-  }
+function sole(m: Model) {
+  m.oval('#ffdfaf', [0.053, 0, 0], [0.09, 0.018, 0.07], undefined, 2)
+  m.oval('#ffcf8c', [-0.086, 0, 0], [0.047, 0.016, 0.049], undefined, 2)
 }
-export function Cafe({ run }: StageProps) {
-  const save = run.view.save
-  const phase = number(save, 'words')
-  const cover = useRef<T.Group>(null)
+function Prints({ run }: StageProps) {
+  const trail = useRef<T.Group>(null)
+  const elapsed = useRef(0)
   useFrame((_, dt) => {
-    if (cover.current)
-      cover.current.position.y = damp(
-        cover.current.position.y,
-        -phase * 0.54,
-        run.view.settings.reduced ? 600 : 3,
-        dt,
-      )
+    elapsed.current += dt
+    trail.current!.children.forEach((step, i) => {
+      step.visible = run.view.settings.reduced || elapsed.current > i * 0.098
+    })
   })
+  return (
+    <group ref={trail}>
+      {Array.from({ length: 12 }, (_, i) => {
+        const t = i / 12
+        const z =
+          0.25 + 1.61 * t + Math.cos(4 * t) * 0.42 + (i % 2 ? 0.12 : -0.12)
+        return (
+          <SetPiece
+            key={i}
+            build={sole}
+            position={[1.55 + 4.27 * t, i < 3 ? 0.154 : 0.043, z]}
+            rotation-y={-0.25}
+          />
+        )
+      })}
+    </group>
+  )
+}
+function Slip({ run }: StageProps) {
+  const slip = useRef<T.Group>(null)
+  useFrame(() => {
+    const t = run.view.settings.reduced ? 0 : run.t
+    slip.current!.rotation.x =
+      -0.21 + 0.19 * Math.cos(t * 6.2) + 0.07 * Math.sin(t * 13.4)
+    slip.current!.rotation.z = 0.08 * Math.sin(t * 4.17)
+  })
+  return (
+    <group ref={slip} position={[-6.68, 1.61, -2.305]} rotation-y={0.23}>
+      <SetPiece build={inkSlip} position-y={-0.3} />
+    </group>
+  )
+}
+export function Cafe({ run, low }: StageProps & { low?: boolean }) {
+  const save = run.view.save
+  const live = low !== undefined && !save.ending
+  const time = usePull(run)
   return (
     <>
       <Horizon />
       <Floor type="sand" color="#d99358" size={108} />
-      <SetPiece build={hills} />
-      <Salon run={run} />
-      <group ref={cover}>
-        <SetPiece build={drift} />
-      </group>
-      <SetPiece build={well} position={[6.36, 0, 2.32]} rotation-y={-0.64} />
+      <SetPiece build={live ? hills : backdrop} />
+      <Salon run={run} time={live ? time : undefined} />
+      {live && (
+        <>
+          <Shop run={run} />
+          <Lights time={time} />
+          <Dunes run={run} low={low} />
+        </>
+      )}
+      <SetPiece build={well} position={[6.36, 0, 2.32]} rotation-y={-0.64}>
+        {has(save, 'print') &&
+          !owns(save, 'Rug thread') &&
+          !has(save, 'cafe') && <Fringe run={run} />}
+      </SetPiece>
       <Shade x={6.36} z={2.32} r={1.75} />
       {[
         [-6.75, -2.72, 1],
@@ -327,16 +374,10 @@ export function Cafe({ run }: StageProps) {
           <Shade r={0.88} />
         </group>
       ))}
-      {!owns(save, 'Order slip') && !has(save, 'word') && (
-        <SetPiece
-          build={inkSlip}
-          position={[-6.68, 1.31, -2.305]}
-          rotation-y={0.23}
-        />
-      )}
+      {!owns(save, 'Order slip') && !has(save, 'word') && <Slip run={run} />}
       <SetPiece build={Spoon} position={[-7.46, 0, 2.33]} />
       {has(save, 'print') && !save.flame && !save.ending && (
-        <SetPiece build={prints} />
+        <Prints run={run} />
       )}
       <Gate at={[6.08, 0, -5.43]} open={has(save, 'cafe')} turn={-0.42} />
       <Dust run={run} span={27} color="#ffe5aa" high={6.7} />
