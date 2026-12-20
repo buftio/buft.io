@@ -95,8 +95,8 @@ html.is-spinning .lake-echo {
   box-shadow: 0 3px 8px #1874e778;
 }
 .echo-step {
-  width: 36px;
-  height: 29px;
+  width: 24px;
+  height: 20px;
   transform: translate(calc(var(--dx) * var(--x)), calc(var(--dy) * var(--y)))
     translate(-50%, -50%);
   animation: echo-wake 17s var(--delay) infinite both;
@@ -139,7 +139,7 @@ html.is-spinning .lake-echo {
   filter: drop-shadow(0 0 2px #86fbff) drop-shadow(0 0 7px #1476ff);
 }
 .echo-step::after {
-  inset: 35% 10%;
+  inset: 29% -6%;
   border-radius: 50%;
   border-bottom: 1px solid #94ecffab;
   animation: echo-ripple 17s var(--delay) infinite both;
@@ -220,10 +220,59 @@ html.is-spinning .lake-echo {
     width: 46px;
   }
 }
+@media (max-height: 500px) and (aspect-ratio < 1) {
+  .echo-step {
+    pointer-events: none;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .lake-echo,
   .lake-echo span,
   .echo-step::after {
     animation: none;
+  }
+}
+
+.echo-crossing,
+.echo-crossing > svg,
+.echo-glimpse {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.echo-crossing {
+  z-index: 100;
+  cursor: none;
+  touch-action: none;
+  overflow: hidden;
+}
+.echo-crossing > svg {
+  fill: #010103;
+}
+.echo-crossing > svg path {
+  animation: echo-upper 0.38s cubic-bezier(0.35, 0, 0.66, 1) both;
+}
+.echo-crossing > svg path + path {
+  animation-name: echo-lower;
+}
+.echo-glimpse {
+  background: #010103;
+  animation: echo-condense 0.24s 0.37s both;
+}
+@keyframes echo-upper {
+  from {
+    transform: translateY(-59%);
+  }
+  to {
+    transform: translateY(0%);
+  }
+}
+@keyframes echo-lower {
+  from {
+    transform: translateY(61%);
+  }
+  to {
+    transform: translateY(-0.8%);
   }
 }

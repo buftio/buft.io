@@ -119,7 +119,10 @@ export class Run {
   }
   settings(set: Partial<Settings>) {
     const settings = { ...this.view.settings, ...set }
-    this.update({ settings })
+    const illustrated = this.view.flat || settings.quality === 'map'
+    if (this.view.mode === 'title' && illustrated !== this.map)
+      this.update({ settings, ready: illustrated, load: 'game' })
+    else this.update({ settings })
     this.music.set(settings.volume)
     this.save()
   }

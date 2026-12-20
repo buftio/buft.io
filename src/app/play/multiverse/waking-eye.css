@@ -1,7 +1,4 @@
 .mv-wake,
-.mv-closeup,
-.mv-closeup img,
-.mv-lid,
 .mv-omen {
   position: absolute;
   inset: 0;
@@ -15,31 +12,9 @@
 .mv-wake[data-live] {
   background: transparent;
 }
-.mv-wake[data-live] .mv-closeup {
+.mv-wake[data-live] .watcher-closeup {
   opacity: 0;
   transition: opacity 0.22s 0.12s ease-out;
-}
-.mv-closeup {
-  width: min(114vw, 168dvh);
-  aspect-ratio: 16 / 9;
-  inset: -100%;
-
-  background: #010103
-    url('data:image/webp;base64,UklGRoACAABXRUJQVlA4IHQCAABQEgCdASpwAD8APsFco00npaMiJvVcuPAYCWMAytWPicCoEF6xyMblQV/67PRGmV/UebYbsAnPrM//APG2liZV8OeZEvEk+/W1wXbZGvRGhpVpQiuQykozid7Op8PRvekHRLxnsq3CSsxr4rrU9zAKVgrDMWNviQH0p5zh0oPjmdOiYSpH9hSGSS/kuJp2leyjMtuaFfQ8SQ4KAAD++TS1xh5TwMJ7OMlyW4dtdYiqH0SBKqSbzVGKuL5kUhDv7lNvFdil6gUIXd+FuDW0W8OBggvoCUblLiXFyj32GuBJkVsW14RxxCu4+fxtCw4yGtxuOOvSavQ8TVBg2NGQjvRMfDumTJqHbZNJQuALYJfPwNaTCFBxJscutODVA3GThNyb71YHglZS/gKjxb31L2Fg61SYO9tKUet7gR/5zmB6H4qjyqge22kB6PYzRAhocncuHdDcKtvdaE2YOMrsGvsNn16fwveoXN76eCniGUwLOqGKKqEP9AiNHpHKqXmjxA+0MUrI1j8/v/2LjCF/jvgCRLvIu+SGOzFaLpQDqgVtga/TQOfhNGRQ+qmdZojhl/kXphS4srb5ITQhMUTDLfyVLiTcuJAN+r2FhVW8iYVOlnXwVYS0OvTRGp6kYGE9OmYZlK4h/fXoylw8DOvJPG7dPhz8kJNV987wpAgbG3eUgY9UCzMb3B49Mgy5H9xu9OEHGziOZigcsxJSESROoevcBn52vtlfnD1amtmV+XFXIRiXWoA7UkPGFb93RSTJQaULHk9491RKPWBgah0mdJVCRDo39+SebFWgf1cBC4OMVZrEmdUQYM1rwwgbGLAhorwPLQAA')
-    center / 100%;
-  mask-image: radial-gradient(
-    ellipse 53% 49% at 50% 47%,
-    black 56%,
-    transparent
-  );
-}
-.mv-closeup img,
-.mv-lid {
-  width: 100%;
-  height: 100%;
-}
-.mv-lid {
-  filter: drop-shadow(0 8px 15px #020002cc);
 }
 .mv-omen {
   z-index: 4;
@@ -51,7 +26,7 @@
 .mv-wake[data-closing] .mv-omen {
   animation: mv-inside 0.54s ease both;
 }
-.mv-wake[data-closing]:not([data-live]) .mv-closeup {
+.mv-wake[data-closing]:not([data-live]) .watcher-closeup {
   animation: mv-snuff 0.34s ease both;
 }
 @keyframes mv-snuff {
@@ -76,16 +51,11 @@
     opacity: 0;
   }
 }
-@media (max-aspect-ratio: 1/1) {
-  .mv-closeup {
-    width: 144vw;
-  }
-}
-.mv[data-reduced] :is(.mv-lid, .mv-omen) {
+.mv[data-reduced] :is(.watcher-lid, .mv-omen) {
   display: none;
 }
 @media (prefers-reduced-motion: reduce) {
-  .mv-lid,
+  .watcher-lid,
   .mv-omen {
     display: none;
   }

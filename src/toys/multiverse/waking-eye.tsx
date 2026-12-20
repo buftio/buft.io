@@ -1,17 +1,8 @@
 import { useLayoutEffect, useRef } from 'react'
 import type { Props } from './game'
-import Image from 'next/image'
+import EyePlate from '@/cameos/eye/plate'
+import { first, peek, drift, lid } from '@/cameos/eye/lid'
 import { rememberTitle } from './save'
-
-// Four arcs through the upper and lower lid of the trailer's eye at 0.6s.
-function lid(open: number) {
-  const y = (low: number, high: number) => Math.round(low + (high - low) * open)
-  return `M0 ${y(403, 453)}
-    Q200 ${y(497, 314)} 400 ${y(573, 225)}
-    Q600 ${y(657, 95)} 800 ${y(650, 130)}
-    Q1000 ${y(637, 123)} 1200 ${y(612, 229)}
-    Q1400 ${y(578, 330)} 1600 ${y(455, 498)} V-10 H0Z`
-}
 
 function Fires() {
   return (
@@ -41,10 +32,6 @@ function Fires() {
   )
 }
 
-const first = 0.21
-const peek = 0.45
-const drift = 1.6
-
 export function WakingEye({ run }: Props) {
   const { load, ready, settings, returning: brief, mode } = run.view
   const closing = mode === 'intro'
@@ -61,7 +48,8 @@ export function WakingEye({ run }: Props) {
     ) {
       return
     }
-    const elapsed = path.ownerSVGElement?.getCurrentTime() ?? 0
+    const cover = path.ownerSVGElement
+    const elapsed = cover?.getCurrentTime() ?? 0
     const from =
       lift.current || first + (peek - first) * Math.min(1, elapsed / drift)
     const to = ready ? 1 : load === 'game' ? 0.7 : 0.93
@@ -79,6 +67,8 @@ export function WakingEye({ run }: Props) {
       const fall = Math.min(1, ms / 255)
       lift.current = closing ? from * (1 - fall * fall) : rise
       path.setAttribute('d', lid(lift.current))
+      if (cover)
+        cover.style.opacity = String(Math.min(1, (1 - lift.current) * 11))
       if (closing ? fall < 1 : t < 1) id = requestAnimationFrame(frame)
     }
     frame(start)
@@ -92,76 +82,7 @@ export function WakingEye({ run }: Props) {
       data-closing={closing || undefined}
       aria-hidden
     >
-      <div className="mv-closeup">
-        <Image
-          unoptimized
-          loading="eager"
-          src="/stills/multiverse/wake.avif"
-          width="1440"
-          height="810"
-          fetchPriority="high"
-          alt=""
-        />
-        <svg className="mv-lid" viewBox="0 0 1600 900">
-          <defs>
-            <radialGradient id="mv-skin" cx=".48" cy=".88" r=".55">
-              <stop stopColor="#492923" />
-              <stop offset=".43" stopColor="#22171c" />
-              <stop offset=".86" stopColor="#07060a" />
-              <stop offset="1" stopColor="#020103" />
-            </radialGradient>
-            <linearGradient id="mv-kohl">
-              <stop stopColor="#010104" />
-              <stop offset=".38" stopColor="#ad6c36" />
-              <stop offset=".67" stopColor="#805642" />
-              <stop offset="1" stopColor="#010104" />
-            </linearGradient>
-          </defs>
-          <defs>
-            <path ref={blade} id="mv-brow" d={lid(first)}>
-              {!load && (
-                <animate
-                  attributeName="d"
-                  from={lid(first)}
-                  to={lid(peek)}
-                  dur={drift + 's'}
-                  fill="freeze"
-                />
-              )}
-            </path>
-          </defs>
-          <use
-            href="#mv-brow"
-            fill="url(#mv-skin)"
-            stroke="#0e0c0e"
-            strokeWidth="13"
-          />
-          <use
-            href="#mv-brow"
-            y="-7"
-            fill="none"
-            stroke="url(#mv-kohl)"
-            strokeWidth="5"
-          />
-          <use
-            href="#mv-brow"
-            y="-14"
-            fill="none"
-            stroke="#080607"
-            strokeOpacity=".61"
-            strokeWidth="22"
-            strokeDasharray="1 8 2 3 1 5 2 1 1 8"
-          />
-          <use
-            href="#mv-brow"
-            y="-68"
-            fill="none"
-            stroke="#080607"
-            strokeOpacity=".43"
-            strokeWidth="5"
-          />
-        </svg>
-      </div>
+      <EyePlate blade={blade} stir={!load} />
       <Fires />
     </div>
   )
