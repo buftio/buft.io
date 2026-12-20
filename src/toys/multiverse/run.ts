@@ -15,7 +15,7 @@ import {
   type Spot,
   type WindowName,
 } from './story/types.ts'
-import { fresh, defaults, readSave, writeSave } from './save.ts'
+import { fresh, defaults, readSave, seenTitle, writeSave } from './save.ts'
 import { filmLength, firstCut, shots } from './prologue.ts'
 import { Music } from './sound.ts'
 import { Watch } from './watch.ts'
@@ -27,6 +27,8 @@ type View = {
   mode: Mode
   save: Save
   settings: Settings
+  load?: 'game' | 'scene' | 'live'
+  returning?: boolean
   ready: boolean
   flat: boolean
   canResume: boolean
@@ -95,7 +97,9 @@ export class Run {
       canResume: !!save,
       settings,
       flat,
+      load: 'game',
       ready: flat || settings.quality === 'map',
+      returning: !!save || seenTitle(),
     })
   }
   get map() {
@@ -252,6 +256,7 @@ export class Run {
     this.area = chapter(s)
     this.update({
       mode: 'title',
+      returning: true,
       curtain: undefined,
       shot: 0,
       panel: undefined,

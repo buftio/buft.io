@@ -10,7 +10,6 @@ import {
   type ReactNode,
 } from 'react'
 import {
-  ChevronRight,
   Settings2,
   Volume2,
   VolumeX,
@@ -19,6 +18,7 @@ import {
 } from 'lucide-react'
 import { Ending } from './ending'
 import { Plates } from './plates'
+import { WakingEye } from './waking-eye'
 import { Run } from './run'
 import { binding, keyDown } from './keys'
 import { shots, filmLength } from './prologue'
@@ -84,29 +84,20 @@ function Opening({ run }: Props) {
       <Link className="mv-return mv-label" href="/" prefetch={false}>
         <ArrowLeft size={16} /> buft.io
       </Link>
-      <div className="mv-mast">
-        <Crest />
-        <Title />
-        <div className="mv-legend mv-label">A tale of nine worlds</div>
-        <button
-          className="mv-start"
-          onClick={() => run.start(canResume)}
-          disabled={!ready}
-        >
-          {ready
-            ? canResume
-              ? 'Continue'
-              : 'Begin the watch'
-            : 'Kindling the fire…'}
-          <ChevronRight size={19} />
-        </button>
-        {save && (
-          <div className="mv-resume">
-            {chapter(save).title} · {Math.floor(save.seconds / 60)} min{' '}
-            <button onClick={() => run.start()}>New game</button>
-          </div>
-        )}
-      </div>
+      <h1 className="sr-only">Someone Always Blinks</h1>
+      <button
+        className="mv-start"
+        onClick={() => run.start(canResume)}
+        disabled={!ready}
+      >
+        <span>{canResume ? 'Continue' : 'Begin the watch'}</span>
+      </button>
+      {save && (
+        <div className="mv-resume">
+          {chapter(save).title} · {Math.floor(save.seconds / 60)} min{' '}
+          <button onClick={() => run.start()}>New game</button>
+        </div>
+      )}
       <div className="mv-options">
         <button
           aria-label={settings.volume ? 'Mute sound' : 'Enable sound'}
@@ -137,7 +128,8 @@ function Film({ run }: Props) {
     let frame = 0
     const draw = () => {
       const s = run.since
-      const from = shots[shot][0],
+      const from =
+          shot === 0 && run.view.mode === 'intro' ? 0.68 : shots[shot][0],
         to = shots[shot + 1]?.[0] ?? filmLength
       const shade = Math.max(0, Math.min(1, (s - from) * 1.45, (to - s) * 1.65))
       const node = ref.current
@@ -146,7 +138,10 @@ function Film({ run }: Props) {
         node.style.setProperty('--track', String(s / filmLength))
         node.style.setProperty(
           '--glimmer',
-          String(Math.min(1, s * 0.6) * Math.max(0, Math.min(1, 8 - s))),
+          String(
+            Math.min(1, Math.max(0, s - from) * 0.6) *
+              Math.max(0, Math.min(1, 8 - s)),
+          ),
         )
       }
       frame = requestAnimationFrame(draw)
@@ -219,6 +214,7 @@ export function Game() {
   const view = useSyncExternalStore(run.subscribe, run.snapshot, run.snapshot)
   useJourney(run)
   const { mode, panel, settings, ready } = view
+  const eye = mode === 'title' || (mode === 'intro' && view.shot === 0)
   return (
     <main
       className="mv"
@@ -229,23 +225,14 @@ export function Game() {
       data-reduced={settings.reduced || undefined}
       data-flat={run.map || undefined}
     >
-      {!run.map && (
+      {view.load && !run.map && (
         <Fallback run={run}>
           <Stage run={run} />
         </Fallback>
       )}
-      {run.map ? (
-        <Plates run={run} />
-      ) : (
-        !ready && (
-          <div
-            className="mv-poster"
-            style={{ backgroundImage: 'url(/stills/multiverse/title.avif)' }}
-          />
-        )
-      )}
-      <div className="mv-frame" />
-      <div className="mv-overlay" inert={!!panel}>
+      {run.map && !eye && <Plates run={run} />}
+      {eye ? <WakingEye run={run} /> : <div className="mv-frame" />}
+      <div className="mv-overlay" inert={!!panel || !ready}>
         {mode === 'title' && <Opening run={run} />}
         {mode === 'intro' && <Film run={run} />}
         {mode === 'end' &&

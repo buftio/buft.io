@@ -1,9 +1,6 @@
 .mv[data-flat] .mv-poster {
   filter: brightness(0.55) saturate(0.93);
 }
-.mv[data-flat][data-mode='title'] .mv-poster {
-  filter: none;
-}
 .mv-atlas,
 .mv-chart {
   display: grid;
