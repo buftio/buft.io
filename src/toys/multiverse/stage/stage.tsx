@@ -185,6 +185,7 @@ function World({ run, low }: StageProps & { low: boolean }) {
           'embrace',
           'loom',
           'cake',
+          'kick',
           'return',
         ].includes(run.view.beat ?? '') && (
           <>
