@@ -14,6 +14,16 @@ import type { Props } from './game'
 export function Decide({ run }: Props) {
   const s = run.view.save
   const { open, wall, turns } = choices(s)
+  const cue = (pitch: number) => ({
+    onPointerEnter: (event: React.PointerEvent<HTMLButtonElement>) => {
+      if (!event.currentTarget.disabled && event.pointerType === 'mouse')
+        run.music.tone(pitch, 0.043, 0.58)
+    },
+    onFocus: (event: React.FocusEvent<HTMLButtonElement>) => {
+      if (event.currentTarget.matches(':focus-visible'))
+        run.music.tone(pitch, 0.043, 0.58)
+    },
+  })
   return (
     <section className="mv-sheet mv-decide">
       <button
@@ -30,12 +40,12 @@ export function Decide({ run }: Props) {
         {safe(s).toLocaleString('en-US')} villagers safe
       </p>
       <div className="mv-choice">
-        <button onClick={() => run.end('watch')}>
+        <button {...cue(293.66)} onClick={() => run.end('watch')}>
           <AlarmClock />
           <b>Keep the fire</b>
           <span>Sit down on the stone. Watch all nine fires yourself.</span>
         </button>
-        <button disabled={!wall} onClick={() => run.end('wall')}>
+        <button {...cue(220)} disabled={!wall} onClick={() => run.end('wall')}>
           <Flame />
           <b>Bank it under the jar</b>
           <span>
@@ -46,7 +56,11 @@ export function Decide({ run }: Props) {
                 : 'The glass only holds if all nine doors are shut.'}
           </span>
         </button>
-        <button disabled={!turns} onClick={() => run.end('turns')}>
+        <button
+          {...cue(440)}
+          disabled={!turns}
+          onClick={() => run.end('turns')}
+        >
           <HandHeart />
           <b>Give the fire away</b>
           <span>
@@ -71,7 +85,9 @@ function lines(n: number) {
     'Wick went with Pip.',
     'I took a lantern home.',
     'Through the only door we had never shut.',
-    n + ' fires on your lake. ' + n + ' on mine.',
+    n === 1
+      ? 'One fire on your lake. One on mine.'
+      : n + ' fires on your lake. ' + n + ' on mine.',
     'At first light, a fish jumped.',
     'He had kept his place for ten years.',
     'For the first time, he slept.',

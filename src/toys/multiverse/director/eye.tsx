@@ -5,7 +5,7 @@ import { lid } from '../stage/blink'
 import { ease, type Cue } from './take'
 import { mainTitle, rate } from './edit'
 
-const ocular = `
+export const ocular = `
 varying vec2 uv0;
 uniform float t, zoom, shut, many, dark, aspect;
 float n(vec2 p) {
@@ -46,7 +46,7 @@ void main(){
  fiber*=.5+grain*.75;
  fiber+=vec3(1.,.33,.05)*(.32+.76*fleck)*exp(-abs(r-.164)*83.);
  fiber+=vec3(.04,.135,.24)*smoothstep(.18,.275,r)*fleck;
- float pupil=.112+.003*cos(t*5.)+.013*many;
+ float pupil=.112+.003*cos(t*5.)+.013*min(1.,many);
  vec3 color=mix(vec3(.003,.002,.006),vec3(.021,.012,.018)+fiber*band,smoothstep(pupil,pupil+.009,radius));
  float white=noise2(p*vec2(62.,135.))*.11;
  vec3 sclera=mix(vec3(.046,.021,.038),vec3(.75,.42,.235),(.67-.6*x+white)*exp(-abs(x)*.84));
@@ -61,7 +61,8 @@ void main(){
    color+=vec3(.96,.63,.37)*exp(-80.*length((lens+vec2(.118,-.067))*vec2(.64,2.)));
  }else{
    for(int i=0;i<9;i++){
-     float id=float(i)-4.;
+     if(float(i)>=many)break;
+     float id=float(i)-(many-1.)*.5;
      vec2 center=vec2(id*.056,.018-.003*id*id+.025*cos(2.1*id));
      vec2 fire=(lens-center)*5.63;
      color+=spark(fire,float(i)*3.);
@@ -90,6 +91,7 @@ void main(){
  float hood=abs(p.x*.92)+abs(p.y-.067*x)*1.57;
  face*=1.-smoothstep(.36,.87,hood+.05*(folds-.5));
  gl_FragColor=vec4(face*(1.-dark),1.);
+ #include <colorspace_fragment>
 }`
 export function Eye({ take }: Cue) {
   const shader = useRef<ShaderMaterial>(null)
@@ -100,7 +102,7 @@ export function Eye({ take }: Cue) {
       shut: { value: 0 },
       dark: { value: 0 },
       aspect: { value: take.notes.square ? 1 : 1.777778 },
-      many: { value: take.id === 'nine' ? 1 : 0 },
+      many: { value: take.id === 'nine' ? 9 : 0 },
     }),
     [take],
   )
