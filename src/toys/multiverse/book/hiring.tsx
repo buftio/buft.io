@@ -1,4 +1,6 @@
-import { useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
+import { reactions, reactTo } from '../desk/reaction'
+import '../desk/hiring.css'
 import { FileCheck, Stamp } from 'lucide-react'
 import { candidates, vacancy, type Evidence } from '@/lib/hiring/candidates'
 import { gameReducer } from '@/lib/hiring/game'
@@ -30,6 +32,13 @@ const actions = [
   'Ask for documents',
 ]
 const labels = ['Stack', 'Project', 'Record', 'Register']
+function doubt(run: Props['run']) {
+  reactTo(run, 'doubt')
+  run.music.rustle(524, 0.16, 0.24)
+  run.music.tone(185, 0.084, 0.28)
+  run.music.tone(139, 0.083, 0.24, 0.11)
+}
+
 function Interview({ run }: Props) {
   const s = run.view.save
   const index = fileIndex(s),
@@ -39,9 +48,19 @@ function Interview({ run }: Props) {
   const [keep, select] = useState<boolean>()
   const [note, say] = useState('')
   const [correct, setCorrect] = useState(false)
+  const sheet = useRef<HTMLDivElement>(null)
+  const verdict = useRef<HTMLParagraphElement>(null)
+  useLayoutEffect(() => {
+    sheet.current?.scrollIntoView({ block: 'nearest' })
+    reactions.delete(run)
+  }, [run])
+  useLayoutEffect(() => {
+    if (note) verdict.current?.scrollIntoView({ block: 'nearest' })
+  }, [note])
   const next = () => {
     run.apply({ work: { round: round + 1 } })
-    run.music.rustle()
+    run.music.rustle(round === 3 ? 1450 : 820)
+    reactTo(run, round === 2 ? 'read' : 'answer')
     pick(undefined)
     select(undefined)
     say('')
@@ -50,13 +69,16 @@ function Interview({ run }: Props) {
     if (!choice || keep === undefined) return
     const failed = checkProof(index, round, choice, keep)
     say(failed)
-    if (!failed) {
+    if (failed) doubt(run)
+    else {
+      reactTo(run, 'leave')
       setCorrect(true)
       run.music.tone(160, 0.17, 0.166)
       run.music.bell(keep ? 6 : 3, 1.2)
     }
   }
   const file = () => {
+    run.music.rustle(1300, 0.21, 0.39)
     run.apply({ work: { file: index + 1, round: 0 } })
     if (index === candidates.length - 1) {
       run.close()
@@ -65,7 +87,7 @@ function Interview({ run }: Props) {
   }
   const records = interview.slice(0, round)
   return (
-    <div className="mv-dossier">
+    <div className="mv-dossier" ref={sheet}>
       <div className="mv-label">
         File {index + 1} / {candidates.length} · asks {c.ask}
       </div>
@@ -81,9 +103,9 @@ function Interview({ run }: Props) {
       </div>
       {correct ? (
         <>
-          <div className="mv-seal" data-kept={keep}>
+          <output className="mv-seal" data-kept={keep}>
             {keep ? 'Shortlist' : 'Referred'}
-          </div>
+          </output>
           <p>{c.review}</p>
           <button className="mv-ink" onClick={file}>
             {index === candidates.length - 1
@@ -109,8 +131,11 @@ function Interview({ run }: Props) {
                 key={key}
                 aria-label={'Cite ' + labels[i]}
                 disabled={round < 3}
+                aria-pressed={choice === key}
                 data-picked={choice === key}
                 onClick={() => {
+                  run.music.rustle(1560, 0.105, 0.16)
+                  reactTo(run, 'read')
                   pick(key)
                   say('')
                 }}
@@ -134,8 +159,10 @@ function Interview({ run }: Props) {
               <div className="mv-row">
                 <div className="mv-picks">
                   <button
+                    aria-pressed={keep === true}
                     data-picked={keep === true}
                     onClick={() => {
+                      run.music.tone(394, 0.065, 0.17)
                       select(true)
                       say('')
                     }}
@@ -143,8 +170,10 @@ function Interview({ run }: Props) {
                     Shortlist
                   </button>
                   <button
+                    aria-pressed={keep === false}
                     data-picked={keep === false}
                     onClick={() => {
+                      run.music.tone(394, 0.065, 0.17)
                       select(false)
                       say('')
                     }}
@@ -162,7 +191,7 @@ function Interview({ run }: Props) {
                 </button>
               </div>
               {note && (
-                <p aria-live="polite" className="mv-verdict">
+                <p ref={verdict} aria-live="polite" className="mv-verdict">
                   {note}
                 </p>
               )}
@@ -185,6 +214,7 @@ function Offer({ run }: Props) {
   const [ok, agree] = useState(false)
   const test = () => {
     if (price > money) {
+      doubt(run)
       say(
         'There are only ' +
           money +
@@ -199,7 +229,10 @@ function Offer({ run }: Props) {
     const f = g.files[index]
     agree(!!f.agreed)
     say(f.reply)
-    run.music.rustle()
+    if (f.agreed) {
+      reactTo(run, 'agree')
+      run.music.bell(5, 0.84)
+    } else doubt(run)
   }
   const hire = () => {
     run.apply({ flag: c.id, work: { [key]: price } })
@@ -238,9 +271,11 @@ function Offer({ run }: Props) {
       <div className="mv-picks">
         {[100, 105, 110, 115, 120].map((v) => (
           <button
+            aria-pressed={price === v}
             data-picked={price === v}
             key={v}
             onClick={() => {
+              run.music.tone(320 + (v - 100) * 6, 0.057, 0.193)
               set(v)
               agree(false)
               say('')
@@ -267,6 +302,12 @@ function Offer({ run }: Props) {
   )
 }
 export function Hiring({ run }: Props) {
+  useLayoutEffect(
+    () => () => {
+      reactions.delete(run)
+    },
+    [run],
+  )
   const n = number(run.view.save, 'file')
   return n < candidates.length ? (
     <Interview key={n} run={run} />

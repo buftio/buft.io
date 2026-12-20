@@ -20,6 +20,15 @@ import {
   type Save,
 } from './types.ts'
 
+export const paperStacks = [
+  [2.81, -1.4, 107, 18],
+  [-2.9, -1.1, 402, 16],
+  [2.77, 1.18, 112, 21],
+  [-2.63, 1.36, 157, 19],
+  [-2.33, 4.24, 402, 16],
+  [2.32, 4.73, 473, 13],
+] as const
+
 export const interview = [
   'technical',
   'project',
@@ -128,6 +137,8 @@ export function desk(s: Save): Chapter {
       [-0.32, -0.85, 0.96],
       [0.86, -0.85, 0.94],
       [1.89, -0.85, 0.86],
+      [0.67, -2.5, 0.63],
+      ...paperStacks.map(([x, z]): [number, number, number] => [x, z, 0.49]),
       [-6, -3.86, 0.72],
       [6, -3.86, 0.72],
       [0, -5.31, 1],
