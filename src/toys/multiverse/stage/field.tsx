@@ -1,4 +1,4 @@
-import { Gaze } from './gaze'
+import { MawEye } from './cast/maw'
 import { useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as T from 'three'
@@ -145,7 +145,7 @@ export function Field({ run }: StageProps) {
         )
       })}
       <group ref={eye} visible={false}>
-        <Gaze run={run} />
+        <MawEye run={run} />
       </group>
     </group>
   )

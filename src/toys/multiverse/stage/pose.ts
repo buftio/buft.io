@@ -66,7 +66,7 @@ export function joints(body: T.Object3D) {
       t: number,
       lit: boolean,
       hug: number,
-      glance: number,
+      glance = 0,
       acting?: Acting,
     ) {
       const { lift = 0, nod = 0, win = 0, miss = 0 } = acting ?? {}

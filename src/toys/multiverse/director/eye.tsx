@@ -1,25 +1,16 @@
+import { useRef } from 'react'
 import type { ShaderMaterial } from 'three'
-import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { ocular } from '../stage/iris'
+import { Iris } from '../stage/iris'
 import { ease, type Cue } from './take'
 import { mainTitle, rate } from './edit'
 
 export function Eye({ take }: Cue) {
   const shader = useRef<ShaderMaterial>(null)
-  const params = useMemo(
-    () => ({
-      t: { value: 0 },
-      zoom: { value: 0.51 },
-      shut: { value: 0 },
-      dark: { value: 0 },
-      aspect: { value: take.notes.square ? 1 : 1.777778 },
-      many: { value: take.id === 'nine' ? 1 : 0 },
-    }),
-    [take],
-  )
   useFrame(() => {
     const uniforms = shader.current!.uniforms
+    uniforms.aspect.value = take.notes.square ? 1 : 1.777778
+    uniforms.many.value = take.id === 'nine' ? 1 : 0
     const last = take.id === 'nine'
     const frame = take.screen * rate
     uniforms.t.value = take.s
@@ -33,17 +24,5 @@ export function Eye({ take }: Cue) {
       ? ease(frame, mainTitle.black - 10, mainTitle.black)
       : 0
   })
-  return (
-    <mesh frustumCulled={false}>
-      <planeGeometry args={[2, 2]} />
-      <shaderMaterial
-        ref={shader}
-        uniforms={params}
-        depthTest={false}
-        depthWrite={false}
-        vertexShader={`varying vec2 uv0;void main(){uv0=position.xy;gl_Position=vec4(uv0,0.,1.);}`}
-        fragmentShader={ocular}
-      />
-    </mesh>
-  )
+  return <Iris shader={shader} />
 }

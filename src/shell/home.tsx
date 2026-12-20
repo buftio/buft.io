@@ -28,6 +28,10 @@ import { GardenStart } from '../lake/start'
 import { Soundscape } from './soundscape'
 import { Brand } from './brand'
 
+let homecoming:
+  | { night: boolean; paperBoat: boolean; ambient: boolean }
+  | undefined
+
 let motionQuery: MediaQueryList | undefined
 const getMotionQuery = () =>
   (motionQuery ??= window.matchMedia('(prefers-reduced-motion: reduce)'))
@@ -92,7 +96,13 @@ export function Home({ initial = null }: { initial?: number | null }) {
       main.removeEventListener('pointerdown', intent)
     }
   }, [])
-  const [paperBoat, setPaperBoat] = useState(false)
+  const [returning] = useState(() =>
+    initial === null ? homecoming : undefined,
+  )
+  useEffect(() => {
+    homecoming = undefined
+  }, [])
+  const [paperBoat, setPaperBoat] = useState(returning?.paperBoat ?? false)
   const [flat, setFlat] = useState(false)
   const [active, setActive] = useState(-1)
   const [preview, setPreview] = useState<number | null>(null)
@@ -306,7 +316,8 @@ export function Home({ initial = null }: { initial?: number | null }) {
       window.history.replaceState(null, '', `/${hash}`)
   }, [active, selected])
 
-  const [night, setNight] = useState(false)
+  const [ambient, setAmbient] = useState(returning?.ambient ?? false)
+  const [night, setNight] = useState(returning?.night ?? false)
   useAnalytics(selected === null ? 'home' : projects[selected].id)
   const spin = useSpin(navigate, selected === null)
   useGardenInput(navigate, openProject, selected === null, travel)
@@ -359,6 +370,9 @@ export function Home({ initial = null }: { initial?: number | null }) {
             visited={visited}
             flat={flat}
             onUnavailable={setFlat}
+            onFollow={() => {
+              homecoming = { night, paperBoat, ambient }
+            }}
             preview={preview}
             onPreview={setPreview}
             night={night}
@@ -400,7 +414,12 @@ export function Home({ initial = null }: { initial?: number | null }) {
               >
                 {night ? <Sun size={18} /> : <Moon size={18} />}
               </button>
-              <Soundscape active={active} paused={isOpen} />
+              <Soundscape
+                active={active}
+                paused={isOpen}
+                enabled={ambient}
+                toggle={setAmbient}
+              />
             </div>
           </nav>
         </header>

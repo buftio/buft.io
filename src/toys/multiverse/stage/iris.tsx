@@ -1,10 +1,14 @@
+import { useMemo, type RefObject } from 'react'
+import type { ShaderMaterial } from 'three'
+
 const lid = `
     float upper=.29-.46*x*x+.015*sin(x*4.+1.)-.035*x+breath;
     float lower=-.233+.316*x*x-.035*x+.009*sin(x*8.);
     upper=mix(upper,lower-.015,shut);
     float rim=min(upper-p.y,p.y-lower);
 `
-export const ocular = `
+
+const ocular = `
 varying vec2 uv0;
 uniform float t, zoom, shut, many, dark, aspect;
 float n(vec2 p) {
@@ -88,5 +92,50 @@ void main(){
  face*=1.-.8*(1.-smoothstep(.006,.035,abs(line+.007)))*smoothstep(.25,.86,lashes);
  float hood=abs(p.x*.92)+abs(p.y-.067*x)*1.57;
  face*=1.-smoothstep(.36,.87,hood+.05*(folds-.5));
+ #ifdef LIVE_EYE
+   vec2 center=p*vec2(.57,1.);
+   float vignette=max(.03,1.-dot(center,center)*1.023);
+   vec3 glow=vec3(1.,.5,.18)*.135*exp(-length(iris+vec2(.027,.012))*12.);
+   vec3 c=(face+glow*smoothstep(.0,.105,rim))*vec3(1.04,.975,.995)*.91*vignette;
+   c=c*(2.25*c+.17)/(c*(2.21*c+.87)+.17);
+   c=pow(max(c,vec3(.000002)),vec3(.477));
+   face=c*(1.081-.08*c)-.02+vec3(.004,.009,.023)*(1.-c);
+ #endif
  gl_FragColor=vec4(face*(1.-dark),1.);
 }`
+
+function iris() {
+  return {
+    t: { value: 0.6 },
+    zoom: { value: 0.4924 },
+    shut: { value: 0 },
+    dark: { value: 0 },
+    aspect: { value: 16 / 9 },
+    many: { value: 0 },
+  }
+}
+
+export function Iris({
+  shader,
+  live = false,
+}: {
+  shader: RefObject<ShaderMaterial | null>
+  live?: boolean
+}) {
+  const uniforms = useMemo(() => iris(), [])
+  return (
+    <mesh frustumCulled={false} renderOrder={999}>
+      <planeGeometry args={[2, 2]} />
+      <shaderMaterial
+        ref={shader}
+        defines={live ? { LIVE_EYE: 1 } : undefined}
+        uniforms={uniforms}
+        transparent
+        depthTest={false}
+        depthWrite={false}
+        vertexShader={`varying vec2 uv0;void main(){uv0=position.xy;gl_Position=vec4(uv0,0.,1.);}`}
+        fragmentShader={ocular}
+      />
+    </mesh>
+  )
+}

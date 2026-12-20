@@ -25,6 +25,7 @@ const lantern = {
 const centres = projects.map((_, i) => projectPosition(i))
 
 export function Lotuses({
+  echo,
   active,
   preview,
   onPreview,
@@ -115,6 +116,7 @@ export function Lotuses({
       >
         <planeGeometry />
         <ReflectionMaterial
+          echo={echo}
           lights={lantern}
           blooms={blooms}
           ripples={ripples}

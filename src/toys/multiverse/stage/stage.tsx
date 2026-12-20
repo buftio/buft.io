@@ -1,7 +1,7 @@
 'use client'
 
-import { Canvas, useFrame } from '@react-three/fiber'
-import { Suspense, useMemo, useRef } from 'react'
+import { Canvas, useFrame, useLoader, useThree } from '@react-three/fiber'
+import { Suspense, useEffect, useMemo, useRef } from 'react'
 import * as T from 'three'
 import { LastLight } from './cast/last-light'
 import { Blink } from './blink'
@@ -21,7 +21,9 @@ import { Imprints } from './imprints'
 import { Pitch } from './pitch'
 import { Cafe } from './cafe'
 import { Shore } from './shore'
-import { ease, mix, type StageProps } from './craft'
+import { rockModel, sittingModel } from '@/lib/models'
+import { ease, mix, warmModel, type StageProps } from './craft'
+import { Gaze } from './gaze'
 
 const daySky = new T.Color('#ffe7d0'),
   nightSky = new T.Color('#9bbaff')
@@ -194,7 +196,28 @@ function World({ run, low }: StageProps & { low: boolean }) {
     </>
   )
 }
+function Context({ run }: StageProps) {
+  const canvas = useThree((state) => state.gl.domElement)
+  useEffect(() => {
+    const lost = (event: Event) => {
+      event.preventDefault()
+      run.update({ flat: true, ready: true })
+    }
+    canvas.addEventListener('webglcontextlost', lost)
+    return () => canvas.removeEventListener('webglcontextlost', lost)
+  }, [run, canvas])
+  return null
+}
+
 export default function Stage({ run }: StageProps) {
+  const { mode, shot } = run.view
+  const eye = mode === 'title' || (mode === 'intro' && shot === 0)
+  useEffect(() => {
+    if (run.view.mode !== 'title') return
+    warmModel(sittingModel)
+    warmModel(rockModel)
+    useLoader.preload(T.TextureLoader, '/valley.webp')
+  }, [run])
   const quality = run.view.settings.quality
   const low =
     quality === 'low' ||
@@ -203,6 +226,10 @@ export default function Stage({ run }: StageProps) {
   return (
     <div className="mv-floor">
       <Canvas
+        frameloop={eye ? 'demand' : 'always'}
+        onCreated={() => {
+          if (run.view.mode === 'title') run.update({ load: 'scene' })
+        }}
         shadows={low ? false : 'percentage'}
         dpr={low ? 1 : [1, 1.5]}
         flat
@@ -213,8 +240,9 @@ export default function Stage({ run }: StageProps) {
         }}
         camera={{ position: [0, 2, 7], near: 0.04, far: 170, fov: 41 }}
       >
+        <Context run={run} />
         <Suspense fallback={null}>
-          <World run={run} low={low} />
+          {eye ? <Gaze run={run} /> : <World run={run} low={low} />}
         </Suspense>
       </Canvas>
     </div>
