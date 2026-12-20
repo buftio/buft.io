@@ -93,7 +93,7 @@ export function whaleRib(m: Model) {
     )
   }
 }
-export function greatWall(m: Model) {
+export function greatWall(m: Model, lamps = true) {
   const rnd = random(965)
   for (let i = 0; i < 6; i++)
     for (let j = -3; j <= 3; j++) {
@@ -114,7 +114,7 @@ export function greatWall(m: Model) {
     m.drum(stone, [d * 3.6, 3.51, 0], 1.29, 0.29)
     m.drum('#61415a', [d * 3.6, 4.46, 0], 1.45, 1.77, undefined, 0.2, 0.03, 9)
     m.box(wood, [d * 1.61, 1.39, 1.01], [0.21, 2.9, 0.22])
-    lantern(m, [d * 1.96, 1.9, 1.03], 1.47)
+    if (lamps) lantern(m, [d * 1.96, 1.9, 1.03], 1.47)
     banner(m, [d * 3.6, 5.3, 0], 0.97, thread)
   }
   m.box('#4f2b35', [0, 1.91, 1.16], [3.55, 1.74, 0.21])

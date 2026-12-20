@@ -23,6 +23,9 @@ import { Harbour, portCamera } from './harbour'
 import { Registry, officeCamera, nightWatch } from './office'
 import { Nursery, wardCamera } from './infirmary'
 import { Laboratory, optics } from './glasshouse'
+import { battle, Siege, siegeCamera } from './siege'
+import { pause, LastLamp, watchCamera } from './lantern'
+import { Dawnhold, royalCamera, ford } from './dawnhold'
 import { Eye } from './eye'
 
 const sets = [
@@ -51,6 +54,7 @@ export function block(t: Take) {
   if (t.shot.chapter === 1) salon(t)
   if (t.shot.chapter === 3) crossing(t)
   if (t.shot.chapter === 5) nightWatch(t)
+  if (t.shot.chapter === 8) ford(t)
   t.block(t.notes.state ?? {})
 }
 export function frame(t: Take) {
@@ -79,6 +83,9 @@ export function frame(t: Take) {
   if (t.shot.chapter === 5) return officeCamera(t)
   if (t.shot.chapter === 6) return wardCamera(t)
   if (t.shot.chapter === 7) return optics(t)
+  if (battle.includes(t.id)) return siegeCamera(t)
+  if (pause.includes(t.id)) return watchCamera(t)
+  if (t.shot.chapter === 8) return royalCamera(t)
   t.look(see([2, 1.35, 8], [0, 1.1, 0], 32, 19))
 }
 function Lamps({ take: t }: Cue) {
@@ -129,11 +136,6 @@ function Lamps({ take: t }: Cue) {
 function Stage({ take }: Cue) {
   const { run } = take
   const { hero, guest } = take.notes
-  if (take.shot.chapter === 3) return <Toll take={take} />
-  if (take.shot.chapter === 4) return <Harbour take={take} />
-  if (take.shot.chapter === 5) return <Registry take={take} />
-  if (take.shot.chapter === 6) return <Nursery take={take} />
-  if (take.shot.chapter === 7) return <Laboratory take={take} />
   const Room = sets[run.view.save.chapter]
   return (
     <>
@@ -157,6 +159,14 @@ function Venue({ take }: Cue) {
   if (id === 'iris') return <Crossing run={run} />
   if (take.shot.chapter === 2) return <Stadium take={take} />
   if (take.shot.chapter === 1) return <Glite take={take} />
+  if (take.shot.chapter === 3) return <Toll take={take} />
+  if (take.shot.chapter === 4) return <Harbour take={take} />
+  if (take.shot.chapter === 5) return <Registry take={take} />
+  if (take.shot.chapter === 6) return <Nursery take={take} />
+  if (take.shot.chapter === 7) return <Laboratory take={take} />
+  if (battle.includes(id)) return <Siege take={take} />
+  if (pause.includes(id)) return <LastLamp take={take} />
+  if (take.shot.chapter === 8) return <Dawnhold take={take} />
   return <Stage take={take} />
 }
 export function Company({ take }: Cue) {

@@ -32,7 +32,7 @@ import {
 
 import { joints } from './pose'
 const hand = new T.Vector3()
-function cage(m: Model) {
+export function cage(m: Model) {
   const bronze = '#743c27'
   m.ring(bronze, [0, -0.08, 0], 0.094)
   m.drum(ink, [0, -0.168, 0], 0.205, 0.1, undefined, 0.45, 0.12, 9)

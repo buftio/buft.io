@@ -226,13 +226,14 @@ export function wandGeometry() {
   return merged(parts)
 }
 
-export function pipGeometry() {
+export function pipGeometry(carrying = true) {
   const parts: G[] = []
   body(parts, C.pip)
   const cap = new THREE.ConeGeometry(0.4, 0.95, 12)
   cap.rotateZ(0.9)
   parts.push(part(cap, C.mint, 0.2, 1.12, 0))
   parts.push(part(sphere(0.12, 8, 6), C.white, 0.6, 1.25, 0))
+  if (!carrying) return merged(parts)
   parts.push(part(cyl(0.02, 0.02, 1.0, 5), C.ink, -0.48, 0.75, 0.15, 0, 0.5))
   const snuff = new THREE.ConeGeometry(0.13, 0.2, 8, 1, true)
   parts.push(part(snuff, C.ink, -0.72, 1.18, 0.15, 0, 0.5 + Math.PI))

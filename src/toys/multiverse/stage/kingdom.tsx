@@ -38,7 +38,7 @@ import { greatWall, whaleRib, academy, village, relief } from './citadel'
 import { Field } from './field'
 import { glassBead } from './visits'
 
-function queen(m: Model) {
+export function queen(m: Model) {
   m.drum('#ac295e', [0, 0.26, 0], 0.48, 0.51, undefined, 0.211, 0.34)
   m.oval('#812989', [0, 0.602, 0], [0.426, 0.431, 0.42])
   m.ring(gold, [0, 0.933, 0], 0.27, up)
@@ -61,7 +61,7 @@ function queen(m: Model) {
   m.oval(gold, [0, 0.314, 0.375], [0.118, 0.121, 0.062])
   m.oval('#812989', [-0.38, 0.433, 0.2], [0.139, 0.19, 0.144])
 }
-function hand(m: Model) {
+export function hand(m: Model) {
   m.rod('#ac295e', [0, 0, 0], [0.03, 0.298, 0.01], 0.118)
   m.oval('#b55dc5', [0.03, 0.416, 0.01], [0.126, 0.151, 0.11])
   m.ring(gold, [0.03, 0.28, 0.005], 0.116, up)
@@ -104,7 +104,7 @@ function redBooth() {
 function greenBooth() {
   return stallGeometry(1)
 }
-function Bazaar({ run }: StageProps) {
+export function Bazaar({ run }: StageProps) {
   const bought = owns(run.view.save, 'Glass jar')
   return (
     <group position={[8.78, 0, 2.21]} rotation-y={-0.57}>

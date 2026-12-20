@@ -23,7 +23,7 @@ import {
   type StageProps,
 } from './craft'
 
-function table(m: Model) {
+export function table(m: Model) {
   m.drum(ink, [0, 0.37, 0], 1.36, 0.74, undefined, 0.22, 0.84, 12)
   m.drum(wood, [0, 0.8, 0], 1.66, 0.194)
   m.drum('#24525b', [0, 0.912, 0], 1.54, 0.077)
@@ -49,7 +49,7 @@ function table(m: Model) {
   m.drum('#612344', [0, 0.978, 0], 0.51, 0.045)
   m.ring('#b33857', [0, 1, 0], 0.46, up)
 }
-function post(m: Model) {
+export function post(m: Model) {
   m.drum(ink, [0, 0.051, 0], 0.19, 0.151)
   m.drum(pine, [0, 0.26, 0], 0.164, 0.41, undefined, 0.09, 0.099)
   m.drum(gold, [0, 0.404, 0], 0.17, 0.06)
