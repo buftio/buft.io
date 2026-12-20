@@ -5,9 +5,10 @@ import { pier, beacon, Freight } from '../stage/port'
 import { LakeWater } from '../stage/lake-water'
 import { grocer, registry, skyTown } from '../stage/shops'
 import { type Model } from '@/three/clay/shaded/model'
-import { SetPiece, Halo } from '../stage/craft'
+import { SetPiece, Halo, finishClay } from '../stage/craft'
 import { Sky } from './horizon'
 import { Motes } from './effects'
+import { gallery } from './gallery'
 import { Tabby, Silk } from './animals'
 import { ease, move, see, orbit, type Cue, type Take, type V } from './take'
 
@@ -41,29 +42,34 @@ export function portCamera(t: Take) {
     )
   }
   if (id === 'beacon') {
-    const flash = Math.exp(-(((s - 2) / 0.091) ** 2)),
-      white =
-        ease(s, 1.912, 2) *
-        (1 - 0.84 * ease(s, 2.014, 2.24) + 0.84 * ease(s, 2.311, 2.52))
+    const flash = Math.exp(-(((s - 2) / 0.076) ** 2)),
+      white = ease(s, 1.912, 2) * (1 - 0.72 * ease(s, 2.016, 2.41))
     t.grade({
       warmth: 0.224,
       sat: 1.15,
       exposure: 0.758,
       glow: 0.42,
       gain: 1 + 2.79 * white,
-      flare: [0.5 + (s - 2) * 1.68, 0.484, flash * 5.08 + white * 2.29],
+      flare: [
+        0.5 + Math.min(0.425, (s - 2) * 1.68),
+        0.484,
+        flash * 5.08 + white * 1.67,
+      ],
     })
-    return t.look(
-      orbit(
-        lamp,
-        5.66 - 1.62 * p,
-        phase(p),
-        3.77 + 1.41 * p,
-        33,
-        9,
-        0.116 - 0.195 * p,
-      ),
+    const rack = ease(s, 0.676, 1.18) * (1 - ease(s, 1.85, 2.016))
+    const lens = orbit(
+      lamp,
+      5.66 - 1.62 * p,
+      phase(p),
+      3.77 + 1.41 * p,
+      33,
+      10 + 5 * rack,
+      0.116 - 0.195 * p,
     )
+    const [x, y, z] = lens.from
+    const cat = Math.hypot(x + 0.65, y - 5.117, z + 2.432)
+    lens.focus += (cat - lens.focus) * rack
+    return t.look(lens)
   }
   const flash = Math.exp(-(((s - 0.6) / 0.088) ** 2))
   t.grade({
@@ -177,7 +183,9 @@ function Beam({ take: t }: Cue) {
           distance={25}
           color="#ffbd50"
         />
-        <Halo at={[0, 0, 0.51]} color="#ffdc6f" size={2.2} strength={0.48} />
+        {t.id !== 'beacon' && (
+          <Halo at={[0, 0, 0.51]} color="#ffdc6f" size={2.2} strength={0.48} />
+        )}
         {[0.116, 0.215, 0.307].map((spread, i) => (
           <mesh
             key={spread}
@@ -312,6 +320,14 @@ function Driftwood({ take: t }: Cue) {
 
 function Dock({ take: t }: Cue) {
   const cargo = useRef<T.Group>(null)
+  const tower = useRef<T.Group>(null)
+  useLayoutEffect(() => {
+    if (t.id !== 'beacon') return
+    tower.current!.traverse((o) => {
+      if (o instanceof T.Mesh && o.material === finishClay.lights)
+        o.visible = false
+    })
+  }, [t.id])
   const train = t.id === 'train'
   useLayoutEffect(() => {
     const coach = cargo.current!.children[0].children[0] as T.Mesh
@@ -369,14 +385,27 @@ function Dock({ take: t }: Cue) {
           />
         </>
       )}
-      <SetPiece build={beacon} position={[-1.45, -0.72, -3.45]} scale={1.24} />
+      <group ref={tower}>
+        <SetPiece
+          build={beacon}
+          position={[-1.45, -0.72, -3.45]}
+          scale={1.24}
+        />
+      </group>
+      {t.id === 'beacon' && (
+        <SetPiece
+          build={gallery}
+          position={[-0.8796, -0.72, -3.9212]}
+          scale={1.24}
+        />
+      )}
       <group ref={cargo}>
         <Freight run={t.run} />
       </group>
       {!train && (
         <>
           <group
-            position={[-0.408, 4.74, -2.77]}
+            position={[-0.408, t.id === 'beacon' ? 4.92 : 4.74, -2.77]}
             rotation-y={0.719}
             scale={0.6}
           >
