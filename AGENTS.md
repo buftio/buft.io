@@ -1,6 +1,6 @@
 # buft.io
 
-A portfolio: a home lake with nine lotuses, each opening a 3D world for one CV job, plus a carving toy at `/play/carving`. Next + react-three-fiber, deployed as an OpenNext Cloudflare Worker. `docs/valley.md` is the runbook: how the lake, travel and bakes work and how to measure them.
+A portfolio: a home lake with nine lotuses, each opening a 3D world for one CV job, plus a carving toy at `/play/carving` and the adventure _Someone Always Blinks_ at `/play/multiverse`. Next + react-three-fiber, deployed as an OpenNext Cloudflare Worker. `docs/valley.md` is the runbook: how the lake, travel and bakes work and how to measure them.
 
 ## The folder rule
 
@@ -23,6 +23,7 @@ A folder is named after **who uses it**, not after the world it was first writte
 | change the moth, microscope, football, boat or shortcake that recur across worlds         | `src/cameos/<name>/` (the football is `kickabout/`)                                                                                                                                                                                                                                                                                                                                                                                                              |
 | change the rug model or the workshop save                                                 | `src/carpet/`                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | change the carving toy or the water garden                                                | `src/toys/carving/`, `src/toys/water/` (`water-garden.tsx` mounts it); the route and its CSS (`stone.css`, `water-garden.css`) are `src/app/play/carving/`                                                                                                                                                                                                                                                                                                       |
+| change the footprints, the eye or Someone Always Blinks                                   | `src/lake/other-shore.tsx`, `src/cameos/eye/`, `src/toys/multiverse/` and `src/app/play/multiverse/`. See `docs/valley.md` and `docs/multiverse-director.md`.                                                                                                                                                                                                                                                                                                    |
 | change the header, caption, trail or page-wide CSS                                        | `src/shell/`; `src/styles/` is loaded by `src/app/layout.tsx` in cascade order                                                                                                                                                                                                                                                                                                                                                                                   |
 
 ## Class prefixes
@@ -46,10 +47,10 @@ Each world's CSS owns one prefix. `rg <prefix>` lands mostly in that world's fol
 
 These look like names you could tidy, but something outside the file reads them. Change one only together with every reader.
 
-- **DOM attributes the checks read**: `data-loading`, `data-crossing`, `data-ready`, `data-live`, `data-project`, `data-path` and the rest of the `data-*` and class selectors in `scripts/check-*.cjs` and `scripts/capture-*.cjs`. Rename a class or attribute, then `rg` it in `scripts/`.
-- **Storage keys** (visitors' saved state): `buft.marketdata.workshop.v1` (the AKTS workshop, kept as `workshopKey`), `buft.harbor.v1`, `buft.spring.v1`, `buft.carving.v1`, `buft.stone.v1`, `buft.docking.v1`, `buft.lake.visited.v1`, `buft.lake.assembled.v1` (per tab), `buft.valley.v1.*`.
+- **DOM attributes the checks read**: `data-loading`, `data-crossing`, `data-ready`, `data-live`, `data-closing`, `data-project`, `data-path` and the rest of the `data-*` and class selectors in `scripts/check-*.cjs` and `scripts/capture-*.cjs`. Rename a class or attribute, then `rg` it in `scripts/`.
+- **Storage keys** (visitors' saved state): `buft.marketdata.workshop.v1` (the AKTS workshop, kept as `workshopKey`), `buft.harbor.v1`, `buft.spring.v1`, `buft.carving.v1`, `buft.stone.v1`, `buft.docking.v1`, `buft.lake.visited.v1`, `buft.lake.assembled.v1` (per tab), `buft.multiverse.v1` (settings and game in local storage, first opening seen in session storage), `buft.valley.v1.*`.
 - **Object names** that checks look up with `getObjectByName` (e.g. `Learner`, `TutorHead`, `loom-roller`, `freight`). Checks also count renders through three's `window.__THREE_DEVTOOLS__` hook, so keep scenes on stock renderers.
-- **URLs**: `/`, `/p/<slug>`, `#cafe`, `#pitch`, `/play/carving`, `#water`, and every asset under `/stills`, `/valley`, `/garden-*` and the card art in `src/app/p/card-art/`.
+- **URLs**: `/`, `/p/<slug>`, `#cafe`, `#pitch`, `/play/carving`, `#water`, `/play/multiverse`, and every asset under `/stills`, `/valley`, `/garden-*` and the card art in `src/app/p/card-art/`.
 - **Analytics ids**: the page ids passed to `track`/`measurePage` in `src/lib/visit.ts` (`home`, world ids, `cv`, `thanks`, `carving`) and their event names; see `docs/posthog.md`.
 - **node --test reach**: every `src` file a test or script imports (directly or through its imports) uses relative imports with an explicit `.ts` and no `@/`, because Node cannot resolve the alias. `scripts/bake-deposits.mjs` builds EPAM's `war/` code from a string and writes `fat-deposits.json` beside it.
 
@@ -65,4 +66,5 @@ These look like names you could tidy, but something outside the file reads them.
   - `three/`, `lake/lotus/miniatures/`: `check-miniatures`, `check-idle-miniatures`, `check-life-miniatures`, `check-sets`, `check-idle-sets`, `check-life-sets`
   - worlds: EPAM `check-epam`; EPAM + MarketData `check-idle-port`; Kontur `check-conveyors`, `check-idle-kontur`; Kontur + MarketData `check-port-town`, `check-life-port`; Lumiprobe `check-prints`; Quantori `check-controls`; AKTS and `carpet/` `check-workshop`
   - `toys/`: `check-carving`, `check-water-garden`
+  - the lake door and the opening eye use `check-other-shore`. `check-multiverse` plays the story through the last chapter.
   - `check-life-port` has a timing flake: rerun it once alone before believing a failure.

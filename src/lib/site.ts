@@ -3,6 +3,7 @@ export const contactEmail = 'igor@buft.io'
 export const role = 'Staff software engineer'
 export const homeTitle = `Igor Ostanin — ${role} at Wabi`
 export const shrinePath = '/play/carving'
+export const multiversePath = '/play/multiverse'
 
 export const profiles = [
   { label: 'LinkedIn', href: 'https://www.linkedin.com/in/buftio' },

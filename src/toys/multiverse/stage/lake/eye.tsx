@@ -1,27 +1,19 @@
-import { useMemo, useRef } from 'react'
+import { useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import type { ShaderMaterial } from 'three'
-import { ocular } from '../../director/eye'
+import { Iris } from '../iris'
 import { ease, type StageProps } from '../craft'
 
 export function LastLook({ run }: StageProps) {
   const ref = useRef<ShaderMaterial>(null)
-  const uniforms = useMemo(
-    () => ({
-      t: { value: 0 },
-      zoom: { value: 0.44 },
-      shut: { value: 0 },
-      dark: { value: 0 },
-      aspect: { value: 1 },
-      many: { value: run.view.save.doors.filter(Boolean).length },
-    }),
-    [run],
-  )
+  const count = run.view.save.doors.filter(Boolean).length
   useFrame(({ size }) => {
     if (!ref.current) return
     const s = run.since - 44.68
     const u = ref.current.uniforms
     ref.current.visible = s >= 0
+    u.many.value = 1
+    u.fireCount.value = count
     u.t.value = s
     u.aspect.value = size.width / size.height
     u.zoom.value =
@@ -29,18 +21,5 @@ export function LastLook({ run }: StageProps) {
     u.shut.value = ease(s, 1, 1.66)
     u.dark.value = ease(s, 1.45, 1.81)
   })
-  return (
-    <mesh frustumCulled={false} renderOrder={999}>
-      <planeGeometry args={[2, 2]} />
-      <shaderMaterial
-        ref={ref}
-        transparent
-        depthWrite={false}
-        depthTest={false}
-        uniforms={uniforms}
-        vertexShader="varying vec2 uv0;void main(){uv0=position.xy;gl_Position=vec4(uv0,0.,1.);}"
-        fragmentShader={ocular}
-      />
-    </mesh>
-  )
+  return <Iris shader={ref} live overlay />
 }

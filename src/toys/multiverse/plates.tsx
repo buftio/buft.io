@@ -33,7 +33,6 @@ function prologue(s: Save, shot: number, time: number) {
 function moment(run: Run) {
   const { mode, beat, shot, save: s } = run.view
   const t = run.since
-  if (mode === 'title') return 'title'
   if (mode === 'intro' || s.ending === 'watch') return prologue(s, shot, t)
   if (mode === 'travel') return 'cross-' + (s.chapter + 1)
   if (s.ending === 'wall') return ['jar', 'sand', 'moth', 'wall'][shot]

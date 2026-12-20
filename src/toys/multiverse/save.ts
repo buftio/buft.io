@@ -2,6 +2,20 @@ import { chapters } from './story/index.ts'
 import type { Save, Settings } from './story/types.ts'
 
 const key = 'buft.multiverse.v1'
+
+export function seenTitle() {
+  try {
+    return !!sessionStorage.getItem(key)
+  } catch {
+    return false
+  }
+}
+
+export function rememberTitle() {
+  try {
+    sessionStorage.setItem(key, 'seen')
+  } catch {}
+}
 export function fresh(): Save {
   return {
     chapter: 0,

@@ -1,13 +1,22 @@
 'use client'
 
-import { useFrame } from '@react-three/fiber'
-import { useMemo, useRef } from 'react'
+import { useFrame, useThree } from '@react-three/fiber'
+import { useEffect, useMemo, useRef } from 'react'
 import type * as THREE from 'three'
 import { windMap, waterMotion } from './water'
 import { rippleMotion, type Ripples } from './ripples'
 import { bloomsUniform, lanternUniform } from './lotus/state'
 
+export type Echo = {
+  trace: (
+    camera: THREE.Camera,
+    size: { width: number; height: number },
+    missing: Float32Array,
+  ) => void
+}
+
 export function ReflectionMaterial({
+  echo,
   reduced,
   stone = false,
   arrival,
@@ -15,6 +24,7 @@ export function ReflectionMaterial({
   blooms,
   ripples,
 }: {
+  echo?: Echo
   ripples: Ripples
   reduced: boolean
   stone?: boolean
@@ -30,15 +40,25 @@ export function ReflectionMaterial({
         arrival: arrival ?? { value: 1 },
         stone: { value: stone },
         windMap: { value: windMap },
-        ...(lights && blooms ? { lantern: lights, blooms } : {}),
+        ...(lights && blooms
+          ? { lantern: lights, blooms, missing: { value: new Float32Array(2) } }
+          : {}),
         ...ripples.uniforms(),
       },
     }),
     [stone, ripples, lights, blooms, arrival],
   )
-  useFrame((_, dt) => {
+  const invalidate = useThree((state) => state.invalidate)
+  useEffect(() => {
+    if (lights) invalidate()
+  }, [echo, lights, invalidate])
+  useFrame(({ camera, size }, dt) => {
     if (!ref.current) return
     const u = ref.current.uniforms
+    if (lights) {
+      if (echo) echo.trace(camera, size, u.missing.value)
+      else u.missing.value[1] = 0
+    }
     ripples.sync(u)
     if (!reduced) u.time.value += Math.min(dt, 0.05)
   })
@@ -56,6 +76,7 @@ export function ReflectionMaterial({
         varying vec2 surface;
         varying vec3 gleam;
         #ifdef USE_INSTANCING
+          uniform vec2 missing;
           ${lanternUniform}
           ${bloomsUniform}
         #endif
@@ -65,6 +86,7 @@ export function ReflectionMaterial({
           vec4 world = vec4(position,1.);
           #ifdef USE_INSTANCING
             gleam=mix(gleam,lantern[gl_InstanceID],blooms[gl_InstanceID].z);
+            if(gl_InstanceID==int(missing.x))gleam=mix(gleam,vec3(.004,.014,.052),missing.y);
             world.xyz *= blooms[gl_InstanceID].x;
             world = instanceMatrix*world;
           #endif

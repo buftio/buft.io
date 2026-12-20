@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
 
 import { openAudioOutput } from '../kit/audio/output'
 
@@ -70,16 +70,29 @@ function valleySound(audio: AudioContext) {
 export function Soundscape({
   active,
   paused,
+  enabled,
+  toggle,
 }: {
   active: number
   paused: boolean
+  enabled: boolean
+  toggle: (on: boolean) => void
 }) {
   const sound = useRef<Promise<ReturnType<typeof valleySound> | null> | null>(
     null,
   )
-  const [enabled, toggle] = useState(false)
+  const open = useCallback(() => {
+    sound.current ??= openAudioOutput()
+      .then(valleySound)
+      .catch(() => {
+        sound.current = null
+        toggle(false)
+        return null
+      })
+  }, [toggle])
   useEffect(() => {
     let live = true
+    if (enabled) open()
     const update = () => {
       void sound.current?.then((s) => {
         if (live) s?.setAudible(enabled && !paused && !document.hidden)
@@ -91,7 +104,7 @@ export function Soundscape({
       live = false
       document.removeEventListener('visibilitychange', update)
     }
-  }, [paused, enabled])
+  }, [paused, enabled, open])
   useEffect(() => {
     let live = true
     if (active >= 0 && enabled && !paused)
@@ -105,6 +118,7 @@ export function Soundscape({
   useEffect(
     () => () => {
       void sound.current?.then((s) => s?.stop())
+      sound.current = null
     },
     [],
   )
@@ -115,13 +129,7 @@ export function Soundscape({
       title={enabled ? 'Mute ambient sound' : 'Play ambient sound'}
       aria-pressed={enabled}
       onClick={() => {
-        sound.current ??= openAudioOutput()
-          .then(valleySound)
-          .catch(() => {
-            sound.current = null
-            toggle(false)
-            return null
-          })
+        if (!enabled) open()
         toggle(!enabled)
       }}
     >

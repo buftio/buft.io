@@ -25,7 +25,7 @@ import { Lotuses } from './lotus/lotuses'
 import { Embers, FireLights } from './fire'
 import { clearModels, Rock, Samurai } from './samurai'
 import { clearPainting, Valley } from './valley'
-import { ReflectionMaterial } from './reflection-material'
+import { ReflectionMaterial, type Echo } from './reflection-material'
 import { Leaves } from './leaves'
 import { frameOrder } from './order'
 import { LakeLife } from './lake-life'
@@ -53,6 +53,7 @@ export function clearLake() {
 }
 
 export type SceneProps = {
+  echo?: Echo
   credits: Credits
   visited: string[]
   progress: React.RefObject<number>

@@ -6,6 +6,7 @@ import { banks } from '../src/travel/banks'
 import { initialDesign } from '../src/carpet/design'
 import { buildHarbor } from '../src/travel/river/harbor'
 import { castProps } from './cast-props'
+export { pilgrim } from './pilgrim'
 
 export function cast() {
   const gl = new WebGLRenderer({ antialias: true, alpha: true })

@@ -25,6 +25,24 @@ function storage(t) {
   })
   return entries
 }
+test('the opening tracks its current renderer when switching during a download', (t) => {
+  storage(t)
+  const run = new Run()
+  run.update({ load: 'scene' })
+  run.settings({ quality: 'map' })
+  assert.equal(run.view.ready, true)
+  run.settings({ quality: 'low' })
+  assert.equal(run.view.ready, false)
+  run.update({ ready: true, load: 'live' })
+  run.settings({ volume: 0 })
+  assert.equal(run.view.ready, true)
+  assert.equal(run.view.load, 'live')
+  run.enter(fresh())
+  run.settings({ quality: 'map' })
+  run.settings({ quality: 'auto' })
+  assert.equal(run.view.ready, true)
+  assert.equal(run.view.mode, 'play')
+})
 test('a door choice survives reload even on the first frame of a crossing', (t) => {
   storage(t)
   const run = new Run()

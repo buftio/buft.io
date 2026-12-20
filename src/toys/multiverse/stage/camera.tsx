@@ -82,18 +82,8 @@ function compose(run: Run, aspect: number) {
   const small = aspect < 1
   const start = mode === 'intro' || (mode === 'end' && save.ending === 'watch')
   let fov = 39
-  const t = settings.reduced ? 0 : run.t
   const time = run.since
-  if (mode === 'title') {
-    const offset = small ? 0 : Math.min(2.55, aspect * 0.982)
-    eye.set(
-      0.54 + 0.31 * Math.sin(t * 0.067),
-      small ? 1.13 : 1.42,
-      small ? 7.11 : 7.38,
-    )
-    target.set(-offset, small ? 1.22 : 1.32, -0.05)
-    fov = small ? 49 : 41
-  } else if (start) {
+  if (start) {
     const s = (a: number, b: number) =>
       settings.reduced ? 0.56 : ease(time, a, b)
     switch (shot) {
@@ -344,15 +334,6 @@ export function Director({ run, low }: StageProps & { low: boolean }) {
           ),
     [scene, gl, low, c],
   )
-  useEffect(() => {
-    run.update({ ready: true })
-    const lost = (event: Event) => {
-      event.preventDefault()
-      run.update({ flat: true })
-    }
-    gl.domElement.addEventListener('webglcontextlost', lost)
-    return () => gl.domElement.removeEventListener('webglcontextlost', lost)
-  }, [run, gl])
   useFrame(({ size, camera }, dt) => {
     if (!(camera instanceof T.PerspectiveCamera)) return
     const { mode, settings, shot } = run.view
