@@ -1,11 +1,8 @@
 import { useFrame } from '@react-three/fiber'
-import { useRef, useMemo, useEffect } from 'react'
+import { useMemo, useEffect, useSyncExternalStore } from 'react'
 import * as T from 'three'
 import { redstart } from '@/cameos/redstart'
-import { Pig } from '@/cameos/ward/pig'
-import { Patient } from '@/cameos/ward/patient'
 import { Scientist } from '@/cameos/ward/scientist'
-import { Virus } from '@/cameos/ward/virus'
 import {
   Bench,
   Flasks,
@@ -23,21 +20,18 @@ import {
   ivory,
   red,
   mint,
-  half,
 } from '@/three/clay/shaded/model'
 import { has } from '../story/types'
-import {
-  SetPiece,
-  Halo,
-  Shade,
-  Dust,
-  Drift,
-  type StageProps,
-  up,
-} from './craft'
+import { SetPiece, Shade, Dust, ease, type StageProps, up } from './craft'
 import { Gate, Floor, Horizon } from './ground'
 import { skyTown } from './shops'
+import { Bedside } from './ward/bedside'
+import { Cot } from './ward/cot'
+import { Lanes } from './ward/lanes'
+import { Dial, fittings, FirstTrain } from './ward/room'
+import { flight } from './ward/shots'
 import { shiftLetter } from './visits'
+import './ward/watch.css'
 
 function chirp(r: ReturnType<typeof redstart>, t: number) {
   r.head.rotation.z = 0.17 * Math.sin(t * 4.45)
@@ -141,106 +135,59 @@ export function wardroom(m: Model) {
     m.ring(gold, [i * 3.6, 0.133, -6.87], 0.682, up)
   }
 }
-function outline(m: Model) {
-  for (const [x, y] of [
-    [0, 0],
-    [0, 1],
-    [0, 2],
-    [-1, 0],
-  ]) {
-    m.box(
-      gold,
-      [(x + 0.5) * 0.41, (1 - y) * 0.41, 0],
-      [0.38, 0.38, 0.19],
-      undefined,
-      2,
-    )
-    m.box(
-      '#734641',
-      [(x + 0.5) * 0.41, (1 - y) * 0.41, 0.09],
-      [0.293, 0.293, 0.05],
-    )
-  }
+function sing(r: ReturnType<typeof redstart>, time: number, lift: number) {
+  chirp(r, time)
+  r.head.rotation.z += 0.17 + 0.08 * Math.sin(time * 32) * (1 - lift)
+  r.bird.rotation.z = 0.27 * lift
+  r.bird.rotation.y += 0.87 * lift
+  r.first.rotation.x -= (0.96 + 1.14 * Math.cos(time * 31)) * lift
+  r.other.rotation.x = -r.first.rotation.x
 }
-function Lane({ run, i }: StageProps & { i: number }) {
-  const threat = useRef<T.Group>(null),
-    flash = useRef<T.Group>(null)
-  useFrame(() => {
-    if (!threat.current || !flash.current) return
-    const w = run.watch
-    const o = w.active().find((o) => o.lane === i)
-    threat.current.visible = !!o
-    if (o) {
-      const p = w.progress(o),
-        t = run.view.settings.reduced ? 0 : w.time
-      threat.current.position.set(
-        (i - 1) * (3.6 - 2.93 * p),
-        0.81 + 0.18 * Math.sin(7 * t),
-        -6.84 + 8.44 * p,
-      )
-      threat.current.rotation.y = 0.32 * Math.cos(5 * t)
-      threat.current.rotation.z = 0.27 * Math.cos(4 * t)
-    }
-    flash.current.visible = w.light[i] > w.time
-  })
-  return (
-    <>
-      <group ref={threat}>
-        <group scale={1.48} rotation-x={-0.7}>
-          <Virus kind={i} />
-        </group>
-        <Halo at={[0, 0, 0]} color="#ff3747" size={2.16} strength={0.86} />
-      </group>
-      <group
-        ref={flash}
-        position={[(i - 1) * 1.81, 0.079, -2.58]}
-        rotation-y={-Math.atan(0.38 * (i - 1))}
-      >
-        <mesh rotation-x={-half}>
-          <planeGeometry args={[1.48, 8.23]} />
-          <meshBasicMaterial
-            transparent
-            depthWrite={false}
-            opacity={0.74}
-            color="#ffbd43"
-            blending={T.AdditiveBlending}
-          />
-        </mesh>
-        <Halo at={[0, 0.48, 0]} color="#ff9a4a" size={6.58} />
-        <pointLight
-          position={[0, 1, 0]}
-          color="#fbc276"
-          intensity={22}
-          distance={6}
-        />
-      </group>
-    </>
+function Singer({ run }: StageProps) {
+  const r = useMemo(
+    () =>
+      redstart(
+        new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.68 }),
+      ),
+    [],
   )
+  useEffect(() => () => r.dispose(), [r])
+  useFrame(() => {
+    const singing = run.view.beat === 'bird'
+    const reduced = run.view.settings.reduced
+    const time = reduced ? 1 : singing ? run.beatTime : run.t
+    const lift = reduced ? 0 : singing ? ease(time, 2.03, 2.38) : 1
+    if (singing) flight(r.bird.position, time)
+    else
+      r.bird.position.set(5.16, 2.26 + 0.087 * Math.sin(time * 4) * lift, -6.28)
+    sing(r, time, lift)
+  })
+  return <primitive object={r.bird} scale={1.27} />
 }
 export function Ward({ run }: StageProps) {
   const { save: s, panel, settings } = run.view,
     awake = has(s, 'morning')
   const night = panel === 'encounter'
-  const veil = useRef<T.Group>(null)
-  useFrame(() => {
-    if (veil.current)
-      veil.current.visible = night && run.watch.time < run.watch.hidden
-  })
+  const { watch } = run
+  const safe = useSyncExternalStore(
+    watch.subscribe,
+    () => watch.mode === 'safe',
+  )
+  const dawn = awake || (night && safe)
   return (
     <>
       <Floor type="marble" color="#546772" />
       <Horizon
-        air={awake ? '#ff9671' : '#263257'}
-        top="#12122e"
-        sun={awake ? '#ffc97e' : '#9ccaff'}
+        air={dawn ? '#ff9653' : '#294064'}
+        offset={0.04}
+        top={dawn ? '#55365a' : '#14102b'}
+        sun={dawn ? '#ffda7b' : '#9ccaff'}
       />
       <SetPiece build={skyTown} position={[0, -2, -6]} scale={1.25} />
       <SetPiece build={wardroom} />
-      <group position={[-6.76, 2.82, -2.06]}>
-        <Drift run={run}>
-          <SetPiece build={outline} />
-        </Drift>
-      </group>
+      <SetPiece build={fittings} />
+      <Dial run={run} />
+      {dawn && <FirstTrain run={run} />}
       <group position={[-6.75, 0, -1.96]} scale={1.92}>
         <Bench />
         <Microscope position={[-0.59, 0.86, 0]} />
@@ -258,7 +205,7 @@ export function Ward({ run }: StageProps) {
       )}
       <ServerRack position={[-8.23, 0, -6.67]} scale={1.89} />
       <Plant position={[-9.86, 0, -4]} scale={2.45} />
-      <Whiteboard position={[7.13, 0, -2.76]} scale={1.78} />
+      <Whiteboard position={[8.29, 0, -2.76]} rotation-y={-0.31} scale={1.78} />
       <Stool position={[3.49, 0, -2.48]} scale={1.51} />
       <Scientist
         variant={4}
@@ -268,17 +215,8 @@ export function Ward({ run }: StageProps) {
         scale={1.55}
         reduced={settings.reduced}
       />
-      <group position={[0, 1, 3.23]} scale={1.52}>
-        <Patient pose={awake ? 'stand' : 'recline'} />
-      </group>
-      {!has(s, 'pig') && (
-        <Pig
-          position={[5.95, 0.517, 3.75]}
-          scale={1.22}
-          rotation-y={-2.61}
-          still={settings.reduced}
-        />
-      )}
+      <Bedside run={run} night={night} awake={awake} safe={safe} />
+      <Cot run={run} />
       <Shade x={0} z={2.85} r={1.76} d={2.35} />
       <Shade x={-6.75} z={-1.8} r={2.68} d={1.43} />
       <Shade x={5.95} z={3.75} r={1.7} />
@@ -291,31 +229,39 @@ export function Ward({ run }: StageProps) {
       />
       <pointLight
         color="#ffa95e"
-        position={[4.53, 2.54, 4.37]}
-        intensity={31}
+        position={[5.62, 2.78, 5.69]}
+        intensity={dawn ? 8 : 14}
         distance={9}
       />
       <pointLight
-        color="#ffb456"
-        position={[0, 3.2, 3.11]}
-        intensity={25}
-        distance={7}
+        position={[-7.27, 2.11, 3.41]}
+        color="#ffaf5a"
+        intensity={6}
+        distance={4.5}
       />
-      <group ref={veil} position={[0, 0.25, 2.73]}>
-        <mesh>
-          <sphereGeometry args={[2.04, 36, 24]} />
-          <meshStandardMaterial color="#2a2650" transparent opacity={0.68} />
-        </mesh>
-        <Halo at={[0, 1.57, 0]} size={5.68} color="#686eff" />
-      </group>
-      {night && [0, 1, 2].map((i) => <Lane key={i} i={i} run={run} />)}
-      <Gate at={[6.34, 0, -5.84]} open={has(s, 'denial3')} />
-      {has(s, 'denial3') && (
-        <group position={[3.49, 0.93, -2.48]} scale={1.27}>
-          <Bird run={run} />
-        </group>
+      <pointLight
+        position={[1.37, 3.83, -6.14]}
+        color={dawn ? '#ffae57' : '#4f9bff'}
+        intensity={dawn ? 61 : 22}
+        distance={10}
+      />
+      {night && safe && (
+        <directionalLight
+          position={[4, 3, -5]}
+          intensity={3.1}
+          color="#ffab52"
+        />
       )}
-      <Dust run={run} color="#9de0ff" high={8} count={261} />
+      {night && <Lanes run={run} />}
+      <Gate at={[6.34, 0, -5.84]} open={has(s, 'denial3')} />
+      {has(s, 'denial3') && <Singer run={run} />}
+      <Dust
+        run={run}
+        color={dawn ? '#ffd176' : '#9de0ff'}
+        high={7}
+        span={21}
+        count={360}
+      />
     </>
   )
 }

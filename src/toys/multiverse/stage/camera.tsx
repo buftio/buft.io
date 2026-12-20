@@ -10,6 +10,7 @@ import { ease, mix, type StageProps } from './craft'
 import { finalCamera } from './ending-camera'
 import { input } from './input'
 import { meetingShot } from './meeting'
+import { redstartShot, watchShot } from './ward/shots'
 import { revealShot } from './reveal'
 
 const target = new T.Vector3(),
@@ -47,7 +48,6 @@ const portraits: Record<string, number> = {
   ark: -0.31,
   table: 0.96,
   dock: 0.14,
-  piglet: 0.57,
   bed: -0.77,
   researcher: -0.43,
   juggler: 0.62,
@@ -146,9 +146,15 @@ function compose(run: Run, aspect: number) {
   } else if (mode === 'end' || run.view.beat === 'return') {
     fov = finalCamera(run, small, eye, target)
   } else if (panel === 'encounter' && save.chapter === 6) {
-    eye.set(0, small ? 20.7 : 16.45, small ? 14.2 : 11.25)
-    target.set(0, 0.35, -0.53)
-    fov = small ? 52 : 44
+    fov = watchShot(eye, target, run, aspect)
+  } else if (
+    panel === 'inspect' &&
+    selected?.id === 'piglet' &&
+    !settings.reduced
+  ) {
+    eye.set(7.42, small ? 3.3 : 2.52, small ? 8.03 : 6.96)
+    target.set(6, small ? 0.15 : 0.66, 3.78)
+    fov = small ? 50 : 36
   } else if (run.view.beat === 'loom') {
     const k = settings.reduced ? 0.52 : ease(run.beatTime, 0, 7.32)
     eye.set(0.59 - 2.61 * k, 2.118 + 1.71 * k, (small ? 4.14 : 2.19) - k * 1.7)
@@ -197,10 +203,7 @@ function compose(run: Run, aspect: number) {
     target.set(-1.65, 1.37, -0.39)
     fov = small ? 53 : 41
   } else if (run.view.beat === 'bird') {
-    const k = settings.reduced ? 0.71 : ease(run.beatTime, 0, 5.52)
-    eye.set(4.26 - 0.91 * k, 1.29 + 0.53 * k, 0.05 - 1.09 * k)
-    target.set(3.49, 1.09, -2.48)
-    fov = 40
+    fov = redstartShot(eye, target, settings.reduced ? 1 : run.beatTime, small)
   } else if (run.view.beat === 'glass') {
     const k = settings.reduced ? 0.65 : ease(run.beatTime, 0, 5.61)
     eye.set(3.27 + 1.38 * k, 3.24 - 0.94 * k, 2.71 - 2.62 * k)
