@@ -284,6 +284,7 @@ function Workshop({ run }: StageProps) {
 export function Weavers({ run }: StageProps) {
   const floor = useRef<T.Group>(null)
   const showing = run.view.beat === 'loom' && !run.view.settings.reduced
+  const stitching = run.view.panel === 'book' && has(run.view.save, 'aligned')
   const piggy = useRef<T.Group>(null)
   useFrame(() => {
     if (floor.current)
@@ -356,7 +357,9 @@ export function Weavers({ run }: StageProps) {
         />
         <Dust run={run} color="#ffcb70" span={21} count={460} high={6} />
       </group>
-      {showing && <FirstCarpet run={run} />}
+      {(showing || (stitching && !run.view.settings.reduced)) && (
+        <FirstCarpet run={run} />
+      )}
     </>
   )
 }

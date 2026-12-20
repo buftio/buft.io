@@ -1,5 +1,5 @@
-import { useMemo, useRef } from 'react'
-import { useFrame } from '@react-three/fiber'
+import { useEffect, useMemo, useRef } from 'react'
+import { useFrame, useThree } from '@react-three/fiber'
 import * as T from 'three'
 import { Figurine, joints } from '@/cameos/weavers/figurine'
 import { rate } from '../../director/edit'
@@ -71,8 +71,19 @@ function Eight({ run }: StageProps) {
 
 export function FirstCarpet({ run }: StageProps) {
   const take = useMemo(() => new Take('shuttle'), [])
+  const shuttle = useMemo(() => <Shuttle take={take} />, [take])
   const inside = useRef<T.Group>(null)
   const last = useRef(-1)
+  const get = useThree((state) => state.get)
+  useEffect(() => {
+    if (!inside.current || run.view.beat === 'loom') return
+    const { gl, camera, scene } = get()
+    const lighting = new T.Scene()
+    lighting.fog = scene.fog
+    for (const source of scene.children)
+      if (source instanceof T.Light) lighting.add(source.clone())
+    void gl.compileAsync(inside.current, camera, lighting).catch(() => {})
+  }, [get, run])
   useFrame(({ camera, size }) => {
     if (!(camera instanceof T.PerspectiveCamera) || run.view.beat !== 'loom')
       return
@@ -143,13 +154,13 @@ export function FirstCarpet({ run }: StageProps) {
     }
   }, -3)
   return (
-    <>
+    <group visible={run.view.beat === 'loom'}>
       <group ref={inside}>
         <mesh position-z={-2.35}>
           <planeGeometry args={[20, 10]} />
           <meshBasicMaterial color="#351129" />
         </mesh>
-        <Shuttle take={take} />
+        {shuttle}
       </group>
       <Eight run={run} />
       <Motes
@@ -164,6 +175,6 @@ export function FirstCarpet({ run }: StageProps) {
         flow={[0.14, 0.78, 0]}
         speed={0.45}
       />
-    </>
+    </group>
   )
 }
