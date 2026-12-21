@@ -155,7 +155,8 @@ export function Shipping({
       )
     tower.current!.scale.setScalar(send * (reduced ? 1.12 : 1.58))
     tower.current!.visible = send > 0
-    reply.current!.scale.setScalar(receive * 1.16)
+    const docking = escort ? smoothstep(channel.progress, 0.36, 0.82) : 0
+    reply.current!.scale.setScalar(receive * (1.16 - 0.84 * docking))
     reply.current!.visible = receive > 0
   })
   return (
