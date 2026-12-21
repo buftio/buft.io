@@ -94,7 +94,7 @@ export default function GliteStory({
           className="glite-cafe"
           aria-label={
             corrected
-              ? 'The sand disappears, the café returns, and the plate holds a strawberry cake. The tutor takes off its sun hat and sunglasses.'
+              ? 'The café returns. The cactus becomes a strawberry shortcake dusted with powdered sugar. The tutor has taken off its sun hat and sunglasses.'
               : 'The entire café is buried in desert dunes. Giant cacti surround the table, a tumbleweed rolls past, and even the sun wears sunglasses. The tutor has put on a safari hat. The lamp is half buried in sand.'
           }
         >
