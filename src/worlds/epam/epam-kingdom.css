@@ -351,6 +351,9 @@
   .e-title {
     bottom: 21%;
   }
+  .e-castle {
+    bottom: clamp(10%, 60% - 85vw, 21%);
+  }
 }
 @media (max-height: 500px) {
   .e-story[data-playing] .e-stage[data-visiting] .e-zoom,
@@ -380,6 +383,12 @@
   }
   .e-pages {
     padding: 2px;
+  }
+}
+@media (max-height: 500px) and (min-aspect-ratio: 7/5) {
+  .e-castle {
+    left: var(--e-gutter);
+    width: max-content;
   }
 }
 @media (max-width: 360px) {

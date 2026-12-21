@@ -2,8 +2,8 @@ import type { Land } from './lands/registry'
 import type { View } from './slide-data'
 
 export const SWEEP = 0.94
-const CASTLE = SWEEP + 1.05
-const CROSS = CASTLE + 0.94
+export const CASTLE = SWEEP + 1.05
+export const CROSS = CASTLE + 0.94
 const MAW = CROSS + 1.14
 const RETURN = MAW + 0.92
 export const DURATION = RETURN + 1.09

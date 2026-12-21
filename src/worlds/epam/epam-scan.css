@@ -13,8 +13,8 @@
   }
   .e-command {
     position: absolute;
-    left: calc(var(--e-x) - var(--diameter) * 0.158);
-    top: calc(var(--e-y) - var(--diameter) * 0.064);
+    left: calc(var(--e-x) - var(--diameter) * 0.153);
+    top: calc(var(--e-y) - var(--diameter) * 0.039);
     translate: -50% -50%;
   }
   .e-scan {
