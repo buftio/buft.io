@@ -1,14 +1,21 @@
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { projects } from '../src/lib/projects.ts'
-import { glitePaper, siteUrl, wabi } from '../src/lib/site.ts'
+import {
+  glitePaper,
+  multiversePath,
+  shrinePath,
+  siteUrl,
+  wabi,
+} from '../src/lib/site.ts'
 
 // Run after a build. Inspect the HTML a reader gets before any React code runs.
 const read = (file) => readFile('.next/server/app/' + file, 'utf8')
 const map = await read('sitemap.xml.body')
 const paths = ['/', '/cv', '/thanks', ...projects.map((p) => '/p/' + p.slug)]
 const urls = Array.from(map.matchAll(/<loc>([^<]+)<\/loc>/g), (m) => m[1])
-assert.deepEqual(urls.sort(), paths.map((path) => siteUrl + path).sort())
+const sitemapPaths = [...paths, shrinePath, multiversePath]
+assert.deepEqual(urls.sort(), sitemapPaths.map((path) => siteUrl + path).sort())
 const titles = new Set()
 for (const path of paths) {
   const source = await read((path === '/' ? 'index' : path.slice(1)) + '.html')
@@ -58,5 +65,5 @@ assert(!(await read('_not-found.html')).includes('rel="canonical"'))
 console.log(
   'Checked crawlable HTML for ' +
     paths.length +
-    ' sitemap URLs and the 404 page.',
+    ' portfolio pages and the 404 page.',
 )

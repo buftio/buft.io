@@ -56,7 +56,7 @@ These look like names you could tidy, but something outside the file reads them.
 
 ## Gates
 
-`npm run check` is the floor (lint with the boundary rules, format, types, node tests), and `npx knip --no-progress` must stay clean. For anything visible, also build, serve with `npx next start`, and run:
+`pnpm check` is the floor (lint with the boundary rules, format, types, node tests), and `pnpm exec knip --no-progress` must stay clean. For anything visible, also build, serve with `pnpm exec next start`, and run:
 
 - **Parity**: `node scripts/capture-parity.cjs <url> <dir>`, then `--diff <before> <after>`. Fixed clock and viewports, lake + nine worlds + cv on desk and phone. Noise is ≤0.6% per shot; Quantori's puzzle reaches ~3.3%, Kontur ~0.8% (its 60 Hz game clock moves the conveyors), EPAM can spike to ~1.3%. Above that, open both images before calling it noise; a sharper or blurrier lake usually means a resolution step landed differently, so recapture once.
 - **Browser checks** (`node scripts/check-<name>.cjs <url>`, all share `scripts/lib/browser.cjs`), by folder:

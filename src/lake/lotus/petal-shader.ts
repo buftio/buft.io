@@ -1,6 +1,11 @@
 import type { WebGLProgramParametersWithUniforms } from 'three'
 import { petalCount, petalTilt } from '../../three/props/lotus-geometry'
-import { ignition, bloomsUniform, poseUniform } from './state'
+import {
+  ignition,
+  projectLightUniform,
+  bloomsUniform,
+  poseUniform,
+} from './state'
 
 export function etchPetal(
   shader: WebGLProgramParametersWithUniforms,
@@ -90,6 +95,35 @@ export function etchPetal(
       outgoingLight*=1.-.64*occupancy*(1.-smoothstep(.26,.91,t));
       outgoingLight += vec3(.28,.107,.025)*(1.-smoothstep(.74,.925,dawn));
       outgoingLight += vec3(1.,.72,.28)*kindle*wax*t;
+      #include <opaque_fragment>
+    `,
+    )
+}
+
+export function lightPetal(
+  shader: WebGLProgramParametersWithUniforms,
+  projectLight: { value: Float32Array },
+) {
+  shader.uniforms.projectLight = projectLight
+  shader.vertexShader =
+    projectLightUniform +
+    '\nvarying vec4 lamp;\n' +
+    shader.vertexShader.replace(
+      '#include <begin_vertex>',
+      '#include <begin_vertex>\n lamp=projectLight[flower];',
+    )
+  shader.fragmentShader =
+    'varying vec4 lamp;\n' +
+    shader.fragmentShader.replace(
+      '#include <opaque_fragment>',
+      `
+      float lit = max(.67*occupancy,lamp.a);
+      vec3 bounce = lamp.rgb * lit;
+      float rim = smoothstep(.72,.98,s)*smoothstep(.08,.55,t);
+      float rib = 1.-smoothstep(.025,.12,abs(s-.05*sin(t*6.)));
+      outgoingLight *= mix(vec3(1.),.46+.47*lamp.rgb,lit);
+      outgoingLight += bounce*(.15+.18*vein)*t*t;
+      outgoingLight += lamp.a * vec3(1.,.71,.25)*(.93*rim+.28*rib*t);
       #include <opaque_fragment>
     `,
     )

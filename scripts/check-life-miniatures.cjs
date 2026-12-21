@@ -142,9 +142,17 @@ async function inspect(browser, width, height, reduced = false) {
         .count(),
       1,
     )
+    assert(
+      await page.evaluate(() => {
+        const dust = piece('PowderedSugar')
+        return dust.visible && dust.instanceColor.getZ(0) > 0.9
+      }),
+      'The sand should turn white and settle on the dessert',
+    )
     await shot('glite-cake')
     await tap(...(phone ? [190, 317] : [935, 490]))
     await at('.glite-story.is-desert').waitFor()
+    await page.waitForFunction(() => !piece('PowderedSugar').visible)
     await hit(at('.glite-lookup'))
     await hit(at('.book-definition .word-sound'))
     await last('desert')
@@ -346,6 +354,10 @@ async function inspect(browser, width, height, reduced = false) {
         piece('warp-output').geometry.attributes.uv.getY(0),
       )
       assert(printed > 0 && printed < 0.8)
+      assert(
+        await page.evaluate(() => piece('mill-hinge').rotation.x < -0.5),
+        'The roof should open while the custom pattern is being woven',
+      )
       await shot('akts-loom')
       await page.waitForFunction(() => {
         const cloth = piece('warp-output')
@@ -358,6 +370,10 @@ async function inspect(browser, width, height, reduced = false) {
       await shot('akts-finished')
       await page.waitForFunction(
         () => piece('rug-roll').visible && !piece('warp-output')?.visible,
+      )
+      assert(
+        await page.evaluate(() => piece('mill-hinge').rotation.x === 0),
+        'The mill should close before the truck leaves',
       )
       await shot('akts-picked-up')
     }

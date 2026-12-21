@@ -23,7 +23,14 @@ import {
   type RefObject,
 } from 'react'
 import { clone } from 'three/addons/utils/SkeletonUtils.js'
-import { Group, MathUtils, Vector3, type Object3D } from 'three'
+import {
+  Color,
+  Group,
+  MathUtils,
+  Vector3,
+  type DirectionalLight,
+  type Object3D,
+} from 'three'
 import { Rug } from '../../carpet/rug'
 import { swatch } from '../../carpet/weave'
 import { dressFriends } from '../../cameos/cafe/friends'
@@ -34,6 +41,7 @@ import {
   teapotAndCoffee,
 } from '../../cameos/cafe/patisserie'
 import { shortcake } from '../../cameos/shortcake/shortcake'
+import { Sugar } from './sugar'
 import { tableRig, useTableTalk } from './table-talk'
 import { LampLight, CafeFloor, CafeShadows } from './lighting'
 import { Garland } from './garland'
@@ -112,7 +120,7 @@ function Plate({
       rise * (1 + squash * 0.5),
     )
     cake.current.position.y = Math.sin(rise * Math.PI) * 0.055
-  })
+  }, -1)
   return (
     <group position={[0, 0.78, 0]}>
       <mesh>
@@ -130,6 +138,7 @@ function Plate({
         </group>
       </group>
       <Handoff prop="cake">
+        <Sugar phase={phase} cake={cake} />
         <group ref={cake}>
           <StillLife build={shortcake} />
         </group>
@@ -244,11 +253,12 @@ function Characters({
   return (
     <>
       <FirstFrame onReady={onReady} />
+      <Lighting phase={phase} evening={evening} paused={paused} />
       {createPortal(
         <>
+          <Garland lit={evening} />
           <group ref={high}>
             <CafeShadows />
-            <Garland lit={evening} />
             <Steam vents={teapotAndCoffee} paused={paused || !corrected} />
           </group>
           {rug && (
@@ -381,15 +391,21 @@ function Camera({ paused, corrected }: Pick<Props, 'paused' | 'corrected'>) {
   return null
 }
 
+const sunset = new Color('#ffb259')
+const moonlight = new Color('#91ceff')
+
 function Lighting({
-  corrected,
+  phase,
   evening,
   paused,
-}: Pick<Props, 'corrected' | 'evening' | 'paused'>) {
-  const sun = useRef<import('three').DirectionalLight>(null)
+}: Pick<Props, 'evening' | 'paused'> & { phase: RefObject<number> }) {
+  const sun = useRef<DirectionalLight>(null)
+  const rim = useRef<DirectionalLight>(null)
   useFrame((_, delta) => {
-    if (!sun.current) return
-    const goal = evening ? (corrected ? 1.02 : 2.22) : 3.25
+    if (!sun.current || !rim.current) return
+    const dusk = MathUtils.smoothstep(phase.current, 0, 0.7)
+    rim.current.color.lerpColors(sunset, moonlight, dusk)
+    const goal = evening ? MathUtils.lerp(2.22, 1.02, dusk) : 3.25
     sun.current.intensity = paused
       ? goal
       : MathUtils.damp(sun.current.intensity, goal, 5, Math.min(delta, 0.05))
@@ -404,11 +420,7 @@ function Lighting({
         intensity={2.5}
         color="#ffe9c3"
       />
-      <directionalLight
-        position={[0, 3, -4]}
-        color={corrected ? '#91ceff' : '#ffb259'}
-        intensity={4.55}
-      />
+      <directionalLight position={[0, 3, -4]} ref={rim} intensity={4.55} />
     </>
   )
 }
@@ -422,11 +434,6 @@ export default function Cafe(props: Props) {
     >
       <Frames paused={props.paused} minVisible={0.3} />
       <Camera corrected={props.corrected} paused={props.paused} />
-      <Lighting
-        corrected={props.corrected}
-        evening={props.evening}
-        paused={props.paused}
-      />
       <Characters {...props} />
     </PreparedCanvas>
   )

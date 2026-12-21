@@ -14,9 +14,9 @@ import GameScene from './scene'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { placeReader } from '../../travel/journey'
 import { ArrowDown, Snowflake, Sun, MoveRight } from 'lucide-react'
-import { FullscreenButton, useFullscreen } from '../../kit/fullscreen'
 import { SceneBoundary } from '../../kit/scene-boundary'
 import { useGame } from './use-game'
+import { FloodlightHalos } from './stadium'
 import { Pitch } from './pitch'
 import { RampControl, TrackBall } from './ramp-control'
 import { squad, worldPercent } from './types'
@@ -107,8 +107,6 @@ export default function SperasoftStory({
     watch.observe(zone)
     return () => watch.disconnect()
   }, [setPitchLive])
-  const frame = useRef<HTMLDivElement>(null)
-  const [full, onFull] = useFullscreen(frame)
   return (
     <article
       className="spera-story"
@@ -162,11 +160,7 @@ export default function SperasoftStory({
           </p>
         </aside>
       </div>
-      <div
-        className="spera-frame"
-        ref={frame}
-        data-full={full ? '' : undefined}
-      >
+      <div className="spera-frame">
         <div
           className="spera-world"
           ref={world}
@@ -209,6 +203,7 @@ export default function SperasoftStory({
                 onReady={onReady}
               />
             </SceneBoundary>
+            <FloodlightHalos />
           </figure>
           <aside className="spera-narrative spera-artists">
             <h2>For the artists</h2>
@@ -248,11 +243,6 @@ export default function SperasoftStory({
               <span>{number}</span>
             </button>
           ))}
-          <FullscreenButton
-            full={full}
-            onClick={onFull}
-            className="spera-full"
-          />
           {game.scene.jump === 'waiting' && (
             <i
               className="spera-glint"
@@ -264,7 +254,7 @@ export default function SperasoftStory({
             />
           )}
           <RampControl game={game} world={world} />
-          <TrackBall game={game} full={full} />
+          <TrackBall game={game} />
           <Pitch game={game} />
           <Passage
             to="kontur"

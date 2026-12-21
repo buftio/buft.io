@@ -75,7 +75,7 @@ function Environment(props: Props) {
     view.observe(party)
     return () => view.disconnect()
   }, [props.party, props.route])
-  const [regions, setRegions] = useState({ route: 0, party: 0 })
+  const [regions, setRegions] = useState({ width: 0, route: 0, party: 0 })
   const narrow = window.matchMedia('(max-width: 650px)').matches
   const [cartX, cartZ, cartScale] = narrow
     ? [2.68, 1.57, 0.88]
@@ -83,14 +83,15 @@ function Environment(props: Props) {
       ? [2.32, 1.89, 0.79]
       : [2.57, 1.42, 0.85]
   const width = narrow ? 6.7 : 11
-  const unit = size.width / width
+  // Frame the route inside the canvas, leaving room for the open mill and its shadows.
+  const unit = (regions.width || size.width) / width
   const height = size.height / unit
   const party = narrow ? props.narrow : props.wide
   const partyScale = width / party.width
   const routeZ = (regions.route / 2 - size.height / 2) / unit / GROUND_SINE
   const partyZ =
     (regions.party +
-      (party.height * size.width) / party.width / 2 -
+      (party.height * regions.width) / party.width / 2 -
       size.height / 2) /
     unit /
     GROUND_SINE
@@ -113,12 +114,13 @@ function Environment(props: Props) {
     if (!route || !party) return
     // The first shader pass needs the mill and the street in the scene.
     const measure = () => {
+      const width = route.offsetWidth
       const height = route.offsetHeight
       const top = party.offsetTop
       setRegions((last) =>
-        last.route === height && last.party === top
+        last.width === width && last.route === height && last.party === top
           ? last
-          : { route: height, party: top },
+          : { width, route: height, party: top },
       )
     }
     measure()

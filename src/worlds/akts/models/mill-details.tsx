@@ -13,7 +13,7 @@ import {
 } from 'three'
 import { type RugDesign } from '../../../carpet/design'
 import { LoomCloth } from '../../../carpet/loom-cloth'
-import { Weaving } from '../../../cameos/weavers/weaving'
+import { Loom } from './loom'
 import type { LoomPose } from '../../../carpet/loom-motion'
 import { useRugTexture } from '../../../carpet/rug'
 import { Figurine, joints } from '../../../cameos/weavers/figurine'
@@ -40,7 +40,9 @@ const steamPuff = new Object3D()
 function Steam({
   still,
   whistle,
+  motion,
 }: {
+  motion: RefObject<LoomPose>
   still: boolean
   whistle: RefObject<number>
 }) {
@@ -49,6 +51,7 @@ function Steam({
     const batch = smoke.current
     if (!batch) return
     const density = batch.geometry.attributes.density
+    const fade = 1 - 0.57 * motion.current.focus
     const wind =
       1 -
       MathUtils.smoothstep(whistle.current, 0.16, 0.46) +
@@ -64,7 +67,7 @@ function Steam({
         wind * MathUtils.smoothstep(age, 0, 0.15) * (0.135 + 0.42 * age),
       )
       steamPuff.updateMatrix()
-      density.setX(i, 0.86 * (1 - MathUtils.smoothstep(age, 0.18, 1)))
+      density.setX(i, 0.86 * (1 - MathUtils.smoothstep(age, 0.18, fade)))
       batch.setMatrixAt(i, steamPuff.matrix)
     }
     let count = 6
@@ -114,6 +117,7 @@ export function MillDetails({
 }) {
   const map = useRugTexture(design)
   const cloth = useRef<PlaneGeometry>(null)
+  const hinge = useRef<Group>(null)
   const worker = useRef<Group>(null)
   const arm = useRef<Object3D | null>(null)
   const upper = useRef<Object3D | null>(null)
@@ -126,6 +130,7 @@ export function MillDetails({
   }, [])
   useFrame(({ clock }, delta) => {
     const t = still ? 0 : clock.elapsedTime
+    if (hinge.current) hinge.current.rotation.x = -0.81 * motion.current.focus
     if (cloth.current) liftHem(cloth.current, t)
     if (!still) whistle.current += Math.min(delta, 0.08)
     const age = whistle.current
@@ -170,8 +175,45 @@ export function MillDetails({
       }}
     >
       <SetPiece from={[0, -1.53, 0]} start={0.01} end={0.68}>
-        <Mill />
-        <Weaving design={design} motion={motion} working={working} />
+        <Mill
+          cutaway={(lid, frame) => (
+            <>
+              <group name="mill-hinge" position={[0, 1.6, -1.03]} ref={hinge}>
+                <group position={[0, -1.6, 1.03]}>
+                  {lid}
+                  <SetPiece
+                    from={[0, 1.22, 0]}
+                    turn={[0.11, 0, -0.02]}
+                    start={0.34}
+                    end={1}
+                  >
+                    <mesh
+                      name="roof-carpet"
+                      rotation={[-Math.PI / 2, 0, Math.atan2(0.7, 1.2), 'ZXY']}
+                      position={[-0.048, 2.035, 0]}
+                      receiveShadow
+                    >
+                      <planeGeometry ref={cloth} args={[0.98, 1.65, 8, 4]} />
+                      <meshStandardMaterial map={map} roughness={0.92} />
+                    </mesh>
+                  </SetPiece>
+                  <instancedMesh
+                    ref={trim}
+                    args={[undefined, undefined, 13]}
+                    position={[0, 1.45, 1.027]}
+                  >
+                    <planeGeometry args={[0.26, 0.26]} />
+                    <meshStandardMaterial map={map} />
+                  </instancedMesh>
+                  <Steam motion={motion} still={still} whistle={whistle} />
+                </group>
+              </group>
+              <Loom design={design} map={map} motion={motion} working={working}>
+                {frame}
+              </Loom>
+            </>
+          )}
+        />
         {working && <LoomCloth design={design} motion={motion} map={map} />}
         <TeaSteam vents={weaversTea} paused={still} />
         <group ref={cord} name="whistle-cord" position={[-0.84, 1.3, 1.12]}>
@@ -190,22 +232,6 @@ export function MillDetails({
             castShadow={false}
           />
         </group>
-        <SetPiece
-          from={[0, 1.22, 0]}
-          turn={[0.11, 0, -0.02]}
-          start={0.34}
-          end={1}
-        >
-          <mesh
-            name="roof-carpet"
-            rotation={[-Math.PI / 2, 0, Math.atan2(0.7, 1.2), 'ZXY']}
-            position={[-0.048, 2.035, 0]}
-            receiveShadow
-          >
-            <planeGeometry ref={cloth} args={[0.98, 1.65, 8, 4]} />
-            <meshStandardMaterial map={map} roughness={0.92} />
-          </mesh>
-        </SetPiece>
         <SetPiece from={[-0.94, 0, 0.1]} start={0.24}>
           <group ref={worker}>
             <Figurine
@@ -219,15 +245,6 @@ export function MillDetails({
             />
           </group>
         </SetPiece>
-        <instancedMesh
-          ref={trim}
-          args={[undefined, undefined, 13]}
-          position={[0, 1.45, 1.027]}
-        >
-          <planeGeometry args={[0.26, 0.26]} />
-          <meshStandardMaterial map={map} />
-        </instancedMesh>
-        <Steam still={still} whistle={whistle} />
       </SetPiece>
     </group>
   )

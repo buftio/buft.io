@@ -21,6 +21,7 @@ import {
   blightView,
   passage,
 } from './journey'
+import { Dive } from './dive'
 import { TUMORS } from '../../lib/dawnhold/sites.ts'
 import type { Land } from './lands/registry'
 import type * as THREE from 'three'
@@ -393,5 +394,5 @@ export function Controls({
     if (!settled) state.invalidate()
   }, -1)
 
-  return null
+  return opening && !reduced ? <Dive started={started} /> : null
 }

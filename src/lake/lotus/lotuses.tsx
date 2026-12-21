@@ -12,19 +12,17 @@ import type { Ripples } from '../ripples'
 import { ReflectionMaterial } from '../reflection-material'
 import { FlameMaterial } from '../fire'
 import { petalCount, petalGeometry } from '../../three/props/lotus-geometry'
-import { etchPetal } from './petal-shader'
+import { etchPetal, lightPetal } from './petal-shader'
 import { bloomStride, poseStride } from './state'
 import { frameOrder } from '../order'
 
 const count = projects.length
-const lantern = {
-  value: new Float32Array(
-    projects.flatMap((p) => new THREE.Color(p.color).toArray()),
-  ),
-}
+const colors = projects.map((p) => new THREE.Color(p.color).toArray())
+const lantern = { value: new Float32Array(colors.flat()) }
 const centres = projects.map((_, i) => projectPosition(i))
 
 export function Lotuses({
+  visited,
   echo,
   active,
   preview,
@@ -35,6 +33,17 @@ export function Lotuses({
   ripples,
   sky,
 }: SceneProps & { ripples: Ripples; sky: LakeSky }) {
+  const projectLight = useMemo(
+    () => ({
+      value: new Float32Array(colors.flatMap((rgb) => [...rgb, 0])),
+    }),
+    [],
+  )
+  useLayoutEffect(() => {
+    projects.forEach(({ id }, i) => {
+      projectLight.value[i * 4 + 3] = Number(visited.includes(id))
+    })
+  }, [projectLight, visited])
   const blooms = useMemo(
     () => ({ value: new Float32Array(count * bloomStride) }),
     [],
@@ -97,9 +106,10 @@ export function Lotuses({
         frustumCulled={false}
       >
         <meshStandardMaterial
-          onBeforeCompile={(shader) =>
+          onBeforeCompile={(shader) => {
             etchPetal(shader, motion, blooms, sky.dawn)
-          }
+            lightPetal(shader, projectLight)
+          }}
           vertexColors
           metalness={0.1}
           roughness={0.4}
@@ -117,7 +127,7 @@ export function Lotuses({
         <planeGeometry />
         <ReflectionMaterial
           echo={echo}
-          lights={lantern}
+          lights={projectLight}
           blooms={blooms}
           ripples={ripples}
           reduced={reduced}

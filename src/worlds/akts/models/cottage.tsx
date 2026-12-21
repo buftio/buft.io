@@ -140,7 +140,7 @@ export function Cottage({ narrow }: { narrow: boolean }) {
     >
       <Studio model={home} />
       <Instanced items={lobes} shape="cone" />
-      <Practicals lights={glow} />
+      <Practicals lights={glow} diffuse />
     </group>
   )
 }

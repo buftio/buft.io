@@ -1,6 +1,13 @@
 import { useFrame, useThree } from '@react-three/fiber'
 import { useLayoutEffect, useMemo, useRef, type RefObject } from 'react'
-import { Group, MathUtils, Vector3, type Object3D } from 'three'
+import {
+  Euler,
+  Group,
+  MathUtils,
+  Quaternion,
+  Vector3,
+  type Object3D,
+} from 'three'
 
 // The conversation clip keeps its joints. A second pivot at each shoulder
 // and neck lets the two actors answer each other over the original gestures.
@@ -15,16 +22,21 @@ export function tableRig(room: Object3D) {
     turn.add(joint)
     return turn
   }
+  const wave = pivot('TutorArmR')
   return {
     girl: pivot('LearnerHead'),
     robot: pivot('TutorHead'),
+    left: pivot('TutorAntennaL'),
+    right: pivot('TutorAntennaR'),
     catchArm: pivot('LearnerArmL'),
     throwArm: pivot('TutorArmL'),
-    wave: pivot('TutorArmR'),
+    wave,
+    shoulder: wave.position.clone(),
   }
 }
 
 const { smoothstep, clamp } = MathUtils
+const handToMouth = new Quaternion().setFromEuler(new Euler(-1.1, -0.75, -0.12))
 
 function beat(t: number, start: number, end: number, ease = 0.24) {
   return (
@@ -41,6 +53,8 @@ export function useTableTalk(
   const berry = useRef<Group>(null)
   const invalidate = useThree((s) => s.invalidate)
   const aim = useMemo(() => new Vector3(), [])
+  const turn = useMemo(() => new Quaternion(), [])
+  const sneeze = useRef({ previous: 1, progress: 1 })
   const scene = useRef({ time: 0, hello: -10, learner: false })
   useLayoutEffect(() => {
     scene.current = { time: 0, hello: -10, learner: false }
@@ -76,10 +90,29 @@ export function useTableTalk(
       -0.8 * herTurn,
       -0.15 * herTurn + 0.13 * reach,
     )
+    // One little intake and a dip into the free hand. Finish the gesture
+    // even if the order reverses, without sneezing on the way back.
+    const reaction = sneeze.current
+    const p = phase.current
+    if (paused) reaction.progress = 1
+    else if (reaction.previous < 0.54 && p >= 0.54) reaction.progress = p
+    else
+      reaction.progress = Math.min(
+        1,
+        reaction.progress + Math.abs(p - reaction.previous),
+      )
+    reaction.previous = p
+    const s = reaction.progress
+    const inhale = beat(s, 0.54, 0.76, 0.1)
+    const dip = smoothstep(s, 0.69, 0.79) * (1 - smoothstep(s, 0.8, 0.98))
+    const cover = beat(s, 0.59, 1, 0.15)
+    const spring = beat(s, 0.71, 1, 0.07) * Math.sin((s - 0.71) * 24)
+    rig.left.rotation.set(0, 0, -0.31 * spring)
+    rig.right.rotation.set(0, 0, 0.31 * spring)
     robot.rotation.set(
-      -0.27 * hisTurn + 0.17 * launch - 0.5 * arc,
-      0.7 * hisTurn - 0.32 * launch,
-      0.2 * hisTurn + 0.15 * thanks,
+      -0.27 * hisTurn + 0.17 * launch - 0.5 * arc - 0.24 * inhale + 0.54 * dip,
+      0.7 * hisTurn - 0.32 * launch + 0.32 * cover,
+      0.2 * hisTurn + 0.15 * thanks - 0.16 * dip,
     )
     const wiggle = Math.sin(greeting * 16)
     wave.rotation.set(
@@ -87,6 +120,13 @@ export function useTableTalk(
       0,
       hisTurn * (0.8 + wiggle * 0.43),
     )
+    wave.position.copy(rig.shoulder)
+    if (cover) {
+      // Cancel the conversation clip's wave as the hand comes forward.
+      turn.copy(wave.children[0].quaternion).invert().premultiply(handToMouth)
+      wave.quaternion.slerp(turn, cover)
+      wave.position.addScaledVector(aim.set(-0.045, 0.025, 0.16), cover)
+    }
     catchArm.rotation.set(
       -0.77 * reach - 0.25 * bite - 1.55 * herTurn,
       0,

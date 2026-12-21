@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef } from 'react'
 import type * as THREE from 'three'
 import { windMap, waterMotion } from './water'
 import { rippleMotion, type Ripples } from './ripples'
-import { bloomsUniform, lanternUniform } from './lotus/state'
+import { bloomsUniform, projectLightUniform } from './lotus/state'
 
 export type Echo = {
   trace: (
@@ -41,7 +41,11 @@ export function ReflectionMaterial({
         stone: { value: stone },
         windMap: { value: windMap },
         ...(lights && blooms
-          ? { lantern: lights, blooms, missing: { value: new Float32Array(2) } }
+          ? {
+              projectLight: lights,
+              blooms,
+              missing: { value: new Float32Array(2) },
+            }
           : {}),
         ...ripples.uniforms(),
       },
@@ -77,7 +81,7 @@ export function ReflectionMaterial({
         varying vec3 gleam;
         #ifdef USE_INSTANCING
           uniform vec2 missing;
-          ${lanternUniform}
+          ${projectLightUniform}
           ${bloomsUniform}
         #endif
         void main(){
@@ -85,7 +89,8 @@ export function ReflectionMaterial({
           coord = uv-.5;
           vec4 world = vec4(position,1.);
           #ifdef USE_INSTANCING
-            gleam=mix(gleam,lantern[gl_InstanceID],blooms[gl_InstanceID].z);
+            vec4 lamp=projectLight[gl_InstanceID];
+            gleam=mix(gleam,lamp.rgb,max(lamp.a,blooms[gl_InstanceID].z));
             if(gl_InstanceID==int(missing.x))gleam=mix(gleam,vec3(.004,.014,.052),missing.y);
             world.xyz *= blooms[gl_InstanceID].x;
             world = instanceMatrix*world;

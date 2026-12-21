@@ -5,8 +5,16 @@ import { FirstFrame } from '../../three/canvas/first-frame'
 import { useFrame, useThree } from '@react-three/fiber'
 import { PreparedCanvas } from '@/three/canvas/prepared-canvas'
 import { useCallback, useLayoutEffect, useRef, type RefObject } from 'react'
-import { type Object3D, Group, MathUtils, Vector3 } from 'three'
-import { Clay } from '../../three/clay/primitives'
+import {
+  type Object3D,
+  type MeshBasicMaterial,
+  type DirectionalLight,
+  Group,
+  MathUtils,
+  Vector3,
+} from 'three'
+import { Clay, Instanced, type Item } from '../../three/clay/primitives'
+import { expression } from './expression'
 import { City } from './city'
 import { Furniture } from './furniture'
 import { DeskCat } from './desk-cat'
@@ -59,11 +67,36 @@ const shirts = [
   '#837595',
   '#48847d',
 ]
+const tailoring = shirts.map((color) => {
+  const pieces: Item[] = [
+    { color, scale: [0.21, 0.142, 0.18], position: [0, 0.701, 0] },
+    { color: '#f1c674', scale: 0.026, position: [0, 0.615, 0.14] },
+  ]
+  for (const side of [-1, 1]) {
+    pieces.push(
+      {
+        color,
+        scale: [0.187, 0.146, 0.18],
+        position: [side * 0.161, 0.588, 0],
+        rotation: [0, 0, -side * 0.58],
+      },
+      {
+        color: '#fff4de',
+        scale: [0.118, 0.041, 0.128],
+        position: [side * 0.052, 0.708, 0.06],
+        rotation: [0.6, 0, side * 0.22],
+      },
+    )
+  }
+  return pieces
+})
+
 const ease = (from: number, to: number, t: number) =>
   MathUtils.smootherstep(t, from, to)
 
 function useDeskCamera(brief: boolean, instant: boolean) {
   const { camera, gl, size, invalidate } = useThree()
+  const wide = useRef({ lift: 1.54, zoom: 70 })
   const briefHeight = useRef(0)
   const move = useRef<{
     lift: number
@@ -73,8 +106,8 @@ function useDeskCamera(brief: boolean, instant: boolean) {
     age: number
   } | null>(null)
   const frame = useCallback(
-    (lift: number, zoom: number) => {
-      camera.position.set(0, lift + 1.96, 9)
+    (lift: number, zoom: number, tilt = 1.96) => {
+      camera.position.set(0, lift + tilt, 9)
       camera.lookAt(0, lift, 0)
       camera.zoom = zoom
       camera.updateProjectionMatrix()
@@ -95,6 +128,7 @@ function useDeskCamera(brief: boolean, instant: boolean) {
     const minSpan = width > 950 ? (brief ? 11.4 : 12.5) : brief ? 7.9 : 8.2
     const zoom = MathUtils.clamp(available / 3.64, width / 24, width / minSpan)
     const lift = Math.max(1.54, height / zoom / 2 - 0.11)
+    wide.current = { lift, zoom }
     const oldHeight = briefHeight.current
     briefHeight.current = brief ? height : 0
     if (!brief && oldHeight && !instant) {
@@ -115,17 +149,31 @@ function useDeskCamera(brief: boolean, instant: boolean) {
     }
     invalidate()
   }, [camera, frame, size, gl, brief, instant, invalidate])
-  useFrame((_, delta) => {
+  return (focus: number, step: number) => {
     const m = move.current
-    if (!m) return
-    const t = ease(0, 0.38, m.age)
-    frame(
-      MathUtils.lerp(m.fromLift, m.lift, t),
-      MathUtils.lerp(m.fromZoom, m.zoom, t),
+    if (m && !focus) {
+      const t = ease(0, 0.38, m.age)
+      frame(
+        MathUtils.lerp(m.fromLift, m.lift, t),
+        MathUtils.lerp(m.fromZoom, m.zoom, t),
+      )
+      if (t === 1) move.current = null
+      else m.age += step
+      return
+    }
+    move.current = null
+    const { width, height } = size
+    // Leave room for the header above the bun and the coffee cup on the right.
+    const zoom = Math.min(
+      width / 3.55,
+      (height - (width <= 760 ? 58 : 72)) / 1.52,
     )
-    if (t === 1) move.current = null
-    else m.age += Math.min(delta, 0.05)
-  }, -2)
+    frame(
+      MathUtils.lerp(wide.current.lift, width <= 760 ? 1.64 : 1.54, focus),
+      MathUtils.lerp(wide.current.zoom, zoom, focus),
+      MathUtils.lerp(1.96, 0.97, focus),
+    )
+  }
 }
 
 function Office({
@@ -146,8 +194,11 @@ function Office({
   onReady,
 }: Props) {
   const invalidate = useThree((s) => s.invalidate)
-  useDeskCamera(stage === 'brief', paused || arrived)
+  const frame = useDeskCamera(stage === 'brief', paused || arrived)
+  const veil = useRef<MeshBasicMaterial>(null)
+  const fill = useRef<DirectionalLight>(null)
   const person = useRef<Group>(null)
+  const reaction = useRef<ReturnType<typeof expression>>(undefined)
   const parts = useRef<{ arm?: Object3D; head?: Object3D; held?: Object3D }>({})
   useLayoutEffect(() => {
     parts.current = {
@@ -155,6 +206,9 @@ function Office({
       head: person.current?.getObjectByName(shopperParts.head),
       held: person.current?.getObjectByName(shopperParts.handR),
     }
+    const face = expression(parts.current.head)
+    reaction.current = face
+    return face?.dispose
   }, [candidate])
   const paper = useRef<Group>(null)
   const newHire = useRef<Group>(null)
@@ -203,6 +257,16 @@ function Office({
     const approach = ease(0, walk, a)
     const lower = ease(walk, reach, a)
     const release = ease(reach, handoff, a)
+    const departing = hiredNow || leaving
+    const focus = present
+      ? ease(1.77, handoff, a) * (departing ? 1 - ease(0.05, 0.76, t) : 1)
+      : 0
+    frame(focus, step)
+    if (veil.current) {
+      veil.current.visible = focus > 0
+      veil.current.opacity = focus * 0.54
+    }
+    if (fill.current) fill.current.intensity = 1.24 * focus
     if (newHire.current) newHire.current.visible = !hiredNow || travel === 1
     if (person.current) {
       const visitor = person.current
@@ -241,14 +305,23 @@ function Office({
           wave * (2.1 + Math.sin(t * 10) * 0.15 * (1 - ease(0.2, 0.9, t)))
       }
       if (head) {
-        const nod = Math.sin(Math.PI * ease(0.05, 0.68, t))
+        const reading = stage === 'interview' || stage === 'security'
+        const glance = reading ? Math.sin(Math.PI * ease(0, duration, t)) : 0
+        const turn = stage === 'interview' ? glance : 0
+        const down = Math.max(lower * (1 - release), glance)
+        const shake =
+          stage === 'counter' ? Math.sin(ease(0, duration, t) * Math.PI * 2) : 0
+        const blink = reading ? Math.sin(Math.PI * ease(0.04, 0.21, t)) : 0
         head.rotation.x =
-          stage === 'interview' ? nod * 0.17 : 0.16 * Math.sin(lower * Math.PI)
-        head.rotation.y =
-          stage === 'counter'
-            ? Math.sin(ease(0, 0.72, t) * Math.PI * 2) * 0.2
-            : 0
-        head.rotation.z = stride * 0.025 - wave * 0.11
+          0.24 * down - focus * 0.07 + (leaving ? 0.18 * ease(0, 0.4, t) : 0)
+        head.rotation.y = 0.22 * shake + 0.12 * turn
+        head.rotation.z = stride * 0.025 - wave * 0.11 - 0.045 * glance
+        reaction.current?.look(
+          down,
+          turn + shake,
+          blink,
+          wave - down * 0.55 - Math.abs(shake),
+        )
       }
     }
     if (paper.current) {
@@ -295,6 +368,21 @@ function Office({
       />
       <City hour={hour} air={air} harbor={harbor} lit={lit} reduced={paused} />
       <Observatory link={observatory} lit={lit} reduced={paused} />
+      <mesh position={[0, 1.6, -1.08]} raycast={() => {}}>
+        <planeGeometry args={[24, 10]} />
+        <meshBasicMaterial
+          ref={veil}
+          color="#413948"
+          transparent
+          depthWrite={false}
+        />
+      </mesh>
+      <directionalLight
+        ref={fill}
+        position={[1, 3, 6]}
+        color="#ffe5c4"
+        intensity={0}
+      />
       <Furniture />
       <DeskCat
         target={cat}
@@ -308,11 +396,8 @@ function Office({
         <Lamplight lit={lit} />
       </SetPiece>
       <group key={candidate} ref={person} position={[0, 0, -0.1]} scale={1.7}>
-        <Shopper
-          variant={candidate + 1}
-          pose={stage === 'hired' || stage === 'offer' ? 'wave' : 'stand'}
-          color={shirts[candidate]}
-        />
+        <Instanced shape="sphere" items={tailoring[candidate]} />
+        <Shopper variant={candidate + 1} color={shirts[candidate]} />
       </group>
       <SetPiece
         from={[-1.42, 0.99, -0.8]}

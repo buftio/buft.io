@@ -17,6 +17,18 @@ export type Glow = {
   bias?: number
 }
 
+// A moving object can slice a flat halo in two. Spread the same light
+// through a shallow volume in the existing instanced draw, keeping the
+// depth test so that a wall in front still hides all three layers.
+function diffuseGlow(light: Glow) {
+  const { radius, strength, bias = radius * 0.22 } = light
+  return [0.08, 0.32, 0.57].map((depth, i) => ({
+    ...light,
+    bias: bias + depth * radius,
+    strength: strength * (i === 1 ? 0.5 : 0.25),
+  }))
+}
+
 function emitters(lights: Glow[]) {
   const centers = new Float32Array(lights.length * 3)
   const halos = new Float32Array(lights.length * 2)
@@ -43,8 +55,17 @@ function emitters(lights: Glow[]) {
 
 // One batch of soft, depth-tested halos. Shift the billboard just past
 // its bulb in depth only, so even off-axis lights stay on their fixtures.
-export function Practicals({ lights }: { lights: Glow[] }) {
-  const geometry = useMemo(() => emitters(lights), [lights])
+export function Practicals({
+  lights,
+  diffuse,
+}: {
+  lights: Glow[]
+  diffuse?: boolean
+}) {
+  const geometry = useMemo(
+    () => emitters(diffuse ? lights.flatMap(diffuseGlow) : lights),
+    [lights, diffuse],
+  )
   useEffect(() => () => geometry.dispose(), [geometry])
   if (!lights.length) return null
   return (

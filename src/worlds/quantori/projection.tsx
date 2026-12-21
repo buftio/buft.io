@@ -83,6 +83,7 @@ function molecule({ cells, color }: (typeof candidates)[number]) {
   let geometry: BufferGeometry | undefined
   return {
     nodes,
+    tip: y.indexOf(Math.max(...y)),
     edges,
     color,
     get geometry() {
@@ -110,7 +111,7 @@ const fragmentShader = `
   uniform int bondCount;
   uniform ivec2 bonds[5];
   uniform float fit;
-  uniform float bound;
+  uniform float seated;
   uniform float hint;
 
   float segment(vec2 p, vec2 a, vec2 b){
@@ -136,6 +137,7 @@ const fragmentShader = `
     float aa=max(.004,fwidth(plate.x)*.8);
     vec3 light=vec3(.14,.51,.61);
     vec3 warm=vec3(1.,.53,.12);
+    float contact=1.-smoothstep(.02,.075,abs(goal));
     vec3 glow=mix(light,warm,fit);
     vec3 color=mix(vec3(.012,.02,.065),vec3(.032,.116,.18),1.-smoothstep(.38,.93,r));
     vec2 grid=abs(fract(plate*6.+.5)-.5);
@@ -157,13 +159,15 @@ const fragmentShader = `
     }
     color+=glow*.19*exp(-abs(.821-r)*160.);
     color+=glow*.48*exp(-abs(.879-r)*83.);
-    color+=glow*(.085+.22*fit)*exp(-max(0.,shade)*9.);
+    float halo=exp(-max(0.,shade)*10.);
+    color+=light*.085*halo+warm*.18*halo*exp(-abs(goal)*10.);
     color=mix(color,vec3(.007,.012,.036),1.-smoothstep(-aa,aa,shade));
-    color+=mix(vec3(.082,.78,1.),warm,fit)*(.86-smoothstep(.006,.011+aa,abs(shade))*.86);
+    float edge=1.-smoothstep(.006,.011+aa,abs(shade));
+    color=mix(color,mix(vec3(.082,.78,1.),warm,contact),edge);
     color+=warm*(.09+.26*hint)*exp(-abs(goal)*15.);
     color+=warm*.065*(1.-smoothstep(-aa,aa,goal));
     color=mix(color,vec3(1.,.56,.095),1.-smoothstep(.009,.015+aa,abs(goal)));
-    color+=warm*bound*(1.-smoothstep(-.01,.08,goal));
+    color+=warm*.24*seated*exp(-abs(goal)*12.);
     gl_FragColor=vec4(color,1.);
     #include <colorspace_fragment>
   }
@@ -173,14 +177,14 @@ export function Projection({
   index,
   rotor,
   hint,
-  bound,
+  lock,
 }: {
   index: number
   rotor: RefObject<Group | null>
   hint: boolean
-  bound: boolean
+  lock: RefObject<{ close: number; park: number }>
 }) {
-  const { nodes, edges } = molecules[index]
+  const { nodes, edges, tip } = molecules[index]
   const shader = useRef<ShaderMaterial>(null)
   const scratch = useMemo(() => new Vector3(), [])
   const uniforms = useMemo(
@@ -202,11 +206,11 @@ export function Projection({
       bondCount: { value: edges.length },
       fit: { value: 0 },
       hint: { value: 0 },
-      bound: { value: 0 },
+      seated: { value: 0 },
     }),
     [nodes, edges],
   )
-  useFrame((_, dt) => {
+  useFrame(() => {
     if (!rotor.current || !shader.current) return
     const plate = shader.current.uniforms
     let error = 0
@@ -215,9 +219,13 @@ export function Projection({
       const p = plate.shadowAtoms.value[i].set(scratch.x, scratch.y)
       error = Math.max(error, p.distanceTo(plate.target.value[i]))
     })
-    plate.fit.value = 1 - MathUtils.smoothstep(error, 0.02, 0.38)
+    const fit = 1 - MathUtils.smoothstep(error, 0.02, 0.24)
+    const { close, park } = lock.current
+    // Leave the top atom just outside its outline until release.
+    plate.shadowAtoms.value[tip].y += 0.1 * fit * (1 - close)
+    plate.fit.value = fit * (1 - park)
     plate.hint.value = Number(hint)
-    plate.bound.value = MathUtils.damp(plate.bound.value, Number(bound), 5, dt)
+    plate.seated.value = close * (1 - park)
   })
   return (
     <mesh position-z={0.04}>

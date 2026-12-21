@@ -201,7 +201,7 @@ export function FruitStall({
       scale={10}
     >
       <StillLife build={kiosk} />
-      <Practicals lights={bulbs} />
+      <Practicals lights={bulbs} diffuse />
       <group ref={body} position={[0.139, -0.061, 0.017]} rotation-y={0.25}>
         <StillLife build={seller} />
         {trading && <StillLife build={fanCap} />}

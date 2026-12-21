@@ -36,11 +36,27 @@
 .lumi-stage .lumi-name strong {
   font-size: clamp(14px, 11cqw, 18px);
 }
-.lumi-screen mark {
+.lumi-screen mark::before,
+.lumi-screen mark span,
+.lumi-sample > span[data-stamped] {
   color: #072837;
-  padding-inline: 1px;
   background: #ffc66a;
-  border-radius: 3px;
+  border-radius: 0.2em;
+  text-align: center;
+  text-shadow: none;
+}
+.lumi-screen mark {
+  background: transparent;
+  display: inline-block;
+  position: relative;
+  width: 0.85em;
+  letter-spacing: 0;
+}
+.lumi-screen mark span {
+  display: block;
+}
+.lumi-stage.is-sample .lumi-facts div:first-child dd {
+  min-width: 6ch;
 }
 .lumi-stage.is-sample .lumi-standby {
   display: block;
@@ -163,7 +179,7 @@
   outline-offset: 4px;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .lumi-name strong {
+  .lumi-stage:not(.is-sample) .lumi-name strong {
     animation: lumi-solve 0.28s ease-out;
   }
   @keyframes lumi-solve {
@@ -226,11 +242,70 @@
   font: var(--text-md) var(--font-data);
   text-shadow: 0 1px 2px #140d20;
 }
-.lumi-sample > span[data-lit] {
+.lumi-sample > span[data-lit]:not([data-stamped]) {
   color: #ffda90;
   text-shadow:
     0 0 8px #ffb34e,
     0 1px 1px #1a1129;
+}
+.lumi-chalk {
+  stroke: #fff9df;
+  stroke-width: 3.5;
+  stroke-linejoin: round;
+  opacity: 0.62;
+}
+.lumi-chalk path + path {
+  stroke-width: 1.8;
+  opacity: 0.7;
+}
+.lumi-sample > span[data-stamped] {
+  width: 1.05em;
+  font-weight: var(--weight-strong);
+  line-height: 1.18;
+  rotate: -5deg;
+  box-shadow:
+    0 1px 3px #180e28,
+    0 0 10px #ffbb5f88;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lumi-story:not(.is-reduced) mark[data-from]::before {
+    content: attr(data-from) / '';
+    position: absolute;
+    inset: 0;
+    animation: lumi-fold 150ms ease-in forwards;
+  }
+  .lumi-story:not(.is-reduced) mark[data-from] span {
+    animation: lumi-unfold 220ms 150ms ease-out backwards;
+  }
+  .lumi-story:not(.is-reduced) .lumi-sample > span[data-stamped] {
+    animation: lumi-stamp 360ms ease-out;
+  }
+  @keyframes lumi-fold {
+    to {
+      opacity: 0;
+      transform: perspective(80px) rotateX(90deg);
+    }
+  }
+  @keyframes lumi-unfold {
+    from {
+      transform: perspective(80px) rotateX(-90deg);
+    }
+    48% {
+      transform: perspective(80px) rotateX(14deg) scale(1.25);
+    }
+  }
+  @keyframes lumi-stamp {
+    0% {
+      opacity: 0;
+      transform: scale(1.8) rotate(-12deg);
+    }
+    45% {
+      transform: scale(0.88);
+    }
+    70% {
+      transform: scale(1.09);
+    }
+  }
 }
 .lumi-stage.is-flat.is-sample .lumi-atom.is-carbon i {
   visibility: hidden;

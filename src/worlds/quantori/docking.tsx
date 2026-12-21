@@ -20,6 +20,7 @@ import {
   type Group,
   type Mesh,
   type PointLight,
+  type ShaderMaterial,
 } from 'three'
 import { geo, Instanced, type Item } from '../../three/clay/primitives'
 import { Protein } from './models/specimen'
@@ -103,9 +104,10 @@ function Match({ dock, reduced, dragAngle }: Props) {
   const catchLight = useRef<Mesh>(null)
   const rotor = useRef<Group>(null)
   const body = useRef<Group>(null)
-  const light = useRef<Mesh>(null)
+  const light = useRef<ShaderMaterial>(null)
   const angle = useRef(dock.angle)
-  const elapsed = useRef(0)
+  const since = useRef(0)
+  const lock = useRef({ close: 0, park: 0 })
   const trial = useRef(0)
   const preview = useRef(0)
   const invalidate = useThree((s) => s.invalidate)
@@ -127,7 +129,7 @@ function Match({ dock, reduced, dragAngle }: Props) {
     return () =>
       events.forEach((type) => frame?.removeEventListener(type, wake))
   }, [canvas, invalidate])
-  useFrame((_, delta) => {
+  useFrame(({ clock }, delta) => {
     const group = body.current
     if (!group || !rotor.current) return
     const dt = Math.min(0.06, delta)
@@ -139,7 +141,6 @@ function Match({ dock, reduced, dragAngle }: Props) {
       18 *
       (MathUtils.smootherstep(t, 0.62, 1.09) -
         MathUtils.smootherstep(t, 1.18, 1.84))
-    if (bound) elapsed.current += delta
     preview.current = hint ? preview.current + delta : 0
     const show = hint && (reduced || preview.current < 1.25)
     const angleHeld = dragAngle.current
@@ -160,16 +161,12 @@ function Match({ dock, reduced, dragAngle }: Props) {
       axis[round],
       MathUtils.degToRad(angle.current),
     )
-    const pull = bound
-      ? reduced
-        ? 1
-        : MathUtils.smootherstep(elapsed.current, 0.09, 0.51)
-      : 0
-    const park = bound
-      ? reduced
-        ? 1
-        : MathUtils.smootherstep(elapsed.current, 0.57, 0.92)
-      : 0
+    if (!bound) since.current = clock.elapsedTime
+    const elapsed = bound && reduced ? 1 : clock.elapsedTime - since.current
+    const pull = MathUtils.smootherstep(elapsed, 0.09, 0.51)
+    const park = MathUtils.smootherstep(elapsed, 0.57, 0.92)
+    lock.current.close = MathUtils.smootherstep(elapsed, 0.12, 0.3)
+    lock.current.park = park
     const attraction =
       1 - MathUtils.smoothstep(Math.abs(distance(angle.current)), 0, 42)
     group.position
@@ -177,13 +174,13 @@ function Match({ dock, reduced, dragAngle }: Props) {
       .lerp(sockets[round], park)
     group.rotation.y = lampAngle * (1 - pull)
     group.scale.setScalar((0.78 + 0.22 * pull) * (1 - park))
-    if (light.current) light.current.visible = pull < 0.48
+    if (light.current) light.current.uniforms.fade.value = 1 - pull
     // Bounce the lock flash off the bezel as the fragment drops into place.
     // This also keeps the same number of lights when the gold halo appears.
     if (reflection.current) {
       reflection.current.position.copy(group.position)
-      reflection.current.position.z += 0.4
-      reflection.current.intensity = 0.98 * pull * (1 - park)
+      reflection.current.position.z += 0.58
+      reflection.current.intensity = 0.22 * pull * (1 - park)
     }
     if (catchLight.current) {
       const seat = MathUtils.smoothstep(park, 0.4, 0.94)
@@ -201,22 +198,20 @@ function Match({ dock, reduced, dragAngle }: Props) {
           <mesh geometry={molecules[index].geometry} material={candy[index]} />
         </group>
       </group>
-      <mesh
-        ref={light}
-        position={lampMid}
-        rotation={[Math.PI / 2, lampAngle, 0, 'YXZ']}
-      >
+      <mesh position={lampMid} rotation={[Math.PI / 2, lampAngle, 0, 'YXZ']}>
         <cylinderGeometry
           args={[0.48, 0.76, floatAt.length(), 32, 1, true, 0, Math.PI * 2]}
         />
         <shaderMaterial
+          ref={light}
+          uniforms={{ fade: { value: 1 } }}
           transparent
           depthWrite={false}
           blending={AdditiveBlending}
           vertexShader={`varying vec2 beam;void main(){beam=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`}
-          fragmentShader={`varying vec2 beam;void main(){
+          fragmentShader={`varying vec2 beam;uniform float fade;void main(){
           float strength=sin(beam.y*3.14159);
-          gl_FragColor=vec4(.45,.84,1.,strength*(.06+.015*cos(beam.x*62.83)));
+          gl_FragColor=vec4(.45,.84,1.,fade*strength*(.06+.015*cos(beam.x*62.83)));
         }`}
         />
       </mesh>
@@ -241,7 +236,7 @@ function Match({ dock, reduced, dragAngle }: Props) {
           <meshBasicMaterial color="#ffcd73" toneMapped={false} />
         </mesh>
       )}
-      <Projection index={index} rotor={rotor} bound={bound} hint={hint} />
+      <Projection index={index} rotor={rotor} lock={lock} hint={hint} />
       {!reduced && (
         <pointLight
           ref={reflection}
@@ -251,7 +246,13 @@ function Match({ dock, reduced, dragAngle }: Props) {
         />
       )}
       {bound && !reduced && (
-        <Flash position={[0, 0, 0.4]} at={0.38} size={1.35} life={0.46} />
+        <Flash
+          position={[sockets[round].x, sockets[round].y, 0.17]}
+          since={since}
+          at={0.78}
+          size={0.37}
+          life={0.15}
+        />
       )}
     </>
   )

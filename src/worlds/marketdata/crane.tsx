@@ -14,7 +14,7 @@ import { Practicals } from '../../three/props/practicals'
 import { useFrame } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
 import * as THREE from 'three'
-import { painted, type Painted } from '../../three/clay/painted'
+import { light, painted, type Painted } from '../../three/clay/painted'
 import { berth, moored, pickedUp, unloaded, type Channel } from './channel'
 import { orangeCrate } from '@/cameos/harbor/rail'
 
@@ -23,20 +23,41 @@ const span = 1.033
 const cart = mast - span
 const bed = 0.114
 
-function container(
-  model: Painted,
-  x: number,
-  y: number,
-  z: number,
-  color: string,
-) {
-  const { soft, box } = model
-  soft(x, y, z, 0.395, 0.207, 0.56, color)
-  for (const k of [-1, 0, 1]) {
-    box(x + 0.093 * k, y, z + 0.282, 0.023, 0.158, 0.017, color)
-    box(x + 0.093 * k, y + 0.104, z, 0.023, 0.014, 0.485, color)
+function freight(trading: boolean) {
+  const model = painted()
+  if (trading) {
+    orangeCrate(model)
+    return model.finish()
   }
-  box(x - 0.116, y + 0.036, z + 0.298, 0.075, 0.04, 0.01, paint)
+  const { slab, box, place } = model
+  const y = -0.129
+  slab(0, y, 0, 0.395, 0.207, 0.56, '#ff432a')
+  const stripe = (width: number, height: number, shift: number) =>
+    place(
+      new THREE.PlaneGeometry(width, height).applyMatrix4(
+        new THREE.Matrix4().makeShear(0, 0, shift / height, 0, 0, 0),
+      ),
+    )
+  const end = stripe(0.104, 0.19, 0.15)
+  const flank = stripe(0.124, 0.19, -0.2)
+  const roof = stripe(0.124, 0.39, 0.2)
+  const turn = Math.PI / 2
+  roof(0, -0.024, 0, 1, 1, 1, light(paint), turn, 0, -turn)
+  for (const k of [-1, 1]) {
+    end(0, y, k * 0.281, 1, 1, 1, light('#ffe2ad'), 0, k === 1 ? 0 : Math.PI)
+    flank(k * 0.199, y, 0, 1, 1, 1, light('#ffedc9'), 0, k * turn)
+    box(0, -0.025, k * 0.221, 0.358, 0.015, 0.025, '#ff6240')
+    for (const side of [-1, 1])
+      box(side * 0.192, y, k * 0.221, 0.027, 0.19, 0.025, '#ff6240')
+  }
+  const cargo = model.finish()
+  const { position, color } = cargo.attributes
+  for (let i = 0; i < position.count; i++) {
+    const fill =
+      0.1 + 0.3 * THREE.MathUtils.smoothstep(position.getY(i), -0.23, -0.03)
+    color.setX(i, THREE.MathUtils.lerp(color.getX(i), 1, fill))
+  }
+  return cargo
 }
 
 export function dock(model: Painted) {
@@ -90,21 +111,12 @@ function boom() {
 }
 function rigging(trading: boolean) {
   const cables = painted()
-  const cargo = painted()
   for (const side of [-1, 1]) {
     cables.box(side * 0.139, -0.5, 0, 0.018, 1, 0.024, iron)
     cables.box(side * 0.139, 0, 0, 0.064, 0.11, 0.21, iron)
   }
   cables.box(0, -1, 0, 0.4, 0.05, 0.23, brass)
-  if (trading) orangeCrate(cargo)
-  else {
-    container(cargo, 0, -0.129, 0, '#fc4c32')
-    for (const k of [-1, 1]) {
-      cargo.box(0, -0.125, k * 0.292, 0.098, 0.071, 0.014, paint)
-      cargo.box(k * 0.203, -0.13, 0, 0.018, 0.071, 0.241, paint)
-    }
-  }
-  return { cables: cables.finish(), cargo: cargo.finish() }
+  return { cables: cables.finish(), cargo: freight(trading) }
 }
 
 const pier = { x: -0.263, z: 2.19 }

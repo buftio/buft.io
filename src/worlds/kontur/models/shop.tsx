@@ -17,8 +17,7 @@ import {
   type ModelProps,
 } from './kit'
 import { Practicals } from '../../../three/props/practicals'
-import { ROCKET } from '../factory'
-import { Person } from './person'
+import { Shopfront } from './shopfront'
 
 const lamps = [-0.62, -0.32, 0, 0.32, 0.62].map((x) => ({
   position: [x, 1.26, 0.834] as [number, number, number],
@@ -30,18 +29,11 @@ const lamps = [-0.62, -0.32, 0, 0.32, 0.62].map((x) => ({
 export function Shop({ game, reduced }: ModelProps) {
   const scored = useMemory('goal')
   const ball = useRef<Group>(null)
-  const bear = useRef<Group>(null)
-  const keeper = useRef<Group>(null),
-    arm = useRef<Group>(null),
-    drawer = useRef<Group>(null)
+  const drawer = useRef<Group>(null)
   useFrame(() => {
     const p = reduced
       ? 0
       : pulse(game.current.time - game.current.at.sold, 0.54)
-    if (bear.current) bear.current.visible = game.current.rocket <= ROCKET * 0.5
-    if (keeper.current) keeper.current.rotation.x = p * 0.052
-    if (arm.current)
-      arm.current.rotation.set(-1.65 - p * 0.27, 0, 0.24 + p * 0.16)
     if (drawer.current) drawer.current.position.z = 0.65 + p * 0.15
     const t = reduced ? 3 : game.current.time
     const jump = scored ? MathUtils.smoothstep(t, 0.68, 1.52) : 0
@@ -165,10 +157,7 @@ export function Shop({ game, reduced }: ModelProps) {
           position={[0, 0.65, 0.62]}
         />
         <Goods kind="potato" position={[-0.57, 0.7, 0.62]} scale={0.52} />
-        <Goods kind="tomato" position={[-0.33, 0.7, 0.61]} scale={0.52} />
-        <group ref={bear}>
-          <Goods kind="bear" position={[-0.08, 0.7, 0.58]} scale={0.48} />
-        </group>
+        <Shopfront game={game} reduced={reduced} scored={scored} />
         <Clay
           color={palette.steel}
           size={[0.28, 0.18, 0.23]}
@@ -197,39 +186,6 @@ export function Shop({ game, reduced }: ModelProps) {
           size={[0.49, 0.14, 0.3]}
           position={[0.2, 0.19, 0.27]}
         />
-        <group
-          name="shopkeeper"
-          ref={keeper}
-          userData={{ live: true }}
-          position={[0.2, 0.245, 0.265]}
-          scale={0.78}
-        >
-          <Person
-            outfit="#a9c7a0"
-            hat={scored ? 'cap' : 'none'}
-            rightArm={arm}
-          />
-        </group>
-        {Array.from({ length: 9 }, (_, i) => (
-          <group key={i} position={[-0.72 + i * 0.18, 1.28, 0.188]}>
-            <Clay
-              color={i % 2 ? '#fff1cf' : '#d6382c'}
-              size={[0.18, 0.07, 0.32]}
-              rotation={[-0.18, 0, 0]}
-            />
-            <Clay
-              color={i % 2 ? '#fff1cf' : '#d6382c'}
-              size={[0.18, 0.116, 0.06]}
-              position={[0, -0.078, 0.146]}
-            />
-            <Clay
-              shape="bead"
-              color={i % 2 ? '#fff1cf' : '#d6382c'}
-              size={[0.18, 0.125, 0.065]}
-              position={[0, -0.127, 0.146]}
-            />
-          </group>
-        ))}
       </Bake>
     </Slim>
   )

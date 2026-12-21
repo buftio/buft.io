@@ -11,11 +11,11 @@
     "format": "oxfmt",
     "build:worker": "opennextjs-cloudflare build",
     "dev:worker": "opennextjs-cloudflare preview --port 8771",
-    "preview:worker": "npm run build:worker && npm run dev:worker",
+    "preview:worker": "pnpm run build:worker && pnpm run dev:worker",
     "deploy:worker": "opennextjs-cloudflare deploy",
     "typecheck": "tsc --noEmit",
     "test": "node --test tests/*.test.mjs",
-    "check": "oxlint --deny-warnings && oxfmt --check && tsc --noEmit && npm test",
+    "check": "oxlint --deny-warnings && oxfmt --check && tsc --noEmit && pnpm test",
     "parity": "node scripts/capture-parity.cjs"
   },
   "dependencies": {
@@ -43,8 +43,5 @@
     "typescript": "^7.1.2",
     "wrangler": "^4.176.0"
   },
-  "overrides": {
-    "cross-spawn": "^7.1.2",
-    "terser": "^5.51.4"
-  }
+  "packageManager": "pnpm@12.30.1"
 }

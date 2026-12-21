@@ -144,6 +144,7 @@
   position: relative;
 }
 .akts-environment {
+  --canvas-edge: -7%;
   position: relative;
   isolation: isolate;
 }
@@ -212,16 +213,21 @@
 }
 .akts-canvas {
   position: absolute;
-  inset: 0;
+  inset: 0 var(--canvas-edge);
   margin: 0;
 }
 .akts-canvas canvas {
   touch-action: pan-y;
 }
+/* Projected links and controls share the wider canvas origin. */
+.akts-environment .passage[data-projecting],
+.akts-carpet-position,
+.party-hit {
+  left: var(--canvas-edge);
+}
 .akts-carpet-position {
   position: absolute;
   top: 0;
-  left: 0;
   width: 1px;
   height: 1px;
   pointer-events: none;
@@ -310,7 +316,6 @@
 .party-hit {
   position: absolute;
   top: 0;
-  left: 0;
   width: 100px;
   height: 110px;
   border: 0;
