@@ -19,6 +19,8 @@ import {
 import { Ending } from './ending'
 import { Plates } from './plates'
 import { WakingEye } from './waking-eye'
+import { measurePage, track } from '@/lib/visit'
+import { followProgress } from './progress'
 import { Run } from './run'
 import { binding, keyDown } from './keys'
 import { shots, filmLength } from './prologue'
@@ -172,12 +174,18 @@ function Film({ run }: Props) {
 }
 function useJourney(run: Run) {
   useEffect(() => {
+    track('view', 'multiverse')
+    const unmeasure = measurePage('multiverse')
+    const progress = followProgress(run, (action, target) =>
+      track(action, 'multiverse', target),
+    )
     run.init()
     let frame = 0,
       last = performance.now()
     const tick = (now: number) => {
       if (!document.hidden)
         run.tick(Math.max(0, Math.min(0.24, (now - last) / 1000)))
+      if (run.hero.walking) progress.play()
       last = now
       frame = requestAnimationFrame(tick)
     }
@@ -199,6 +207,8 @@ function useJourney(run: Run) {
     document.addEventListener('visibilitychange', hidden)
     frame = requestAnimationFrame(tick)
     return () => {
+      progress.stop()
+      unmeasure()
       cancelAnimationFrame(frame)
       window.removeEventListener('keydown', down)
       window.removeEventListener('keyup', up)

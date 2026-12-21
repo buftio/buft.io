@@ -94,6 +94,23 @@ LIMIT 100
 
 `game_started` records the first play action. `game_finished` has a `won` or `lost` target. Water garden uses `shrine_revealed` for a successful finish. A cube carving has no finish event, so the combined carving count cannot measure Water garden completion. The dashboard counts a visit once per game even after retries. Winning means a perfect Glite quiz or Yandex review, winning the Sperasoft match, saving the patient in Quantori, containing all tumors in EPAM, launching the Kontur rocket, completing all Lumiprobe challenges or finishing the Water garden. The MarketData harbor, AKTS workshop and stone cube are open-ended.
 
+## Someone Always Blinks
+
+The [Multiverse funnel](https://us.posthog.com/project/246583/insights/JfXlZqjE) counts visits to `/play/multiverse` over the last 30 days. It requires the five steps in order within one day, using the same per-tab visit ID as the rest of the portfolio. A player who reloads and continues later can finish without completing all five steps in that visit. Use the raw finish event for all endings.
+
+| Event                          | When it fires                                                          | Target                     |
+| ------------------------------ | ---------------------------------------------------------------------- | -------------------------- |
+| `$pageview`                    | The game page mounts                                                   |                            |
+| `multiverse_ready`             | The title first becomes playable                                       | `3d` or `map`              |
+| `multiverse_launched`          | The player starts a new game or continues a save                       | `new` or `resume`          |
+| `game_started`                 | First movement or inspection per launch                                |                            |
+| `multiverse_chapter_entered`   | The chapter opens, including resuming a save                           | Chapter entered            |
+| `multiverse_chapter_completed` | The player commits to a crossing                                       | Chapter left               |
+| `game_finished`                | The player chooses an ending                                           | `watch`, `wall` or `turns` |
+| `page_visible`                 | The visible interval ends, including time spent on the title and films |                            |
+
+Filter on `page = multiverse` when using the shared events. Chapter targets follow the story in order — stone, cafe, pitch, customs, port, desk, ward, lens, dawnhold, mill, lake. The last chapter ends with a choice. Retrying, reloading or revisiting a chapter can produce more events in the same visit. The game never sends the contents of the save.
+
 ## Deployment
 
 Only the production origin sends events. Set Worker bindings `POSTHOG_PROJECT_TOKEN` to the capture-only project token and `POSTHOG_REGION` to `us` or `eu`. Keep any personal query keys out of the website. For programmatic reads, use a separate local key limited to Query Read and this project with the [PostHog query API](https://posthog.com/docs/api/queries).

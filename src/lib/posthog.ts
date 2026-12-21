@@ -1,6 +1,7 @@
 import { sources } from './referrals.ts'
 import { projects } from './projects.ts'
-import { siteUrl, shrinePath } from './site.ts'
+import { multiverseEvent } from './multiverse-events.ts'
+import { siteUrl, shrinePath, multiversePath } from './site.ts'
 
 const pages = new Map<string, string>(
   projects.map((p) => [p.id, '/p/' + p.slug]),
@@ -9,6 +10,7 @@ pages.set('home', '/')
 pages.set('cv', '/cv')
 pages.set('thanks', '/thanks')
 pages.set('carving', shrinePath)
+pages.set('multiverse', multiversePath)
 
 const games = new Set([
   'carving',
@@ -42,6 +44,7 @@ function eventName({ action, page, target, elapsed }: Payload) {
       return 'game_finished'
   }
   if (action === 'view' && target === '') return '$pageview'
+  if (page === 'multiverse') return multiverseEvent(action, target)
   if (action === 'cv' && (page === 'home' || page === 'cv') && target === '')
     return 'cv_opened'
   if (action === 'revealed' && page === 'carving' && target === '')
