@@ -1,5 +1,6 @@
 'use client'
 
+import type { ReactNode } from 'react'
 import { Practicals, type Glow } from '../../three/props/practicals'
 import {
   Instanced,
@@ -65,11 +66,15 @@ function diamond(
 }
 
 const mill = studio()
+const canopy = studio()
+const frame = studio()
 const roof: Item[] = []
 mill.boxes.push(
   piece(walnut, [0, 0.047, 0.075], [3.63, 0.12, 2.16]),
   piece('#f0b775', [0, 0.122, 0.075], [3.6, 0.046, 2.14]),
   piece(plum, [0, 0.84, -0.93], [3.6, 1.57, 0.14]),
+)
+canopy.boxes.push(
   piece(jade, [0, 1.442, 0.943], [3.62, 0.354, 0.151]),
   piece(plum, [0, 1.278, 1.017], [3.67, 0.08, 0.133]),
   piece(honey, [0, 1.617, 1.013], [3.74, 0.066, 0.111]),
@@ -96,13 +101,13 @@ for (let n = 0; n < 4; n++) {
 for (let i = 0; i < 3; i++) {
   const x = -1.2 + i * 1.2
   roof.push(piece('#a33740', [x - 0.6, 1.6, 0], [1.2, 0.7, 2.1]))
-  mill.boxes.push(
+  canopy.boxes.push(
     piece('#db5038', [x, 1.95, 0], [1.401, 0.076, 2.159], [0, 0, eaves]),
     piece('#762535', [x + 0.586, 2.298, 0], [0.092, 0.085, 2.194]),
     piece(walnut, [x + 0.617, 1.94, 0], [0.058, 0.603, 1.778]),
   )
   for (let n = 0; n <= 6; n++) {
-    mill.slats.push(
+    canopy.slats.push(
       piece(
         '#f78650',
         [x - 0.024, 1.99, n * 0.345 - 1.035],
@@ -112,7 +117,7 @@ for (let i = 0; i < 3; i++) {
     )
   }
   for (let n = 0; n < 5; n++) {
-    mill.slats.push(
+    canopy.slats.push(
       piece(
         '#f9c969',
         [x + 0.656, 1.945, n * 0.343 - 0.686],
@@ -120,7 +125,7 @@ for (let i = 0; i < 3; i++) {
       ),
     )
   }
-  diamond(mill, x + 0.292, 1.834, 1.064, 0.175)
+  diamond(canopy, x + 0.292, 1.834, 1.064, 0.175)
 }
 for (const [y, diameter, height, color] of [
   [2.167, 0.335, 0.8, walnut],
@@ -128,19 +133,19 @@ for (const [y, diameter, height, color] of [
   [2.535, 0.415, 0.09, madder],
   [2.584, 0.274, 0.021, plum],
 ] as const)
-  mill.cylinders.push(
+  canopy.cylinders.push(
     piece(color, [1.45, y, -0.6], [diameter, height, diameter]),
   )
 
 // Keep the warp at the front of the cutaway, where the roof can't hide it.
 for (const s of sides) {
-  mill.boxes.push(
+  frame.boxes.push(
     piece(walnut, [s * 0.963, 0.688, 0.564], [0.124, 1.132, 0.135]),
-    piece(plum, [s * 0.963, 0.191, 0.641], [0.195, 0.113, 0.638]),
   )
-  mill.beads.push(piece(honey, [s * 0.963, 1.112, 0.64], 0.097))
+  mill.boxes.push(piece(plum, [s * 0.963, 0.191, 0.641], [0.195, 0.113, 0.638]))
+  frame.beads.push(piece(honey, [s * 0.963, 1.112, 0.64], 0.097))
 }
-mill.boxes.push(
+frame.boxes.push(
   piece(walnut, [0, 1.108, 0.569], [2.152, 0.143, 0.173]),
   piece(honey, [0, 1.109, 0.659], [1.748, 0.057, 0.029]),
   piece('#482739', [0, 0.734, 0.498], [1.78, 0.727, 0.082]),
@@ -182,14 +187,7 @@ const roller = [
   ]),
 ]
 
-const millLights: Glow[] = [
-  {
-    position: [-1.65, 2.24, -0.75],
-    radius: 1.46,
-    bias: 0.06,
-    color: '#ffad55',
-    strength: 0.74,
-  },
+const fixtures: Glow[] = [
   ...sides.map((s): Glow => ({
     position: [s * 1.49, 1.05, 1.076],
     radius: 1.02,
@@ -202,6 +200,16 @@ const millLights: Glow[] = [
     color: '#ffa139',
     strength: 0.48,
   })),
+]
+const millLights: Glow[] = [
+  {
+    position: [-1.65, 2.24, -0.75],
+    radius: 1.46,
+    bias: 0.06,
+    color: '#ffad55',
+    strength: 0.74,
+  },
+  ...fixtures,
 ]
 const shopLights: Glow[] = [
   {
@@ -232,12 +240,38 @@ const storageLights: Glow[] = [
   })),
 ]
 
-export function Mill(props: GroupProps) {
+// A closed mill stays batched. The workshop hinges the canopy and raises the loom.
+const closedMill = studio()
+for (const key of Object.keys(mill) as (keyof typeof mill)[])
+  closedMill[key].push(...mill[key], ...canopy[key], ...frame[key])
+
+// The painted sun already glows behind the workshop. A second halo here
+// would leave a bright spot on the inside of the open canopy.
+const workshopLights = fixtures.map((light) => ({
+  ...light,
+  bias: light.radius * 0.68,
+}))
+
+export function Mill({
+  cutaway,
+  ...props
+}: GroupProps & {
+  cutaway?: (lid: ReactNode, loom: ReactNode) => ReactNode
+}) {
+  const gables = <Instanced shape="wedge" items={roof} />
   return (
     <group {...props} name="mill">
-      <Studio model={mill} />
-      <Practicals lights={millLights} />
-      <Instanced shape="wedge" items={roof} />
+      <Studio model={cutaway ? mill : closedMill} />
+      <Practicals lights={cutaway ? workshopLights : millLights} />
+      {cutaway
+        ? cutaway(
+            <>
+              <Studio model={canopy} />
+              {gables}
+            </>,
+            <Studio model={frame} />,
+          )
+        : gables}
       <group name="loom-roller" position={[0, 0.364, 0.728]}>
         <Instanced shape="cylinder" items={roller} />
       </group>
