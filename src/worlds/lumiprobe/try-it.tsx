@@ -113,13 +113,14 @@ export function useSample(lab: Lab, view: View, reduced: boolean) {
   const top = (left.top + right.top) / 2 - arc
   const inset = Math.min(span * 0.46, diameter * 0.53)
   const slope = (right.top - left.top) / span
+  const shifted = lab.layoutRevision > 0
+  const scale = fit.scale * view.unit
   const side = view.width / 2 + (view.layout.safeWidth * view.unit) / 2
-  const room = side - left.left - diameter / 2 - 10
+  const clearance = right.left + scale * 0.72 + 8
+  const beside = side - clearance >= 58
+  const room = side - (beside ? clearance : left.left + diameter / 2 + 10)
   const tagWidth = Math.min(156, Math.max(58, room), Math.max(92, span * 0.92))
-  const tagLeft = Math.min(
-    side - tagWidth / 2 - 3,
-    right.left + Math.max(36, span * 0.15),
-  )
+  const tagLeft = Math.min(side - tagWidth / 2, clearance + tagWidth / 2 + 16)
   const slide =
     active && view.width > 1 ? (
       <div
@@ -149,7 +150,15 @@ export function useSample(lab: Lab, view: View, reduced: boolean) {
               strokeDasharray="3 6"
             />
           )}
-          {(!middle || moving !== null) && (
+          {shifted && moving === null ? (
+            <g
+              className="lumi-chalk"
+              transform={`translate(${target.left} ${target.top}) rotate(${middle ? 48 : 0}) scale(${scale / 100})`}
+            >
+              <path d="M-18 -31 A36 36 0 1 0 18 -31 M-19 -31 A20 20 0 1 1 19 -31 M-9 36 V58 M9 36 V58" />
+              <path d="M-34 17 Q-44 -12 -20 -33 M-10 32 Q17 41 31 16 M35 5 Q37 -13 28 -21" />
+            </g>
+          ) : (
             <circle cx={target.left} cy={target.top} r={diameter * 0.375} />
           )}
         </svg>
@@ -157,6 +166,7 @@ export function useSample(lab: Lab, view: View, reduced: boolean) {
           <span
             key={atom.id}
             aria-hidden="true"
+            data-stamped={(shifted && i === (middle ? 1 : 2)) || undefined}
             data-lit={(moving === null && i === (middle ? 1 : 2)) || undefined}
             style={{
               ...project(atomWorld(atom, fit), view),
@@ -210,7 +220,7 @@ export function useSample(lab: Lab, view: View, reduced: boolean) {
             }}
             style={{
               left: tagLeft,
-              top: tagWidth < 82 ? left.top : (right.top + left.top) / 2,
+              top: beside ? right.top : right.top - scale * 0.55 - 30,
               width: tagWidth,
             }}
             aria-label="Start puzzle 1, make ethane"

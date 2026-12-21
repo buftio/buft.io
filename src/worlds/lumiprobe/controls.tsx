@@ -131,7 +131,8 @@ export function Laptop({
   const { layout } = view
   const [undoKey, resetKey] = layout.keys
   const show = lab.phase === 'intro'
-  const parts = lab.name?.split(/([12])/)
+  const [prefix, locant, suffix] = show ? (lab.name?.split(/([12])/) ?? []) : []
+  const previous = locant === '2' ? '1' : '2'
   const available = lab.phase === 'building'
   const pose = propPoses(view).laptop
   return (
@@ -166,12 +167,21 @@ export function Laptop({
         </svg>
         <p className="lumi-name" aria-live="polite">
           <span className="sr-only">IUPAC name</span>
-          <strong key={lab.name}>
-            {show && parts
-              ? parts.map((part, i) =>
-                  i === 1 ? <mark key={part}>{part}</mark> : part,
-                )
-              : (lab.name ?? '…')}
+          <strong key={show ? 'sample' : lab.name}>
+            {locant ? (
+              <>
+                {prefix}
+                <mark
+                  key={locant}
+                  data-from={lab.layoutRevision ? previous : undefined}
+                >
+                  <span>{locant}</span>
+                </mark>
+                {suffix}
+              </>
+            ) : (
+              (lab.name ?? '…')
+            )}
           </strong>
         </p>
         <dl className="lumi-facts">
