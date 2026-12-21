@@ -80,11 +80,11 @@ const fragment = /* glsl */ `
     float cone=1.-smoothstep(.22,1.,abs(span)/(4.2+max(0.,along)*.32));
     float ray=cone*smoothstep(0.,4.,along)*(1.-smoothstep(6.,45.,along));
     vec2 h=d*vec2(.82,1.2);
-    float glow=exp(-dot(h,h)*.011);
+    float glow=exp(-dot(h,h)*.034);
     float core=exp(-dot(h,h)*.058);
     float edge=smoothstep(0.,4.,50.-abs(p.x))*smoothstep(0.,5.,41.-abs(p.y));
     float flash=uFlash*step(1.,p.y*uEnd);
-    float amount=(ray*.165+glow*.48+core*.24)*uOn+flash*(.32*ray+.48*glow);
+    float amount=(ray*.165+glow*.14+core*.24)*uOn+flash*(.32*ray+.48*glow);
     amount*=1.-.47*(1.-smoothstep(-18.,0.,p.x))*(1.-smoothstep(-28.,-8.,p.y));
     gl_FragColor=vec4(mix(vec3(1.,.65,.24),vec3(1.,.94,.66),core+.34*ray),edge*amount);
   }

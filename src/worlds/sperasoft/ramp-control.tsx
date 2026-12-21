@@ -116,13 +116,12 @@ export function RampControl({
   )
 }
 
-export function TrackBall({ game, full }: { game: Game; full: boolean }) {
+export function TrackBall({ game }: { game: Game }) {
   const { scene } = game
   const dot = useRef<HTMLSpanElement>(null)
   const ball = scene.balls[0]
   const delivered = scene.jump === 'delivered'
-  const active =
-    !scene.reduced && !full && (scene.jump === 'rolling' || delivered)
+  const active = !scene.reduced && (scene.jump === 'rolling' || delivered)
   const finished = useRef(false)
   useEffect(() => {
     if (!game.arrived) return

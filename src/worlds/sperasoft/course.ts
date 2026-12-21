@@ -8,7 +8,8 @@ export const HIGH = 10.5
 export const INITIAL_LIFT = 1.45
 export const START = { x: 8, y: 30 }
 export const LIP = 50
-const CUP = { x: 85, y: 48 }
+export const CUP = { x: 85, y: 48 }
+export const RING_TIME = 1.12
 const GRAVITY = 72
 const MILL_SPEED = 27
 
@@ -134,7 +135,7 @@ export function createCourse(get: () => SceneState, open: () => void) {
     const t = age - 0.18
     s.jumper = test.position(t)
     const hit = t - test.contact
-    if (test.goal && hit >= 0) s.bell = Math.max(0, 1.12 - hit)
+    if (test.goal && hit >= 0) s.bell = Math.max(0, RING_TIME - hit)
     s.impact =
       !test.goal && hit >= 0 && hit < 0.4 ? Math.sin((hit / 0.4) * Math.PI) : 0
     if (t < test.end) return

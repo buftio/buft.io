@@ -1,9 +1,9 @@
 import { SetPiece } from '../../three/arrival'
 import { plum, ivory } from '../../three/clay/finishes'
 import { memo } from 'react'
-import type { SceneState } from './types'
 import { Floodlights } from './floodlights'
 import { Instanced, type Item, type Vec3 } from '../../three/clay/primitives'
+import { worldPercent, type Point, type SceneState } from './types'
 import { Beads } from './figures'
 import { GOAL_HALF } from './football'
 
@@ -40,6 +40,7 @@ const lamps = batch()
 const turf = batch()
 const posts = batch()
 const firs = batch()
+const lights: Point[] = []
 
 function terrace(side: number) {
   const home = side < 0
@@ -77,6 +78,7 @@ function terrace(side: number) {
     const y = 221.5 + end * 32.15
     if (home && end > 0) continue
     const x = home ? 8 : 94.25
+    lights.push({ x, y })
     plinth.add(plum, x, y - end * 3.3, -3, 2.3, 7.7, 1.9)
     trim.add(copper, x, y - end * 3.3, -1.9, 0.66, 7.7, 0.6)
     plinth.add(plum, x, y, -2.3, 10.9, 6.4, 2.4)
@@ -176,6 +178,17 @@ for (const side of [-1, 1]) {
   )
   turf.add('#174553', 50, 221.5 + side * 26.75, -1.22, 2 * GOAL_HALF, 4.5, 0.14)
 }
+
+export const FloodlightHalos = memo(function FloodlightHalos() {
+  return lights.map(({ x, y }) => (
+    <i
+      key={x + '-' + y}
+      className="spera-floodlight"
+      aria-hidden="true"
+      style={{ left: x + '%', top: worldPercent(y) + '%' }}
+    />
+  ))
+})
 
 type GoalProps = Pick<
   SceneState,

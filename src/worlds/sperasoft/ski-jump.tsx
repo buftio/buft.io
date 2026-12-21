@@ -1,13 +1,9 @@
 import { memo, useMemo } from 'react'
-import {
-  Clay,
-  Instanced,
-  type Item,
-  type Vec3,
-} from '../../three/clay/primitives'
+import { Clay, Instanced, type Item } from '../../three/clay/primitives'
+import { Vector2 } from 'three'
 import { Beads } from './figures'
 import { at } from './stage'
-import { jump, rail, LIP } from './course'
+import { CUP, jump, rail, LIP, RING_TIME } from './course'
 import type { Point, SceneState } from './types'
 
 const pine = '#174953',
@@ -68,27 +64,15 @@ function tower(x: number, top: number, w: number, h: number) {
 tower(8, 32.5, 7, 60.8)
 tower(19, 46, 5.2, 60.8)
 tower(29, 54.75, 6, 60.8)
-tower(85, 50, 11.4, 60.8)
+tower(CUP.x, 52, 11.4, 60.8)
 for (let i = 0; i < 5; i++) {
   joinery.push(piece(8, 31.8 + i * 0.55, -2, 9, 0.52, 2, i % 2 ? trim : wood))
 }
 for (const sign of [-1, 1]) {
-  const x = 85 + sign * 7.5
-  joinery.push(piece(x, 43.4, -2, 0.48, 14, 1, pine))
+  const x = CUP.x + sign * 7.5
   studs.push({ position: at(p(x, 36.28), -1.7), scale: 1.02, color: trim })
-  for (let k = 0; k < 5; k++)
-    joinery.push(
-      piece(
-        x + sign * (0.61 + k * 0.84),
-        38 + k * 0.17,
-        -1.9,
-        0.9,
-        2.8 - k * 0.475,
-        0.42,
-        k === 1 ? paper : sign < 0 ? ember : pine,
-      ),
-    )
   joinery.push(
+    piece(x, 43.4, -2, 0.65, 14, 1, pine),
     plank(p(x, 48), p(85 + sign * 2.95, 55.5), ember, 1.56, 0.1, 3.1),
     plank(
       p(85 + sign * 2.95, 55.5),
@@ -107,21 +91,12 @@ for (const sign of [-1, 1]) {
     })
 }
 joinery.push(
-  piece(85, 48.55, -2.9, 15, 1.6, 1.4, indigo),
-  piece(85, 48.1, -2, 16, 0.75, 1, trim),
+  piece(CUP.x, 45, -4, 15, 6, 0.8, '#182746'),
+  piece(CUP.x, 50, -4, 11, 4, 0.8, '#182746'),
+  piece(CUP.x, 36.8, -2, 0.68, 3.8, 0.6, wood),
+  piece(CUP.x, 38.65, -1.38, 1.1, 0.62, 0.64, trim),
+  piece(CUP.x, 51.8, -2, 10.8, 0.55, 1, pine),
 )
-for (let i = 0; i < 11; i++)
-  joinery.push(
-    piece(
-      85 + (i - 5) * 1.5,
-      49.15,
-      2.06,
-      1.5,
-      1.5,
-      0.5,
-      i % 2 ? paper : ember,
-    ),
-  )
 for (let x = 8; x < 75; x += 3.7) {
   joinery.push(piece(x, 66, -1, 2.9, 0.56, 0.83, wood))
   studs.push({ position: at(p(x, 65.5), -0.65), scale: 0.51, color: trim })
@@ -189,31 +164,100 @@ const Trestle = memo(function Trestle() {
     </>
   )
 })
+const profile = [
+  [0, -0.45],
+  [4.9, -0.45],
+  [5.24, -0.35],
+  [5.4, -0.09],
+  [5.37, 0.23],
+  [5.1, 0.45],
+  [4.56, 0.55],
+  [4.49, 0.77],
+  [4.79, 0.92],
+  [4.75, 1.15],
+  [4.22, 1.5],
+  [3.69, 2.34],
+  [3.35, 3.55],
+  [3.2, 5.12],
+  [2.97, 5.99],
+  [2.49, 6.73],
+  [1.76, 7.27],
+  [0.95, 7.55],
+  [0, 7.67],
+].map(([radius, height]) => new Vector2(radius, height))
+
+function pennants(wave: number) {
+  const flags: Item[] = []
+  for (const side of [-1, 1]) {
+    for (let k = 0; k < 5; k++) {
+      const x = CUP.x + side * (8.11 + k * 0.84)
+      const y = 38 + k * (0.17 + wave * 0.34)
+      flags.push(
+        piece(
+          x,
+          y,
+          -1.9,
+          0.91,
+          2.8 - k * 0.475,
+          0.42,
+          k === 1 ? paper : side < 0 ? ember : pine,
+        ),
+      )
+    }
+  }
+  return flags
+}
+
 const Bell = memo(function Bell({ t }: { t: number }) {
-  const strike = t > 0 ? Math.sin((1.12 - t) * 24) * 0.5 * t * t : 0
-  const base: Vec3 = at(p(85, 50.05), 3.25)
+  const age = RING_TIME - t
+  const decay = (t / RING_TIME) ** 2
+  const clapper = Math.sin(age * 25) * 0.95 * decay
+  const swing = Math.sin(Math.max(0, age - 0.06) * 18) * 0.29 * decay
+  const wave = Math.sin(Math.max(0, age - 0.14) * 34) * 1.7 * decay
   return (
-    <group position={base} rotation={[0, 0, strike]}>
-      <Clay shape="torus" size={1.8} color={indigo} position={[0, -0.8, 0]} />
-      <Clay
-        shape="cone"
-        size={[4.3, 4.3, 3.8]}
-        color={trim}
-        position={[0, -3, 0]}
-      />
+    <>
+      <Instanced items={pennants(wave)} shape="slab" />
       <Clay
         shape="cylinder"
-        size={[4.6, 0.65, 4]}
-        color="#ffe181"
-        position={[0, -4.8, 0]}
+        size={[15, 0.8, 15]}
+        color="#182746"
+        position={at(p(CUP.x, 42), -4.1)}
+        rotation={[Math.PI / 2, 0, 0]}
       />
-      <Clay
-        shape="bead"
-        size={1.4}
-        color={indigo}
-        position={[strike * 0.9, -5.3, 0]}
-      />
-    </group>
+      <mesh position={at(p(CUP.x, 42), -2.7)}>
+        <torusGeometry args={[7.5, 0.43, 6, 24, Math.PI]} />
+        <meshStandardMaterial color={pine} />
+      </mesh>
+      <group position={at(CUP, -1.8)}>
+        <Clay shape="torus" size={2.6} color={trim} position={[0, 8.55, 0]} />
+        <group position={[0, 8.55, 0]} rotation={[0, 0, swing]}>
+          <group position={[0, -5.6, 0]} rotation={[0, 0, clapper]}>
+            <Clay
+              shape="cylinder"
+              size={[0.58, 4.5, 0.58]}
+              color="#b76628"
+              position={[0, -2.25, 0]}
+            />
+            <Clay
+              shape="sphere"
+              size={2.4}
+              color="#ffb733"
+              position={[0, -4.5, 0]}
+            />
+          </group>
+          <mesh castShadow position={[0, -8.55, 0]} scale={[1, 1, 0.36]}>
+            <latheGeometry args={[profile, 32]} />
+            <meshStandardMaterial
+              color="#ffb735"
+              metalness={0.34}
+              roughness={0.27}
+              emissive="#e47710"
+              emissiveIntensity={0.22}
+            />
+          </mesh>
+        </group>
+      </group>
+    </>
   )
 })
 const ReturnNet = memo(function ReturnNet({ impact }: { impact: number }) {
@@ -238,17 +282,27 @@ const ReturnNet = memo(function ReturnNet({ impact }: { impact: number }) {
 })
 const Lip = memo(function Lip({ lift, show }: { lift: number; show: boolean }) {
   const { rails, rivets } = useMemo(() => deck(lift), [lift])
-  const { flight, impact } = jump(lift)
-  const guide = Array.from({ length: 9 }, (_, i) => ({
-    position: at(flight((impact * (i + 1)) / 10), 0.4),
-    scale: 0.85 - i * 0.046,
+  const { flight, impact, goal } = jump(lift)
+  const guide = Array.from({ length: goal ? 10 : 9 }, (_, i) => ({
+    position: at(flight((impact * (i + 1)) / 10), 4),
+    scale: i === 9 ? 1.4 : 0.98 - i * 0.035,
     color: paper,
+  }))
+  const shadow = guide.map<Item>(({ position: [x, y], scale }) => ({
+    position: [x, y, 3],
+    scale: scale + 0.55,
+    color: indigo,
   }))
   return (
     <>
       <Instanced items={rails} shape="slab" />
       <Beads items={rivets} />
-      {show && <Beads lit items={guide} />}
+      {show && (
+        <>
+          <Instanced shape="bead" items={shadow} castShadow={false} />
+          <Beads lit items={guide} />
+        </>
+      )}
     </>
   )
 })
@@ -257,7 +311,7 @@ export function SkiJump({ state }: { state: SceneState }) {
     <>
       <Trestle />
       <Lip lift={state.lift} show={state.jump === 'adjusting'} />
-      <Bell t={state.bell} />
+      <Bell t={state.reduced ? 0 : state.bell} />
       <ReturnNet impact={state.impact} />
     </>
   )

@@ -163,9 +163,6 @@
   );
   box-shadow: 0 0 18px #ff9d5a80;
 }
-.spera-valley {
-  overflow: hidden;
-}
 .spera-valley > svg {
   position: absolute;
   inset: 0;
@@ -303,16 +300,6 @@
     top: calc(var(--world-top) + 43px);
   }
 }
-.spera-frame[data-full] .spera-valley {
-  mask-image: linear-gradient(
-    to right,
-    transparent,
-    black 10%,
-    black 90%,
-    transparent
-  );
-}
-
 .spera-strata {
   position: absolute;
   top: 17.41%;
@@ -322,9 +309,6 @@
   height: 55%;
   pointer-events: none;
   mask-image: linear-gradient(#000 48%, transparent);
-}
-.spera-frame[data-full] .spera-strata {
-  width: 100%;
 }
 @media (max-width: 1024px) {
   .spera-strata {
@@ -339,9 +323,6 @@
   translate: -50% 0;
   width: 100vw;
   height: 39%;
-}
-.spera-frame[data-full] .spera-night {
-  width: 100%;
 }
 @media (prefers-reduced-motion: no-preference) {
   .spera-whistle {
