@@ -1,0 +1,7 @@
+overrides:
+  cross-spawn: ^7.1.2
+  terser: ^5.51.4
+
+allowBuilds:
+  esbuild: true
+  workerd: true

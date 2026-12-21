@@ -2,7 +2,7 @@
 
 The director is a local entry point. Run it from the repository root. The script bundles the stage, opens an isolated Chrome page and serves the bundle and local assets through Playwright request interception. The visitor app has no director route, query parameter, capture hook or trailer download.
 
-Use Node 26, `npm ci`, Chrome with WebGL 2, and FFmpeg with libx264, AAC, the ebur128 filter and ffprobe. Allow about 25 GB outside the repository for both cuts. Keep the same browser, graphics driver and fonts when comparing individual pixels. The title uses the site's Fraunces and Manrope alongside Georgia. The three questions use Fraunces. Their timing lives in [cards.ts](../src/toys/multiverse/director/cards.ts).
+Use Node 26, `pnpm install --frozen-lockfile`, Chrome with WebGL 2, and FFmpeg with libx264, AAC, the ebur128 filter and ffprobe. Allow about 25 GB outside the repository for both cuts. Keep the same browser, graphics driver and fonts when comparing individual pixels. The title uses the site's Fraunces and Manrope alongside Georgia. The three questions use Fraunces. Their timing lives in [cards.ts](../src/toys/multiverse/director/cards.ts).
 
 ## The eye on the start screen
 

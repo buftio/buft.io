@@ -61,12 +61,10 @@ The rug comes from the existing workshop orders. A handful of local flags record
 With desktop Chrome installed and the production Worker running on port 8771, run the following from the repository root. Playwright is only needed for local measurement and captures.
 
 ```sh
-tools_dir=$(mktemp -d)
-npm install --prefix "$tools_dir" playwright@1.64.1
-NODE_PATH="$tools_dir/node_modules" node scripts/bench-garden.cjs
+node scripts/bench-garden.cjs
 ```
 
-After changing the lake or camera, run `NODE_PATH="$tools_dir/node_modules" node scripts/capture-garden.cjs` against the updated build. This also captures the home share image and the night panorama on the credits page. Run `NODE_PATH="$tools_dir/node_modules" node scripts/capture-stills.cjs` after changing a project. One high-density capture produces a 432 × 288 preview for the CV and a 945 × 630 image for the share card. The latter stays under `src/app/p/card-art` for use at build time. The scripts accept a local site URL as the first argument. Rebuild after capturing so the share cards include the new images.
+After changing the lake or camera, run `node scripts/capture-garden.cjs` against the updated build. This also captures the home share image and the night panorama on the credits page. Run `node scripts/capture-stills.cjs` after changing a project. One high-density capture produces a 432 × 288 preview for the CV and a 945 × 630 image for the share card. The latter stays under `src/app/p/card-art` for use at build time. The scripts accept a local site URL as the first argument. Rebuild after capturing so the share cards include the new images.
 
 The benchmark runs three cold loads at 1440 × 900 with a 1.5 device pixel ratio, 10 Mbit/s download, 60 ms latency and 4× CPU throttling. It records the largest contentful paint and the moment the traveler first renders. Then it measures six project jumps over 3.2 seconds. Resource size excludes the HTML document. Draw calls and triangles measure geometry submitted to WebGL. GPU time varies by device.
 
@@ -80,13 +78,13 @@ The last table measures the lake separately at 1440 × 900, with no throttling a
 
 Every story remains a separate import. A direct project visit now requests that story's 3D dependencies with the HTML. In one cold visit per project using the same network and CPU settings as the homepage, the median resource transfer across nine projects fell from 594 KiB to 522 KiB by the first WebGL draw. Glite's first draw went from 1,362 ms to 1,083 ms. The median across all nine moved only slightly, from 1,033 ms to 1,014 ms.
 
-`npm run build` ends with `scripts/compile-hints.mjs`, which marks every JavaScript chunk with Chrome's `allFunctionsCalledOnLoad` hint. Chrome then compiles the code on a background thread as it downloads instead of pausing the page the first time each function runs. The traveler, rock and café models are requested with a content hash in the query string, so `public/_headers` can cache them for a year. The EPAM kingdom reads its fat deposits from `src/worlds/epam/war/fat-deposits.json` instead of downloading the zoom-level-3 tiles to count fat cells. Run `node scripts/bake-deposits.mjs` if the slide changes.
+`pnpm run build` ends with `scripts/compile-hints.mjs`, which marks every JavaScript chunk with Chrome's `allFunctionsCalledOnLoad` hint. Chrome then compiles the code on a background thread as it downloads instead of pausing the page the first time each function runs. The traveler, rock and café models are requested with a content hash in the query string, so `public/_headers` can cache them for a year. The EPAM kingdom reads its fat deposits from `src/worlds/epam/war/fat-deposits.json` instead of downloading the zoom-level-3 tiles to count fat cells. Run `node scripts/bake-deposits.mjs` if the slide changes.
 
 In the initial animated scenes at 1440 × 900, Glite's desert went from 124 to 61 draw calls per frame and the AKTS workshop from 280 to 222. Kontur pauses its factory simulation while the inspector is open. The inspector keeps its own animation loop. Both run their ambient motion at up to 60 fps; the town follows every display frame while its camera moves, a pointer is down, the stamp lands or a prop flies.
 
 The miniature sets share ivory highlights, warm brass and plum shadows from `src/three/clay/finishes.ts`. Batch small props with the same finish and keep moving parts separate. Each procedural model is built once per document. Pointing at a project builds its miniatures in idle time, one model at a time. Leaving a room frees only their GPU buffers, so a return visit reuses the same vertices. The EPAM capital is assembled one district per idle slice. The incoming scene signals readiness after its first draw. Glite, Quantori and MarketData follow display frames while their cameras travel, then switch back to their ambient timers. The other six project views zoom with a CSS transform.
 
-Run `NODE_PATH="$tools_dir/node_modules" node scripts/bench-crossings.cjs` to travel from the lake through all nine worlds and back at 1440 × 900, with a 1.5 device pixel ratio and no throttling. Pass a local production URL as the first argument to change the target. Compare browser frame rate during the whole trip with WebGL submissions per second during the moving camera segments. A static scene can have no draws after arrival. The table also reports the time covered by the transition while the next scene loads, frame gaps, and Chrome's time recalculating styles.
+Run `node scripts/bench-crossings.cjs` to travel from the lake through all nine worlds and back at 1440 × 900, with a 1.5 device pixel ratio and no throttling. Pass a local production URL as the first argument to change the target. Compare browser frame rate during the whole trip with WebGL submissions per second during the moving camera segments. A static scene can have no draws after arrival. The table also reports the time covered by the transition while the next scene loads, frame gaps, and Chrome's time recalculating styles.
 
 ### Checking each transition
 

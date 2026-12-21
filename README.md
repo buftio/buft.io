@@ -5,21 +5,21 @@ Igor Ostanin's portfolio. Scroll, drag or use the arrow keys to move between nin
 ## Run locally
 
 ```sh
-npm ci
-npm run dev -- --port 3007
+pnpm install --frozen-lockfile
+pnpm dev --port 3007
 ```
 
-Use Node 26. The dependency refresh is a separate commit from the portfolio redesign. Direct dependencies were checked against npm's latest stable releases on September 5, 2026. ESLint was replaced with Oxlint because Next's current ESLint plugins fail with ESLint 10; TypeScript 7 remains the compiler.
+Use Node 26 and the pnpm version pinned in `package.json`. Worktrees on the same volume reuse pnpm’s package store.
 
 ```sh
-npm run lint
-npm run typecheck
+pnpm run lint
+pnpm run typecheck
 node --test tests/*.test.mjs
-npm run build:worker
-npm run dev:worker
+pnpm run build:worker
+pnpm run dev:worker
 ```
 
-The last command serves the production Worker at http://localhost:8771. Every page is prerendered and served from the Worker's static assets; nothing revalidates, so there is no KV or R2 cache. Cloudflare Workers Builds runs `npm run build:worker` then `npm run deploy:worker` on every push to main; `deploy:worker` publishes what the build left in `.open-next/`.
+The last command serves the production Worker at http://localhost:8771. Every page is prerendered and served from the Worker's static assets; nothing revalidates, so there is no KV or R2 cache. Cloudflare Workers Builds runs the `build:worker` and `deploy:worker` scripts on every push to main. `deploy:worker` publishes what the build left in `.open-next/`.
 
 ## Content and assets
 

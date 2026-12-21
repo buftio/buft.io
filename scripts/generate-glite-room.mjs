@@ -722,11 +722,10 @@ const glb = await exporter.parseAsync(scene, {
 const out = fileURLToPath(new URL('../public/glite-room.glb', import.meta.url))
 writeFileSync(out, Buffer.from(glb))
 
-const cli = fileURLToPath(
-  new URL('../node_modules/.bin/gltf-transform', import.meta.url),
-)
 for (const step of ['weld', 'quantize', 'meshopt']) {
-  execFileSync(cli, [step, out, out], { stdio: 'inherit' })
+  execFileSync('pnpm', ['exec', 'gltf-transform', step, out, out], {
+    stdio: 'inherit',
+  })
 }
 
 const size = bounds.getSize(new THREE.Vector3())
