@@ -115,7 +115,7 @@ export default function Journey({
             scale={narrow ? 0.87 : 0.95}
           >
             <Island radius={1.9} />
-            <Warehouse />
+            <Warehouse diffuse />
           </group>
           <group
             position={layout.shop}
@@ -123,7 +123,7 @@ export default function Journey({
             scale={narrow ? 0.9 : 1}
           >
             <Island radius={2} color="#dfad89" />
-            <Shop />
+            <Shop diffuse />
           </group>
           <group position={layout.owner}>
             <Cottage narrow={narrow} />

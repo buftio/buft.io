@@ -417,7 +417,7 @@ export function Dispatch({
           <meshBasicMaterial vertexColors toneMapped={false} />
         </mesh>
       )}
-      <Practicals lights={lights} />
+      <Practicals lights={lights} diffuse />
       <group
         ref={answer}
         position={[0.505, sill + 0.446, 0.25]}

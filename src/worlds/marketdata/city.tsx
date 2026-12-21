@@ -92,6 +92,7 @@ function skyline(model: Painted) {
         position: [x, h + 0.35, z],
         color: '#8efefc',
         radius: 1.1,
+        bias: 0.38,
         strength: 0.47,
       })
       return
@@ -208,6 +209,7 @@ function lighthouse(model: Painted) {
   model.lights.push({
     position: [x, 1.69, z],
     radius: 1.6,
+    bias: 0.5,
     strength: 0.86,
     color: '#ff983b',
   })

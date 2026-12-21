@@ -261,7 +261,7 @@ const lamps = glass.items.map(({ position, scale }) => {
   return {
     position,
     radius: window ? 1.76 : lantern ? 2.18 : 0.83,
-    bias: window ? 0.11 : lantern ? 0.38 : 0.13,
+    bias: window ? 0.24 : lantern ? 0.55 : 0.21,
     strength: window ? 0.42 : 0.93,
     color: '#ff8a35',
   }

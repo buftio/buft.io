@@ -301,11 +301,14 @@ for (const [x, y] of [
   )
 }
 
-export function Warehouse(props: GroupProps) {
+export function Warehouse({
+  diffuse,
+  ...props
+}: GroupProps & { diffuse?: boolean }) {
   return (
     <group {...props} name="warehouse">
       <Studio model={warehouse} />
-      <Practicals lights={storageLights} />
+      <Practicals lights={storageLights} diffuse={diffuse} />
     </group>
   )
 }
@@ -356,11 +359,14 @@ for (const s of [-1, 0, 1])
       [0, 0, -s * 0.637],
     ),
   )
-export function Shop(props: GroupProps) {
+export function Shop({
+  diffuse,
+  ...props
+}: GroupProps & { diffuse?: boolean }) {
   return (
     <group {...props} name="shop">
       <Studio model={shop} />
-      <Practicals lights={shopLights} />
+      <Practicals lights={shopLights} diffuse={diffuse} />
     </group>
   )
 }

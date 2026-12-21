@@ -138,7 +138,7 @@ export function CakeCart({
       <group position={[0.244, 0.85, -0.16]} ref={head}>
         <StillLife build={tutor} />
       </group>
-      <Practicals lights={light} />
+      <Practicals lights={light} diffuse />
       <Pin link={link} position={[0, 0.965, 0]} />
     </>
   )
