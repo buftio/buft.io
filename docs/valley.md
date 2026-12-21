@@ -22,7 +22,7 @@ The sky, rock, traveler, lilies and lanterns use the same time of day. The lante
 
 ## Revisiting the lake
 
-When a miniature rises, sparks carry its color toward the seated traveler. They share the lake’s ember draw call. Opening a world leaves gold edges on its petals and its color in the water, using the same saved visits as the project index. Reduced motion keeps the colors and skips the flight.
+Opening a world leaves gold edges on its petals and its color in the water, using the same saved visits as the project index.
 
 Signal the tug in MarketData and return home. A boat carrying the mill’s pattern crosses from behind the rock. With reduced motion it stays at anchor. A fish breaks the surface twice per jump, sending waves from its takeoff and landing points through the same system as taps. A gust moves through the reeds and the grass at the seat, and a window on the far bank casts a little light on the water.
 

@@ -10,7 +10,7 @@ import { ProjectReflection } from './project-reflection'
 import { Flower } from './flower'
 import type { Ripples } from '../ripples'
 import { ReflectionMaterial } from '../reflection-material'
-import { Embers, FlameMaterial } from '../fire'
+import { FlameMaterial } from '../fire'
 import { petalCount, petalGeometry } from '../../three/props/lotus-geometry'
 import { etchPetal, lightPetal } from './petal-shader'
 import { bloomStride, poseStride } from './state'
@@ -100,12 +100,6 @@ export function Lotuses({
 
   return (
     <>
-      <Embers
-        sky={sky}
-        reduced={reduced}
-        blooms={blooms}
-        projectLight={projectLight}
-      />
       <instancedMesh
         ref={petals}
         args={[geometry, undefined, count * petalCount]}

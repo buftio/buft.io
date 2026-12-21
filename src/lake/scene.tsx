@@ -22,7 +22,7 @@ import {
 import type { Credits } from './lotus-credits'
 import { useCreditPosition } from './credit-position'
 import { Lotuses } from './lotus/lotuses'
-import { FireLights } from './fire'
+import { Embers, FireLights } from './fire'
 import { clearModels, Rock, Samurai } from './samurai'
 import { clearPainting, Valley } from './valley'
 import { ReflectionMaterial, type Echo } from './reflection-material'
@@ -312,6 +312,7 @@ export function Scene(
             </group>
           </Island>
         </Suspense>
+        <Embers sky={sky} reduced={still} />
         <Lotuses {...props} sky={sky} ripples={ripples} reduced={still} />
       </Suspense>
       <FireLights />
