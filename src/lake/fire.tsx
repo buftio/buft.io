@@ -4,28 +4,64 @@ import { useFrame } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import type { LakeSky } from './sunset'
-import { waterLevel } from '@/lib/projects'
-import { bloomsUniform, lanternUniform, poseUniform } from './lotus/state'
+import { projects, projectPosition, waterLevel } from '@/lib/projects'
+import {
+  projectLightUniform,
+  bloomsUniform,
+  lanternUniform,
+  poseUniform,
+} from './lotus/state'
 
-export function Embers({ reduced, sky }: { reduced: boolean; sky: LakeSky }) {
+const ambient = 420
+const sparks = 164
+
+export function Embers({
+  reduced,
+  sky,
+  blooms,
+  projectLight,
+}: {
+  reduced: boolean
+  sky: LakeSky
+  blooms: { value: Float32Array }
+  projectLight: { value: Float32Array }
+}) {
   const ref = useRef<THREE.ShaderMaterial>(null)
   const material = useMemo(
-    () => ({ uniforms: { uTime: { value: 0 }, arrival: sky.arrival } }),
-    [sky],
+    () => ({
+      uniforms: {
+        uTime: { value: 0 },
+        arrival: sky.arrival,
+        dawn: sky.dawn,
+        blooms,
+        projectLight,
+        moving: { value: false },
+        pixels: { value: 1 },
+      },
+    }),
+    [sky, blooms, projectLight],
   )
   const positions = useMemo(() => {
-    const values = new Float32Array(420 * 3)
-    for (let i = 0; i < 420; i++) {
+    const values = new Float32Array((ambient + projects.length * sparks) * 3)
+    for (let i = 0; i < ambient; i++) {
       const s = Math.sin(i * 127.1 + 311.7) * 43758.5453
       const r = (s - Math.floor(s)) * 8
       const a = i * 2.39996
       values.set([Math.cos(a) * r, (i * 0.137) % 10, Math.sin(a) * r], i * 3)
     }
+    projects.forEach((_, i) => {
+      const start = projectPosition(i)
+      for (let j = 0; j < sparks; j++)
+        values.set(start, (ambient + i * sparks + j) * 3)
+    })
     return values
   }, [])
-  useFrame((_, delta) => {
-    if (ref.current && !reduced)
-      ref.current.uniforms.uTime.value += Math.min(delta, 0.05)
+  useFrame(({ size, viewport }, delta) => {
+    if (!ref.current) return
+    const u = ref.current.uniforms
+    u.moving.value = !reduced
+    u.pixels.value = (size.height * viewport.dpr) / 900
+    if (!reduced) u.uTime.value += Math.min(delta, 0.05)
   })
   return (
     <points frustumCulled={false}>
@@ -38,7 +74,53 @@ export function Embers({ reduced, sky }: { reduced: boolean; sky: LakeSky }) {
         blending={THREE.AdditiveBlending}
         ref={ref}
         args={[material]}
-        vertexShader={`uniform float arrival; uniform float uTime; varying float vLife; varying float blur; void main(){
+        vertexShader={`
+        ${projectLightUniform}
+        ${bloomsUniform}
+        uniform float dawn;
+        uniform float pixels;
+        uniform bool moving;
+        varying vec3 tint;
+        uniform float arrival;
+        uniform float uTime;
+        varying float vLife;
+        varying float blur;
+        void main(){
+        tint=vec3(1.,.63,.22);
+        if(gl_VertexID>=${ambient}){
+          int id=gl_VertexID-${ambient};
+          int flower=id/${sparks};
+          vec4 lamp=projectLight[flower];
+          float raised=blooms[flower].z;
+          float strength=smoothstep(.25,.76,raised)*smoothstep(.94,1.,dawn);
+          if(!moving || strength==0.){
+            gl_Position=vec4(2.,2.,2.,1.);
+            gl_PointSize=1.;
+            return;
+          }
+          // Thin filaments lift off the flower and meet at the traveler's chest.
+          float i=float(id%${sparks});
+          float seed=fract(i*.618034);
+          float t=fract(i/${sparks}.+uTime*.31);
+          float arch=4.*t*(1.-t);
+          vec3 path=mix(position+vec3(0.,.54,0.),vec3(.52,1.615,-.07),t);
+          path.xz+=position.xz*.19*arch;
+          vec2 side=normalize(vec2(position.z,-position.x));
+          float angle=7.4*t-uTime*1.5+step(.7,seed)*3.14159;
+          float width=.105+.53*pow(seed,7.);
+          float oblique=smoothstep(.04,.51,-dot(side,normalize(cameraPosition.xz)));
+          path.xz+=side*arch*(1.24-.92*oblique+width*cos(angle));
+          path.y+=arch*(.65+width*sin(angle))+.12*sin(t*12.+uTime)*arch;
+          vec4 mv=modelViewMatrix*vec4(path,1.);
+          float crest=fract(t-uTime*.47);
+          float head=1.-smoothstep(.0,.25,abs(crest-.5));
+          vLife=strength*smoothstep(0.,.68,arch)*(.53+.7*head)*(.51+.61*seed+.31*lamp.a);
+          tint=mix(lamp.rgb,vec3(1.,.58,.13),t*t);
+          blur=.0;
+          gl_PointSize=clamp((95.+94.*seed+92.*head)*pixels/-mv.z,2.,40.);
+          gl_Position=projectionMatrix*mv;
+          return;
+        }
         vec3 p=position; p.y=mod(p.y+uTime*0.35,10.0)-2.0;
         p.x+=sin(p.y*0.7+position.z)*0.45;
         vLife=1.0-smoothstep(2.0,8.0,p.y);
@@ -59,11 +141,11 @@ export function Embers({ reduced, sky }: { reduced: boolean; sky: LakeSky }) {
         gl_PointSize=clamp(112.0/-mv.z,3.0,32.0)*(1.+.4*blur);
         gl_Position=projectionMatrix*mv;
       }`}
-        fragmentShader={`varying float vLife; varying float blur; void main(){
+        fragmentShader={`varying vec3 tint; varying float vLife; varying float blur; void main(){
         float d=length(gl_PointCoord-.5);
         float halo=1.-smoothstep(.0,.5,d);
         float core=1.-smoothstep(.025,.095+.19*blur,d);
-        vec3 spark=vec3(1.,.63,.22)*core*(1.-.81*blur)+vec3(.46,.14,.018)*halo*halo;
+        vec3 spark=tint*(core*(1.-.81*blur)+vec3(.46,.22,.082)*halo*halo);
         gl_FragColor=vec4(spark,vLife);
       }`}
       />

@@ -39,6 +39,35 @@ async function checkMarks(nav) {
   }
 }
 
+async function checkLights(page, reduced) {
+  const state = await page.evaluate(() => {
+    let trail, pool
+    window.scenes[0].traverse((object) => {
+      const uniforms = object.material?.uniforms
+      if (!uniforms?.projectLight) return
+      if (object.isPoints) trail = uniforms
+      else pool = uniforms
+    })
+    return {
+      moving: trail.moving.value,
+      shared: trail.projectLight.value === pool.projectLight.value,
+      visits: Array.from(trail.projectLight.value).filter(
+        (_, i) => i % 4 === 3,
+      ),
+      labels: Array.from(
+        document.querySelectorAll('.project-nav a:not([aria-label="Home"])'),
+        (link) => Number(link.hasAttribute('data-visited')),
+      ),
+    }
+  })
+  assert.equal(state.moving, !reduced)
+  assert(
+    state.shared,
+    'The light trail and reflection use the same project colors',
+  )
+  assert.deepEqual(state.visits, state.labels)
+}
+
 async function checkWaterline(page) {
   const track = await page.evaluate(async () => {
     let wave, holder
@@ -160,7 +189,7 @@ async function visit(browser, phone, { reduced = false, legacy = false } = {}) {
       })
   }, legacy)
   const checkWaves = !legacy && !reduced
-  if (checkWaves) await observeScenes(page)
+  await observeScenes(page)
   const watch = () =>
     page.evaluate(() => {
       window.journeys = []
@@ -220,6 +249,7 @@ async function visit(browser, phone, { reduced = false, legacy = false } = {}) {
     await locate('.garden-canvas.is-live').waitFor()
     await page.waitForTimeout(920)
     if (checkWaves) await checkWaterline(page)
+    await checkLights(page, reduced)
     await checkMarks(locate('.project-nav'))
     await locate('.lotus-credit:visible [data-company="glite"]').waitFor()
     assert.equal(await locate('.project-nav [data-visited]').count(), 0)
@@ -275,6 +305,7 @@ async function visit(browser, phone, { reduced = false, legacy = false } = {}) {
     else await tap(0)
     await enter(0)
     await back(0)
+    await checkLights(page, reduced)
     const journeys = await page.evaluate(() => window.journeys)
     if (reduced) assert.deepEqual(journeys, [])
     else if (legacy) assert.deepEqual(journeys, ['launch'])
@@ -308,6 +339,7 @@ async function visit(browser, phone, { reduced = false, legacy = false } = {}) {
         await locate('.project-nav [data-visited]').count(),
         projects.length,
       )
+      await checkLights(page, reduced)
       if (!phone) {
         const boxes = await locate(
           '.project-nav [data-visited] .nav-title',
